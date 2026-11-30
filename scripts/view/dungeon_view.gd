@@ -166,7 +166,7 @@ func _exit_tree() -> void:
 
 
 ## Proposed: Keeps the run whose floor and entities the views read their looks from (templates, the hero's body and
-## equipment, piles). DungeonScene calls it after RunSession.start(), before the opening batch plays.
+## equipment, piles). WorldScene calls it after RunSession.start(), before the opening batch plays.
 func bind(run: RunSession) -> void:
 	_run = run
 
@@ -498,7 +498,7 @@ func bars() -> EntityBars:
 	return _bars
 
 
-## Proposed: The camera rig (the free rect comes from WindowManager.free_rect_changed, wired by DungeonScene).
+## Proposed: The camera rig (the free rect comes from WindowManager.free_rect_changed, wired by WorldScene).
 func camera() -> CameraRig:
 	return _camera
 

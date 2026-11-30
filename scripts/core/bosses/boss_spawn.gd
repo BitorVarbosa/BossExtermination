@@ -243,7 +243,7 @@ func crumble_summons() -> int:
 	if _run == null or _run.registry == null or boss_id == 0:
 		return 0
 	var count := 0
-	for e: Entity in _run.registry.live():
+	for e: Entity in _run.registry.summons_of(boss_id):
 		if e.is_alive() and e.is_summon and e.summoner_id == boss_id:
 			crumble(_run, e)
 			count += 1

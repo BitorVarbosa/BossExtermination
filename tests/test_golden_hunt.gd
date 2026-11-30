@@ -1,0 +1,74 @@
+extends TestCase
+## The hunt's golden simulation (GDD §18.9 "Golden simulation"; DD's tests/test_golden_sim.gd is the template): seed
+## 12345, Morvath, Standard, the Warden (the only boss of M3a). The island's world hash after the build is pinned; a
+## deterministic bot (HuntBot) plays [constant ROUNDS] rounds through the real WorldSession and the md5 of the final state
+## (HuntFixture.state_text) is pinned; the visual log of every batch, seen stamps included (HuntFixture.batch_text), is
+## compared between two runs, not pinned.
+##
+## Why it is stable: every gameplay draw comes from the hunt's named SeededRng streams (GDD §18.3), roaming hashes its
+## goals, the bot reads only public state and scans in Dir8.ALL8 or registration order, and the process-wide counters
+## (item, condition and passive uids) never reach the text or any choice.
+##
+## What may change it, deliberately: the WorldBuilder and the content it places (the world hash and everything after),
+## spawning and loot rolls, the AI, combat, skills, items, the round's order, the content in data/, or HuntBot's rules.
+## After such a change, check that the new behaviour is the intended one, then re-pin with the values the failure
+## message prints (it also prints the state, so a diff against the old one shows what moved). Never re-pin to silence an
+## unexplained change.
+
+## The pinned hunt's seed (App.DEV_SEED).
+const SEED := 12345
+## Bot rounds of the pinned hunt.
+const ROUNDS := 300
+## The world hash of the island of [constant SEED] (BuiltWorld.world_hash, B4's determinism hash), pinned in B7b
+## (2026-11-30).
+const WORLD_HASH := 1813619889
+## The md5 of HuntFixture.state_text after [constant ROUNDS] HuntBot rounds from [constant SEED], pinned in B7b
+## (2026-11-30): the Warden alive at round 300, level 2, at stage 2 with 22 director undead risen.
+const GOLDEN_CHECKSUM := "394282cd1c6b8fa117e5fd0c0c7eb0d0"
+
+
+func test_the_islands_world_hash_is_pinned() -> void:
+	var fx := HuntFixture.make(SEED)
+	var world_hash := fx.session.world.world_hash
+	var attempt := fx.session.world.attempt
+	fx.dispose()
+	assert_true(world_hash != 0, "the build hashes its island")
+	if WORLD_HASH == 0:
+		fail("WORLD_HASH is not pinned yet: %d (attempt %d)" % [world_hash, attempt])
+		return
+	assert_eq(world_hash, WORLD_HASH, "the pinned island (re-pin only after an intended change)")
+
+
+func test_the_bot_hunt_is_pinned_and_reproducible() -> void:
+	var first := _play(SEED, ROUNDS)
+	var second := _play(SEED, ROUNDS)
+	assert_eq(first["state"], second["state"], "two hunts end in the same state")
+	assert_eq(first["log_md5"], second["log_md5"], "with the same visual log, seen stamps included")
+	assert_true(int(first["rounds"]) > 0)
+	var checksum: String = (first["state"] as String).md5_text()
+	var summary := "rounds %d, ended %s, refused %d" % [first["rounds"], first["ended"], first["refused"]]
+	if GOLDEN_CHECKSUM.is_empty():
+		fail("GOLDEN_CHECKSUM is not pinned yet: %s (%s)\n%s" % [checksum, summary, first["state"]])
+		return
+	assert_eq(checksum, GOLDEN_CHECKSUM, "the pinned hunt (%s; re-pin only after an intended change)\n%s"
+			% [summary, first["state"]])
+
+
+func test_the_visual_log_differs_between_seeds() -> void:
+	var a := _play(SEED, 20)
+	var b := _play(SEED + 1, 20)
+	assert_ne(a["log_md5"], b["log_md5"], "another seed, another hunt")
+
+
+# Plays [param rounds] HuntBot rounds of a hunt of [param run_seed]; returns {"state", "log_md5", "rounds", "ended",
+# "refused"}.
+func _play(run_seed: int, rounds: int) -> Dictionary:
+	var fx := HuntFixture.make(run_seed)
+	var played := fx.play_hunt_bot(rounds)
+	var log_text := PackedStringArray([HuntFixture.batch_text(fx.opening)])
+	for batch: VisualBatch in fx.batches:
+		log_text.append(HuntFixture.batch_text(batch))
+	var report := {"state": fx.state_text(), "log_md5": "\n".join(log_text).md5_text(), "rounds": played,
+		"ended": fx.session.ended, "refused": fx.refused}
+	fx.dispose()
+	return report

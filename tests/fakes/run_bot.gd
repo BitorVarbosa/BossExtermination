@@ -4,12 +4,10 @@ extends RefCounted
 ## reads the run only through RunQueries and the public state the presentation sees, and picks its action by fixed
 ## rules, so the same run always gets the same choices. It plays like a cautious new player: heal when low, hit what
 ## is adjacent, Fireball what is visible and not adjacent, walk toward the nearest visible enemy, open adjacent
-## chests, explore the nearest frontier of the explored map, and after [constant EXPLORE_ROUNDS] rounds (or once
-## nothing is left to explore) head for the stairs and go down. Every scan follows Dir8.ALL8 or registration order.
+## chests, and explore the nearest frontier of the explored map. Every scan follows Dir8.ALL8 or registration order.
+## BE phase B7b removed its stairs (DD's floors); HuntBot (tests/fakes/hunt_bot.gd) plays the hunts.
 ## Never instantiated.
 
-## Rounds the bot explores floor 0 before it heads for the stairs.
-const EXPLORE_ROUNDS := 90
 ## HP fraction under which the bot heals.
 const HEAL_BELOW := 0.4
 ## The skill the bot casts at range.
@@ -59,14 +57,6 @@ static func next_action(run: RunSession) -> Action:
 		if queries.bump_hint(c) == RunQueries.HINT_MOVE and run.current_floor.corner_ok(hero.cell, c):
 			return MoveAction.new(c)
 	var frontier := frontier_cell(run)
-	if run.can_descend() and (run.turns.round_index >= EXPLORE_ROUNDS or frontier == NO_CELL):
-		if DescendAction.on_stairs(run.current_floor, hero):
-			return DescendAction.new()
-		var stairs := _known_stairs(run)
-		if stairs != NO_CELL:
-			var to_stairs := _step_toward(run, stairs)
-			if to_stairs != null:
-				return to_stairs
 	if frontier != NO_CELL:
 		var explore := _step_toward(run, frontier)
 		if explore != null:
@@ -169,10 +159,3 @@ static func _available_skill(hero: Entity, skill_id: StringName) -> SkillDef:
 			return skill
 	return null
 
-
-# The stairs' cell when the player has seen them, else NO_CELL.
-static func _known_stairs(run: RunSession) -> Vector2i:
-	for e: Entity in run.registry.live():
-		if e.is_alive() and e.interact == Enums.InteractKind.STAIRS_DOWN and e.seen:
-			return e.cell
-	return NO_CELL

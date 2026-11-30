@@ -1,5 +1,6 @@
 extends TestCase
-## RunSession creation and start (M10 run; ARCHITECTURE §7.1, §16): the services, the working copy, the opening batch,
+## RunSession creation and start (M10 run; ARCHITECTURE §7.1, §16; BE phase B7b: the bare run on its open arena): the
+## services, the working copy, the opening batch,
 ## the player built from the profile by PlayerBuilder (DECISIONS S2, C5, C6 of README), the central HP, MANA and CONDITIONS feedback, and dispose().
 
 var _fx: RunFixture
@@ -11,7 +12,7 @@ func after_each() -> void:
 		_fx = null
 
 
-func test_start_builds_floor_zero_and_the_player() -> void:
+func test_start_puts_the_player_on_its_arena() -> void:
 	_fx = RunFixture.make()
 	var run := _fx.run
 	assert_not_null(run.player, "the player exists")
@@ -48,7 +49,7 @@ func test_the_opening_batch_spawns_everything_once() -> void:
 		var kind_name: String = Enums.VisualKind.keys()[kind]
 		assert_eq(RunFixture.events_of(batch, kind).size(), 0, "the build records no %s" % kind_name)
 	var lines := RunFixture.log_lines(batch)
-	assert_eq(lines[lines.size() - 1], "You enter Basic Ruins, floor 1 of 2.")
+	assert_eq(lines[lines.size() - 1], RunSession.ARENA_LINE)
 
 
 func test_the_field_of_view_is_computed_at_start() -> void:
@@ -57,9 +58,6 @@ func test_the_field_of_view_is_computed_at_start() -> void:
 	assert_true(run.current_floor.is_visible(run.player.cell), "the player sees its own cell")
 	assert_true(run.current_floor.is_explored(run.player.cell))
 	assert_true(run.player.seen, "Entity.seen is set by apply_view")
-	var exit_door := _fx.interactable(Enums.InteractKind.EXIT)
-	assert_not_null(exit_door, "floor 0 has the exit door")
-	assert_true(exit_door.seen, "the exit door beside the spawn is seen at once (BE phase A2: no stash chest)")
 	var visible_count := 0
 	for y in run.current_floor.height:
 		for x in run.current_floor.width:
@@ -120,10 +118,6 @@ func test_unknown_ids_are_kept_in_the_profile() -> void:
 	assert_true(_fx.run.profile.known_skills.has("skill.guard"))
 	assert_true(_fx.stored.unknown.is_empty() and _fx.stored.known_skills.has("skill.removed"),
 		"the stored profile is untouched")
-	# A leave keeps them on the hero unchanged.
-	_fx.teleport_player(_fx.run.current_floor.exit)
-	assert_eq(_fx.run.request_leave(), "")
-	assert_true(_fx.run.confirm_leave().ok)
 	assert_eq(_fx.run.profile.unknown.size(), 3, "the hero keeps the unknown records")
 	assert_false(_fx.run.profile.known_skills.has("skill.removed"))
 
@@ -170,14 +164,14 @@ func test_create_resolves_the_selection() -> void:
 
 func test_an_unknown_dungeon_plays_the_default_run() -> void:
 	var selection := RunSelection.make("Tester", &"dungeon.nowhere", 7)
-	var run := RunSession.create_dungeon(DB.config, selection, RunFixture.kit_profile())
+	var run := RunSession.create_arena(DB.config, selection, RunFixture.kit_profile())
 	assert_eq(run.config, DB.config.default_run)
 	run.dispose()
 
 
 func test_create_without_content_is_refused() -> void:
 	expect_errors(1)
-	assert_null(RunSession.create_dungeon(null, RunSelection.new(), PlayerProfile.new()))
+	assert_null(RunSession.create_arena(null, RunSelection.new(), PlayerProfile.new()))
 
 
 func test_start_twice_is_refused() -> void:

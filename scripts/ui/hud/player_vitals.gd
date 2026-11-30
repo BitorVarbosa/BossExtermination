@@ -145,8 +145,8 @@ func clear_previews() -> void:
 func play_level_up(next_xp: int = -1, next_max: int = -1, at_max_level: bool = false) -> void:
 	var value := next_xp
 	var top := next_max
-	if (value < 0 or top < 0) and _ctx != null and _ctx.run != null and _ctx.run.profile != null:
-		value = _ctx.run.profile.xp
+	if (value < 0 or top < 0) and _ctx != null and _ctx.run != null and HeroProgress.has_hero(_ctx.run):
+		value = HeroProgress.xp(_ctx.run)
 		top = _ctx.run.experience.xp_for_next() if _ctx.run.experience != null else 1
 		at_max_level = _ctx.run.experience != null and _ctx.run.experience.is_max_level()
 	_xp.text_override = ""

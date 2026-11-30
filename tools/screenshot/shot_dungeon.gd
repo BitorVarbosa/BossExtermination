@@ -1,5 +1,5 @@
 extends RefCounted
-## One dungeon capture stage of the screenshot tool (tools/screenshot.tscn, M17): the real scenes/dungeon/dungeon.tscn
+## One dungeon capture stage of the screenshot tool (tools/screenshot.tscn, M17): the real scenes/world/world.tscn
 ## started on the fixture's run (ShotFixture) with its hero, plus the few harness doors a capture needs.
 ##
 ## Why it exists: every dungeon state starts from the same run (seed 20261023), so the
@@ -13,17 +13,17 @@ extends RefCounted
 const ShotUtil := preload("res://tools/screenshot/shot_util.gd")
 const ShotFixture := preload("res://tools/screenshot/shot_fixture.gd")
 ## The dungeon scene.
-const SCENE_PATH := "res://scenes/dungeon/dungeon.tscn"
+const SCENE_PATH := "res://scenes/world/world.tscn"
 
 ## The tree.
 var tree: SceneTree = null
 ## The dungeon scene.
-var scene: DungeonScene = null
+var scene: WorldScene = null
 ## Its context.
 var ctx: DungeonContext = null
 ## The run.
 var run: RunSession = null
-## The results the end of the run handed on (DungeonScene.end_handler), in order.
+## The results the end of the run handed on (WorldScene.end_handler), in order.
 var results: Array[RunResult] = []
 ## How many times quitting was asked for.
 var quits: int = 0
@@ -38,7 +38,7 @@ func start(parent: Node, speed: float = 0.0, selection: RunSelection = null) -> 
 	var packed := load(SCENE_PATH) as PackedScene
 	if packed == null:
 		return "the dungeon scene does not load"
-	scene = packed.instantiate() as DungeonScene
+	scene = packed.instantiate() as WorldScene
 	scene.auto_start = false
 	scene.end_handler = _on_ended
 	scene.quit_handler = _on_quit
@@ -211,19 +211,6 @@ func bag_slot_of(item_id: StringName) -> int:
 		if stack != null and stack.def != null and stack.def.id == item_id:
 			return i
 	return -1
-
-
-## Presses the leave key until the leave dialog is open (at most twice: a travel onto the door stops on arrival when a
-## hostile comes into view, and then a second press asks). Returns how many presses it took, 0 when it never opened.
-func open_leave_dialog() -> int:
-	for presses in range(1, 3):
-		await ShotUtil.press_action(tree, &"leave")
-		await wait_idle()
-		if await ShotUtil.until(tree, func() -> bool: return ctx.dialogs.dialog_of(&"leave") != null, 2.0):
-			return presses
-		if not run.is_on_exit():
-			return 0
-	return 0
 
 
 ## Plays rounds by pressing the wait key until [param condition] holds or [param max_rounds] were pressed; returns

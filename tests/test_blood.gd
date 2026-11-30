@@ -612,57 +612,6 @@ func test_a_death_carries_its_killing_blow_and_its_pool() -> void:
 # --- A save mid-fight --------------------------------------------------------------------------------------------------
 
 
-func test_a_save_mid_fight_is_unchanged() -> void:
-	var full := await _leave_mid_fight(Settings.BLOOD_FULL)
-	var off := await _leave_mid_fight(Settings.BLOOD_OFF)
-	assert_true(int(full["blood"]) > 0, "blood was on the floor or in the air at the save (%d)" % int(full["blood"]))
-	assert_eq(int(off["blood"]), 0, "none at Off")
-	assert_true(not (full["profile"] as Dictionary).is_empty(), "the leave saved (%s)" % full["why"])
-	assert_eq(full["profile"], off["profile"], "the save is the same with and without the blood")
-	assert_eq(full["state"], off["state"], "and so was the run")
-
-
-# A fight on the real dungeon scene at [param level]: the hero beside the exit door strikes a Goblin a few rounds and
-# steps back onto the door, the replay part played (blood in the air and on the floor), then leaves through it. Returns {"profile": the saved
-# profile's dictionary, "state": the run's state before leaving, "blood": dots + splatters + droplets in the air}.
-func _leave_mid_fight(level: int) -> Dictionary:
-	Settings.set_value(Settings.BLOOD, level)
-	_play = PlayStage.make(tree)
-	_play.open_arena(9, 7, Vector2i(4, 3))
-	_play.spawn(&"prop.exit", Vector2i(3, 3))
-	var goblin := _play.spawn(&"enemy.goblin", Vector2i(5, 3))
-	for _i in 4:
-		if not goblin.is_alive():
-			break
-		_play.tap(KEY_RIGHT)
-		for _frame in 24:
-			_play.advance(FRAME)
-	# A step back onto the exit door (the Goblin follows or strikes), the replay still playing the fight.
-	_play.finish_replay()
-	_play.tap(KEY_LEFT)
-	for _frame in 6:
-		_play.advance(FRAME)
-	var world := _play.ctx.world
-	var blood := world.blood().dot_count() + world.blood().cells().size() + world.blood_bursts().world_count()
-	var state := RunFixture.state_text(_play.run)
-	var out := {"profile": {}, "state": state, "blood": blood, "why": ""}
-	var reason := _play.run.request_leave()
-	if reason == "":
-		var outcome := _play.run.confirm_leave()
-		if outcome.ok:
-			out["profile"] = _play.run.profile.to_dict()
-		else:
-			out["why"] = "the leave: %s" % outcome.error
-	else:
-		out["why"] = "the leave was refused: %s (hero %s, round %d, alive %s, modal %s)" % [reason, _play.hero().cell,
-				_play.round_index(), _play.hero().is_alive(), Overlay.top_modal()]
-	_play.dispose()
-	_play = null
-	DisplayScale.refresh()
-	await wait_frames(1)
-	return out
-
-
 # --- Helpers ------------------------------------------------------------------------------------------------------------
 
 

@@ -95,8 +95,8 @@ func refresh() -> void:
 		return
 	var run := _ctx.run
 	var state := _shown()
-	var profile := run.profile
-	_name.text = profile.name if profile != null else ""
+	var hero_name := HeroProgress.hero_name(run)
+	_name.text = hero_name
 	_level.text = "Level %d" % int(state["level"])
 	var dungeon := run.config.display_name if run.config != null and not run.config.display_name.is_empty() \
 			else "Dungeon"

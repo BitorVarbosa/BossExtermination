@@ -110,6 +110,13 @@ func on_boss_slain() -> void:
 	_hunters.clear()
 
 
+## BE phase B7b: raises the next undead of the mix on [param cell] at [param level], as a wave raises each member (the
+## counter moves on; the undead joins the rule's list, so the hunters' re-pick sees it), outside any wave: the timing
+## tests' crowds (GDD §18.9). Null when the spawn failed.
+func raise(cell: Vector2i, level: int) -> Entity:
+	return _raise(cell, level)
+
+
 ## The cells a wave around [param seed] takes on [param map]: up to [param wanted] free GROUND cells within Chebyshev
 ## rule.member_radius (2): the seed itself when [param with_seed], then each ring r in ALL8 order (the spokes
 ## seed + d × r first, then the ring's other cells row-major).

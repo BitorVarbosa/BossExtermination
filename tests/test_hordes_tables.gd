@@ -66,33 +66,6 @@ func test_no_window_of_the_caps_is_empty() -> void:
 	assert_eq(Spawns.windows(dungeon), [] as Array[Vector2i], "the dungeon asks no window")
 
 
-func test_a_dungeon_floor_spawns_only_the_kinds_of_its_band() -> void:
-	# Milestone 22 step 2 (DECISIONS LV7, CU5 as amended): the band replaces the cap: every enemy's range meets its
-	# floor's band (but the shrine's guardian's, LV3).
-	var seen := 0
-	for s: int in 12:
-		for f: int in 2:
-			var run := DungeonAiWorld.make_build_run(5100 + s)
-			var dfloor := FloorBuilder.build(run, f)
-			var band := run.band(f)
-			for e: Entity in DungeonAiWorld.spawned(run):
-				if e.brain == null or e.template == null or e.faction != Enums.Faction.MONSTER:
-					continue
-				seen += 1
-				# Milestone 22, after step 7 (the user's choice, LV3 amended): the guardian stands at its band's top, so
-				# it is read by its kind, rank and level, not by a level above the band (its range need not meet it).
-				var levels := DB.config.levels
-				if e.template == levels.guardian_for(band) and e.rank == Enums.Rank.STRONG \
-						and e.level == band.y + levels.guardian_offset:
-					continue
-				assert_true(e.level <= band.y, "%s above the band: only the guardian stood there" % e.template.id)
-				assert_true(Levels.fits(e.template, band), "%s (%d to %d) on floor %d meets %s" % [e.template.id,
-					e.template.level_min, e.template.level_max, f + 1, band])
-			assert_not_null(dfloor)
-			DungeonAiWorld.teardown(run)
-	assert_true(seen > 50, "the floors had enemies (%d)" % seen)
-
-
 func test_the_bestiary_and_the_champions_list_everything() -> void:
 	var problems := PackedStringArray()
 	var named := Reader.read("named.tsv", problems)

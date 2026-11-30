@@ -17,6 +17,10 @@ extends RefCounted
 ## GDD §4.10: the bubble's radius (WorldConfig.bubble_radius).
 const RADIUS := 24
 
+# The packed sort key's ranges (BE phase B7b): initiatives within ±2^19, spawn sequences and ids below 2^21.
+const _INITIATIVE_SPAN := 1 << 19
+const _FIELD_SPAN := 1 << 21
+
 ## The bubble's radius (Chebyshev, from the hero's cell); WorldSession sets it from WorldConfig.bubble_radius.
 var radius: int = RADIUS
 
@@ -76,7 +80,28 @@ static func members_of(dfloor: WorldMap, scheduler: Scheduler, center: Vector2i,
 	for e: Entity in dfloor.occupancy.within(center, bubble_radius):
 		if e.is_alive() and (e.brain != null or e.is_structure()) and scheduler.has(e):
 			out.append(e)
-	out.sort_custom(_before)
+	return _sorted(out)
+
+
+# BE phase B7b (GDD §18.8): [param actors] in [method _before]'s order. Each member's order is packed into one
+# integer key (initiative descending, then spawn sequence, then id) and the keys are sorted natively, a few times
+# faster than a scripted comparator over a hundred members; the comparator sorts when a value does not fit the key.
+static func _sorted(actors: Array[Entity]) -> Array[Entity]:
+	var keys := PackedInt64Array()
+	var by_key: Dictionary[int, Entity] = {}
+	for e: Entity in actors:
+		var initiative := Scheduler.initiative_of(e)
+		if absi(initiative) >= _INITIATIVE_SPAN or e.spawn_seq < 0 or e.spawn_seq >= _FIELD_SPAN or e.id < 0 \
+				or e.id >= _FIELD_SPAN:
+			actors.sort_custom(_before)
+			return actors
+		var key := ((_INITIATIVE_SPAN - initiative) << 42) | (e.spawn_seq << 21) | e.id
+		keys.append(key)
+		by_key[key] = e
+	keys.sort()
+	var out: Array[Entity] = []
+	for key: int in keys:
+		out.append(by_key[key])
 	return out
 
 

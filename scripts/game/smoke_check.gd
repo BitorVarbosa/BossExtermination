@@ -6,8 +6,8 @@ extends Node
 ## on the export templates, with the remapped content and the real GPU driver.
 ##
 ## It follows the real flow: the boot screen loads the content and opens the main menu; the check verifies the content
-## (DB errors, definition counts, the root config's references) and the menu, opens a dev run in the dungeon scene
-## (App.selection is null, so DungeonScene starts App.dev_selection() with a scratch profile that never saves), plays
+## (DB errors, definition counts, the root config's references) and the menu, opens the dev hunt in the world scene
+## (App.selection is null, so WorldScene starts App.dev_selection(): seed 12345, Morvath, the Warden, Standard), plays
 ## [constant ROUNDS] rounds through the presentation's entry point (PlayerInput.request_action) with a tiny built-in
 ## policy, and after every round, once the replay caught up, checks the replay (the hero's view on its cell, the shown
 ## HP) and the HUD (round, floor, HP and mana bars). It then captures the screen (to [constant ENV_SHOT] when set;
@@ -171,13 +171,13 @@ func _run() -> void:
 	if App.selection != null:
 		_fail("App.selection is set at the menu: a dev run needs none")
 		return
-	var error := get_tree().change_scene_to_file(App.dungeon_scene_path)
+	var error := get_tree().change_scene_to_file(App.world_scene_path)
 	if error != OK:
-		_fail("could not open %s (%s)" % [App.dungeon_scene_path, error_string(error)])
+		_fail("could not open %s (%s)" % [App.world_scene_path, error_string(error)])
 		return
 	if not await _wait_until(_dungeon_ready, "the dungeon scene did not start a run"):
 		return
-	var scene := get_tree().current_scene as DungeonScene
+	var scene := get_tree().current_scene as WorldScene
 	var ctx := scene.context
 	ctx.replay.event_played.connect(_on_event_played)
 	ctx.replay.caught_up.connect(_on_caught_up)
@@ -381,7 +381,7 @@ func _menu_ready() -> bool:
 
 
 func _dungeon_ready() -> bool:
-	var scene := get_tree().current_scene as DungeonScene
+	var scene := get_tree().current_scene as WorldScene
 	return scene != null and scene.is_running() and scene.context != null and not App.is_changing_scene()
 
 

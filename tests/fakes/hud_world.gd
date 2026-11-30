@@ -5,7 +5,7 @@ extends RefCounted
 ## checked headless), the hud.tscn scene, a DungeonContext holding the run, its queries, a HotbarModel loaded from the
 ## profile, a MessageLog, fake action gate and world input (they record), Targeting and LookMode nodes whose signals the
 ## tests emit, and a ReplayPlayer on a null stage with a manual clock (the tests advance or skip it). The run's
-## round_resolved feeds the replay, as DungeonScene wires it. A dev run: nothing is saved. Call [method dispose].
+## round_resolved feeds the replay, as WorldScene wires it. A dev run: nothing is saved. Call [method dispose].
 
 const HUD_SCENE := preload("res://scenes/ui/hud/hud.tscn")
 

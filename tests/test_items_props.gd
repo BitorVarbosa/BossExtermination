@@ -296,49 +296,6 @@ func test_a_pile_never_merges_two_different_rolls() -> void:
 	assert_eq(list[1].count, 2)
 
 
-func test_chests_roll_properties_on_their_own_stream() -> void:
-	var plain := _floor_loot(_config_without_smith(), 12345)
-	var rolled := _floor_loot(DB.config, 12345)
-	assert_eq(plain.size(), rolled.size())
-	var any_rolled := false
-	for i: int in rolled.size():
-		var a: ItemDef = plain[i]
-		var b: ItemDef = rolled[i]
-		assert_true(a.base() == b.base(), "the same base items as without properties (loot:<f> untouched)")
-		assert_false(a.is_rolled())
-		if b.is_rolled():
-			any_rolled = true
-			assert_true(SmithRules.is_gear(b))
-		elif SmithRules.is_gear(b) and int(b.rarity) >= Enums.Rarity.UNCOMMON:
-			fail("an Uncommon or better gear item always rolls: %s" % b.id)
-	assert_true(any_rolled, "some chest gear rolled")
-	var again := _floor_loot(DB.config, 12345)
-	for i: int in rolled.size():
-		assert_eq(ItemMods.key_of(again[i]), ItemMods.key_of(rolled[i]), "the same properties every time")
-
-
-# The chest items of the first three floors of a run of [param game] from [param run_seed], in spawn order.
-func _floor_loot(game: GameConfig, run_seed: int) -> Array[ItemDef]:
-	var out: Array[ItemDef] = []
-	for floor_index: int in 3:
-		var selection := RunSelection.make("Ana", game.default_run.id, run_seed)
-		var session := RunSession.create_dungeon(game, selection, RunFixture.kit_profile())
-		session.def_resolver = DB.get_def
-		var dfloor := FloorBuilder.build(session, floor_index)
-		for e: Entity in session.registry.live():
-			for stack: ItemStack in e.loot:
-				out.append(stack.def)
-		assert_not_null(dfloor)
-		session.dispose()
-	return out
-
-
-func _config_without_smith() -> GameConfig:
-	var copy := DB.config.duplicate() as GameConfig
-	copy.smith = null
-	return copy
-
-
 func test_vampiric_heals_its_wearer_on_a_basic_hit() -> void:
 	var fx := CombatFixture.make()
 	var hero := fx.spawn_player(Vector2i(2, 2))

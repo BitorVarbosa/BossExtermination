@@ -19,7 +19,7 @@ const EPSILON := 0.0001
 ## - no cell holds two blockers (G17); a pile never lies on the stairs or the exit door and a cell holds one pile
 ##   (G22); pile and bag stacks hold 1..max items (bag) or at least 1 (pile) of a real item, with unique bag uids;
 ## - living combatants have 0 < HP <= max and 0 <= mana <= max; corpses have no HP left;
-## - the scheduler holds exactly the floor's living turn takers;
+## - the scheduler holds exactly the floor's living turn takers (the brains, and a hunt's boss structures);
 ## - the profile's level, XP and points are coherent; the phase
 ##   matches the run's end; the tracker counts the rounds; the field of view lies inside the explored memory and holds
 ##   the player's cell; no cast scope is left open.
@@ -172,7 +172,8 @@ static func _check_scheduler(run: RunSession, dfloor: WorldMap, problems: Packed
 		where: String) -> void:
 	var takers := 0
 	for e: Entity in run.registry.live():
-		if e.brain == null or not e.is_alive():
+		# BE phase B7a: a hunt's boss structures are brainless turn takers (their aura ticks on their turn).
+		if (e.brain == null and not e.is_structure()) or not e.is_alive():
 			continue
 		takers += 1
 		if not run.turns.scheduler.has(e):
@@ -205,18 +206,22 @@ static func _check_items(run: RunSession, problems: PackedStringArray, where: St
 
 
 static func _check_progress(run: RunSession, problems: PackedStringArray, where: String) -> void:
+	# BE phase B7b: a hunt's hero keeps its progress in its HeroState (HeroProgress reads either).
+	var level := HeroProgress.level(run)
+	var xp := HeroProgress.xp(run)
+	var points := HeroProgress.points(run)
+	if level < 1 or xp < 0 or points < 0:
+		problems.append("%s: level %d, xp %d, points %d" % [where, level, xp, points])
 	var profile := run.profile
-	if profile.level < 1 or profile.xp < 0 or profile.skill_points < 0:
-		problems.append("%s: level %d, xp %d, points %d" % [where, profile.level, profile.xp, profile.skill_points])
-	if profile.strength < 0 or profile.dexterity < 0 or profile.intellect < 0:
+	if profile != null and (profile.strength < 0 or profile.dexterity < 0 or profile.intellect < 0):
 		problems.append("%s: negative attributes" % where)
 	if run.experience == null:
 		return
 	if run.experience.is_max_level():
-		if profile.xp != 0:
-			problems.append("%s: %d XP kept at the level cap" % [where, profile.xp])
-	elif profile.xp >= run.experience.xp_for_next():
-		problems.append("%s: %d XP should have reached level %d" % [where, profile.xp, profile.level + 1])
+		if xp != 0:
+			problems.append("%s: %d XP kept at the level cap" % [where, xp])
+	elif xp >= run.experience.xp_for_next():
+		problems.append("%s: %d XP should have reached level %d" % [where, xp, level + 1])
 
 
 static func _check_event(run: RunSession, ev: VisualEvent, problems: PackedStringArray, where: String) -> void:

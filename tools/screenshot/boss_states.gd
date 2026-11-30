@@ -26,8 +26,6 @@ func registry() -> Array[Dictionary]:
 				"method": "s_boss_tooltip"},
 		{"id": "boss_banner", "about": "The boss's banner on sight: BOSS, its name, Lv 50 (34.4)",
 				"method": "s_boss_banner"},
-		{"id": "boss_descent", "about": "The descent dialog to floor 9: Floor 9 · The boss · Level 50 (34.3)",
-				"method": "s_boss_descent"},
 		{"id": "boss_storm", "about": "A lightning strike over the boss's floor: the bolt and the pale flash",
 				"method": "s_boss_storm"},
 		{"id": "boss_ground", "about": "Hellfire's burning ground beside the hero and its tooltip",
@@ -77,24 +75,6 @@ func s_boss_banner(s: ShotSession) -> String:
 	if banner.lines()[0] != FloorBanner.BOSS_TEXT:
 		return "the banner reads %s" % banner.lines()[0]
 	await ShotUtil.seconds(s.tree, FloorBanner.FADE_IN + 0.3)
-	return ""
-
-
-## The descent dialog fed floor 9's facts for the fixture's hero.
-func s_boss_descent(s: ShotSession) -> String:
-	var d := await s.dungeon(0.0)
-	if d == null:
-		return s.failure
-	await d.wait_banner_gone()
-	var level := MonsterLevels.hero_level(d.run)
-	var tone := Levels.tone(50 - level, DB.config.levels)
-	var info := {"floor": 9, "band": Vector2i(45, 48), "recommended": Vector2i(45, 50), "boss": 50,
-		"party": [{"name": d.run.profile.name, "level": level, "tone": tone}], "above": true, "top_tone": tone}
-	Overlay.dialog(RunDialogs.descent_spec(info, 0, 0, false, Callable()))
-	await ShotUtil.seconds(s.tree, 0.35)
-	var dialog := Overlay.top_modal() as GameDialog
-	if dialog == null or dialog.spec.title != "Floor 9 · The boss · Level 50":
-		return "the boss's descent dialog did not open"
 	return ""
 
 

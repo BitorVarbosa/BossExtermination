@@ -348,7 +348,8 @@ func setup(entity: Entity, at_cell: Vector2i, world_pos: Vector2) -> void:
 	if entity == null:
 		return
 	is_hero = entity.body != null or (entity.kind != null and entity.kind.kind_tag == &"player")
-	uses_doll = is_hero or entity.body != null
+	# BE phase B7b: a hero without a body (the hunt's character, GDD §5) wears its template's drawing, not a doll.
+	uses_doll = entity.body != null
 	has_stats = entity.stats != null
 	faction = entity.faction
 	blocks = entity.blocks_movement

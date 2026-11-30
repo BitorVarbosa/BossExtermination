@@ -38,7 +38,7 @@ const CAPTURE_ENV := "BE_E2E_CAPTURES"
 var tree: SceneTree = null
 ## The test runner's scene (the current scene when [method open] ran).
 var runner: Node = null
-## Every result a dungeon scene handed on (DungeonScene.run_finished), in order.
+## Every result a dungeon scene handed on (WorldScene.run_finished), in order.
 var finished: Array[RunResult] = []
 ## The alpha of the dungeon scene's curtain (%CurtainRect) when each run finished: 1.0 after a saved leave's fade, the
 ## death darkening's alpha after a death.
@@ -54,7 +54,7 @@ var problems: PackedStringArray = PackedStringArray()
 var errors: PackedStringArray = PackedStringArray()
 
 var _placeholder: Node = null
-var _watched: Array[DungeonScene] = []
+var _watched: Array[WorldScene] = []
 static var _captures: int = 0
 var _run_refs: Array[WeakRef] = []
 var _scene_refs: Array[WeakRef] = []
@@ -81,14 +81,14 @@ func _setup() -> void:
 	_saved_selection = App.selection
 	_saved_result = App.last_result
 	_saved_menu_path = App.menu_scene_path
-	_saved_dungeon_path = App.dungeon_scene_path
+	_saved_dungeon_path = App.world_scene_path
 	_saved_notices = App.take_notices()
 	_saved_root_size = tree.root.size
 	_saved_settings_path = Settings.file_path
 	App.selection = null
 	App.last_result = null
 	App.menu_scene_path = App.MENU_SCENE
-	App.dungeon_scene_path = App.DUNGEON_SCENE
+	App.world_scene_path = App.WORLD_SCENE
 	delete_folder(ROOT_DIR)
 	DirAccess.make_dir_recursive_absolute(ROOT_DIR)
 	Settings.file_path = SETTINGS_PATH
@@ -116,7 +116,7 @@ func close() -> void:
 			_placeholder.get_parent().remove_child(_placeholder)
 		_placeholder.free()
 	_placeholder = null
-	for scene: DungeonScene in _watched:
+	for scene: WorldScene in _watched:
 		if is_instance_valid(scene) and scene.run_finished.is_connected(_on_run_finished):
 			scene.run_finished.disconnect(_on_run_finished)
 	_watched.clear()
@@ -124,7 +124,7 @@ func close() -> void:
 	App.selection = _saved_selection
 	App.last_result = _saved_result
 	App.menu_scene_path = _saved_menu_path
-	App.dungeon_scene_path = _saved_dungeon_path
+	App.world_scene_path = _saved_dungeon_path
 	App.take_notices()
 	for notice: Dictionary in _saved_notices:
 		App.push_notice(notice["kind"], str(notice["title"]), str(notice["text"]), notice["tone"],
@@ -167,8 +167,8 @@ func menu() -> MainMenu:
 
 
 ## The dungeon scene when it is the current scene, else null.
-func dungeon() -> DungeonScene:
-	return tree.current_scene as DungeonScene
+func dungeon() -> WorldScene:
+	return tree.current_scene as WorldScene
 
 
 ## The live run's context, or null.
@@ -211,7 +211,7 @@ func await_menu(what: String) -> MainMenu:
 ## of run_finished and the curtain's alpha go to [member finished] and [member curtain_alphas], and RunSession.run_ended
 ## snapshots the run into [member ended_runs]. (DD's
 ## weekend dailies' "A long dungeon" question went with them in BE phase A2.)
-func await_dungeon(what: String) -> DungeonScene:
+func await_dungeon(what: String) -> WorldScene:
 	var ok := await wait_until(func() -> bool:
 		var shown := dungeon()
 		return shown != null and shown.is_running() and shown.context != null and not App.is_changing_scene(),
@@ -356,7 +356,7 @@ func _park_runner() -> void:
 	tree.current_scene = _placeholder
 
 
-func _on_run_finished(result: RunResult, scene: DungeonScene) -> void:
+func _on_run_finished(result: RunResult, scene: WorldScene) -> void:
 	finished.append(result)
 	var curtain := scene.get_node_or_null(^"%CurtainRect") as ColorRect
 	curtain_alphas.append(curtain.color.a if curtain != null and curtain.visible else 0.0)

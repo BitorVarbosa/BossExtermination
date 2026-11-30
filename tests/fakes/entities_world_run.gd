@@ -3,13 +3,10 @@ extends RunSession
 ## A RunSession wired for the entities_world tests (M5) against the real neighbours: the real EntityRegistry,
 ## VisualRecorder, EntityFactory and Scheduler (through the TurnSystem) on a WorldMap drawn as text, the shipped
 ## content of DB.config, the real Experience (M6) over a fresh level-1 PlayerProfile, the real RunTracker (M10: what
-## the run summary lists as found) and the real Inventory (M8) as the hero's bag. Only the descend command
-## is overridden, so the tests pin the RunSession contract InteractAction and DescendAction rely on (ARCHITECTURE
-## §7.1, UI_DESIGN 4.12) and can count the calls, whatever M10's session does around them. Call [method dispose] at
-## the end of every test: it breaks the run's reference cycles.
-
-## What [method can_descend] answers while the run has not ended.
-var fake_descend_allowed: bool = true
+## the run summary lists as found) and the real Inventory (M8) as the hero's bag, so the tests pin the RunSession
+## contract the actions rely on (ARCHITECTURE §7.1, UI_DESIGN 4.12) whatever the session does around them (BE phase B7b
+## removed its descend override with DD's stairs). Call [method dispose] at the end of every test: it breaks the run's
+## reference cycles.
 
 
 ## A run on the floor drawn by [param rows] ("#" walls, anything else floor; WorldMap.from_text), with the shipped
@@ -46,11 +43,6 @@ func spawn_id(template_id: StringName, cell: Vector2i, opts: Dictionary = {}) ->
 ## The events recorded so far, as a batch (the recorder starts empty again).
 func take_events() -> Array[VisualEvent]:
 	return recorder.take_batch().events
-
-
-## [member fake_descend_allowed] while the run has not ended.
-func can_descend() -> bool:
-	return fake_descend_allowed and not ended
 
 
 ## Breaks every reference cycle of the run (the entities, the factory, the services).

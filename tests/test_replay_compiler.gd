@@ -372,9 +372,11 @@ func test_appendix_b7_on_a_real_round() -> void:
 
 
 func test_real_runs_compile_every_event_exactly_once_in_sequence() -> void:
-	# Milestone 22 step 1 played this on the level-free rules (RunFixture.level_free); step 2's bands (floor 1 at levels
-	# 1 to 5, DECISIONS LV7) give it back the shipped ones, on the port's floors.
-	_fx = RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game())
+	# BE phase B7b: a real hunt on its island (DD's dungeon floors went with its dungeon run), a sturdy hero so the bot
+	# plays its 200 rounds; one map, so no floor change.
+	_fx = RunFixture.hunt()
+	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(1000.0))
+	_fx.run.player.stats.hp.refill()
 	var batches: Array[VisualBatch] = [_fx.opening]
 	for _i in 200:
 		if _fx.run.ended:
@@ -400,7 +402,7 @@ func test_real_runs_compile_every_event_exactly_once_in_sequence() -> void:
 		_assert_cause_order(beats, "round %d" % batch.round_index)
 		if not failures.is_empty():
 			return
-	for kind: String in ["SPAWN", "WAVE", "LUNGE", "TICK", "FLOOR_CHANGE"]:
+	for kind: String in ["SPAWN", "WAVE", "LUNGE", "TICK"]:
 		assert_true(kinds_seen.has(kind), "the bot's run shows a %s beat (%s)" % [kind, kinds_seen.keys()])
 
 

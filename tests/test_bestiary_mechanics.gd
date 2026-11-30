@@ -163,47 +163,6 @@ func test_hurting_a_lurker_reveals_it_and_bouts_never_hide_one() -> void:
 	assert_eq(party_less.brain.hero_within(11), hero)
 
 
-func test_the_threat_caps_filter_the_pick() -> void:
-	var config := DungeonRunConfig.new()
-	assert_eq(config.threat_cap(1), -1, "no cap by default")
-	config.threat_cap_base = 10
-	config.threat_cap_per_floor = 30
-	assert_eq(config.threat_cap(1), 40)
-	assert_eq(config.threat_cap(2), 70)
-	assert_eq(config.threat_cap(4), 130)
-	var entries: Array[SpawnEntry] = []
-	for id: StringName in [&"enemy.rat2", &"enemy.ogre2", &"enemy.trollzerk", &"enemy.lich", &"enemy.icedragon"]:
-		var entry := SpawnEntry.new()
-		entry.template = DB.get_def(id) as EntityTemplate
-		entries.append(entry)
-	assert_eq(Spawner.fitting(-1, entries), entries, "no cap: the table itself")
-	assert_eq(_ids(Spawner.fitting(40, entries)), [&"enemy.rat2", &"enemy.ogre2", &"enemy.trollzerk"])
-	assert_eq(_ids(Spawner.fitting(70, entries)).size(), 5)
-
-
-func test_a_capped_dungeon_spawns_only_what_fits() -> void:
-	var game := DB.config.duplicate() as GameConfig
-	var dungeon := game.default_run.duplicate() as DungeonRunConfig
-	# A cap of 20: the shrine's guard (the Ogre, 18) is a structure's fixed template, never capped (AB16's way).
-	dungeon.threat_cap_base = 20
-	dungeon.threat_cap_per_floor = 0
-	game.default_run = dungeon
-	var configs: Array[DungeonRunConfig] = []
-	for config: DungeonRunConfig in game.run_configs:
-		configs.append(dungeon if config != null and config.id == dungeon.id else config)
-	game.run_configs = configs
-	for run_seed: int in [11, 12, 13, 14]:
-		_fx = RunFixture.make(run_seed, null, true, game)
-		var found := 0
-		for e: Entity in _fx.run.registry.live():
-			if e.brain != null and e.template != null:
-				found += 1
-				assert_true(e.template.xp_reward <= 20, "%s fits the cap of 20" % e.template.id)
-		assert_true(found > 0, "the floor still has enemies (seed %d)" % run_seed)
-		_fx.dispose()
-		_fx = null
-
-
 func test_the_tier_and_passive_lines() -> void:
 	_fx = RunFixture.make()
 	_fx.open_arena(9, 7, Vector2i(2, 3))

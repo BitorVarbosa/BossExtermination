@@ -1,13 +1,12 @@
 class_name RunSelection
 extends RefCounted
-## What the menu chose for a run (ARCHITECTURE §7.1, §8 App.selection): the profile, the dungeon type and the seed
-## (DECISIONS S7; BE phase A2 removed the daily, the bout and the descent kinds, A3 the party, the pet and the
-## payroll). It replaces Unity's AppFlow fields (saving_menus spec §2.15) and is all RunSession.create_dungeon needs to
-## know about the menu.
+## What the menu chose for a hunt (GDD §18.6 "RunSelection"; ARCHITECTURE §7.1, §8 App.selection), all
+## WorldSession.create needs: the boss (or [constant RANDOM_BOSS]), the character, the mode, the seed (u32), Auto-assign
+## and the Hunter's Gamble. It replaces Unity's AppFlow fields (saving_menus spec §2.15).
 ##
-## BE phase B7a (GDD §18.6 "RunSelection"): a hunt's choice too, all WorldSession.create needs: the boss (or
-## [constant RANDOM_BOSS]), the character, the mode, the seed (u32), Auto-assign and the Hunter's Gamble. DD's fields
-## stay for DD's run until B7b retires it; a hunt ignores them, and DD's run ignores the hunt's.
+## DD's fields (the profile, the dungeon type, the party level and the debug visit) remain for the bare arena runs of
+## the engine's tests (RunSession.create_arena); BE phase B7b retired the dungeon run that used them, and a hunt ignores
+## them. BE phase A2 removed the daily, the bout and the descent kinds, A3 the party, the pet and the payroll.
 
 ## BE (GDD §3 "Random boss"): the boss id of a Random hunt: the boss is drawn on the `boss` stream at the build.
 const RANDOM_BOSS := &"random"

@@ -103,16 +103,16 @@ func refresh() -> void:
 	var run := _run()
 	if run == null or run.player == null or run.player.stats == null:
 		return
-	var profile := run.profile
 	_drop_stale_pending()
 	# UI_DESIGN 29.1: "Aria · Level 3 · Dwarf Warrior" (the race of the body, then the class: DECISIONS AT17, AT18).
-	var parts := PackedStringArray([profile.name if profile != null else "", "Level %d" % (profile.level if profile != null
-			else 1), StatTooltips.hero_title(run)])
+	# BE phase B7b: a hunt's hero reads its HeroState (HeroProgress).
+	var parts := PackedStringArray([HeroProgress.hero_name(run), "Level %d" % HeroProgress.level(run),
+			StatTooltips.hero_title(run)])
 	_header_name.text = UiFormat.join(parts)
 	if run.experience != null and run.experience.is_max_level():
 		_header_xp.text = "MAX LEVEL"
-	elif run.experience != null and profile != null:
-		_header_xp.text = "%d/%d XP" % [profile.xp, run.experience.xp_for_next()]
+	elif run.experience != null and HeroProgress.has_hero(run):
+		_header_xp.text = "%d/%d XP" % [HeroProgress.xp(run), run.experience.xp_for_next()]
 	var left := points_left()
 	_points_label.text = ("%s to spend" % UiFormat.count_noun(left, "point")) if left > 0 else "No points to spend"
 	_points_label.theme_type_variation = &"AccentLabel" if left > 0 else &"MutedLabel"

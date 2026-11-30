@@ -1,11 +1,11 @@
 class_name RunFixture
 extends RefCounted
-## A real run for the run and turn tests (M10): RunSession.create_dungeon over the shipped content of DB.config, a profile
-## holding the starting kit (StartingKit.grant, as App.dev_profile does) and DB.get_def as the def resolver, then
-## RunSession.start. BE phase A2 removed DD's save sink, the shared stash and the daily run kind: a ladder run (the
-## fixed floor bands DD's dailies climbed) is a run of [method ladder_game]'s content. It records every signal the run emits, and can swap the
-## generated floor for a small one drawn as text ([method arena]) so a test controls exactly who stands where while
-## every service stays the real one. Call [method dispose] at the end of every test.
+## A real bare run for the engine's tests (M10; BE phase B7b): RunSession.create_arena over the shipped content of
+## DB.config, a profile holding the starting kit (StartingKit.grant, as App.dev_profile does) and DB.get_def as the def
+## resolver, then RunSession.start (the profile's hero on an open arena). BE phase B7b retired DD's dungeon run (its
+## floors, the descend and the leave): the tests draw the arena they need ([method arena], [method open_arena]) so a test
+## controls exactly who stands where while every service stays the real one; the hunt's own tests use HuntFixture.
+## It records every signal the run emits. Call [method dispose] at the end of every test.
 
 ## The run seed of the default fixture (generation is pinned by M9's golden floors for it).
 const SEED := 12345
@@ -22,8 +22,6 @@ var opening: VisualBatch
 var batches: Array[VisualBatch] = []
 ## Every result run_ended emitted, in order.
 var results: Array[RunResult] = []
-## Every LeaveInfo leave_requested emitted, in order.
-var leave_infos: Array[LeaveInfo] = []
 ## Every message_logged line, in order.
 var messages: PackedStringArray = PackedStringArray()
 ## How many times profile_changed was emitted.
@@ -100,15 +98,29 @@ static func make(run_seed: int = SEED, source: PlayerProfile = null, start: bool
 	var config := game if game != null else DB.config
 	fx.stored = source if source != null else kit_profile()
 	var selection := RunSelection.make(fx.stored.name, config.default_run.id, run_seed)
-	fx.run = RunSession.create_dungeon(config, selection, fx.stored)
+	fx.run = RunSession.create_arena(config, selection, fx.stored)
 	fx.run.def_resolver = DB.get_def
 	fx.run.round_resolved.connect(fx._on_round_resolved)
 	fx.run.run_ended.connect(fx._on_run_ended)
-	fx.run.leave_requested.connect(fx._on_leave_requested)
 	fx.run.message_logged.connect(fx._on_message_logged)
 	fx.run.profile_changed.connect(fx._on_profile_changed)
 	if start:
 		fx.opening = fx.run.start()
+	return fx
+
+
+## BE phase B7b: a fixture over a real hunt instead of a bare run: WorldSession.create of [param run_seed] (Morvath, the
+## Warden, Standard: HuntFixture.selection) over DB.get_def and DB.config, started on its island, recording every
+## signal the run emits. For the tests that need a real map full of creatures (the replay over many bot rounds); the
+## arena helpers do not apply (the hunt's modules hold the island's entities). [member stored] stays null.
+static func hunt(run_seed: int = SEED) -> RunFixture:
+	var fx := RunFixture.new()
+	fx.run = WorldSession.create(HuntFixture.selection(run_seed), DB.get_def, DB.config)
+	fx.run.round_resolved.connect(fx._on_round_resolved)
+	fx.run.run_ended.connect(fx._on_run_ended)
+	fx.run.message_logged.connect(fx._on_message_logged)
+	fx.run.profile_changed.connect(fx._on_profile_changed)
+	fx.opening = fx.run.start()
 	return fx
 
 
@@ -271,7 +283,6 @@ func dispose() -> void:
 	if run == null:
 		return
 	for pair: Array in [[run.round_resolved, _on_round_resolved], [run.run_ended, _on_run_ended],
-			[run.leave_requested, _on_leave_requested],
 			[run.message_logged, _on_message_logged], [run.profile_changed, _on_profile_changed]]:
 		var sig: Signal = pair[0]
 		var handler: Callable = pair[1]
@@ -287,10 +298,6 @@ func _on_round_resolved(batch: VisualBatch) -> void:
 
 func _on_run_ended(result: RunResult) -> void:
 	results.append(result)
-
-
-func _on_leave_requested(info: LeaveInfo) -> void:
-	leave_infos.append(info)
 
 
 func _on_message_logged(line: String, _tone: StringName) -> void:

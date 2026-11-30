@@ -100,7 +100,6 @@ func test_wait_is_always_valid_and_records_nothing() -> void:
 	assert_eq(wait.validate(_run, null), "", "valid even without an actor (the AI fallback)")
 	wait.execute(_run, hero)
 	assert_eq(_run.take_events().size(), 0)
-	assert_false(wait.ends_round())
 	assert_eq(hero.cell, Vector2i(2, 2))
 
 
@@ -636,35 +635,6 @@ func test_items_sharing_an_id_share_a_stack_on_the_floor() -> void:
 
 # --- Descend ------------------------------------------------------------------------------------------------------
 
-func test_descend_rules() -> void:
-	_make(OPEN)
-	var hero := _run.spawn_player(Vector2i(2, 2))
-	var descend := DescendAction.new()
-	assert_true(descend.ends_round())
-	assert_eq(descend.validate(_run, hero), "There are no stairs here.")
-	_run.spawn_id(&"prop.stairs", Vector2i(2, 2))
-	assert_eq(descend.validate(_run, hero), "")
-	_run.fake_descend_allowed = false
-	assert_eq(descend.validate(_run, hero), DescendAction.CANNOT_REASON)
-	_run.fake_descend_allowed = true
-	assert_false(_run.pending_descend)
-	_run.take_events()
-	descend.execute(_run, hero)
-	assert_true(_run.pending_descend, "the turn system descends after the action (§7.10)")
-	assert_eq(_run.take_events().size(), 0, "a descend records nothing itself")
-
-
-func test_descend_accepts_the_floor_stairs_cell() -> void:
-	_make(OPEN)
-	var hero := _run.spawn_player(Vector2i(4, 3))
-	_run.current_floor.has_stairs = true
-	_run.current_floor.stairs = Vector2i(4, 3)
-	assert_eq(DescendAction.new().validate(_run, hero), "")
-	assert_true(DescendAction.on_stairs(_run.current_floor, hero))
-	_run.current_floor.has_stairs = false
-	assert_eq(DescendAction.new().validate(_run, hero), "There are no stairs here.")
-
-
 # --- Every action -------------------------------------------------------------------------------------------------
 
 func test_validation_never_changes_anything() -> void:
@@ -678,7 +648,7 @@ func test_validation_never_changes_anything() -> void:
 	var uid := hero.inventory.stack_at(0).uid
 	var actions: Array[Action] = [
 		WaitAction.new(), MoveAction.new(Vector2i(2, 3)), InteractAction.new(chest.id),
-		PickupAction.new(), DropAction.new(uid, 1), DescendAction.new(),
+		PickupAction.new(), DropAction.new(uid, 1),
 	]
 	for action: Action in actions:
 		var action_script: Script = action.get_script()
@@ -690,7 +660,6 @@ func test_validation_never_changes_anything() -> void:
 	assert_eq(chest.loot.size(), 1)
 	assert_true(chest.is_alive())
 	assert_eq(_run.current_floor.occupancy.pile_at(Vector2i(2, 2)).pile.size(), 1)
-	assert_false(_run.pending_descend)
 	assert_eq(_run.profile.xp, 0)
 
 

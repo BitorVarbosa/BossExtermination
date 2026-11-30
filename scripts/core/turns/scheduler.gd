@@ -9,29 +9,37 @@ extends RefCounted
 ## The initiative is the taker's template value (every shipped enemy has 0, so actors act in spawn order). Two takers
 ## with the same initiative and the same spawn sequence (only unregistered test entities) keep their registration
 ## order here, so [method ordered] is a total order and never depends on the sort algorithm.
+##
+## BE phase B7b (GDD §18.8): a set beside the list answers [method has] in constant time (the activity bubble asks it
+## for every entity of its box each round, and an island schedules a few hundred takers).
 
 var _actors: Array[Entity] = []
+# The same takers as a set (BE phase B7b).
+var _index: Dictionary[Entity, bool] = {}
 
 
 ## Proposed: registers [param e] as a turn taker (ignored when null or already registered).
 func add(e: Entity) -> void:
-	if e != null and not _actors.has(e):
+	if e != null and not _index.has(e):
 		_actors.append(e)
+		_index[e] = true
 
 
 ## Proposed: unregisters [param e] (no-op when it is not registered).
 func remove(e: Entity) -> void:
-	_actors.erase(e)
+	if _index.erase(e):
+		_actors.erase(e)
 
 
 ## Proposed: unregisters every taker (floor change, ARCHITECTURE §7.10).
 func clear() -> void:
 	_actors.clear()
+	_index.clear()
 
 
 ## Proposed: true when [param e] is registered.
 func has(e: Entity) -> bool:
-	return _actors.has(e)
+	return _index.has(e)
 
 
 ## Proposed: the number of registered takers.

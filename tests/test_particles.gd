@@ -487,26 +487,6 @@ func test_the_gold_row_shows_the_true_value_after_the_coins_land() -> void:
 	assert_eq(header.texts()["gold"], "Gold %d" % _stage.run.purse())
 
 
-func test_a_leave_mid_flight_banks_the_true_value() -> void:
-	Settings.set_value(Settings.PARTICLES, Settings.PARTICLES_FULL)
-	var gold := DB.item(&"item.gold")
-	_pile_stage([ItemStack.new(gold, 30)] as Array[ItemStack], true)
-	var header := _stage.ctx.hud.sidebar().header()
-	var treasury := _stage.run.profile.gold
-	var before := _stage.run.purse()
-	_stage.tap(KEY_RIGHT)
-	assert_true(_until_flying(), "the coins fly")
-	assert_true(_stage.run.is_on_exit(), "the hero stands on the exit door")
-	assert_eq(header.shown_gold(), before, "mid-flight the row still shows the old purse")
-	_stage.finish_replay()
-	assert_eq(_stage.run.request_leave(), "")
-	var outcome := _stage.run.confirm_leave()
-	assert_true(outcome.ok, outcome.error)
-	# BE phase A2: nothing is saved; the leave banks the purse into the hero's treasury.
-	var saved := _stage.run.profile
-	assert_true(saved.gold >= treasury + before + 30, "the treasury holds the purse with the flying gold (%d)" % saved.gold)
-
-
 func test_xp_orbs_fill_the_bar_when_they_land() -> void:
 	Settings.set_value(Settings.PARTICLES, Settings.PARTICLES_FULL)
 	_stage = PlayStage.make(tree)

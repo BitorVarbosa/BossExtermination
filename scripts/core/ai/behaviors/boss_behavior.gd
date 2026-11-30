@@ -89,7 +89,7 @@ static func _summons_of(brain: EnemyBrain) -> int:
 	if me == null or brain.run == null or brain.run.registry == null:
 		return 0
 	var count := 0
-	for e: Entity in brain.run.registry.live():
+	for e: Entity in brain.run.registry.summons_of(me.id):
 		if e != null and e.is_alive() and e.is_summon and e.summoner_id == me.id:
 			count += 1
 	return count

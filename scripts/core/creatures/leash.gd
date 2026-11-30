@@ -150,13 +150,14 @@ static func recover(e: Entity, run: RunSession) -> int:
 		return 0
 	if e.home == Entity.NO_CELL:
 		return 0
-	if not e.evading:
-		if e.provoked or (e.brain != null and e.brain.noticed) or has_harmful(e):
-			return 0
+	# BE phase B7b (GDD §18.8): the full-HP check first (most creatures, every turn); the rule is unchanged.
 	var hp := e.stats.hp
 	var top := hp.maximum()
 	if hp.current >= top:
 		return 0
+	if not e.evading:
+		if e.provoked or (e.brain != null and e.brain.noticed) or has_harmful(e):
+			return 0
 	var amount := maxi(1, floori(top * RECOVER_SHARE))
 	var healed := roundi(hp.heal(float(amount)))
 	if healed > 0 and run != null and run.recorder != null:

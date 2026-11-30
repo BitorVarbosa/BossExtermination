@@ -17,10 +17,7 @@ extends RefCounted
 static func at(dfloor: WorldMap, c: Vector2i) -> Entity:
 	if dfloor == null:
 		return null
-	for e: Entity in dfloor.occupancy.at(c):
-		if e != null and e.hazard != null and e.is_alive():
-			return e
-	return null
+	return dfloor.occupancy.hazard_at(c)
 
 
 ## Leaves hazards of [param template] on the walkable [param cells] of [param dfloor] (the cast's floor) for [param rounds]

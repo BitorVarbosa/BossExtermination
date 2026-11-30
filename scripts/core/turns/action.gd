@@ -22,7 +22,3 @@ func validate(_run: RunSession, _actor: Entity) -> String:
 func execute(_run: RunSession, _actor: Entity) -> void:
 	pass
 
-
-## Virtual: true only for DescendAction, which ends the round at once (DECISIONS G6, ARCHITECTURE §6.1 step 4).
-func ends_round() -> bool:
-	return false

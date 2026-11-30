@@ -5,15 +5,15 @@ extends Action
 ##   chest is gone, so the player sees it glow by its rarity and chooses whether to take it (DECISIONS UL1, the user's
 ##   word of 2026-11-14; it went straight to the bag before, G21's overflow pile aside); its gold goes to the purse at
 ##   once (GU2); the player gains its interact_xp; OPEN, then the chest despawns and the pile spawns.
-## A pillar or a pile is not interactable, and the stairs and the exit door have DescendAction and
-## RunSession.request_leave instead (G6, S3), so those are refused with a reason. Unity's chest dropped a pile the
+## A pillar or a pile is not interactable, and the stairs and the exit door (DD's, retired with its dungeon run in BE
+## phase B7b) are refused with a reason. Unity's chest dropped a pile the
 ## player had to click again and picked its item by registry index (entities spec §2.20, Q5).
 
 ## The refusal for a missing, dead or non-interactable target (UI_DESIGN 6.12).
 const NOTHING_REASON := "There is nothing here to use."
-## The refusal for the stairs, which DescendAction uses.
+## The refusal for the stairs (DD's; none stand on the island).
 const STAIRS_REASON := "Step onto the stairs to go down."
-## The refusal for the exit door, which RunSession.request_leave uses.
+## The refusal for the exit door (DD's; none stands on the island).
 const EXIT_REASON := "Step onto the exit to leave the dungeon."
 ## The refusal of a diagonal bump between two wall corners (DECISIONS G13; UI_DESIGN 6.12).
 const CORNER_REASON := "You can't squeeze between the walls."

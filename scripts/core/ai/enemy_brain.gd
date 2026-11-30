@@ -51,6 +51,9 @@ const PURSUIT_FACTOR := 1.5
 ## Proposed: the expansion limit of the entity-blocked chase search. A goal walled in by other entities explores its
 ## whole region; past this limit the entity-ignoring fallback decides (G27). No 28 x 28 floor reaches it.
 const CHASE_MAX_EXPLORED := 512
+## BE phase B7b (GDD §18.8): a followed chase path longer than the Chebyshev distance to its goal plus this many cells
+## is searched again (it was found around a crowd that has moved since, or the goal kept stepping away).
+const CHASE_DETOUR := 4
 ## Proposed: the colour of the "!" and "?" popups, UI_DESIGN 9.1 [code]warning[/code] (#F0943C).
 const ALERT_COLOR := Color(0.9411765, 0.5803922, 0.23529412)
 ## Proposed: the popup over an enemy that notices the player.
@@ -105,6 +108,18 @@ var roam_goal: Vector2i = Entity.NO_CELL
 var roam_wait: int = -1
 ## BE (GDD §11.3): roam steps in a row that found no step (Roaming.FAILS_FOR_NEW_GOAL picks a new goal).
 var roam_fails: int = 0
+## BE phase B7b (GDD §18.8): the rest of its roam walk toward [member roam_goal] (the cells after the step taken, the
+## goal last), which Roaming follows while the next cell stays free instead of searching a path every turn.
+var roam_path: Array[Vector2i] = []
+## BE phase B7b: the cells after the first step of the path the last [method step_toward] found (empty when it found
+## none); Roaming keeps them as [member roam_path].
+var route_rest: Array[Vector2i] = []
+## BE phase B7b (GDD §18.8): the rest of its windowed chase path (the cells after the step taken) toward
+## [member chase_goal]; the chase follows it while its next cell stays free and the hero's last known cell is that goal
+## or one step past it, instead of searching again every turn ([method _follow_chase]).
+var chase_path: Array[Vector2i] = []
+## BE phase B7b: the goal of [member chase_path] (Entity.NO_CELL for none).
+var chase_goal: Vector2i = Entity.NO_CELL
 
 # BE (GDD §11.5): true once "The Stag is cornered!" was logged in this flee.
 var _cornered_logged: bool = false
@@ -603,13 +618,14 @@ func pick_ready_skill(min_range: int, max_range: int) -> SkillDef:
 	return null
 
 
-## BE phase B3 (GDD §11.5 Summoner): how many of its own summons are alive (the run's registry, summoner_id).
+## BE phase B3 (GDD §11.5 Summoner): how many of its own summons are alive (the run's registry, summoner_id; B7b: its
+## summons index, EntityRegistry.summons_of).
 func summons_alive() -> int:
 	if self_entity == null or run == null or run.registry == null:
 		return 0
 	var alive := 0
-	for e: Entity in run.registry.live():
-		if e.summoner_id == self_entity.id and e.is_alive():
+	for e: Entity in run.registry.summons_of(self_entity.id):
+		if e.is_alive():
 			alive += 1
 	return alive
 
@@ -667,6 +683,7 @@ func forget() -> void:
 ## occupied; with [param avoid_hazards], hazard cells are blocked as roaming and fleeing paths treat them), or null when
 ## no step is free. [param max_explored] > 0 searches only the window of [param window] with that cap (a roam path:
 ## Roaming's box and 64 expansions); 0 searches Pathfinder.find_path_window's window (512 then 2,048).
+## BE phase B7b (GDD §18.8): the window's blockers are read once from Occupancy's buckets ([method blocker_mask]).
 func step_toward(goal: Vector2i, avoid_hazards: bool, window: Rect2i = Rect2i(), max_explored: int = 0) -> Action:
 	var dfloor := _floor()
 	if not _can_walk() or dfloor == null or goal == self_entity.cell:
@@ -675,13 +692,34 @@ func step_toward(goal: Vector2i, avoid_hazards: bool, window: Rect2i = Rect2i(),
 	var path: Array[Vector2i] = []
 	var found := false
 	if max_explored > 0:
-		found = Pathfinder.find_path_in(dfloor, self_entity.cell, goal, blocked, true, path, window, max_explored) \
-				== Pathfinder.FOUND
+		found = Pathfinder.find_path_in(dfloor, self_entity.cell, goal, blocked, true, path, window, max_explored,
+				blocker_mask(window, avoid_hazards)) == Pathfinder.FOUND
 	else:
-		found = Pathfinder.find_path_window(dfloor, self_entity.cell, goal, blocked, true, path)
+		var around := Pathfinder.window_for(dfloor, self_entity.cell, goal)
+		found = Pathfinder.find_path_window(dfloor, self_entity.cell, goal, blocked, true, path,
+				Pathfinder.WINDOW_MARGIN, blocker_mask(around, avoid_hazards))
+	route_rest.clear()
 	if found and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
+		route_rest.assign(path.slice(1))
 		return MoveAction.new(path[0])
 	return null
+
+
+## BE phase B7b (GDD §18.8): the dynamic blockers of [param window] as a Pathfinder mask (Pathfinder.mask_of), read
+## from Occupancy's buckets in one pass: the cells of the blocking entities other than itself and, with
+## [param avoid_hazards], of the living hazards; the answers [method _blocked_by_other] and
+## [method _blocked_avoiding_hazards] give cell by cell.
+func blocker_mask(window: Rect2i, avoid_hazards: bool) -> PackedByteArray:
+	var cells: Array[Vector2i] = []
+	var dfloor := _floor()
+	if dfloor == null:
+		return PackedByteArray()
+	for e: Entity in dfloor.occupancy.in_box(window):
+		if e == self_entity:
+			continue
+		if e.blocks_cell() or (avoid_hazards and e.hazard != null and e.is_alive()):
+			cells.append(e.cell)
+	return Pathfinder.mask_of(window, cells)
 
 
 ## BE phase B3: records the alert POPUP [param popup_text] over it and the LOG [param line] (both carrying its entity
@@ -821,18 +859,60 @@ func _hearing() -> int:
 # BE phase B3 (GDD §18.8, §4.10): [method chase_step] for an island creature: a director hunter far from the hero takes
 # the greedy far-mover step; otherwise the windowed path with entities blocking (the occupied goal allowed), then the
 # entity-ignoring one, each taken only when its first cell is free.
+# BE phase B7b (GDD §18.8): a path found is kept and followed while it holds ([method _follow_chase]).
 func _chase_windowed(dfloor: WorldMap) -> Action:
 	if self_entity.director_hunter and _has_player() and distance > far_step_beyond:
+		chase_path.clear()
 		var far := FarMover.next_cell(dfloor, self_entity, player.cell)
 		return MoveAction.new(far) if far != Entity.NO_CELL else wait()
+	var cached := _follow_chase(dfloor)
+	if cached != null:
+		return cached
 	var path: Array[Vector2i] = []
-	if Pathfinder.find_path_window(dfloor, self_entity.cell, last_seen, _blocked_by_other, true, path) \
+	var window := Pathfinder.window_for(dfloor, self_entity.cell, last_seen)
+	if Pathfinder.find_path_window(dfloor, self_entity.cell, last_seen, _blocked_by_other, true, path,
+			Pathfinder.WINDOW_MARGIN, blocker_mask(window, false)) \
 			and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
+		_keep_chase(path)
 		return MoveAction.new(path[0])
 	if Pathfinder.find_path_window(dfloor, self_entity.cell, last_seen, Callable(), true, path) \
 			and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
+		_keep_chase(path)
 		return MoveAction.new(path[0])
+	chase_path.clear()
 	return wait()
+
+
+# BE phase B7b (GDD §18.8): keeps [param path] (its first step taken now) as the chase toward [member last_seen].
+func _keep_chase(path: Array[Vector2i]) -> void:
+	chase_path.assign(path.slice(1))
+	chase_goal = last_seen
+
+
+# BE phase B7b (GDD §18.8): the next step of the kept chase path, or null (and the path dropped) when it no longer
+# holds: the hero's last known cell moved more than one step from its goal (one step: the path grows by that cell),
+# the path is more than [constant CHASE_DETOUR] cells longer than the way straight there, or its next cell is not a
+# free neighbour it can step to. The goal itself (the hero's cell) is never stepped onto: the step before it is the
+# chaser's last, and [method can_melee] decides from there.
+func _follow_chase(dfloor: WorldMap) -> Action:
+	if chase_path.is_empty():
+		return null
+	if chase_goal != last_seen:
+		if Dir8.chebyshev(chase_goal, last_seen) != 1:
+			chase_path.clear()
+			return null
+		chase_path.append(last_seen)
+		chase_goal = last_seen
+	if chase_path.size() > Dir8.chebyshev(self_entity.cell, last_seen) + CHASE_DETOUR:
+		chase_path.clear()
+		return null
+	var next := chase_path[0]
+	if next == last_seen or Dir8.chebyshev(next, self_entity.cell) != 1 \
+			or not dfloor.can_step(self_entity.cell, next, self_entity):
+		chase_path.clear()
+		return null
+	chase_path.remove_at(0)
+	return MoveAction.new(next)
 
 
 # The one-step plan of a cast of [param skill] at [param aim] (its own cell for a SELF skill), naming the combatant on

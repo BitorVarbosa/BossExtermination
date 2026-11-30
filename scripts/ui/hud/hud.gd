@@ -104,7 +104,7 @@ func _process(_delta: float) -> void:
 
 ## Proposed: Binds every part and connects to what the HUD follows: ReplayPlayer (event_played, batch_finished,
 ## busy_changed, floor_entered), RunSession (message_logged, profile_changed), Targeting, LookMode,
-## PlayerInput (buffer_changed) and Travel (status_changed). DungeonScene calls it after RunSession.start().
+## PlayerInput (buffer_changed) and Travel (status_changed). WorldScene calls it after RunSession.start().
 func bind(ctx: DungeonContext) -> void:
 	_ctx = ctx
 	if ctx == null or ctx.run == null:
@@ -223,7 +223,7 @@ func feature_chip() -> FeatureChip:
 	return _chip
 
 
-## Proposed: The one-time tips (DungeonScene puts it in the context).
+## Proposed: The one-time tips (WorldScene puts it in the context).
 func tips() -> Tips:
 	return _tips
 
@@ -275,7 +275,7 @@ func log_round() -> int:
 	return round_index
 
 
-## Proposed: Shows the floor banner (DungeonScene at run start; the replay's floor_entered after a descent).
+## Proposed: Shows the floor banner (WorldScene at run start; the replay's floor_entered after a descent).
 func show_floor_banner() -> void:
 	if _ctx == null or _ctx.run == null:
 		return
@@ -481,13 +481,13 @@ func _on_level_up(level: int) -> void:
 	var at_max := curve != null and level >= curve.max_level
 	var next_xp := 0
 	var next_max := curve.xp_for_next(level) if curve != null else 1
-	if _pending_level_ups == 0 and level == run.profile.level:
-		next_xp = run.profile.xp
+	if _pending_level_ups == 0 and level == HeroProgress.level(run):
+		next_xp = HeroProgress.xp(run)
 	_shown_xp = next_xp
 	_sidebar.vitals().play_level_up(next_xp, next_max, at_max)
 	_sidebar.header().set_level(level)
 	_sidebar.header().flash_level()
-	var points := run.profile.skill_points
+	var points := HeroProgress.points(run)
 	_sidebar.commands().set_points_badge(points)
 	var key := UiFormat.action_text(&"toggle_character")
 	var line := "Level %d!" % level
@@ -548,8 +548,8 @@ func _on_flight_started(flight_id: int, kind: StringName, amount: int) -> void:
 			flight["held"] = true
 		ReplayBursts.FLY_XP:
 			var run := _ctx.run if _ctx != null else null
-			if run != null and run.profile != null and _pending_level_ups == 0 and _shown_level == run.profile.level \
-					and run.profile.xp - _held_xp - amount >= 0:
+			if run != null and HeroProgress.has_hero(run) and _pending_level_ups == 0 \
+					and _shown_level == HeroProgress.level(run) and HeroProgress.xp(run) - _held_xp - amount >= 0:
 				_held_xp += amount
 				flight["held"] = true
 	_flights[flight_id] = flight
@@ -870,20 +870,20 @@ func _on_world_drop_refused(_payload: SlotPayload, reason: String) -> void:
 func _sync_shown_from_run() -> void:
 	var run := _ctx.run
 	_shown_round = run.turns.round_index if run.turns != null else 0
-	_shown_level = run.profile.level if run.profile != null else 1
-	_shown_xp = run.profile.xp if run.profile != null else 0
+	_shown_level = HeroProgress.level(run)
+	_shown_xp = HeroProgress.xp(run)
 	_shown_floor = run.floor_index
 
 
 func _refresh_xp(animate: bool) -> void:
 	var run := _ctx.run
-	if run.profile == null:
+	if not HeroProgress.has_hero(run):
 		return
 	var at_max := run.experience != null and run.experience.is_max_level()
 	var next := run.experience.xp_for_next() if run.experience != null else 1
-	_shown_xp = run.profile.xp
+	_shown_xp = HeroProgress.xp(run)
 	# DECISIONS JU11: the bar waits for the XP orbs still flying to it.
-	_sidebar.vitals().set_xp(maxi(0, run.profile.xp - _held_xp), next, at_max, animate)
+	_sidebar.vitals().set_xp(maxi(0, HeroProgress.xp(run) - _held_xp), next, at_max, animate)
 
 
 func _refresh_regen() -> void:
@@ -899,7 +899,7 @@ func _refresh_regen() -> void:
 func _refresh_badges() -> void:
 	var run := _ctx.run
 	var commands := _sidebar.commands()
-	commands.set_points_badge(run.profile.skill_points if run.profile != null else 0)
+	commands.set_points_badge(HeroProgress.points(run))
 	var bag := run.player.inventory if run.player != null else null
 	commands.set_bag_full(bag != null and bag.is_full())
 
@@ -949,7 +949,8 @@ static func feature_for(run: RunSession) -> Dictionary:
 	var hero := run.player
 	var dfloor := run.current_floor
 	var feature := dfloor.occupancy.feature_at(hero.cell)
-	if feature != null and feature.interact == Enums.InteractKind.STAIRS_DOWN and run.can_descend():
+	if feature != null and feature.interact == Enums.InteractKind.STAIRS_DOWN \
+			and run.floor_index < run.floor_count() - 1:
 		return {"text": "Go down to floor %d" % (run.floor_index + 2), "action": &"descend"}
 	if feature != null and feature.interact == Enums.InteractKind.EXIT:
 		return {"text": "Leave the dungeon", "action": &"leave"}

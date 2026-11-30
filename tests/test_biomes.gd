@@ -151,55 +151,6 @@ func test_fitting_keeps_the_order_and_the_whole_list_when_every_entry_fits() -> 
 	assert_eq(BiomeEntry.fitting(plain, 1), plain, "a list with no min_floor is the whole list")
 
 
-func test_an_entry_waits_for_its_floor() -> void:
-	var config := DB.config.default_run.duplicate() as DungeonRunConfig
-	config.floor_count = 4
-	var biomes: Array[BiomeEntry] = [_entry(&"biome.ruins", 1.0, 0), _entry(&"biome.lair", 1000.0, 3)]
-	config.biomes = biomes
-	var rooms: Array[BiomeEntry] = [_entry(&"biome.ossuary", 1.0, 3)]
-	config.room_biomes = rooms
-	config.room_biome_chance = 1.0
-	var ruins := DB.get_def(&"biome.ruins") as BiomeDef
-	var lair := DB.get_def(&"biome.lair") as BiomeDef
-	var ossuary := DB.get_def(&"biome.ossuary") as BiomeDef
-	var rooms_stamped := 0
-	for s: int in 6:
-		for f: int in 4:
-			var run := DungeonAiWorld.make_build_run(7100 + s, config)
-			var dfloor := FloorBuilder.build(run, f)
-			if f < 2:
-				assert_eq(dfloor.biomes[0], ruins, "floor %d: the lair waits for floor 3" % (f + 1))
-				assert_false(dfloor.biomes.has(ossuary), "floor %d: the ossuary rooms wait too" % (f + 1))
-			else:
-				assert_eq(dfloor.biomes[0], lair, "floor %d: the heavy lair is drawn" % (f + 1))
-				rooms_stamped += int(dfloor.biomes.has(ossuary))
-			DungeonAiWorld.teardown(run)
-	assert_true(rooms_stamped > 0, "the ossuary stamps rooms from floor 3")
-
-
-
-func test_the_biome_never_moves_the_terrain() -> void:
-	var plain := DB.config.default_run.duplicate() as DungeonRunConfig
-	var one: Array[BiomeEntry] = [_entry(&"biome.ruins", 1.0, 0)]
-	plain.biomes = one
-	var abyssal := DB.config.default_run.duplicate() as DungeonRunConfig
-	var other: Array[BiomeEntry] = [_entry(&"biome.abyss", 1.0, 0)]
-	abyssal.biomes = other
-	var rooms: Array[BiomeEntry] = [_entry(&"biome.crypt", 1.0, 0), _entry(&"biome.hive", 1.0, 0)]
-	abyssal.room_biomes = rooms
-	for s: int in 4:
-		for f: int in 2:
-			var a_run := DungeonAiWorld.make_build_run(7200 + s, plain)
-			var b_run := DungeonAiWorld.make_build_run(7200 + s, abyssal)
-			var a := FloorBuilder.build(a_run, f)
-			var b := FloorBuilder.build(b_run, f)
-			assert_eq(b.terrain, a.terrain, "seed %d floor %d: the cells" % [s, f])
-			assert_eq(b.rooms, a.rooms, "the rooms")
-			assert_eq([b.spawn, b.exit, b.stairs], [a.spawn, a.exit, a.stairs], "the spawn, exit and stairs")
-			DungeonAiWorld.teardown(a_run)
-			DungeonAiWorld.teardown(b_run)
-
-
 ## DECISIONS CU71: a biome that mixes two tile families gives its main family 80 % of the cells; a list of one
 ## family draws exactly as before (TerrainView.variant_index).
 func test_a_mixed_biome_s_main_family_takes_most_cells() -> void:

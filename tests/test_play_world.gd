@@ -395,20 +395,6 @@ func test_the_look_tooltip_names_the_look_keys() -> void:
 	assert_true(hover.footer.begins_with("CLICK: "), hover.footer)
 
 
-func test_less_than_travels_to_the_door_and_greater_than_explains() -> void:
-	var door := _stage.fx.interactable(Enums.InteractKind.EXIT)
-	assert_not_null(door)
-	var stairs := _stage.fx.interactable(Enums.InteractKind.STAIRS_DOWN)
-	if stairs != null and not stairs.seen:
-		_stage.tap(KEY_PERIOD, true)
-		assert_true(_stage.ui_log.has_line(RunQueries.STAIRS_UNKNOWN_REASON) or _stage.ctx.travel.is_active(),
-				"> before the stairs were seen explains itself")
-	_stage.ctx.travel.stop()
-	if _stage.hero().cell != door.cell:
-		_stage.tap(KEY_COMMA, true)
-		assert_true(_stage.ctx.travel.is_active() or Overlay.has_modal(), "< from afar travels to the door")
-
-
 func test_e_in_look_mode_ends_look_mode_before_the_direction_prompt() -> void:
 	# Wave-5 fix (6.7 and its amendment: the direction prompt sits between look mode and the movers): look mode and the
 	# prompt both read the arrows and Esc. An ambiguous e in look mode opened the prompt under look mode, so Right opened

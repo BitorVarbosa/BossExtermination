@@ -16,6 +16,9 @@ var _order: Array[Entity] = []
 var _retired: Dictionary[int, Entity] = {}
 # The last id handed out; ids and spawn_seq both count from it and it is never reset.
 var _last_id: int = 0
+# BE phase B7b (GDD §18.8 "per-kind indexes"): the entities registered with a summoner (Entity.summoner_id, set at
+# their spawn), by the summoner's id, in registration order; [method summons_of] reads it instead of a registry scan.
+var _summons: Dictionary[int, Array] = {}
 
 
 ## Registers [param e]: assigns the next id and spawn_seq and returns the id. An entity already registered here keeps
@@ -35,6 +38,10 @@ func register(e: Entity) -> int:
 	e.spawn_seq = _last_id
 	_by_id[e.id] = e
 	_order.append(e)
+	if e.summoner_id != 0:
+		if not _summons.has(e.summoner_id):
+			_summons[e.summoner_id] = []
+		_summons[e.summoner_id].append(e)
 	return e.id
 
 
@@ -65,6 +72,8 @@ func remove(e: Entity) -> void:
 	_by_id.erase(e.id)
 	_order.erase(e)
 	_retired[e.id] = e
+	if e.summoner_id != 0 and _summons.has(e.summoner_id):
+		_summons[e.summoner_id].erase(e)
 
 
 ## Unregisters every entity except [param keep] (the player on a floor change, ARCHITECTURE §7.10); ids and spawn_seq
@@ -96,6 +105,18 @@ func clear_except_all(keep: Array[Entity]) -> void:
 	for e: Entity in kept:
 		_by_id[e.id] = e
 		_order.append(e)
+
+
+## BE phase B7b (GDD §18.8 "per-kind indexes"): the registered, not REMOVED entities spawned as summons of
+## [param summoner_id] (Entity.summoner_id), in registration order; from the index, not a scan of the registry.
+func summons_of(summoner_id: int) -> Array[Entity]:
+	var out: Array[Entity] = []
+	if summoner_id == 0 or not _summons.has(summoner_id):
+		return out
+	for e: Entity in _summons[summoner_id]:
+		if e.summoner_id == summoner_id and e.life != Enums.LifeState.REMOVED and _by_id.get(e.id) == e:
+			out.append(e)
+	return out
 
 
 ## Proposed: true when [param e] is registered here (REMOVED or not).
@@ -134,3 +155,4 @@ func dispose() -> void:
 	_by_id.clear()
 	_order.clear()
 	_retired.clear()
+	_summons.clear()

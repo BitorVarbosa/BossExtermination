@@ -103,13 +103,13 @@ static func is_summon(skill: SkillDef) -> bool:
 	return false
 
 
-## How many of the boss's summons live now (registry order scan).
+## How many of the boss's summons live now (the registry's summons index, in registration order; B7b).
 static func summons_of(brain: EnemyBrain) -> int:
 	var me := brain.self_entity
 	if me == null or brain.run == null or brain.run.registry == null:
 		return 0
 	var count := 0
-	for e: Entity in brain.run.registry.live():
+	for e: Entity in brain.run.registry.summons_of(me.id):
 		if e.is_alive() and e.is_summon and e.summoner_id == me.id:
 			count += 1
 	return count

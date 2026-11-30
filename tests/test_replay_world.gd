@@ -45,13 +45,22 @@ func after_each() -> void:
 
 
 func test_after_200_bot_rounds_every_real_view_sits_on_its_cell() -> void:
-	_setup(RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game()), true)
-	# Milestone 16's deeper tables (DECISIONS CU67) can kill the bot early: a sturdy hero plays its 200 rounds.
-	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(1000.0))
+	# BE phase B7b: the hunt's island (DD's generated floors went with its dungeon run); its entities get their views as
+	# the world scene gives them (no SPAWN: the WorldBuilder is silent), the hero's from the opening.
+	_setup(RunFixture.hunt(), true)
+	var adopted := PackedInt32Array()
+	for e: Entity in _fx.run.registry.live():
+		if e != _fx.run.player and _fx.run.current_floor.occupancy.has(e):
+			_world.spawn_view(e, e.cell)
+			adopted.append(e.id)
+	_world.reconcile()
+	# The island's fights can kill the bot early: a sturdy hero plays its 200 rounds.
+	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(100000.0))
 	_fx.run.player.stats.hp.refill()
 	var stage := _NoReconcileStage.new()
 	stage.world = _world
 	_player.bind_stage(stage, _fx.run)
+	_player.adopt_views(adopted)
 	_player.play(_fx.opening)
 	_settle()
 	if _world.views().is_empty():
@@ -62,7 +71,8 @@ func test_after_200_bot_rounds_every_real_view_sits_on_its_cell() -> void:
 	var attempts := 0
 	while rounds < 200 and not _fx.run.ended and attempts < 400:
 		attempts += 1
-		if not _fx.submit(RunBot.next_action(_fx.run)).accepted:
+		# A step the island refuses (RunBot is DD's bot) becomes a wait.
+		if not _fx.submit(RunBot.next_action(_fx.run)).accepted and not _fx.submit(WaitAction.new()).accepted:
 			continue
 		rounds += 1
 		_player.play(_fx.last_batch())
@@ -71,7 +81,6 @@ func test_after_200_bot_rounds_every_real_view_sits_on_its_cell() -> void:
 		if not failures.is_empty():
 			return
 	assert_eq(rounds, 200)
-	assert_true(_fx.run.floor_index >= 1, "the run went down a floor")
 	assert_true(stage.reconciles > 0, "the replay asked for its reconciliations (not applied here)")
 
 
@@ -304,35 +313,6 @@ func test_skip_to_end_lands_every_motion_in_flight() -> void:
 	_player.skip_to_end()
 	assert_eq(view.position, _world.cell_to_world(hero.cell), "the hero stands on its cell when targeting opens")
 	_assert_at_rest("after skipping a step")
-
-
-func test_the_floor_is_rebuilt_behind_a_fully_void_screen() -> void:
-	_setup(RunFixture.make(), true)
-	_player.play(_fx.opening)
-	_settle()
-	var stairs := _fx.interactable(Enums.InteractKind.STAIRS_DOWN)
-	assert_not_null(stairs)
-	if stairs == null:
-		return
-	_fx.teleport_player(stairs.cell)
-	assert_true(_fx.submit(DescendAction.new()).accepted)
-	var rebuilt: Array[bool] = [false]
-	_world.floor_rebuilt.connect(func(_index: int) -> void: rebuilt[0] = true)
-	_player.manual_clock = false
-	_player.play(_fx.last_batch())
-	var drawn := -1.0
-	var started := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - started < 3000:
-		await tree.process_frame
-		# The state now is the one the previous frame was drawn with.
-		if rebuilt[0] and drawn < 0.0:
-			drawn = _world.void_amount()
-		if drawn >= 0.0 and not _player.is_busy():
-			break
-	assert_true(rebuilt[0], "the floor was rebuilt")
-	assert_near(drawn, 1.0, 0.001, "the frame that swaps the floors is drawn fully void")
-	await wait_frames(2)
-	assert_eq(_world.void_amount(), 0.0, "and the new floor faded in")
 
 
 func test_a_chained_walk_is_smooth_frame_by_frame() -> void:

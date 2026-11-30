@@ -14,7 +14,7 @@ extends TestCase
 ##
 ## Test setups that are not a player's doing, and why: a death run makes the hero frail (as the core integration
 ## test) so a reckless bot dies within a few dozen rounds; the start screen's seed roller is seeded so every run of the
-## suite plays the same dungeon; closing the window replaces DungeonScene.quit_handler (its test hook) so the runner is
+## suite plays the same dungeon; closing the window replaces WorldScene.quit_handler (its test hook) so the runner is
 ## not quit.
 ##
 ## Isolation: Settings writes to IntegrationFlow.SETTINGS_PATH (the game's own class over a real file, never the
@@ -49,98 +49,6 @@ func after_each() -> void:
 # --- New player: the start screen, a run, leave, summary ------------------------------------------------------------
 
 
-func test_a_new_player_starts_a_run_from_the_start_screen_and_leaves() -> void:
-	var main := await flow.launch()
-	if not _flow_ok("launch"):
-		return
-	assert_eq(main.current_screen(), MainMenu.SCREEN_HOME, "the game opens on the start screen")
-	var home := main.screen_node(MainMenu.SCREEN_HOME) as StartScreen
-	assert_not_null(home, "the home screen is the start screen")
-	if home == null:
-		return
-	assert_eq(tree.root.gui_get_focus_owner(), home.start_button(), "Start run has the focus")
-	await flow.capture("start_screen")
-	home.seed_roller.seed = ROLLER_SEED
-	await flow.tap(KEY_N)
-	var scene := await flow.await_dungeon("N starts a run")
-	if not _flow_ok("the run starts"):
-		return
-	var live := scene.context.run
-	var selection := live.selection
-	assert_eq(selection.profile_name, App.DEV_PROFILE_NAME, "the default hero plays")
-	assert_eq(selection.config_id, DB.config.default_run.id, "the default dungeon")
-	assert_eq(scene.context.hud.shown_state()["floor"], 0, "the HUD shows the first floor")
-	var header := scene.context.hud.sidebar().header()
-	assert_eq(header.texts()["name"], App.DEV_PROFILE_NAME, "the sidebar names the hero")
-	await flow.capture("run_start")
-	var start_profile := live.profile.to_dict()
-	# A few rounds of play, then the walk to the exit door, all through PlayerInput.
-	var bot := RunPlayBot.new(selection.run_seed)
-	bot.leave_floor = 0
-	bot.leave_after = 6
-	bot.descend_after = 100000
-	var played := await flow.play_until(bot, flow.at_exit.bind(bot), 120)
-	assert_true(played >= 6, "a few rounds were played (%d)" % played)
-	assert_true(bot.wants_to_leave(live), "the hero reached the exit door")
-	if not bot.wants_to_leave(live):
-		return
-	var rounds := live.turns.round_index
-	var kills := live.tracker.kills
-	# The gate is idle once the round's blocking beats played; the turn counter follows at batch_finished, after the
-	# trailing cues (UI_DESIGN 8.1). Since the treasury (GU2) the last round's trailing cues outlast the gate here.
-	await flow.wait_until(func() -> bool: return header.texts()["turn"] == "Turn %d" % rounds,
-			IntegrationFlow.STEP_TIMEOUT, "the sidebar's turn counter")
-	assert_eq(header.texts()["turn"], "Turn %d" % rounds, "the sidebar's turn counter caught up with the run")
-	assert_eq(scene.context.hud.shown_state()["level"], live.profile.level, "the HUD shows the hero's level")
-	await flow.capture("run_at_exit")
-	var info := live.leave_info()
-	assert_near(info.multiplier, DB.config.progression.random_multiplier, 0.001, "the run's XP multiplier")
-	var leave_xp := info.xp_reward
-	# < asks to leave: the leave dialog states what is kept.
-	await flow.press_action(&"leave")
-	var dialog := await flow.await_run_dialog(&"leave", "< opens the leave dialog")
-	if not _flow_ok("the leave dialog"):
-		return
-	var lines := _dialog_texts(dialog)
-	assert_true(lines.has("The run ends here."), "%s" % lines)
-	await flow.capture("leave_dialog")
-	await flow.wait_seconds(0.3)
-	await flow.tap(KEY_ENTER)
-	var summary := await flow.await_summary("the leave ends on the run summary")
-	if not _flow_ok("the summary"):
-		return
-	assert_eq(flow.finished.size(), 1, "one run was handed on")
-	var result := flow.finished[0]
-	assert_eq(result.end, Enums.RunEnd.LEFT_SAVED)
-	assert_true(result.saved)
-	assert_eq(result.profile_name, App.DEV_PROFILE_NAME)
-	assert_eq(result.rounds, rounds, "the summary counts the rounds played")
-	assert_eq(result.kills, kills)
-	assert_eq(result.floors_reached, 1)
-	assert_eq(result.leave_xp, leave_xp, "the leave reward of the leave dialog")
-	assert_near(flow.curtain_alphas[0], 1.0, 0.01, "the leave fades to black")
-	assert_eq(summary.headline()["text"], "ESCAPED")
-	assert_eq(summary.subtitle(), RunSummaryScreen.mode_line(result), "the seed, the dungeon and the XP multiplier")
-	assert_eq(summary.run_lines(), _expected_run_lines(result), "THE RUN shows the result's numbers")
-	assert_eq(summary.saved_lines()[0], "Kept")
-	await flow.capture("summary_escaped")
-	# The hero as the run ended holds exactly what the summary counts.
-	var kept: Dictionary = flow.ended_runs[0]["profile"]
-	assert_eq(_total_xp(int(kept["level"]), int(kept["xp"])) - _total_xp(int(start_profile["level"]),
-			int(start_profile["xp"])), result.xp_gained, "the summary's XP gained is the hero's, the leave reward included")
-	assert_eq(int(kept["level"]) - int(start_profile["level"]), result.levels_gained, "and its level-ups")
-	_check_found(summary, result)
-	# Continue (Enter): back to the start screen. The menu is a new scene instance since the run.
-	main = flow.menu()
-	await flow.tap(KEY_ENTER)
-	assert_eq(main.current_screen(), MainMenu.SCREEN_HOME, "Continue goes back to the start screen")
-	assert_null(App.last_result, "the summary was continued")
-	live = null
-	scene = null
-	await _assert_nothing_survives()
-	_report()
-
-
 # --- Death ----------------------------------------------------------------------------------------------------------
 
 
@@ -157,7 +65,6 @@ func test_a_reckless_hero_dies_and_the_seed_can_be_replayed() -> void:
 	flow.instant_replay()
 	var bot := RunPlayBot.new(run_seed)
 	bot.reckless = true
-	bot.descend_after = 40
 	await flow.play_until(bot, flow.run_over, DEATH_ROUNDS)
 	assert_true(live.ended, "the reckless hero died within %d rounds" % DEATH_ROUNDS)
 	await flow.await_curtain(VisualTimings.defaults().death_darken_alpha, "the death darkening")
@@ -224,7 +131,7 @@ func test_abandon_from_the_escape_menu_keeps_nothing() -> void:
 	if not _flow_ok("the escape menu"):
 		return
 	var menu_lines := _dialog_texts(menu_dialog)
-	assert_true(menu_lines[0].begins_with("Random"), "the escape menu names the mode: %s" % menu_lines)
+	assert_true(menu_lines[0].begins_with("Standard · Morvath"), "the escape menu names the hunt: %s" % menu_lines)
 	assert_eq(menu_lines[1], "Turn %d" % live.turns.round_index, "and the turn")
 	await flow.capture("escape_menu")
 	await flow.wait_seconds(0.3)
@@ -270,10 +177,10 @@ func test_closing_the_window_mid_run_abandons_first() -> void:
 	var scene := await _start_run(main)
 	if scene == null:
 		return
-	# The test stands in for SceneTree.quit (DungeonScene.quit_handler, its test hook): the runner must go on.
+	# The test stands in for SceneTree.quit (WorldScene.quit_handler, its test hook): the runner must go on.
 	var quits := [0]
 	scene.quit_handler = func() -> void: quits[0] += 1
-	# What the OS window's close button sends (DungeonScene turned the automatic quit off for the run).
+	# What the OS window's close button sends (WorldScene turned the automatic quit off for the run).
 	scene.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 	var confirm := await flow.await_run_dialog(&"quit", "the close request opens the quit confirmation")
 	if not _flow_ok("the quit confirmation"):
@@ -511,7 +418,7 @@ static func _expected_run_lines(result: RunResult) -> PackedStringArray:
 
 # Seeds the start screen's seed roller ([constant ROLLER_SEED]) and starts a run with N; returns the running dungeon
 # scene (null on a failure, already reported).
-func _start_run(main: MainMenu) -> DungeonScene:
+func _start_run(main: MainMenu) -> WorldScene:
 	var home := main.screen_node(MainMenu.SCREEN_HOME) as StartScreen
 	if home == null:
 		fail("the home screen is not the start screen")

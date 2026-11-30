@@ -121,30 +121,6 @@ func open_menu() -> MainMenu:
 	return menu
 
 
-## The result of the hero leaving the run by the exit door (the real flow: the leave key, the leave dialog's Enter,
-## the fade). Null
-## when the run did not end that way ([member failure] says why).
-func leave_result() -> RunResult:
-	var run_stage := await dungeon(0.0)
-	if run_stage == null:
-		return null
-	var presses := await run_stage.open_leave_dialog()
-	if presses == 0:
-		failure = "the leave key did not open the leave dialog"
-		return null
-	if presses > 1:
-		note(("the leave key had to be pressed %d times (the travel onto the door stopped when a hostile came "
-				+ "into view)") % presses)
-	await ShotUtil.seconds(tree, 0.35)
-	await ShotUtil.tap_key(tree, KEY_ENTER)
-	if not await ShotUtil.until(tree, func() -> bool: return not run_stage.results.is_empty(), 6.0):
-		failure = "the leave did not end the run"
-		return null
-	var result := run_stage.results[0]
-	_free_stage()
-	return result
-
-
 ## The result of the hero dying on the run (a Goblin beside a 1-HP hero; waits until it strikes). Null when the run did not end that way.
 func death_result() -> RunResult:
 	var run_stage := await dungeon(0.0)

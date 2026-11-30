@@ -36,9 +36,9 @@ func before_each() -> void:
 	_saved_window = tree.root.size
 	_saved_selection = App.selection
 	_saved_result = App.last_result
-	_saved_dungeon = App.dungeon_scene_path
+	_saved_dungeon = App.world_scene_path
 	_saved_menu_path = App.menu_scene_path
-	App.dungeon_scene_path = MISSING_SCENE
+	App.world_scene_path = MISSING_SCENE
 	App.menu_scene_path = MISSING_SCENE
 	App.selection = null
 	App.last_result = null
@@ -54,7 +54,7 @@ func after_each() -> void:
 	menu = null
 	App.selection = _saved_selection
 	App.last_result = _saved_result
-	App.dungeon_scene_path = _saved_dungeon
+	App.world_scene_path = _saved_dungeon
 	App.menu_scene_path = _saved_menu_path
 	App.take_notices()
 	await super()

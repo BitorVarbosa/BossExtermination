@@ -26,19 +26,6 @@ func after_each() -> void:
 	_run = null
 
 
-func test_rounds_on_built_floors_validate_and_replay_identically() -> void:
-	var tally := {}
-	for run_seed in [12345, 20261022, 77, 4242]:
-		for f in 2:
-			var first := _play_floor(run_seed, f, 40, tally)
-			var second := _play_floor(run_seed, f, 40, {})
-			assert_eq(first.md5_text(), second.md5_text(), "seed %d floor %d: the same rounds replay identically" % [
-					run_seed, f])
-	assert_true(int(tally.get("move", 0)) > 50, "enemies walked: %s" % [tally])
-	assert_true(int(tally.get("cast", 0)) > 10, "enemies attacked: %s" % [tally])
-	assert_true(int(tally.get("noticed", 0)) > 5, "enemies noticed the player: %s" % [tally])
-
-
 func test_the_imp_blinks_beside_the_player_then_claws() -> void:
 	_make(ROOM)
 	var hero := _hero(Vector2i(2, 3))
@@ -365,36 +352,6 @@ static func _kinds_of(events: Array[VisualEvent]) -> Array[int]:
 	for ev: VisualEvent in events:
 		out.append(ev.kind)
 	return out
-
-
-# Plays [param rounds] rounds of floor [param f] of [param run_seed]: the player waits, steps toward the nearest
-# enemy or hits a neighbouring one with its basic attack; then the enemies act. Returns every recorded event as text
-# and counts the kinds of decisions and the alerts into [param tally].
-func _play_floor(run_seed: int, f: int, rounds: int, tally: Dictionary) -> String:
-	_run = DungeonAiWorld.make_real_run(run_seed)
-	var dfloor := FloorBuilder.build(_run, f)
-	_run.current_floor = dfloor
-	var hero := _hero(dfloor.spawn)
-	var lines := PackedStringArray()
-	for round_index in rounds:
-		_run.turns.round_index = round_index
-		_run.recorder.begin_round()
-		_run.recorder.begin_turn(hero.id)
-		var act := _hero_action(hero)
-		if act.validate(_run, hero).is_empty():
-			act.execute(_run, hero)
-		for turn: Dictionary in _enemies_act():
-			var kind := "wait" if turn.action is WaitAction else ("move" if turn.action is MoveAction else "cast")
-			tally[kind] = int(tally.get(kind, 0)) + 1
-		for ev: VisualEvent in _take_events():
-			lines.append(str(ev))
-			if ev.kind == Enums.VisualKind.POPUP and ev.text == EnemyBrain.NOTICED_TEXT:
-				tally["noticed"] = int(tally.get("noticed", 0)) + 1
-		if not hero.is_alive():
-			break
-	DungeonAiWorld.teardown(_run)
-	_run = null
-	return "\n".join(lines)
 
 
 # The test player's move: hit a hostile neighbour, else step toward the nearest hostile, else wait.

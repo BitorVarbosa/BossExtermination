@@ -290,7 +290,7 @@ func _vector(text: String) -> Vector2i:
 func _setup_world() -> void:
 	_old_settings_file = Settings.file_path
 	_old_menu_path = App.menu_scene_path
-	_old_dungeon_path = App.dungeon_scene_path
+	_old_dungeon_path = App.world_scene_path
 	Settings.file_path = SETTINGS_FILE
 	if FileAccess.file_exists(SETTINGS_FILE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_FILE))
@@ -305,7 +305,7 @@ func _setup_world() -> void:
 	# are held still (the light states let them move where motion is the subject). The light itself stays on.
 	UiMotion.motion_held = true
 	App.menu_scene_path = NO_SCENE
-	App.dungeon_scene_path = NO_SCENE
+	App.world_scene_path = NO_SCENE
 	if not DB.is_loaded():
 		DB.load_all()
 	_stage = Node.new()
@@ -349,7 +349,7 @@ func _setup_window(options: Dictionary) -> void:
 func _teardown_world() -> void:
 	UiMotion.motion_held = false
 	App.menu_scene_path = _old_menu_path
-	App.dungeon_scene_path = _old_dungeon_path
+	App.world_scene_path = _old_dungeon_path
 	if FileAccess.file_exists(SETTINGS_FILE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_FILE))
 	Settings.file_path = _old_settings_file

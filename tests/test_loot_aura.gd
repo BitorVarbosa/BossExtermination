@@ -569,62 +569,6 @@ func test_the_instant_speed_plays_the_chime_without_the_flare() -> void:
 	assert_eq(_flares(stage).size(), 0, "seen at the Instant speed: it never flares later")
 
 
-func test_a_new_floor_opens_on_its_good_piles_with_their_flare() -> void:
-	var stage := ReplayRecordingStage.new()
-	_fx = RunFixture.make()
-	var player := ReplayPlayer.new()
-	player.manual_clock = true
-	player.bind_stage(stage, _fx.run)
-	player.sound_played.connect(func(cue: StringName, _x: float) -> void: _sounds.append(cue))
-	_players.append(player)
-	player.play(_fx.opening)
-	_settle(player, stage)
-	var stairs := _fx.interactable(Enums.InteractKind.STAIRS_DOWN)
-	assert_not_null(stairs, "floor 1 has stairs")
-	if stairs == null:
-		return
-	# A pile on floor 1, seen and flared there.
-	var dfloor := _fx.run.current_floor
-	var near := Vector2i(-1, -1)
-	for d: Vector2i in Dir8.ALL8:
-		var c := _fx.run.player.cell + d
-		if dfloor.is_walkable(c) and dfloor.is_free(c) and dfloor.is_visible(c) and dfloor.occupancy.feature_at(c) == null:
-			near = c
-			break
-	if near != Vector2i(-1, -1):
-		_drop(player, stage, [RARE], near)
-		assert_eq(_flares(stage).size(), 1, "a Rare on the first floor flares")
-	_fx.teleport_player(stairs.cell)
-	assert_true(_fx.submit(DescendAction.new()).accepted)
-	var batch := _fx.last_batch()
-	assert_true(batch.floor_changed)
-	# A good pile lying beside the hero's landing, spawned with the new floor (after the floor change's mark).
-	dfloor = _fx.run.current_floor
-	var cell := Vector2i(-1, -1)
-	for d: Vector2i in Dir8.ALL8:
-		var c := _fx.run.player.cell + d
-		if dfloor.is_walkable(c) and dfloor.is_free(c) and dfloor.is_visible(c) and dfloor.occupancy.feature_at(c) == null:
-			cell = c
-			break
-	assert_true(cell != Vector2i(-1, -1), "a free cell beside the landing")
-	if cell == Vector2i(-1, -1):
-		return
-	ItemPiles.drop(_fx.run, cell, [ItemStack.new(DB.item(RARE), 1)] as Array[ItemStack])
-	_fx.run.update_fov()
-	batch.events.append_array(_fx.run.recorder.take_batch().events)
-	stage.calls.clear()
-	_sounds.clear()
-	player.play(batch)
-	_settle(player, stage)
-	var flares := _flares(stage)
-	assert_eq(flares.size(), 1, "the new floor's pile flares, the old floor's record forgotten (once per pile per floor)")
-	var built := stage.calls_of(&"rebuild")
-	var opened := stage.calls_of(&"fade_from_void")
-	if flares.size() == 1 and built.size() == 1 and opened.size() == 1:
-		assert_true(float(flares[0]["at"]) >= float(opened[0]["at"]), "as the new floor opens, not behind the curtain")
-	assert_true(_sounds.has(ReplayCues.LOOT_RARE))
-
-
 func test_the_chimes_by_rarity() -> void:
 	assert_eq(ReplayCues.loot_cue(Enums.Rarity.UNCOMMON), &"")
 	assert_eq(ReplayCues.loot_cue(Enums.Rarity.RARE), &"loot_rare")

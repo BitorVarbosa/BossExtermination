@@ -156,14 +156,28 @@ func remove_source(source: Object) -> void:
 func dispatch(kind: StringName, ctx: Object) -> void:
 	if not _by_kind.has(kind):
 		return
-	var snapshot: Array[_Entry] = _entries_for(kind).duplicate()
+	var entries := _entries_for(kind)
+	# BE phase B7b (GDD §18.8): a lone handler (every island creature's TURN_STARTED) runs without the snapshot copy;
+	# the order and the cancellation rule are the same.
+	if entries.size() == 1:
+		_run_entry(kind, entries[0], ctx)
+		return
+	var snapshot: Array[_Entry] = entries.duplicate()
 	for entry in snapshot:
-		if _is_cancelled(ctx):
+		if not _run_entry(kind, entry, ctx):
 			return
-		if entry.handler.is_valid():
-			entry.handler.call(ctx)
-		else:
-			push_warning("HookRegistry.dispatch: skipped a freed %s handler" % kind)
+
+
+# BE phase B7b: runs [param entry] (a [param kind] handler) unless [param ctx] is cancelled; false when it was (the
+# dispatch stops there).
+func _run_entry(kind: StringName, entry: _Entry, ctx: Object) -> bool:
+	if _is_cancelled(ctx):
+		return false
+	if entry.handler.is_valid():
+		entry.handler.call(ctx)
+	else:
+		push_warning("HookRegistry.dispatch: skipped a freed %s handler" % kind)
+	return true
 
 
 ## Proposed: the number of handlers registered for [param kind] (tests, previews).

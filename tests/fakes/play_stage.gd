@@ -1,7 +1,7 @@
 class_name PlayStage
 extends RefCounted
-## Test helper of the play module (M15): the real scenes/dungeon/dungeon.tscn (auto_start off) under the root of a
-## 960×540 canvas (the headless root window is 64×64), started with DungeonScene.start_run on the shipped content and a
+## Test helper of the play module (M15): the real scenes/world/world.tscn (auto_start off) under the root of a
+## 960×540 canvas (the headless root window is 64×64), started with WorldScene.start_run on the shipped content and a
 ## kit profile (nothing is saved since BE phase A2). The run's MessageLog is a PlayRecordingLog
 ## ([member ui_log]) that the sidebar log and the Messages window show. The end of the run and quitting are recorded
 ## instead of changing scenes. [method arena] swaps the generated floor for a small one drawn as text (RunFixture.arena)
@@ -9,12 +9,12 @@ extends RefCounted
 ## test decides when the picture catches up ([method finish_replay], [method advance]); [param instant] plays every
 ## batch at once on the real clock instead (travel and rest tests). [method dispose] frees everything.
 
-const SCENE := preload("res://scenes/dungeon/dungeon.tscn")
+const SCENE := preload("res://scenes/world/world.tscn")
 ## The canvas the tests lay out on.
 const CANVAS := Vector2i(960, 540)
 
 ## The dungeon scene under test.
-var scene: DungeonScene = null
+var scene: WorldScene = null
 ## Its context.
 var ctx: DungeonContext = null
 ## The run.
@@ -42,7 +42,7 @@ static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool
 	stage._old_size = tree.root.size
 	_set_root_size(tree, CANVAS)
 	Overlay.reset()
-	stage.scene = SCENE.instantiate() as DungeonScene
+	stage.scene = SCENE.instantiate() as WorldScene
 	stage.scene.auto_start = false
 	stage.scene.end_handler = stage._on_ended
 	stage.scene.quit_handler = stage._on_quit

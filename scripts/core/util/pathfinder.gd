@@ -51,6 +51,10 @@ const CAPPED := 2
 ## Proposed: the cost factor of a diagonal step and of the octile heuristic.
 const DIAGONAL_COST := 1.41421356
 
+# BE phase B7b: the x and y steps of Dir8.ALL8, in its order (the windowed search reads them inline).
+static var _dir_x: PackedInt32Array = _axis_of(0)
+static var _dir_y: PackedInt32Array = _axis_of(1)
+
 # After this many expansions without reaching the goal, a search checks once whether the goal is sealed in a pocket
 # ([method _goal_sealed]): short searches never pay for the check.
 const _POCKET_AFTER := 24
@@ -270,6 +274,18 @@ static func find_path(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, 
 	return false
 
 
+## BE phase B7b (GDD §18.8): a blocker mask of [param window] for [method find_path_in]: one byte per window cell,
+## row-major, 2 (free) everywhere but [param blocked_cells] (1); cells outside the window are ignored.
+static func mask_of(window: Rect2i, blocked_cells: Array[Vector2i]) -> PackedByteArray:
+	var mask := PackedByteArray()
+	mask.resize(maxi(0, window.size.x * window.size.y))
+	mask.fill(2)
+	for c: Vector2i in blocked_cells:
+		if window.has_point(c):
+			mask[(c.y - window.position.y) * window.size.x + c.x - window.position.x] = 1
+	return mask
+
+
 ## BE phase B3 (GDD §18.8): the search window of a path from [param a] to [param b]: their bounding box grown by
 ## [param margin] cells on every side, clipped to [param dfloor]'s bounds (an empty rect without a floor).
 static func window_for(dfloor: WorldMap, a: Vector2i, b: Vector2i, margin: int = WINDOW_MARGIN) -> Rect2i:
@@ -283,14 +299,17 @@ static func window_for(dfloor: WorldMap, a: Vector2i, b: Vector2i, margin: int =
 ## BE phase B3 (GDD §18.8 "AI A*"): [method find_path_in] inside [method window_for]'s window of the two ends (grown by
 ## [param margin]), first with [constant WINDOW_FIRST] expansions, then once more with [constant WINDOW_SECOND] when the
 ## first cap stopped it. True when a path was found (written into [param out_path] as [method find_path] writes it).
+## BE phase B7b: [param mask] gives the window's dynamic blockers at once, as [method find_path_in] reads it; build it
+## for [method window_for]'s window.
 static func find_path_window(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable,
-		allow_occupied_goal: bool, out_path: Array[Vector2i], margin: int = WINDOW_MARGIN) -> bool:
+		allow_occupied_goal: bool, out_path: Array[Vector2i], margin: int = WINDOW_MARGIN,
+		mask: PackedByteArray = PackedByteArray()) -> bool:
 	var window := window_for(dfloor, from_cell, to_cell, margin)
 	var status := find_path_in(dfloor, from_cell, to_cell, blocked, allow_occupied_goal, out_path, window,
-			WINDOW_FIRST)
+			WINDOW_FIRST, mask)
 	if status == CAPPED:
 		status = find_path_in(dfloor, from_cell, to_cell, blocked, allow_occupied_goal, out_path, window,
-				WINDOW_SECOND)
+				WINDOW_SECOND, mask)
 	return status == FOUND
 
 
@@ -300,8 +319,12 @@ static func find_path_window(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vec
 ## search runs to its end before another starts). Returns [constant FOUND] (the path in [param out_path]),
 ## [constant NO_PATH] (no path inside the window, the ends outside it or not walkable, a sealed goal) or
 ## [constant CAPPED] (the cap stopped it; a bigger cap may still find one). [param out_path] is cleared first.
+## BE phase B7b (GDD §18.8): [param mask], when it holds one byte per window cell (row-major: 1 blocked, 2 free), is
+## the whole dynamic-blocker answer of the window, read instead of asking [param blocked] cell by cell (the AI builds
+## it from Occupancy's buckets in one pass: [method mask_of]); the search and its result are the same.
 static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable,
-		allow_occupied_goal: bool, out_path: Array[Vector2i], window: Rect2i, max_explored: int) -> int:
+		allow_occupied_goal: bool, out_path: Array[Vector2i], window: Rect2i, max_explored: int,
+		mask: PackedByteArray = PackedByteArray()) -> int:
 	out_path.clear()
 	if dfloor == null or not dfloor.in_bounds(from_cell) or not dfloor.in_bounds(to_cell):
 		return NO_PATH
@@ -309,11 +332,15 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 		return FOUND
 	if not window.has_point(from_cell) or not window.has_point(to_cell):
 		return NO_PATH
-	var use_blocker := blocked.is_valid()
+	var masked := mask.size() == window.size.x * window.size.y and not mask.is_empty()
+	var use_blocker := masked or blocked.is_valid()
 	if not dfloor.is_walkable(to_cell):
 		return NO_PATH
-	if use_blocker and not allow_occupied_goal and blocked.call(to_cell):
-		return NO_PATH
+	if use_blocker and not allow_occupied_goal:
+		var goal_blocked := mask[(to_cell.y - window.position.y) * window.size.x + to_cell.x - window.position.x] == 1 \
+				if masked else bool(blocked.call(to_cell))
+		if goal_blocked:
+			return NO_PATH
 	var wx := window.position.x
 	var wy := window.position.y
 	var ww := window.size.x
@@ -329,8 +356,10 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	# Borrow the scratch arrays (the static fields give them up for the search, so writing them never copies).
 	var terrain := _w_terrain
 	_w_terrain = PackedByteArray()
-	var blockers := _w_blockers
-	_w_blockers = PackedByteArray()
+	# BE phase B7b: a mask is the blocker cache itself (complete, so the search never writes it); else the scratch.
+	var blockers := mask if masked else _w_blockers
+	if not masked:
+		_w_blockers = PackedByteArray()
 	var orth := _w_orth
 	_w_orth = PackedInt32Array()
 	var diag := _w_diag
@@ -341,8 +370,9 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	_w_closed = PackedByteArray()
 	terrain.resize(count)
 	terrain.fill(0)
-	blockers.resize(count)
-	blockers.fill(0)
+	if not masked:
+		blockers.resize(count)
+		blockers.fill(0)
 	orth.resize(count)
 	orth.fill(-1)
 	diag.resize(count)
@@ -351,23 +381,63 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	came_from.fill(-1)
 	closed.resize(count)
 	closed.fill(0)
+	# BE phase B7b (GDD §18.8): the open heap is inlined here (its arrays borrowed from the reused _OpenHeap): the
+	# same binary min-heap on (f, insertion number) as _OpenHeap.push and pop, so the pop order, and every path, is
+	# unchanged; a plain map's walkability is read inline too. A call per neighbour was most of a search's cost.
 	if _w_heap == null:
 		_w_heap = _OpenHeap.new()
-	var open := _w_heap
-	open.reset()
-	var dir_x := PackedInt32Array()
-	var dir_y := PackedInt32Array()
-	for d: Vector2i in Dir8.ALL8:
-		dir_x.append(d.x)
-		dir_y.append(d.y)
+	var heap_f := _w_heap._f
+	_w_heap._f = PackedFloat64Array()
+	var heap_seq := _w_heap._seq
+	_w_heap._seq = PackedInt32Array()
+	var heap_cells := _w_heap._cells
+	_w_heap._cells = PackedInt32Array()
+	var heap_size := 0
+	var next_seq := 0
+	var dir_x := _dir_x
+	var dir_y := _dir_y
 	var start := (from_cell.y - wy) * ww + (from_cell.x - wx)
 	var goal := (to_cell.y - wy) * ww + (to_cell.x - wx)
 	orth[start] = 0
-	open.push(start, _cost(_octile(from_cell, to_cell)))
+	if heap_cells.is_empty():
+		heap_f.resize(64)
+		heap_seq.resize(64)
+		heap_cells.resize(64)
+	heap_f[0] = _cost(_octile(from_cell, to_cell))
+	heap_seq[0] = 0
+	heap_cells[0] = start
+	heap_size = 1
+	next_seq = 1
 	var expansions := 0
 	var status := NO_PATH
-	while not open.is_empty():
-		var current := open.pop()
+	var check_goal := use_blocker and allow_occupied_goal
+	while heap_size > 0:
+		# Pop (as _OpenHeap.pop).
+		var current := heap_cells[0]
+		heap_size -= 1
+		if heap_size > 0:
+			var last_f := heap_f[heap_size]
+			var last_seq := heap_seq[heap_size]
+			var last_cell := heap_cells[heap_size]
+			var i := 0
+			while true:
+				var best := 2 * i + 1
+				if best >= heap_size:
+					break
+				var right := best + 1
+				if right < heap_size and (heap_f[right] < heap_f[best]
+						or (heap_f[right] == heap_f[best] and heap_seq[right] < heap_seq[best])):
+					best = right
+				var best_f := heap_f[best]
+				if best_f > last_f or (best_f == last_f and heap_seq[best] > last_seq):
+					break
+				heap_f[i] = best_f
+				heap_seq[i] = heap_seq[best]
+				heap_cells[i] = heap_cells[best]
+				i = best
+			heap_f[i] = last_f
+			heap_seq[i] = last_seq
+			heap_cells[i] = last_cell
 		if closed[current] != 0:
 			continue
 		if current == goal:
@@ -380,7 +450,7 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 			status = CAPPED
 			break
 		if expansions == _POCKET_AFTER and _goal_sealed_in(dfloor, bytes, plain, map_width, terrain, blocked,
-				blockers, start, goal, wx, wy, ww, wh, dir_x, dir_y):
+				blockers, start, goal, wx, wy, ww, wh, dir_x, dir_y, use_blocker):
 			break
 		@warning_ignore("integer_division")
 		var cy := current / ww
@@ -395,9 +465,17 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 			var next := ny * ww + nx
 			if closed[next] != 0:
 				continue
-			if not _walk_in(dfloor, bytes, plain, map_width, terrain, next, nx + wx, ny + wy):
+			# Walkable terrain (as _walk_in, inline).
+			var walk := terrain[next]
+			if walk == 0:
+				if plain:
+					walk = 1 if bytes[(ny + wy) * map_width + nx + wx] == WorldMap.TERRAIN_FLOOR else 2
+				else:
+					walk = 1 if dfloor.is_walkable(Vector2i(nx + wx, ny + wy)) else 2
+				terrain[next] = walk
+			if walk != 1:
 				continue
-			if use_blocker and not (allow_occupied_goal and next == goal):
+			if use_blocker and not (check_goal and next == goal):
 				var stop := blockers[next]
 				if stop == 0:
 					stop = 1 if blocked.call(Vector2i(nx + wx, ny + wy)) else 2
@@ -407,9 +485,25 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 			var diagonal := nx != cx and ny != cy
 			if diagonal:
 				# No corner cutting (static terrain only): both side cells must be walkable terrain.
-				if not _walk_in(dfloor, bytes, plain, map_width, terrain, cy * ww + nx, nx + wx, cy + wy):
+				var side := cy * ww + nx
+				var side_walk := terrain[side]
+				if side_walk == 0:
+					if plain:
+						side_walk = 1 if bytes[(cy + wy) * map_width + nx + wx] == WorldMap.TERRAIN_FLOOR else 2
+					else:
+						side_walk = 1 if dfloor.is_walkable(Vector2i(nx + wx, cy + wy)) else 2
+					terrain[side] = side_walk
+				if side_walk != 1:
 					continue
-				if not _walk_in(dfloor, bytes, plain, map_width, terrain, ny * ww + cx, cx + wx, ny + wy):
+				side = ny * ww + cx
+				side_walk = terrain[side]
+				if side_walk == 0:
+					if plain:
+						side_walk = 1 if bytes[(ny + wy) * map_width + cx + wx] == WorldMap.TERRAIN_FLOOR else 2
+					else:
+						side_walk = 1 if dfloor.is_walkable(Vector2i(cx + wx, ny + wy)) else 2
+					terrain[side] = side_walk
+				if side_walk != 1:
 					continue
 			var next_orth := current_orth if diagonal else current_orth + 1
 			var next_diag := current_diag + 1 if diagonal else current_diag
@@ -423,10 +517,36 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 			var dx := absi(nx + wx - to_cell.x)
 			var dy := absi(ny + wy - to_cell.y)
 			var slant := mini(dx, dy)
-			open.push(next, float(next_orth + maxi(dx, dy) - slant) + float(next_diag + slant) * DIAGONAL_COST)
+			var f := float(next_orth + maxi(dx, dy) - slant) + float(next_diag + slant) * DIAGONAL_COST
+			# Push (as _OpenHeap.push).
+			if heap_size == heap_cells.size():
+				var grown := maxi(64, heap_size * 2)
+				heap_f.resize(grown)
+				heap_seq.resize(grown)
+				heap_cells.resize(grown)
+			var seq := next_seq
+			next_seq += 1
+			var j := heap_size
+			heap_size += 1
+			while j > 0:
+				var parent := (j - 1) >> 1
+				var parent_f := heap_f[parent]
+				if parent_f < f or (parent_f == f and heap_seq[parent] < seq):
+					break
+				heap_f[j] = parent_f
+				heap_seq[j] = heap_seq[parent]
+				heap_cells[j] = heap_cells[parent]
+				j = parent
+			heap_f[j] = f
+			heap_seq[j] = seq
+			heap_cells[j] = next
 	# Give the scratch arrays back for the next search.
+	_w_heap._f = heap_f
+	_w_heap._seq = heap_seq
+	_w_heap._cells = heap_cells
 	_w_terrain = terrain
-	_w_blockers = blockers
+	if not masked:
+		_w_blockers = blockers
 	_w_orth = orth
 	_w_diag = diag
 	_w_came = came_from
@@ -463,8 +583,7 @@ static func _walk_in(dfloor: WorldMap, bytes: PackedByteArray, plain: bool, map_
 # runs out before it meets the start and before [constant _POCKET_LIMIT] cells.
 static func _goal_sealed_in(dfloor: WorldMap, bytes: PackedByteArray, plain: bool, map_width: int,
 		terrain: PackedByteArray, blocked: Callable, blockers: PackedByteArray, start: int, goal: int, wx: int, wy: int,
-		ww: int, wh: int, dir_x: PackedInt32Array, dir_y: PackedInt32Array) -> bool:
-	var use_blocker := blocked.is_valid()
+		ww: int, wh: int, dir_x: PackedInt32Array, dir_y: PackedInt32Array, use_blocker: bool) -> bool:
 	var seen := {goal: true}
 	var queue := PackedInt32Array([goal])
 	var head := 0
@@ -602,3 +721,11 @@ static func _reconstruct(came_from: PackedInt32Array, start: int, goal: int, wid
 		out_path.append(Vector2i(cell % width, cell / width))
 		cell = came_from[cell]
 	out_path.reverse()
+
+
+# BE phase B7b: component [param axis] (0 x, 1 y) of every Dir8.ALL8 step, in its order.
+static func _axis_of(axis: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for d: Vector2i in Dir8.ALL8:
+		out.append(d.x if axis == 0 else d.y)
+	return out

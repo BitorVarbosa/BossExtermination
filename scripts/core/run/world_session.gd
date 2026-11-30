@@ -5,10 +5,11 @@ extends RunSession
 ## every module's hooks and per-round calls (CONTRACTS.md §13.4), runs the hunt's round with TurnSystem (GDD §4.1:
 ## the bubble, the world phase, the close with the corruption clock and the end checks) and fills the Run Summary.
 ##
-## It extends DD's RunSession, so the services and the modules typed against the run (DamageService, DeathService,
-## EntityFactory, TurnSystem, EnemyBrain, Dispositions, BossSpawn, PoiWorld...) take it as they are; B7b retires DD's
-## run and folds what is left of RunSession into this class. The members a hunt never uses (DD's profile, dungeon
-## config, floors, leave request) stay empty.
+## It extends RunSession, the base every run shares (the services, the bag and point commands, the central feedback,
+## the ending), so the services and the modules typed against the run (DamageService, DeathService, EntityFactory,
+## TurnSystem, EnemyBrain, Dispositions, BossSpawn, PoiWorld...) take it as they are. BE phase B7b retired DD's dungeon
+## run (its floors, descend, leave and encounters); the world scene runs this class, the game's only run. The base's
+## members a hunt never uses (DD's profile and dungeon type) stay empty.
 ##
 ## Lifecycle: [method create] (the selection, the content resolver and the game root) builds the services;
 ## [method start] builds and adopts the island and returns the opening batch; every accepted [method submit] resolves
@@ -98,8 +99,8 @@ var _risen: Dictionary[int, bool] = {}
 ## A hunt of [param run_selection] (boss or Random, character, mode, seed, Auto-assign, Hunter's Gamble) over the
 ## content [param resolver] resolves (DB.get_def) and the game root [param game_config] (DB.config): its services
 ## only; [method start] builds the island. The hunt plays a run-local copy of the root whose level rules are BE's
-## ([code]levels.rules_be[/code]; DD's run keeps the shared root's until B7b). Null without a selection or a root
-## (push_error).
+## ([code]levels.rules_be[/code]; the engine's bare arena runs keep the shared root's DD rules). Null without a
+## selection or a root (push_error).
 static func create(run_selection: RunSelection, resolver: Callable, game_config: GameConfig = null) -> WorldSession:
 	if run_selection == null or game_config == null:
 		push_error("WorldSession.create: a RunSelection and a GameConfig are required")
@@ -264,11 +265,6 @@ func add_gold(amount: int) -> int:
 ## BE's loot pile (B4's [code]pile.loot[/code]).
 func pile_template() -> EntityTemplate:
 	return _pile
-
-
-## A hunt has one map.
-func floor_count() -> int:
-	return 1
 
 
 # --- the round (TurnSystem's hunt steps) ---------------------------------------------------------------------------
@@ -607,7 +603,7 @@ func dispose() -> void:
 # --- private -------------------------------------------------------------------------------------------------------
 
 
-# The services every run has (RunSession.create_dungeon's, without DD's profile and floor), on the requested seed;
+# The services every run has (RunSession.create_arena's, without DD's profile), on the requested seed;
 # start() re-derives the streams from the seed the island was built with.
 func _make_services() -> void:
 	seeds = SeedService.new(run_seed)

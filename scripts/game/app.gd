@@ -1,11 +1,11 @@
 extends Node
-## Scene flow (autoload App, ARCHITECTURE §8 and §11): boot, menu, dungeon and back, with fades. It carries the
-## menu's RunSelection into the dungeon scene and the RunResult back to the menu's run summary (DECISIONS S4),
-## replacing Unity's DontDestroyOnLoad AppFlow (port spec saving_menus §2.15). While a change is in flight a second
-## [method start_run] is ignored (Unity could load twice, Q13), but a return to the menu ([method go_to_menu],
-## [method end_run]) is kept and runs once the change finished, so a run that ends (or a dungeon scene that cannot
-## start) during the fade-in never strands the player. [method dev_selection] and
-## [method dev_profile] give the default run and hero: the menu's start and dungeon.tscn run alone (F6) both use them.
+## Scene flow (autoload App, ARCHITECTURE §8 and §11; GDD §18.7): boot, menu, the hunt and back, with fades. It carries
+## the menu's RunSelection into the world scene (the hunt, WorldSession) and the RunResult back to the menu's Run
+## Summary (DECISIONS S4), replacing Unity's DontDestroyOnLoad AppFlow (port spec saving_menus §2.15). While a change
+## is in flight a second [method start_run] is ignored (Unity could load twice, Q13), but a return to the menu
+## ([method go_to_menu], [method end_run]) is kept and runs once the change finished, so a hunt that ends (or a world
+## scene that cannot start) during the fade-in never strands the player. [method dev_selection] gives the default hunt:
+## the start screen and world.tscn run alone (F6) both use it.
 ##
 ## It also holds the notices the menu shows once on entry. A target scene that does not exist is reported with
 ## push_warning and the current scene stays. BE phase A2 removed DD's saves and profiles (the payroll, the play record,
@@ -25,8 +25,8 @@ signal change_hold_ended
 
 ## Proposed: the main menu scene (ARCHITECTURE §11).
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
-## Proposed: the dungeon scene (ARCHITECTURE §11).
-const DUNGEON_SCENE := "res://scenes/dungeon/dungeon.tscn"
+## BE phase B7b (GDD §18.7): the world scene, the hunt (DD's dungeon scene before).
+const WORLD_SCENE := "res://scenes/world/world.tscn"
 ## Proposed: the seed of a dev run (Unity's fallback seed, port spec saving_menus §4.5).
 const DEV_SEED := 12345
 ## BE phase B7a (GDD §18.7): the boss of the default hunt.
@@ -42,14 +42,14 @@ const FADE_IN_SECONDS := 0.2
 ## Addition (milestone 20 step 5): the wipe the fades draw through (UI_DESIGN 32.6 "Floor and scene changes").
 const WIPE_SHADER_PATH := "res://scripts/view/fx/screen_wipe.gdshader"
 
-## The selection of the current or last run (set by [method start_run]); null when dungeon.tscn runs alone.
+## The selection of the current or last hunt (set by [method start_run]); null when world.tscn runs alone.
 var selection: RunSelection = null
 ## The result of the last finished run, for the menu's run summary (DECISIONS S4); the menu clears it once shown.
 var last_result: RunResult = null
 ## Proposed: the menu scene [method go_to_menu] opens (tests point it elsewhere).
 var menu_scene_path: String = MENU_SCENE
-## Proposed: the dungeon scene [method start_run] opens (tests point it elsewhere).
-var dungeon_scene_path: String = DUNGEON_SCENE
+## Proposed: the world scene [method start_run] opens (tests point it elsewhere).
+var world_scene_path: String = WORLD_SCENE
 
 var _notices: Array[Dictionary] = []
 var _changing: bool = false
@@ -87,8 +87,8 @@ func _ready() -> void:
 	add_child(_fade_layer)
 
 
-## Stores [param run_selection] in [member selection] and fades into the dungeon scene, which builds the hero
-## ([method dev_profile]) and starts the run. Returns "" or the refusal (no selection). BE phase A2 removed DD's
+## Stores [param run_selection] in [member selection] and fades into the world scene, which creates and starts the
+## hunt (WorldSession). Returns "" or the refusal (no selection). BE phase A2 removed DD's
 ## payday (the payroll, the pet's meal, the training yard) with the saves it was written to.
 func start_run(run_selection: RunSelection) -> String:
 	if run_selection == null:
@@ -97,7 +97,7 @@ func start_run(run_selection: RunSelection) -> String:
 	if _changing:
 		return ""
 	selection = run_selection
-	_change_scene(dungeon_scene_path)
+	_change_scene(world_scene_path)
 	return ""
 
 
@@ -118,10 +118,10 @@ func go_to_menu() -> void:
 	_change_scene(menu_scene_path)
 
 
-## The selection of the default run: the default run config with [param run_seed] (default [constant DEV_SEED], the
-## seed of dungeon.tscn played alone), for the hero of [method dev_profile]. Loads the content if nothing did yet.
-## BE phase B7a (GDD §18.7): also the default hunt, seed 12345, Morvath, the Warden, Standard, Auto-assign on (what
-## WorldSession.create reads); DD's dungeon scene reads the dungeon fields until B7b switches the game to the hunt.
+## The selection of the default hunt (GDD §18.7): [param run_seed] (default [constant DEV_SEED], the seed of world.tscn
+## played alone), Morvath, the Warden, Standard, Auto-assign on, no Hunter's Gamble (what WorldSession.create reads). It
+## also names the default dungeon type, which only a bare arena run (RunSession.create_arena) reads. Loads the content
+## if nothing did yet.
 func dev_selection(run_seed: int = DEV_SEED) -> RunSelection:
 	var config_id := &""
 	var game := _content()

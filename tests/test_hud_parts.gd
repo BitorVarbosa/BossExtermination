@@ -244,6 +244,8 @@ func test_a_shown_tip_hides_under_a_modal_and_comes_back_after_it() -> void:
 	await wait_frames(1)
 	var tips := world.hud.tips()
 	Overlay.clear_toasts()
+	# BE phase B7b: no exit door beside the arrival point any more; the first hostile's tip is the one on screen.
+	tips.show_tip(Tips.TIP_FIRST_HOSTILE)
 	tips.flush()
 	var shown_tips := _tip_toasts()
 	assert_false(shown_tips.is_empty(), "the run-start tips show")
@@ -464,6 +466,8 @@ func test_hud_tooltips_say_what_5_6_6_says() -> void:
 
 func test_the_minimap_maps_its_pixels_to_cells_and_offers_its_menu() -> void:
 	var world := _make()
+	# BE phase B7b: a 40 × 40 arena, the size of DD's retired dungeon floors these numbers were set on.
+	world.open_arena(40, 40, Vector2i(20, 20))
 	world.catch_up()
 	await wait_frames(1)
 	var minimap := world.hud.sidebar().minimap()

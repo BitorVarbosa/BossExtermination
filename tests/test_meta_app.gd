@@ -54,9 +54,9 @@ func test_scene_requests_for_missing_scenes_stay_put() -> void:
 	var saved_selection := App.selection
 	var saved_result := App.last_result
 	var saved_menu := App.menu_scene_path
-	var saved_dungeon := App.dungeon_scene_path
+	var saved_dungeon := App.world_scene_path
 	App.menu_scene_path = MISSING_SCENE
-	App.dungeon_scene_path = MISSING_SCENE
+	App.world_scene_path = MISSING_SCENE
 	var scene := tree.current_scene
 	var selection := RunSelection.make("Nobody here", &"dungeon.test", 5)
 	App.start_run(selection)
@@ -73,16 +73,16 @@ func test_scene_requests_for_missing_scenes_stay_put() -> void:
 	App.selection = saved_selection
 	App.last_result = saved_result
 	App.menu_scene_path = saved_menu
-	App.dungeon_scene_path = saved_dungeon
+	App.world_scene_path = saved_dungeon
 
 
 func test_a_menu_request_during_a_scene_change_is_kept() -> void:
 	# A dungeon scene that ends its run (or cannot start) during the fade-in must still reach the menu.
 	var saved_menu := App.menu_scene_path
-	var saved_dungeon := App.dungeon_scene_path
+	var saved_dungeon := App.world_scene_path
 	var saved_selection := App.selection
 	App.menu_scene_path = MISSING_SCENE
-	App.dungeon_scene_path = MISSING_SCENE
+	App.world_scene_path = MISSING_SCENE
 	App._changing = true
 	App.start_run(RunSelection.make("Nobody here", &"dungeon.test", 9))
 	assert_eq(App.selection, saved_selection, "a second start during a change is ignored")
@@ -94,7 +94,7 @@ func test_a_menu_request_during_a_scene_change_is_kept() -> void:
 	App._finish_change()
 	assert_false(App.is_changing_scene(), "nothing queued: nothing happens")
 	App.menu_scene_path = saved_menu
-	App.dungeon_scene_path = saved_dungeon
+	App.world_scene_path = saved_dungeon
 
 
 func test_audio_reports_its_cues() -> void:

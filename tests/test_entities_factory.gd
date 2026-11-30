@@ -2,7 +2,7 @@ extends TestCase
 ## EntityFactory, the one place entities are built and removed (ARCHITECTURE §7.9; README D3, H9; entities spec §3.3,
 ## §8.2 items 5, 11): components from the template in a fixed order, registration, placement, the turn taker and the
 ## SPAWN event; despawn as the single removal routine (life REMOVED, occupancy, scheduler, registry, DESPAWN,
-## dispose); and a floor change through the factory on floors built by M9's real FloorBuilder. Runs on
+## dispose). (BE phase B7b removed its floor change through DD's FloorBuilder with DD's floors.) Runs on
 ## EntitiesWorldRun with the shipped templates.
 
 const ROOM: Array[String] = [
@@ -185,66 +185,6 @@ func test_spawn_and_despawn_signals() -> void:
 			"spawned after registration; despawned while REMOVED but before dispose")
 	_run.factory.entity_spawned.disconnect(on_spawned)
 	_run.factory.entity_despawned.disconnect(on_despawned)
-
-
-func test_a_floor_change_through_the_factory_and_the_real_floor_builder() -> void:
-	# The descend of ARCHITECTURE §7.10 the way M10 performs it, on floors built by M9's real FloorBuilder: every old
-	# entity despawned silently, the registry cleared but for the player, the next floor built, the player placed.
-	_run.seeds = SeedService.new(12345)
-	var first := FloorBuilder.build(_run, 0)
-	assert_not_null(first)
-	_run.current_floor = first
-	var hero := _run.spawn_player(first.spawn)
-	first.apply_view(Fov.compute(first, hero.cell, DB.config.rules.fov_radius))
-	for e: Entity in first.occupancy.entities():
-		assert_eq(e.seen, first.is_visible(e.cell), "seen follows the first view (#%d)" % e.id)
-	var old: Array[Entity] = []
-	for e: Entity in _run.registry.live():
-		if e != hero:
-			old.append(e)
-	assert_true(old.size() > 3, "fixture: floor 0 has content")
-	var last_old_id := _run.registry.last_id()
-	_run.take_events()
-
-	for e: Entity in old:
-		_run.factory.despawn(e, true)
-	_run.registry.clear_except(hero)
-	assert_eq(_run.turns.scheduler.count(), 0, "despawn leaves no turn taker behind")
-	_run.recorder.mark_floor_changed()
-	var second := FloorBuilder.build(_run, 1)
-	_run.current_floor = second
-	_run.floor_index = 1
-	hero.cell = second.spawn
-	second.occupancy.add(hero)
-	_run.recorder.emit(VisualEvent.spawn(hero.id, hero.cell))
-	var batch := _run.recorder.take_batch()
-
-	for e: Entity in old:
-		assert_eq(e.life, Enums.LifeState.REMOVED)
-		assert_null(e.stats, "disposed (#%d)" % e.id)
-		assert_null(_run.registry.get_entity(e.id))
-		assert_eq(_run.registry.find_any(e.id), e, "a removed subject still resolves for the presentation")
-	var live := _run.registry.live()
-	assert_eq(live[0], hero, "the player keeps its place")
-	assert_eq(hero.id, last_old_id, "and its id")
-	var brains := 0
-	for e: Entity in live:
-		assert_true(second.occupancy.has(e), "#%d stands on the new floor" % e.id)
-		if e != hero:
-			assert_true(e.id > last_old_id, "ids keep counting across floors (T6)")
-		if e.brain != null:
-			brains += 1
-			assert_true(_run.turns.scheduler.has(e))
-	assert_eq(_run.turns.scheduler.count(), brains, "exactly the new floor's brains take turns")
-	assert_true(batch.floor_changed)
-	assert_eq(batch.floor_change_at, 0)
-	var spawned := 0
-	for ev: VisualEvent in batch.events:
-		assert_ne(ev.kind, Enums.VisualKind.DESPAWN, "a silent despawn records nothing")
-		if ev.kind == Enums.VisualKind.SPAWN:
-			spawned += 1
-			assert_not_null(_run.registry.get_entity(ev.entity_id), "every SPAWN names a live entity")
-	assert_eq(spawned, live.size(), "one SPAWN per entity of the new floor, the player's included")
 
 
 func test_a_factory_without_a_run_still_builds() -> void:

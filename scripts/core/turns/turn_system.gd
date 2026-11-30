@@ -3,24 +3,23 @@ extends RefCounted
 ## Resolves one whole round synchronously per accepted player action (ARCHITECTURE §6.1; DECISIONS G1, G3, G6):
 ## gate, validate, the player's action, every other actor in Scheduler order (tick, decide, validate or Wait,
 ## execute), the player's start-of-turn tick and mana regeneration, the field of view, then round_resolved with the
-## recorded batch. Fixes Unity's validate-before-tick asymmetry and its mid-action descend (turns_run spec Q1, Q3).
+## recorded batch. Fixes Unity's validate-before-tick asymmetry (turns_run spec Q1, Q3).
 ##
-## The round, step by step:
+## A hunt (RunSession.is_hunt, a WorldSession: the game's run) resolves GDD §4.1's round, [method _resolve_hunt_round],
+## below. A bare run (the engine's tests on their arenas, RunSession) resolves the bare round, DD's round without its
+## floors (BE phase B7b retired the descend, the exit door's leave request and their round-ending action):
 ## 1. The gate ([method gate_reason]): the run goes on, the phase is AWAITING_PLAYER and the player is alive.
 ## 2. [code]action.validate(run, player)[/code]; a reason rejects the action and nothing changes (G4).
-## 3. RESOLVING; VisualRecorder.begin_round(); a pending leave request is dropped (a round passed since the dialog
-##    asked, RunSession.cancel_leave); the acting order is snapshot now, before the player acts, so nothing that
+## 3. RESOLVING; VisualRecorder.begin_round(); the acting order is snapshot now, before the player acts, so nothing that
 ##    appears during the round (a summon, the player's or an enemy's) acts in it (G28).
-## 4. The player's turn (VisualRecorder.begin_turn): the action executes. A round-ending action (DescendAction, G6)
-##    skips step 5.
+## 4. The player's turn (VisualRecorder.begin_turn): the action executes.
 ## 5. Every other actor of the snapshot that is still alive, while the player lives: begin_turn, its start-of-turn
 ##    tick (conditions: DoT, decay), and if it survived and its behaviour acts, one EnemyBrain.decide(); an invalid
 ##    or missing decision becomes a WaitAction; execute. A player death stops this step after the current action.
 ##    Addition (DECISIONS CU35): a monster holding a stun as its turn starts makes no decision (its perception still
 ##    updates) and waits.
-## 6. A pending descend builds the next floor now (RunSession.descend, ARCHITECTURE §7.10).
-## 7. The player's start-of-turn tick, on the floor it now stands on, so its result shows before the next input
-##    (G1 step 3): begin_turn and the tick below.
+## 6. The player's start-of-turn tick, so its result shows before the next input (G1 step 3): begin_turn and the tick
+##    below.
 ##    Addition (DECISIONS CU24): every start-of-turn tick above (another actor's, the player's) runs the
 ##    conditions, then, while the actor lives, its TURN_STARTED hooks (the run as the context): a RegenPassive heals
 ##    there. Changed (DECISIONS AT11, replacing G9's fixed interval): the tick ends with the actor's regeneration: its
@@ -29,10 +28,10 @@ extends RefCounted
 ##    each run; the hero's base Mana Regen 2.5 is G9's old pace of 1 every 4 rounds.
 ##    Addition (milestone 22 step 3, the user's change to DECISIONS LV15): after the conditions, an actor that starts
 ##    its turn on damaging ground cast by its enemies takes its damage (Hazards.on_turn_start; no draw).
-## 8. The field of view (RunSession.update_fov); round_index
-##    += 1; AWAITING_PLAYER (ENDED after a death); round_resolved(batch). Addition (milestone 22 step 3): before the
-##    field of view, every hazard of the floor loses a round, and the spent ones go (Hazards.end_round).
-## 9. A dead player ends the run: RunSession.end_run(DIED, the cause of death), so run_ended follows round_resolved.
+## 7. The field of view (RunSession.update_fov); round_index += 1; AWAITING_PLAYER (ENDED after a death);
+##    round_resolved(batch). Addition (milestone 22 step 3): before the field of view, every hazard of the map loses a
+##    round, and the spent ones go (Hazards.end_round).
+## 8. A dead player ends the run: RunSession.end_run(DIED, the cause of death), so run_ended follows round_resolved.
 ##
 ## Cooldowns need no tick: they compare against [member round_index] (G3). GDScript has no exceptions; a script error
 ## inside an action returns from that call only, so the round still completes and the phase never stays RESOLVING
@@ -41,9 +40,7 @@ extends RefCounted
 ## BE phase A3 removed the party phase (the guild members' and the pet's turns), the hero's and the members' swaps
 ## and stealth's creeping rounds and noises.
 ##
-## BE phase B7a (GDD §4.1, §3 "Order within one round", §18.3 "The round in code"): a hunt (RunSession.is_hunt, a
-## WorldSession) resolves its own round, [method _resolve_hunt_round]; DD's dungeon round above stays for DD's run
-## until B7b retires it (its descend, its leave request).
+## BE phase B7a (GDD §4.1, §3 "Order within one round", §18.3 "The round in code"): the hunt's round.
 ## 1-2. The gate and the validation, as above.
 ## 3. The snapshot: the activity bubble's members (WorldSession.round_order: ActivityBubble.snapshot in Scheduler
 ##    order, the director told the bubble's center), and the hero's view as the round starts (SeenStamp.capture).
@@ -134,25 +131,19 @@ func gate_reason() -> String:
 	return ""
 
 
-# Steps 3-9 of the class description for the validated [param action].
+# Steps 3-9 of the class description for the validated [param action] (the bare run's round).
 func _resolve_round(action: Action) -> void:
 	var run := _run
 	var player := run.player
 	var recorder := run.recorder
 	phase = Enums.TurnPhase.RESOLVING
 	recorder.begin_round()
-	run.cancel_leave()
 	if run.damage != null:
 		run.damage.end_log_group()
 	var order := scheduler.ordered()
 	recorder.begin_turn(player.id)
 	action.execute(run, player)
-	if not (action.ends_round() or run.pending_descend):
-		_resolve_others(order, player)
-	if run.pending_descend:
-		if player.is_alive():
-			run.descend()
-		run.pending_descend = false
+	_resolve_others(order, player)
 	if player.is_alive():
 		_player_tick(player)
 	# Milestone 22 step 3 (the user's change to DECISIONS LV15): the damaging ground burns down a round.
@@ -166,7 +157,6 @@ func _resolve_round(action: Action) -> void:
 	phase = Enums.TurnPhase.ENDED if died or run.ended else Enums.TurnPhase.AWAITING_PLAYER
 	var batch := recorder.take_batch()
 	batch.round_index = resolved
-	batch.floor_index = run.floor_index
 	run.round_resolved.emit(batch)
 	if died:
 		var cause := run.tracker.cause_of_death if run.tracker != null else ""

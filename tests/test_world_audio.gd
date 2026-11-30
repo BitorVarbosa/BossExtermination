@@ -442,14 +442,16 @@ func test_the_run_s_end_plays_its_jingles() -> void:
 	Audio.cue_played.connect(listener)
 	var result := RunResult.new()
 	result.end = Enums.RunEnd.DIED
-	DungeonScene.play_end_cues(result)
-	result.end = Enums.RunEnd.LEFT_SAVED
-	DungeonScene.play_end_cues(result)
+	WorldScene.play_end_cues(result)
+	result.end = Enums.RunEnd.BOSS_SLAIN
+	WorldScene.play_end_cues(result)
+	result.end = Enums.RunEnd.CORRUPTED
+	WorldScene.play_end_cues(result)
 	result.end = Enums.RunEnd.ABANDONED
-	DungeonScene.play_end_cues(result)
+	WorldScene.play_end_cues(result)
 	Audio.cue_played.disconnect(listener)
-	assert_eq(asked, [&"jingle_death", &"exit_door", &"jingle_victory"] as Array[StringName],
-			"BE phase A2: no daily jingle, no revisit, an abandon plays nothing")
+	assert_eq(asked, [&"jingle_death", &"jingle_victory", &"jingle_death"] as Array[StringName],
+			"a death, the boss slain, the world corrupted (BE phase B7b); an abandon plays nothing")
 
 
 func test_using_and_equipping_items_pick_their_cues() -> void:

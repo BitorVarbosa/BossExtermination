@@ -1,21 +1,16 @@
 extends TestCase
-## The dungeon scene and the run's dialogs (M15; FILE_MANIFEST contracts 1-3; UI_DESIGN 4.16-4.18, 4.20, 6.7, Appendix
-## B 9): DungeonScene.start_run binds everything in order and plays the opening; a dev run starts by itself; the leave
-## dialog (BE phase A2: no save to fail); the descend prompt's conditions; the escape menu and abandon; the
-## quit request; the death darkening and its skip; the cell context menu consumes its dismissing click.
+## The world scene and the run's dialogs (M15; FILE_MANIFEST contracts 1-3; UI_DESIGN 4.16, 4.20, 6.7, Appendix B 9):
+## WorldScene.start_run binds everything in order and plays the opening; a scene that runs alone starts the dev hunt;
+## the escape menu and abandon; the quit request; the death darkening and its skip; the cell context menu consumes its
+## dismissing click. BE phase B7b retired DD's leave dialog and descend prompt with DD's dungeon run.
 
 var _stage: PlayStage
-## True while [method _descent_stage] holds the default run's bands still (restored after each test).
-var _ladder_held: bool = false
 
 
 func after_each() -> void:
 	if _stage != null:
 		_stage.dispose()
 	_stage = null
-	if _ladder_held:
-		DB.config.default_run.bands_by_party = true
-		_ladder_held = false
 	await wait_frames(1)
 
 
@@ -36,7 +31,7 @@ func _until_ended(seconds: float = 3.0) -> void:
 func test_start_run_binds_everything_and_plays_the_opening() -> void:
 	var old_size := tree.root.size
 	tree.root.size = PlayStage.CANVAS
-	var scene := PlayStage.SCENE.instantiate() as DungeonScene
+	var scene := PlayStage.SCENE.instantiate() as WorldScene
 	scene.auto_start = false
 	var started: Array = []
 	scene.run_started.connect(func(bound: DungeonContext) -> void: started.append(bound))
@@ -71,59 +66,22 @@ func test_a_scene_that_runs_alone_starts_a_dev_run() -> void:
 	App.selection = null
 	var old_size := tree.root.size
 	tree.root.size = PlayStage.CANVAS
-	var scene := PlayStage.SCENE.instantiate() as DungeonScene
+	var scene := PlayStage.SCENE.instantiate() as WorldScene
 	scene.end_handler = func(_r: RunResult) -> void: pass
 	tree.root.add_child(scene)
 	assert_true(scene.is_running(), "auto_start with no selection: App.dev_selection()")
-	assert_eq(scene.context.run.profile.name, App.DEV_PROFILE_NAME)
+	var hunt := scene.context.run as WorldSession
+	assert_not_null(hunt, "the scene plays the hunt")
+	if hunt != null:
+		assert_eq(hunt.boss_def.id, App.DEV_BOSS)
+		assert_eq(hunt.character.id, App.DEV_CHARACTER)
+		assert_eq(hunt.run_seed, App.DEV_SEED)
+		assert_eq(hunt.current_floor, hunt.world.map, "on the island")
 	scene.get_parent().remove_child(scene)
 	scene.free()
 	App.selection = old_selection
 	tree.root.size = old_size
 	Overlay.reset()
-
-
-func test_the_leave_dialog_leaves_and_hands_the_result_on() -> void:
-	_stage = PlayStage.make(tree)
-	var door := _stage.fx.interactable(Enums.InteractKind.EXIT)
-	assert_not_null(door, "the exit door is beside the arrival point")
-	_stage.teleport(door.cell)
-	assert_true(_stage.ctx.world_input.perform(&"leave"))
-	var dialog := PlayStage.top_dialog()
-	assert_not_null(dialog)
-	assert_eq(dialog.spec.title, RunDialogs.LEAVE_TITLE)
-	assert_eq(dialog.spec.lines[0]["text"], "The run ends here.")
-	assert_eq(dialog.spec.focus_id, &"leave", "Enter = Yes")
-	assert_eq(dialog.spec.cancel_id, &"stay", "Esc = No")
-	_press(dialog, &"leave")
-	await wait_frames(3)
-	assert_true(_stage.run == null or _stage.run.ended)
-	await _until_ended()
-	assert_eq(_stage.ended.size(), 1, "the end transition handed the result on")
-	if not _stage.ended.is_empty():
-		assert_eq(_stage.ended[0].end, Enums.RunEnd.LEFT_SAVED)
-		assert_true(_stage.ended[0].saved)
-	assert_false(_stage.scene.is_running())
-	assert_null(_stage.scene.context, "the context was disposed")
-
-
-func test_a_saved_leave_fades_to_black_before_the_result_is_handed_on() -> void:
-	# Contract 3, 4.20: the leave fade reaches the void (0.4 s) before App.end_run.
-	_stage = PlayStage.make(tree)
-	var curtain := _stage.scene.get_node("%CurtainRect") as ColorRect
-	var alpha_at_end: Array[float] = []
-	_stage.scene.end_handler = func(result: RunResult) -> void:
-		alpha_at_end.append(curtain.color.a)
-		_stage.ended.append(result)
-	_stage.teleport(_stage.fx.interactable(Enums.InteractKind.EXIT).cell)
-	_stage.ctx.world_input.perform(&"leave")
-	_press(PlayStage.top_dialog(), &"leave")
-	await wait_frames(3)
-	assert_true(_stage.run == null or _stage.run.ended)
-	await _until_ended()
-	assert_eq(alpha_at_end.size(), 1)
-	if not alpha_at_end.is_empty():
-		assert_near(alpha_at_end[0], 1.0, 0.01, "black before the summary")
 
 
 func test_leaving_the_tree_lets_the_window_close_again() -> void:
@@ -133,78 +91,6 @@ func test_leaving_the_tree_lets_the_window_close_again() -> void:
 	_stage.dispose()
 	_stage = null
 	assert_true(tree.auto_accept_quit, "restored when the scene left the tree")
-
-
-func test_staying_cancels_the_leave_request() -> void:
-	_stage = PlayStage.make(tree)
-	_stage.teleport(_stage.fx.interactable(Enums.InteractKind.EXIT).cell)
-	_stage.ctx.world_input.perform(&"leave")
-	_press(PlayStage.top_dialog(), &"stay")
-	assert_false(Overlay.has_modal())
-	assert_eq(_stage.run.confirm_leave().error, RunSession.NO_REQUEST_REASON, "the request was dropped")
-	assert_false(_stage.run.ended)
-
-
-func test_the_descend_prompt_shows_only_with_seen_loot_or_the_setting() -> void:
-	# Milestone 22 step 2 (DECISIONS LV11; UI_DESIGN 34.3): on the ladder the prompt is the descent dialog; a level-15
-	# hero is not below floor 2's band (7 to 11), so the setting decides as before, with the band's lines.
-	_stage = _descent_stage(15)
-	assert_eq(_stage.ctx.queries.loot_left()["chests"], 0)
-	_stage.ctx.dialogs.try_descend()
-	assert_false(Overlay.has_modal(), "no loot seen: no prompt")
-	assert_eq(_stage.run.floor_index, 1, "went down at once")
-	_stage.dispose()
-	_stage = _descent_stage(15)
-	_stage.spawn(&"prop.chest", Vector2i(6, 3))
-	_stage.ctx.dialogs.try_descend()
-	var dialog := PlayStage.top_dialog()
-	assert_not_null(dialog, "seen loot: the prompt")
-	if dialog != null:
-		assert_eq(dialog.spec.title, "Floor 2 · Levels 7 to 11")
-		assert_eq(dialog.spec.lines[0]["text"], "Recommended for a party of levels 7 to 11.")
-		assert_eq(dialog.spec.lines[3]["text"], "You leave loot you have seen on this floor: 1 unopened chest.")
-		assert_eq(dialog.spec.focus_id, &"down", "Enter goes down")
-	assert_eq(_stage.run.floor_index, 0)
-	_press(dialog, &"down")
-	assert_eq(_stage.run.floor_index, 1, "Descend descends (1 turn, G6)")
-	_stage.dispose()
-	var old: Variant = Settings.get_value(Settings.CONFIRM_DESCEND)
-	Settings.set_value(Settings.CONFIRM_DESCEND, Settings.CONFIRM_DESCEND_ALWAYS)
-	_stage = _descent_stage(15)
-	_stage.ctx.dialogs.try_descend()
-	dialog = PlayStage.top_dialog()
-	assert_not_null(dialog, "the Always setting asks every time")
-	if dialog != null:
-		assert_eq(dialog.spec.lines[3]["text"], "You can't come back up. Health and mana do not refill.")
-	_press(dialog, &"stay")
-	assert_eq(_stage.run.floor_index, 0, "Stay stays")
-	Settings.set_value(Settings.CONFIRM_DESCEND, old)
-	_stage.dispose()
-	# A level-1 hero is below floor 2's band: the dialog always opens, without loot or the setting.
-	_stage = _descent_stage(1)
-	_stage.ctx.dialogs.try_descend()
-	dialog = PlayStage.top_dialog()
-	assert_not_null(dialog, "above the party: the dialog always opens (LV11)")
-	if dialog != null:
-		assert_eq(dialog.spec.title, "Floor 2 · Levels 7 to 11")
-		assert_eq(dialog.spec.title_variation, &"GapHeadingDeadly", "11 against a level-1 hero")
-		assert_eq(dialog.spec.lines[2]["text"], RunDialogs.EXIT_REMINDER)
-		assert_eq(dialog.spec.lines.size(), 3, "no loot, not Always: the band's lines alone")
-	_press(dialog, &"stay")
-	assert_eq(_stage.run.floor_index, 0)
-
-
-# A level-[param level] hero on a small arena with the stairs under the hero (milestone 22 step 2), on DD's daily
-# ladder: the default run's bands are held still (BE phase A2 removed the dailies; [method after_each] restores them).
-func _descent_stage(level: int) -> PlayStage:
-	DB.config.default_run.bands_by_party = false
-	_ladder_held = true
-	var profile := RunFixture.kit_profile()
-	profile.level = level
-	var stage := PlayStage.make(tree, RunFixture.SEED, false, profile)
-	stage.open_arena(12, 7, Vector2i(2, 3))
-	stage.spawn(&"prop.stairs", Vector2i(2, 3))
-	return stage
 
 
 func test_the_escape_menu_and_abandon_end_the_run() -> void:
@@ -219,7 +105,7 @@ func test_the_escape_menu_and_abandon_end_the_run() -> void:
 	assert_true(menu.spec.vertical, "stacked buttons")
 	assert_eq(menu.spec.width, 280)
 	assert_eq(menu.spec.focus_id, &"resume")
-	assert_true(str(menu.spec.lines[0]["text"]).begins_with("Random · "), menu.spec.lines[0]["text"])
+	assert_eq(str(menu.spec.lines[0]["text"]), _stage.run.config.display_name, "a bare run names its dungeon type")
 	_press(menu, &"abandon")
 	var confirm := PlayStage.top_dialog()
 	assert_true(confirm != null and confirm != menu, "the abandon confirmation opens above the menu")

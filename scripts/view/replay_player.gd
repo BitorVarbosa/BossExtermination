@@ -259,7 +259,7 @@ func _process(delta: float) -> void:
 
 
 ## Proposed: The world it drives and the run it reconciles to; null timings means VisualTimings.defaults(). Reads
-## Settings.ANIMATION_SPEED (at the first bind) and follows Settings.changed. DungeonScene calls it after
+## Settings.ANIMATION_SPEED (at the first bind) and follows Settings.changed. WorldScene calls it after
 ## RunSession.start(). A rebind forgets the queued batches and the views of the earlier binding.
 func bind(world: DungeonView, run: RunSession, visual_timings: VisualTimings = null) -> void:
 	bind_stage(ReplayWorldStage.new(world) if world != null else ReplayStage.new(), run, visual_timings)
@@ -292,7 +292,7 @@ func bind_stage(stage: ReplayStage, run: RunSession, visual_timings: VisualTimin
 	_update_busy()
 
 
-## Plays [param batch] now, or after the batches already queued (DungeonScene connects RunSession.round_resolved here).
+## Plays [param batch] now, or after the batches already queued (WorldScene connects RunSession.round_resolved here).
 ## It never plays anything during the call: the next [method advance] (the next frame) starts it.
 func play(batch: VisualBatch) -> void:
 	if batch == null:
@@ -435,6 +435,17 @@ func advance(delta: float) -> void:
 	_step(maxf(delta, 0.0))
 	_stepping = false
 	_update_busy()
+
+
+## BE phase B7b: adopts the views of [param ids] made outside the replay with what they show, so their fades, alerts
+## and fog rule work like those of the views the SPAWN events made: a hunt's island arrives with no SPAWN (the
+## WorldBuilder is silent), so WorldScene builds the views of its entities itself and hands them over here. An id
+## without a view, or one already known, is skipped.
+func adopt_views(ids: PackedInt32Array) -> void:
+	for id: int in ids:
+		if id != 0 and not _views.has(id) and _stage.view_cell(id) != ReplayStage.NO_CELL:
+			_views[id] = true
+			_shown[id] = _stage.is_shown(id)
 
 
 ## Proposed addition: The ids of the entities that have a view, in creation order (tests and tools).

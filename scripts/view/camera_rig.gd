@@ -90,7 +90,7 @@ func set_map_size(map_px: Vector2) -> void:
 	_update(false)
 
 
-## Proposed: The free rect in canvas coordinates (WindowManager.free_rect_changed, wired by DungeonScene); the framing
+## Proposed: The free rect in canvas coordinates (WindowManager.free_rect_changed, wired by WorldScene); the framing
 ## eases over VisualTimings.camera_framing (0.25 s, QUAD out) when [param animate].
 func set_free_rect(rect: Rect2, animate: bool = true) -> void:
 	var start := _current_frame()

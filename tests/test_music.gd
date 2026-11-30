@@ -317,32 +317,6 @@ func test_the_music_and_ambience_settings_drive_their_buses() -> void:
 # --- The dungeon scene -----------------------------------------------------------------------------------------------
 
 
-func test_a_run_plays_its_floor_and_a_descent_follows_the_biome() -> void:
-	# BE phase A2: DD descended into the Abyss here; the default run's floors each draw their biome (LV9).
-	_stage = PlayStage.make(tree, 81723)
-	await wait_frames(1)
-	var first := _stage.scene.floor_biome_id()
-	assert_ne(first, &"", "the floor has a biome")
-	assert_eq(Audio.music_track(), Audio.music_for_biome(first), "the floor's track plays")
-	assert_eq(Audio.ambience_loop(), Audio.ambience_for_biome(first), "and its loop")
-	var start_track := Audio.music_track()
-	var changed := false
-	for i in _stage.run.floor_count() - 1:
-		_stage.run.recorder.begin_round()
-		_stage.run.descend()
-		_stage.ctx.replay.play(_stage.run.recorder.take_batch())
-		_stage.finish_replay()
-		await wait_frames(1)
-		var biome := _stage.scene.floor_biome_id()
-		assert_eq(Audio.music_track(), Audio.music_for_biome(biome), "floor %d (%s) plays its track" % [i + 2, biome])
-		assert_eq(Audio.ambience_loop(), Audio.ambience_for_biome(biome), "and its loop")
-		if Audio.music_track() != start_track:
-			changed = true
-			assert_eq(Audio.playing_music().size(), 2, "the old track and the new one crossfade")
-			break
-	assert_true(changed, "a descent into another family changed the track")
-
-
 func test_windows_and_menus_pause_the_ambience() -> void:
 	_stage = PlayStage.make(tree)
 	await wait_frames(2)

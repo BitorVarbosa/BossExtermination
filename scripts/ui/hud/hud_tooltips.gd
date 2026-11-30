@@ -183,8 +183,8 @@ static func _keys(action: StringName, count: int) -> String:
 
 
 static func _name(ctx: DungeonContext) -> TooltipContent:
-	var profile := ctx.run.profile
-	return TooltipContent.new().titled(profile.name if profile != null else "")
+	var hero_name := HeroProgress.hero_name(ctx.run)
+	return TooltipContent.new().titled(hero_name)
 
 
 static func _level(ctx: DungeonContext) -> TooltipContent:
@@ -195,7 +195,7 @@ static func _level(ctx: DungeonContext) -> TooltipContent:
 		content.row("Maximum level reached.")
 	else:
 		content.row("%d of %d XP to level %d." % [int(state["xp"]), int(state["xp_next"]), level + 1])
-	var points := ctx.run.profile.skill_points if ctx.run.profile != null else 0
+	var points := HeroProgress.points(ctx.run)
 	if points > 0:
 		content.row("%s to spend: press %s." % [UiFormat.count_noun(points, "attribute point"),
 				_key(&"toggle_character", "C")], UiPalette.ACCENT)
@@ -514,8 +514,8 @@ static func state_of(ctx: DungeonContext) -> Dictionary:
 	if ctx.hud != null:
 		return ctx.hud.shown_state()
 	var run := ctx.run
-	var level := run.profile.level if run.profile != null else 1
+	var level := HeroProgress.level(run)
 	var round_index := run.turns.round_index if run.turns != null else 0
-	return {"level": level, "xp": run.profile.xp if run.profile != null else 0,
+	return {"level": level, "xp": HeroProgress.xp(run),
 			"xp_next": run.experience.xp_for_next() if run.experience != null else 0,
 			"round": round_index, "turn": round_index, "floor": run.floor_index}

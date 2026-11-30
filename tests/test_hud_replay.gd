@@ -269,29 +269,23 @@ func test_a_chained_walk_refreshes_the_in_view_list_and_threats_at_each_batch_en
 
 
 func test_the_feature_chip_names_what_the_context_key_does_here() -> void:
+	# BE phase B7b: DD's exit door and stairs went with its dungeon run; an adjacent chest names the chip's act.
 	var world := _make()
 	world.catch_up()
-	var run := world.run
-	var door := run.queries.known_interactable(Enums.InteractKind.EXIT)
-	assert_not_null(door, "the exit door beside the arrival point (G30)")
-	world.fixture.teleport_player(door.cell)
-	world.hud.refresh()
-	var shown := world.hud.feature_chip().shown()
-	assert_eq(shown["text"], "Leave the dungeon")
-	assert_eq(shown["action"], &"leave")
-	assert_eq(shown["key"], "<", "the live key of the leave action")
-	world.hud.feature_chip().activated.emit(&"leave")
-	assert_eq(world.world_input.performed, [&"leave"] as Array[StringName], "a click acts like the key")
-	world.hud.feature_chip().show_status("Travelling · 4 steps · any key stops")
-	assert_true(world.hud.feature_chip().is_showing_status())
-	assert_true(world.hud.feature_chip().disabled, "a status is not clickable")
-	world.hud.feature_chip().clear_status()
-	assert_eq(world.hud.feature_chip().shown()["text"], "Leave the dungeon", "the feature comes back")
 	world.open_arena(9, 7, Vector2i(3, 3))
 	var chest := world.spawn(&"prop.chest", Vector2i(4, 4))
 	assert_not_null(chest)
 	world.hud.refresh()
-	assert_eq(world.hud.feature_chip().shown()["text"], "Open the chest")
+	var shown := world.hud.feature_chip().shown()
+	assert_eq(shown["text"], "Open the chest")
+	var act: StringName = shown["action"]
+	world.hud.feature_chip().activated.emit(act)
+	assert_eq(world.world_input.performed, [act] as Array[StringName], "a click acts like the key")
+	world.hud.feature_chip().show_status("Travelling · 4 steps · any key stops")
+	assert_true(world.hud.feature_chip().is_showing_status())
+	assert_true(world.hud.feature_chip().disabled, "a status is not clickable")
+	world.hud.feature_chip().clear_status()
+	assert_eq(world.hud.feature_chip().shown()["text"], "Open the chest", "the feature comes back")
 
 
 func test_bars_rows_deaths_conditions_and_log_rounds_change_at_their_beats() -> void:

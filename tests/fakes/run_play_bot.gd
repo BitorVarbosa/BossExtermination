@@ -6,8 +6,8 @@ extends RefCounted
 ## from the run seed, a stream the run never draws from, so its choices change no gameplay draw) and uses every door the
 ## presentation has into the core: bump attacks; Fireball and Frost Bolt; Guard and Heal; potions, food, scrolls and
 ## wands (aimed item casts); books and the respec potion; equipping, moving, taking off, dropping and picking up gear;
-## opening chests; the bag commands; attribute points; the stairs; and the
-## leave dialog's request, cancellation and confirmation.
+## opening chests; the bag commands; attribute points. BE phase B7b removed the stairs and the leave dialog with DD's
+## dungeon run.
 ##
 ## It reads the run only through RunQueries and the state the presentation sees, and [method next_action] returns only
 ## actions whose validate() passed, so a refusal at submit time is a defect of the core. [member tally] counts what it
@@ -26,12 +26,6 @@ const HEAL := &"skill.heal"
 
 ## True: never heals, guards or does chores; walks into every fight (the death runs).
 var reckless: bool = false
-## The floor (0-based) the bot leaves from through the exit door, -1 = never.
-var leave_floor: int = -1
-## The round from which the bot heads for the exit on [member leave_floor].
-var leave_after: int = 0
-## Rounds the bot explores a floor before it heads for the stairs (sooner once nothing is left to explore).
-var descend_after: int = 80
 ## What the bot did, by kind ("melee", "cast", "bag_sort"...), for coverage assertions.
 var tally: Dictionary[StringName, int] = {}
 
@@ -40,35 +34,11 @@ var _floor_index: int = -1
 var _floor_round: int = 0
 var _equips_on_floor: int = 0
 var _dropped: bool = false
-var _cancelled_leave: bool = false
 
 
 ## A bot whose choices follow [param run_seed] (its own stream: the run's streams are never touched).
 func _init(run_seed: int = 0) -> void:
 	_rng = SeedService.new(run_seed).stream("test.bot")
-
-
-## True when the bot wants to leave now: on [member leave_floor], from [member leave_after] on, standing on the exit
-## door with a living hero (the caller then plays [method leave]).
-func wants_to_leave(run: RunSession) -> bool:
-	if run.ended or run.player == null or not run.player.is_alive():
-		return false
-	return leave_floor == run.floor_index and run.turns.round_index >= leave_after and run.is_on_exit()
-
-
-## The leave dialog's flow (DECISIONS S3): request_leave(), sometimes a "Stay" (cancel_leave()) and a second request,
-## then confirm_leave(). Returns the confirmation's outcome (null when the request was refused).
-func leave(run: RunSession) -> LeaveResult:
-	if not run.request_leave().is_empty():
-		return null
-	if not _cancelled_leave and _rng.chance(0.5):
-		_cancelled_leave = true
-		run.cancel_leave()
-		_count(&"leave_cancel")
-		if not run.request_leave().is_empty():
-			return null
-	_count(&"leave")
-	return run.confirm_leave()
 
 
 ## Plays the free commands of this moment (DECISIONS G20: they cost no turn), through RunSession's public API only:
@@ -78,7 +48,7 @@ func free_commands(run: RunSession) -> PackedStringArray:
 	var refusals := PackedStringArray()
 	if run.ended or run.player == null or not run.player.is_alive():
 		return refusals
-	if run.profile.skill_points > 0:
+	if HeroProgress.points(run) > 0:
 		var attribute: StringName = SkillPoints.ATTRIBUTES[_rng.next_int(0, SkillPoints.ATTRIBUTES.size())]
 		_free(run.allocate_points({attribute: 1}), &"allocate", refusals)
 	if _rng.chance(0.06):
@@ -131,9 +101,6 @@ func next_action(run: RunSession) -> Action:
 		var chore := _chore(run)
 		if chore != null:
 			return chore
-	var trip := _trip(run)
-	if trip != null:
-		return trip
 	var frontier := RunBot.frontier_cell(run)
 	if frontier != RunBot.NO_CELL:
 		var explore := _step_toward(run, frontier)
@@ -339,31 +306,6 @@ func _move_worn(run: RunSession) -> Action:
 			var move := EquipAction.move_equipped(from_slot, to_slot)
 			if _valid(run, move):
 				return move
-	return null
-
-
-# The trips: to the exit door when leaving is due, to the stairs and down
-# when the floor's time is up or nothing is left to explore.
-func _trip(run: RunSession) -> Action:
-	var hero := run.player
-	if leave_floor == run.floor_index and run.turns.round_index >= leave_after:
-		var door := _known(run, Enums.InteractKind.EXIT)
-		if door != null and door.cell != hero.cell:
-			var to_exit := _step_toward(run, door.cell)
-			if to_exit != null:
-				return _done(to_exit, &"to_exit")
-	var floor_time := run.turns.round_index - _floor_round
-	if run.can_descend() and leave_floor != run.floor_index \
-			and (floor_time >= descend_after or RunBot.frontier_cell(run) == RunBot.NO_CELL):
-		if DescendAction.on_stairs(run.current_floor, hero):
-			var down := DescendAction.new()
-			if _valid(run, down):
-				return _done(down, &"descend")
-		var stairs := _known(run, Enums.InteractKind.STAIRS_DOWN)
-		if stairs != null:
-			var to_stairs := _step_toward(run, stairs.cell)
-			if to_stairs != null:
-				return _done(to_stairs, &"to_stairs")
 	return null
 
 

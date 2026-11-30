@@ -1,13 +1,13 @@
 class_name DungeonContext
 extends RefCounted
-## The one object DungeonScene hands to every dungeon presentation module (the wave-3 scaffold's cross-module contract,
+## The one object WorldScene hands to every dungeon presentation module (the wave-3 scaffold's cross-module contract,
 ## docs/FILE_MANIFEST.md): the run and its queries, the world view and the replay, the input nodes, the HUD, the windows
 ## and the shared UI models, plus the rejection feedback of UI_DESIGN 6.12 in one place. Modules reach each other only
-## through it and the public APIs of the manifest, never through node paths. It holds references only; DungeonScene
+## through it and the public APIs of the manifest, never through node paths. It holds references only; WorldScene
 ## disposes it when the run ends.
 ##
 ## Why one object: every presentation module needs the same dozen references, and a single bind(ctx) per module keeps
-## the composition order in one place (DungeonScene.start_run) and lets tests build a context with fakes. The rejection
+## the composition order in one place (WorldScene.start_run) and lets tests build a context with fakes. The rejection
 ## feedback lives here too, so every source of a refused command (keys, clicks, slots, rows, prompts) shows it alike: a
 ## warning line in the log, a warning toast unless it is a plain movement refusal, a shake of the control that asked,
 ## and the ui_error cue.
@@ -19,7 +19,7 @@ var run: RunSession = null
 var queries: RunQueries = null
 
 ## Proposed: The dungeon scene.
-var scene: DungeonScene = null
+var scene: WorldScene = null
 
 ## Proposed: The world view (M11).
 var world: DungeonView = null
@@ -57,10 +57,10 @@ var hud: Hud = null
 ## Proposed: The windows (M14).
 var windows: WindowManager = null
 
-## Proposed: The hotbar bindings (M13's model; created and loaded by DungeonScene).
+## Proposed: The hotbar bindings (M13's model; created and loaded by WorldScene).
 var hotbar: HotbarModel = null
 
-## Proposed: Every log line of the run (M13's model; created by DungeonScene).
+## Proposed: Every log line of the run (M13's model; created by WorldScene).
 var messages: MessageLog = null
 
 ## Proposed: The one-time tips (the HUD's node).
@@ -164,7 +164,7 @@ func free_rect() -> Rect2:
 	return map_area_rect()
 
 
-## Proposed: Drops every reference (DungeonScene, when the run ends).
+## Proposed: Drops every reference (WorldScene, when the run ends).
 func dispose() -> void:
 	run = null
 	queries = null

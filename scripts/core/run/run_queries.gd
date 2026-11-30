@@ -12,8 +12,8 @@ extends RefCounted
 ##
 ## BE phase B7a (GDD §18.4 "run/"): a hunt (WorldSession) uses what §18.4 keeps: the bumps ([method bump_action],
 ## [method bump_hint], with BE's POI bumps: [method poi_at], [method poi_bump]), travel ([method travel_path]),
-## targeting and predictions, threats and the cell descriptions. DD's encounter, stairs and loot-left queries stay for
-## DD's run and its UI until B7b retires them.
+## targeting and predictions, threats and the cell descriptions. BE phase B7b retired DD's encounter queries with DD's
+## run; the stairs and loot-left queries ([method known_interactable], [method loot_left]) find nothing on the island.
 
 ## Proposed: [method bump_hint] for a bump that attacks a hostile.
 const HINT_ATTACK := &"attack"
@@ -635,29 +635,6 @@ func poi_bump(cell: Vector2i) -> Dictionary:
 	if prop == null or session == null or session.hunt == null:
 		return {}
 	return session.hunt.interact(session, prop)
-
-
-## Addition (DECISIONS EN7; ARCHITECTURE §32.5): the living encounter's prop on [param cell] of the current floor, or
-## null.
-func encounter_at(cell: Vector2i) -> Entity:
-	var dfloor := _floor()
-	if dfloor == null:
-		return null
-	for e: Entity in dfloor.occupancy.at(cell):
-		if e.is_alive() and e.encounter != null:
-			return e
-	return null
-
-
-## Addition (UI_DESIGN 25.2, 25.3): the window's and the tooltip's data for the prop [param target_id]
-## (Encounters.view); empty for an entity that is no encounter's prop.
-func encounter_view(target_id: int) -> Dictionary:
-	return Encounters.view(_run, _entity(target_id))
-
-
-## Addition (DECISIONS EN21): the prop [e] opens: the first unused encounter's prop next to the hero, or null.
-func encounter_near() -> Entity:
-	return Encounters.near(_run)
 
 
 # --- private -------------------------------------------------------------------------------------------------------

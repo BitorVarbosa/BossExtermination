@@ -437,7 +437,7 @@ func _arrived_on_feature() -> bool:
 	return hero != null and hero.cell == target.cell
 
 
-# Arrival (6.9): attack the hostile, open the chest, go down the stairs (with the prompt), ask to leave by the door.
+# Arrival (6.9): attack the hostile, open the chest.
 # [param stop_reason] is the interruption the arriving step also brought (logged as the mover stops).
 func _arrive(stop_reason: String = "") -> void:
 	var target := _entity(_target_id)
@@ -450,23 +450,11 @@ func _arrive(stop_reason: String = "") -> void:
 		if Dir8.is_adjacent(hero.cell, target.cell):
 			_ctx.input.request_action(_ctx.queries.bump_action(target.cell))
 		return
-	# DECISIONS EN21: next to an encounter's prop, the arrival opens its window (free).
-	if target.encounter != null:
-		if Dir8.is_adjacent(hero.cell, target.cell) and _ctx.dialogs != null:
-			_ctx.dialogs.open_encounter(target.id)
-		return
 	if target.interact == Enums.InteractKind.CHEST:
 		_ctx.input.request_action(InteractAction.new(target.id))
 		return
-	if target.cell != hero.cell:
-		return
-	if target.interact == Enums.InteractKind.STAIRS_DOWN:
-		if _ctx.dialogs != null:
-			_ctx.dialogs.try_descend()
-	elif target.interact == Enums.InteractKind.EXIT:
-		var reason := _ctx.run.request_leave()
-		if not reason.is_empty():
-			_ctx.reject(reason)
+	# BE phase B7b: DD's stairs and exit door (their descend prompt and leave dialog) and its encounters' windows went
+	# with DD's run; a POI's arrival act is C4's (GDD §4.5).
 
 
 # --- Stops ----------------------------------------------------------------------------------------------------------

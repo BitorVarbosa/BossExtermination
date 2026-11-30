@@ -189,10 +189,6 @@ func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 	var adjacent := Dir8.is_adjacent(hero.cell, cell)
 	if adjacent:
 		_unpin()
-		# DECISIONS EN7, EN21: a click on an adjacent encounter's prop opens its window (free).
-		if top != null and top.is_alive() and top.encounter != null:
-			_open_encounter(top.id)
-			return
 		if top != null and (top.is_feature() or top.is_pile()):
 			if top.is_pile():
 				_ctx.input.request_action(_command_toward(cell))
@@ -247,18 +243,6 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 			out.append(_entry("Attack", HINT_TURN, act_on_cell.bind(cell, false), true))
 		else:
 			out.append(_entry("Travel and attack", "", _travel.bind(cell, top.id, true), true))
-		out.append(look_entry)
-		out.append(_entry("Inspect", HINT_FREE, _inspect.bind(top.id)))
-		return out
-	# UI_DESIGN 25.3: an encounter's act opens its window; disabled when used or out of reach.
-	if top != null and top.is_alive() and top.encounter != null:
-		var act_label := top.encounter.def.act_label if top.encounter.def != null else "Use"
-		var used := top.encounter.is_used()
-		var act_entry := _entry(act_label, "USED" if used else (RunDialogs.ENCOUNTER_HINT if adjacent else "TOO FAR"),
-				_open_encounter.bind(top.id), true)
-		act_entry["disabled"] = used or not adjacent
-		out.append(act_entry)
-		out.append({"separator": true})
 		out.append(look_entry)
 		out.append(_entry("Inspect", HINT_FREE, _inspect.bind(top.id)))
 		return out
@@ -368,11 +352,6 @@ func _move_key(dir: Vector2i, key: InputEventKey) -> void:
 	if key.shift_pressed or key.ctrl_pressed:
 		if _ctx.travel != null and _ctx.travel.run_toward(dir):
 			return
-	# DECISIONS EN7: a bump toward an encounter's prop opens its window (free), never a move.
-	var prop := _ctx.queries.encounter_at(cell)
-	if prop != null:
-		_open_encounter(prop.id)
-		return
 	var command := _command_toward(cell)
 	if command is MoveAction and not (key.shift_pressed or key.ctrl_pressed) and _ctx.travel != null:
 		_ctx.travel.walk(dir, InputRouter.move_action_of(key))
@@ -477,36 +456,15 @@ func _assign_hovered(index: int) -> void:
 # --- Stairs, door and interactions ----------------------------------------------------------------------------------
 
 
-# > (and the feature chip): on the stairs, the descend prompt or the descend; elsewhere, travel to the known stairs and
-# then go down (4.18, 6.2).
+# > (and the feature chip): BE phase B7b retired DD's stairs with its floors; the island has none.
 func _descend() -> void:
-	var hero := _ctx.player()
-	if DescendAction.on_stairs(_ctx.run.current_floor, hero):
-		_ctx.input.skip_replay(true)
-		if _ctx.dialogs != null:
-			_ctx.dialogs.try_descend()
-		return
-	var stairs := _ctx.queries.known_interactable(Enums.InteractKind.STAIRS_DOWN)
-	if stairs == null:
-		_ctx.reject(RunQueries.STAIRS_UNKNOWN_REASON)
-		return
-	_ctx.travel.travel_to(stairs.cell, stairs.id, true)
+	_ctx.reject(RunQueries.STAIRS_UNKNOWN_REASON)
 
 
-# < (and the feature chip): on the exit door, the leave request (the dialog follows leave_requested); elsewhere, travel
-# to the door and then ask (4.17).
+# < (and the feature chip): BE phase B7b retired DD's exit door and its leave dialog; a hunt ends by its own endings
+# (the Abandon of the menu included).
 func _leave() -> void:
-	if _ctx.run.is_on_exit():
-		_ctx.input.skip_replay(true)
-		var reason := _ctx.run.request_leave()
-		if not reason.is_empty():
-			_ctx.reject(reason)
-		return
-	var door := _ctx.queries.known_interactable(Enums.InteractKind.EXIT)
-	if door == null:
-		_ctx.reject(EXIT_UNKNOWN_REASON)
-		return
-	_ctx.travel.travel_to(door.cell, door.id, true)
+	_ctx.reject(EXIT_UNKNOWN_REASON)
 
 
 # e: one interactable in reach acts at once; two or more open the direction prompt; none: "There is nothing here to
@@ -588,8 +546,6 @@ func _use_candidate(candidate: Dictionary, by_key: bool) -> void:
 			_descend()
 		Enums.InteractKind.EXIT:
 			_leave()
-		Enums.InteractKind.ENCOUNTER:
-			_open_encounter(int(candidate.get("id", 0)))
 		_:
 			var target_id := int(candidate.get("id", 0))
 			if by_key:
@@ -637,12 +593,6 @@ func _entry(text: String, hint: String, callback: Callable, is_default: bool = f
 
 func _request(action: Action) -> void:
 	_ctx.input.request_action(action)
-
-
-# DECISIONS EN7: the encounter window of the prop [param target_id] (RunDialogs.open_encounter: free).
-func _open_encounter(target_id: int) -> void:
-	if _ctx.dialogs != null:
-		_ctx.dialogs.open_encounter(target_id)
 
 
 func _travel(cell: Vector2i, target_id: int, act: bool) -> void:

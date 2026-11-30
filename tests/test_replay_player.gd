@@ -73,16 +73,22 @@ func test_event_played_follows_the_recorded_order() -> void:
 
 
 func test_after_200_bot_rounds_every_view_sits_on_its_cell() -> void:
-	_setup(RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game()))
-	# Milestone 16's deeper tables (DECISIONS CU67) can kill the bot early: a sturdy hero plays its 200 rounds.
+	# BE phase B7b: DD's generated floors went with its dungeon run; a populated open arena takes their place (a dozen
+	# kinds of foes, chests), and RunBot plays 200 rounds over it with a sturdy hero.
+	_setup(RunFixture.make())
+	_fx.open_arena(36, 26, Vector2i(4, 4))
+	var kinds: Array[StringName] = [&"enemy.goblin", &"enemy.rat2", &"enemy.ghoul", &"enemy.goblin", &"enemy.bat",
+		&"enemy.bandit", &"enemy.goblin", &"enemy.rat2", &"enemy.black_bear", &"enemy.goblin"]
+	for i in kinds.size():
+		_fx.spawn(kinds[i], Vector2i(8 + (i % 5) * 5, 6 + 9 * int(i >= 5)))
+	for cell: Vector2i in [Vector2i(30, 3), Vector2i(3, 22), Vector2i(20, 20)]:
+		_fx.spawn(&"prop.chest", cell)
 	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(1000.0))
 	_fx.run.player.stats.hp.refill()
-	_player.play(_fx.opening)
-	_settle()
+	_play_opening_of_arena()
 	_check_views("opening")
 	var rounds := 0
 	var attempts := 0
-	var floors_seen: Dictionary[int, bool] = {0: true}
 	while rounds < 200 and not _fx.run.ended and attempts < 400:
 		attempts += 1
 		if not _fx.submit(RunBot.next_action(_fx.run)).accepted:
@@ -90,13 +96,11 @@ func test_after_200_bot_rounds_every_view_sits_on_its_cell() -> void:
 		rounds += 1
 		_player.play(_fx.last_batch())
 		_settle()
-		floors_seen[_fx.run.floor_index] = true
 		_check_views("round %d" % rounds)
 		if not failures.is_empty():
 			break
 	assert_eq(rounds, 200)
-	assert_true(floors_seen.has(1), "the run went down a floor (the floor change is covered)")
-	assert_eq(_floors.size(), floors_seen.size() - 1, "floor_entered once per floor change")
+	assert_eq(_floors.size(), 0, "one map: no floor change")
 
 
 func test_skip_to_end_finishes_everything_in_order() -> void:
@@ -276,51 +280,6 @@ func test_chained_steps_never_stop_at_a_cell_centre() -> void:
 			var gap: float = walks[i]["at"] - walks[i - 1]["at"]
 			assert_true(gap <= 0.10 + FRAME + 0.0001, "step %d starts in the frame the previous one ended (%.4f)" % [i, gap])
 	assert_eq(_busy_log.count(false), 6)
-
-
-func test_a_floor_change_rebuilds_behind_the_curtain() -> void:
-	_setup(RunFixture.make())
-	_player.play(_fx.opening)
-	_settle()
-	var stairs := _fx.interactable(Enums.InteractKind.STAIRS_DOWN)
-	assert_not_null(stairs)
-	_fx.teleport_player(stairs.cell)
-	assert_true(_fx.submit(DescendAction.new()).accepted)
-	var batch := _fx.last_batch()
-	assert_true(batch.floor_changed)
-	_reset_logs()
-	_player.play(batch)
-	_settle()
-	var out := _stage.calls_of(&"fade_to_void")
-	var built := _stage.calls_of(&"rebuild")
-	var back := _stage.calls_of(&"fade_from_void")
-	var sink := _stage.calls_of(&"sink")
-	assert_eq(out.size(), 2, "the fade to void, then the void made whole before the build")
-	assert_eq(built.size(), 1)
-	assert_eq(back.size(), 1)
-	# Milestone 20 (UI_DESIGN 32.4): the hero sinks 4 px into the stairs over 0.30 s, then the curtain falls.
-	assert_eq(sink.size(), 1, "the hero sinks into the stairs")
-	if sink.size() == 1:
-		assert_eq(sink[0]["id"], _fx.run.player.id)
-		assert_near(sink[0]["at"], FRAME, 0.0001, "at once")
-		assert_near(sink[0]["depth"], 4.0, 0.0001)
-		assert_near(sink[0]["duration"], 0.30, FRAME + 0.0001)
-	assert_near(out[0]["at"], 0.30, FRAME + 0.0001, "the fade to void starts after the sink")
-	assert_near(out[0]["duration"], 0.20, FRAME + 0.0001)
-	assert_near(built[0]["at"], 0.50, FRAME + 0.0001, "the floor is built behind the black screen")
-	assert_eq(out[1]["duration"], 0.0, "the curtain is fully opaque when the old floor goes")
-	assert_true(_stage.calls.find(out[1]) < _stage.calls.find(built[0]), "before the rebuild")
-	assert_true(back[0]["at"] > built[0]["at"], "the fade-in starts in the next frame, after a black one")
-	# Stamps are the clock at the end of the advance; the tween runs from the frame's start.
-	assert_near(back[0]["at"] - FRAME + back[0]["duration"], 0.75, 0.0001, "the fade-in still ends on time")
-	assert_eq(_floors, [1], "floor_entered once the fade-in is over")
-	assert_near(_busy_off_at, 0.75, FRAME + 0.0001, "input returns after the fade-in")
-	for spawn: Dictionary in _stage.calls_of(&"spawn"):
-		assert_true(spawn["at"] >= built[0]["at"], "every new view after the rebuild")
-	for fade: Dictionary in _stage.calls_of(&"fade_in"):
-		assert_eq(fade["duration"], 0.0, "views appear behind the curtain without their own fade")
-	assert_eq(_stage.calls_of(&"camera_snap").size() >= 1, true, "the camera snaps on the new floor")
-	_check_views("new floor")
 
 
 func test_alerts_of_unseen_enemies_are_dropped() -> void:

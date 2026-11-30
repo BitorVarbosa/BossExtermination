@@ -142,6 +142,17 @@ func interactable_at(c: Vector2i) -> Entity:
 	return null
 
 
+## BE phase B7b (GDD §18.8): the first living hazard on [param c] (Entity.hazard), or null, without copying the cell's
+## list (Hazards.at and the roam paths ask it for every actor and step).
+func hazard_at(c: Vector2i) -> Entity:
+	if not _by_cell.has(c):
+		return null
+	for e: Entity in _by_cell[c]:
+		if e != null and e.hazard != null and e.is_alive():
+			return e
+	return null
+
+
 ## Proposed: the first living sight-blocking entity on [param c] (Entity.sight_blocking), or null; what
 ## WorldMap.blocks_sight asks without copying the cell's list.
 func sight_blocker_at(c: Vector2i) -> Entity:

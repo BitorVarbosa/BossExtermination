@@ -39,26 +39,6 @@ func _result(end: Enums.RunEnd) -> RunResult:
 	return result
 
 
-func test_a_first_visit_leave() -> void:
-	var result := _result(Enums.RunEnd.LEFT_SAVED)
-	result.saved = true
-	result.leave_xp = 500
-	var screen := await _show(result)
-	assert_eq(screen.headline(), {"text": "ESCAPED", "color": &"SuccessLabel"})
-	assert_eq(screen.subtitle(), "Seed -42 · Basic Ruins · XP ×1")
-	assert_eq(screen.run_lines(), PackedStringArray(["Floor reached: 2 of 2", "Turns: 214", "Enemies killed: 11",
-			"XP gained: +1980", "Level-ups: 2 (3 to 5)"]))
-	assert_eq(screen.saved_lines(), PackedStringArray(["Kept", "You escaped with your finds.",
-			"Aria is now level 5 (was 3).", "Kept: 2 new items.", "Leave reward +500 XP."]))
-	assert_eq(screen.saved_line_variation(0), &"SuccessLabel")
-	assert_eq(screen.found(), {"names": DB.item(&"it.longsword").display_name + ", Gold ×84", "icons": 2})
-	assert_true(screen.recap_lines().is_empty(), "no recap without a death")
-	assert_true(screen.button(&"continue").visible)
-	assert_true(screen.button(&"replay_seed").visible, "every run's seed can be played again")
-	assert_true(screen.button(&"copy_seed").visible)
-	assert_eq(focus_owner(), screen.button(&"continue"), "focus on Continue")
-
-
 func test_a_death_offers_the_seed_again() -> void:
 	var result := _result(Enums.RunEnd.DIED)
 	result.cause_of_death = "the Goblin's Claw"
@@ -169,15 +149,6 @@ func test_results_of_real_runs() -> void:
 	assert_eq(screen.subtitle(), "Killed by %s on floor 1, turn 1." % died.cause_of_death)
 	assert_true(screen.recap_lines()[0].begins_with("Killing blow: "))
 	assert_eq(screen.recap_lines().size(), 2, "the hit that killed is in the recap")
-	var leave := RunFixture.make()
-	var door := leave.interactable(Enums.InteractKind.EXIT)
-	leave.teleport_player(door.cell)
-	assert_eq(leave.run.request_leave(), "")
-	var outcome := leave.run.confirm_leave()
-	leave.dispose()
-	screen.show_result(outcome.result)
-	assert_eq(screen.headline(), {"text": "ESCAPED", "color": &"SuccessLabel"})
-	assert_true(screen.saved_lines().has("Leave reward +55 XP."), str(screen.saved_lines()))
 	var quit := RunFixture.make()
 	var abandoned := quit.run.abandon()
 	quit.dispose()

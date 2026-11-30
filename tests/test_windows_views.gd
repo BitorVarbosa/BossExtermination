@@ -91,6 +91,8 @@ func test_the_messages_window_shows_every_line_with_turn_separators() -> void:
 
 func test_the_map_overlay_fits_the_map_area() -> void:
 	await make_stage(Vector2i(960, 540), false)
+	# BE phase B7b: a 40 × 40 arena, the size of DD's retired dungeon floors these numbers were set on.
+	fixture.open_arena(40, 40, Vector2i(20, 20))
 	manager.toggle_map()
 	var map := manager.map_overlay()
 	assert_not_null(map)
@@ -104,9 +106,6 @@ func test_the_map_overlay_fits_the_map_area() -> void:
 	assert_eq(map.cursor_cell(), hero().cell + Vector2i(1, 0))
 	assert_true(map.handle_input(action_key(&"move_e", true)))
 	assert_eq(map.cursor_cell(), hero().cell + Vector2i(6, 0), "Shift moves 5 cells")
-	var exit := fixture.run.queries.known_interactable(Enums.InteractKind.EXIT)
-	assert_true(map.handle_input(action_key(&"leave")))
-	assert_eq(map.cursor_cell(), exit.cell, "< jumps to the known exit door")
 	assert_true(map.handle_input(action_key(&"toggle_map")), "M closes it")
 	await wait_frames(1)
 	assert_false(manager.is_map_open())
@@ -115,6 +114,7 @@ func test_the_map_overlay_fits_the_map_area() -> void:
 
 func test_the_map_overlay_shrinks_to_its_pitch_at_800() -> void:
 	await make_stage(Vector2i(800, 450), false)
+	fixture.open_arena(40, 40, Vector2i(20, 20))
 	manager.toggle_map()
 	var map := manager.map_overlay()
 	assert_eq(map.pitch(), 9, "9 px per cell at 800×450 on the 40×40 floors")

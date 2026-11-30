@@ -384,26 +384,6 @@ func test_a_drop_steps_down_one_in_six_and_up_one_in_twenty() -> void:
 		assert_true(ItemQuality.roll(SeededRng.new(i), 0, gear) >= 0, "never below Basic")
 
 
-func test_a_floor_s_gear_drops_at_its_band_on_its_own_stream() -> void:
-	_fx = RunFixture.make(WEEKDAY, null, true, RunFixture.ladder_game())
-	var with_gear := _chest_loot(FloorBuilder.build(_fx.run, 2))
-	_fx.dispose()
-	_fx = RunFixture.make(WEEKDAY, null, true, RunFixture.ladder_game(_gearless()))
-	var without := _chest_loot(FloorBuilder.build(_fx.run, 2))
-	assert_true(with_gear.size() > 0, "floor 3 has chest loot")
-	assert_eq(with_gear.size(), without.size(), "the same loot")
-	var qualities := {}
-	for i: int in with_gear.size():
-		var def: ItemDef = with_gear[i]
-		assert_eq(def.base().id, (without[i] as ItemDef).base().id, "loot:<f>'s picks don't move (LV33)")
-		assert_eq(_prop_ids(def), _prop_ids(without[i]), "props:<f>'s rolls don't move")
-		assert_eq(ItemQuality.of(without[i]), 0, "without gear rules everything is Basic")
-		if SmithRules.is_gear(def):
-			qualities[def.quality()] = int(qualities.get(def.quality(), 0)) + 1
-			assert_true(def.quality() >= 0 and def.quality() <= 2, "floor 3 (17-21): Fine, a step either way")
-	assert_true(int(qualities.get(1, 0)) > 0, "mostly Fine")
-
-
 # The property ids of [param def] in order.
 static func _prop_ids(def: ItemDef) -> PackedStringArray:
 	var out := PackedStringArray()

@@ -88,49 +88,6 @@ func _door_at_a_corridor_mouth() -> Dictionary:
 	return {"door": door, "goblin": goblin}
 
 
-func test_the_leave_key_beside_the_door_opens_the_dialog_when_a_hostile_comes_into_view() -> void:
-	# Wave-4 integration fix (6.9): the step that reaches the exit door still acts on arrival when it also brings a
-	# hostile into view: the stop line is logged and the leave dialog opens (it asks anyway), so < needs one press.
-	var parts := _door_at_a_corridor_mouth()
-	var goblin: Entity = parts["goblin"]
-	assert_false(_stage.run.current_floor.is_visible(goblin.cell), "the goblin starts out of sight")
-	_stage.tap(KEY_COMMA, true)
-	await _until_stopped()
-	await wait_frames(2)
-	assert_eq(_stage.hero().cell, Vector2i(4, 3), "the hero stepped onto the door")
-	assert_true(_stage.run.current_floor.is_visible(goblin.cell), "the goblin came into view on that step")
-	assert_true(_stage.ui_log.has_line(Travel.STOP_HOSTILE % "a Goblin"), "the stop line is still logged")
-	assert_not_null(_stage.ctx.dialogs.dialog_of(&"leave"), "one press opened the leave dialog")
-	assert_false(_stage.run.ended, "the dialog asks first")
-
-
-func test_the_step_onto_the_stairs_still_acts_when_the_hero_is_hurt() -> void:
-	# The same for the stairs (the descend prompt with the Always setting) and the hurt interruption.
-	var old: Variant = Settings.get_value(Settings.CONFIRM_DESCEND)
-	Settings.set_value(Settings.CONFIRM_DESCEND, Settings.CONFIRM_DESCEND_ALWAYS)
-	_stage.open_arena(10, 5, Vector2i(2, 2))
-	_stage.explore_all()
-	var stairs := _stage.spawn(&"prop.stairs", Vector2i(4, 2))
-	var hurt := func(_batch: VisualBatch) -> void:
-		if _stage.hero().stats.hp.current >= _stage.hero().stats.hp.maximum():
-			_stage.hero().stats.hp.damage(1.0)
-	_stage.run.round_resolved.connect(hurt)
-	assert_true(_stage.ctx.travel.travel_to(stairs.cell, stairs.id))
-	await _until_stopped()
-	await wait_frames(2)
-	assert_eq(_stage.hero().cell, Vector2i(3, 2), "hurt on the first step: travel stops short of the stairs")
-	assert_true(_stage.ui_log.has_line(Travel.STOP_HURT))
-	assert_null(_stage.ctx.dialogs.dialog_of(&"descend"), "no prompt before the arrival")
-	_stage.hero().stats.hp.current = _stage.hero().stats.hp.maximum()
-	assert_true(_stage.ctx.travel.travel_to(stairs.cell, stairs.id))
-	await _until_stopped()
-	await wait_frames(2)
-	assert_eq(_stage.hero().cell, stairs.cell, "hurt again on the step onto the stairs")
-	assert_eq(_stage.ui_log.lines.filter(func(l: Dictionary) -> bool: return l["text"] == Travel.STOP_HURT).size(), 2)
-	assert_not_null(_stage.ctx.dialogs.dialog_of(&"descend"), "the arrival still asks to go down")
-	Settings.set_value(Settings.CONFIRM_DESCEND, old)
-
-
 func test_a_chest_is_not_opened_when_its_last_step_brings_a_hostile_into_view() -> void:
 	# An arrival that costs a turn (open a chest) still stops on the 6.9 interruption.
 	_door_at_a_corridor_mouth()

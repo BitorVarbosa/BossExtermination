@@ -1,6 +1,6 @@
 extends RefCounted
 ## The dungeon states of the screenshot tool (tools/screenshot.tscn, M17). Each state starts the fixture's daily in the
-## real scenes/dungeon/dungeon.tscn (ShotSession.dungeon), stages what it needs (enemies through EntityFactory, a pile
+## real scenes/world/world.tscn (ShotSession.dungeon), stages what it needs (enemies through EntityFactory, a pile
 ## through ItemPiles.drop) and builds its picture with real key and mouse events or the play and window modules'
 ## public APIs (UI_DESIGN 3-8), then returns "" or what went wrong. World hovers go through ShotDungeon.hover with a
 ## zero tooltip delay (a windowed capture cannot rest the OS pointer on a cell). Replays run at the Instant speed,
@@ -54,8 +54,6 @@ func registry() -> Array[Dictionary]:
 		{"id": "run_settings", "about": "Settings opened from the escape menu (S) over the run",
 				"method": "s_run_settings"},
 		{"id": "run_help", "about": "The help overlay in a run (F1)", "method": "s_run_help"},
-		{"id": "run_leave_dialog", "about": "The leave dialog (the leave key, the hero on the exit door)",
-				"method": "s_run_leave_dialog"},
 		{"id": "run_drop_confirm", "about": "Dropping the rare Wand of Fireball: the confirmation dialog",
 				"method": "s_run_drop_confirm"},
 		{"id": "run_toast", "about": "A refused rest (Shift+R at full health and mana): the warning toast",
@@ -90,8 +88,6 @@ func registry() -> Array[Dictionary]:
 				"method": "s_run_level_up"},
 		{"id": "run_death", "about": "The hero killed by a Goblin: the death darkening (curtain at about half)",
 				"method": "s_run_death"},
-		{"id": "hud_encounter", "about": "A wandering merchant beside the hero: the encounter window (25.2)",
-				"method": "s_hud_encounter"},
 		{"id": "run_biome_lair", "about": "The daily's floor drawn as the Lair: its tiles, tint and stairs (CU30)",
 				"method": "s_run_biome_lair"},
 		{"id": "run_biome_abyss", "about": "The same floor as the Abyss: its colour-shifting walls (CU68)",
@@ -442,35 +438,6 @@ func s_run_help(s: ShotSession) -> String:
 	return ""
 
 
-## Addition (UI_DESIGN 25.2, 25.3, milestone 13): a wandering merchant beside the hero with the encounter window open:
-## three wares (the Long Sword, Ring Mail and Ring of Wizardry), the purse, a price above it.
-func s_hud_encounter(s: ShotSession) -> String:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return s.failure
-	var cells := d.free_cells(1, 1)
-	if cells.is_empty():
-		return "no free cell beside the hero"
-	var rules := DB.config.encounters
-	var encounter := Encounter.new()
-	encounter.def = rules.kind_def(Enums.EncounterKind.MERCHANT)
-	encounter.cell = cells[0]
-	for item_id: StringName in [&"it.longsword", &"it.ringmail", &"it.ringint"]:
-		var def := DB.item(item_id)
-		encounter.wares.append(ItemStack.new(def, 1))
-		encounter.prices.append(EncounterRoll.price_of(def, rules))
-		encounter.sold.append(false)
-	var prop := await d.spawn(encounter.def.template.id, cells[0])
-	if prop == null:
-		return "the merchant could not be placed"
-	prop.encounter = encounter
-	d.run.current_floor.encounter = encounter
-	d.run.player.purse = 70
-	var window := d.ctx.dialogs.open_encounter(prop.id)
-	await ShotUtil.frames(s.tree, 3)
-	return "" if window != null and window.is_open() else "the encounter window did not open"
-
-
 ## DECISIONS CU30 (milestone 16, step 7): the daily's floor drawn as the Lair, the hero beside the stairs: the Lair's
 ## floors, walls and tint, and its own stairs drawing.
 func s_run_biome_lair(s: ShotSession) -> String:
@@ -490,7 +457,7 @@ func s_run_dressing(s: ShotSession) -> String:
 		return s.failure
 	var deco: Entity = null
 	for e: Entity in d.run.registry.live():
-		if Dressing.is_decoration(e) and (deco == null
+		if _is_decoration(e) and (deco == null
 				or Dir8.chebyshev(e.cell, d.hero().cell) < Dir8.chebyshev(deco.cell, d.hero().cell)):
 			deco = e
 	if deco == null:
@@ -560,7 +527,7 @@ func _fullest_room(s: ShotSession, run_seed: int, biome_id: StringName) -> Strin
 		return "seed %d's first floor is not %s" % [run_seed, biome_id]
 	var counts := {}
 	for e: Entity in d.run.registry.live():
-		if Dressing.is_decoration(e):
+		if _is_decoration(e):
 			var room := dfloor.room_at(e.cell)
 			counts[room] = int(counts.get(room, 0)) + 1
 	var best := -1
@@ -613,21 +580,6 @@ func _in_biome(s: ShotSession, biome_id: StringName) -> String:
 				await d.teleport(c)
 				break
 	await ShotUtil.frames(s.tree, 3)
-	return ""
-
-
-## The leave key: the hero walks onto the exit door beside it and the leave dialog opens.
-func s_run_leave_dialog(s: ShotSession) -> String:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return s.failure
-	var presses := await d.open_leave_dialog()
-	if presses == 0:
-		return "the leave key did not open the leave dialog"
-	if presses > 1:
-		s.note(("the leave key had to be pressed %d times (the travel onto the door stopped when a hostile came "
-				+ "into view)") % presses)
-	await ShotUtil.seconds(s.tree, 0.35)
 	return ""
 
 
@@ -997,7 +949,7 @@ func _goblin_row(_s: ShotSession, d: ShotDungeon, count: int) -> Vector2i:
 
 # The context of the dungeon scene the state built (the stage's first child).
 func _context(s: ShotSession) -> DungeonContext:
-	var scene := s.stage.get_child(0) as DungeonScene if s.stage.get_child_count() > 0 else null
+	var scene := s.stage.get_child(0) as WorldScene if s.stage.get_child_count() > 0 else null
 	return scene.context if scene != null else null
 
 
@@ -1050,7 +1002,7 @@ func _long_sword_tooltip(s: ShotSession, shift: bool) -> String:
 	var opened := await _open_tab(s, &"toggle_bag", WindowManager.TAB_BAG)
 	if not opened.is_empty():
 		return opened
-	var scene := s.stage.get_child(0) as DungeonScene
+	var scene := s.stage.get_child(0) as WorldScene
 	var ctx := scene.context
 	var slot := -1
 	var bag := ctx.player().inventory
@@ -1071,3 +1023,8 @@ func _long_sword_tooltip(s: ShotSession, shift: bool) -> String:
 			return "holding Shift showed no comparison panel"
 	await ShotUtil.frames(s.tree, 3)
 	return ""
+
+
+# A decoration prop (DD's Dressing.is_decoration; BE phase B7b retired the Dressing with DD's floors): its kind's tag.
+static func _is_decoration(e: Entity) -> bool:
+	return e != null and e.kind != null and e.kind.kind_tag == &"decoration"

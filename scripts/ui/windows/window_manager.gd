@@ -12,7 +12,7 @@ extends CanvasLayer
 ## windows' own free commands refresh at once. A window dragged out of its dock keeps its place and never changes the
 ## free rect.
 
-## Proposed: The free rect (canvas coordinates) changed because a docked window opened or closed (3.8); DungeonScene
+## Proposed: The free rect (canvas coordinates) changed because a docked window opened or closed (3.8); WorldScene
 ## forwards it to the CameraRig and the HUD.
 signal free_rect_changed(rect: Rect2)
 

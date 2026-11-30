@@ -615,39 +615,6 @@ func test_wants_turn_and_decide() -> void:
 	assert_false(goblin.brain.wants_turn(), "dead")
 
 
-func test_every_decision_on_a_real_floor_validates() -> void:
-	# Integration with the real neighbours: brains built by EntityFactory from the shipped templates (real stats and
-	# skills), the player set next to each enemy in turn; whatever they decide must pass its own validation, so the
-	# turn system never has to turn a decision into a wait.
-	var decided := {}
-	var nth := 0
-	for run_seed in [12345, 20261022, 77]:
-		for f in 2:
-			_run = DungeonAiWorld.make_build_run(run_seed)
-			var dfloor := FloorBuilder.build(_run, f)
-			_run.current_floor = dfloor
-			var player := DungeonAiWorld.add_player(_run, dfloor.spawn)
-			for e: Entity in _run.registry.live():
-				if e.brain == null or not e.brain.wants_turn():
-					continue
-				nth += 1
-				var gap := 1 + nth % 3  # the player 1, 2 or 3 cells away
-				for d: Vector2i in [Dir8.W, Dir8.E, Dir8.N, Dir8.S, Dir8.NW, Dir8.SE] as Array[Vector2i]:
-					var spot := e.cell + d * gap
-					if dfloor.is_free(spot, player):
-						dfloor.occupancy.move(player, spot)
-						break
-				var action := e.brain.decide()
-				assert_not_null(action)
-				assert_eq(action.validate(_run, e), "", "seed %d floor %d: %s decided %s" % [run_seed, f,
-						e.template.id, action])
-				var kind := "wait" if action is WaitAction else ("move" if action is MoveAction else "cast")
-				decided[kind] = int(decided.get(kind, 0)) + 1
-			DungeonAiWorld.teardown(_run)
-	_run = null
-	assert_true(decided.has("move") and decided.has("cast"), "moves and casts were decided: %s" % [decided])
-
-
 func test_dispose_drops_every_reference() -> void:
 	_world(OPEN)
 	DungeonAiWorld.add_player(_run, Vector2i(1, 1))

@@ -332,7 +332,12 @@ func test_map_area_elements_follow_the_free_rect() -> void:
 	await wait_frames(1)
 	assert_eq(hud.map_area_rect(), Rect2(0, 0, 720, 540))
 	assert_eq(hud.sidebar_rect(), Rect2(720, 0, 240, 540))
-	hud.feature_chip().show_feature("Go down to floor 2", &"descend")
+	# BE phase B7b: a chest beside the hero gives the chip its content (DD's stairs went with its floors); the opening is
+	# caught up first, so the refresh that follows shows the chest's act.
+	world.catch_up()
+	await wait_frames(1)
+	world.spawn(&"prop.chest", world.run.player.cell + Vector2i(1, 0))
+	hud.refresh()
 	await wait_frames(1)
 	var chip := hud.feature_chip()
 	assert_true(chip.visible)
@@ -362,7 +367,6 @@ func test_map_area_elements_follow_the_free_rect() -> void:
 	assert_eq(banner.size.x, 480.0)
 	# Milestone 22 step 2 (UI_DESIGN 34.4): a level-1 hero's random run, floor 1 at its party band (levels 1 to 2).
 	assert_eq(banner.lines()[0], "Floor 1 · Levels 1–2")
-	assert_true(banner.lines()[2].begins_with("Find the stairs down"))
 	assert_eq(FloorBanner.rect_for(Rect2(0, 0, 560, 450), Rect2(0, 0, 560, 450), true), Rect2(40, 72, 480, 105))
 	assert_eq(FloorBanner.rect_for(Rect2(400, 0, 148, 450), Rect2(0, 0, 560, 450), false), Rect2(40, 72, 480, 90),
 			"a free rect under 200 px: centred in the map area")

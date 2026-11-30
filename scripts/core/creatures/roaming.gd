@@ -10,7 +10,9 @@ extends RefCounted
 ## [constant FAILS_FOR_NEW_GOAL] failed steps in a row pick a new goal. A creature farther from home than its roam
 ## radius (after a chase or a flee) takes home as its goal, on a windowed path (Pathfinder.find_path_window). Roam and
 ## flee paths treat hazard cells as blocked. The roam state lives in the brain (EnemyBrain.roam_goal, roam_wait,
-## roam_fails) and the entity (roam_counter). Never instantiated.
+## roam_fails, roam_path) and the entity (roam_counter). Never instantiated.
+## BE phase B7b (GDD §18.8): the path found is kept ([member EnemyBrain.roam_path]) and followed step by step while its
+## next cell stays free ([method follow]); a search runs once per goal and again only when the walk is blocked.
 
 ## GDD §11.3: goal cells tried per pick (each advances the roam counter); none passes -> a pause, then a new pick.
 const GOAL_TRIES := 8
@@ -61,11 +63,15 @@ static func step(brain: EnemyBrain) -> Action:
 		brain.roam_fails = 0
 		brain.roam_wait = maxi(0, pause_for(brain.world_seed(), e) - 1)
 		return brain.wait()
-	var move: Action = null
-	if strayed:
-		move = brain.step_toward(brain.roam_goal, true)
-	else:
-		move = brain.step_toward(brain.roam_goal, true, box_of(dfloor, e), PATH_EXPANSIONS)
+	var move: Action = follow(brain, dfloor, e)
+	if move == null:
+		if strayed:
+			move = brain.step_toward(brain.roam_goal, true)
+		else:
+			move = brain.step_toward(brain.roam_goal, true, box_of(dfloor, e), PATH_EXPANSIONS)
+		brain.roam_path.clear()
+		if move != null:
+			brain.roam_path.assign(brain.route_rest)
 	if move == null:
 		brain.roam_fails += 1
 		if brain.roam_fails >= FAILS_FOR_NEW_GOAL:
@@ -75,6 +81,23 @@ static func step(brain: EnemyBrain) -> Action:
 		return brain.wait()
 	brain.roam_fails = 0
 	return move
+
+
+## BE phase B7b (GDD §18.8): the next step of [param brain]'s cached roam walk ([member EnemyBrain.roam_path], toward
+## its [member EnemyBrain.roam_goal]) while that cell is a neighbour it can step to and holds no hazard; null (and the
+## cache dropped) otherwise, and the walk searches a path again. A roaming creature searches once per goal, not once
+## per step.
+static func follow(brain: EnemyBrain, dfloor: WorldMap, e: Entity) -> Action:
+	var path := brain.roam_path
+	if path.is_empty():
+		return null
+	var next := path[0]
+	if path[path.size() - 1] != brain.roam_goal or Dir8.chebyshev(next, e.cell) != 1 \
+			or not dfloor.can_step(e.cell, next, e) or is_hazard(dfloor, next):
+		path.clear()
+		return null
+	path.remove_at(0)
+	return MoveAction.new(next)
 
 
 ## The roam box of [param e] on [param dfloor]: (2 × roam radius + 4) cells around its home (the class description),
@@ -140,10 +163,7 @@ static func pause_for(world_seed: int, e: Entity) -> int:
 static func is_hazard(dfloor: WorldMap, c: Vector2i) -> bool:
 	if dfloor == null:
 		return false
-	for other: Entity in dfloor.occupancy.at(c):
-		if other.hazard != null and other.is_alive():
-			return true
-	return false
+	return dfloor.occupancy.hazard_at(c) != null
 
 
 ## A deterministic 32-bit hash of [param a], [param b] and [param c] (FNV-1a over their 32-bit words, then an

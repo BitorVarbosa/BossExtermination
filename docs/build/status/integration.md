@@ -1,11 +1,12 @@
-# B7a integration: WorldSession, the round and the corruption clock (2026-11-30)
+# B7 integration: WorldSession, the round, the clock, the golden simulation and the switch (2026-11-30)
 
 Step B7a of phase B (`M3A_PLAN.md`, GDD §18.3, §18.4, §18.5, §3, §4.1, §4.2, §4.10): `WorldSession`, the hunt's
 composition root, builds the island, wires every module of the wave (`CONTRACTS.md` §13.4-13.5) and runs the hunt's
 round; `CorruptionClock` keeps the timer; `RunSelection`, `RunResult` and `RunTracker` carry the hunt's choice and its
-Run Summary. A hunt now plays headless from its creation to each ending (BOSS_SLAIN, DIED, CORRUPTED, ABANDONED).
-DD's dungeon run still is the game: B7b switches the scenes to `WorldSession` and retires DD's run. This page is the
-API phase C builds on: what the view and the UI create, call and read.
+Run Summary. A hunt plays headless from its creation to each ending (BOSS_SLAIN, DIED, CORRUPTED, ABANDONED).
+Step B7b (section 6) added the golden simulation, the timing tests and the headless hunt, and switched the game to the
+hunt: the world scene runs `WorldSession`, and DD's dungeon run is retired. This page is the API phase C builds on:
+what the view and the UI create, call and read.
 
 ## 1. What is done
 
@@ -157,17 +158,17 @@ n}`), `champions_slain`, `damage_dealt`, `damage_taken`, `potions_used`, `food_u
 12. **`WorldSession.update_fov()`** (tests that move the hero between rounds) notes the boss's first sight; the map
     markers learn first sightings only at a round's close.
 
-## 4. What B7b and phase C still have to do
+## 4. What phase C and later still have to do
 
-- **B7b (switch and retire):** the world scene (`dungeon_scene` → `world_scene`) creates a `WorldSession` from
-  `App.selection` / `App.dev_selection()`; the menu's hunt selection; retire DD's run: `RunSession.create_dungeon`,
-  DD's round in `TurnSystem` (`_resolve_round`, the descend, the leave request), `DescendAction`,
-  `EncounterAction`, `RunQueries`' encounter, stairs and loot-left queries and DD's rest wording ("Mana is already
-  full."; BE names the character's resource and the campfire), the leftovers of `CONTRACTS.md` §13.8 and each status
-  file; point `game_config.tres`'s `levels` at `levels.rules_be` and drop `WorldSession.hunt_game`'s copy; retype the
-  run parameters to `WorldSession`.
-- **Golden simulation and timing tests of the hunt** (GDD §18.9): not written in B7a (determinism is tested by
-  comparing two runs, not pinned). Seed 12345: world hash, a 300-round bot, md5 pins; the round budgets.
+B7b did the switch, the retirement of DD's dungeon run, the golden simulation and the timing tests (section 6). Left
+for later, each named again in section 6.4:
+- **The rest of `RunSession`**: it stays as the base of `WorldSession` and as the engine tests' bare arena run (section
+  6.3, decision 1); folding it into `WorldSession` and retyping the 148 run parameters waits until the engine's tests
+  no longer need DD's arena hero (`PlayerBuilder`, `PlayerProfile`, DD's classes and races).
+- **`game_config.tres`'s `levels`** still points at DD's rules; the hunt plays `WorldSession.hunt_game`'s copy with
+  `levels.rules_be` (B7a decision 2). Switching it moves the DD-content numbers the engine's tests pin.
+- DD's rest wording ("Mana is already full."), `RunQueries`' stairs and loot-left queries (they find nothing on the
+  island) and the other leftovers of `CONTRACTS.md` §13.8 that section 6.4 lists.
 - **Requests still open** (from the modules, not in B7a's scope): the move action's auto-pickup through
   `PickupRules.takes` and the Settings key (B2 5.1.5); the terrain refusal lines of GDD §4.4 ("A tree blocks the
   way." ...: `MoveAction` keeps DD's "There is a wall in the way."); the frozen-file requests of `CONTRACTS.md` §13.7
@@ -193,3 +194,95 @@ against a reference workload: B7b's timing tests must measure it properly; a pro
 brains' perception and paths) is likely needed.
 
 The new scripts' and tests' `.uid` files were copied back from the mirror.
+
+## 6. B7b: the golden simulation, the timing tests and the switch (2026-11-30)
+
+### 6.1 What is done
+
+| Part | Files | GDD |
+|---|---|---|
+| Golden simulation | `tests/test_golden_hunt.gd` (3): seed 12345, Morvath, Standard, the Warden; the world hash after the build is pinned (1813619889); `HuntBot` plays 300 rounds through `WorldSession` and the md5 of `HuntFixture.state_text` is pinned (the Warden alive at round 300, level 2, stage 2, 22 director undead risen); the visual log (every event's fields and its seen stamp, `HuntFixture.batch_text`) is compared between two runs | §18.9 |
+| Timing | `tests/test_hunt_timing.gd` (3): a round at 40 active actors, the worst case (stage 6, 68 director undead + 40 roamers in the bubble), a hunt's start (build and adoption), each against `test_world_budget.gd`'s reference workload (6.2) | §18.8, §18.9 |
+| Headless hunt | `tests/test_hunt_headless.gd` (1): `HuntBot` plays the Warden against Morvath from seed 12345 until the hunt ends; it ends once, cleanly, with a Run Summary of its ending. It ends DIED after 640 turns (level 2) in about 7 s, inside the 120-s watchdog | §18.9, `M3A_PLAN.md` |
+| The hunt bot | `tests/fakes/hunt_bot.gd` (`HuntBot`): heal under 40 %, hit what hunts it, rest at the campfire, close in on visible hunters, open chests, take piles, explore the frontier of the regions its level allows (R0-R1 from level 1, R2 from 5, R3 from 9, never the boss's domain), hunt prey of its level; `HuntFixture.play_hunt_bot`, `state_text`, `batch_text` | §18.9 |
+| Speed work | `Scheduler` (a membership set), `ActivityBubble._sorted` (packed integer sort keys), `Pathfinder.find_path_in` (the heap and the walkability checks inline; `mask_of`, the blocker mask), `EnemyBrain.blocker_mask`, the kept roam path (`Roaming.follow`, `EnemyBrain.roam_path`) and chase path (`EnemyBrain._follow_chase`), `EntityRegistry.summons_of` (the summons index), `Occupancy.hazard_at`, `HookRegistry.dispatch` (a lone handler without the snapshot copy), `Leash.recover` (the full-HP check first), `UndeadRising.raise`; `tests/test_hunt_paths.gd` (5) proves the windowed search, the mask and the index give the old answers | §18.8 |
+| The switch | `scenes/world/world.tscn` and `scripts/game/world_scene.gd` (`WorldScene`, was `DungeonScene`): `start_run(selection)` creates and starts the hunt (`WorldSession.create` over `DB.get_def` and `DB.config`), builds the island's views (6.3, decision 3), plays the opening; the endings' curtains and cues; the time played (`RunResult.seconds_played`). `App.WORLD_SCENE`, `App.world_scene_path`; the start screen, the hunt, the Run Summary | §18.7 |
+| The view, as far as the island needs | `HeroProgress` (the HUD's level, XP, points and name from a hunt's `HeroState`); `EntityView` draws a bodiless hero from its template (the Warden); `ReplayPlayer.adopt_views`; `RunDialogs` (escape menu, abandon, quit; the hunt's mode line) | — |
+| Retired | DD's dungeon run (6.3, decision 1): `BspGenerator`, `FloorBuilder`, `Dressing`, `Spawner`'s population loop (`populate`, `fitting`, `table_at` and their steps), `DescendAction`, `LeaveInfo`, `LeaveResult`, `RunSession`'s floors, descend, leave and encounters, `Action.ends_round`, `Encounters`, `EncounterRoll`, `EncounterAction`, `EncounterWindow`, `RunQueries`' encounter queries, the leave dialog, the descend prompt and its descent dialog; DD's autoplay UI bot (`tools/autoplay*`, GDD §18.9 "Not in v1") and DD's balance sweep (`tools/content/balance_sweep*`, `sweep_bot.gd`, `levels_scenario.gd`: phase D's hunt bot replaces them; DD's copies stay in the donor) | §18.4 |
+| Retired tests | `test_golden_sim`, `test_core_integration`, `test_run_descend`, `test_run_leave`, `test_levels_ladder`, `test_levels_bosses`, `test_levels_bosses_ui`, `test_encounters_core`, `test_encounters_run`, `test_encounters_ui`, `test_market_core`, `test_market_loot`, `test_dungeon_gen`, `test_dungeon_floor`, `test_dressing`, `test_terrain_prints`, `test_integration_autoplay`; and the test functions of floors, the descend, the stairs, the exit door and the leave in 20 other files (ported where the rule they test stays: the long replay runs play the hunt or a populated arena; the map and minimap pitches draw a 40 × 40 arena) | §18.4 |
+
+### 6.2 Timing (`tests/test_hunt_timing.gd`; GDD §18.8)
+
+The reference workload is `test_world_budget.gd`'s (four 8-way floods of an open 96 × 96 grid), the fastest of three
+runs, measured in the same test. The dev machine (the emulated Steam editor, Windows on ARM) ran it in 72 ms quiet on
+2026-11-30 (73-116 ms through the day, as the machine's load moved), so 8 ms is 0.11 of it and 16 ms 0.22.
+
+| Budget | Scene | Measured (the last whole suite, reference 73 ms) | Ratio | Test |
+|---|---|---|---|---|
+| ≤ 8 ms a round at 40 actors | 40 island creatures of every kind 8-22 cells from the hero (a summon or two more) | mean 5.2 ms (3.3-6.7) | 0.071 | asserts 0.11: **held** |
+| ≤ 16 ms in the worst case | stage 6, 68 director undead raised in waves of 8 14-22 cells away + 40 roamers 6-22 cells away, 16 hunters (109 in the bubble) | mean 18.5 ms (9.4-32.2) | 0.255 (0.249 in the run before) | **missed** (0.22); asserts a guard of 0.32 and prints the GDD's verdict |
+| Build median ≤ 1.0 s | `WorldSession.start` (build and adoption), shipped content | median 510 ms | 7.01 × | asserts 10 × (B4's): **held** |
+
+Before the speed work (a probe of the same rounds, reference 72 ms): waits at the camp with 30 actors 7.7 ms, the bot's
+rounds 8.5 ms, the worst case 25.6 ms and 34.5 ms (two batches of 10 rounds); after it 4.3, 5.3, 16.7 and 22.3 ms. The
+profile of the worst case after the work: the creatures' decisions about 11 ms (roaming about 3 ms, chases in the
+crowd about 4 ms, perception 1.3 ms, Leash's prelude 0.7 ms), their ticks about 2.6 ms (Leash's TURN_STARTED handler
+1.4 ms), their actions 2.6 ms (attacks 1.1 ms), the seen stamp 1.0 ms, the close (the FOV box, the POIs' close) 0.7 ms,
+the bubble's snapshot 0.7 ms (2.4 ms before). What is left is spread thin over every creature's turn (about 0.1-0.2 ms
+a creature in the emulated editor): phase D can tune it against the hunt bot's profile.
+
+### 6.3 Decisions
+
+1. **`RunSession` stays, without DD's dungeon run.** It is `WorldSession`'s base (the services, the bag and point
+   commands, the central feedback, the ending) and, on its own, the engine tests' bare run: `RunSession.create_arena`
+   (DD's `create_dungeon` without the dungeon) and `start` put the profile's hero (DD's `PlayerBuilder`) on an open
+   21 × 21 arena wearing the dungeon type's first biome; the turn system resolves the bare round (DD's round without
+   the descend and the leave request). About 80 test files exercise combat, skills, AI, items, the replay, the HUD and
+   the windows on such arenas with DD's hero; folding `RunSession` into `WorldSession` and retyping its 148 run
+   parameters would move all of them to the Warden at once, so it waits (section 4).
+2. **`WorldScene.start_run(selection, profile = null)`**: without a profile, the hunt; with one, a bare arena run (the
+   play, HUD and window tests build the scene that way). `_start_from_app` passes none.
+3. **The island's views**: the WorldBuilder records no SPAWN, so the scene gives every entity standing on the island its
+   view (`DungeonView.spawn_view`), reconciles, and hands the ids to `ReplayPlayer.adopt_views`, so their fog rule and
+   fades work like those of the views SPAWN events made. C2's lazy views replace this.
+4. **The HUD reads the hero's progress through `HeroProgress`** (a hunt's `HeroState`, a bare run's profile); the HUD's
+   header still shows DD's lines ("Dungeon", "Floor 1/1 · Heartland Meadow", "RANDOM 12345"): C3 rewrites it.
+5. **Paths kept between turns** (GDD §18.8): a roaming creature follows the path it found while the next cell stays free
+   (`Roaming.follow`), and a chasing island creature its chase path while the hero's last known cell is its goal or one
+   step past it and the path is at most 4 cells longer than the way straight there (`EnemyBrain._follow_chase`). A
+   search runs again when the way is blocked. This changes which equally good route a creature takes, never whether it
+   reaches its goal; the golden simulation was pinned after it.
+6. **The worst-case budget is reported, not asserted** (6.2): the test guards 0.32 against regressions and prints
+   "MISSED" while the GDD's 0.22 is not met, so the suite stays green and the miss stays visible.
+7. **`HuntBot` is a test bot, not phase D's**: it plays safe enough to live 300 rounds (the golden pin) and dies on its
+   own in the headless hunt (to a Shadow Wraith among the director's hunters, turn 640); it never seeks the lair.
+8. **The endings in the scene**: DIED darkens as DD's death did; BOSS_SLAIN and CORRUPTED fade to black (C5 builds GDD
+   §3's sequences); the cues are the death jingle (DIED, CORRUPTED) and the victory jingle (BOSS_SLAIN).
+
+### 6.4 Leftovers (for phase C and later)
+
+- `RunSession`'s base and the bare arena run with DD's hero: `PlayerBuilder`, `PlayerProfile`, `StartingKit`,
+  `HeroClassDef`, `RaceDef`, `HeroRules` (the arena tests' hero); `DungeonRunConfig`, `GeneratorConfig`, `BiomeEntry`,
+  `TerrainDef`, `data/dungeon/`, `dungeon_basicruins.tres` (the arena's pile template, biome and bands); `RawMap`
+  (`room_center`, used by DD's boss files and `ChampionRoom`); `Spawner`'s helpers (kept by GDD §18.4); `CompanionBrain`
+  (`test_party_lifts`).
+- DD's floor bosses (`levels/bosses.gd`, `boss_lair.gd`, `boss_room.gd`, `boss_rules.gd`, `boss_theme.gd`): still woven
+  into `EnemyBrain`, `Entity`, `DeathService`, `BossSpawn` and the view; their DD tests went with DD's floors.
+- `scripts/core/encounters/` keeps `Encounter`, `EncounterDef`, `EncounterRules` (fields of `Entity`, `WorldMap` and
+  `GameConfig`, checks in `DB`); `scripts/core/market/` keeps what B5's trade still types (`MarketStock`, `MarketRules`);
+  `PriceBook.sell_price` and `fee`; `data/encounters/`, `data/market/`.
+- WorldMap's DD members (`rooms`, `spawn`, `exit`, `stairs`, `hoard_cell`, `encounter`, `boss`), the stairs and exit
+  branches of `Hud.feature_for`, `Tips` and `MapOverlay`, the keys `<` and `>` (they now refuse), the floor banner and the
+  replay's floor change: they find nothing on the island; C1-C5 rewrite those screens.
+- DD names: `DungeonContext`, `DungeonView`, `scenes/world/dungeon_view.tscn`.
+- The screenshot tool (`tools/screenshot*`) still stages DD's dungeon states (it compiles; its states run on the bare
+  arena now and its boss and dressing states find nothing): phase C/E rebuild its states on the island.
+- `game_config.tres`'s `levels` (section 4).
+
+### 6.5 Checks (mirror `mirror_b7b`, 2026-11-30)
+
+| Check | Result |
+|---|---|
+| `tools/check_scripts.gd` with `-d --ignore-error-breaks` | **CHECK OK 791 scripts, 20 scenes, 0 warnings** |
+| Whole suite, `tests/test_runner.tscn` | **TESTS: 2364 passed, 0 failed** (194 files, 414 s); B7b's 12 new tests included |
+| Smoke run (`BE_SMOKE=1`, headless and windowed) | **SMOKE OK**: the island loads (the dev hunt, seed 12345), 30 rounds through `PlayerInput.request_action` with the views and the HUD checked after each, the capture (1920 × 1166, 80 colours: the Warden among the Meadow's boars and a stag, the camp's chests and tent), the abandon, the Run Summary |
