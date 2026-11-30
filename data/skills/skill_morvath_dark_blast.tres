@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3"]
+[ext_resource type="Resource" path="res://data/stats/element_shadow.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/necromancy/symbol_of_torment_old.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/cloud_neg_1.png" id="7"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1")
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("3")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("5")
+base_damage = 9.0
+element = ExtResource("4")
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("9")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("8")
+cooldown_turns = 3
+targeting = SubResource("Resource_4")
+aoe = SubResource("Resource_1")
+crit_chance = 0.05
+effects = Array[ExtResource("2")]([SubResource("Resource_2"), SubResource("Resource_3")])
+projectile = ExtResource("7")
+cast_color = Color(0.55, 0.4, 0.8, 1)
+id = &"skill.morvath.dark_blast"
+display_name = "Dark Blast"
+description = "A burst of grave-shadow that swallows the light around its mark."
+icon = ExtResource("6")

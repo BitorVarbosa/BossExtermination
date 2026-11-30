@@ -9,6 +9,10 @@ extends Definition
 
 ## The rules' stable id.
 const ID := &"levels.rules"
+## BE phase B3 (GDD §6.10): the id of BE's rules (data/levels/levels_rules_be.tres): DD's numbers with the BE Boss rank
+## row (Max HP ×6 × the boss's health multiplier, damage ×2.0, rewards ×20) and no shrine guardians or champion offset.
+## B7 points GameConfig.levels at it when DD's run retires.
+const ID_BE := &"levels.rules_be"
 
 ## The ranks' Max Health factors, by Enums.Rank (LV1: minion 0.4, standard 1, strong 2, elite 6, boss 15).
 @export var rank_health: PackedFloat64Array = PackedFloat64Array([0.4, 1.0, 2.0, 6.0, 15.0])

@@ -9,6 +9,9 @@ extends PassiveDef
 
 ## HP healed per basic hit (the property's tier value).
 @export var amount: int = 0
+## BE phase B2 (GDD §7.12 "Vampiric (extended)", §5.3 Bloodthirst): the share of the HP the basic hit removed that it
+## also heals (0.15 = 15 %); with a share, a hit that removed HP heals at least 1.
+@export var percent: float = 0.0
 ## The weapon's name for the log line ("Vampiric Long Sword"); empty = the passive's own name.
 var item_name: String = ""
 
@@ -34,16 +37,26 @@ func revoke(host: Entity, token: int, _run: RunSession) -> void:
 # The observer: heals the host after its own basic hit removed HP.
 func _on_did_deal(ctx_object: Object, host: Entity) -> void:
 	var ctx := ctx_object as DamageContext
-	if ctx == null or ctx.request == null or ctx.cancelled or amount <= 0:
+	if ctx == null or ctx.request == null or ctx.cancelled or (amount <= 0 and percent <= 0.0):
 		return
 	if ctx.attacker != host or not ctx.request.is_basic or ctx.request.is_dot or ctx.lost <= 0.0:
 		return
 	if host == null or not host.is_alive() or host.stats == null or host.stats.hp == null:
 		return
-	var gained := host.stats.hp.heal(float(amount))
+	var gained := host.stats.hp.heal(heal_for(ctx.lost))
 	if gained <= 0.0001 or ctx.run == null or ctx.run.recorder == null:
 		return
 	ctx.run.recorder.emit(VisualEvent.number(host.id, host.cell, gained, CombatText.COLOR_HEAL, &"", false, "+"))
 	var label := item_name if not item_name.is_empty() else CombatText.def_name(self)
 	ctx.run.recorder.emit(VisualEvent.log_line(CombatText.vampiric_line(host, label, gained, ctx.run),
 			VisualEvent.TONE_COMBAT))
+
+
+## BE phase B2 (GDD §7.12): the heal of a basic hit that removed [param lost] HP: [member amount] + [member percent] ×
+## lost, at least 1 when a percent is set and the hit removed HP.
+func heal_for(lost: float) -> float:
+	var heal := float(amount) + percent * maxf(0.0, lost)
+	if percent > 0.0 and lost > 0.0:
+		heal = maxf(1.0, heal)
+	return heal
+

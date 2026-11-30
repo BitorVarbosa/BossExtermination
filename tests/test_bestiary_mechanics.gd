@@ -27,9 +27,10 @@ func test_the_port_kinds_carry_their_tier_and_family() -> void:
 		var template := DB.get_def(id) as EntityTemplate
 		assert_eq(template.kind.tier, int(expected[id][0]), String(id))
 		assert_eq(template.kind.family, expected[id][1], String(id))
+	# BE phase B3: DD's port rules (a tier from the XP); BE's kinds author their shape tier (BeContent, GDD §11.6).
 	for def: Definition in DB.all(&"EntityTemplate"):
 		var template := def as EntityTemplate
-		if template.kind == null or template.kind.kind_tag != &"enemy":
+		if template.kind == null or template.kind.kind_tag != &"enemy" or BeContent.is_be(template):
 			continue
 		assert_true(template.kind.tier > 0, "%s has a tier" % template.id)
 		assert_eq(template.kind.tier, EntityKindDef.tier_for_xp(template.xp_reward), "%s's tier is its XP band"
@@ -158,8 +159,8 @@ func test_hurting_a_lurker_reveals_it_and_bouts_never_hide_one() -> void:
 	assert_false(other.lurking, "an aware enemy no longer lurks (a bout's opening)")
 	var party_less := _fx.run.factory.spawn(_lurker_template(), Vector2i(12, 1))
 	party_less.brain.refresh()
-	assert_null(party_less.brain.party_member_within(2))
-	assert_eq(party_less.brain.party_member_within(11), hero)
+	assert_null(party_less.brain.hero_within(2))
+	assert_eq(party_less.brain.hero_within(11), hero)
 
 
 func test_the_threat_caps_filter_the_pick() -> void:

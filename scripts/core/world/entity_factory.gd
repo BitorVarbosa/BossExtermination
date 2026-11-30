@@ -49,6 +49,9 @@ func _init(session: RunSession = null) -> void:
 ## range takes a level and a rank before it is registered (MonsterLevels.on_spawn): [code]level[/code] (int) and
 ## [code]rank[/code] (an Enums.Rank value) set them, else a summon takes its summoner's level and the minion rank and
 ## any other spawn its kind's lowest level and its kind's rank (step 1, before the floors' bands).
+## B4 additions (GDD §10.11): [code]registry[/code] (an EntityRegistry to register it in instead of the run's: the
+## WorldBuilder's per-attempt registry) and [code]unscheduled[/code] (true: its brain is not added to the run's
+## scheduler; the session schedules the island's turn takers when it adopts the built world).
 func spawn(template: EntityTemplate, cell: Vector2i, opts: Dictionary = {}) -> Entity:
 	if template == null:
 		push_error("EntityFactory.spawn: null template")
@@ -81,11 +84,18 @@ func spawn(template: EntityTemplate, cell: Vector2i, opts: Dictionary = {}) -> E
 	var dfloor: WorldMap = floor_value if floor_value is WorldMap else null
 	if dfloor == null and _run != null:
 		dfloor = _run.current_floor
-	if _run != null and _run.registry != null:
-		_run.registry.register(e)
+	# B4 (GDD §10.11): the WorldBuilder registers each attempt's entities in its own registry (option registry) and
+	# leaves the scheduling to the session that adopts the island (option unscheduled).
+	var registry_value: Variant = opts.get("registry")
+	var target_registry: EntityRegistry = registry_value if registry_value is EntityRegistry else null
+	if target_registry == null and _run != null:
+		target_registry = _run.registry
+	if target_registry != null:
+		target_registry.register(e)
 	if dfloor != null:
 		dfloor.occupancy.add(e)
-	if e.brain != null and _run != null and _run.turns != null:
+	var unscheduled: bool = opts.get("unscheduled", false)
+	if e.brain != null and not unscheduled and _run != null and _run.turns != null:
 		_run.turns.scheduler.add(e)
 	var silent_spawn: bool = opts.get("silent", false)
 	if not silent_spawn and _run != null and _run.recorder != null:

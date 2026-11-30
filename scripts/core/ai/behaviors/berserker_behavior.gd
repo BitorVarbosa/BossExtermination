@@ -25,3 +25,8 @@ func decide(brain: EnemyBrain) -> Action:
 	if brain.in_aggro():
 		return brain.chase_step()
 	return brain.wait()
+
+
+## BE phase B3 (GDD §11.8): its rage skill (a champion of its kind never draws Frenzied).
+func rage() -> SkillDef:
+	return rage_skill

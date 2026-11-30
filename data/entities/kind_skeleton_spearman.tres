@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/skeleton_spearman.png" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+kind_tag = &"enemy"
+portrait = ExtResource("1")
+leaves_corpse = false
+lore = "It remembers its drills, if nothing else."
+family = &"undead"
+tier = 3
+id = &"kind.skeleton_spearman"
+display_name = "Skeleton Spearman"
+description = "The bones of an old soldier, its spear still held level."

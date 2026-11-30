@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poikind_bone_cairn.tres" id="2_kind"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/bone_cairn.png" id="3_texture"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/clue_site.png" id="4_icon"]
+
+[resource]
+script = ExtResource("1_script")
+kind = ExtResource("2_kind")
+texture = ExtResource("3_texture")
+faction = 2
+can_move = false
+pushable = false
+interact = 10
+map_icon = ExtResource("4_icon")
+map_memory = 2
+map_category = 1
+hunt_for = Array[StringName]([&"boss.morvath"])
+shadow = 2
+id = &"poiprop.bone_cairn"
+display_name = "Bone Cairn"
+description = "A cairn of bones and grave-lit stones, raised by no living hand."

@@ -76,6 +76,14 @@ var center: Vector2i = Vector2i.ZERO
 ## BE phase B0 (GDD §18.8): the cells the last [method apply_view_box] covered (the hero's 13 × 13 field-of-view
 ## box); an empty rect before the first one.
 var view_box: Rect2i = Rect2i()
+## B4 (GDD §4.9, §18.8): the static sight blockers that are not terrain, per cell (1 = blocks): the landmarks flagged
+## blocks_sight (the Old Watchstone). Empty on DD's floors. The field of view reads it with the terrain bytes instead
+## of scanning entities.
+var sight_blockers: PackedByteArray = PackedByteArray()
+## B4 (GDD §10.7): 1 on every cell of a site's footprint (the camp disc, the lair clearing and wall, a structure's
+## disc, a POI's 3 × 3, a shrine's template and margin...); empty on DD's floors. The WorldDirector's seed cells avoid
+## them (GDD §12.7).
+var site_cells: PackedByteArray = PackedByteArray()
 
 
 ## Proposed: a [param w] x [param h] floor number [param idx]: all walls, biome index 0, nothing explored or visible.
@@ -166,9 +174,10 @@ func terrain_blocks_sight(c: Vector2i) -> bool:
 
 
 ## True when [param c] blocks sight: its terrain, or a living sight-blocking entity on it (pillars, the Cyclops). A
-## dead blocker no longer blocks (entities spec §2.15).
+## dead blocker no longer blocks (entities spec §2.15). B4 (GDD §4.9): or a static sight blocker of the island (a
+## landmark flagged blocks_sight, [method static_blocks_sight]).
 func blocks_sight(c: Vector2i) -> bool:
-	return terrain_blocks_sight(c) or occupancy.sight_blocker_at(c) != null
+	return static_blocks_sight(c) or occupancy.sight_blocker_at(c) != null
 
 
 ## True when [param c] is free for standing (DECISIONS G17): walkable terrain and no blocking entity other than
@@ -350,3 +359,52 @@ func apply_view_box(box: Rect2i, mask: PackedByteArray) -> Array[Entity]:
 					first_seen.append(e)
 	view_box = clipped
 	return first_seen
+
+
+# --- B4: the island's static sight blockers, site footprints and the view update (GDD §4.9, §10.7, §18.8). ------
+
+## B4 (GDD §4.9): true when [param c] blocks sight through static data alone: TREE or ROCK terrain (every cell out of
+## bounds), or a landmark flagged blocks_sight ([member sight_blockers]). Creatures, structures and every other POI
+## never block sight; DD's sight-blocking entities (pillars) are [method blocks_sight]'s.
+func static_blocks_sight(c: Vector2i) -> bool:
+	if terrain_blocks_sight(c):
+		return true
+	var i := cell_index(c)
+	return i >= 0 and i < sight_blockers.size() and sight_blockers[i] != 0
+
+
+## B4 (GDD §4.9, §13.4): marks [param c] as a static sight blocker (a landmark flagged blocks_sight) or clears it.
+## Only the builder calls it (terrain and landmarks never change once played).
+func set_static_sight_blocker(c: Vector2i, blocks: bool) -> void:
+	var i := cell_index(c)
+	if i < 0:
+		return
+	if sight_blockers.size() != width * height:
+		sight_blockers.resize(width * height)
+		sight_blockers.fill(0)
+	sight_blockers[i] = 1 if blocks else 0
+
+
+## B4 (GDD §10.7, §12.7): true when [param c] lies in a site's footprint ([member site_cells]).
+func in_site_footprint(c: Vector2i) -> bool:
+	var i := cell_index(c)
+	return i >= 0 and i < site_cells.size() and site_cells[i] != 0
+
+
+## B4 (GDD §10.1): the bearing of [param c] seen from [member center], in degrees (0 = north, clockwise).
+func bearing_of(c: Vector2i) -> float:
+	return WorldGeometry.bearing(center, c)
+
+
+## B4 (GDD §10.1): the Euclidean distance of [param c] from [member center], in cells.
+func distance_from_center(c: Vector2i) -> float:
+	return WorldGeometry.distance(center, c)
+
+
+## B4 (GDD §4.9, §18.3 step 8, §18.8): the hero's field of view from [param origin]: Fov.compute_box inside the
+## (2 × radius + 3)-cell box (the 13 × 13 view box grown by one for the edge reveal), applied with
+## [method apply_view_box]. Returns the entities seen for the first time (for MapMarkers.note_seen). The session
+## calls it at the end of every round and at the run's start.
+func update_view(origin: Vector2i, radius: int = VIEW_RADIUS, reveal_walls: bool = true) -> Array[Entity]:
+	var box := Fov.view_box(self, origin, radius, reveal_walls)
+	return apply_view_box(box, Fov.compute_box(self, origin, radius, reveal_walls))

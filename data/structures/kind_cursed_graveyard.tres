@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/cursed_graveyard.png" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+kind_tag = &"enemy"
+portrait = ExtResource("1")
+leaves_corpse = false
+lore = "The dead Morvath already raised keep watch over the ground that gives up more of them."
+family = &"undead"
+id = &"kind.cursed_graveyard"
+display_name = "Cursed Graveyard"
+description = "Headstones around a cracked crypt door, lit by a teal grave-light."

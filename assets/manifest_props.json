@@ -178,5 +178,122 @@
     "tool": "palette swap (PowerShell System.Drawing)",
     "generations": 0,
     "notes": "From docs/sprites/Monster_20.PNG, §17.2 fix 1. The blue-grey iron (hue 200-275, saturation < 0.5) is remapped by value onto a 9-step brass ramp (#2A1C10 to #E0C67C) outside the lock-plate rectangle x44-61, y54-73, and onto a 9-step gold ramp (#3A2410 to #FFEDA4) inside it. The plate's orange emblem became garnet enamel (#5E1418 / #84201F / #A8302A) so it still reads on gold. The wood and the coins are unchanged (1,180 px recolored). Box 100x75, same as the original."
+  },
+  {
+    "id": "prop.chest_open",
+    "path": "assets/sprites/props/chest_open.png",
+    "kind": "prop",
+    "source": "derived",
+    "tool": "edit_image_pixen (from assets/sprites/props/chest.png, docs/sprites/Monster_19)",
+    "generations": 1,
+    "notes": "Job 25813db9-2778-478d-8079-3b6ff26855f4. The same chest with the lid swung back on its hinges and the box empty (dark wood inside); iron bands, lock plate and the coins on the ground kept. Same frame as chest.png (left, right and bottom edges identical, bottom y=102), so the state swap does not jump; the open lid raises the top from y=28 to y=19. Box 100x84 at x12-111, y19-102 (bottom y=102), 27 colors, binary alpha."
+  },
+  {
+    "id": "prop.big_chest_open",
+    "path": "assets/sprites/props/big_chest_open.png",
+    "kind": "prop",
+    "source": "derived",
+    "tool": "palette swap of chest_open (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "The open chest with big_chest's brass trim (section 17.2 fix 1): every blue-grey iron pixel (hue 200-275, saturation < 0.5; 1,332 px) is remapped by value onto big_chest's own ramps, read from big_chest.png: brass #3B2813-#E0C67C outside the lock plates, gold #3A2410-#FFEDA4 on the front lock plate (x46-61, y66-79) and the lid hasp (x55-71, y23-33). Wood, interior and coins unchanged. Same frame as big_chest.png (bottom y=102). Box 100x84 at x12-111, y19-102 (bottom y=102), 31 colors, binary alpha."
+  },
+  {
+    "id": "prop.coin_pile_l",
+    "path": "assets/sprites/props/coin_pile_l.png",
+    "kind": "prop (gold pile, 100+ gold)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, low top-down, selective outline, detailed shading, high detail) + hue pass + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object 9cdc8538-ba15-409c-b1f3-23384435582c, 1st attempt. A tall heap of coins with loose coins around its foot. The generated lemon gold (hue up to 50, saturation 0.86-0.99) sat on the reserved radiant gold #F7D25C, so the coin hues were pulled toward the chest coins (#EBA34E family): h' = 28 + (h - 29) x 0.4, saturation x0.72, value kept. Padded without rescaling: centred, bottom y=116. Box 90x76 at x19-108, y41-116 (bottom y=116), 38 colors, binary alpha."
+  },
+  {
+    "id": "prop.coin_pile_m",
+    "path": "assets/sprites/props/coin_pile_m.png",
+    "kind": "prop (gold pile, 25-99 gold)",
+    "source": "derived",
+    "tool": "cut from coin_pile_l (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "One loose coin (12x8, x65-76 y77-84 of the 96-px result, after the hue pass) cut from the L pile and stacked 13 times into a low mound, back rows first so the front coins overlap them. Centred, bottom y=116. Box 41x25 at x43-83, y92-116 (bottom y=116), 21 colors, binary alpha."
+  },
+  {
+    "id": "prop.coin_pile_s",
+    "path": "assets/sprites/props/coin_pile_s.png",
+    "kind": "prop (gold pile, 1-24 gold)",
+    "source": "derived",
+    "tool": "cut from coin_pile_l (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "Three copies of the same loose coin cut from the L pile, one leaning on the other two. Centred, bottom y=116. Box 22x13 at x53-74, y104-116 (bottom y=116), 21 colors, binary alpha."
+  },
+  {
+    "id": "prop.tamsins_camp",
+    "path": "assets/sprites/props/tamsins_camp.png",
+    "kind": "prop (SCOUT landmark)",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand colour pass + re-frame",
+    "generations": 1,
+    "notes": "PixelLab object 1e0dc5bd-6bf9-4684-8996-ad3e9ba6c759, 1st attempt. The Missing Scout's landmark: a ring of grey stones around a firepit, with a rolled brown bedroll beside it. The generator lit the pit, so by hand every warm pixel inside the ring (562 px) became cold: embers and flames to charcoal and ash greys by value (#2A2626-#8E8884), the tan ash bed to grey at the same value. The brief's satchel was not drawn. Re-framed: centred, bottom moved from y=105 to y=112. Does not block sight (section 13). Box 79x70 at x24-102, y43-112 (bottom y=112), 24 colors, binary alpha."
+  },
+  {
+    "id": "decal.remains_blood",
+    "path": "assets/sprites/decals/remains_blood.png",
+    "kind": "decal (remains: beasts, goblinoids, vermin, giants)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Flat blood pool lying on the ground: four merged ellipses with a roughened rim and five droplets, shaded from the top-left on a 5-step dark-red ramp (#3A0A12 outline to #B5413E rim light) with a few wet glints (#D58A80); kept below the hostile red #E25544. No shadow, no plate (a decal). Box 78x27 at x25-102, y91-117 (bottom y=117), 6 colors, binary alpha."
+  },
+  {
+    "id": "decal.remains_bones",
+    "path": "assets/sprites/decals/remains_bones.png",
+    "kind": "decal (remains: undead)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "A skull and five scattered long bones lying flat, shaded from the top-left with the Skeleton Spearman's own bone ramp (#3C2F2C outline, #735A4C-#F1EDCF), dark sockets #231C1A. Box 77x37 at x25-101, y85-121 (bottom y=121), 7 colors, binary alpha."
+  },
+  {
+    "id": "decal.remains_shards",
+    "path": "assets/sprites/decals/remains_shards.png",
+    "kind": "decal (remains: constructs)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Porcelain-and-metal shards: five flat porcelain fragments in the Porcelain Marionette's palette (#7E7184-#E5DAEA) with its blue swirl #4672BE, and four plate fragments in the Living Armor's palette (#411E1E-#C37E58) with rivets; each facet one tone, lit top-left edge, dark outline. Box 86x24 at x20-105, y95-118 (bottom y=118), 9 colors, binary alpha."
+  },
+  {
+    "id": "decal.remains_embers",
+    "path": "assets/sprites/decals/remains_embers.png",
+    "kind": "decal (remains: demons)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Ember ash for the Fire Imp (made with the set; no slice kind uses it): a flat grey ash patch (#221E20-#737070) with charred chunks and ten glowing cinders (#E8692A, #FFB347, fire colours carry their meaning). Box 68x23 at x29-96, y95-117 (bottom y=117), 10 colors, binary alpha."
+  },
+  {
+    "id": "projectile.arrow",
+    "path": "assets/sprites/projectiles/arrow.png",
+    "kind": "projectile (64 px, faces east)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Shoot (Short Bow, a slice item type): a wooden shaft with a dark selective outline, a steel head lit on its top half, bone-white swept vanes and a nock, on the centre row (y=31-32) so it turns cleanly about the middle. Base of the derived poison arrow (M3b). Box 52x14 at x8-59, y25-38 (bottom y=38), 10 colors, binary alpha."
+  },
+  {
+    "id": "projectile.bolt",
+    "path": "assets/sprites/projectiles/bolt.png",
+    "kind": "projectile (64 px, faces east)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "The base magic bolt: a lance of light with a round head and a long taper, white core over pale and mid arcane blue (#FFFFFF, #C8DCFF, #8AB0F4, #4A7AE0), a soft glow rim at 44 % alpha (#3A6AD0; glow and magic may be semi-transparent, section 17.1) and four trailing sparks. Base of the bolt recolours (section 17.5). Box 53x16 at x4-56, y24-39 (bottom y=39), 5 colors, binary alpha except 118 semi-transparent glow px."
+  },
+  {
+    "id": "projectile.necrotic_bolt",
+    "path": "assets/sprites/projectiles/necrotic_bolt.png",
+    "kind": "projectile (64 px, faces east)",
+    "source": "derived",
+    "tool": "recolour of bolt (same shape, PowerShell + C#)",
+    "generations": 0,
+    "notes": "Morvath's Necrotic Bolt (the only projectile a slice creature fires): the bolt in Morvath's necrotic teal-blue: core #E8FFFF, #8EDDE4, #3BA7B5, rim #2B8593, glow #1F5C68 at 44 % alpha. Box 53x16 at x4-56, y24-39 (bottom y=39), 5 colors, binary alpha except 118 semi-transparent glow px."
   }
 ]

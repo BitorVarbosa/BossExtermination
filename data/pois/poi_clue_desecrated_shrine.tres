@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PoiDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/poi_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_desecrated_shrine.tres" id="2_prop"]
+
+[resource]
+script = ExtResource("1_script")
+kind = 3
+template = ExtResource("2_prop")
+window_title = "{name}"
+window_text = "The shrine's stones lie scattered, and its offering bowl is full of grave earth."
+act_label = "Inspect"
+chip_label = "[E] Inspect the {name}"
+discovery_line = "Something here bears Morvath's mark: a Desecrated Shrine."
+clue_boss = &"boss.morvath"
+clue_ring = 1
+story_line = "Grave dirt fills the offering bowl. Whoever fouled it walked off to the {direction}."
+intel = 1
+xp_kills = 1.0
+id = &"poi.clue_desecrated_shrine"
+display_name = "Desecrated Shrine"
+description = "A sign of Morvath's reach. Inspecting it teaches the hunter something of where the Lich King waits."

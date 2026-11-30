@@ -23,7 +23,7 @@ func lurks() -> bool:
 ## The action of the first matching rule, in the order of the class description.
 func decide(brain: EnemyBrain) -> Action:
 	if brain.is_lurking():
-		var near := brain.party_member_within(reveal_range)
+		var near := brain.hero_within(reveal_range)
 		if near == null:
 			return brain.wait()
 		brain.reveal(near)

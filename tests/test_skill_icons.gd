@@ -21,6 +21,9 @@ func test_every_hero_skill_wears_its_plate_or_its_item() -> void:
 	var plated := 0
 	for def: Definition in DB.all(&"SkillDef"):
 		var skill := def as SkillDef
+		# BE phase B2: BE's skills wear BE's own art (ability symbols, item drawings; GDD §17), not DD's plates.
+		if BeContent.is_be(skill):
+			continue
 		if String(skill.id).begins_with("skill.e.") and not MEMBER_PLATED.has(skill.id):
 			assert_true(skill.icon.resource_path.begins_with("res://assets/dcss/"), "%s keeps DCSS's icon" % skill.id)
 			continue

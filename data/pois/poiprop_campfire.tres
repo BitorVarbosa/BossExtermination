@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poikind_campfire.tres" id="2_kind"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/campfire.png" id="3_texture"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/hunters_camp.png" id="4_icon"]
+
+[resource]
+script = ExtResource("1_script")
+kind = ExtResource("2_kind")
+texture = ExtResource("3_texture")
+faction = 2
+can_move = false
+pushable = false
+interact = 11
+map_icon = ExtResource("4_icon")
+map_memory = 2
+map_category = 3
+shadow = 2
+id = &"poiprop.campfire"
+display_name = "Campfire"
+description = "The fire at the heart of the Hunter's Camp, where the hunters rest between their hunts."

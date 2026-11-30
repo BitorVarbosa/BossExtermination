@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/biome_def.gd" id="1_biome"]
+[ext_resource type="Script" path="res://scripts/core/defs/terrain_look.gd" id="2_look"]
+[ext_resource type="Resource" path="res://data/biomes/tiles_whispering_woods.tres" id="3_tiles"]
+[ext_resource type="Resource" path="res://data/creatures/spawns_whispering_woods.tres" id="4_spawns"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/whispering_woods_ground_a.png" id="5_ground_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/whispering_woods_ground_b.png" id="6_ground_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/whispering_woods_rock.png" id="7_rock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/whispering_woods_tree.png" id="8_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/whispering_woods_bush.png" id="9_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/water_fresh.png" id="10_water"]
+
+[sub_resource type="Resource" id="Resource_rock"]
+script = ExtResource("2_look")
+terrain = 0
+map_color = Color(0.415686, 0.411765, 0.352941, 1)
+shore_color = Color(0.183529, 0.240000, 0.122353, 1)
+textures = Array[Texture2D]([ExtResource("7_rock")])
+
+[sub_resource type="Resource" id="Resource_ground"]
+script = ExtResource("2_look")
+terrain = 1
+map_color = Color(0.305882, 0.400000, 0.203922, 1)
+shore_color = Color(0.183529, 0.240000, 0.122353, 1)
+textures = Array[Texture2D]([ExtResource("5_ground_a"), ExtResource("6_ground_b")])
+
+[sub_resource type="Resource" id="Resource_tree"]
+script = ExtResource("2_look")
+terrain = 2
+map_color = Color(0.168627, 0.262745, 0.145098, 1)
+shore_color = Color(0.183529, 0.240000, 0.122353, 1)
+textures = Array[Texture2D]([ExtResource("8_tree")])
+
+[sub_resource type="Resource" id="Resource_bush"]
+script = ExtResource("2_look")
+terrain = 3
+map_color = Color(0.274510, 0.407843, 0.235294, 1)
+shore_color = Color(0.183529, 0.240000, 0.122353, 1)
+textures = Array[Texture2D]([ExtResource("9_bush")])
+
+[sub_resource type="Resource" id="Resource_water"]
+script = ExtResource("2_look")
+terrain = 4
+map_color = Color(0.247059, 0.450980, 0.588235, 1)
+shore_color = Color(0.183529, 0.240000, 0.122353, 1)
+textures = Array[Texture2D]([ExtResource("10_water")])
+
+[resource]
+script = ExtResource("1_biome")
+tiles = ExtResource("3_tiles")
+spawn_table = ExtResource("4_spawns")
+ambient_tint = Color(0.88, 0.96, 0.86, 1)
+ring_weights = PackedFloat32Array(0, 1, 1, 1, 1)
+obstacle_layout = 1
+obstacle_share = 0.22
+obstacle_mix = PackedFloat32Array(75, 5, 20)
+clump_size = Vector2i(4, 12)
+water_bodies = 1
+water_size = Vector2i(6, 14)
+looks = Array[ExtResource("2_look")]([SubResource("Resource_rock"), SubResource("Resource_ground"), SubResource("Resource_tree"), SubResource("Resource_bush"), SubResource("Resource_water")])
+allowed_sites = PackedInt32Array()
+exclusive_boss = &""
+name_nouns = PackedStringArray("Woods", "Wood", "Forest", "Thicket")
+id = &"biome.whispering_woods"
+display_name = "Whispering Woods"
+description = "Moss and leaf litter under groves of beech and pine, where owlbears keep the berry slopes."

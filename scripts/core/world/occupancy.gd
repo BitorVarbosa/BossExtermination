@@ -6,11 +6,24 @@ extends RefCounted
 ## D10, entities spec Q12): the map also remembers where it put each entity, and a cell changed behind its back is
 ## reported as a programmer error instead of leaving a ghost entry. Cell lists are only looked up, never iterated in
 ## key order, so dictionary order never feeds gameplay (ARCHITECTURE §6.4).
+##
+## BE phase B3 (GDD §18.5, §18.8): it also keeps every entity in an 8 × 8-cell spatial bucket, so the activity bubble
+## (ActivityBubble) and the creature rules that look around a cell (group alerts, roam goals) read the buckets that
+## overlap a box instead of scanning the whole island. [method in_box] walks the buckets in row-major order and each
+## bucket in arrival order, so its result never depends on dictionary order either.
+
+## BE phase B3: the side of a spatial bucket, in cells (GDD §18.8).
+const BUCKET := 8
+# BE phase B3: the shift that turns a cell coordinate into its bucket's (BUCKET = 1 << 3; an arithmetic shift, so
+# negative cells floor correctly).
+const _BUCKET_SHIFT := 3
 
 # Cell -> the Array[Entity] standing there, in arrival order. Empty lists are erased.
 var _by_cell: Dictionary[Vector2i, Array] = {}
 # Entity -> the cell it was placed on, in placement order (a move keeps an entity's position in this order).
 var _cell_of: Dictionary[Entity, Vector2i] = {}
+# BE phase B3: bucket coordinate -> the Array[Entity] whose cell lies in it, in arrival order. Empty lists are erased.
+var _buckets: Dictionary[Vector2i, Array] = {}
 
 
 ## Adds [param e] at its current cell, after the entities already there. Already on that cell: ignored. Already on
@@ -158,7 +171,45 @@ func entities() -> Array[Entity]:
 	return out
 
 
-# Appends [param e] to the list of [param c], creating it.
+## BE phase B3 (GDD §18.8): the bucket coordinate of [param c] (its cell divided by [constant BUCKET], floored).
+static func bucket_of(c: Vector2i) -> Vector2i:
+	return Vector2i(c.x >> _BUCKET_SHIFT, c.y >> _BUCKET_SHIFT)
+
+
+## BE phase B3 (GDD §18.8): every entity (any life state) whose cell lies inside [param box], from the buckets that
+## overlap it: the buckets in row-major order, each in arrival order. A new array; empty for an empty box.
+func in_box(box: Rect2i) -> Array[Entity]:
+	var out: Array[Entity] = []
+	if box.size.x <= 0 or box.size.y <= 0:
+		return out
+	var first := bucket_of(box.position)
+	var last := bucket_of(box.end - Vector2i.ONE)
+	for by in range(first.y, last.y + 1):
+		for bx in range(first.x, last.x + 1):
+			var key := Vector2i(bx, by)
+			if not _buckets.has(key):
+				continue
+			for e: Entity in _buckets[key]:
+				if box.has_point(e.cell):
+					out.append(e)
+	return out
+
+
+## BE phase B3 (GDD §4.10, §11.1): every entity within Chebyshev [param radius] of [param center] ([method in_box] of
+## the (2 × radius + 1)-cell square, in its order).
+func within(center: Vector2i, radius: int) -> Array[Entity]:
+	if radius < 0:
+		var none: Array[Entity] = []
+		return none
+	return in_box(Rect2i(center - Vector2i(radius, radius), Vector2i(2 * radius + 1, 2 * radius + 1)))
+
+
+## BE phase B3: the number of non-empty buckets (tests).
+func bucket_count() -> int:
+	return _buckets.size()
+
+
+# Appends [param e] to the list of [param c], creating it, and to [param c]'s bucket (BE phase B3).
 func _put_in(e: Entity, c: Vector2i) -> void:
 	if not _by_cell.has(c):
 		var fresh: Array[Entity] = []
@@ -166,10 +217,23 @@ func _put_in(e: Entity, c: Vector2i) -> void:
 	var list: Array = _by_cell[c]
 	if not list.has(e):
 		list.append(e)
+	var key := bucket_of(c)
+	if not _buckets.has(key):
+		var bucket: Array[Entity] = []
+		_buckets[key] = bucket
+	var members: Array = _buckets[key]
+	if not members.has(e):
+		members.append(e)
 
 
-# Takes [param e] out of the list of [param c], erasing the list when it empties.
+# Takes [param e] out of the list of [param c], erasing the list when it empties, and out of [param c]'s bucket.
 func _take_out(e: Entity, c: Vector2i) -> void:
+	var key := bucket_of(c)
+	if _buckets.has(key):
+		var members: Array = _buckets[key]
+		members.erase(e)
+		if members.is_empty():
+			_buckets.erase(key)
 	if not _by_cell.has(c):
 		return
 	var list: Array = _by_cell[c]

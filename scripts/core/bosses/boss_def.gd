@@ -149,7 +149,21 @@ extends Definition
 @export var storm: StringName = &""
 ## Its backdrop shader key; &"" = none (GDD §17.7).
 @export var backdrop: StringName = &""
+
+@export_group("Selection")
+## B6 (GDD §20.3: "the other bosses are shown but locked"): false for a boss the Boss Selection screen shows as a
+## locked card only. A locked BossDef carries its identity and card fields (name, title, sprite, portrait, colours,
+## hunt style, lore line, blurb, card rule lines, gate chip) and nothing the hunt needs: no kit, phases, structure,
+## director rules or template, so neither the bosses checks nor a hunt ever read its rules.
+@export var selectable: bool = true
 @export_group("")
+
+## B6 (GDD §6.10 "Boss (BE)"): the BE Boss rank's Max HP factor on the standard HP of its level, before
+## [member health_multiplier] (967 = 161.2 × 6 at level 15). The rank row never changes per boss (GDD §12.11).
+const BOSS_HEALTH_FACTOR := 6.0
+## B6 (GDD §6.10, §12.2): the BE Boss rank's damage factor on the standard hit: one boss hit = standard hit × 2.0
+## (27.7 at level 15).
+const BOSS_DAMAGE_FACTOR := 2.0
 
 
 ## BE phase B0: the boss's level in [param mode] (an Enums.Mode value).
@@ -167,3 +181,63 @@ func structure_count_for(mode: int) -> int:
 	if structure == null:
 		return 0
 	return expert_structure_count if mode == Enums.Mode.EXPERT else structure_count
+
+
+## B6: the full name the banners and the card show ("Morvath, the Lich King"); the name alone without a title.
+func full_name() -> String:
+	if title.is_empty():
+		return display_name
+	return "%s, %s" % [display_name, title]
+
+
+## B6 (GDD §6.10, §12.2): the boss's Max HP at [param boss_level] under [param game]'s level rules: the standard HP of
+## that level × [constant BOSS_HEALTH_FACTOR] × [member health_multiplier], rounded (Morvath 967 at 15, 1,264 at 20);
+## 1 without level rules.
+func max_health_at(boss_level: int, game: GameConfig) -> int:
+	var rules := game.levels if game != null else null
+	if rules == null or boss_level <= 0:
+		return 1
+	return maxi(1, roundi(Levels.standard_health(boss_level, rules, game) * BOSS_HEALTH_FACTOR
+			* maxf(0.0, health_multiplier)))
+
+
+## B6 (GDD §12.2 "reference_base"): the boss's damage factor at [param boss_level]: one boss hit (the standard hit ×
+## [constant BOSS_DAMAGE_FACTOR]) ÷ [member reference_base], so a skill of base B deals B / 10 of a boss hit (2.771
+## at 15, 3.469 at 20); 1 without level rules or a reference base.
+func damage_factor_at(boss_level: int, game: GameConfig) -> float:
+	var rules := game.levels if game != null else null
+	if rules == null or boss_level <= 0 or reference_base <= 0.0:
+		return 1.0
+	return Levels.standard_hit(boss_level, rules, game) * BOSS_DAMAGE_FACTOR / reference_base
+
+
+## B6: the kit entries of [param phase] (1 or 2) in AI order: the base kit's entries used in that phase, minus the
+## entries an entered phase removed, plus the entries each entered phase added (phases 2.. [param phase]).
+func kit_for_phase(phase: int) -> Array[BossKitEntry]:
+	var removed: Array[SkillDef] = []
+	var added: Array[BossKitEntry] = []
+	for i in mini(phases.size(), maxi(0, phase - 1)):
+		var later := phases[i]
+		if later == null:
+			continue
+		removed.append_array(later.remove_entries)
+		for entry: BossKitEntry in later.add_entries:
+			if entry != null:
+				added.append(entry)
+	var out: Array[BossKitEntry] = []
+	for entry: BossKitEntry in kit:
+		if entry == null or entry.skill == null or not entry.in_phase(phase) or removed.has(entry.skill):
+			continue
+		out.append(entry)
+	for entry: BossKitEntry in added:
+		if entry.skill != null and entry.in_phase(phase) and not removed.has(entry.skill) and not out.has(entry):
+			out.append(entry)
+	return out
+
+
+## B6: the phase that starts phase number [param phase] (2 = the first entry of [member phases]), or null.
+func phase_def(phase: int) -> BossPhase:
+	var i := phase - 2
+	if i < 0 or i >= phases.size():
+		return null
+	return phases[i]

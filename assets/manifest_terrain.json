@@ -205,5 +205,212 @@
     "tool": "create_map_object + local tone/reframe/shadow",
     "generations": 1,
     "notes": "Basalt crag: tall columnar black rock over a scree of blocks. The generated violet-black was re-hued toward warm brown-black (#5C4B49 family, S x0.5, V x1.2). Box 115x119, top y 4, base y 121."
+  },
+  {
+    "id": "terrain.whispering_woods_ground_a",
+    "path": "assets/sprites/terrain/whispering_woods_ground_a.png",
+    "kind": "ground_tile",
+    "source": "derived",
+    "tool": "palette swap of heartland_meadow_ground_a (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "Moss and leaf litter (map #4E6634). No generations were left for create_tiles_pro, so it is the Heartland Meadow tile recoloured pixel for pixel, which keeps it seamless and keeps the a/b frame: grass to darker, cooler moss (hue +17, S x1.15 capped at 0.45, V x0.79), clover tufts to dark moss clumps, and every flower to a fallen leaf (cream to pale dry leaf, yellow to ochre, pink to russet, blue to dark wet leaf; all S <= 0.45). Same layout as the meadow tile: candidate for a real redraw. meanV 0.40 minV 0.25 maxV 0.54 p95S 0.39 maxS 0.45 mean #55663F; 19 colors, binary alpha."
+  },
+  {
+    "id": "terrain.whispering_woods_ground_b",
+    "path": "assets/sprites/terrain/whispering_woods_ground_b.png",
+    "kind": "ground_tile",
+    "source": "derived",
+    "tool": "palette swap of heartland_meadow_ground_b (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "The same recolour applied to heartland_meadow_ground_b, so a and b keep their shared frame and tile with each other in any order. Same layout as the meadow tile: candidate for a real redraw. meanV 0.40 minV 0.25 maxV 0.54 p95S 0.39 maxS 0.45 mean #54663F; 31 colors, binary alpha."
+  },
+  {
+    "id": "terrain.whispering_woods_tree",
+    "path": "assets/sprites/terrain/whispering_woods_tree.png",
+    "kind": "obstacle_tree",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + local cleanup/tone/reframe/shadow",
+    "generations": 1,
+    "notes": "PixelLab object 232c86c5-ec19-4e79-a30a-ed42c0f39a49, 1st attempt. Beech-and-pine grove: a round-crowned beech with a smooth grey trunk beside a tall dark pine. By hand: the generated grass disc under the trunks was removed (727 px), the beech canopy was darkened and cooled toward map #2B4325 (hue +5, S x0.92, V x0.86), the art moved down 4 px so the roots sit at y=120, and a contact shadow was baked (Bayer-dithered #1A1418 ellipse, density 62 % at the centre and 18 % at the rim, 11 px tall, only on empty pixels). Box 85x112 at x22-106, y11-122 (bottom y=122), 20 colors, binary alpha."
+  },
+  {
+    "id": "terrain.whispering_woods_rock",
+    "path": "assets/sprites/terrain/whispering_woods_rock.png",
+    "kind": "obstacle_rock",
+    "source": "derived",
+    "tool": "palette swap of heartland_meadow_rock (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "Mossy boulder (map #6A695A): the Heartland Meadow mossy stone with darker, warmer stone (hue 60, V x0.76) and deeper moss (hue +12, V x0.70); its baked shadow is unchanged. Same silhouette as the meadow rock: candidate for its own drawing. Box 123x110 at x2-124, y15-124 (bottom y=124), 16 colors, binary alpha."
+  },
+  {
+    "id": "terrain.whispering_woods_bush",
+    "path": "assets/sprites/terrain/whispering_woods_bush.png",
+    "kind": "obstacle_bush",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + local tone/shadow",
+    "generations": 1,
+    "notes": "PixelLab object e581899a-fc3f-4e17-a34a-0aa98c93e305, 1st attempt. A clump of arching fern fronds on a small earth mound with roots. Greens toned toward map #46683C (hue +6, S x0.78, V x0.86); contact shadow baked as for the tree. Base y=119. Box 100x111 at x15-114, y10-120 (bottom y=120), 28 colors, binary alpha."
+  },
+  {
+    "id": "terrain.necropolis_rock",
+    "path": "assets/sprites/terrain/necropolis_rock.png",
+    "kind": "obstacle_rock",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + local reframe/shadow",
+    "generations": 1,
+    "notes": "PixelLab object 2bfe15f3-9b11-4d96-bcea-ce4f7cdd504c, 1st attempt. Mausoleum wall: a block of weathered grey-violet masonry with a pointed-arch niche, a cracked cornice and a stepped plinth (also the lair walls, section 17.4). Moved down 8 px so the plinth sits at y=120 (top y=24); contact shadow baked as for the tree. Box 115x101 at x6-120, y24-124 (bottom y=124), 13 colors, binary alpha."
+  },
+  {
+    "id": "terrain.necropolis_water",
+    "path": "assets/sprites/terrain/necropolis_water.png",
+    "kind": "water_tile",
+    "source": "derived",
+    "tool": "palette swap of water_fresh (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "Black bog: the shared fresh-water tile's 4 colours mapped to near-black bog tones (#25292D base, #1F2226 dark, #2F3536 ripple, #3B4341 glint), so it stays seamless; mean #25292D, at the map colour #24272D. meanV 0.18 minV 0.15 maxV 0.26 p95S 0.18 maxS 0.18 mean #25292D; 4 colors, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_00",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_00.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 0 of 16: no water corner (all land: fully transparent). Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 0 colours, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_01",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_01.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 1 of 16: water at NW. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_02",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_02.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 2 of 16: water at NE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_03",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_03.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 3 of 16: water at NW + NE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_04",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_04.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 4 of 16: water at SW. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_05",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_05.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 5 of 16: water at NW + SW. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_06",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_06.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 6 of 16: water at NE + SW. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_07",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_07.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 7 of 16: water at NW + NE + SW. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_08",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_08.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 8 of 16: water at SE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_09",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_09.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 9 of 16: water at NW + SE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_10",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_10.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 10 of 16: water at NE + SE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_11",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_11.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 11 of 16: water at NW + NE + SE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_12",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_12.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 12 of 16: water at SW + SE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_13",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_13.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 13 of 16: water at NW + SW + SE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_14",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_14.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 14 of 16: water at NE + SW + SE. Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
+  },
+  {
+    "id": "terrain.shore_mask_15",
+    "path": "assets/sprites/terrain/shore_masks/shore_mask_15.png",
+    "kind": "shore_mask (1-bit)",
+    "source": "hand",
+    "tool": "hand-built in code (PowerShell + C#, deterministic)",
+    "generations": 0,
+    "notes": "Corner-Wang shore mask 15 of 16: all four corners water (fully opaque). Index = NW*1 + NE*2 + SW*4 + SE*8 (a set bit = water at that corner). White #FFFFFF at alpha 255 = water, alpha 0 = land; nothing else. The edge is a quarter circle or straight band through the edge midpoints, wobbled by a periodic noise (period 128 px, up to about 7 px), so every edge matches its neighbour pixel for pixel (checked on a random 6x6 corner map: 0 mismatches) and the coast never runs straight. Shared by every water look and the coast (section 17.4); the 4-px bank line and the sea foam are drawn by the shader. Tiles, so no transparent margin. 1 colour, binary alpha."
   }
 ]

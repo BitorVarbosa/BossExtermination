@@ -240,10 +240,23 @@ static func heal_text(skill: SkillDef) -> String:
 	return "%s HP" % Num.fmt(flat, 1)
 
 
+## BE phase B2 (GDD §7.11, §9.10): true when [param skill] feeds the Nourished pool (a NourishEffect): BE's food.
+static func nourishes(skill: SkillDef) -> bool:
+	if skill == null:
+		return false
+	for effect: SkillEffect in skill.effects:
+		if effect is NourishEffect:
+			return true
+	return false
+
+
 ## Addition: true for food (DECISIONS C3): a usable item whose skill is a pure self heal named "Eat" (the id
 ## [code]skill.eat[/code] or the display name), or whose type name (ItemDef.type_name, ARCHITECTURE §16) is "Food".
 static func is_food(def: ItemDef) -> bool:
 	var skill := use_skill_of(def)
+	# BE phase B2 (GDD §9.10): BE's food nourishes (NourishEffect) instead of healing at once.
+	if nourishes(skill):
+		return true
 	if not is_pure_self_heal(skill):
 		return false
 	if skill.id == &"skill.eat" or skill.display_name == "Eat":
@@ -275,7 +288,7 @@ static func describe_item(def: ItemDef) -> PackedStringArray:
 # a refusal can never read "needs 5, you have 5".
 static func _cast_reason(actor: Entity, def: ItemDef, skill: SkillDef) -> String:
 	var stats := actor.stats if actor != null else null
-	if is_pure_self_heal(skill) and stats != null and stats.hp != null:
+	if (is_pure_self_heal(skill) or nourishes(skill)) and stats != null and stats.hp != null:
 		if stats.hp.current >= stats.hp.maximum():
 			return "Already at full health."
 	# Milestone 22 step 5 (DECISIONS LV21; G11 as amended): a wand needs its spell's circle ("Requires Intellect 15."),

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BruteBehavior" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/ai/behaviors/brute_behavior.gd" id="1"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_enrage.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+rage_skill = ExtResource("2")
+rage_below = 0.5

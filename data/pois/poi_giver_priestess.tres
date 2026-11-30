@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PoiDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/poi_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_priestess.tres" id="2_prop"]
+[ext_resource type="Resource" path="res://data/npcs/npc_priestess.tres" id="3_npc"]
+
+[resource]
+script = ExtResource("1_script")
+kind = 1
+template = ExtResource("2_prop")
+window_title = "{name}"
+chip_label = "[E] Talk to {name}"
+npc = ExtResource("3_npc")
+id = &"poi.giver_priestess"
+display_name = "Priestess"
+description = "Someone with a task for a hunter, and a reward for the one who sees it done."

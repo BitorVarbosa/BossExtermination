@@ -70,7 +70,8 @@ func test_every_row_is_a_still_neutral_prop_in_its_biomes() -> void:
 			assert_true(biome != null and biome.decorations.has(deco), "%s stands in %s" % [id, biome_id])
 	for def: Variant in DB.all(&"BiomeDef"):
 		var biome := def as BiomeDef
-		if biome.id != &"biome.arena":
+		# B4 (phase B): BE's island biomes (BeContent) have obstacles, not DD's room decorations.
+		if biome.id != &"biome.arena" and not BeContent.is_be(biome):
 			assert_false(biome.decorations.is_empty(), "%s has decorations" % biome.id)
 
 
@@ -97,6 +98,9 @@ func test_every_biome_has_its_tier_s_clutter_and_layout() -> void:
 	var seen := 0
 	for def: Variant in DB.all(&"BiomeDef"):
 		var biome := def as BiomeDef
+		# B4 (phase B): BE's island biomes (BeContent) follow GDD §10.4, pinned by test_world_content.gd.
+		if BeContent.is_be(biome):
+			continue
 		assert_true(TIERS.has(biome.id), "%s has a tier (FR2)" % biome.id)
 		if not TIERS.has(biome.id):
 			continue

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BiomeTiles" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/biome_tiles.gd" id="1_tiles"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_ground_a.png" id="2_ground_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_ground_b.png" id="3_ground_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_rock.png" id="4_rock"]
+
+[resource]
+script = ExtResource("1_tiles")
+floor_textures = Array[Texture2D]([ExtResource("2_ground_a"), ExtResource("3_ground_b")])
+wall_textures = Array[Texture2D]([ExtResource("4_rock")])

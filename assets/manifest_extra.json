@@ -214,5 +214,59 @@
         "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
         "generations":  0,
         "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e seven prismatic bands top to bottom (hue 0, 48, 97, 145, 193, 242, 290; S 0.62, V 0.88); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled (shadows lean violet, lights lean yellow). Rune: a sync mark (two arcs with arrowheads, no letter shape) in #FFF8FF, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 79 colors. Unique among the potions, since it resets attribute points."
+    },
+    {
+        "id":  "structure.cursed_graveyard",
+        "path":  "assets/sprites/structures/cursed_graveyard.png",
+        "kind":  "structure",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand hue pass",
+        "generations":  1,
+        "notes":  "PixelLab object 2f0ccea8-3cca-4af0-8858-6949dc71ec07, 1st attempt. A plot of crooked headstones inside a rusted iron spike fence around a stone crypt arch whose broken door leaks grave-light and mist, on packed earth; larger and brighter than the Necropolis headstone-row BUSH look. By hand: the generator\u0027s grave-light leaned green (hue 145-177, 351 px incl. the glowing ground motes along the fence) and was set to Morvath\u0027s necrotic teal-blue (hue 187, saturation and value kept), the boss colour being this structure\u0027s meaning (about 19 % of the pixels). Box 114x117 at x7-120, y5-121 (bottom y=121), 11 colors, binary alpha."
+    },
+    {
+        "id":  "structure.cursed_graveyard_rubble",
+        "path":  "assets/sprites/structures/cursed_graveyard_rubble.png",
+        "kind":  "structure (rubble)",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand hue pass",
+        "generations":  1,
+        "notes":  "PixelLab object c68a4a2c-1ebe-4894-aa01-3c3916fc7bf8, 1st attempt. The destroyed graveyard: a low heap of toppled grey slabs and broken crypt blocks among leaning fence posts on dark earth, with a small pool of grave-light (set from hue 172-174 to Morvath\u0027s 187 by hand, 146 px, about 2 % of the pixels). Walkable rubble (section 12). The other bosses\u0027 rubble tints are not made (M3b). Box 123x101 at x2-124, y12-112 (bottom y=112), 12 colors, binary alpha."
+    },
+    {
+        "id":  "prop.desecrated_shrine",
+        "path":  "assets/sprites/props/desecrated_shrine.png",
+        "kind":  "prop (Morvath clue site)",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand hue pass",
+        "generations":  1,
+        "notes":  "PixelLab object 404bb7cb-2e8d-4690-8eaf-e88c34dcb2e1, 1st attempt. A weathered stone wayside shrine with an arched niche, its relics, a clay jar, candlesticks and an offering bowl knocked to the ground and holy water spilled across the step. By hand: the spilled water\u0027s hue (167-172) was set to Morvath\u0027s teal-blue 187, so the accent is the boss colour (about 2 % of the pixels; section 17.5 allows 15 %). Box 118x111 at x5-122, y7-117 (bottom y=117), 25 colors, binary alpha."
+    },
+    {
+        "id":  "prop.open_grave",
+        "path":  "assets/sprites/props/open_grave.png",
+        "kind":  "prop (Morvath clue site)",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand hue pass + re-frame",
+        "generations":  1,
+        "notes":  "WEAK. PixelLab object b95d97bc-53c3-4fc8-b5f8-77faaf133c6a, 1st attempt. A stone-edged grave plot seen from above with a small headstone, the earth inside dug open, a broken lid plank, scattered bones and a few grave-light glints (hue 169 set to Morvath\u0027s 187 by hand, about 1.5 % of the pixels). It is flatter and smaller than the other clue sites and has only 8 colours; candidate for a redraw when generations allow. Re-framed: centred, bottom moved from y=86 to y=112. Box 66x49 at x31-96, y64-112 (bottom y=112), 8 colors, binary alpha."
+    },
+    {
+        "id":  "prop.bone_cairn",
+        "path":  "assets/sprites/props/bone_cairn.png",
+        "kind":  "prop (Morvath clue site)",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand hue pass",
+        "generations":  1,
+        "notes":  "PixelLab object 5ae51f9c-9145-4a6d-90c6-32e973188523, 1st attempt. A cone of bleached skulls on a base of dark stones, all turned the same way, with grave-light in a few eye sockets (hue 177 set to Morvath\u0027s 187, saturation x0.85, by hand; under 1 % of the pixels). Box 100x111 at x14-113, y10-120 (bottom y=120), 31 colors, binary alpha."
+    },
+    {
+        "id":  "item.grave_dust",
+        "path":  "assets/sprites/items/grave_dust.png",
+        "kind":  "item (quest)",
+        "source":  "generated",
+        "tool":  "create_map_object (80x80, low top-down, selective outline, detailed shading, high detail) + hand colour pass + transparent pad to 128",
+        "generations":  1,
+        "notes":  "PixelLab object 4f5159e5-8940-4dd7-ad0c-1a9eaa4e7417, 1st attempt. A small tipped wooden cask spilling a heap of pale grave dust (the brief asked for a pouch; the cask reads as well). Morvath\u0027s accent (section 13): the 26 yellow-white glints became pale teal sparkles (#8CE0E8) and the greenish dust (hue 130-170) was turned ash grey-blue (hue 190). Padded without rescaling: centred, bottom y=116. Box 67x60 at x30-96, y57-116 (bottom y=116), 52 colors, binary alpha."
     }
 ]

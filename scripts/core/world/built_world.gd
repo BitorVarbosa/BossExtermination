@@ -39,6 +39,40 @@ var sites: Array[PlacedSite] = []
 var quest_slots: Array[QuestSlot] = []
 ## The world hash the determinism tests pin (B4's WorldValidator computes it).
 var world_hash: int = 0
+## B4: the seed the request asked for ([member run_seed] differs after re-seeds).
+var requested_seed: int = 0
+## B4: how many re-seeds the build needed (0 = the requested seed built it).
+var reseeds: int = 0
+## B4: the failures of every attempt that did not pass, in order (empty when attempt 1 passed).
+var failures: Array[PackedStringArray] = []
+## B4: content the build lacked (a null PoiDef or template): what it could not spawn. Empty with complete content.
+var content_problems: PackedStringArray = PackedStringArray()
+## B4: false only when every re-seed failed (broken content): the island is the last attempt's, failures and all.
+var valid: bool = true
+
+
+## B4: the site whose main entity is [param entity_id], else the first whose members hold it (a guardian, the camp's
+## props), or null.
+func site_of_entity(entity_id: int) -> PlacedSite:
+	if entity_id == 0:
+		return null
+	for site: PlacedSite in sites:
+		if site.entity_id == entity_id:
+			return site
+	for site: PlacedSite in sites:
+		if site.member_ids.has(entity_id):
+			return site
+	return null
+
+
+## B4: the quest slot whose giver or site is [param entity_id], or null.
+func slot_of_entity(entity_id: int) -> QuestSlot:
+	if entity_id == 0:
+		return null
+	for slot: QuestSlot in quest_slots:
+		if slot.giver_id == entity_id or slot.site_id == entity_id:
+			return slot
+	return null
 
 
 ## The sites of [param kind] (an Enums.SiteKind value), in placement order.

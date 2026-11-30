@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="SetPieceDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_def.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_cell.gd" id="2_cell"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/camp_tent.png" id="3_tent"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/camp_crates.png" id="4_crates"]
+
+[sub_resource type="Resource" id="Resource_campfire"]
+script = ExtResource("2_cell")
+role = &"campfire"
+
+[sub_resource type="Resource" id="Resource_start"]
+script = ExtResource("2_cell")
+offset = Vector2i(0, 1)
+role = &"hero_start"
+
+[sub_resource type="Resource" id="Resource_trader"]
+script = ExtResource("2_cell")
+offset = Vector2i(-2, -2)
+role = &"trader"
+
+[sub_resource type="Resource" id="Resource_fountain"]
+script = ExtResource("2_cell")
+offset = Vector2i(2, -2)
+role = &"fountain"
+
+[sub_resource type="Resource" id="Resource_giver"]
+script = ExtResource("2_cell")
+offset = Vector2i(-2, 2)
+role = &"quest_giver"
+
+[sub_resource type="Resource" id="Resource_tent_w"]
+script = ExtResource("2_cell")
+offset = Vector2i(-3, -3)
+terrain = 0
+tile = ExtResource("3_tent")
+
+[sub_resource type="Resource" id="Resource_tent_e"]
+script = ExtResource("2_cell")
+offset = Vector2i(3, -3)
+terrain = 0
+tile = ExtResource("3_tent")
+
+[sub_resource type="Resource" id="Resource_crates_w"]
+script = ExtResource("2_cell")
+offset = Vector2i(2, 3)
+terrain = 3
+tile = ExtResource("4_crates")
+
+[sub_resource type="Resource" id="Resource_crates_e"]
+script = ExtResource("2_cell")
+offset = Vector2i(3, 3)
+terrain = 3
+tile = ExtResource("4_crates")
+
+[resource]
+script = ExtResource("1_piece")
+cells = Array[ExtResource("2_cell")]([SubResource("Resource_campfire"), SubResource("Resource_start"), SubResource("Resource_trader"), SubResource("Resource_fountain"), SubResource("Resource_giver"), SubResource("Resource_tent_w"), SubResource("Resource_tent_e"), SubResource("Resource_crates_w"), SubResource("Resource_crates_e")])
+id = &"setpiece.hunters_camp"
+display_name = "Hunter's Camp"
+description = "The hunters' last safe ground: a campfire, a trader's stall, a spring and the elder who keeps them."

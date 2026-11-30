@@ -22,6 +22,8 @@ extends RefCounted
 const TablesContext := preload("res://tools/content/tables_context.gd")
 ## The table reader (cells and compound cells).
 const Reader := preload("res://tools/content/tables_reader.gd")
+## BE phase B2: BE's gear, supplies and affixes (built after DD's bases, in this step).
+const BeItems := preload("res://tools/content/tables_be_items.gd")
 ## The table this builder reads.
 const TABLE := "items.tsv"
 ## The item types: slot, word, category, skills and stats by rarity.
@@ -112,6 +114,8 @@ static func build(ctx: TablesContext) -> void:
 	var ids := {}
 	for item: ItemDef in built:
 		_join_pools(ctx, item, ids)
+	# BE phase B2 (GDD §9): BE's item content of M3a.
+	BeItems.build(ctx)
 
 
 ## Whether [param item] joins the loose chest's pool (and so the shrine's and the altars' gear): every base but a

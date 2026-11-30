@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DeathWardPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/combat/passives/death_ward_passive.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+charges = 1
+recharge = 1
+revive_fraction = 0.5
+requires_structure = true
+cleanse_on_save = true
+popup_text = "MORVATH RISES AGAIN"
+save_line = "Morvath rises again! While a graveyard stands, death only angers him."
+id = &"passive.morvath.undying"
+display_name = "Undying"
+description = "Once, while one of his graveyards stands, the blow that should end the Lich King only raises him again."

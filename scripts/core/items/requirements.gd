@@ -24,6 +24,9 @@ const ATTRIBUTE_REASON := "Requires %s %d."
 ## may wear [param def], else the first unmet need: "Requires level 20." before "Requires Strength 27.". "" without
 ## [param gear] or for an item that is not worn.
 static func reason(attributes: Dictionary, level: int, def: ItemDef, gear: GearRules) -> String:
+	# BE phase B2 (GDD §6.9, §9.2): a BE item needs the level only, max(1, item level − 2).
+	if ItemLevel.is_leveled(def):
+		return ItemLevel.reason(def, level)
 	if gear == null or def == null or def.equippable() == null:
 		return ""
 	var need := ItemQuality.requirement(def, gear)
@@ -38,6 +41,8 @@ static func reason(attributes: Dictionary, level: int, def: ItemDef, gear: GearR
 ## [method reason] for [param wearer] (its level and its base attributes, [method entity_attributes]); "" for a wearer
 ## without stats or a config without gear rules.
 static func of_entity(wearer: Entity, def: ItemDef) -> String:
+	if wearer != null and ItemLevel.is_leveled(def):
+		return ItemLevel.reason(def, maxi(1, wearer.level))
 	if wearer == null or wearer.stats == null or wearer.stats.game == null:
 		return ""
 	var gear := wearer.stats.game.gear
@@ -51,6 +56,14 @@ static func of_entity(wearer: Entity, def: ItemDef) -> String:
 ## [code]met[/code] is true and [code]have[/code] -1 when [param attributes] is empty (nobody to measure).
 static func lines(def: ItemDef, attributes: Dictionary, level: int, gear: GearRules) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	# BE phase B2 (GDD §6.9): a BE item shows its level need only from item level 4 on (max(1, IL − 2) > 1).
+	if ItemLevel.is_leveled(def):
+		var level_need := ItemLevel.requirement(ItemLevel.of(def))
+		var anybody := attributes.is_empty() and level <= 0
+		if level_need > 1:
+			out.append({"text": "Requires level %d" % level_need, "met": anybody or level >= level_need,
+				"have": -1 if anybody else level})
+		return out
 	if gear == null or def == null or def.equippable() == null:
 		return out
 	var need := ItemQuality.requirement(def, gear)

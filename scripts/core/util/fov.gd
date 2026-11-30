@@ -73,6 +73,102 @@ static func compute(dfloor: WorldMap, origin: Vector2i, radius: int,
 	return mask
 
 
+## B4 (GDD §18.8): the box [method compute_box] works in around [param origin]: the (2 × [param radius] + 1)-cell view
+## box, grown by one cell when [param reveal_walls] is set (a revealed wall may lie one step outside the disc),
+## clipped to the map. WorldMap.update_view applies the mask over exactly this box.
+static func view_box(map: WorldMap, origin: Vector2i, radius: int = WorldMap.VIEW_RADIUS,
+		reveal_walls: bool = true) -> Rect2i:
+	return map.view_box_around(origin, maxi(radius, 0) + (1 if reveal_walls else 0))
+
+
+## B4 (GDD §4.9, §18.8): the field of view of [param origin] computed only inside its box ([method view_box]): a
+## mask of box.size.x × box.size.y bytes in the box's own row-major order (1 = visible), for
+## WorldMap.apply_view_box. The rules are [method compute]'s (the disc dx² + dy² ≤ r(r + 1), the symmetric line of
+## sight, the optional wall reveal), but sight blockers are read by cell from static data alone
+## (WorldMap.static_blocks_sight: TREE and ROCK, plus landmarks flagged blocks_sight), never by scanning entities, and
+## nothing outside the box is touched, so a round's field of view costs the same on any map size. An origin out of
+## bounds sees nothing.
+static func compute_box(map: WorldMap, origin: Vector2i, radius: int = WorldMap.VIEW_RADIUS,
+		reveal_walls: bool = true) -> PackedByteArray:
+	var mask := PackedByteArray()
+	if map == null:
+		return mask
+	var box := view_box(map, origin, radius, reveal_walls)
+	mask.resize(box.size.x * box.size.y)
+	mask.fill(0)
+	if not map.in_bounds(origin) or box.size.x <= 0 or box.size.y <= 0:
+		return mask
+	var r := maxi(radius, 0)
+	var limit := r * (r + 1)
+	var stride := box.size.x
+	var left := box.position.x
+	var top := box.position.y
+	# Static sight blockers of every cell of the box (terrain bytes, then the landmark bytes), and the terrain walls
+	# the reveal pass may light.
+	var blocking := PackedByteArray()
+	blocking.resize(box.size.x * box.size.y)
+	var walls := PackedByteArray()
+	walls.resize(box.size.x * box.size.y)
+	var width := map.width
+	var terrain := map.terrain
+	var landmarks := map.sight_blockers
+	var has_landmarks := landmarks.size() == width * map.height
+	var k := 0
+	for y in range(top, box.end.y):
+		var row := y * width
+		for x in range(left, box.end.x):
+			var t := terrain[row + x]
+			var wall := 1 if t == Enums.Terrain.ROCK or t == Enums.Terrain.TREE else 0
+			walls[k] = wall
+			blocking[k] = 1 if wall != 0 or (has_landmarks and landmarks[row + x] != 0) else 0
+			k += 1
+	for y in range(maxi(top, origin.y - r), mini(box.end.y, origin.y + r + 1)):
+		var dy := y - origin.y
+		for x in range(maxi(left, origin.x - r), mini(box.end.x, origin.x + r + 1)):
+			var dx := x - origin.x
+			if dx * dx + dy * dy > limit:
+				continue
+			if _clear(blocking, box, origin.x, origin.y, x, y) or _clear(blocking, box, x, y, origin.x, origin.y):
+				mask[(y - top) * stride + (x - left)] = 1
+	if reveal_walls:
+		_reveal_box_walls(box, mask, blocking, walls)
+	return mask
+
+
+# compute_box's wall reveal (the class description's "borders", over the box's own arrays): every terrain wall of
+# the box not yet visible that borders an open-sight cell (visible and not blocking), orthogonally, or diagonally with
+# both side cells shown (a terrain wall or visible). Collected first and marked afterwards, as
+# [method _reveal_bordering_walls].
+static func _reveal_box_walls(box: Rect2i, mask: PackedByteArray, blocking: PackedByteArray,
+		walls: PackedByteArray) -> void:
+	var w := box.size.x
+	var h := box.size.y
+	var revealed := PackedInt32Array()
+	for by in h:
+		for bx in w:
+			var i := by * w + bx
+			if mask[i] != 0 or walls[i] == 0:
+				continue
+			for d: Vector2i in Dir8.ALL8:
+				var nx := bx + d.x
+				var ny := by + d.y
+				if nx < 0 or ny < 0 or nx >= w or ny >= h:
+					continue
+				var n := ny * w + nx
+				if mask[n] == 0 or blocking[n] != 0:
+					continue
+				if d.x == 0 or d.y == 0:
+					revealed.append(i)
+					break
+				var side_a := by * w + nx
+				var side_b := ny * w + bx
+				if (mask[side_a] != 0 or walls[side_a] != 0) and (mask[side_b] != 0 or walls[side_b] != 0):
+					revealed.append(i)
+					break
+	for i in revealed:
+		mask[i] = 1
+
+
 # WorldMap.blocks_sight of every cell of [param box] (row-major over the box: 1 blocks, 0 does not). A plain
 # WorldMap's answer is its terrain (is_walkable compares the byte with TERRAIN_FLOOR) or a living sight-blocking
 # entity on the cell (Occupancy.sight_blocker_at), so it is read from the terrain bytes and the floor's entities in one
@@ -88,7 +184,12 @@ static func _sight_cache(dfloor: WorldMap, box: Rect2i) -> PackedByteArray:
 		for y in range(box.position.y, box.end.y):
 			var row := y * width
 			for x in range(box.position.x, box.end.x):
-				blocking[i] = 0 if terrain[row + x] == WorldMap.TERRAIN_FLOOR else 1
+				# B4 (GDD §4.9): ROCK and TREE block sight; GROUND, BUSH and WATER never do (DD's floors hold only ROCK
+				# and GROUND, so their answers are unchanged).
+				var t := terrain[row + x]
+				blocking[i] = 1 if t == Enums.Terrain.ROCK or t == Enums.Terrain.TREE else 0
+				if dfloor.sight_blockers.size() == terrain.size() and dfloor.sight_blockers[row + x] != 0:
+					blocking[i] = 1
 				i += 1
 		for e: Entity in dfloor.occupancy.entities():
 			if e.sight_blocking() and box.has_point(e.cell):

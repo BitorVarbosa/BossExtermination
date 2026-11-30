@@ -467,6 +467,12 @@ static func _is_fixed_prop(dfloor: WorldMap, c: Vector2i) -> bool:
 	return blocker != null and not blocker.can_move
 
 
+## B4 (GDD §10.6, §10.12): the passable neighbours of [param c] from which it can be reached, in Dir8.ALL8 order
+## ([method _access_cells], public for the WorldBuilder's placement test and validator).
+static func access_cells(dfloor: WorldMap, c: Vector2i) -> Array[Vector2i]:
+	return _access_cells(dfloor, c)
+
+
 # The passable neighbours of [param c] from which it can be reached (DECISIONS G13: a diagonal one only without
 # cutting a corner), in Dir8.ALL8 order.
 static func _access_cells(dfloor: WorldMap, c: Vector2i) -> Array[Vector2i]:

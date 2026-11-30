@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/wild_boar.png" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+kind_tag = &"enemy"
+portrait = ExtResource("1")
+leaves_corpse = false
+lore = "Harmless until you hit one. Then the whole herd remembers."
+family = &"beasts"
+tier = 2
+id = &"kind.wild_boar"
+display_name = "Wild Boar"
+description = "A bristling boar that roots through the meadow grass."

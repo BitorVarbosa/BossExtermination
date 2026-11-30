@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/structures/kind_cursed_graveyard.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/cursed_graveyard.png" id="2"]
+[ext_resource type="Resource" path="res://data/structures/statblock_cursed_graveyard.tres" id="3"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_grave_touch.tres" id="4"]
+[ext_resource type="Resource" path="res://data/drops/drops_cursed_graveyard.tres" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/structure_grave.png" id="6"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7"]
+
+[resource]
+script = ExtResource("7")
+kind = ExtResource("1")
+texture = ExtResource("2")
+can_move = false
+pushable = false
+stat_block = ExtResource("3")
+basic_skill = ExtResource("4")
+aggro_range = 1
+threat = 0
+level_min = 13
+level_max = 19
+rank = 2
+roam_radius = 0
+leash = -1
+drop_table = ExtResource("5")
+map_icon = ExtResource("6")
+map_memory = 2
+map_category = 1
+hunt_for = Array[StringName]([&"boss.morvath"])
+shadow = 2
+plate = true
+id = &"enemy.cursed_graveyard"
+display_name = "Cursed Graveyard"
+description = "Headstones around a cracked crypt door, lit by a teal grave-light."

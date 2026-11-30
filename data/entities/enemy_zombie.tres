@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/entities/kind_zombie.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/zombie.png" id="2"]
+[ext_resource type="Resource" path="res://data/creatures/statblock_zombie.tres" id="3"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_grave_touch.tres" id="4"]
+[ext_resource type="Resource" path="res://data/creatures/behavior_hostile_chaser.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="8"]
+[ext_resource type="Resource" path="res://data/drops/drops_zombie.tres" id="9"]
+
+[resource]
+script = ExtResource("6")
+kind = ExtResource("1")
+texture = ExtResource("2")
+stat_block = ExtResource("3")
+basic_skill = ExtResource("4")
+behavior = ExtResource("5")
+aggro_range = 5
+xp_reward = 20
+level_min = 1
+level_max = 20
+drop_table = ExtResource("9")
+shadow = 2
+plate = true
+idle = 1
+flips = true
+body_family = &"bone"
+id = &"enemy.zombie"
+display_name = "Zombie"
+description = "A shambling corpse that will not stay in its grave."

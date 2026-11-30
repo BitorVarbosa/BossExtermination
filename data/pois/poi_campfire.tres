@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PoiDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/poi_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_campfire.tres" id="2_prop"]
+
+[resource]
+script = ExtResource("1_script")
+kind = 4
+template = ExtResource("2_prop")
+window_title = "Hunter's Camp"
+window_text = "The fire crackles and the tents creak in the wind. Rest beside it to recover faster."
+chip_label = "[E] Camp summary"
+rest_heal_fraction = 0.02
+rest_radius = 2
+id = &"poi.campfire"
+display_name = "Campfire"
+description = "The heart of the Hunter's Camp. Resting beside it mends wounds faster than resting anywhere else."

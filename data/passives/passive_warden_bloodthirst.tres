@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VampiricPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/combat/passives/vampiric_passive.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/bloodthirst.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+percent = 0.15
+id = &"passive.warden.bloodthirst"
+display_name = "Bloodthirst"
+description = "Each basic hit that wounds a foe heals you a share of the harm it dealt."
+icon = ExtResource("2")

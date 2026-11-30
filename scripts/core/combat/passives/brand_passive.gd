@@ -15,6 +15,11 @@ extends PassiveDef
 @export var amount: int = 0
 ## The condition each hit adds, or null.
 @export var condition: ConditionDef
+## BE phase B2 (GDD §7.12): what triggers it (OnHitConditionPassive.TRIGGER_BASIC, DD's, or TRIGGER_ABILITY: the
+## Emberheart Staff's Kindled).
+@export var trigger: int = OnHitConditionPassive.TRIGGER_BASIC
+## BE phase B2 (GDD §7.12): only hits of this element trigger it; null = any.
+@export var element_filter: ElementDef
 ## The weapon's name for the log line ("Flaming Long Sword"); empty = the passive's own name.
 var item_name: String = ""
 
@@ -68,9 +73,9 @@ func _on_did_deal(ctx_object: Object, host: Entity) -> void:
 	var ctx := ctx_object as DamageContext
 	if ctx == null or ctx.request == null or ctx.cancelled or host == null:
 		return
-	if ctx.attacker != host or not ctx.request.is_basic or ctx.request.is_dot or ctx.lost <= 0.0:
+	if ctx.attacker != host or ctx.lost <= 0.0:
 		return
-	if ctx.request.source_passive != null or ctx.request.source_condition != null:
+	if not OnHitConditionPassive.triggers(ctx.request, trigger, element_filter):
 		return
 	var victim := ctx.victim
 	if victim == null or not victim.is_alive():

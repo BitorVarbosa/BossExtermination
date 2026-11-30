@@ -49,3 +49,57 @@ extends DirectorRule
 @export var phase_two_raise: int = 3
 ## The level of those phase-2 undead (14; Expert 19).
 @export var phase_two_level: int = 14
+
+
+## B6: the runner that applies this rule in a hunt (an UndeadRising for [param director]).
+func make_runner(director: WorldDirector) -> DirectorRunner:
+	return UndeadRising.make(self, director)
+
+
+## B6: the index of stage [param stage] (1-6) in the per-stage arrays, clamped to the arrays' range.
+static func stage_index(stage: int, size: int) -> int:
+	return clampi(stage - 1, 0, maxi(0, size - 1))
+
+
+## B6 (GDD §12.5 "Expert"): the wave period at [param stage] for a director of [param speed] (1.0 Standard, 1.25
+## Expert): the stage's period ÷ the speed, rounded down (60 → 48), at least 1.
+func period_at(stage: int, speed: float = 1.0) -> int:
+	if periods.is_empty():
+		return 1
+	var base := periods[stage_index(stage, periods.size())]
+	return maxi(1, floori(float(base) / maxf(0.01, speed) + 0.000001))
+
+
+## B6: the stage's wave size before the standing structures' bonus.
+func size_at(stage: int) -> int:
+	if sizes.is_empty():
+		return 0
+	return maxi(0, sizes[stage_index(stage, sizes.size())])
+
+
+## B6: the live cap of director undead at [param stage] (28, 36 ... 68).
+func cap_at(stage: int) -> int:
+	return maxi(0, cap_base + cap_per_stage * (clampi(stage, 1, 6) - 1))
+
+
+## B6: the level offset at [param stage] (−1 ... +4).
+func level_offset_at(stage: int) -> int:
+	if level_offsets.is_empty():
+		return 0
+	return level_offsets[stage_index(stage, level_offsets.size())]
+
+
+## B6 (GDD §12.7 step 4): the kind of the member numbered [param counter] (the run-long count of undead raised) at
+## [param stage]: from [member wraith_from_stage], counter % 5 == 4 is a Shadow Wraith; otherwise counter % 3 == 2 is a
+## Zombie, else a Skeleton Spearman. Null when that template is missing.
+func kind_for(counter: int, stage: int) -> EntityTemplate:
+	if wraith != null and stage >= wraith_from_stage and counter % 5 == 4:
+		return wraith
+	if counter % 3 == 2:
+		return zombie
+	return skeleton
+
+
+## B6: true from the stage the undead start hunting the hero (4).
+func hunts_at(stage: int) -> bool:
+	return stage >= hunt_from_stage

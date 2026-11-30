@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GuardPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/combat/passives/guard_passive.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+amount = 1
+id = &"passive.creature.stoneskin"
+display_name = "Stoneskin"
+description = "A hide of living stone blunts every hit the champion takes."

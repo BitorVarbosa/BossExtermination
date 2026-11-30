@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="LevelRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/level_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+rank_health = PackedFloat64Array(0.4, 1, 2, 6, 6)
+rank_damage = PackedFloat64Array(0.7, 1, 1.2, 3, 2)
+rank_reward = PackedFloat64Array(0.3, 1, 2, 5, 20)
+k_points = PackedVector2Array(1, 0.8, 10, 3)
+t_points = PackedVector2Array(1, 15, 20, 13)
+ref_main_share = 0.5
+ref_vitality_share = 0.33333334
+ref_rarity = 1
+ref_gear_factor = 1.05
+ref_skill_base = 8.0
+ref_attack_base = 2.0
+ref_attack_per_level = 1.0
+ref_health_base = 22.0
+ref_health_per_level = 4.4
+tier_health = PackedFloat64Array(9.71, 18.86, 31.9, 45.75, 71.31, 130.54)
+tier_hit = PackedFloat64Array(3.53, 4.73, 7.18, 8.35, 10.19, 13.57)
+gap_free = 3
+gap_percent = 10.0
+gap_cap = 40.0
+gap_tones = PackedInt32Array(-10, -4, 3, 6, 10)
+xp_base = 6.0
+xp_growth = 0.06
+xp_falloff_from = 5
+xp_falloff_percent = 20.0
+xp_zero_from = 10
+gold_base = 7.5
+gold_growth = 0.045
+champion_offset = 0
+guardian_offset = 0
+id = &"levels.rules_be"
+display_name = "Monster levels"
+description = "Boss Extermination's monster levels and ranks: the budget against the on-level reference hero, the level gap, XP and gold by level, and the hunted boss's rank."

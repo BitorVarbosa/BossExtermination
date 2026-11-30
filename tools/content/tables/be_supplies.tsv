@@ -1,0 +1,13 @@
+# BE phase B2 (GDD §9.9-9.11): the consumables, foods and other loot of M3a. `use`: cast (its `skill`, a skill.use.* row
+# of spells.tsv), respec, gold (a box of found gold: `gold`) or none; `category`: supply, valuable or none.
+id	name	word	icon	use	skill	gold	stack	value	rarity	category	description
+consumable.health_potion	Health Potion	Potion	health_potion.png	cast	skill.use.health_potion	-	5	12	common	supply	A red draught that closes wounds at once.
+consumable.energy_tonic	Energy Tonic	Potion	energy_tonic.png	cast	skill.use.energy_tonic	-	5	14	common	supply	A bitter tonic that brings the strength back into tired limbs.
+consumable.potion_of_curing	Potion of Curing	Potion	potion_of_curing.png	cast	skill.use.curing	-	5	16	common	supply	A chalky draught that purges every poison and curse from the body.
+consumable.scroll_of_recall	Scroll of Recall	Scroll	scroll_of_recall.png	cast	skill.use.recall	-	5	18	common	supply	A scroll that carries its reader home to the camp or to a fountain already found.
+consumable.respec_potion	Respec Potion	Potion	respec_potion.png	respec	-	-	5	60	uncommon	supply	A murky draught that unlearns what training taught, so the points can be spent again.
+food.bread	Bread	Food	bread.png	cast	skill.use.eat_bread	-	9	3	common	supply	A plain loaf that keeps a hunter going.
+food.cheese	Cheese	Food	cheese.png	cast	skill.use.eat_cheese	-	9	4	common	supply	A rich wedge of cheese, crumbly and filling.
+food.raw_meat	Raw Meat	Food	raw_meat.png	cast	skill.use.eat_raw_meat	-	9	4	common	supply	A slab of fresh game, tough but nourishing.
+valuable.coin_sack	Coin Sack	Valuable	coin_sack.png	gold	-	25	10	25	common	valuable	A heavy little sack of coins. Open it, or sell it whole.
+questitem.grave_dust	Grave Dust	Quest item	grave_dust.png	-	-	-	10	0	common	none	A pinch of grey dust from a desecrated grave, cold to the touch.

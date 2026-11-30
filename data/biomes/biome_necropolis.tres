@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/biome_def.gd" id="1_biome"]
+[ext_resource type="Script" path="res://scripts/core/defs/terrain_look.gd" id="2_look"]
+[ext_resource type="Resource" path="res://data/biomes/tiles_necropolis.tres" id="3_tiles"]
+[ext_resource type="Resource" path="res://data/creatures/spawns_necropolis.tres" id="4_spawns"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_ground_a.png" id="5_ground_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_ground_b.png" id="6_ground_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_rock.png" id="7_rock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_tree.png" id="8_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_bush.png" id="9_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/terrain/necropolis_water.png" id="10_water"]
+
+[sub_resource type="Resource" id="Resource_rock"]
+script = ExtResource("2_look")
+terrain = 0
+map_color = Color(0.478431, 0.462745, 0.517647, 1)
+shore_color = Color(0.204706, 0.195294, 0.223529, 1)
+textures = Array[Texture2D]([ExtResource("7_rock")])
+
+[sub_resource type="Resource" id="Resource_ground"]
+script = ExtResource("2_look")
+terrain = 1
+map_color = Color(0.341176, 0.325490, 0.372549, 1)
+shore_color = Color(0.204706, 0.195294, 0.223529, 1)
+textures = Array[Texture2D]([ExtResource("5_ground_a"), ExtResource("6_ground_b")])
+
+[sub_resource type="Resource" id="Resource_tree"]
+script = ExtResource("2_look")
+terrain = 2
+map_color = Color(0.227451, 0.192157, 0.219608, 1)
+shore_color = Color(0.204706, 0.195294, 0.223529, 1)
+textures = Array[Texture2D]([ExtResource("8_tree")])
+
+[sub_resource type="Resource" id="Resource_bush"]
+script = ExtResource("2_look")
+terrain = 3
+map_color = Color(0.596078, 0.576471, 0.627451, 1)
+shore_color = Color(0.204706, 0.195294, 0.223529, 1)
+textures = Array[Texture2D]([ExtResource("9_bush")])
+
+[sub_resource type="Resource" id="Resource_water"]
+script = ExtResource("2_look")
+terrain = 4
+map_color = Color(0.141176, 0.152941, 0.176471, 1)
+shore_color = Color(0.204706, 0.195294, 0.223529, 1)
+textures = Array[Texture2D]([ExtResource("10_water")])
+
+[resource]
+script = ExtResource("1_biome")
+tiles = ExtResource("3_tiles")
+spawn_table = ExtResource("4_spawns")
+ambient_tint = Color(0.74, 0.82, 0.92, 1)
+ring_weights = PackedFloat32Array()
+obstacle_layout = 2
+obstacle_share = 0.12
+obstacle_mix = PackedFloat32Array(15, 25, 60)
+clump_size = Vector2i(3, 6)
+water_bodies = 1
+water_size = Vector2i(6, 14)
+looks = Array[ExtResource("2_look")]([SubResource("Resource_rock"), SubResource("Resource_ground"), SubResource("Resource_tree"), SubResource("Resource_bush"), SubResource("Resource_water")])
+allowed_sites = PackedInt32Array(1, 2, 10, 11)
+exclusive_boss = &"boss.morvath"
+name_nouns = PackedStringArray()
+id = &"biome.necropolis"
+display_name = "Necropolis"
+description = "Ash and cracked flagstones between mausoleum walls and rows of headstones: the domain of Morvath."

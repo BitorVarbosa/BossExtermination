@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/bosses/boss_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/morvath.png" id="2"]
+[ext_resource type="Resource" path="res://data/structures/structure_cursed_graveyard.tres" id="3"]
+[ext_resource type="Resource" path="res://data/bosses/enemy_morvath.tres" id="4"]
+[ext_resource type="Resource" path="res://data/bosses/statblock_morvath.tres" id="5"]
+[ext_resource type="Resource" path="res://data/bosses/behavior_morvath.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/core/bosses/boss_kit_entry.gd" id="7"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_dark_ascension.tres" id="8"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_raise_skeletons.tres" id="9"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_necrotic_bolt.tres" id="10"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_dark_blast.tres" id="11"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_grave_step.tres" id="12"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_grave_touch.tres" id="13"]
+[ext_resource type="Script" path="res://scripts/core/bosses/boss_phase.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="15"]
+[ext_resource type="Resource" path="res://data/passives/passive_morvath_undying.tres" id="16"]
+[ext_resource type="Script" path="res://scripts/core/director/director_rule.gd" id="17"]
+[ext_resource type="Resource" path="res://data/director/director_morvath_undead_rising.tres" id="18"]
+[ext_resource type="Resource" path="res://data/biomes/biome_necropolis.tres" id="19"]
+[ext_resource type="Script" path="res://scripts/core/heroes/character_def.gd" id="20"]
+[ext_resource type="Resource" path="res://data/characters/character_warden.tres" id="21"]
+[ext_resource type="Script" path="res://scripts/core/pois/poi_def.gd" id="22"]
+[ext_resource type="Resource" path="res://data/pois/poi_clue_desecrated_shrine.tres" id="23"]
+[ext_resource type="Resource" path="res://data/pois/poi_clue_open_grave.tres" id="24"]
+[ext_resource type="Resource" path="res://data/pois/poi_clue_bone_cairn.tres" id="25"]
+
+[sub_resource type="Resource" id="Resource_ascension"]
+script = ExtResource("7")
+skill = ExtResource("8")
+hero_within = 2
+
+[sub_resource type="Resource" id="Resource_raise"]
+script = ExtResource("7")
+skill = ExtResource("9")
+cooldown_by_phase = Vector2i(8, 5)
+max_summons = 4
+
+[sub_resource type="Resource" id="Resource_bolt"]
+script = ExtResource("7")
+skill = ExtResource("10")
+hero_at_least = 2
+
+[sub_resource type="Resource" id="Resource_blast"]
+script = ExtResource("7")
+skill = ExtResource("11")
+phases = 2
+
+[sub_resource type="Resource" id="Resource_step"]
+script = ExtResource("7")
+skill = ExtResource("12")
+landing_in_leash = true
+
+[sub_resource type="Resource" id="Resource_phase2"]
+script = ExtResource("14")
+phase_name = "Lord of the Dead"
+hp_at_or_below = 0.5
+banner = "THE DEAD ANSWER HIM"
+log_line = "The dead answer him: Morvath becomes the Lord of the Dead!"
+on_enter = &"graveyards_raise"
+on_enter_count = 3
+
+[resource]
+script = ExtResource("1")
+title = "the Lich King"
+sprite = ExtResource("2")
+portrait = ExtResource("2")
+color = Color(0.23137255, 0.654902, 0.70980394, 1)
+accent_color = Color(0.23137255, 0.654902, 0.70980394, 1)
+hunt_style = 0
+lore_line = "A king who would not stay buried. His graves keep giving up soldiers."
+blurb = "Morvath was the island's last king, and he would not stay buried. From a throne of hooded statues in the Necropolis he calls the dead out of every grave on the island. Each season of his reign, the graves give up more of them."
+card_rule_lines = PackedStringArray("The Necropolis.", "Undead rise across the island in growing waves and hunt you from stage 4.", "Each standing Cursed Graveyard adds to every wave.")
+gate_chip = "Fight anytime"
+recommended = Array[ExtResource("20")]([ExtResource("21")])
+recommended_reason = "Let Grave Step bring him to you. Bloodthirst outheals the falling Might claws."
+arrival_line = "You reach the Hunter's Camp. Beyond the Heartland, Morvath, the Lich King, raises his dead."
+stage_lines = PackedStringArray("Morvath stirs on his throne.", "Morvath's shadow spreads.", "Wraiths rise among the dead.", "The dead hunt you now.", "Bells toll in empty villages.", "The Necropolis swallows the sky.")
+rumor_lines = PackedStringArray("The dead walk out of the Necropolis, {direction} of here, past {region}.", "Hunters saw grave-mist rising in three places. I marked them on your map.", "His throne sits deep in the Necropolis, ringed in black stone. Don't go alone.")
+clue_sites = Array[ExtResource("22")]([ExtResource("23"), ExtResource("24"), ExtResource("25")])
+objective_lines = PackedStringArray("Find Morvath's lair (Intel {n}/3)", "Slay Morvath", "Cursed Graveyards destroyed {n}/{total}")
+gate_lines = PackedStringArray("No gate. {n} Cursed Graveyards stand: +{n} undead in every wave.")
+victory_banner = "MORVATH FALLS"
+victory_line = "The dead lie down again."
+loss_line = "The dead outnumber the living. Morvath rules a silent island."
+max_turns = 1200
+expert_max_turns = 2400
+stages = 6
+exclusive_biome = ExtResource("19")
+exclusive_region_name = "The Necropolis"
+structure = ExtResource("3")
+structure_count = 3
+expert_structure_count = 4
+gate = 0
+template = ExtResource("4")
+level = 15
+expert_level = 20
+rank = 4
+health_multiplier = 1.0
+reference_base = 10.0
+stat_block = ExtResource("5")
+disposition = 0
+aggro_range = 8
+leash_to_region = true
+leash_forget = 10
+wake_rule = 0
+behavior = ExtResource("6")
+kit = Array[ExtResource("7")]([SubResource("Resource_ascension"), SubResource("Resource_raise"), SubResource("Resource_bolt"), SubResource("Resource_blast"), SubResource("Resource_step")])
+basic_skill = ExtResource("13")
+phases = Array[ExtResource("14")]([SubResource("Resource_phase2")])
+expert_rule = "Undying"
+expert_rule_lines = PackedStringArray("Undying: the first killing blow while a graveyard stands leaves him at half his health.", "Undying: broken")
+expert_passives = Array[ExtResource("15")]([ExtResource("16")])
+director_rules = Array[ExtResource("17")]([ExtResource("18")])
+roar_cue = &"boss_roar_morvath"
+death_cue = &"boss_death"
+selectable = true
+id = &"boss.morvath"
+display_name = "Morvath"
+description = "A king who would not stay buried. His graves keep giving up soldiers."

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SpawnTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/spawn_entry.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/spawn_table.gd" id="2"]
+[ext_resource type="Resource" path="res://data/entities/enemy_wild_boar.tres" id="3"]
+[ext_resource type="Resource" path="res://data/entities/enemy_stag.tres" id="4"]
+[ext_resource type="Resource" path="res://data/entities/enemy_coin_goblin.tres" id="5"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_rat.tres" id="6"]
+[ext_resource type="Resource" path="res://data/entities/enemy_rat_king.tres" id="7"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1")
+template = ExtResource("3")
+weight = 30.0
+group_max = 3
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1")
+template = ExtResource("4")
+weight = 20.0
+group_max = 3
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("1")
+template = ExtResource("5")
+weight = 15.0
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("1")
+template = ExtResource("6")
+weight = 18.0
+min_ring = 1
+group_min = 2
+group_max = 4
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("1")
+template = ExtResource("7")
+weight = 10.0
+min_ring = 1
+
+[resource]
+script = ExtResource("2")
+enemies = Array[ExtResource("1")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5")])
+chests_per_floor = 0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/npc_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_priestess.tres" id="2_prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/priestess.png" id="3_portrait"]
+
+[resource]
+script = ExtResource("1_script")
+names = PackedStringArray("Ilse", "Orla", "Seraphine", "Wenna")
+name_format = "Priestess {name}"
+template = ExtResource("2_prop")
+portrait = ExtResource("3_portrait")
+min_ring = 1
+closing_line = "The light keeps you, hunter. Go with it."
+discovery_line = "{name} waits here, a censer smoking in her hand."
+id = &"npc.priestess"
+display_name = "Priestess"
+description = "A priestess of the sun who tends the shrines and reads the signs the dead leave behind."

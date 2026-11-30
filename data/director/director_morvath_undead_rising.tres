@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UndeadRisingRule" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/director/undead_rising_rule.gd" id="1"]
+[ext_resource type="Resource" path="res://data/entities/enemy_skeleton_spearman.tres" id="2"]
+[ext_resource type="Resource" path="res://data/entities/enemy_zombie.tres" id="3"]
+[ext_resource type="Resource" path="res://data/entities/enemy_shadow_wraith_be.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+periods = PackedInt32Array(60, 50, 40, 35, 30, 25)
+sizes = PackedInt32Array(2, 3, 4, 5, 6, 8)
+per_structure = 1
+cap_base = 28
+cap_per_stage = 8
+level_offsets = PackedInt32Array(-1, 0, 1, 2, 3, 4)
+level_cap = 14
+skeleton = ExtResource("2")
+zombie = ExtResource("3")
+wraith = ExtResource("4")
+wraith_from_stage = 3
+hunt_from_stage = 4
+xp_percent = 0.5
+gold_percent = 0.5
+hunt_cap = 16
+hunt_radius = 30
+repick_every = 10
+far_step_beyond = 7
+seed_distance = Vector2i(14, 30)
+member_radius = 2
+phase_two_raise = 3
+phase_two_level = 14
+rule_name = "Undead Rising"
+can_suspend = true
+id = &"director.morvath_undead_rising"
+display_name = "Undead Rising"
+description = "Waves of the dead rise out of sight across the island, more each season, and hunt the hero from the fourth stage."

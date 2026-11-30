@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="1_kind"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/big_chest.png" id="2_portrait"]
+
+[resource]
+script = ExtResource("1_kind")
+kind_tag = &"prop"
+portrait = ExtResource("2_portrait")
+leaves_corpse = false
+id = &"kind.chest_big"
+display_name = "Big Chest"
+description = "A great iron-bound chest, heavy with treasure and rarely left unguarded."

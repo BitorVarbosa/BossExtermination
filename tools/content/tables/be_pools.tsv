@@ -1,0 +1,4 @@
+# BE phase B2 (GDD §9.12): the loot pools. `rows`: item id, weight, and optionally the least and the most count.
+id	name	rows	description
+pool.supplies	Supplies	consumable.health_potion:20; consumable.energy_tonic:12; consumable.potion_of_curing:5; consumable.scroll_of_recall:6; food.bread:7:1:2; food.cheese:5:1:2	What a chest's supply roll draws from.
+pool.rations	Rations	food.bread:60; food.cheese:40	What a Coin Goblin carries to eat.

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quests/quest_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/npcs/npc_huntmaster.tres" id="2_giver"]
+[ext_resource type="Resource" path="res://data/pois/poi_landmark_tamsins_camp.tres" id="3_landmark"]
+[ext_resource type="Script" path="res://scripts/core/quests/quest_site_rule.gd" id="4_rule"]
+
+[sub_resource type="Resource" id="Resource_site"]
+script = ExtResource("4_rule")
+ring_offset = 1
+bearing_window = 45.0
+distance = Vector2i(15, 0)
+from_giver = true
+
+[resource]
+script = ExtResource("1_script")
+giver = ExtResource("2_giver")
+rings = Vector2i(1, 2)
+goal = 4
+target_landmark = ExtResource("3_landmark")
+amount = 1
+site_rule = SubResource("Resource_site")
+is_clue = true
+reward_xp_kills = 6.0
+reward_gold_kills = 6.0
+reward_item = 0
+requires_regions = 2
+weight = 1.0
+offer = "Tamsin went {direction} to see what's killing the game. She hasn't come back. Find her camp."
+task = "Find Tamsin's camp"
+hint = "She went {direction} of the camp. Look for a cold firepit and a bedroll."
+ready_line = "Quest complete: return to {giver}."
+turn_in = "Cold, you say? And the journal... {exclusive}, closer than we thought. I'll mark it for you. Thank you, hunter."
+done_line = "Tamsin knew the risks. Now we know them too."
+id = &"quest.missing_scout"
+display_name = "The Missing Scout"
+description = "A scout went looking for what is killing the game and never came back. Find her last camp."

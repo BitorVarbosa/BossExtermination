@@ -32,3 +32,25 @@ const PHASE_TWO := 2
 ## True when it is used in phase [param phase] (1 or 2).
 func in_phase(phase: int) -> bool:
 	return (phases & (PHASE_ONE if phase <= 1 else PHASE_TWO)) != 0
+
+
+## B6: the cooldown of the entry's skill in phase [param phase] (1 or 2): [member cooldown_by_phase]'s value for that
+## phase when it is set (0 or more), else the skill's own (0 without a skill).
+func cooldown_for(phase: int) -> int:
+	var own := cooldown_by_phase.x if phase <= 1 else cooldown_by_phase.y
+	if own >= 0:
+		return own
+	return skill.cooldown_turns if skill != null else 0
+
+
+## B6 (GDD §12.2 `when`): true when the entry's conditions on the hero's Chebyshev [param distance] hold: within
+## [member hero_within], adjacent for [member hero_adjacent], at least [member hero_at_least] away. The landing rule
+## ([member landing_in_leash]) is the behaviour's, which knows the landing cell.
+func when_holds(distance: int) -> bool:
+	if hero_within >= 0 and distance > hero_within:
+		return false
+	if hero_adjacent and distance != 1:
+		return false
+	if hero_at_least >= 0 and distance < hero_at_least:
+		return false
+	return true

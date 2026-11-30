@@ -33,6 +33,15 @@ extends RefCounted
 ##
 ## Lurkers (DECISIONS CU9): while its entity lurks ([member Entity.lurking]) it perceives nobody and records nothing;
 ## [method reveal] (its behaviour's reveal range), [method alert_to] (hurt) and [method notice_silently] end the lurk.
+##
+## BE phase B3 (GDD §11, §4.10): a creature of the island (its [member Entity.home] set, [method is_be]) runs BE's layer
+## on top: its disposition ([member Entity.disposition]: an unprovoked non-hostile creature perceives the hero, keeping
+## [member last_seen], but never notices it), provocation ([method alert_to] provokes a non-hostile victim:
+## Dispositions.provoke), group alerts on noticing (Dispositions.on_noticed), its own hearing
+## ([member EntityTemplate.hearing]), the leash, evade and Recovering prelude of every decision (Leash.prelude), roaming
+## ([method roam], Roaming), the flee step ([method flee], Flee), windowed paths (Pathfinder.find_path_window) and the
+## director hunters' far-mover step beyond [member far_step_beyond] cells (FarMover). DD's monsters have no home and
+## keep every rule above unchanged. The AI still draws nothing: roaming hashes (Roaming.mix).
 
 ## Proposed: [member distance] when there is no living player.
 const NO_PLAYER_DISTANCE := 1 << 30
@@ -78,6 +87,28 @@ var perceived: bool = false
 ## of its template's (a boss's BossBehavior, set by Bosses.make_boss); null keeps the template's.
 var behavior_override: EnemyBehavior = null
 
+# --- BE phase B3 (GDD §11): the state of the disposition layer. Run state only.
+
+## BE (GDD §4.10, §12.7): a director hunter farther than this from the hero takes the far-mover step instead of a path
+## (UndeadRisingRule.far_step_beyond; B6 sets it when it makes a hunter).
+var far_step_beyond: int = 7
+## BE (GDD §11.5, §11.11): true when its last decision was a flee step (the header word FLEEING).
+var fleeing: bool = false
+## BE (GDD §11.5, §11.11): true when its last flee found no step (the header word CORNERED).
+var cornered: bool = false
+## BE (GDD §11.5): sidesteps taken in a row while fleeing (at most Flee.MAX_SIDESTEPS).
+var sidesteps: int = 0
+## BE (GDD §11.3): the cell it roams to; Entity.NO_CELL = none picked.
+var roam_goal: Vector2i = Entity.NO_CELL
+## BE (GDD §11.3): turns of pause left before its next roam walk; -1 until its first roam (Roaming starts it with a
+## hashed pause, so a herd does not set off as one).
+var roam_wait: int = -1
+## BE (GDD §11.3): roam steps in a row that found no step (Roaming.FAILS_FOR_NEW_GOAL picks a new goal).
+var roam_fails: int = 0
+
+# BE (GDD §11.5): true once "The Stag is cornered!" was logged in this flee.
+var _cornered_logged: bool = false
+
 # Wander rotation counter: advanced by every wander move (dungeon_ai spec §3.15).
 var _wander_step: int = 0
 # Default rules for a run without a GameConfig (tests), created on first use.
@@ -85,11 +116,15 @@ var _fallback_rules: GameRules
 
 
 ## Proposed: the brain of [param host] in [param session]; [member aggro_range] comes from the host's template.
+## BE phase B3: a host whose template's behaviour is an island one (EnemyBehavior.island) becomes an island creature
+## here (Dispositions.setup: home on its spawn cell, roam, leash, disposition, the evade and Recovering handlers).
 func _init(host: Entity = null, session: RunSession = null) -> void:
 	self_entity = host
 	run = session
 	if host != null and host.template != null:
 		aggro_range = host.template.aggro_range
+		if host.template.behavior != null and host.template.behavior.island():
+			Dispositions.setup(host)
 
 
 ## Addition (2026-11-14, DECISIONS UL16, the user's word: "in the case of a boss, it should stay dormant until it comes
@@ -131,7 +166,7 @@ func perceives(cell: Vector2i) -> bool:
 	if self_entity == null or dfloor == null:
 		return false
 	var gap := Dir8.chebyshev(self_entity.cell, cell)
-	if gap <= _rules().hearing_radius:
+	if gap <= _hearing():
 		return true
 	return gap <= aggro_range and LineOfSight.visible(dfloor, self_entity.cell, cell)
 
@@ -140,6 +175,10 @@ func perceives(cell: Vector2i) -> bool:
 ## hearing within rules.hearing_radius, forgetting at rules.forget_turns), recording the noticed and lost popups and
 ## log lines. [method decide] calls it first; a query must not, since it
 ## changes the memory and records alerts.
+## BE phase B3 (GDD §11.1, §11.2, §11.3): an island creature that evades perceives nothing; an unprovoked non-hostile
+## one keeps [member last_seen] while it perceives the hero but never notices it; a Hostile noticing the hero alerts
+## its group (Dispositions.on_noticed); a provoked non-hostile one that forgets calms down ("?" and "The Owlbear calms
+## down.", [member Entity.provoked] cleared).
 func update_perception() -> void:
 	refresh()
 	if self_entity == null or current_floor == null or not _has_player():
@@ -150,6 +189,17 @@ func update_perception() -> void:
 	# DECISIONS UL16: a floor boss the hero has not seen yet is dormant: it perceives nothing.
 	if is_dormant():
 		return
+	var be := is_be()
+	if be:
+		# GDD §11.3: an evading creature cannot notice the hero.
+		if self_entity.evading:
+			return
+		# GDD §11.2: an unprovoked non-hostile creature tracks the hero without noticing it (no "!").
+		if not hostile_now():
+			if perceived:
+				last_seen = player.cell
+				turns_unseen = 0
+			return
 	var rules := _rules()
 	if perceived:
 		last_seen = player.cell
@@ -158,6 +208,8 @@ func update_perception() -> void:
 			noticed = true
 			_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(player, run)],
 					VisualEvent.TONE_DANGER)
+			if be:
+				Dispositions.on_noticed(self)
 		return
 	if not noticed:
 		return
@@ -165,7 +217,12 @@ func update_perception() -> void:
 	if turns_unseen >= rules.forget_turns:
 		noticed = false
 		turns_unseen = 0
-		_alert(LOST_TEXT, "The %s loses track of you." % self_entity.display_name(), VisualEvent.TONE_INFO)
+		if be and self_entity.provoked:
+			self_entity.provoked = false
+			end_flee()
+			_alert(LOST_TEXT, "The %s calms down." % self_entity.display_name(), VisualEvent.TONE_INFO)
+		else:
+			_alert(LOST_TEXT, "The %s loses track of you." % self_entity.display_name(), VisualEvent.TONE_INFO)
 
 
 ## Addition (DECISIONS CO21, ARCHITECTURE §22.4): this enemy has noticed the player on [param cell] without its popup
@@ -189,26 +246,45 @@ func notice_silently(cell: Vector2i) -> void:
 ## way to notice the player otherwise (DECISIONS G26); Unity's distance aggro made such an enemy chase anyway. A dead
 ## enemy ignores it. [param by] names who hurt it in the line ("notices you!" for
 ## null).
+## BE phase B3 (GDD §11.1, §11.3): an island creature that evades ignores it (its hits are cancelled before this, but
+## a dodged cast still asks); a non-hostile one is provoked instead of noticing (Dispositions.provoke: "!" and "The
+## Owlbear is provoked!", its group answers); a Hostile one that notices the hero this way alerts its group.
 func alert_to(cell: Vector2i, by: Entity = null) -> void:
 	if self_entity == null or not self_entity.is_alive():
+		return
+	var be := is_be()
+	if be and self_entity.evading:
 		return
 	# DECISIONS CU9: hurting a lurker reveals it.
 	self_entity.lurking = false
 	last_seen = cell
 	turns_unseen = 0
+	if be and self_entity.disposition != Enums.Disposition.HOSTILE:
+		noticed = true
+		if not self_entity.provoked:
+			Dispositions.provoke(self, true)
+		return
 	if not noticed:
 		noticed = true
 		var who := CombatText.the_name(by, run) if by != null else "you"
 		_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), who], VisualEvent.TONE_DANGER)
+		if be:
+			Dispositions.on_noticed(self)
 
 
 ## This turn's action: [method update_perception], then [code]self_entity.template.behavior.decide(self)[/code]. A
 ## missing behaviour or a null decision gives a Wait.
+## BE phase B3 (GDD §11.5 steps 5 and 6): an island creature first runs Leash.prelude (an evading one steps home; an
+## engaged one past its leash starts to evade), then its behaviour.
 func decide() -> Action:
 	update_perception()
 	# DECISIONS UL16: a dormant boss waits where it stands until the hero sees it.
 	if is_dormant():
 		return wait()
+	if is_be():
+		var early := Leash.prelude(self)
+		if early != null:
+			return early
 	var behavior := _behavior()
 	if behavior == null:
 		return wait()
@@ -218,9 +294,12 @@ func decide() -> Action:
 
 ## True when it has noticed a living player and is within [constant PURSUIT_FACTOR] x [member aggro_range] cells
 ## (Chebyshev) of the last known position.
+## BE phase B3 (GDD §4.10, §12.5): a director hunter has no pursuit limit.
 func in_aggro() -> bool:
 	if not noticed or self_entity == null or not _has_player():
 		return false
+	if self_entity.director_hunter:
+		return true
 	return Dir8.chebyshev(self_entity.cell, last_seen) <= PURSUIT_FACTOR * aggro_range
 
 
@@ -262,10 +341,15 @@ func basic_attack() -> Action:
 ## occupied goal allowed), when that step is free. Otherwise (DECISIONS G27, README I2) the first step of a path that
 ## ignores entities, again only when that cell is free, so a queue moves up behind its leader; else a Wait. A Wait too
 ## when it has not noticed the player, already stands on the last known position or cannot walk.
+## BE phase B3 (GDD §18.8, §4.10): an island creature searches windowed paths (Pathfinder.find_path_window: the
+## mover-target box + 8, 512 then 2,048 expansions; the entity-ignoring fallback the same way), and a director hunter
+## farther than [member far_step_beyond] from the hero takes FarMover's greedy step instead.
 func chase_step() -> Action:
 	var dfloor := _floor()
 	if not _can_walk() or dfloor == null or not noticed or last_seen == self_entity.cell:
 		return wait()
+	if is_be():
+		return _chase_windowed(dfloor)
 	var path: Array[Vector2i] = []
 	if Pathfinder.find_path(dfloor, self_entity.cell, last_seen, _blocked_by_other, true, path, CHASE_MAX_EXPLORED) \
 			and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
@@ -428,8 +512,9 @@ func is_lurking() -> bool:
 
 
 ## Addition (DECISIONS CU9): the living hero when it stands within [param max_range] cells (Chebyshev, through walls:
-## a lurker feels it come), else null. Pure. (BE phase A3: DD's nearest party member; the party went.)
-func party_member_within(max_range: int) -> Entity:
+## a lurker feels it come), else null. Pure. (BE phase A3: DD's nearest party member; BE phase B3 renamed it from
+## party_member_within, the party's last leftover.)
+func hero_within(max_range: int) -> Entity:
 	if self_entity == null or run == null:
 		return null
 	var hero := run.player
@@ -441,7 +526,7 @@ func party_member_within(max_range: int) -> Entity:
 ## Addition (DECISIONS CU9): a lurker shows itself: [member Entity.lurking] ends, and it notices [param by] (the hero
 ## that came close) as on a first sighting, the "!" popup and "The {enemy} notices you!" recorded like
 ## [method update_perception]'s, its memory on that cell; then [method refresh] re-reads its target.
-## Nothing else changes when it was not lurking.
+## Nothing else changes when it was not lurking. BE phase B3: an island creature's group is alerted with it.
 func reveal(by: Entity) -> void:
 	if self_entity == null or not self_entity.lurking:
 		return
@@ -453,8 +538,157 @@ func reveal(by: Entity) -> void:
 	turns_unseen = 0
 	if not noticed:
 		noticed = true
-		_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(by, run)],
-				VisualEvent.TONE_DANGER)
+		# GDD §11.2: an island lurker rises with its own line ("A Shadow Wraith rises from the dark!").
+		var line := "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(by, run)]
+		if is_be():
+			line = "A %s rises from the dark!" % self_entity.display_name()
+		_alert(NOTICED_TEXT, line, VisualEvent.TONE_DANGER)
+		if is_be():
+			Dispositions.on_noticed(self)
+
+
+# --- BE phase B3 (GDD §11): the disposition layer's state and primitives. -------------------------------------------
+
+## BE phase B3: the map of its decisions ([member current_floor], else the run's current one); null without either.
+func world() -> WorldMap:
+	return _floor()
+
+
+## BE phase B3: the run's world seed (SeedService.run_seed), 0 without a run: roaming hashes it (Roaming.mix).
+func world_seed() -> int:
+	return run.seeds.run_seed if run != null and run.seeds != null else 0
+
+
+## BE phase B3: true for a creature of BE's island, which runs the disposition layer: its [member Entity.home] is set
+## (Dispositions.setup, or the WorldBuilder's placement). DD's monsters have none.
+func is_be() -> bool:
+	return self_entity != null and self_entity.home != Entity.NO_CELL
+
+
+## BE phase B3 (GDD §11.1): true when it treats the hero as a Hostile does now: a Hostile, or a provoked non-hostile.
+func hostile_now() -> bool:
+	if self_entity == null:
+		return false
+	return self_entity.disposition == Enums.Disposition.HOSTILE or self_entity.provoked
+
+
+## BE phase B3 (GDD §11.3): true when it is engaged: it has noticed the hero, or it is provoked.
+func engaged() -> bool:
+	return self_entity != null and (noticed or self_entity.provoked)
+
+
+## BE phase B3 (GDD §11.5 "Cornered"): true when the hero is adjacent and the basic attack would validate on it,
+## whether or not it noticed the hero (a cornered critter bites; [method can_melee] needs a noticed hero).
+func can_bite() -> bool:
+	if not adjacent():
+		return false
+	var basic := _basic_skill()
+	return basic != null and can_cast_at(basic, player.cell)
+
+
+## BE phase B3 (GDD §11.5 Brute): the first available skill, in acquisition order, that is not basic, aimed and
+## offensive, whose first step's range lies in [param min_range]..[param max_range], ready, reaching the hero (range and
+## sight) and accepted by the CastValidator at the hero; null when none or when it does not perceive the hero now.
+func pick_ready_skill(min_range: int, max_range: int) -> SkillDef:
+	if self_entity == null or self_entity.skills == null or not _has_player() or not perceived:
+		return null
+	for skill: SkillDef in self_entity.skills.available():
+		if not _is_ranged_attack(skill):
+			continue
+		var reach := _first_step(skill).max_range
+		if reach < min_range or reach > max_range:
+			continue
+		if is_ready(skill) and _reaches_player(skill) and can_cast_at(skill, player.cell):
+			return skill
+	return null
+
+
+## BE phase B3 (GDD §11.5 Summoner): how many of its own summons are alive (the run's registry, summoner_id).
+func summons_alive() -> int:
+	if self_entity == null or run == null or run.registry == null:
+		return 0
+	var alive := 0
+	for e: Entity in run.registry.live():
+		if e.summoner_id == self_entity.id and e.is_alive():
+			alive += 1
+	return alive
+
+
+## BE phase B3 (GDD §11.3): this turn's roam action (Roaming.step: pause, walk to a hashed goal, head home when it
+## strayed past its roam radius); a Wait when it cannot walk.
+func roam() -> Action:
+	end_flee()
+	return Roaming.step(self)
+
+
+## BE phase B3 (GDD §11.5 "Flee step"): a step away from the hero (Flee.step: farther, nearest home on ties; else a
+## sidestep that keeps the distance, at most two in a row), or null when it is cornered, the first time logged once
+## per flee ("The Stag is cornered!"). Sets [member fleeing] and [member cornered].
+func flee() -> Action:
+	if self_entity == null or not _has_player() or not _can_walk():
+		cornered = true
+		fleeing = false
+		return null
+	var dfloor := _floor()
+	var home := self_entity.home if self_entity.home != Entity.NO_CELL else self_entity.cell
+	var away := Flee.step(dfloor, self_entity, player.cell, home, sidesteps)
+	if away == Entity.NO_CELL:
+		fleeing = false
+		if not cornered and not _cornered_logged:
+			_cornered_logged = true
+			_alert(NOTICED_TEXT, "The %s is cornered!" % self_entity.display_name(), VisualEvent.TONE_DANGER,
+					ALERT_TAG, Color.WHITE)
+		cornered = true
+		return null
+	var keeps := Dir8.chebyshev(away, player.cell) <= Dir8.chebyshev(self_entity.cell, player.cell)
+	sidesteps = sidesteps + 1 if keeps else 0
+	fleeing = true
+	cornered = false
+	return MoveAction.new(away)
+
+
+## BE phase B3: clears the flee state (it stopped fleeing: a new flee may log "cornered" again).
+func end_flee() -> void:
+	fleeing = false
+	cornered = false
+	sidesteps = 0
+	_cornered_logged = false
+
+
+## BE phase B3: forgets the hero without a popup or line ([member noticed] false, [member turns_unseen] 0); its last
+## known cell stays. Evading and settling use it.
+func forget() -> void:
+	noticed = false
+	turns_unseen = 0
+	end_flee()
+
+
+## BE phase B3 (GDD §11.3): one step toward [param goal] along a windowed path (entities block, the goal may be
+## occupied; with [param avoid_hazards], hazard cells are blocked as roaming and fleeing paths treat them), or null when
+## no step is free. [param max_explored] > 0 searches only the window of [param window] with that cap (a roam path:
+## Roaming's box and 64 expansions); 0 searches Pathfinder.find_path_window's window (512 then 2,048).
+func step_toward(goal: Vector2i, avoid_hazards: bool, window: Rect2i = Rect2i(), max_explored: int = 0) -> Action:
+	var dfloor := _floor()
+	if not _can_walk() or dfloor == null or goal == self_entity.cell:
+		return null
+	var blocked := _blocked_avoiding_hazards if avoid_hazards else _blocked_by_other
+	var path: Array[Vector2i] = []
+	var found := false
+	if max_explored > 0:
+		found = Pathfinder.find_path_in(dfloor, self_entity.cell, goal, blocked, true, path, window, max_explored) \
+				== Pathfinder.FOUND
+	else:
+		found = Pathfinder.find_path_window(dfloor, self_entity.cell, goal, blocked, true, path)
+	if found and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
+		return MoveAction.new(path[0])
+	return null
+
+
+## BE phase B3: records the alert POPUP [param popup_text] over it and the LOG [param line] (both carrying its entity
+## id, so the presentation leaves out what the hero cannot see), as the noticed and lost alerts are recorded. The
+## creature rules (Dispositions, Leash) log through it.
+func record_alert(popup_text: String, line: String, tone: StringName, color: Color = ALERT_COLOR) -> void:
+	_alert(popup_text, line, tone, ALERT_TAG, color)
 
 
 ## Addition (DECISIONS CU9): the nearest living ally (its own faction, a combatant, not itself) within
@@ -572,6 +806,35 @@ func _blocked_by_other(c: Vector2i) -> bool:
 	return _floor().occupancy.blocker_at(c, self_entity) != null
 
 
+# BE phase B3 (GDD §11.12 rule 5): the roam and flee paths' blocker: a blocking entity other than itself, or a hazard.
+func _blocked_avoiding_hazards(c: Vector2i) -> bool:
+	return _blocked_by_other(c) or Roaming.is_hazard(_floor(), c)
+
+
+# BE phase B3 (GDD §4.10, §11.2): its hearing radius: an island creature's template's, else the rules'.
+func _hearing() -> int:
+	if is_be() and self_entity.template != null:
+		return self_entity.template.hearing
+	return _rules().hearing_radius
+
+
+# BE phase B3 (GDD §18.8, §4.10): [method chase_step] for an island creature: a director hunter far from the hero takes
+# the greedy far-mover step; otherwise the windowed path with entities blocking (the occupied goal allowed), then the
+# entity-ignoring one, each taken only when its first cell is free.
+func _chase_windowed(dfloor: WorldMap) -> Action:
+	if self_entity.director_hunter and _has_player() and distance > far_step_beyond:
+		var far := FarMover.next_cell(dfloor, self_entity, player.cell)
+		return MoveAction.new(far) if far != Entity.NO_CELL else wait()
+	var path: Array[Vector2i] = []
+	if Pathfinder.find_path_window(dfloor, self_entity.cell, last_seen, _blocked_by_other, true, path) \
+			and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
+		return MoveAction.new(path[0])
+	if Pathfinder.find_path_window(dfloor, self_entity.cell, last_seen, Callable(), true, path) \
+			and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
+		return MoveAction.new(path[0])
+	return wait()
+
+
 # The one-step plan of a cast of [param skill] at [param aim] (its own cell for a SELF skill), naming the combatant on
 # the aim for an ENTITY step.
 func _plan(skill: SkillDef, aim: Vector2i) -> CastPlan:
@@ -630,9 +893,13 @@ func _alert(popup_text: String, line: String, tone: StringName, tag: StringName 
 		color: Color = ALERT_COLOR) -> void:
 	if run == null or run.recorder == null:
 		return
-	var popup := VisualEvent.popup(self_entity.id, self_entity.cell, popup_text, color)
-	popup.tag = tag
-	run.recorder.emit(popup)
+	# BE phase B3: an empty popup text records the line alone.
+	if not popup_text.is_empty():
+		var popup := VisualEvent.popup(self_entity.id, self_entity.cell, popup_text, color)
+		popup.tag = tag
+		run.recorder.emit(popup)
+	if line.is_empty():
+		return
 	var entry := VisualEvent.log_line(line, tone)
 	entry.entity_id = self_entity.id
 	run.recorder.emit(entry)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/warden.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+kind_tag = &"player"
+portrait = ExtResource("2")
+id = &"kind.warden"
+display_name = "Warden"
+description = "A veteran of the old border wars who walks into the corruption and outlasts it."

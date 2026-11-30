@@ -432,3 +432,33 @@ The pools of `biomes.tsv` and `decorations.tsv` (step 7, DECISIONS CU17, CU68, C
 |---|---|---|
 | the dungeon run's default and room biomes | `data/config/dungeon_basicruins.tres` (`biomes`, `room_biomes`) | a row with a `dungeon` or `rooms` weight (min_floor 0) |
 | a port biome's decorations | `data/dungeon/biome_ruins.tres`, `biome_catacombs.tres`, `biome_mire.tres` (`decorations`) | a decoration whose `biomes` name it (the generated biomes take theirs directly) |
+
+## BE's tables (phase B, merged at the wave's gate)
+
+Boss Extermination's slice content (GDD §9; `docs/build/status/heroes.md` §1.3) adds rows to two of DD's tables and
+four tables of its own. BE ids carry the namespaces of `docs/build/CONTRACTS.md` §10.1, so DD's content tests never
+count them. The hand-written BE content (biomes, creatures, POIs, quests, bosses, structures, the director) has no
+table: `tables_quests.gd` builds nothing, and BE's biomes are hand-written `.tres` beside DD's `biomes.tsv`.
+
+**Additions to DD's tables.**
+
+- `spells.tsv` effects: `dash` (`DashEffect`, Charge); `recall` (`RecallEffect`, the Scroll of Recall); predicate
+  `recall` (`RecallPredicate`: the targeting overlay and the validator agree on the destinations);
+  `eat:<condition id>:<percent of Max HP>` (`NourishEffect`, food); `blink[:onto][:leap]` (`BlinkEffect` with
+  `onto_aim` and the LEAP motion; the arguments in any order). The rows `skill.warden.*` and `skill.use.*` are BE's.
+- `conditions.tsv` effects: `healpool` (`HealPoolConditionEffect`, Nourished's heal pool). The rows `cond.nourished`,
+  `cond.chilled` and `cond.evading` are BE's.
+- In both, an icon or projectile cell may name BE art (`res://assets/icons/...` outside `icons/skills/`, or
+  `res://assets/sprites/...`), loaded at its own size; the one-icon-per-skill rule still holds.
+
+**BE's own tables** (built by `tables_be_items.gd`, which `tables_items.gd` calls at the end of the items step, and
+by `tables_drops.gd` for the pools):
+
+| Table | Columns | Rows become |
+|---|---|---|
+| `be_affixes.tsv` | `id`, `name`, `affix` (`prefix` or `suffix`), `on` (`weapon`, `armor`, `jewellery`), `min` (a rarity word or `-`), `weight`, `effect` (`stat:<stat>[:<stat 2>]`, `vampiric`, `thorns` or `resist:<element>`), `values` (tiers T1-T5), `values_2` (the second stat's), `share` (the share of the basis, in percent), `strike` (`yes`: works only through basic attacks), `description` | `PropertyDef` `affix.<name>` in `data/affixes/`, the passive templates `passive.affix.<name>` in `data/passives/`, and the rules `affix.rules` (`data/affixes/affix_rules.tres`: the affixes, the strike affixes, the 40 gear bases) |
+| `be_gear.tsv` | `type`, `name`, `word`, `slot` (`main`, `off`, `two`, `head`, `chest`, `cape`...), `category` (`weapon` or `armor`), `icon` (a file under `assets/sprites/items/`), `skills`, `attribute` (`str`, `dex`, `int` or `-`), `weight` (`light`, `medium`, `heavy` or `-`), `grades` (`str:B`...), `health` (an armor piece's Max HP basis, or `-`), `spell` (`yes` or `-`), `common`, `uncommon`, `rare`, `epic` (the type stats at each rarity), `description` | four `ItemDef` bases a row in `data/items/`: `gear.<type>`, `gear.<type>_uncommon`, `_rare`, `_epic`, at item level 1 (Attack, Spell Power and Max HP from GDD §9.5's formulas; base values 20, 55, 115, 245) |
+| `be_supplies.tsv` | `id`, `name`, `word`, `icon`, `use` (`cast`, `respec`, `gold` or `-`), `skill`, `gold`, `stack`, `value`, `rarity`, `category` (`supply`, `valuable` or `none`), `description` | the consumables, foods, the Coin Sack and Grave Dust (`ItemDef` in `data/items/`) |
+| `be_pools.tsv` | `id`, `name`, `rows` (`<item id>:<weight>[:<min>:<max>]; ...`), `description` | `LootPool` in `data/drops/` (`pool.supplies`, `pool.rations`) |
+
+The creatures' drop tables (`data/drops/drops_<kind>.tres`) and the cursed graveyard's are hand-written `DropTable`s.

@@ -10,17 +10,25 @@ extends ItemFacet
 
 ## How many items one box holds.
 @export var items: int = 1
+## BE phase B2 (GDD §9.11 Coin Sack): the found gold opening one box gives (RunSession.add_found_gold: Gold Find and the
+## run's gold multiplier apply); 0 = none. A box of gold alone sets [member items] to 0.
+@export var gold: int = 0
 
 
 ## Addition: the free bag slots opening one box needs when its stack holds [param stack_count]: its items, less the
 ## slot the box leaves when it was the last of its stack (a box of one item never needs room).
 func room_needed(stack_count: int) -> int:
+	if items <= 0:
+		return 0
 	return maxi(0, items - (1 if stack_count <= 1 else 0))
 
 
 ## The tooltip's lines: "Open: an item inside." / "Open: 3 items inside."; the room it needs when more than one.
 func describe(_item: ItemDef) -> PackedStringArray:
 	var lines := PackedStringArray()
+	if items <= 0:
+		lines.append("Open: %d gold inside." % gold)
+		return lines
 	lines.append("Open: %s inside." % ("an item" if items <= 1 else "%d items" % items))
 	if items > 1:
 		lines.append("Needs %d free bag slots (%d when it is the last box)." % [items, items - 1])
@@ -34,7 +42,7 @@ func describe(_item: ItemDef) -> PackedStringArray:
 static func roll(run: RunSession, box: ItemDef, rng: SeededRng) -> Array[ItemStack]:
 	var out: Array[ItemStack] = []
 	var facet := box.facet(BoxFacet) as BoxFacet if box != null else null
-	if facet == null or run == null or rng == null or run.current_floor == null:
+	if facet == null or facet.items <= 0 or run == null or rng == null or run.current_floor == null:
 		return out
 	var chest := chest_template(run.current_floor)
 	if chest == null or chest.loot_pool.is_empty():
@@ -66,3 +74,10 @@ static func chest_template(dfloor: WorldMap) -> EntityTemplate:
 		if biome != null and biome.spawn_table != null and biome.spawn_table.chest_template != null:
 			return biome.spawn_table.chest_template
 	return null
+
+
+## BE phase B2 (GDD §9.11): the found gold opening one [param box] gives (its BoxFacet's [member gold]; 0 for anything
+## else). The open action adds it through the run's found-gold rule.
+static func gold_of(box: ItemDef) -> int:
+	var facet := box.facet(BoxFacet) as BoxFacet if box != null else null
+	return maxi(0, facet.gold) if facet != null else 0

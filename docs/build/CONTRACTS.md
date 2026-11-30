@@ -513,3 +513,182 @@ column or table in its status file, and B7 merges the notes into the README at t
 - `RunSession.hooks` (the run's registry); `DamageService`'s death-ward stage and run-wide alert; `DeathService`'s
   `DeathContext`, `ENTITY_DYING`, `ENTITY_DIED`, `DID_KILL` and `requested_end()`. With no handler registered, every
   DD rule, event and number is unchanged (the golden simulation did not move).
+
+## 13. Amendments after the wave (the gate, 2026-11-30)
+
+The wave's five modules and the art agent are merged; this section is what B7 must know beyond sections 1-12. Each
+module's status file (`status/heroes.md`, `creatures.md`, `world.md`, `pois.md`, `bosses.md`) has the full API, the
+decisions and the leftovers; this section collects what crosses modules.
+
+### 13.1 Renames and moves against this page
+
+| Contract said | The code has | Why |
+|---|---|---|
+| `Drops` (GDD §18.5) | **`CreatureDrops`** (`scripts/core/items/drops/creature_drops.gd`) | the frozen `tables_build.gd` declares a const `Drops`: a global class of that name warns there |
+| `Quests` (GDD §18.5) | **`QuestBook`** (`scripts/core/quests/quest_book.gd`) | the same, for its const `Quests` |
+| `scripts/core/champions/*` | `scripts/core/creatures/` (class names kept; `data/champions/*.tres` repointed) | B3's lift |
+| `scripts/core/party/` lifts | `scripts/core/heroes/` (`PointAllocator`, `FocusBuildDef`, `SkillUnlock`, `CompanionArchetypeDef`, `MemberBuilder`, `MemberSkills`); `CompanionBrain` stays in `party/` | B2's lift; `RunSession.fraction_of` and `test_party_lifts` use `CompanionBrain` |
+| `scripts/core/smith/` | `scripts/core/items/affixes/` (`PropertyDef`, `SmithRules`; DD's `data/smith/**` stays, repointed) | B2's lift |
+| `scripts/core/market/price_book.gd` | `scripts/core/pois/trade/price_book.gd` (DD's methods kept) | B5's lift |
+| `EnemyBrain.party_member_within` | **`EnemyBrain.hero_within`** (a rename, not an addition; every caller was updated) | B3 |
+| creature stat blocks in `data/entities/` (section 10.4) | `data/creatures/statblock_<kind>.tres` (Morvath's in `data/bosses/`, the graveyard's in `data/structures/`) | `test_content.gd` allows a `StatBlockDef` only in `stats/` or a BE folder |
+
+### 13.2 Content the others resolve
+
+- **Level rules:** `data/levels/levels_rules_be.tres` (`LevelRules.ID_BE`, `levels.rules_be`): DD's budget with BE's
+  Boss rank row (HP ×6, damage ×2.0, rewards ×20) and GDD §9.13's gold. DD's `levels_rules.tres` is unchanged (DD's
+  golden simulation). `BossSpawn` applies BE's boss numbers itself (`BossDef.BOSS_HEALTH_FACTOR`,
+  `BOSS_DAMAGE_FACTOR`), so only the bestiary and the tooltips need `GameConfig.levels` pointed at the BE rules.
+- **`game_config.tres` BE roots for B7:** `worlds[Enums.Mode.STANDARD]` = `world.standard`; `hunt_bosses` = Morvath,
+  Glacius, Pyraxis, The Gleaming One (card order; only Morvath is `selectable`); `characters` = `character.warden`;
+  `quests` = `quest.rules`; `trader` = `trader.standard`. Requested roots that `GameConfig` (frozen) lacks:
+  `affixes: AffixRules` (`affix.rules`) and a BE `LevelCurve` (today `HeroState.make_curve(cap)`: 50, ×1.07).
+- **Cross-module ids, all resolving at the gate:** the biomes' spawn tables are B3's `data/creatures/spawns_<biome>.tres`;
+  Morvath's `exclusive_biome` is `biome.necropolis`; his `clue_sites` are B5's three `poi.clue_*` in ring order; the
+  structure's guardians are `StructureDef.guardians` (a Skeleton Spearman and a Zombie); B3's drop tables, B5's
+  quests and trader name B2's items; B5's Huntmaster prefers B4's biomes.
+- **Passive source tokens** (no two modules share one): abilities −17000 − index (`AbilityBook.token_of`); B6's
+  −16100 (boss passives), −16200 (Expert), −16300 (phase passive), −16400 (`BossSpawn.PHASE_TOKEN`), −16500
+  (structure aura), −16600 (the gate's ward).
+- **ANNOUNCE ids** (`VisualEvent.announce`, for C3's banners and toasts): B5 `lair_intel`, `quest_ready`, `quest_done`,
+  `traders_restocked`; B6 `boss_seen`, `boss_phase`, `boss_undying`, `boss_slain`, `structure_destroyed`,
+  `boss_gate_open`, `undead_wave`.
+- **A run-wide hook kind added by B6:** `BossPhaseContext.PHASE_ENTERED` (`&"boss_phase_entered"`, OBSERVE: the
+  director's phase-2 reinforcements).
+
+### 13.3 Streams that differ from section 9.2
+
+- `drops:<victim id>` draws a creature's whole drop, its affixes included (GDD §9.13 names `props` for affixes; one
+  stream per victim keeps "no death shifts another's loot").
+- Quest drops roll on `drops:<victim id>:quest` in `QuestBook`'s own ENTITY_DIED observer while
+  `QuestBook.rolls_own_drops` is true (B7 may fold `QuestBook.quest_drop_entries()` into B2's roll and clear it).
+- A trader's wares roll their affixes on `trade:<i>:<stage>` (an affix seed per ware), not on `props`.
+- Lair Intel circles are hashed (`SeedService.stream_hash(world seed, "intel_circle:<id>")`), never drawn; creature
+  roaming hashes its goals and pauses (`Roaming.mix`), so no stream moves while creatures roam.
+- `director` is opened once per run, by `WorldDirector.create`.
+
+### 13.4 What WorldSession does, in order
+
+At creation:
+
+1. **Build** (B4): `WorldBuildRequest.standard(DB.get_def, game, boss, mode, seed, session)` with
+   `champion_maker = ChampionMaker.new(game.champions).make` (B3) and `loot_roller` (13.5); `WorldBuilder.build`.
+   Keep `built.run_seed` (it differs from the requested seed after a re-seed).
+2. **Adopt:** `run.current_floor = built.map`, `run.registry = built.registry`; schedule every entity with a brain in
+   registry order (the builder spawns unscheduled and silent); follow their feedback signals as
+   `RunSession._on_entity_spawned` does.
+3. **Hero** (B2): `HeroState.create(character, game, world_config.hero_level_cap)` (`auto_allocate` from the
+   selection); `HeroBuilder.build(state, factory, built.hero_start)`; `run.experience = Experience.for_hero(state,
+   Experience.hunt_multiplier(world_config, gamble), recorder)`; `run.points = SkillPoints.for_hero(state)`;
+   `HuntRewards.install(run.hooks)`; `CreatureDrops.install(run.hooks, affix_rules, game.gold_item)`.
+4. **Creatures** (B3): `Dispositions.install(run)`; one `ActivityBubble.new(config.bubble_radius)`. Island creatures
+   set themselves up at spawn (EnemyBrain's constructor), wherever they are spawned.
+5. **Boss** (B6): `BossSpawn.from_world(run, built)`, `Structures.from_world(run, built)`, `BossGate.make(...)`,
+   `structures.gate = gate`, `gate.apply(run)`, `WorldDirector.create(run, built, boss_spawn, structures)`, then
+   `install()` on the three. They look their entities up in `run.registry` and schedule the boss and the
+   structures: adopt (2) first.
+6. **POIs** (B5): `PoiSetup.from_game(game, character)` with `gear_roller` and `hotbar_key_of` (13.5);
+   `hunt = PoiWorld.build(built, setup)`; `hunt.install(run)` once the hero exists.
+7. **Recall** (B2 and B5): the session implements `recall_destinations() -> Array[Vector2i]` (from
+   `hunt.pois.recall_destinations(round)`) and `recall_refusal() -> String` ("You can't focus with enemies watching."
+   while a creature hunting the hero is in view); `RecallEffect` reads them by duck typing.
+
+Each round:
+
+- **Step 3:** `order = bubble.snapshot(map, turns.scheduler, hero.cell)` in place of `Scheduler.ordered()` (it settles
+  the engaged creatures that left); `director.set_bubble(hero.cell, config.bubble_radius)`. `ActivityBubble.members_of`
+  takes only scheduled creatures **with a brain**, but B6's structures are brainless turn takers whose Grave Rot aura
+  ticks on their turn: B7 makes them members (`e.brain != null or e.is_structure()`, with a test), as B6 asks.
+- **Step 5:** unchanged (the tick, then `brain.decide()`); leash, evade, roaming, flee and group alerts run in the brain.
+- **Step 6:** if the round did not end (`run.deaths.requested_end()`): `director.step(round_index)` (waves, re-picks,
+  and the far step of its hunters outside the bubble). `WorldDirector.far_step` follows B3's `FarMover` rule: call
+  `FarMover.advance` only for far movers the director does not own, never for the same entity twice.
+- **Step 8:** `first_seen = built.map.update_view(hero.cell)` (or `Fov.compute_box` then `WorldMap.apply_view_box`);
+  `boss_spawn.note_view(first_seen)`; `hunt.close_round(run, first_seen)` **before** `round_index += 1`.
+- **The clock's stage change:** `hunt.on_stage_changed(run, stage)`; `director.set_stage(stage)`.
+- **Events:** `EntityFactory.entity_despawned` → `hunt.note_despawned(run, e)`; a structure's death
+  (`Structures.structure_destroyed`) → `hunt.on_structure_destroyed(run, id, def.intel)`; the hero opening a chest →
+  `Dispositions.ward_disturbed(run, chest)`; the boss's death → `run.deaths.requested_end() ==
+  Enums.RunEnd.BOSS_SLAIN`; Magic Mapping → `hunt.note_mapped(...)`; after each free trade command, flush the
+  recorder's lines to the log.
+- **Dispose:** `director.dispose()`, `structures.dispose()`, `boss_spawn.dispose()`, `hunt.uninstall(run)`.
+
+### 13.5 Adapters B7 writes (the modules' signatures differ)
+
+| Hook | Expected | Offered | Adapter |
+|---|---|---|---|
+| `WorldBuildRequest.loot_roller` (B4) | `func(template, site_kind, item_level, loot_rng, props_rng) -> Array[ItemStack]` | B2's `ItemRolls.roll_gear(rng, rules, set_name, il, props_rng) -> ItemDef`, `ItemRolls.roll_pool(rng, pool) -> ItemStack` | site kind CHEST → set `&"chest"`, BIG_CHEST → `&"big"`, SHRINE → `&"guarded"`; gear on `loot`, affixes on `props`, the supply roll from `pool.supplies` and the gold of GDD §9.12. Until then the chests roll their placeholder pool (`item.gold`) |
+| `PoiSetup.gear_roller` (B5) | `func(base: ItemDef, rarity: int, item_level: int, rng: SeededRng) -> ItemDef` | B2's `ItemRolls.at_level(base, il, props_rng, rules)` | map the Common base and the rarity to its rarity base (`gear.<type>_uncommon`, `_rare`, `_epic`: `AffixRules.gear_bases`), then `at_level` on `rng` |
+| `PoiSetup.hotbar_key_of` (B5) | `func(def: ItemDef) -> int` | B2's `HeroState.slot_of` | the hotbar key of the item's id, −1 for none |
+| `WorldBuildRequest.champion_maker` (B4) | `func(e, ring, rng) -> Variant` | B3's `ChampionMaker.new(rules).make` | fits as it is |
+
+### 13.6 Duplicates and overlaps to settle at integration
+
+- `CreaturePlacer` (B4) applies GDD §10.10 itself, with the same draws in the same order as B3's `CreatureSpawns`
+  helpers; B7 may switch it to them.
+- `WorldDirector.greedy_cell` (B6) and `FarMover.next_cell` (B3) are the same rule in two places.
+- A hit on a structure alerts its guardians twice: B3's ward observer (`Dispositions.install`) and `Structures`' own
+  (B6). Both call `EnemyBrain.alert_to`, and the second call is a no-op for the Hostile guardians of M3a; keep one
+  (B3's suggestion: B6's need not). For a non-Hostile guardian, `Structures` sets `provoked` before `alert_to`, which
+  would skip the provoke line: drop that line if both stay.
+- The kill-XP factors round at `ENTITY_DYING` (an integer `DeathContext.xp`), then the hunt rate rounds again: two
+  roundings instead of GDD §6.6's one (they can differ by 1 XP).
+
+### 13.7 Requests still open
+
+Frozen files (none was needed for the wave to be consistent; the gate leaves them to B7):
+- `db.gd` `_check_skill`: allow a basic attack of range > 1 that needs line of sight (the bow shot, GDD §7.4; the
+  Short Bow grants DD's `skill.shoot` as a castable gear skill meanwhile).
+- `db.gd` `_check_biome`: BE biomes need no `BiomeTiles` (their looks are `TerrainLook`s); then delete
+  `data/biomes/tiles_*.tres`.
+- `skill_def.gd` `windup_turns`; `targeting_profile.gd` / `target_step.gd` `min_range` and
+  `requires_adjacent_hostile` (Necrotic Bolt's minimum range is its kit entry's `hero_at_least` 2 today); then
+  CastValidator's "Too close." and "No enemy close enough.".
+- `GameConfig.affixes` and a BE `LevelCurve` root (13.2); `limits.bag_slots` stays DD's 25 while `HeroBuilder` uses 30.
+- `DamageService`: `OnHitConditionPassive.resist_cap` (M3b Kindling); the GDD §8.3 sight-disc rule in `CastValidator`
+  once DD's ranged skills (ranges 7-8) go.
+
+Other files:
+- B3's `ActivityBubble.members_of`: the boss structures as members (13.4, step 3; B6's request).
+- B7's `UseItemAction`: a box with `BoxFacet.gold_of(def) > 0` adds found gold and rolls nothing (the Coin Sack); the
+  move action's auto-pickup through `PickupRules.takes` and a Settings key (All / Skip Common gear / Off).
+- `scripts/core/conditions/`: refuse a harmful condition on an evading creature with "EVADING" (GDD §11.3; today it is
+  shed at the creature's next turn); a refusal path for `BossWardPassive`, and the aura rule for conditions without
+  `skip_first_decay` (M3b).
+- `EnemyBrain`: `is_dormant()` true for a hunt boss not yet awake (a dormant Morvath can record a "notices you" alert
+  before first sight); the alert lines through `CombatText.subject` for own-named entities (today "The Morvath
+  notices you!"; DD's golden simulation pins DD's lines, so check it when changing).
+- C3-C5: the Inspect window's full GDD §11.11 lines (state words, threat lines, group and home sentences), the banners
+  of the ANNOUNCE ids, `BossDef.selectable` for the locked cards, `DeathWardPassive.is_ready` for "Undying: broken".
+- Not built in the wave (M3a): Cleave's corner rule on diagonals; the bag sort's Food and Quest groups and item-level
+  tie-break; GDD §10.12's 1,000-seed soak (48 of `test_world_properties`' 50 seeds pass on their first attempt).
+  M3b: Legendaries, Expert (`world_expert.tres`), mimics, Pyraxis's hoard chests, SLAY champions, the weighted quest
+  draw, Illuminated, windups.
+
+### 13.8 DD leftovers to retire with DD's run (B7)
+
+`RunSession`, `RunQueries`, `FloorBuilder`, `BspGenerator`, `RawMap`, `Spawner.populate`, `Dressing`,
+`GeneratorConfig`, `DungeonRunConfig`, `BiomeEntry`, `TerrainDef`, `data/dungeon/`, `dungeon_basicruins.tres`;
+`HeroClassDef`, `RaceDef`, `HeroRules`, `PlayerBuilder`, `StartingKit`, `PlayerProfile`, `data/heroes/class_*` and
+`race_*`; `MemberBuilder`, `MemberSkills`, `CompanionArchetypeDef`, `SkillUnlock` (UI tooltips and tools use them),
+`CompanionBrain`; `skill_circles.gd`, `TeachesSkillFacet`, `ManaCostFacet`, the corpse effects, `CorpsePredicate`,
+`HealthToManaEffect`, `cond.hidden`, `cond.taunted`; `scripts/core/encounters/`, `data/encounters/`,
+`scripts/core/market/` (calendar, news, stock), `data/market/`, `PriceBook.sell_price` and `fee`; DD's boss files
+(`scripts/core/levels/{bosses, boss_lair, boss_room, boss_rules, boss_theme}.gd`, `data/levels/boss_theme_*.tres`,
+`levels_bosses.tres`); WorldMap's DD members (`apply_view`, `rooms`, `spawn`, `exit`, `stairs`, `hoard_cell`,
+`encounter`, `boss`); and the DD tests that pin them (each status file names them).
+
+### 13.9 What the gate changed
+
+- `scripts/ui/tooltips/entity_tooltips.gd` (B7's): `behaviour_text` reads BE's disposition layers (the disposition
+  line, then the wrapped fight behaviour's sentence, GDD §11.11) and knows `BruteBehavior` (with or without rage), a
+  capped `SummonerBehavior` (the Rat King) and `HuntBossBehavior`. It fixed
+  `test_tooltips_world::test_every_enemy_behaviour_has_its_sentence`, the wave's only failure on the combined tree.
+- `tools/content/tables/README.md` (frozen): B2's table syntax merged ("BE's tables").
+- The 45 slice sprites imported (their `.import` files added). No frozen code file changed; no table rebuild was
+  needed (no drift); no id or path differed between modules (DB loads every module's content without a problem).
+- The gate also made the bubble keep the structures (13.4, step 3) and it passed two full runs, but those runs fell on
+  a machine about three times slower than usual, where DD's load-sensitive `test_ui_spring::
+  test_64_live_springs_step_within_their_budget` (64 springs under 0.5 ms a frame) failed (0.83-0.87 ms; it fails the
+  same way on the committed HEAD before the wave, 0.86 ms). The change was taken back so the commit is exactly the
+  tree of the gate's green full run; it is B7's to make.

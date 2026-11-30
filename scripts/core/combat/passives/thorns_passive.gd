@@ -9,6 +9,13 @@ extends PassiveDef
 
 ## Damage sent back per hit (the property's tier value).
 @export var amount: int = 0
+## BE phase B2 (GDD §7.12 "Thorns (generalised)"): a condition the attacker also gains (Ember Skin: Burn; the Frostward
+## Aegis: Chilled), or null.
+@export var condition: ConditionDef
+## BE phase B2: the stacks of [member condition] each hit gives.
+@export var stacks: int = 1
+## BE phase B2: the host attribute the condition's damage over time scales with (an Enums.Scaling; NONE = none).
+@export var scaling: int = Enums.Scaling.NONE
 
 
 ## Registers the DID_TAKE_DAMAGE observer on the host for the grant [param token], tagged with the token's source.
@@ -31,7 +38,9 @@ func revoke(host: Entity, token: int, _run: RunSession) -> void:
 # The observer: an adjacent attacker's basic hit that removed HP costs it [member amount], as an enqueued reaction.
 func _on_did_take(ctx_object: Object, host: Entity) -> void:
 	var ctx := ctx_object as DamageContext
-	if ctx == null or ctx.request == null or ctx.cancelled or amount <= 0 or ctx.lost <= 0.0:
+	if ctx == null or ctx.request == null or ctx.cancelled or ctx.lost <= 0.0:
+		return
+	if amount <= 0 and (condition == null or stacks <= 0):
 		return
 	var attacker := ctx.attacker
 	if attacker == null or attacker == host or not attacker.is_alive() or not ctx.request.is_basic:
@@ -40,7 +49,10 @@ func _on_did_take(ctx_object: Object, host: Entity) -> void:
 		return
 	if Dir8.chebyshev(attacker.cell, host.cell) != 1:
 		return
-	if ctx.run == null or ctx.run.damage == null:
+	# BE phase B2: the condition first, so a lethal amount never leaves it on a corpse.
+	if condition != null and stacks > 0 and attacker.conditions != null:
+		attacker.conditions.apply(condition, stacks, host.id, scaling)
+	if amount <= 0 or ctx.run == null or ctx.run.damage == null:
 		return
 	var req := DamageRequest.make(host.id, attacker.id, float(amount), null)
 	req.source_passive = self

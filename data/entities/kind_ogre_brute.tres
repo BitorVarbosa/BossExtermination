@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/ogre_brute.png" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+kind_tag = &"enemy"
+portrait = ExtResource("1")
+leaves_corpse = false
+lore = "It smells you before it sees you, and it is always hungry."
+family = &"giants"
+tier = 4
+id = &"kind.ogre_brute"
+display_name = "Ogre Brute"
+description = "A towering ogre with a knotted club and an empty belly."

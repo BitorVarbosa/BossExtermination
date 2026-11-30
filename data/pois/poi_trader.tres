@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PoiDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/poi_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_trader.tres" id="2_prop"]
+[ext_resource type="Resource" path="res://data/traders/trader_standard.tres" id="3_trader"]
+
+[resource]
+script = ExtResource("1_script")
+kind = 0
+template = ExtResource("2_prop")
+window_title = "{name}'s stall"
+window_text = "{name} spreads out {possessive} wares on a blanket: blades, armor, potions and bread, and a story or two for the right price."
+act_label = "Trade"
+chip_label = "[E] Trade with {name}"
+discovery_line = "{name} the trader has set out {possessive} wares here."
+trader = ExtResource("3_trader")
+id = &"poi.trader"
+display_name = "Trader"
+description = "A trader's stall. Opening it takes a moment, and the trading itself costs no time at all."

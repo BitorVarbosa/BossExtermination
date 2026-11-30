@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/bosses/boss_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/glacius.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "the Rimeback"
+sprite = ExtResource("2")
+portrait = ExtResource("2")
+color = Color(0.56078434, 0.9019608, 1, 1)
+accent_color = Color(0.56078434, 0.9019608, 1, 1)
+hunt_style = 1
+lore_line = "Little blood under a great deal of ice. The cold walks a step ahead of it."
+blurb = "Glacius is old, slow and mostly scale: a lizard the size of a barn that has grown armor for a thousand winters. There is little blood under all that ice, but the cold walks a step ahead of it. Three standing stones of frost keep it from harm."
+card_rule_lines = PackedStringArray("The Frozen Wastes.", "Invulnerable until 3 Frost Obelisks fall (Chilled aura, 2 Frost Owlbear guards each).", "Its scales harden every stage.")
+gate_chip = "Invulnerable until 3 Frost Obelisks fall"
+victory_banner = "GLACIUS FALLS"
+victory_line = "The thaw begins."
+loss_line = "Winter never ends. The island sleeps under Glacius's ice."
+exclusive_region_name = "The Frozen Wastes"
+gate = 1
+health_multiplier = 0.5
+wake_rule = 1
+expert_rule = "Rime Shell"
+selectable = false
+id = &"boss.glacius"
+display_name = "Glacius"
+description = "Little blood under a great deal of ice. The cold walks a step ahead of it."

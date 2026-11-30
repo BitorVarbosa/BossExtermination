@@ -655,6 +655,9 @@ func test_conditions_have_icons_badges_and_colours() -> void:
 		if condition == null:
 			continue
 		assert_not_null(condition.icon, "%s's icon" % condition.id)
+		# BE phase B2: BE's conditions wear BE's badge art (GDD §17), drawn by the world view (C2), not a DCSS tile.
+		if BeContent.is_be(condition):
+			continue
 		assert_not_null(condition.badge, "%s's world badge (ARCHITECTURE §35.9)" % condition.id)
 		assert_ne(condition.color, Color.WHITE, "%s's colour" % condition.id)
 

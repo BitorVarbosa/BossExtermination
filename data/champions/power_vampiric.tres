@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ChampionPowerDef" format=3]
 
-[ext_resource type="Script" path="res://scripts/core/champions/champion_power_def.gd" id="1_power"]
+[ext_resource type="Script" path="res://scripts/core/creatures/champion_power_def.gd" id="1_power"]
 [ext_resource type="Resource" path="res://data/passives/passive_vampiric.tres" id="2_passive"]
 [ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/necromancy/vampiric_draining_new.png" id="3_icon"]
 
@@ -11,6 +11,10 @@ amount = 3
 amount_per_floor = 1
 line = "heals %d HP with each hit that draws blood."
 icon = ExtResource("3_icon")
+epithet = "the Bloodthirsty"
+level_base = 2
+level_step = 3
+be_line = "heals %d HP with each hit that draws blood."
 id = &"power.vampiric"
 display_name = "Vampiric"
 description = "Each basic hit that draws blood heals the champion."

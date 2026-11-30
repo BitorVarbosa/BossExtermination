@@ -3,7 +3,7 @@
 
 [ext_resource type="Resource" path="res://data/passives/passive_venomous.tres" id="1"]
 [ext_resource type="Texture2D" path="res://assets/dcss/misc/brands/bottom_right/i-poison_new.png" id="2"]
-[ext_resource type="Script" path="res://scripts/core/smith/property_def.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/core/items/affixes/property_def.gd" id="3"]
 
 [resource]
 script = ExtResource("3")

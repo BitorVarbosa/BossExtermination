@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="OnHitConditionPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/combat/passives/on_hit_condition_passive.gd" id="1"]
+[ext_resource type="Resource" path="res://data/conditions/cond_poisoned.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+condition = ExtResource("2")
+stacks = 2
+id = &"passive.creature.venomous"
+display_name = "Venomous"
+description = "Each basic hit of the champion that draws blood poisons deeply."

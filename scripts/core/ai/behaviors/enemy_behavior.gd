@@ -9,6 +9,10 @@ extends Resource
 ## §2.24, with the DECISIONS G27 fixes). "Melee" means [method EnemyBrain.can_melee] (adjacent and the basic attack
 ## validates, so a neighbour across a wall corner is chased round it, G13); "ranged" means a skill from
 ## [method EnemyBrain.pick_ready_ranged_skill], cast at the player.
+##
+## BE phase B3 (GDD §11.1, §11.5): a behaviour also tells the creature's disposition ([method disposition]; DD's
+## monsters and every fight behaviour are Hostile) and whether it hunts on sight ([method hostile_on_sight]). BE's
+## disposition layers (RoamIdle, PassiveBehavior, TimidBehavior, SkittishBehavior) wrap a fight behaviour.
 
 ## False: the enemy never takes a turn, though its conditions still tick (dungeon_ai spec Q-AI18).
 @export var acts_each_turn: bool = true
@@ -24,6 +28,31 @@ func decide(brain: EnemyBrain) -> Action:
 ## ([member Entity.lurking]; LurkerBehavior). Base: false.
 func lurks() -> bool:
 	return false
+
+
+## BE phase B3 (GDD §11.1): true when the creature notices the hero in its aggro range and attacks first (a Hostile).
+## Base: true (every DD behaviour, every fight behaviour).
+func hostile_on_sight() -> bool:
+	return true
+
+
+## BE phase B3 (GDD §11.1): the creature's disposition, an Enums.Disposition value (Dispositions.setup copies it onto
+## [member Entity.disposition]). Base: HOSTILE.
+func disposition() -> int:
+	return Enums.Disposition.HOSTILE
+
+
+## BE phase B3 (GDD §11): true for a disposition layer of BE's island (RoamIdle, PassiveBehavior, TimidBehavior,
+## SkittishBehavior): a creature with such a behaviour is an island creature from its spawn on (EnemyBrain calls
+## Dispositions.setup). Base: false (DD's behaviours and the fight behaviours a layer wraps).
+func island() -> bool:
+	return false
+
+
+## BE phase B3 (GDD §11.8): the self-buff that enrages the creature (a Berserker's or a Brute's rage), or null: a
+## champion of such a kind never draws Frenzied. Base: null.
+func rage() -> SkillDef:
+	return null
 
 
 ## Proposed: the range of step 0 of [param skill] (0 for a null skill): the reach a behaviour gives a lookup such as

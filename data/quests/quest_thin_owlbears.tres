@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quests/quest_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/npcs/npc_huntmaster.tres" id="2_giver"]
+[ext_resource type="Resource" path="res://data/entities/enemy_owlbear.tres" id="3_target"]
+
+[resource]
+script = ExtResource("1_script")
+giver = ExtResource("2_giver")
+rings = Vector2i(1, 2)
+goal = 0
+target_kind = ExtResource("3_target")
+amount = 3
+is_clue = false
+reward_xp_kills = 6.0
+reward_gold_kills = 6.0
+reward_item = 0
+requires_regions = 2
+weight = 1.0
+offer = "The owlbears took the berry slopes. They don't start fights, but they finish them."
+task = "Owlbears slain {n}/{N}"
+hint = "Owlbears roam the woods. They leave you be until you strike."
+ready_line = "Quest complete: return to {giver}."
+turn_in = "Three fewer owlbears. The berry pickers can go back out."
+done_line = "The slopes are safe again, for now."
+id = &"quest.thin_owlbears"
+display_name = "Thin the Owlbears"
+description = "The owlbears have taken the berry slopes. The huntmaster wants them thinned."

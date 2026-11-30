@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GuardPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/combat/passives/guard_passive.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+amount = 2
+id = &"passive.creature.living_armor_guard"
+display_name = "Plated"
+description = "Thick old plate turns the edge of every blow."

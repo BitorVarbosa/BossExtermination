@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/entities/kind_rat_king.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/rat_king.png" id="2"]
+[ext_resource type="Resource" path="res://data/creatures/statblock_rat_king.tres" id="3"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_venom_bite.tres" id="4"]
+[ext_resource type="Resource" path="res://data/creatures/behavior_hostile_summoner.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="8"]
+[ext_resource type="Resource" path="res://data/skills/skill_creature_summon_vermin.tres" id="9"]
+[ext_resource type="Resource" path="res://data/drops/drops_rat_king.tres" id="10"]
+
+[resource]
+script = ExtResource("6")
+kind = ExtResource("1")
+texture = ExtResource("2")
+stat_block = ExtResource("3")
+basic_skill = ExtResource("4")
+innate_skills = Array[ExtResource("7")]([ExtResource("9")])
+behavior = ExtResource("5")
+aggro_range = 7
+xp_reward = 12
+level_min = 3
+level_max = 19
+drop_table = ExtResource("10")
+shadow = 2
+plate = true
+idle = 1
+flips = true
+body_family = &"flesh"
+id = &"enemy.rat_king"
+display_name = "Rat King"
+description = "A writhing knot of rats bound tail to tail into one beast."

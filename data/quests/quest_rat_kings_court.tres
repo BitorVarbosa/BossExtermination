@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quests/quest_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/npcs/npc_huntmaster.tres" id="2_giver"]
+[ext_resource type="Resource" path="res://data/entities/enemy_rat_king.tres" id="3_target"]
+
+[resource]
+script = ExtResource("1_script")
+giver = ExtResource("2_giver")
+rings = Vector2i(1, 2)
+goal = 0
+target_kind = ExtResource("3_target")
+amount = 2
+is_clue = false
+reward_xp_kills = 6.0
+reward_gold_kills = 6.0
+reward_item = 0
+requires_regions = 2
+weight = 1.0
+offer = "Every litter has a king, and every king breeds more. Bring down two crowns."
+task = "Rat Kings slain {n}/{N}"
+hint = "Rat Kings hold court among the giant rats."
+ready_line = "Quest complete: return to {giver}."
+turn_in = "Two crowns fewer. The litters will thin out now."
+done_line = "The rats are quieter. Good work, hunter."
+id = &"quest.rat_kings_court"
+display_name = "The Rat King's Court"
+description = "The rats breed faster than the hunters can trap them. Their kings must fall."

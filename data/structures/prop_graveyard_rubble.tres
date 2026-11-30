@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/structures/kind_graveyard_rubble.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/cursed_graveyard_rubble.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/structure_destroyed.png" id="3"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="4"]
+
+[resource]
+script = ExtResource("4")
+kind = ExtResource("1")
+texture = ExtResource("2")
+faction = 2
+blocks_movement = false
+can_move = false
+pushable = false
+map_icon = ExtResource("3")
+map_memory = 2
+map_category = 1
+hunt_for = Array[StringName]([&"boss.morvath"])
+id = &"prop.graveyard_rubble"
+display_name = "Graveyard rubble"
+description = "Broken headstones and a crypt door split in two. Nothing rises here any more."

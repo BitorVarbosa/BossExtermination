@@ -47,7 +47,14 @@ const BEHAVIOURS := {
 	&"BerserkerBehavior": "Berserker: enrages below half health: +4 Attack.",
 	&"SupporterBehavior": "Supporter: strengthens its allies, then fights.",
 	&"LurkerBehavior": "Lurker: waits unseen until you come close, then strikes.",
+	&"BruteBehavior": "Brute: closes in and uses its special attacks.",
+	&"HuntBossBehavior": "Boss: dormant until it sees you, then hunts you inside its domain.",
 }
+## Addition (BE phase B gate, GDD §11.11): the sentence of a Brute that enrages (its behaviour has a rage skill).
+const BRUTE_ENRAGE_TEXT := "Brute: closes in and uses its special attacks; enrages below half health."
+## Addition (BE phase B gate, GDD §11.5): the sentence of a BE summoner with a cap (the Rat King): its summons pay
+## half XP (B2's HuntRewards), unlike DD's minions.
+const CAPPED_SUMMONER_TEXT := "Summoner: calls up to %d allies to fight for it; they give half XP and nothing else."
 
 
 ## Proposed: The tooltip of [param entity].
@@ -113,11 +120,32 @@ static func awareness_variation(awareness: String) -> StringName:
 	return &"MutedLabel"
 
 
-## Proposed: One sentence per behaviour (4.13: "Chaser: closes in and fights in melee.").
+## Proposed: One sentence per behaviour (4.13: "Chaser: closes in and fights in melee."). BE phase B gate (GDD
+## §11.11): an island creature's behaviour is a disposition layer (B3's RoamIdle, PassiveBehavior, TimidBehavior,
+## SkittishBehavior), so its text is the disposition line, then the sentence of the fight behaviour it wraps ("Passive:
+## fights back if attacked. Brute: closes in and uses its special attacks; enrages below half health.").
 static func behaviour_text(entity: Entity) -> String:
 	if entity == null or entity.template == null or entity.template.behavior == null:
 		return ""
-	var script := entity.template.behavior.get_script() as Script
+	var behavior := entity.template.behavior
+	if not behavior.island():
+		return _behaviour_sentence(behavior)
+	var parts := PackedStringArray([Dispositions.disposition_line(entity)])
+	var fight_text := _behaviour_sentence(Dispositions.fight_of(entity.template))
+	if not fight_text.is_empty():
+		parts.append(fight_text)
+	return " ".join(parts)
+
+
+# The sentence of one behaviour script (its class or the nearest base class with one), or "".
+static func _behaviour_sentence(behavior: EnemyBehavior) -> String:
+	if behavior == null:
+		return ""
+	if behavior is BruteBehavior and behavior.rage() != null:
+		return BRUTE_ENRAGE_TEXT
+	if behavior is SummonerBehavior and (behavior as SummonerBehavior).max_summons > 0:
+		return CAPPED_SUMMONER_TEXT % (behavior as SummonerBehavior).max_summons
+	var script := behavior.get_script() as Script
 	while script != null:
 		var global_name := script.get_global_name()
 		if BEHAVIOURS.has(global_name):

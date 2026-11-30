@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/priestess.png" id="2_portrait"]
+
+[resource]
+script = ExtResource("1_script")
+kind_tag = &"npc"
+portrait = ExtResource("2_portrait")
+leaves_corpse = false
+id = &"poikind.priestess"
+display_name = "Priestess"
+description = "A priestess in white and gold who tends the island's shrines and reads the signs of the dead."

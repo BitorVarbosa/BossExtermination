@@ -12,3 +12,9 @@ extends Definition
 ## True while it is suspended by its own condition (Undead Rising: while the boss is engaged); the rule's code
 ## decides, this only documents that it can be.
 @export var can_suspend: bool = false
+
+
+## B6: the runner that applies this rule in a hunt, built by the WorldDirector from BossDef.director_rules (its timers
+## and counts live there, never here); null for a rule M3a does not run.
+func make_runner(_director: WorldDirector) -> DirectorRunner:
+	return null

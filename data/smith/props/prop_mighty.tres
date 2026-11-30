@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="1"]
 [ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/dcss/misc/brands/bottom_right/i-might_new.png" id="3"]
-[ext_resource type="Script" path="res://scripts/core/smith/property_def.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/core/items/affixes/property_def.gd" id="4"]
 
 [resource]
 script = ExtResource("4")

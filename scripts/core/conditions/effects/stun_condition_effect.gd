@@ -10,9 +10,14 @@ extends ConditionEffect
 const UNAFFECTED := "Unaffected"
 
 
-## [constant UNAFFECTED] for a host of the player's faction.
+## [constant UNAFFECTED] for a host of the player's faction. BE phase B2 (GDD §7.11 rule 8, §5.3): also for a hunt's
+## boss (Entity.boss_def) and a boss structure, which are immune; DD's own bosses keep DD's rule.
 func refusal(host: Entity, _run: RunSession) -> String:
-	return UNAFFECTED if host != null and host.faction == Enums.Faction.PLAYER else ""
+	if host == null:
+		return ""
+	if host.faction == Enums.Faction.PLAYER or host.boss_def != null or host.is_structure():
+		return UNAFFECTED
+	return ""
 
 
 ## "Loses its turns (monsters only)".

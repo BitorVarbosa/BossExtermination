@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/bosses/kind_morvath.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/morvath.png" id="2"]
+[ext_resource type="Resource" path="res://data/bosses/statblock_morvath.tres" id="3"]
+[ext_resource type="Resource" path="res://data/skills/skill_morvath_grave_touch.tres" id="4"]
+[ext_resource type="Resource" path="res://data/bosses/behavior_morvath.tres" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/map/boss_skull.png" id="6"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7"]
+
+[resource]
+script = ExtResource("7")
+kind = ExtResource("1")
+texture = ExtResource("2")
+pushable = false
+stat_block = ExtResource("3")
+basic_skill = ExtResource("4")
+behavior = ExtResource("5")
+aggro_range = 8
+threat = 10
+level_min = 15
+level_max = 20
+rank = 4
+boss_only = true
+roam_radius = 0
+leash = -1
+map_icon = ExtResource("6")
+map_memory = 2
+map_category = 1
+hunt_for = Array[StringName]([&"boss.morvath"])
+shadow = 3
+plate = true
+idle = 3
+body_family = &"undead"
+id = &"enemy.morvath"
+display_name = "Morvath"
+description = "A lich on a throne of hooded statues, crowned in grave-light."

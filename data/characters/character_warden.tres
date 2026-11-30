@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="CharacterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/heroes/character_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/heroes/kit_entry.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/core/heroes/ability_unlock.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/warden.png" id="6"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="7"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="8"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="9"]
+[ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="10"]
+[ext_resource type="Resource" path="res://data/stats/stat_vit.tres" id="11"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="12"]
+[ext_resource type="Resource" path="res://data/stats/stat_mana_regen.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/gear_sword.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/gear_round_shield.tres" id="15"]
+[ext_resource type="Resource" path="res://data/items/gear_scale_mail.tres" id="16"]
+[ext_resource type="Resource" path="res://data/items/consumable_health_potion.tres" id="17"]
+[ext_resource type="Resource" path="res://data/items/food_bread.tres" id="18"]
+[ext_resource type="Resource" path="res://data/skills/skill_warden_shield_bash.tres" id="19"]
+[ext_resource type="Resource" path="res://data/passives/passive_warden_bloodthirst.tres" id="20"]
+[ext_resource type="Resource" path="res://data/skills/skill_warden_charge.tres" id="21"]
+[ext_resource type="Resource" path="res://data/passives/passive_warden_second_wind.tres" id="22"]
+[ext_resource type="Resource" path="res://data/skills/skill_warden_cleave.tres" id="23"]
+[ext_resource type="Resource" path="res://data/heroes/focus_bulwark.tres" id="24"]
+[ext_resource type="Resource" path="res://data/items/gear_mace.tres" id="25"]
+[ext_resource type="Resource" path="res://data/characters/player_warden.tres" id="26"]
+
+[sub_resource type="Resource" id="attr_str"]
+script = ExtResource("2")
+stat = ExtResource("7")
+value = 7.0
+
+[sub_resource type="Resource" id="attr_dex"]
+script = ExtResource("2")
+stat = ExtResource("8")
+value = 5.0
+
+[sub_resource type="Resource" id="attr_int"]
+script = ExtResource("2")
+stat = ExtResource("9")
+value = 5.0
+
+[sub_resource type="Resource" id="attr_wil"]
+script = ExtResource("2")
+stat = ExtResource("10")
+value = 5.0
+
+[sub_resource type="Resource" id="attr_vit"]
+script = ExtResource("2")
+stat = ExtResource("11")
+value = 8.0
+
+[sub_resource type="Resource" id="stat_attack"]
+script = ExtResource("2")
+stat = ExtResource("12")
+value = 4.0
+
+[sub_resource type="Resource" id="stat_regen"]
+script = ExtResource("2")
+stat = ExtResource("13")
+value = 3.0
+
+[sub_resource type="Resource" id="kit_sword"]
+script = ExtResource("3")
+item = ExtResource("14")
+equip = true
+
+[sub_resource type="Resource" id="kit_shield"]
+script = ExtResource("3")
+item = ExtResource("15")
+equip = true
+
+[sub_resource type="Resource" id="kit_mail"]
+script = ExtResource("3")
+item = ExtResource("16")
+equip = true
+
+[sub_resource type="Resource" id="kit_potion"]
+script = ExtResource("3")
+item = ExtResource("17")
+count = 2
+
+[sub_resource type="Resource" id="kit_bread"]
+script = ExtResource("3")
+item = ExtResource("18")
+count = 2
+
+[sub_resource type="Resource" id="ability_bash"]
+script = ExtResource("4")
+skill = ExtResource("19")
+
+[sub_resource type="Resource" id="ability_bloodthirst"]
+script = ExtResource("4")
+level = 3
+passive = ExtResource("20")
+
+[sub_resource type="Resource" id="ability_charge"]
+script = ExtResource("4")
+level = 5
+skill = ExtResource("21")
+
+[sub_resource type="Resource" id="ability_second_wind"]
+script = ExtResource("4")
+level = 8
+passive = ExtResource("22")
+
+[sub_resource type="Resource" id="ability_cleave"]
+script = ExtResource("4")
+level = 11
+skill = ExtResource("23")
+
+[resource]
+script = ExtResource("1")
+blurb = "A shield-bearing veteran who outlasts the corruption: hits hard enough, heals by hitting and refuses to die once."
+selection_line = "Forgiving: tough, heals by fighting, survives one killing blow."
+sprite = ExtResource("6")
+difficulty_line = "Easy"
+attributes = Array[ExtResource("2")]([SubResource("attr_str"), SubResource("attr_dex"), SubResource("attr_int"), SubResource("attr_wil"), SubResource("attr_vit")])
+stats = Array[ExtResource("2")]([SubResource("stat_attack"), SubResource("stat_regen")])
+hp_per_level = 2.5
+mp_per_level = 0.5
+resource = 1
+starting_items = Array[ExtResource("3")]([SubResource("kit_sword"), SubResource("kit_shield"), SubResource("kit_mail"), SubResource("kit_potion"), SubResource("kit_bread")])
+abilities = Array[ExtResource("4")]([SubResource("ability_bash"), SubResource("ability_bloodthirst"), SubResource("ability_charge"), SubResource("ability_second_wind"), SubResource("ability_cleave")])
+focus = ExtResource("24")
+favored_types = Array[ExtResource("5")]([ExtResource("14"), ExtResource("25"), ExtResource("15"), ExtResource("16")])
+template = ExtResource("26")
+id = &"character.warden"
+display_name = "Warden"
+description = "A veteran of the old border wars who walks into the corruption and outlasts it. The most health and armor of any hunter, healing by fighting from the third level and surviving one killing blow from the eighth."
+icon = ExtResource("6")

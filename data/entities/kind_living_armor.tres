@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/living_armor.png" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+kind_tag = &"enemy"
+portrait = ExtResource("1")
+leaves_corpse = false
+lore = "Nobody has worn it for a century. It still stands guard."
+family = &"constructs"
+tier = 3
+id = &"kind.living_armor"
+display_name = "Living Armor"
+description = "An empty suit of plate that stands its post without a wearer."

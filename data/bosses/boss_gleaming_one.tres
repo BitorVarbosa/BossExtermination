@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/bosses/boss_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/gleaming_one.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+sprite = ExtResource("2")
+portrait = ExtResource("2")
+color = Color(0.96862745, 0.8235294, 0.36078432, 1)
+accent_color = Color(0.6039216, 0.41960785, 1, 1)
+hunt_style = 3
+lore_line = "A star fell and opened an eye. Whatever its light touches, it keeps."
+blurb = "A star fell into the Rift and opened an eye. The Anchor Eyes hold the Gleaming One half outside the world, where nothing can hurt it, while its Radiant Tendrils reach through and turn whatever they touch. To kill it, you must open the door."
+card_rule_lines = PackedStringArray("The Gleaming Rift.", "It appears only when 3 Anchor Eyes fall.", "Radiant Tendrils spread and turn creatures into Illuminated hunters.")
+gate_chip = "Appears when 3 Anchor Eyes fall"
+victory_banner = "THE GLEAMING ONE FALLS"
+victory_line = "The light goes out."
+loss_line = "Every creature and every stone now gleams. The island looks back at you with one eye."
+exclusive_region_name = "The Gleaming Rift"
+gate = 2
+wake_rule = 3
+selectable = false
+id = &"boss.gleaming_one"
+display_name = "The Gleaming One"
+description = "A star fell and opened an eye. Whatever its light touches, it keeps."

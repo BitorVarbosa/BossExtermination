@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PoiDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/poi_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_tamsins_camp.tres" id="2_prop"]
+
+[resource]
+script = ExtResource("1_script")
+kind = 5
+template = ExtResource("2_prop")
+window_title = "{name}"
+discovery_line = "A cold firepit and a bedroll lie here: {name}."
+blocks_sight = false
+arrival_line = "Tamsin's camp is cold. Her journal ends mid-word: '...{exclusive} is closer than we th—'"
+bump_line = "Tamsin's camp lies cold and silent."
+id = &"poi.landmark_tamsins_camp"
+display_name = "Tamsin's Camp"
+description = "The last camp of Tamsin the scout. Whatever she found out there, she never came back to tell it."

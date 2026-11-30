@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="TraderDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/trade/trader_def.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/core/pois/trade/trader_supply.gd" id="2_supply"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/items/consumable_health_potion.tres" id="4_potion"]
+[ext_resource type="Resource" path="res://data/items/consumable_energy_tonic.tres" id="5_tonic"]
+[ext_resource type="Resource" path="res://data/items/food_bread.tres" id="6_bread"]
+[ext_resource type="Resource" path="res://data/items/consumable_scroll_of_recall.tres" id="7_recall"]
+[ext_resource type="Resource" path="res://data/items/consumable_respec_potion.tres" id="8_respec"]
+[ext_resource type="Resource" path="res://data/items/gear_sword.tres" id="10_sword"]
+[ext_resource type="Resource" path="res://data/items/gear_round_shield.tres" id="11_shield"]
+[ext_resource type="Resource" path="res://data/items/gear_scale_mail.tres" id="12_mail"]
+[ext_resource type="Resource" path="res://data/items/gear_short_bow.tres" id="13_bow"]
+[ext_resource type="Resource" path="res://data/items/gear_leather_armor.tres" id="14_leather"]
+[ext_resource type="Resource" path="res://data/items/gear_cloak.tres" id="15_cloak"]
+[ext_resource type="Resource" path="res://data/items/gear_magic_staff.tres" id="16_staff"]
+[ext_resource type="Resource" path="res://data/items/gear_robe.tres" id="17_robe"]
+[ext_resource type="Resource" path="res://data/items/gear_wizard_hat.tres" id="18_hat"]
+[ext_resource type="Resource" path="res://data/items/gear_mace.tres" id="19_mace"]
+
+[sub_resource type="Resource" id="Resource_potion"]
+script = ExtResource("2_supply")
+item = ExtResource("4_potion")
+stock = 5
+price = 12
+
+[sub_resource type="Resource" id="Resource_tonic"]
+script = ExtResource("2_supply")
+item = ExtResource("5_tonic")
+stock = 3
+price = 14
+
+[sub_resource type="Resource" id="Resource_bread"]
+script = ExtResource("2_supply")
+item = ExtResource("6_bread")
+stock = 10
+price = 3
+
+[sub_resource type="Resource" id="Resource_recall"]
+script = ExtResource("2_supply")
+item = ExtResource("7_recall")
+stock = 2
+price = 18
+
+[sub_resource type="Resource" id="Resource_respec"]
+script = ExtResource("2_supply")
+item = ExtResource("8_respec")
+stock = 1
+price = 60
+
+[resource]
+script = ExtResource("1_script")
+names = PackedStringArray("Marta", "Bertil", "Lisbet", "Anselm", "Hedda", "Jory")
+possessives = PackedStringArray("her", "his", "her", "his", "her", "his")
+ware_slots = 6
+favored_slots = 2
+markup = 25
+jitter = Vector2i(90, 110)
+gear_weights = PackedFloat32Array(45, 35, 17, 3, 0)
+sell_rate = 0.4
+valuable_sell_rate = 1.0
+supplies = Array[ExtResource("2_supply")]([SubResource("Resource_potion"), SubResource("Resource_tonic"), SubResource("Resource_bread"), SubResource("Resource_recall"), SubResource("Resource_respec")])
+rumor_price = 40
+restock_count = 2
+buyback_size = 10
+open_line = "{name} spreads out {possessive} wares."
+rumor_done_line = "Nothing you don't already know."
+gear_pool = Array[ExtResource("3_item")]([ExtResource("10_sword"), ExtResource("11_shield"), ExtResource("12_mail"), ExtResource("13_bow"), ExtResource("14_leather"), ExtResource("15_cloak"), ExtResource("16_staff"), ExtResource("17_robe"), ExtResource("18_hat"), ExtResource("19_mace")])
+id = &"trader.standard"
+display_name = "Trader"
+description = "The island's traders: a handful of gear, the supplies every hunter needs, and a rumor about the boss for those who pay."

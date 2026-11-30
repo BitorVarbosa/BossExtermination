@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="1_template"]
+[ext_resource type="Resource" path="res://data/world/kind_pile_loot.tres" id="2_kind"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/loot_sack.png" id="3_sack"]
+
+[resource]
+script = ExtResource("1_template")
+kind = ExtResource("2_kind")
+texture = ExtResource("3_sack")
+faction = 2
+blocks_movement = false
+can_move = false
+pushable = false
+map_memory = 2
+map_category = 5
+id = &"pile.loot"
+display_name = "Loot"
+description = "Things lying on the ground. Step onto them to pick them up."

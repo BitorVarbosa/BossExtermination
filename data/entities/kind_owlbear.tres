@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/owlbear.png" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+kind_tag = &"enemy"
+portrait = ExtResource("1")
+leaves_corpse = false
+lore = "It doesn't start fights. It finishes them."
+family = &"beasts"
+tier = 2
+id = &"kind.owlbear"
+display_name = "Owlbear"
+description = "A hulking beast with the face of an owl and the claws of a bear."

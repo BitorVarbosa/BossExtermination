@@ -200,7 +200,9 @@ func test_db_api() -> void:
 		assert_true(String((items[i - 1] as Definition).id) < String((items[i] as Definition).id), "all() sorted by id")
 	var passives := DB.all(&"PassiveDef")
 	# Milestone 16's property templates are generated (test_content_tables.gd pins them): the port's are counted here.
-	var hand_owned := passives.filter(func(p: Resource) -> bool: return not _is_generated(p as Definition))
+	# BE phase B2: BE's hand-written passives (the Warden's, the creatures', the boss's) are pinned by their modules.
+	var hand_owned := passives.filter(func(p: Resource) -> bool:
+		return not _is_generated(p as Definition) and not BeContent.is_be(p as Resource))
 	assert_eq(hand_owned.size(), 6,
 		"the gold ward, Vampiric's and Thorns' templates (SM7) and three champion powers' (CH9)")
 	assert_true(passives.any(func(p: Resource) -> bool: return p is GoldWardPassive), "all() includes subclasses")

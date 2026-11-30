@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/npc_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_elder_maren.tres" id="2_prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/elder_maren.png" id="3_portrait"]
+
+[resource]
+script = ExtResource("1_script")
+names = PackedStringArray("Maren")
+name_format = "Elder {name}"
+template = ExtResource("2_prop")
+portrait = ExtResource("3_portrait")
+min_ring = 0
+closing_line = "The camp eats well tonight, and that is your doing. Go carefully, hunter."
+discovery_line = "{name} waits by the fire, leaning on her walking staff."
+id = &"npc.elder_maren"
+display_name = "Elder Maren"
+description = "The eldest hunter of the camp, who hands out the tasks that keep everyone alive."

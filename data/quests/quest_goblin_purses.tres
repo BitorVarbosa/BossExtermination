@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quests/quest_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/npcs/npc_priestess.tres" id="2_giver"]
+[ext_resource type="Resource" path="res://data/items/valuable_coin_sack.tres" id="3_target"]
+
+[resource]
+script = ExtResource("1_script")
+giver = ExtResource("2_giver")
+rings = Vector2i(1, 2)
+goal = 2
+target_item = ExtResource("3_target")
+amount = 3
+is_clue = false
+reward_xp_kills = 6.0
+reward_gold_kills = 6.0
+reward_item = 1
+requires_regions = 2
+weight = 1.0
+offer = "The coin goblins emptied the shrine's offering box. Bring back three of their sacks, unopened."
+task = "Coin Sacks {n}/{N}"
+hint = "Coin goblins run from a fight. Corner them before they flee."
+ready_line = "Quest complete: return to {giver}."
+turn_in = "Unopened, as I asked. The shrine thanks you, and so do I."
+done_line = "The offering box is full again. Bless you."
+id = &"quest.goblin_purses"
+display_name = "Goblin Purses"
+description = "The coin goblins robbed a shrine. Its priestess wants the offerings back, unopened."

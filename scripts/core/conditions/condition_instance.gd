@@ -24,6 +24,9 @@ var fresh: bool = true
 ## Addition (DECISIONS AT6; ARCHITECTURE §36.3): the resolved attribute (Enums.Scaling) of the skill or strike that
 ## applied it; its damage-over-time ticks scale with that attribute of the applier, read at each tick (NONE: never).
 var scaling: int = Enums.Scaling.NONE
+## BE phase B2 (GDD §7.11 "Nourished"): the HP left to heal (HealPoolConditionEffect spreads it over the stacks left;
+## NourishEffect adds each food's heal to it). 0 for every other condition.
+var pool: float = 0.0
 
 # Effect (by identity) -> the source object of what that effect added for this instance.
 var _sources: Dictionary = {}

@@ -1,0 +1,15 @@
+# BE phase B2 (GDD §9.7): the gear types of M3a, each built as four bases (Common to Epic) at item level 1. `word`: the
+# tooltip's type word; `skills`: what the type grants (a basic attack, or a bow's shot); `attribute`, `weight`, `grades`:
+# a striking weapon's; `health`: an armor piece's Max HP basis; `spell`: yes for the Magic Staff; the rarity cells: the
+# type stats at that rarity (the Attack, Spell Power and Max HP come from the item level formulas).
+type	name	word	slot	category	icon	skills	attribute	weight	grades	health	spell	common	uncommon	rare	epic	description
+sword	Sword	Sword	main	weapon	sword.png	skill.swordbasic	str	medium	str:B	-	-	-	-	-	-	A plain arming sword, its edge kept keen by a careful hand.
+mace	Mace	Mace	main	weapon	mace.png	skill.macebasic	str	medium	str:B	-	-	-	-	-	-	A flanged iron mace that dents armor and breaks bone.
+short_bow	Short Bow	Bow	two	weapon	short_bow.png	skill.shoot	dex	medium	dex:A	-	-	dex:1	dex:2	dex:3	dex:4; str:1	A light hunting bow, quick to draw and easy to carry.
+magic_staff	Magic Staff	Staff	two	weapon	magic_staff.png	-	-	-	-	-	yes	int:1; maxmana:2	int:2; maxmana:3	int:3; maxmana:5	int:4; maxmana:6	A rod of pale wood that hums with stored power.
+round_shield	Round Shield	Shield	off	armor	round_shield.png	-	-	-	-	4	-	armor:1	armor:1; attack:1	armor:1; attack:1	armor:2; attack:2	A round wooden shield rimmed with iron.
+scale_mail	Scale Mail	Armor	chest	armor	scale_mail.png	-	-	-	-	8	-	armor:2	armor:2	armor:3	armor:3	Overlapping scales of iron sewn onto a leather coat.
+leather_armor	Leather Armor	Armor	chest	armor	leather_armor.png	-	-	-	-	8	-	armor:1; evasion:0.02	armor:1; evasion:0.03	armor:2; evasion:0.04	armor:2; evasion:0.05	Supple boiled leather that lets its wearer move freely.
+robe	Robe	Robe	chest	armor	robe.png	-	-	-	-	5	-	int:1; maxmana:3; manareg:0.5	int:2; maxmana:5; spell:1; manareg:1	int:3; maxmana:8; spell:2; manareg:1	int:4; maxmana:10; spell:3; manareg:1.5	A long robe stitched with faded runes.
+wizard_hat	Wizard Hat	Hat	head	armor	wizard_hat.png	-	-	-	-	-	-	int:1; maxmana:2	int:2; maxmana:3; spell:1	int:3; maxmana:5; spell:2	int:4; maxmana:6; spell:2	A pointed hat that has seen more books than battles.
+cloak	Cloak	Cloak	cape	armor	cloak.png	-	-	-	-	4	-	evasion:0.02	evasion:0.03	evasion:0.04	evasion:0.05	A hooded travelling cloak that blurs its wearer's outline.

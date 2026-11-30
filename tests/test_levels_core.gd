@@ -335,10 +335,12 @@ func test_the_party_level_reads_the_hero() -> void:
 
 
 func test_every_kind_has_a_five_level_range_and_a_table_rank() -> void:
+	# BE phase B3: DD's kinds (BE's island creatures span their GDD §11.6 ranges: BeContent scopes them out).
 	var kinds := 0
 	for def: Definition in DB.all(&"EntityTemplate"):
 		var template := def as EntityTemplate
-		if template == null or template.kind == null or template.kind.kind_tag != &"enemy":
+		if template == null or template.kind == null or template.kind.kind_tag != &"enemy" \
+				or BeContent.is_be(template):
 			continue
 		kinds += 1
 		assert_true(template.level_min >= 1, "%s has a level" % template.id)
@@ -350,6 +352,7 @@ func test_every_kind_has_a_five_level_range_and_a_table_rank() -> void:
 
 
 func test_ranges_follow_the_tiers_and_xp() -> void:
+	# BE phase B3: DD's kinds only (BeContent): BE's tiers are shape classes and their ranges the GDD's.
 	# LV3: T1 levels 1-6 ... T6 42-58, a kind placed by its XP inside its tier, unless it is a hand-placed line.
 	var spans := {1: Vector2i(1, 6), 2: Vector2i(4, 12), 3: Vector2i(10, 22), 4: Vector2i(20, 32), 5: Vector2i(30, 44),
 		6: Vector2i(42, 58)}
@@ -357,7 +360,7 @@ func test_ranges_follow_the_tiers_and_xp() -> void:
 	for def: Definition in DB.all(&"EntityTemplate"):
 		var template := def as EntityTemplate
 		if template == null or template.kind == null or template.kind.kind_tag != &"enemy" \
-				or template.rank == Enums.Rank.ELITE:
+				or template.rank == Enums.Rank.ELITE or BeContent.is_be(template):
 			continue
 		if template.id in [&"enemy.young_hydra", &"enemy.two_headed_hydra", &"enemy.hill_giant"]:
 			continue

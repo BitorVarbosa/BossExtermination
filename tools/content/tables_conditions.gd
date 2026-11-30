@@ -7,6 +7,8 @@ extends RefCounted
 const TablesContext := preload("res://tools/content/tables_context.gd")
 ## The table reader (cells and compound cells).
 const Reader := preload("res://tools/content/tables_reader.gd")
+## BE phase B2: the spells builder's texture loader, which also takes BE's own art (be_tex).
+const Spells := preload("res://tools/content/tables_spells.gd")
 ## The table this builder reads.
 const TABLE := "conditions.tsv"
 ## Words of the `decay` column.
@@ -37,7 +39,7 @@ static func condition_of(ctx: TablesContext, row: Dictionary) -> ConditionDef:
 	condition.description = Reader.cell(row, "description")
 	# Addition (2026-11-14): the log's word when the name's rule would not read (CombatText.condition_state).
 	condition.state = Reader.cell(row, "state")
-	condition.icon = ctx.tex(Reader.cell(row, "icon"), where)
+	condition.icon = Spells.be_tex(ctx, Reader.cell(row, "icon"), where)
 	if condition.icon == null:
 		ctx.errors.append("%s: %s needs an icon" % [where, condition.id])
 	condition.badge = ctx.tex(Reader.cell(row, "badge"), where)
@@ -114,6 +116,9 @@ static func _effect(ctx: TablesContext, part: Dictionary, where: String) -> Cond
 			if named.has("cond"):
 				brand.condition = ctx.def(StringName(String(named["cond"])), &"ConditionDef", where) as ConditionDef
 			return brand
+		"healpool":
+			# BE phase B2 (GDD §7.11): Nourished's heal pool, spread over the stacks left.
+			return HealPoolConditionEffect.new()
 		"aura":
 			var aura := SpawnVisualConditionEffect.new()
 			aura.attachment_id = StringName(args[0] if args.size() > 0 else "")

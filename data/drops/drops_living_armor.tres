@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/drops/drop_entry.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/items/drops/drop_table.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+id = &"drops.living_armor"
+display_name = "Living Armor drops"

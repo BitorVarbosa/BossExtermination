@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AuraPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/combat/passives/aura_passive.gd" id="1"]
+[ext_resource type="Resource" path="res://data/conditions/cond_weakened.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+radius = 2
+condition = ExtResource("2")
+stacks = 1
+every = 1
+id = &"passive.structure.grave_rot"
+display_name = "Grave Rot"
+description = "The air around a cursed graveyard saps the strength of the living who stand in it."

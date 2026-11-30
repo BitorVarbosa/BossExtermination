@@ -28,3 +28,8 @@ cond.shrouded	Shrouded	gui/spells/components/person_1.png	misc/brands/top_left/i
 cond.divine_shield	Divine Shield	gui/spells/components/pentagram_vertical.png	misc/brands/top_left/i-faith_new.png	#fff0b0	10	turn	no	no	guard:1; resist:shadow:0.05	A shield of holy light.	shielded by the divine
 cond.blade_hands	Blade Hands	gui/spells/components/hand_2.png	misc/brands/top_left/animated_weapon_new.png	#d0d0e0	10	turn	no	no	stat:attack:1	Hands grown into blades.	armed with blade hands
 cond.entangled	Entangled	effect/net_trap.png	misc/brands/top_right/constricted.png	#c8a878	2	turn	yes	no	stun	Caught in a net, unable to act.	-
+# BE phase B2 (GDD §7.11): BE's conditions. Nourished spreads its heal pool over its stacks (healpool, NourishEffect fills it);
+# Chilled has no M3a source; Evading is the creatures module's marker of a creature walking home (B3 adds its ward).
+cond.nourished	Nourished	res://assets/icons/glyphs/nourished_badge.png	-	#8cd468	5	turn	no	no	healpool	Well fed: the meal mends your wounds a little each turn.	-
+cond.chilled	Chilled	res://assets/icons/glyphs/chilled_badge.png	-	#9cc8ec	5	turn	yes	no	stat:dex:-1; resist:cold:-0.05	Numbed by the cold: clumsy hands and a body that frost bites deeper.	-
+cond.evading	Evading	res://assets/icons/glyphs/disp_flee.png	-	#b8b4cc	1	none	no	no	aura:evading	Breaking off the fight to walk home, out of reach of every blow until it gets there.	evading

@@ -50,6 +50,10 @@ const LINE_ORDER: Array[StringName] = [&"stat.attack", &"stat.str", &"stat.dex",
 ## grant is its quality's Attack (ItemQuality.attack_for at a medium weight and its rarity: 3 at Basic, 42 at Exalted),
 ## as a weapon's Attack is. Robes', hats' and jewellery's Spell Power stay their base's (side stats, as armor's Attack).
 @export var spell_power_main: bool = false
+## BE phase B2 (GDD §9.5): the item level of a BE gear base (1 on the content item; a rolled item's forged facet holds
+## its own, ItemLevel.forge). 0 = a DD item, whose numbers follow its quality (ItemQuality). Its Attack, Spell Power,
+## Max Health, attribute grants, requirement and value follow the item level (ItemLevel).
+@export var item_level: int = 0
 
 
 ## Tooltip lines (UI_DESIGN 5.6.1, "Effects"), in this order: each stat grant ("+4 Attack", "+20% Strength",

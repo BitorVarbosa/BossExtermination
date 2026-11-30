@@ -254,6 +254,9 @@ func has_own_name() -> bool:
 		return true
 	if champion != null and champion.named != null:
 		return true
+	# BE phase B3 (GDD §11.8): a BE champion's own name ("Grishna the Thorned").
+	if champion != null and not champion.title.is_empty():
+		return true
 	return template != null and template.boss_only
 
 

@@ -29,11 +29,14 @@ var plus: int = 0
 var unknown: Array = []
 ## Addition (LV16): the quality, an Enums.Quality value (0 Basic to 9 Divine).
 var quality: int = 0
+## BE phase B2 (GDD §9.5): the item level of a BE gear item rolled above level 1 (0 = none: a DD item, or a BE item at
+## its content level 1). ItemLevel.forge sets it; it is part of the item's identity ([method key]).
+var item_level: int = 0
 
 
 ## True when it holds nothing at all (no property, no level, no unknown record, Basic): such an item is plain.
 func is_plain() -> bool:
-	return properties.is_empty() and plus <= 0 and unknown.is_empty() and quality <= 0
+	return properties.is_empty() and plus <= 0 and unknown.is_empty() and quality <= 0 and item_level <= 1
 
 
 ## The sum of the known properties' tiers (the value rule, SM11).
@@ -69,6 +72,9 @@ func key() -> String:
 	# Addition (LV16): two qualities of one base are two items.
 	if quality > 0:
 		text += "|q%d" % quality
+	# BE phase B2: two item levels of one base are two items.
+	if item_level > 1:
+		text += "|L%d" % item_level
 	return text
 
 
@@ -108,6 +114,7 @@ func duplicate_mods() -> ItemMods:
 	copy.plus = plus
 	copy.unknown = unknown.duplicate(true)
 	copy.quality = quality
+	copy.item_level = item_level
 	return copy
 
 

@@ -39,6 +39,11 @@ static func validate(run: RunSession, caster: Entity, plan: CastPlan, from_item:
 		reason = check_step(run, caster, skill, i, selection)
 		if not reason.is_empty():
 			return reason
+	# BE phase B2 (GDD §8.5 step 3, §8.10): a hero's self-centred offensive area with no hostile in it is refused for
+	# free (Cleave never wastes a turn). Monsters keep DD's rule.
+	reason = _check_empty_area(run, caster, skill)
+	if not reason.is_empty():
+		return reason
 	var ctx := EffectContext.new(run, caster, skill, plan, from_item)
 	for effect: SkillEffect in skill.effects:
 		if effect == null:
@@ -210,3 +215,20 @@ static func _mana_of(caster: Entity) -> float:
 	if caster.stats == null or caster.stats.mana == null:
 		return 0.0
 	return caster.stats.mana.current
+
+
+## BE phase B2 (GDD §8.5 step 3): the refusal of a hero's self-centred offensive area holding no target.
+const NO_ENEMY_IN_REACH := "No enemy in reach."
+
+
+# BE phase B2: [constant NO_ENEMY_IN_REACH] when [param caster] is the hero's faction and [param skill] is an offensive
+# area centred on its caster (a SELF first step with an area) whose cells hold no target; "" otherwise.
+static func _check_empty_area(run: RunSession, caster: Entity, skill: SkillDef) -> String:
+	if caster == null or caster.faction != Enums.Faction.PLAYER or not skill.is_offensive() or skill.aoe == null:
+		return ""
+	var first := TargetResolver.step_of(skill, 0)
+	if first == null or first.mode != Enums.TargetMode.SELF:
+		return ""
+	if TargetResolver.entities(run, caster, skill, 0, caster.cell).is_empty():
+		return NO_ENEMY_IN_REACH
+	return ""

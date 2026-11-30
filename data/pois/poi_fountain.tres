@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PoiDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pois/poi_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/pois/poiprop_fountain.tres" id="2_prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/fountain_cooling.png" id="3_cooling"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/fountain_scorched.png" id="4_scorched"]
+
+[resource]
+script = ExtResource("1_script")
+kind = 2
+template = ExtResource("2_prop")
+window_title = "{name}"
+window_text = "Clear water bubbles up between the stones. A drink restores your health and strength in full, washes away what ails you and rekindles a spent second wind."
+act_label = "Drink"
+chip_label = "[E] Drink from {name}"
+discovery_line = "A spring bubbles among the stones: {name}."
+restore_fraction = 1.0
+cleanse = true
+cooldown = 150
+cooling_texture = ExtResource("3_cooling")
+scorched_texture = ExtResource("4_scorched")
+id = &"poi.fountain"
+display_name = "Fountain"
+description = "A spring that restores whoever drinks from it, then stills for a long while before it flows again."

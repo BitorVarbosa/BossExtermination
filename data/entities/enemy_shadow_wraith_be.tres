@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/entities/kind_shadow_wraith_be.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/shadow_wraith.png" id="2"]
+[ext_resource type="Resource" path="res://data/creatures/statblock_shadow_wraith_be.tres" id="3"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_draining_touch.tres" id="4"]
+[ext_resource type="Resource" path="res://data/creatures/behavior_hostile_lurker.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="8"]
+[ext_resource type="Resource" path="res://data/drops/drops_shadow_wraith.tres" id="9"]
+
+[resource]
+script = ExtResource("6")
+kind = ExtResource("1")
+texture = ExtResource("2")
+stat_block = ExtResource("3")
+basic_skill = ExtResource("4")
+behavior = ExtResource("5")
+aggro_range = 7
+xp_reward = 12
+level_min = 6
+level_max = 19
+roam_radius = 0
+drop_table = ExtResource("9")
+shadow = 1
+plate = true
+idle = 2
+flips = true
+body_family = &"bone"
+id = &"enemy.shadow_wraith_be"
+display_name = "Shadow Wraith"
+description = "A hooded wraith of living shadow that drinks the warmth of the living."

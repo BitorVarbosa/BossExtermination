@@ -25,8 +25,9 @@ const KEY_COUNT := "count"
 ## stand there; then the nearest cell that is free (G17) and holds no feature, found by a breadth-first search over
 ## walkable terrain (8-way, no corner cutting, Dir8.ALL8 order, so the choice is deterministic). Items pass blocked
 ## cells while rolling but never land on one. With no such cell reachable: the origin (items are never destroyed).
+## BE phase B3 (GDD §18.4 "Pile landing avoids POIs"): a POI's cell (Entity.is_poi) is refused like a feature's.
 static func landing_cell(dfloor: WorldMap, origin: Vector2i) -> Vector2i:
-	if dfloor == null or dfloor.occupancy.feature_at(origin) == null:
+	if dfloor == null or not _refused(dfloor, origin):
 		return origin
 	var visited: Dictionary[Vector2i, bool] = {origin: true}
 	var frontier: Array[Vector2i] = [origin]
@@ -39,7 +40,7 @@ static func landing_cell(dfloor: WorldMap, origin: Vector2i) -> Vector2i:
 			if visited.has(n) or not dfloor.is_walkable(n) or not dfloor.corner_ok(c, n):
 				continue
 			visited[n] = true
-			if dfloor.is_free(n) and dfloor.occupancy.feature_at(n) == null:
+			if dfloor.is_free(n) and not _refused(dfloor, n):
 				return n
 			frontier.append(n)
 	return origin
@@ -300,3 +301,13 @@ static func _pile_template(run: RunSession) -> EntityTemplate:
 static func _emit(run: RunSession, ev: VisualEvent) -> void:
 	if run != null and run.recorder != null:
 		run.recorder.emit(ev)
+
+
+# BE phase B3: true when no pile may land on [param c]: the stairs or the exit door (G22), or a living POI (GDD §18.4).
+static func _refused(dfloor: WorldMap, c: Vector2i) -> bool:
+	if dfloor.occupancy.feature_at(c) != null:
+		return true
+	for e: Entity in dfloor.occupancy.at(c):
+		if e.is_alive() and e.is_poi():
+			return true
+	return false

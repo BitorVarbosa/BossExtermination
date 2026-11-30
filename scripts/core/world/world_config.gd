@@ -144,3 +144,78 @@ extends Definition
 @export var warnings: PackedFloat32Array = PackedFloat32Array([0.75, 0.9])
 ## The activity bubble's radius (Chebyshev 24; GDD §4.10).
 @export var bubble_radius: int = 24
+
+# --- B4 additions (GDD §10; additive). -------------------------------------------------------------------------
+
+@export_group("Regions")
+## The fixed name of R0 (GDD §10.3).
+@export var heartland_name: String = "The Heartland"
+## The prefixes region names draw from without repeats (GDD §10.3), in draw order.
+@export var region_prefixes: PackedStringArray = PackedStringArray(["Elmbrook", "Ashford", "Thornfield",
+		"Greywater", "Hollowmere", "Mossbank", "Redfern", "Stonewatch", "Brackenridge", "Wolfden", "Kestrel",
+		"Blackthorn", "Coldwell", "Duskmoor", "Fernhollow", "Rookhill", "Silverbrook", "Yarrow", "Harrowgate",
+		"Lowmarsh"])
+
+@export_group("Placement")
+## Roaming creatures spawn at least this Chebyshev distance apart (3; GDD §10.10).
+@export var creature_spacing: int = 3
+## A water body's seed cell keeps at least this distance from its region's border (3; GDD §10.6).
+@export var water_border_margin: int = 3
+## A water body's seed cell keeps at least this distance from every site center (4).
+@export var water_site_margin: float = 4.0
+## The structure inside the exclusive region keeps this distance from the region's border (4; GDD §10.8).
+@export var structure_inside_border: int = 4
+## A structure outside the exclusive region stands this far from its border (min, max: 8-20).
+@export var structure_outside_border: Vector2i = Vector2i(8, 20)
+## Clue sites stand within this many degrees of the boss bearing (± 60°; GDD §10.8).
+@export var clue_bearing_window: float = 60.0
+## The outermost clue site stands this far from the exclusive region's border (min, max: 4-14).
+@export var clue_outer_border: Vector2i = Vector2i(4, 14)
+## The lair center's distance may round this far from [member lair_distance] when no cell qualifies at it (± 1).
+@export var lair_distance_slack: int = 1
+## Structure guardians and big-chest guards roam this far from home (2; GDD §11.3).
+@export var guardian_roam: int = 2
+## Structure guardians and big-chest guards leash at this distance (8; GDD §11.3).
+@export var guardian_leash: int = 8
+## A shrine guardian (Living Armor) leashes at this distance (6) and never roams.
+@export var shrine_guardian_leash: int = 6
+## A big chest's guard stands at this Chebyshev distance from it (min, max: 2-3; GDD §10.10).
+@export var big_chest_guard_distance: Vector2i = Vector2i(2, 3)
+
+@export_group("Names")
+## The camp fountain's name (GDD §13.7).
+@export var camp_fountain_name: String = "Hunter's Spring"
+## A fountain's name after its region's prefix: the first in a region, then the second ("Spring", "Well").
+@export var fountain_suffixes: PackedStringArray = PackedStringArray(["Spring", "Well"])
+
+@export_group("Looks")
+## The open sea's look beyond the coast (GDD §17.4): its tile and its World Map colour.
+@export var sea_look: TerrainLook
+## The 16 corner-Wang shore masks every water look and the coast share (GDD §17.4), indexed NW + 2 NE + 4 SW + 8 SE.
+@export var shore_masks: Array[Texture2D] = []
+@export_group("")
+
+
+## B4: the level band of ring [param ring] (low, high); (0, 0) outside the config's rings.
+func band_of(ring: int) -> Vector2i:
+	if ring < 0 or ring >= level_bands.size():
+		return Vector2i.ZERO
+	return level_bands[ring]
+
+
+## B4: the number of rings (Standard 4: R0-R3).
+func ring_count() -> int:
+	return sectors.size()
+
+
+## B4: the nominal inner and outer distance of ring [param ring] from the center (GDD §10.2; the last ring ends at
+## [member coast_radius]), for the depth bias of levels (GDD §10.10).
+func ring_span(ring: int) -> Vector2:
+	var inner := 0.0 if ring <= 0 else float(ring_bounds[mini(ring - 1, ring_bounds.size() - 1)])
+	var outer := coast_radius if ring >= ring_bounds.size() else float(ring_bounds[ring])
+	return Vector2(inner, outer)
+
+
+## B4: the value of per-ring array [param values] for [param ring], 0 outside it.
+static func per_ring(values: PackedInt32Array, ring: int) -> int:
+	return values[ring] if ring >= 0 and ring < values.size() else 0

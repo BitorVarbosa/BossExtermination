@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="QuestRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quests/quest_rules.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/core/quests/quest_reward_entry.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/core/quests/quest_def.gd" id="3_quest"]
+[ext_resource type="Resource" path="res://data/quests/quest_meat_for_the_camp.tres" id="4_meat"]
+[ext_resource type="Resource" path="res://data/quests/quest_goblin_purses.tres" id="5_purses"]
+[ext_resource type="Resource" path="res://data/quests/quest_rat_kings_court.tres" id="6_rats"]
+[ext_resource type="Resource" path="res://data/quests/quest_thin_owlbears.tres" id="7_owlbears"]
+[ext_resource type="Resource" path="res://data/quests/quest_missing_scout.tres" id="8_scout"]
+[ext_resource type="Resource" path="res://data/quests/quest_proof_of_the_shadow.tres" id="9_proof"]
+
+[sub_resource type="Resource" id="Resource_camp"]
+script = ExtResource("2_entry")
+ring = 0
+ring_level = 3
+expert_ring_level = 3
+item_level_cap = 5
+expert_item_level_cap = 5
+
+[sub_resource type="Resource" id="Resource_r2"]
+script = ExtResource("2_entry")
+ring = 2
+ring_level = 7
+expert_ring_level = 7
+item_level_cap = 9
+expert_item_level_cap = 10
+
+[sub_resource type="Resource" id="Resource_r3"]
+script = ExtResource("2_entry")
+ring = 3
+ring_level = 11
+expert_ring_level = 12
+item_level_cap = 13
+expert_item_level_cap = 15
+
+[sub_resource type="Resource" id="Resource_r4"]
+script = ExtResource("2_entry")
+ring = 4
+ring_level = 17
+expert_ring_level = 17
+item_level_cap = 19
+expert_item_level_cap = 19
+
+[resource]
+script = ExtResource("1_script")
+slots = PackedInt32Array(0, 1, 1, 2, 2, 3)
+expert_slots = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 4, 4)
+clue_quests = 2
+redraws = 10
+fixed_quests = Array[ExtResource("3_quest")]([ExtResource("4_meat"), ExtResource("5_purses"), ExtResource("6_rats"), ExtResource("7_owlbears"), ExtResource("8_scout"), ExtResource("9_proof")])
+rewards = Array[ExtResource("2_entry")]([SubResource("Resource_camp"), SubResource("Resource_r2"), SubResource("Resource_r3"), SubResource("Resource_r4")])
+rare_plus_weights = PackedFloat32Array(0, 0, 70, 25, 5)
+choice_weights = PackedFloat32Array(0, 0, 85, 15, 0)
+id = &"quest.rules"
+display_name = "Quest rules"
+description = "How a hunt picks its quests and what each one pays, by the ring of the giver who offers it."

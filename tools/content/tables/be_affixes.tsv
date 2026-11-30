@@ -1,0 +1,17 @@
+# BE phase B2 (GDD §9.6): the affixes of M3a, in roll order. `on`: the categories it rolls on; `min`: the least rarity;
+# `effect`: stat:<stat>[:<second stat>], vampiric, thorns or resist:<element>; `values` the tier values T1 to T5 (a
+# share affix keeps placeholders above 0), `values_2` the second stat's, `share` the share of the basis in percent;
+# `strike`: yes for an affix that works only through basic attacks (the Magic Staff never rolls it).
+id	name	affix	on	min	weight	effect	values	values_2	share	strike	description
+affix.sharp	Sharp	prefix	weapon	-	10	stat:attack	1, 1, 1, 1, 1	-	10, 15, 20, 25, 30	yes	A keener edge that bites deeper with every basic blow.
+affix.mighty	Mighty	prefix	weapon	-	10	stat:attack:str	1, 1, 1, 1, 1	1, 1, 2, 2, 3	10, 15, 20, 25, 30	yes	Heavy in the hand: harder blows from a stronger arm.
+affix.vampiric	Vampiric	prefix	weapon	rare	6	vampiric	1, 1, 1, 1, 1	-	10, 15, 20, 25, 30	yes	Each basic hit that draws blood heals its wielder.
+affix.arcane	Arcane	prefix	weapon, armor, jewellery	-	10	stat:maxmana	2, 4, 6, 9, 12	-	-	no	Threaded with power that deepens its bearer's reserves.
+affix.sturdy	Sturdy	prefix	armor	-	10	stat:maxhp	1, 1, 1, 1, 1	-	10, 15, 20, 25, 30	no	Thicker and tougher than it looks.
+affix.guarding	Guarding	prefix	armor	-	4	stat:armor	1, 1, 2, 2, 3	-	-	no	Reinforced where the blows land hardest.
+affix.warded	Warded	prefix	armor, jewellery	-	6	resist:shadow	0.1, 0.15, 0.2, 0.3, 0.4	-	-	no	Scored with signs that keep the dark at bay.
+affix.of_the_bear	of the Bear	suffix	weapon, armor, jewellery	-	10	stat:str	1, 2, 3, 4, 5	-	-	no	Lends its bearer the strength of a bear.
+affix.of_the_fox	of the Fox	suffix	weapon, armor, jewellery	-	10	stat:dex	1, 2, 3, 4, 5	-	-	no	Lends its bearer the quickness of a fox.
+affix.of_the_ox	of the Ox	suffix	armor, jewellery	-	10	stat:vit	1, 2, 3, 4, 5	-	-	no	Lends its bearer the endurance of an ox.
+affix.of_vigor	of Vigor	suffix	weapon	-	10	stat:maxhp	1, 1, 1, 1, 1	-	10, 15, 20, 25, 30	no	A weapon that fills its wielder with fresh vigor.
+affix.of_thorns	of Thorns	suffix	armor	-	6	thorns	1, 1, 1, 1, 1	-	10, 15, 20, 25, 30	no	Barbs that punish whoever strikes its wearer up close.

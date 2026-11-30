@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/quests/quest_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/npcs/npc_priestess.tres" id="2_giver"]
+[ext_resource type="Resource" path="res://data/items/questitem_grave_dust.tres" id="3_target"]
+[ext_resource type="Script" path="res://scripts/core/quests/quest_drop.gd" id="4_drop"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("4_drop")
+item = ExtResource("3_target")
+chance = 0.35
+min_ring = 2
+
+[resource]
+script = ExtResource("1_script")
+giver = ExtResource("2_giver")
+rings = Vector2i(2, 4)
+goal = 2
+target_item = ExtResource("3_target")
+amount = 3
+quest_drop = SubResource("Resource_drop")
+is_clue = true
+reward_xp_kills = 6.0
+reward_gold_kills = 6.0
+reward_item = 1
+requires_regions = 2
+weight = 1.0
+offer = "The beasts out there carry {boss}'s taint. Bring me three handfuls of {relic} and I'll read where it comes from."
+task = "{relic} {n}/{N}"
+hint = "Hostile creatures slain far from the camp sometimes carry it."
+ready_line = "Quest complete: return to {giver}."
+turn_in = "The dust remembers where it was raised. {exclusive} lies to the {direction}, and its master waits there."
+done_line = "May the light keep you on the road ahead."
+id = &"quest.proof_of_the_shadow"
+display_name = "Proof of the Shadow"
+description = "The dead leave a trace on the beasts they touch. A priestess can read it, given enough of it."

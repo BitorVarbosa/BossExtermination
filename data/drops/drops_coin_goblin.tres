@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DropTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/drops/drop_entry.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/items/drops/drop_table.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/valuable_coin_sack.tres" id="3"]
+[ext_resource type="Resource" path="res://data/drops/pool_rations.tres" id="4"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1")
+item = ExtResource("3")
+chance = 1.0
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1")
+pool = ExtResource("4")
+chance = 0.4
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("2")
+gold_chance = 0.0
+gear_chance = 0.0
+entries = Array[ExtResource("1")]([SubResource("Resource_1"), SubResource("Resource_2")])
+id = &"drops.coin_goblin"
+display_name = "Coin Goblin drops"

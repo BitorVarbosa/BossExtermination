@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/entities/kind_living_armor.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/living_armor.png" id="2"]
+[ext_resource type="Resource" path="res://data/creatures/statblock_living_armor.tres" id="3"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_slash.tres" id="4"]
+[ext_resource type="Resource" path="res://data/creatures/behavior_passive_brute.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="8"]
+[ext_resource type="Resource" path="res://data/passives/passive_creature_living_armor_guard.tres" id="9"]
+[ext_resource type="Resource" path="res://data/drops/drops_living_armor.tres" id="10"]
+
+[resource]
+script = ExtResource("6")
+kind = ExtResource("1")
+texture = ExtResource("2")
+pushable = false
+stat_block = ExtResource("3")
+basic_skill = ExtResource("4")
+behavior = ExtResource("5")
+aggro_range = 7
+xp_reward = 20
+passives = Array[ExtResource("8")]([ExtResource("9")])
+level_min = 5
+level_max = 19
+rank = 2
+roam_radius = 0
+leash = 6
+drop_table = ExtResource("10")
+shadow = 3
+plate = true
+idle = 1
+flips = true
+body_family = &"armor"
+id = &"enemy.living_armor"
+display_name = "Living Armor"
+description = "An empty suit of plate that stands its post without a wearer."

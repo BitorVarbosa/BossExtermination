@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SmithRules" format=3]
 
-[ext_resource type="Script" path="res://scripts/core/smith/property_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/items/affixes/property_def.gd" id="1"]
 [ext_resource type="Resource" path="res://data/smith/props/prop_sharp.tres" id="2"]
 [ext_resource type="Resource" path="res://data/smith/props/prop_vampiric.tres" id="3"]
 [ext_resource type="Resource" path="res://data/smith/props/prop_sturdy.tres" id="4"]
@@ -57,7 +57,7 @@
 [ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="56"]
 [ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="57"]
 [ext_resource type="Texture2D" path="res://assets/dcss/dungeon/shops/shop_weapon.png" id="58"]
-[ext_resource type="Script" path="res://scripts/core/smith/smith_rules.gd" id="59"]
+[ext_resource type="Script" path="res://scripts/core/items/affixes/smith_rules.gd" id="59"]
 [ext_resource type="Resource" path="res://data/items/gear_rules.tres" id="60"]
 
 [resource]

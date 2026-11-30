@@ -313,5 +313,32 @@
         "tool":  "create_character (v3, 128, low top-down; south rotation kept)",
         "generations":  3,
         "notes":  "PixelLab character c0c5bdaa-af46-4d0e-94ec-895e9cc84c2c, 1st attempt. Faces the viewer (south rotation; the south-east view was 79 px wide). Box 86x122 at x21-106, y3-124, 65 colors, binary alpha. Stout merchant in a wide-brimmed hat and ochre scarf under a tall pack frame hung with copper kettles, a pan, rolled rugs and sheathed blades; coin purse on the belt; young, gender-neutral face for every trader name. Same local selective-outline pass as Elder Maren. Copper pots are small accents near the hostile red / Pyraxis orange (under 4 % of pixels)."
+    },
+    {
+        "id":  "enemy.wild_boar",
+        "path":  "assets/sprites/creatures/wild_boar.png",
+        "kind":  "creature",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail)",
+        "generations":  1,
+        "notes":  "PixelLab object 8422ec64-2595-4be6-8248-49c248f8c2ec, 1st attempt. Stocky dark bristly brown boar facing the viewer, head low, curved ivory tusks, a crest of black bristles along the back and no fur mane or collar, so it reads apart from the Owlbear (section 17.3). Used as generated. Box 109x111 at x9-117, y8-118 (bottom y=118), 22 colors, binary alpha."
+    },
+    {
+        "id":  "enemy.stag",
+        "path":  "assets/sprites/creatures/stag.png",
+        "kind":  "creature",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail)",
+        "generations":  2,
+        "notes":  "Kept attempt 2 (object 64d7a97d-13b0-41b9-a6cb-8dbe2dea88c9): a red-brown stag in three-quarter view, flank toward the viewer, head turned out, wide branching antlers, pale throat, white rump and tail. It faces the viewer\u0027s right; creatures flip toward their moves (section 17.8). The antler tips reach y=3 (the brief allows y=4). Attempt 1 (4b66a128-4b5f-467b-8ee9-5da44bde9a7c) faced the viewer head-on and was only 42 px wide with 11 colors, well under the Minion fill of about 85-90 px, so it was rejected. Used as generated. Box 88x118 at x19-106, y3-120 (bottom y=120), 32 colors, binary alpha."
+    },
+    {
+        "id":  "enemy.giant_rat",
+        "path":  "assets/sprites/creatures/giant_rat.png",
+        "kind":  "creature",
+        "source":  "generated",
+        "tool":  "create_map_object (96x96, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  1,
+        "notes":  "PixelLab object a3e8aa0b-b845-4667-a6bd-e4ec79993da4, 1st attempt. Crouching mangy grey-brown rat facing the viewer, glowing red eyes, pink ears, paws and a long bare tail curling to the right. Lighter and browner than the Rat King\u0027s black rats (section 17.3); the brief\u0027s box is about 88x64. Padded without rescaling: centred, feet moved to y=120. Box 79x63 at x24-102, y58-120 (bottom y=120), 26 colors, binary alpha."
     }
 ]

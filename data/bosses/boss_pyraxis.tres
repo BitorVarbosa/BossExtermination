@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BossDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/bosses/boss_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/pyraxis.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "the Hoard Tyrant"
+sprite = ExtResource("2")
+portrait = ExtResource("2")
+color = Color(1, 0.47843137, 0.12156863, 1)
+accent_color = Color(1, 0.47843137, 0.12156863, 1)
+hunt_style = 2
+lore_line = "It sleeps on a hoard scattered across the island, and it counts every coin."
+blurb = "Pyraxis scattered its hoard across the island to tempt the greedy, and it knows every coin. Each chest a stranger opens feeds its Greed. When Greed boils over, it flies out to take its gold back, in fire."
+card_rule_lines = PackedStringArray("The Ember Peaks. ×1.5 chests and ×1.25 gold.", "Every chest feeds its Greed; at 8, 16 and 24 it raids you.", "From stage 5 it scorches fountains.")
+gate_chip = "Sleeps on its hoard"
+victory_banner = "PYRAXIS FALLS"
+victory_line = "Its hoard is yours."
+loss_line = "Pyraxis gathers its hoard from the ashes of every village."
+exclusive_region_name = "The Ember Peaks"
+chest_multiplier = 1.5
+gold_multiplier = 1.25
+structure_count = 0
+expert_structure_count = 0
+hoard_chests = 3
+health_multiplier = 1.33
+disposition = 1
+aggro_range = 16
+wake_rule = 2
+selectable = false
+id = &"boss.pyraxis"
+display_name = "Pyraxis"
+description = "It sleeps on a hoard scattered across the island, and it counts every coin."

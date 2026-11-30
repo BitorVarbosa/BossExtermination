@@ -214,6 +214,9 @@ static func property_lines(def: ItemDef, rules: SmithRules = null) -> Array[Dict
 	var out: Array[Dictionary] = []
 	if def == null or def.mods == null:
 		return out
+	# BE phase B2 (GDD §9.5): a BE item's affixes at its item level.
+	if ItemLevel.is_leveled(def):
+		return ItemLevel.property_lines(def, _gear_of(rules))
 	var mods := def.mods
 	var origin := def.base()
 	var gear := _gear_of(rules)

@@ -36,3 +36,7 @@ extends Definition
 @export var open_line: String = ""
 ## The rumor row's text at Intel 3 ("Nothing you don't already know.").
 @export var rumor_done_line: String = ""
+## BE phase B5 (additive): the gear base types a trader stocks in its slots past the favored ones, in a fixed order
+## (the draw order depends on it): every gear type of the hunt (GDD §13.6 "any of the 21 bases"; M3a's 10). Empty =
+## the bases PoiSetup.gear_bases hands the session.
+@export var gear_pool: Array[ItemDef] = []

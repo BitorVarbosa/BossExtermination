@@ -369,3 +369,15 @@ skill.e.cataclysm	Cataclysm	-	-	-	-	-	gui/spells/fire/fire_storm_new.png	-	effec
 skill.e.hellfire_ground	Hellfire	-	-	-	-	-	effect/cloud_fire_0.png	-	effect/cloud_fire_2.png	cell	6	yes	blast:1	0	5	0	-	-	-	hazard:prop.hazard_hellfire:4:8:fire	Sets the ground ablaze under its foes; it burns for four rounds.
 skill.e.dark_ascension	Dark Ascension	-	-	-	-	-	gui/spells/necromancy/death_channel.png	-	-	self	0	no	-	0	8	0	-	-	-	cond:cond.might:6:self	It draws on the dark to strike harder, a strength that fades a point a turn.
 skill.e.call_angels	Call Angels	-	-	-	-	-	monster/holy/angel_new.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.angel:1	A choir answers its call, and a winged guard descends.
+# BE phase B2 (GDD §5.3, §8.4): the Warden's actives (techniques: the weapon strike × the factor, STR) and the item-use skills
+# of M3a's consumables and foods (GDD §9.9-9.10). Icons: BE's ability symbols and item drawings.
+skill.warden.shield_bash	Shield Bash	-	-	2	yes	1.0	res://assets/icons/abilities/shield_bash.png	-	-	entity	1	yes	-	2	2	0.05	-	-	str	lunge; dmg:6:slashing; cond:cond.stunned:1	You slam your shield into a foe and leave it reeling, losing its next turn.
+skill.warden.charge	Charge	-	-	2	yes	1.5	res://assets/icons/abilities/charge.png	-	-	entity	4	yes	-	3	4	0.1	-	-	str	dash; lunge; dmg:9:slashing	You rush down a clear line at a foe and strike it hard on arrival.
+skill.warden.cleave	Cleave	-	-	2	yes	0.8	res://assets/icons/abilities/cleave.png	-	-	self	0	no	blast:1	3	3	0.05	-	-	str	lunge; dmg:5:slashing	A sweeping blow that bites into every foe standing next to you.
+skill.use.health_potion	Health Potion	-	-	-	-	-	res://assets/sprites/items/health_potion.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:30%	A red draught that closes wounds at once.
+skill.use.energy_tonic	Energy Tonic	-	-	-	-	-	res://assets/sprites/items/energy_tonic.png	-	-	self	0	no	-	0	0	0	-	-	-	mana:30%	A bitter tonic that brings the strength back into tired limbs.
+skill.use.curing	Curing	-	-	-	-	-	res://assets/sprites/items/potion_of_curing.png	-	-	self	0	no	-	0	0	0	-	-	-	cleanse	A chalky draught that purges every ill from the body.
+skill.use.recall	Recall	-	-	-	-	-	res://assets/sprites/items/scroll_of_recall.png	-	-	cell	200	no	-	0	0	0	0.7, 0.55, 1	recall	-	recall	Words that fold the road and set you down at the camp or a fountain you have found.
+skill.use.eat_bread	Eat	-	-	-	-	-	res://assets/sprites/items/bread.png	-	-	self	0	no	-	0	0	0	-	-	-	eat:cond.nourished:10	A plain loaf that keeps a hunter going.
+skill.use.eat_cheese	Eat	-	-	-	-	-	res://assets/sprites/items/cheese.png	-	-	self	0	no	-	0	0	0	-	-	-	eat:cond.nourished:12	A rich wedge of cheese, crumbly and filling.
+skill.use.eat_raw_meat	Eat	-	-	-	-	-	res://assets/sprites/items/raw_meat.png	-	-	self	0	no	-	0	0	0	-	-	-	eat:cond.nourished:15	A slab of fresh game, tough but nourishing.

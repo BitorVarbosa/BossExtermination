@@ -43,7 +43,7 @@ static func skill_of(ctx: TablesContext, row: Dictionary) -> SkillDef:
 	skill.id = StringName(Reader.cell(row, "id"))
 	skill.display_name = Reader.cell(row, "name")
 	skill.description = Reader.cell(row, "description")
-	skill.icon = ctx.tex(Reader.cell(row, "icon"), where)
+	skill.icon = be_tex(ctx, Reader.cell(row, "icon"), where)
 	if skill.icon == null:
 		ctx.errors.append("%s: %s needs an icon" % [where, skill.id])
 	var aim_word := Reader.cell(row, "aim")
@@ -81,7 +81,7 @@ static func skill_of(ctx: TablesContext, row: Dictionary) -> SkillDef:
 				ctx.errors.append("%s: unknown flag '%s'" % [where, flag])
 	var projectile := Reader.cell(row, "projectile")
 	if not projectile.is_empty():
-		skill.projectile = ctx.tex(projectile, where)
+		skill.projectile = be_tex(ctx, projectile, where)
 	var impact := Reader.cell(row, "impact")
 	if not impact.is_empty():
 		skill.impact = ctx.tex(impact, where)
@@ -180,7 +180,26 @@ static func _effect(ctx: TablesContext, part: Dictionary, where: String) -> Skil
 			heal.number_color = HealEffect.DEFAULT_COLOR
 			return heal
 		"blink":
-			return BlinkEffect.new()
+			# BE phase B2 (GDD §8.4): "blink:onto:leap" lands on the aim and replays as a leap.
+			var blink := BlinkEffect.new()
+			blink.onto_aim = args.has("onto")
+			blink.motion = BlinkEffect.MOTION_LEAP if args.has("leap") else BlinkEffect.MOTION_TELEPORT
+			return blink
+		"dash":
+			# BE phase B2 (GDD §8.4): Charge's path-checked move.
+			return DashEffect.new()
+		"recall":
+			# BE phase B2 (GDD §8.4): the Scroll of Recall's teleport to a known destination.
+			return RecallEffect.new()
+		"eat":
+			# BE phase B2 (GDD §7.11, §9.10): "eat:cond.nourished:15" adds 15 % of Max HP to the Nourished pool.
+			if args.size() < 2:
+				ctx.errors.append("%s: eat needs a condition and a percent (eat:cond.nourished:15)" % where)
+				return null
+			var food := NourishEffect.new()
+			food.condition = ctx.def(StringName(args[0]), &"ConditionDef", where) as ConditionDef
+			food.percent = ctx.num(args[1], where)
+			return food
 		"swap":
 			return SwapPositionsEffect.new()
 		"push":
@@ -298,6 +317,9 @@ static func _predicate(ctx: TablesContext, row: Dictionary) -> TargetPredicate:
 			return CorpsePredicate.new()
 		"empty":
 			return EmptyCellPredicate.new()
+		# BE phase B2 (GDD §8.4): the Scroll of Recall's known destinations.
+		"recall":
+			return RecallPredicate.new()
 	ctx.errors.append("%s: unknown predicate '%s'" % [Reader.where(row), Reader.cell(row, "predicate")])
 	return null
 
@@ -317,3 +339,19 @@ static func _color(ctx: TablesContext, row: Dictionary, effects: Array[SkillEffe
 			return HealEffect.DEFAULT_COLOR
 	return Color.WHITE
 
+
+
+## BE phase B2 (GDD §17.1): a skill's texture: BE's own art (a full res:// path under res://assets/icons/ or
+## res://assets/sprites/: ability symbols, item drawings) loads as it is, at its own size; anything else is a DCSS tile
+## through the context's checked loader (32x32).
+static func be_tex(ctx: TablesContext, rel: String, where: String) -> Texture2D:
+	var be_icon := rel.begins_with("res://assets/icons/") and not rel.begins_with("res://assets/icons/skills/")
+	if be_icon or rel.begins_with("res://assets/sprites/"):
+		if not ResourceLoader.exists(rel):
+			ctx.errors.append("%s: missing texture %s" % [where, rel])
+			return null
+		var texture := ResourceLoader.load(rel) as Texture2D
+		if texture == null:
+			ctx.errors.append("%s: not a texture: %s" % [where, rel])
+		return texture
+	return ctx.tex(rel, where)

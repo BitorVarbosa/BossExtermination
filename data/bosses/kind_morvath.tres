@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/morvath.png" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+kind_tag = &"enemy"
+portrait = ExtResource("1")
+leaves_corpse = false
+lore = "The island's last king would not stay buried. From a throne of hooded statues he calls the dead out of every grave."
+family = &"undead"
+id = &"kind.morvath"
+display_name = "Morvath"
+description = "A lich on a throne of hooded statues, crowned in grave-light."
