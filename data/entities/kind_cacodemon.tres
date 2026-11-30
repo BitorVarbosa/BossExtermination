@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/demons/cacodemon.png" id="1_duwh3"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_rqfff"]
+
+[resource]
+script = ExtResource("2_rqfff")
+kind_tag = &"enemy"
+portrait = ExtResource("1_duwh3")
+lore = "It whispers your name in a voice not its own."
+family = &"demons"
+tier = 4
+id = &"kind.cacodemon"
+display_name = "Cacodemon"
+description = "A floating horror of eyes and gnashing maws."

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="HealerBehavior" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_healally.tres" id="1_iekyh"]
+[ext_resource type="Script" path="res://scripts/core/ai/behaviors/healer_behavior.gd" id="2_soumm"]
+
+[resource]
+script = ExtResource("2_soumm")
+heal_skill = ExtResource("1_iekyh")

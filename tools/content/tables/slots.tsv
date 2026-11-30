@@ -1,0 +1,110 @@
+# The item types of items.tsv (DECISIONS CU13, CU25, CU53, AT16): the type word, the slot, the Market category, the power
+# band (bands.tsv), the skills every base of the type grants (a basic attack, C3, or a launcher's shot), the attribute
+# a weapon type's strikes scale with (AT6) and the stats it grants at each rarity. Columns and syntax: README.md here.
+# Weapons by weight: light +1/+3/+5/+7 Attack, medium +2/+4/+6/+8, heavy +3/+5/+7/+9; two-handed ones are heavy and
+# add Strength; launchers grant Dexterity (their shot is not a basic attack, so Attack would add nothing, G7).
+# Milestone 17 step 2 (AT16): daggers, rapiers, whips and launchers scale with Dexterity, the rest with Strength;
+# daggers add Crit Chance 2..6 %, axes Crit Damage 10..30 % (side stats: the attack band counts Attack only).
+# Milestone 22 step 4 (DECISIONS LV16 to LV18): `weight` (a striking type's Attack factor: its Attack at each rarity is
+# GearRules' Basic number, the cells above only place the value), `requires` (the attribute a worn type needs),
+# `grades` (LV18's families; blowguns DEX B) and `health` (an armour type's Max Health basis, its former Uncommon number).
+# Milestone 22 step 5 (DECISIONS LV22): launchers are weapons: their `weight` sets their Attack (bows medium, crossbows
+# heavy "with more Attack", slings light and the greatsling medium, blowguns light), which their shot adds; `spell`
+# (`yes`: a magic staff) makes a type's first Spell Power its quality's Attack (3 at Basic), not the rarity cell's.
+type	word	slot	category	band	skills	attribute	common	uncommon	rare	epic	legendary	stack	weight	requires	grades	health	spell
+dagger	Dagger	main	weapon	attack	skill.daggerbasic	dex	attack:1; crit:0.02	attack:3; crit:0.03	attack:5; crit:0.04	attack:7; crit:0.05	attack:9; crit:0.06		light	dex	dex:A	-
+rapier	Sword	main	weapon	attack	skill.daggerbasic	dex	attack:2	attack:4	attack:6	attack:8	attack:10		medium	dex	dex:B	-
+sword	Sword	main	weapon	attack	skill.swordbasic	str	attack:2	attack:4	attack:6	attack:8	attack:10		medium	str	str:B	-
+heavy_sword	Sword	main	weapon	attack	skill.swordbasic	str	attack:3	attack:5	attack:7	attack:9	attack:11		heavy	str	str:B	-
+great_sword	Sword	two	weapon	attack	skill.swordbasic	str	attack:3; str:1	attack:5; str:1	attack:7; str:2	attack:9; str:2	attack:11; str:3		heavy	str	str:A	-
+light_axe	Axe	main	weapon	attack	skill.axebasic	str	attack:1; critdmg:0.1	attack:3; critdmg:0.15	attack:5; critdmg:0.2	attack:7; critdmg:0.25	attack:9; critdmg:0.3		light	str	str:B	-
+axe	Axe	main	weapon	attack	skill.axebasic	str	attack:2; critdmg:0.1	attack:4; critdmg:0.15	attack:6; critdmg:0.2	attack:8; critdmg:0.25	attack:10; critdmg:0.3		medium	str	str:B	-
+heavy_axe	Axe	main	weapon	attack	skill.axebasic	str	attack:3; critdmg:0.1	attack:5; critdmg:0.15	attack:7; critdmg:0.2	attack:9; critdmg:0.25	attack:11; critdmg:0.3		heavy	str	str:B	-
+great_axe	Axe	two	weapon	attack	skill.axebasic	str	attack:3; str:1; critdmg:0.1	attack:5; str:1; critdmg:0.15	attack:7; str:2; critdmg:0.2	attack:9; str:2; critdmg:0.25	attack:11; str:3; critdmg:0.3		heavy	str	str:A	-
+club	Club	main	weapon	attack	skill.macebasic	str	attack:1	attack:3	attack:5	attack:7	attack:9		light	str	str:B	-
+mace	Mace	main	weapon	attack	skill.macebasic	str	attack:2	attack:4	attack:6	attack:8	attack:10		medium	str	str:B	-
+heavy_mace	Mace	main	weapon	attack	skill.macebasic	str	attack:3	attack:5	attack:7	attack:9	attack:11		heavy	str	str:B	-
+flail	Flail	main	weapon	attack	skill.macebasic	str	attack:2	attack:4	attack:6	attack:8	attack:10		medium	str	str:B	-
+heavy_flail	Flail	main	weapon	attack	skill.macebasic	str	attack:3	attack:5	attack:7	attack:9	attack:11		heavy	str	str:B	-
+great_flail	Flail	two	weapon	attack	skill.macebasic	str	attack:3; str:1	attack:5; str:1	attack:7; str:2	attack:9; str:2	attack:11; str:3		heavy	str	str:A	-
+hammer	Hammer	main	weapon	attack	skill.macebasic	str	attack:2	attack:4	attack:6	attack:8	attack:10		medium	str	str:B	-
+great_hammer	Hammer	two	weapon	attack	skill.macebasic	str	attack:3; str:1	attack:5; str:1	attack:7; str:2	attack:9; str:2	attack:11; str:3		heavy	str	str:A	-
+great_club	Club	two	weapon	attack	skill.macebasic	str	attack:3; str:1	attack:5; str:1	attack:7; str:2	attack:9; str:2	attack:11; str:3		heavy	str	str:A	-
+spear	Spear	main	weapon	attack	skill.spearbasic	str	attack:2	attack:4	attack:6	attack:8	attack:10		medium	str	str:C; dex:C	-
+polearm	Polearm	two	weapon	attack	skill.spearbasic	str	attack:3; str:1	attack:5; str:1	attack:7; str:2	attack:9; str:2	attack:11; str:3		heavy	str	str:C; dex:C	-
+bladed_polearm	Polearm	two	weapon	attack	skill.axebasic	str	attack:3; str:1	attack:5; str:1	attack:7; str:2	attack:9; str:2	attack:11; str:3		heavy	str	str:C; dex:C	-
+scythe	Scythe	two	weapon	attack	skill.axebasic	str	attack:3; str:1	attack:5; str:1	attack:7; str:2	attack:9; str:2	attack:11; str:3		heavy	str	str:C; dex:C	-
+whip	Whip	main	weapon	attack	skill.whipbasic	dex	attack:1	attack:3	attack:5	attack:7	attack:9		light	dex	dex:B	-
+quarterstaff	Quarterstaff	two	weapon	attack	skill.macebasic	str	attack:2; int:1	attack:4; int:1	attack:6; int:2	attack:8; int:2	attack:10; int:3		heavy	str	str:C; int:D	-
+short_bow	Bow	two	weapon	launcher	skill.shoot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		medium	dex	dex:A	-
+long_bow	Bow	two	weapon	launcher	skill.shootlong	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		medium	dex	dex:A	-
+crossbow	Crossbow	two	weapon	launcher	skill.bolt_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		heavy	dex	dex:D	-
+hand_crossbow	Crossbow	main	weapon	launcher	skill.bolt_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		heavy	dex	dex:D	-
+sling	Sling	main	weapon	launcher	skill.sling_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		light	dex	dex:C; str:D	-
+greatsling	Sling	two	weapon	launcher	skill.sling_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		medium	dex	dex:C; str:D	-
+blowgun	Blowgun	main	weapon	launcher	skill.needle_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		light	dex	dex:B	-
+# Armour (step 3 slice 2): body armour by weight (Max Health in the chest band; robes trade it for Intellect and Max
+# Mana), the other pieces in the armour band with Dexterity, Attack or Strength beside it; wizard hats by Intellect.
+# Milestone 17 step 2 (AT16): Armour by weight (robes 0, light 1/1/2/2/3, mail and dragon scales 2/2/3/3/4, heavy
+# 3/3/4/4/5; bucklers, helmets and greaves 1, shields 1 then 2, tower shields 2), paid for in Max Health (the chest and
+# armour bands count a point as 2); Evasion 2..6 % instead of the Dexterity point on light armour, cloaks, boots and
+# bucklers, -3 % instead of -1 Dexterity on heavy armour and tower shields; robes and wizard hats add Spell Power,
+# robes Mana Regen (side stats: the mind band counts Intellect only).
+robe	Robe	chest	armour	mind	-	-	maxhp:3; int:1; maxmana:3; manareg:0.5	maxhp:5; int:2; maxmana:5; spell:1; manareg:1	maxhp:8; int:3; maxmana:8; spell:2; manareg:1	maxhp:10; int:4; maxmana:10; spell:3; manareg:1.5	maxhp:14; int:5; maxmana:12; spell:4; manareg:2		-	int	-	5
+light_armour	Armour	chest	armour	chest	-	-	maxhp:3; armour:1; evasion:0.02	maxhp:8; armour:1; evasion:0.03	maxhp:12; armour:2; evasion:0.04	maxhp:18; armour:2; evasion:0.05	maxhp:22; armour:3; evasion:0.06		-	dex	-	8
+mail	Armour	chest	armour	chest	-	-	maxhp:2; armour:2	maxhp:8; armour:2	maxhp:13; armour:3	maxhp:19; armour:3	maxhp:23; armour:4		-	dex	-	8
+heavy_armour	Armour	chest	armour	chest	-	-	maxhp:2; armour:3; evasion:-0.03	maxhp:8; armour:3; evasion:-0.03	maxhp:14; armour:4; evasion:-0.03	maxhp:20; armour:4; evasion:-0.03	maxhp:24; armour:5; evasion:-0.03		-	str	-	8
+dragon_armour	Armour	chest	armour	chest	-	-	maxhp:1; armour:2	maxhp:6; armour:2	maxhp:10; armour:3	maxhp:16; armour:3	maxhp:20; armour:4		-	dex	-	6
+cap	Hat	head	armour	armour	-	-	maxhp:2; dex:1	maxhp:4; dex:1	maxhp:6; dex:2	maxhp:8; dex:2	maxhp:12; dex:3		-	dex	-	4
+wizard_hat	Hat	head	armour	mind	-	-	int:1; maxmana:2	int:2; maxmana:3; spell:1	int:3; maxmana:5; spell:2	int:4; maxmana:6; spell:2	int:5; maxmana:8; spell:3		-	int	-	-
+helmet	Helmet	head	armour	armour	-	-	maxhp:2; armour:1	maxhp:4; armour:1	maxhp:6; armour:1	maxhp:8; armour:1	maxhp:12; armour:1		-	str	-	4
+buckler	Shield	off	armour	armour	-	-	armour:1; evasion:0.02	maxhp:2; armour:1; evasion:0.03	maxhp:4; armour:1; evasion:0.04	maxhp:6; armour:1; evasion:0.05	maxhp:10; armour:1; evasion:0.06		-	str	-	2
+shield	Shield	off	armour	armour	-	-	maxhp:2; armour:1	maxhp:4; attack:1; armour:1	maxhp:6; attack:1; armour:1	maxhp:6; attack:2; armour:2	maxhp:10; attack:3; armour:2		-	str	-	4
+tower_shield	Shield	off	armour	armour	-	-	maxhp:1; armour:2; evasion:-0.03	maxhp:4; armour:2; evasion:-0.03	maxhp:6; attack:1; armour:2; evasion:-0.03	maxhp:8; attack:1; armour:2; evasion:-0.03	maxhp:12; attack:2; armour:2; evasion:-0.03		-	str	-	4
+cloak	Cloak	cape	armour	armour	-	-	maxhp:2; evasion:0.02	maxhp:4; evasion:0.03	maxhp:6; evasion:0.04	maxhp:8; evasion:0.05	maxhp:12; evasion:0.06		-	dex	-	4
+gloves	Gloves	gloves	armour	armour	-	-	maxhp:2; dex:1	maxhp:4; dex:1	maxhp:6; dex:2	maxhp:8; dex:2	maxhp:12; dex:3		-	dex	-	4
+gauntlets	Gauntlets	gloves	armour	armour	-	-	maxhp:2; attack:1	maxhp:4; attack:1	maxhp:6; attack:2	maxhp:8; attack:2	maxhp:12; attack:3		-	str	-	4
+boots	Boots	boots	armour	armour	-	-	maxhp:2; evasion:0.02	maxhp:4; evasion:0.03	maxhp:6; evasion:0.04	maxhp:8; evasion:0.05	maxhp:12; evasion:0.06		-	dex	-	4
+greaves	Boots	boots	armour	armour	-	-	maxhp:2; armour:1	maxhp:4; armour:1	maxhp:6; str:1; armour:1	maxhp:8; str:1; armour:1	maxhp:12; str:2; armour:1		-	str	-	4
+# Jewellery (step 3 slice 3): one stat from Common, a second from Rare (CU56); warding, shielding and mending jewels
+# grant a little Max Health and carry their passive or stat (items.tsv), so they have no band. Milestone 17 step 2
+# (AT16): the jewels of Vitality grant Vitality (the vitality band) instead of Max Health.
+ring_might	Ring	ring	jewellery	might	-	-	str:1	str:2	str:3; attack:1	str:4; attack:2	str:5; attack:3		-	-	-	-
+ring_agility	Ring	ring	jewellery	agility	-	-	dex:1	dex:2	dex:3; attack:1	dex:4; attack:2	dex:5; attack:3		-	-	-	-
+ring_mind	Ring	ring	jewellery	mind	-	-	int:1	int:2	int:3; maxmana:3	int:4; maxmana:5	int:5; maxmana:8		-	-	-	-
+ring_vitality	Ring	ring	jewellery	vitality	-	-	vit:1	vit:2	vit:3; str:1	vit:4; str:2	vit:5; str:3		-	-	-	-
+ring_power	Ring	ring	jewellery	mana	-	-	maxmana:3	maxmana:5	maxmana:8; int:1	maxmana:10; int:2	maxmana:14; int:3		-	-	-	-
+ring_fury	Ring	ring	jewellery	fury	-	-	attack:1	attack:2	attack:3; str:1	attack:4; str:2	attack:5; str:3		-	-	-	-
+ring_ward	Ring	ring	jewellery	-	-	-	maxhp:2	maxhp:3	maxhp:4	maxhp:5	maxhp:8		-	-	-	-
+ring_wizardry	Ring	ring	jewellery	mind	-	-	int:1; maxmana:2	int:2; maxmana:3	int:3; maxmana:5	int:4; maxmana:8	int:5; maxmana:10		-	-	-	-
+amulet_might	Amulet	necklace	jewellery	might	-	-	str:1	str:2	str:3; attack:1	str:4; attack:2	str:5; attack:3		-	-	-	-
+amulet_agility	Amulet	necklace	jewellery	agility	-	-	dex:1	dex:2	dex:3; attack:1	dex:4; attack:2	dex:5; attack:3		-	-	-	-
+amulet_mind	Amulet	necklace	jewellery	mind	-	-	int:1	int:2	int:3; maxmana:3	int:4; maxmana:5	int:5; maxmana:8		-	-	-	-
+amulet_vitality	Amulet	necklace	jewellery	vitality	-	-	vit:1	vit:2	vit:3; str:1	vit:4; str:2	vit:5; str:3		-	-	-	-
+amulet_power	Amulet	necklace	jewellery	mana	-	-	maxmana:3	maxmana:5	maxmana:8; int:1	maxmana:10; int:2	maxmana:14; int:3		-	-	-	-
+amulet_fury	Amulet	necklace	jewellery	fury	-	-	attack:1	attack:2	attack:3; str:1	attack:4; str:2	attack:5; str:3		-	-	-	-
+amulet_ward	Amulet	necklace	jewellery	-	-	-	maxhp:2	maxhp:3	maxhp:4	maxhp:5	maxhp:8		-	-	-	-
+# Arcana (step 4 slice 1, CU57): a tome teaches its spell, a wand or a curio casts it for mana and is never used up
+# (all three placed in the value band by their spell's mana, the spell band); staves are either-hand weapons that
+# grant a spell and Intellect, rods off-hand foci that grant a spell and Max Mana (items.tsv's skill column).
+# Milestone 22 step 5 (DECISIONS LV23): a manual is the book of a technique (Strength or Dexterity by its circle).
+# Milestone 17 step 2 (AT16): staves add Spell Power (they strike with nothing of their own, so they name no
+# attribute: their holder strikes with Strength), rods add Mana Regen (side stats).
+tome	Book	book	arcana	spell	-	-	-	-	-	-	-	-	-	-	-	-
+manual	Manual	book	arcana	spell	-	-	-	-	-	-	-	-	-	-	-	-
+wand	Wand	wand	arcana	spell	-	-	-	-	-	-	-	-	-	-	-	-
+curio	Curio	wand	arcana	spell	-	-	-	-	-	-	-	-	-	-	-	-
+magic_staff	Staff	either	weapon	mind	-	-	int:1; maxmana:2	int:2; maxmana:3; spell:2	int:3; maxmana:5; spell:2	int:4; maxmana:6; spell:3	int:5; maxmana:8; spell:4	-	-	int	-	-	yes
+rod	Rod	off	arcana	mana	-	-	maxmana:3; manareg:0.5	maxmana:5; manareg:1	maxmana:8; int:1; manareg:1	maxmana:10; int:2; manareg:1.5	maxmana:14; int:3; manareg:2	-	-	int	-	-
+# Consumables and valuables (step 4 slice 2, CU59): used up by their cast (a potion is drunk, a scroll read, a throwing
+# stack thrown one at a time, food eaten) and stacking to their stack column; valuables only sell. No stats, no band:
+# their values are the rows' own (supplies stay cheap whatever their rarity, valuables lie in their rarity's band).
+potion	Potion	potion	supply	-	-	-	-	-	-	-	-	5	-	-	-	-
+scroll	Scroll	scroll	supply	-	-	-	-	-	-	-	-	5	-	-	-	-
+food	Food	food	supply	-	-	-	-	-	-	-	-	9	-	-	-	-
+dart	Dart	throw	supply	-	-	-	-	-	-	-	-	10	-	-	-	-
+stone	Stone	throw	supply	-	-	-	-	-	-	-	-	10	-	-	-	-
+tomahawk	Tomahawk	throw	supply	-	-	-	-	-	-	-	-	10	-	-	-	-
+net	Net	throw	supply	-	-	-	-	-	-	-	-	5	-	-	-	-
+valuable	Valuable	valuable	valuable	-	-	-	-	-	-	-	-	99	-	-	-	-
+box	Box	box	valuable	-	-	-	-	-	-	-	-	10	-	-	-	-

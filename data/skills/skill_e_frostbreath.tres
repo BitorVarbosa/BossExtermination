@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1_0yxc2"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_h87tm"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_oo51j"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_gjgn7"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_8wwbx"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_evi14"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/monster/cold_breath.png" id="7_worq7"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/cloud_cold_0.png" id="8_ttmqi"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_24t2k"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_n8mms"]
+
+[sub_resource type="Resource" id="Resource_kx6ot"]
+script = ExtResource("1_0yxc2")
+
+[sub_resource type="Resource" id="Resource_2wghg"]
+script = ExtResource("3_oo51j")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_wcrnv"]
+script = ExtResource("5_8wwbx")
+base_damage = 9.0
+element = ExtResource("4_gjgn7")
+
+[sub_resource type="Resource" id="Resource_iqj8e"]
+script = ExtResource("10_n8mms")
+max_range = 5
+requires_los = true
+
+[resource]
+script = ExtResource("9_24t2k")
+cooldown_turns = 1
+targeting = SubResource("Resource_iqj8e")
+aoe = SubResource("Resource_kx6ot")
+crit_chance = 0.05
+effects = Array[ExtResource("2_h87tm")]([SubResource("Resource_2wghg"), SubResource("Resource_wcrnv")])
+projectile = ExtResource("8_ttmqi")
+cast_color = Color(0.5, 0.8, 1, 1)
+id = &"skill.e.frostbreath"
+display_name = "Frost Breath"
+description = "A blast of breath cold enough to crack stone."
+icon = ExtResource("7_worq7")

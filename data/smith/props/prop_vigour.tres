@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PropertyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/smith/property_def.gd" id="1_prop"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/misc/brands/bottom_right/i-heal-wounds_new.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_prop")
+affix = 1
+categories = PackedInt32Array(1)
+effect = 0
+stat = ExtResource("2_stat")
+values = PackedFloat64Array(3, 5, 8, 12, 16)
+share_percent = PackedFloat64Array(10, 15, 20, 25, 30)
+weight = 10.0
+id = &"prop.vigour"
+display_name = "of Vigour"
+icon = ExtResource("3_icon")
+description = "A heartening weapon: more health while it is held."

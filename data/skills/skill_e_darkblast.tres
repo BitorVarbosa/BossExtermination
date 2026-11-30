@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1_nwio3"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_m8es1"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_4ixk6"]
+[ext_resource type="Resource" path="res://data/stats/element_shadow.tres" id="4_q38df"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_tm4ue"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_d7bqi"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/necromancy/symbol_of_torment_new.png" id="7_r2oiw"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/cloud_neg_1.png" id="8_spxmk"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_p0wj7"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_uirm8"]
+
+[sub_resource type="Resource" id="Resource_o0ktp"]
+script = ExtResource("1_nwio3")
+
+[sub_resource type="Resource" id="Resource_yc6ob"]
+script = ExtResource("3_4ixk6")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_f6fw4"]
+script = ExtResource("5_tm4ue")
+base_damage = 9.0
+element = ExtResource("4_q38df")
+
+[sub_resource type="Resource" id="Resource_rmd8l"]
+script = ExtResource("10_uirm8")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("9_p0wj7")
+cooldown_turns = 1
+targeting = SubResource("Resource_rmd8l")
+aoe = SubResource("Resource_o0ktp")
+crit_chance = 0.05
+effects = Array[ExtResource("2_m8es1")]([SubResource("Resource_yc6ob"), SubResource("Resource_f6fw4")])
+projectile = ExtResource("8_spxmk")
+cast_color = Color(0.55, 0.4, 0.8, 1)
+id = &"skill.e.darkblast"
+display_name = "Dark Blast"
+description = "A burst of shadow that swallows the light."
+icon = ExtResource("7_r2oiw")

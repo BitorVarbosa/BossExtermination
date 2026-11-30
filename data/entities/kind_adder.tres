@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/animals/adder.png" id="1_xhe1b"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_g86ud"]
+
+[resource]
+script = ExtResource("2_g86ud")
+kind_tag = &"enemy"
+portrait = ExtResource("1_xhe1b")
+lore = "Its bite festers long after the fangs are gone."
+family = &"snakes"
+tier = 1
+id = &"kind.adder"
+display_name = "Adder"
+description = "A venomous snake that strikes and recoils."

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_uqvf1"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_edkv3"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_a8b13"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_k8o8a"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_8ld1u"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_uvjcn"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_aimedshot.png" id="7_1y53y"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/dart_2.png" id="8_xfsjx"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_46han"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_jbj67"]
+
+[sub_resource type="Resource" id="Resource_2px7t"]
+script = ExtResource("1_uqvf1")
+
+[sub_resource type="Resource" id="Resource_uxslp"]
+script = ExtResource("3_a8b13")
+projectile_tag = &"arrow"
+
+[sub_resource type="Resource" id="Resource_x0grn"]
+script = ExtResource("5_8ld1u")
+base_damage = 7.0
+element = ExtResource("4_k8o8a")
+
+[sub_resource type="Resource" id="Resource_tlnqn"]
+script = ExtResource("10_jbj67")
+max_range = 8
+requires_los = true
+
+[resource]
+script = ExtResource("9_46han")
+scaling = 2
+mana_cost = 2
+cooldown_turns = 2
+targeting = SubResource("Resource_tlnqn")
+aoe = SubResource("Resource_2px7t")
+crit_chance = 0.3
+effects = Array[ExtResource("2_edkv3")]([SubResource("Resource_uxslp"), SubResource("Resource_x0grn")])
+projectile = ExtResource("8_xfsjx")
+circle = 1
+technique = true
+technique_factor = 1.4
+id = &"skill.aimedshot"
+display_name = "Aimed Shot"
+description = "A held breath, a long aim, an arrow through the gap in the armour."
+icon = ExtResource("7_1y53y")

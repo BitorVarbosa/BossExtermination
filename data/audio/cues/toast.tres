@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/kenney_interface/bong_001.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"toast"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = 0.0
+pitch_jitter = 0.04
+bus = &"Interface"
+cooldown = 0.15
+max_voices = 2
+pans = false

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LevelCurve" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/level_curve.gd" id="1_pcgx5"]
+
+[resource]
+script = ExtResource("1_pcgx5")
+base_xp = 1000
+growth = 1.07

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GeneratorConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/generator_config.gd" id="1_vcjfq"]
+
+[resource]
+script = ExtResource("1_vcjfq")
+width = 40
+height = 40
+max_depth = 5

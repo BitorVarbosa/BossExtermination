@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_ymyex"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_e6nn1"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_4kom2"]
+[ext_resource type="Resource" path="res://data/stats/element_fire.tres" id="4_1ek6e"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="5_bd02m"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="6_qyp8c"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_ipot7"]
+
+[sub_resource type="Resource" id="Resource_7gxoy"]
+script = ExtResource("3_4kom2")
+element = ExtResource("4_1ek6e")
+value = 0.8
+
+[sub_resource type="Resource" id="Resource_eanca"]
+script = ExtResource("6_qyp8c")
+stat = ExtResource("1_ymyex")
+value = 40.0
+
+[sub_resource type="Resource" id="Resource_0q2xb"]
+script = ExtResource("6_qyp8c")
+stat = ExtResource("2_e6nn1")
+
+[sub_resource type="Resource" id="Resource_52jt0"]
+script = ExtResource("6_qyp8c")
+stat = ExtResource("7_ipot7")
+
+[resource]
+script = ExtResource("5_bd02m")
+stats = Array[ExtResource("6_qyp8c")]([SubResource("Resource_eanca"), SubResource("Resource_0q2xb"), SubResource("Resource_52jt0")])
+resistances = Array[ExtResource("3_4kom2")]([SubResource("Resource_7gxoy")])
+max_health_stat = ExtResource("1_ymyex")
+max_mana_stat = ExtResource("2_e6nn1")
+id = &"statblock.firedrake"
+display_name = "Fire Drake"

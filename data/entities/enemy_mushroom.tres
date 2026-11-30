@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_7c54n"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_wanderer.tres" id="2_dr8a4"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_r0yum"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_uhd1j"]
+[ext_resource type="Resource" path="res://data/entities/kind_mushroom.tres" id="5_kskit"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_gjyrr"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_2dw0m"]
+[ext_resource type="Resource" path="res://data/stats/statblock_mushroom.tres" id="8_ewtjr"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/fungi_plants/wandering_mushroom_new.png" id="9_ry033"]
+
+[resource]
+script = ExtResource("7_2dw0m")
+kind = ExtResource("5_kskit")
+texture = ExtResource("9_ry033")
+stat_block = ExtResource("8_ewtjr")
+basic_skill = ExtResource("1_7c54n")
+behavior = ExtResource("2_dr8a4")
+xp_reward = 12
+drop_item = ExtResource("3_r0yum")
+drop_count = 4
+threat = 5
+level_min = 5
+level_max = 9
+id = &"enemy.mushroom"
+display_name = "Wandering Mushroom"
+description = "An ambulatory fungus that bumbles about."

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_8vn3m"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_rcmvq"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_0eput"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="4_noofg"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="5_rn513"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="6_70tre"]
+
+[sub_resource type="Resource" id="Resource_qdlcu"]
+script = ExtResource("5_rn513")
+stat = ExtResource("1_8vn3m")
+value = 10.0
+
+[sub_resource type="Resource" id="Resource_rdqll"]
+script = ExtResource("5_rn513")
+stat = ExtResource("2_rcmvq")
+
+[sub_resource type="Resource" id="Resource_80kxx"]
+script = ExtResource("5_rn513")
+stat = ExtResource("6_70tre")
+
+[resource]
+script = ExtResource("4_noofg")
+stats = Array[ExtResource("5_rn513")]([SubResource("Resource_qdlcu"), SubResource("Resource_rdqll"), SubResource("Resource_80kxx")])
+max_health_stat = ExtResource("1_8vn3m")
+max_mana_stat = ExtResource("2_rcmvq")
+id = &"statblock.rat2"
+display_name = "Giant Rat"

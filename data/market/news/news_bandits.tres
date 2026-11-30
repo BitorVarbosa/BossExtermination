@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MarketNewsDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/market/market_news_def.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+short_name = "Bandits on the road"
+weight = 10.0
+percent = 10
+categories = PackedInt32Array(1, 2, 3, 4)
+extra_slot = false
+effect = "all goods +10%"
+id = &"news.bandits"
+display_name = "Bandits on the road"
+description = "Bandits on the road: every good costs more today, and the Market pays more for them."

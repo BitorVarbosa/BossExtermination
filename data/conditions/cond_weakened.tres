@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ConditionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/condition_effect.gd" id="1_q7i8a"]
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/stat_modifier_condition_effect.gd" id="2_x8t6u"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="3_bdwao"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/necromancy/agony_new.png" id="4_c2cth"]
+[ext_resource type="Script" path="res://scripts/core/defs/condition_def.gd" id="5_kcbnx"]
+[ext_resource type="Texture2D" path="res://assets/dcss/misc/brands/top_right/drain.png" id="badge_1"]
+
+[sub_resource type="Resource" id="Resource_qqfc2"]
+script = ExtResource("2_x8t6u")
+stat = ExtResource("3_bdwao")
+value_per_stack = -1.0
+
+[resource]
+script = ExtResource("5_kcbnx")
+max_stacks = 5
+effects = Array[ExtResource("1_q7i8a")]([SubResource("Resource_qqfc2")])
+color = Color(0.78, 0.66, 0.43, 1)
+skip_first_decay = true
+id = &"cond.weakened"
+display_name = "Weakened"
+description = "Sapped of strength: every blow lands softer."
+icon = ExtResource("4_c2cth")
+badge = ExtResource("badge_1")

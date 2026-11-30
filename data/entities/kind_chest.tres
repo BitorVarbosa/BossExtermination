@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/chest_2_closed.png" id="1_gspf6"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_b8a82"]
+
+[resource]
+script = ExtResource("2_b8a82")
+kind_tag = &"prop"
+portrait = ExtResource("1_gspf6")
+leaves_corpse = false
+id = &"kind.chest"
+display_name = "Chest"
+description = "A sturdy wooden chest. Open it to claim what lies inside."

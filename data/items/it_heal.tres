@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_e8nvw"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_2l7mt"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/usable_facet.gd" id="3_u2wff"]
+[ext_resource type="Resource" path="res://data/skills/skill_potionheal.tres" id="4_5duqt"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/potion/ruby_new.png" id="5_mw1aa"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_o48sw"]
+
+[sub_resource type="Resource" id="Resource_l4c2c"]
+script = ExtResource("2_2l7mt")
+max_stack = 5
+
+[sub_resource type="Resource" id="Resource_6ucyu"]
+script = ExtResource("3_u2wff")
+use_skill = ExtResource("4_5duqt")
+
+[resource]
+script = ExtResource("6_o48sw")
+type_name = "Potion"
+category = 5
+value = 12
+facets = Array[ExtResource("1_e8nvw")]([SubResource("Resource_l4c2c"), SubResource("Resource_6ucyu")])
+id = &"it.heal"
+display_name = "Potion of Healing"
+description = "A ruby-red draught that knits torn flesh."
+icon = ExtResource("5_mw1aa")

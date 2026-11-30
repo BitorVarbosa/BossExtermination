@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"trap_dart"
+count = Vector2i(5, 6)
+speed = Vector2(15, 35)
+spread = 360
+drag = 3
+life = Vector2(0.25, 0.4)
+radius = 2
+colors = PackedColorArray(0.9137, 0.898, 0.851, 1, 0.6588, 0.6235, 0.5725, 1)

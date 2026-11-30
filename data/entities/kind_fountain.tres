@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/blood_fountain.png" id="1_tile"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_kind"]
+
+[resource]
+script = ExtResource("2_kind")
+kind_tag = &"prop"
+portrait = ExtResource("1_tile")
+leaves_corpse = false
+id = &"kind.fountain"
+display_name = "Cursed fountain"
+description = "Dark red water in an old stone basin. It mends any wound, and takes something in return."

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_pandemonium.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_demon.tres" id="4_summon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_mnoleg.tres" id="10_mnoleg"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(1.0, 0.32, 0.26, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([ExtResource("10_mnoleg")])
+families = PackedStringArray("demons")
+id = &"boss_theme.demon"
+display_name = "Pandemonium"
+description = "The demons' own realm of living flesh: devils answer its call."

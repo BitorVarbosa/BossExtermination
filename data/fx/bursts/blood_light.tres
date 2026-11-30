@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blood_light"
+count = Vector2i(4, 8)
+size = 2
+speed = Vector2(40, 90)
+angle = -60
+spread = 80
+gravity = 260
+drag = 1
+life = Vector2(0.45, 0.7)
+radius = 2
+ground = 12
+colors = PackedColorArray(0.8863, 0.3333, 0.2667, 1, 0.7216, 0.2275, 0.1804, 1, 0.4314, 0.1176, 0.0941, 1)

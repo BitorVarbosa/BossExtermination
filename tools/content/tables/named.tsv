@@ -1,0 +1,102 @@
+# The named forms of champions (DECISIONS CU10, CU66): DCSS's uniques. Columns and syntax: README.md in this folder.
+# Each row writes data/champions/named_<name>.tres (ChampionNameDef); a champion whose kind is of the row's family may
+# wear it (one next_int over the family's forms in table order, after the champion's other draws; step 6 slice 3).
+id	name	family	sprite	lore
+# Vermin, beasts, snakes and the fey.
+named.gastronok	Gastronok the Ponderous	vermin	monster/unique/gastronok_new.png	A giant slug who fancies itself a great wizard.
+named.prince_ribbit	Prince Ribbit	vermin	monster/unique/prince_ribbit.png	A frog who is quite certain he is a prince.
+named.natasha	Natasha	vermin	monster/unique/natasha.png	A witch's black cat with nine lives and no mercy.
+named.nellie	Nellie	beasts	monster/unique/nellie_new.png	An elephant that never forgets, and never forgives.
+named.jormungandr	Jormungandr	snakes	monster/unique/jormungandr.png	A serpent so long its tail lies in another dungeon.
+named.leshy	The Leshy	fey	monster/unique/leshy.png	A spirit of the deep woods with antlers and a mean streak.
+named.psyche	Psyche	fey	monster/unique/psyche_new.png	A fey sorceress whose beauty hides a wicked heart.
+# Goblinoids, orcs and spriggans.
+named.ijyb	Ijyb the Twisted	goblinoids	monster/unique/ijyb_new.png	A twisted little goblin who hates everyone taller than himself.
+named.robin	Robin	goblinoids	monster/unique/robin.png	A goblin captain who leads a gang of cutpurses.
+named.grum	Grum the Hunter	goblinoids	monster/unique/grum.png	A gnoll hunter who never goes anywhere without his hounds.
+named.crazy_yiuf	Crazy Yiuf	goblinoids	monster/unique/crazy_yiuf.png	A gnome who talks to his hat, and sometimes it answers.
+named.sonja	Sonja	goblinoids	monster/unique/sonja_new.png	A kobold assassin with poisoned blades and quick feet.
+named.blork	Blork the Orc	orcs	monster/unique/blork_the_orc_new.png	A fat, lazy orc who is far more dangerous than he looks.
+named.urug	Urug	orcs	monster/unique/urug_new.png	A huge orc warrior with a long hatred of elves.
+named.nergalle	Nergalle	orcs	monster/unique/nergalle_new.png	An orc necromancer who calls the dead to war.
+named.saint_roka	Saint Roka	orcs	monster/unique/saint_roka_new.png	An orc priest-king whose followers die gladly for him.
+named.agnes	Agnes	spriggans	monster/unique/agnes_new.png	A spriggan knight with a long lance and a short temper.
+named.enchantress	The Enchantress	spriggans	monster/unique/enchantress.png	A spriggan sorceress whose charms turn friends into foes.
+# Humans.
+named.terence	Terence	humans	monster/unique/terence_new.png	A fighter who never stops boasting about his old adventures.
+named.jessica	Jessica	humans	monster/unique/jessica_new.png	A young apprentice with a temper and a few nasty spells.
+named.edmund	Edmund	humans	monster/unique/edmund_new.png	A grim swordsman with a long career and short patience.
+named.sigmund	Sigmund	humans	monster/unique/sigmund_new.png	A scythe-wielding necromancer of the old school.
+named.duane	Duane	humans	monster/unique/duane.png	A lucky adventurer, or so he keeps telling himself.
+named.joseph	Joseph	humans	monster/unique/joseph_new.png	A tough adventurer with a sling and a stubborn streak.
+named.eustachio	Eustachio	humans	monster/unique/eustachio_new.png	A dashing duellist who never refuses a challenge.
+named.erica	Erica	humans	monster/unique/erica_new.png	A fire mage who burns her bridges, and her foes.
+named.maurice	Maurice	humans	monster/unique/maurice_new.png	A thief who would steal the boots off your feet.
+named.harold	Harold	humans	monster/unique/harold.png	A bounty hunter who has your face on a poster.
+named.josephine	Josephine	humans	monster/unique/josephine_new.png	A necromancer with an army of the recently deceased.
+named.rupert	Rupert	humans	monster/unique/rupert_new.png	A berserk adventurer who laughs as he fights.
+named.norbert	Norbert	humans	monster/unique/norbert.png	A knight in battered armour who has never once retreated.
+named.norris	Norris	humans	monster/unique/norris.png	A cheerful wanderer who wants peace, or else.
+named.louise	Louise	humans	monster/unique/louise.png	A noble sorceress who expects you to kneel.
+named.frances	Frances	humans	monster/unique/frances.png	A mercenary captain who sells her sword to the highest bidder.
+named.francis	Francis	humans	monster/unique/francis.png	A necromancer who keeps his dead servants very busy.
+named.frederick	Frederick	humans	monster/unique/frederick_new.png	A battlemage who answers every argument with lightning.
+named.kirke	Kirke	humans	monster/unique/kirke_new.png	A witch who turns her enemies into pigs.
+named.donald	Donald	humans	monster/unique/donald_new.png	An adventurer who came for the treasure and stayed for the fight.
+named.margery	Margery	humans	monster/unique/margery_new.png	A warrior who hunts with hell hounds at her heels.
+named.maud	Maud	humans	monster/unique/maud_new.png	A swordswoman on a holy quest, and the quest is you.
+named.michael	Michael	humans	monster/unique/michael.png	A conjurer who builds walls of fire around his foes.
+named.jozef	Jozef	humans	monster/unique/jozef.png	A bounty hunter who has never lost a quarry.
+named.ignacio	Ignacio	humans	monster/unique/ignacio.png	A masked executioner of the Hells' courts.
+# Elves, dwarves and giants, trolls, nagas, merfolk, tengu and centaurs.
+named.fannar	Fannar	elves	monster/unique/fannar.png	A deep elf ice mage who freezes the air with a word.
+named.wiglaf	Wiglaf	giants	monster/unique/wiglaf_new.png	A dwarf warrior with a long beard and longer grudges.
+named.jorgrun	Jorgrun	giants	monster/unique/jorgrun.png	A deep dwarf geomancer who bends the rock to his will.
+named.erolcha	Erolcha	giants	monster/unique/erolcha_new.png	An ogre mage whose spells hit almost as hard as her fists.
+named.polyphemus	Polyphemus	giants	monster/unique/polyphemus_new.png	A cyclops shepherd with a temper and a boulder.
+named.chuck	Chuck	giants	monster/unique/chuck.png	A stone giant who throws boulders with uncanny aim.
+named.antaeus	Antaeus	giants	monster/unique/antaeus.png	A titan of ice, chained in the deep for an old crime.
+named.iron_giant	The Iron Giant	giants	monster/unique/iron_giant.png	A giant of living iron, older than the dungeon itself.
+named.purgy	Purgy	trolls	monster/unique/purgy_new.png	A small troll who eats whatever falls into his pit.
+named.snorg	Snorg	trolls	monster/unique/snorg_new.png	A huge troll who goes berserk at the sight of blood.
+named.aizul	Aizul	nagas	monster/unique/aizul_new.png	A naga sorcerer who wears a crown of living snakes.
+named.vashnia	Vashnia	nagas	monster/unique/vashnia.png	A naga archer whose arrows never seem to miss.
+named.lamia	The Lamia	nagas	monster/unique/lamia.png	The serpent queen, half woman and half snake.
+named.ilsuiw	Ilsuiw	merfolk	monster/unique/ilsuiw_new.png	A siren whose song has drowned a hundred sailors.
+named.sojobo	Sojobo	tengu	monster/unique/sojobo.png	The king of the tengu, master of wind and blade.
+named.nessos	Nessos	centaurs	monster/unique/nessos_new.png	A centaur archer who dips his arrows in poison.
+# Undead, fungi, constructs and holy beings.
+named.murray	Murray	undead	monster/unique/murray.png	A demonic skull with a sharp tongue and sharper teeth.
+named.jory	Jory	undead	monster/unique/jory.png	A vampire knight who drinks only from the brave.
+named.menkaure	Menkaure	undead	monster/unique/menkaure.png	A mummy king who curses all who enter his tomb.
+named.boris	Boris	undead	monster/unique/boris_new.png	A lich who has been killed many times, and always comes back.
+named.dissolution	Dissolution	fungi	monster/unique/dissolution_new.png	A great jelly that worships the god of slime.
+named.royal_jelly	Glorbulus	fungi	monster/unique/royal_jelly.png	A swollen jelly that rules a court of lesser slimes.
+named.roxanne	Roxanne	constructs	monster/unique/roxanne_new.png	A living statue of blue crystal that fires bolts of magic.
+named.mennas	Mennas	holy	monster/unique/mennas.png	A fallen angel who still believes it is righteous.
+# Demons.
+named.grinder	Grinder	demons	monster/unique/grinder_new.png	A tiny shadow demon with a cleaver and a grudge.
+named.azrael	Azrael	demons	monster/unique/azrael.png	A demon of fire who once served a holy order.
+named.giaggostuono	Giaggostuono	demons	monster/unique/giaggostuono.png	A demon of storms whose roar shakes the walls.
+named.mara	Mara	demons	monster/unique/mara.png	A rakshasa lord whose many faces are all lies.
+named.geryon	Geryon	demons	monster/unique/geryon_new.png	A monstrous herdsman of the Hells who blows a great horn.
+named.serpent_of_hell	Ashcoil	demons	monster/unique/serpent_of_hell.png	A burning serpent born in the deep fires.
+named.dispater	Ferrovax	demons	monster/unique/dispater.png	A demon of rust and rivets who hoards the keys of others.
+named.asmodeus	Velkaroth the Gracious	demons	monster/unique/asmodeus.png	A smiling devil in red silks, far too polite to trust.
+named.ereshkigal	Nimuruk	demons	monster/unique/ereshkigal.png	A pale demon who whispers to the dead and is answered.
+named.mnoleg	Oggrimel	demons	monster/unique/mnoleg.png	A shapeless demon of eyes and tentacles, always watching.
+named.lom_lobon	Lom Lobon	demons	monster/unique/lom_lobon.png	A lord of Pandemonium, master of storms and magic.
+named.cerebov	Brazzigor	demons	monster/unique/cerebov.png	A demon in blackened plate, wreathed in a cold dark fire.
+named.gloorx_vloq	Shuvrakk	demons	monster/unique/gloorx_vloq.png	A demon cloaked in shadow that moves of its own accord.
+# Dragons: the Lernaean Hydra, Xtahua and Tiamat in her nine colours.
+named.lernaean_hydra	Hekathys	dragons	monster/unique/lernaean_hydra.png	A hydra that has long since lost count of its heads.
+named.xtahua	Xtahua	dragons	monster/unique/xtahua_new.png	An ancient dragon who burns everything it sees.
+named.tiamat	Tiamat	dragons	monster/unique/tiamat.png	The dragon queen, whose scales change colour with her mood.
+named.tiamat_black	Tiamat the Black	dragons	monster/unique/tiamat_black.png	The dragon queen in black scales, crackling with lightning.
+named.tiamat_green	Tiamat the Green	dragons	monster/unique/tiamat_green.png	The dragon queen in green scales, breathing poison.
+named.tiamat_grey	Tiamat the Grey	dragons	monster/unique/tiamat_grey.png	The dragon queen in grey scales, hard as stone.
+named.tiamat_mottled	Tiamat the Mottled	dragons	monster/unique/tiamat_mottled.png	The dragon queen in mottled scales, spitting sticky fire.
+named.tiamat_pale	Tiamat the Pale	dragons	monster/unique/tiamat_pale.png	The dragon queen in pale scales, wreathed in steam.
+named.tiamat_red	Tiamat the Red	dragons	monster/unique/tiamat_red.png	The dragon queen in red scales, breathing fire.
+named.tiamat_white	Tiamat the White	dragons	monster/unique/tiamat_white.png	The dragon queen in white scales, breathing frost.
+named.tiamat_yellow	Tiamat the Yellow	dragons	monster/unique/tiamat_yellow.png	The dragon queen in yellow scales, spitting acid.

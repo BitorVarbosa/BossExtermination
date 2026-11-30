@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1_r8s5m"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_75sge"]
+[ext_resource type="Resource" path="res://data/conditions/cond_taunted.tres" id="3_wsymi"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="4_m3vlg"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="5_8ebsb"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_challenge.png" id="6_7i48e"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="7_h14bw"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="8_t8nkg"]
+
+[sub_resource type="Resource" id="Resource_ybfd5"]
+script = ExtResource("1_r8s5m")
+radius = 2
+
+[sub_resource type="Resource" id="Resource_swaqw"]
+script = ExtResource("4_m3vlg")
+condition = ExtResource("3_wsymi")
+stacks = 3
+
+[sub_resource type="Resource" id="Resource_hc1lx"]
+script = ExtResource("8_t8nkg")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("7_h14bw")
+scaling = 1
+mana_cost = 2
+cooldown_turns = 3
+targeting = SubResource("Resource_hc1lx")
+aoe = SubResource("Resource_ybfd5")
+effects = Array[ExtResource("2_75sge")]([SubResource("Resource_swaqw")])
+cast_color = Color(0.94, 0.45, 0.3, 1)
+circle = 1
+technique = true
+id = &"skill.challenge"
+display_name = "Challenge"
+description = "A roar that dares every foe nearby to come and try."
+icon = ExtResource("6_7i48e")

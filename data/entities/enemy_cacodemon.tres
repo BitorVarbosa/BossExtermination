@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_rg1q2"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_ranged_caster.tres" id="2_vk6ma"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_v57as"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_p5tri"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_shadowbolt.tres" id="5_jeoaa"]
+[ext_resource type="Resource" path="res://data/entities/kind_cacodemon.tres" id="6_xf80p"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_e1ski"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_40ks5"]
+[ext_resource type="Resource" path="res://data/stats/statblock_cacodemon.tres" id="9_i17tk"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/demons/cacodemon.png" id="10_5bg1n"]
+
+[resource]
+script = ExtResource("8_40ks5")
+kind = ExtResource("6_xf80p")
+texture = ExtResource("10_5bg1n")
+stat_block = ExtResource("9_i17tk")
+basic_skill = ExtResource("1_rg1q2")
+innate_skills = Array[ExtResource("4_p5tri")]([ExtResource("5_jeoaa")])
+behavior = ExtResource("2_vk6ma")
+aggro_range = 15
+xp_reward = 40
+drop_item = ExtResource("3_v57as")
+drop_count = 24
+threat = 6
+level_min = 24
+level_max = 28
+id = &"enemy.cacodemon"
+display_name = "Cacodemon"
+description = "A floating horror of eyes and gnashing maws."

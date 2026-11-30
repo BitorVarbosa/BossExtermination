@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RaceDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/heroes/race_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3"]
+[ext_resource type="Resource" path="res://data/stats/stat_vit.tres" id="4"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="5"]
+[ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="6"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="8"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="9"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2")
+stat = ExtResource("4")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2")
+stat = ExtResource("5")
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2")
+stat = ExtResource("6")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("2")
+stat = ExtResource("7")
+value = -1.0
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("2")
+stat = ExtResource("8")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("3")
+element = ExtResource("9")
+value = 0.2
+
+[resource]
+script = ExtResource("1")
+attributes = Array[ExtResource("2")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+stats = Array[ExtResource("2")]([SubResource("Resource_5")])
+resistances = Array[ExtResource("3")]([SubResource("Resource_6")])
+blurb = "Stout and stubborn, hard to hurt and harder to poison."
+id = &"race.dwarf"
+display_name = "Dwarf"
+description = "Dwarves shrug off blows and venom alike, though they are slow on their feet."

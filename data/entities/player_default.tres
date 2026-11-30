@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_fists.tres" id="1_x200m"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="2_6jf00"]
+[ext_resource type="Resource" path="res://data/entities/kind_player.tres" id="3_1jcdy"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="4_lvoyy"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="5_njh2g"]
+[ext_resource type="Resource" path="res://data/stats/statblock_player.tres" id="6_vaxtd"]
+[ext_resource type="Texture2D" path="res://assets/dcss/player/base/human_male.png" id="7_rhhht"]
+
+[resource]
+script = ExtResource("5_njh2g")
+kind = ExtResource("3_1jcdy")
+texture = ExtResource("7_rhhht")
+faction = 0
+stat_block = ExtResource("6_vaxtd")
+basic_skill = ExtResource("1_x200m")
+id = &"player.default"
+display_name = "Adventurer"
+description = "A delver of the daily dungeon."

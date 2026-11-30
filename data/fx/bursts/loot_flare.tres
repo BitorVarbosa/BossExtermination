@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"loot_flare"
+count = Vector2i(12, 12)
+speed = Vector2(45, 45)
+spread = 0
+drag = 4
+life = Vector2(0.38, 0.45)
+radius = 12
+emit_shape = &"ring"
+squash = 0.4
+keep_angle = true
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0.7, 0.7, 0.7, 1)

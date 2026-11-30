@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_5k1yr"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_5a45y"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_h8jae"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="4_kfw2n"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="5_cbb6v"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="6_4tskb"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="7_7ymt3"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="8_7vylf"]
+
+[sub_resource type="Resource" id="Resource_b0hql"]
+script = ExtResource("3_h8jae")
+element = ExtResource("4_kfw2n")
+value = 0.8
+
+[sub_resource type="Resource" id="Resource_xrdup"]
+script = ExtResource("3_h8jae")
+element = ExtResource("5_cbb6v")
+value = 0.4
+
+[sub_resource type="Resource" id="Resource_e0xqj"]
+script = ExtResource("7_7ymt3")
+stat = ExtResource("1_5k1yr")
+value = 28.0
+
+[sub_resource type="Resource" id="Resource_d1tly"]
+script = ExtResource("7_7ymt3")
+stat = ExtResource("2_5a45y")
+
+[sub_resource type="Resource" id="Resource_4ehyt"]
+script = ExtResource("7_7ymt3")
+stat = ExtResource("8_7vylf")
+
+[resource]
+script = ExtResource("6_4tskb")
+stats = Array[ExtResource("7_7ymt3")]([SubResource("Resource_e0xqj"), SubResource("Resource_d1tly"), SubResource("Resource_4ehyt")])
+resistances = Array[ExtResource("3_h8jae")]([SubResource("Resource_b0hql"), SubResource("Resource_xrdup")])
+max_health_stat = ExtResource("1_5k1yr")
+max_mana_stat = ExtResource("2_5a45y")
+id = &"statblock.ooze"
+display_name = "Brown Ooze"

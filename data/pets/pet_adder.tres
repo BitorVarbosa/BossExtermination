@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PetSpeciesDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pets/pet_species_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/entities/enemy_adder.tres" id="2_enemy"]
+[ext_resource type="Resource" path="res://data/entities/petform_adder.tres" id="3_template"]
+
+[resource]
+script = ExtResource("1_script")
+tamed_from = ExtResource("2_enemy")
+template = ExtResource("3_template")
+hp_per_level = 3.0
+attack_per_level = 1.0
+blurb = "Bites first. Asks nothing."
+id = &"pet.adder"
+display_name = "Adder"
+description = "An adder coiled in your sleeve. Its sting poisons, and it grows tougher with every level."

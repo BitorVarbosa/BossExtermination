@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="GameRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/game_rules.gd" id="1_xnj70"]
+[ext_resource type="Script" path="res://scripts/core/heroes/stat_derivation.gd" id="2_deriv"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="3_str"]
+[ext_resource type="Resource" path="res://data/stats/stat_vit.tres" id="4_vit"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="5_int"]
+[ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="6_wil"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="7_maxhp"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="8_maxmana"]
+[ext_resource type="Resource" path="res://data/stats/stat_mana_regen.tres" id="9_mreg"]
+
+[sub_resource type="Resource" id="Resource_str_hp"]
+script = ExtResource("2_deriv")
+source = ExtResource("3_str")
+target = ExtResource("7_maxhp")
+per_point = 1.0
+
+[sub_resource type="Resource" id="Resource_vit_hp"]
+script = ExtResource("2_deriv")
+source = ExtResource("4_vit")
+target = ExtResource("7_maxhp")
+per_point = 3.0
+
+[sub_resource type="Resource" id="Resource_int_mp"]
+script = ExtResource("2_deriv")
+source = ExtResource("5_int")
+target = ExtResource("8_maxmana")
+per_point = 1.0
+
+[sub_resource type="Resource" id="Resource_wil_regen"]
+script = ExtResource("2_deriv")
+source = ExtResource("6_wil")
+target = ExtResource("9_mreg")
+per_point = 0.25
+
+[resource]
+script = ExtResource("1_xnj70")
+str_pct = 0.04
+dex_pct = 0.04
+int_pct = 0.05
+dex_crit_pct = 0.01
+wil_heal_pct = 0.05
+derivations = Array[ExtResource("2_deriv")]([SubResource("Resource_str_hp"), SubResource("Resource_vit_hp"), SubResource("Resource_int_mp"), SubResource("Resource_wil_regen")])
+rarity_weights = PackedFloat64Array(45, 35, 17, 3, 0)
+area_percent = 70.0
+circle_requirements = PackedInt32Array(8, 15, 25, 40)

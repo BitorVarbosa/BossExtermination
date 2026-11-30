@@ -1,0 +1,53 @@
+# The item properties of the content update (DECISIONS CU24, CU50, CU51). Columns and syntax: README.md in this folder.
+# Each row joins the smith's rules after the nine of milestone 7, in table order: the roll order and the book's order.
+# Weights by kind: stats 10, resistances 6, brands 4, specials 4 (CU24).
+# Milestone 22 step 4 (DECISIONS LV19): `share` makes a flat property a share of the item's own Attack or Max Health at
+# its quality (Mighty's and Keen's Attack, Stalwart's and the Titan's Max Health, the element brands); `-` keeps the tiers.
+id	name	affix	rolls_on	min_rarity	weight	effect	values	values_2	icon	description	share
+prop.mighty	Mighty	prefix	weapons	-	10	stat:attack:str	1, 1, 2, 2, 3	1, 1, 2, 2, 3	misc/brands/bottom_right/i-might_new.png	Heavy in the hand: harder blows from a stronger arm.	10, 15, 20, 25, 30
+prop.keen	Keen	prefix	weapons	-	10	stat:attack:dex	1, 1, 2, 2, 3	1, 1, 2, 2, 3	misc/brands/bottom_right/i-enchant-weapon_1.png	A fine edge for a quick hand.	10, 15, 20, 25, 30
+prop.sage	Sage	prefix	weapons, jewellery	-	10	stat:int:maxmana	1, 1, 2, 2, 3	1, 2, 3, 5, 6	misc/brands/bottom_right/i-gain-intelligence_new.png	Scratched with old formulae that clear the mind.	-
+prop.stalwart	Stalwart	prefix	armour	-	10	stat:maxhp:str	2, 3, 5, 7, 10	1, 1, 2, 2, 3	misc/brands/bottom_right/i-gain-strength_new.png	Made for those who stand their ground.	10, 15, 20, 25, 30
+prop.fireproof	Fireproof	prefix	armour, jewellery	-	6	resist:fire	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-fire-res_new.png	Treated against flame and cinders.	-
+prop.frostproof	Frostproof	prefix	armour, jewellery	-	6	resist:cold	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-cold-res_new.png	Lined against the bitter cold.	-
+prop.insulated	Insulated	prefix	armour, jewellery	-	6	resist:lightning	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-r-lightning_old.png	Lightning finds no path through it.	-
+prop.antivenom	Antivenom	prefix	armour, jewellery	-	6	resist:poison	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-poison-res.png	Steeped in bitter herbs that blunt venom.	-
+prop.warded	Warded	prefix	armour, jewellery	-	6	resist:shadow	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-darkness.png	Scored with signs that keep the dark at bay.	-
+prop.blessed	Blessed	prefix	armour, jewellery	-	6	resist:holy	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-positive-energy.png	Blessed in a forgotten shrine against holy wrath.	-
+prop.flaming	Flaming	prefix	weapons	rare	4	brand:fire	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-flame_new.png	Wreathed in flame that licks at every wound.	10, 15, 20, 25, 30
+prop.freezing	Freezing	prefix	weapons	rare	4	brand:cold	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-cold_new.png	Rimed with frost that bites with every blow.	10, 15, 20, 25, 30
+prop.shocking	Shocking	prefix	weapons	rare	4	brand:lightning	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-lightning_new.png	Crackling with sparks that leap at a touch.	10, 15, 20, 25, 30
+prop.venomous	Venomous	prefix	weapons	rare	4	brand:poison	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-poison_new.png	Its edge sweats a green and sickly venom.	10, 15, 20, 25, 30
+prop.draining	Draining	prefix	weapons	rare	4	brand:shadow	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-draining.png	Cold to hold: it drinks the warmth of whatever it cuts.	10, 15, 20, 25, 30
+prop.holy	Holy	prefix	weapons	rare	4	brand:holy	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-holy_word_new.png	It hums with a quiet, righteous light.	10, 15, 20, 25, 30
+prop.guarding	Guarding	prefix	armour	-	4	stat:armour	1, 1, 2, 2, 3	-	misc/brands/bottom_right/i-protection_new.png	Layered and padded to turn the worst of a blow.	-
+prop.regenerating	Regenerating	prefix	armour, jewellery	rare	4	stat:hpreg	2, 2, 2.5, 2.5, 3.33	-	misc/brands/bottom_right/i-regeneration_old.png	Warm against the skin: small wounds close on their own.	-
+prop.fox	of the Fox	suffix	weapons, armour, jewellery	-	10	stat:dex	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-dexterity_new.png	Made for a quick and nimble wearer.	-
+prop.tiger	of the Tiger	suffix	weapons, jewellery	-	10	stat:str:dex	1, 1, 2, 2, 3	1, 1, 2, 2, 3	misc/brands/bottom_right/i-berserk-rage_new.png	Strength and speed in equal measure.	-
+prop.magi	of the Magi	suffix	weapons, jewellery	-	10	stat:int:maxmana	1, 1, 2, 2, 3	1, 2, 3, 5, 6	misc/brands/bottom_right/i-archmagi_new.png	Once the property of a court wizard.	-
+prop.titan	of the Titan	suffix	armour, jewellery	-	10	stat:str:maxhp	1, 1, 2, 2, 3	2, 3, 5, 7, 10	misc/brands/bottom_right/i-healing.png	Built for a giant, and it shows.	10, 15, 20, 25, 30
+prop.wisdom	of Wisdom	suffix	armour, jewellery	-	10	stat:maxmana	2, 4, 6, 9, 12	-	misc/brands/bottom_right/i-wizardry_new.png	A deep well of patient power.	-
+prop.fire_resistance	of Fire Resistance	suffix	armour, jewellery	-	6	resist:fire	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-fire-res_old.png	Cool to the touch even beside a forge.	-
+prop.cold_resistance	of Cold Resistance	suffix	armour, jewellery	-	6	resist:cold	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-cold-res_old.png	Warm through the longest winter night.	-
+prop.lightning_resistance	of Lightning Resistance	suffix	armour, jewellery	-	6	resist:lightning	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-lightning_old.png	Grounded against the storm.	-
+prop.poison_resistance	of Poison Resistance	suffix	armour, jewellery	-	6	resist:poison	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-r-poison_old.png	A charm against bites and stings.	-
+prop.shadow_resistance	of Shadow Resistance	suffix	armour, jewellery	-	6	resist:shadow	0.1, 0.15, 0.2, 0.3, 0.4	-	misc/brands/bottom_right/i-r-magic_new.png	The dark slides off it like rain.	-
+prop.resistance	of Resistance	suffix	jewellery	rare	6	resist:all	0.04, 0.06, 0.08, 0.1, 0.12	-	misc/brands/bottom_right/i-resistance_new.png	A little proof against everything at once.	-
+prop.burning	of Burning	suffix	weapons	rare	4	brand:cond=cond.burn	1, 1, 2, 2, 3	-	misc/brands/bottom_right/i-immolation.png	Its wounds smoulder long after the blow.	-
+prop.frost	of Frost	suffix	weapons	rare	4	brand:cond=cond.weakened	1, 1, 2, 2, 3	-	misc/brands/bottom_right/i-frost_old.png	Its cold creeps into the limbs and saps their strength.	-
+prop.venom	of Venom	suffix	weapons	rare	4	brand:cond=cond.poisoned	1, 1, 2, 2, 3	-	misc/brands/bottom_right/i-strong-poison_new.png	Every scratch it leaves festers.	-
+prop.slaying	of Slaying	suffix	weapons, jewellery	rare	4	factor	105, 110, 115, 120, 125	-	misc/brands/bottom_right/i-slaying_new.png	Made for killing, and nothing else.	-
+prop.protection	of Protection	suffix	jewellery	-	4	stat:armour	1, 1, 2, 2, 3	-	misc/brands/bottom_right/i-protection_old.png	A ward that takes the edge off every blow.	-
+# Milestone 17 step 2 (DECISIONS AT16): the stats of milestone 17, after the 43 (stats weigh 10, CU24). Guarding, of
+# Protection and Regenerating above grant Armour and Health Regen now (their ids and weights stay).
+prop.hale	Hale	prefix	armour, jewellery	-	10	stat:vit	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-heal_wounds.png	Made for a hardy wearer who shrugs off wounds.	-
+prop.devout	Devout	prefix	weapons, armour, jewellery	-	10	stat:wil	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-spirit_new.png	Blessed with a patient faith that steadies the mind.	-
+prop.elusive	Elusive	prefix	armour, jewellery	-	10	stat:evasion	0.02, 0.03, 0.04, 0.05, 0.06	-	misc/brands/bottom_right/i-invisibility_new.png	Hard to pin down: blows seem to slip past its wearer.	-
+prop.deadly	Deadly	prefix	weapons	-	10	stat:critdmg	0.1, 0.15, 0.2, 0.25, 0.3	-	misc/brands/bottom_right/i-pain_new.png	Made to find the gaps in any armour.	-
+prop.mystic	Mystic	prefix	weapons, jewellery	-	10	stat:spell	1, 1, 2, 3, 4	-	misc/brands/bottom_right/i-magic.png	Spells cast through it strike harder.	-
+prop.ox	of the Ox	suffix	armour, jewellery	-	10	stat:vit	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-curing.png	Made for a broad back and a stubborn heart.	-
+prop.faith	of Faith	suffix	weapons, armour, jewellery	-	10	stat:wil	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-magic-res.png	A pilgrim's keepsake, worn smooth by prayer.	-
+prop.precision	of Precision	suffix	weapons, jewellery	-	10	stat:crit	0.02, 0.03, 0.04, 0.05, 0.06	-	misc/brands/bottom_right/i-enchant-weapon_2.png	Balanced to strike exactly where it is aimed.	-
+prop.clarity	of Clarity	suffix	armour, jewellery	-	10	stat:manareg	0.5, 1, 1, 1.5, 2	-	misc/brands/bottom_right/i-see-invis_new.png	A calm, clear mind refills its well of mana sooner.	-
+prop.cat	of the Cat	suffix	weapons, armour, jewellery	-	10	stat:sneak	0.1, 0.15, 0.2, 0.25, 0.3	-	misc/brands/bottom_right/i-stealth.png	Soft-footed and patient: it strikes hardest at the unwary.	-
+prop.greed	of Greed	suffix	jewellery	-	10	stat:gold	0.1, 0.15, 0.2, 0.25, 0.3	-	misc/brands/bottom_right/i-magic_mapping_new.png	It draws the eye to every glint of coin.	-

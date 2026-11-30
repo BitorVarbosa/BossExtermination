@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_5wp4i"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_xwvb2"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_r85b3"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_h2yk5"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_kjswn"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_coojw"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/necromancy/vampiric_draining_new.png" id="7_kb2cx"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_8mffm"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_hp6oy"]
+
+[sub_resource type="Resource" id="Resource_1kmym"]
+script = ExtResource("1_5wp4i")
+
+[sub_resource type="Resource" id="Resource_d243g"]
+script = ExtResource("3_r85b3")
+
+[sub_resource type="Resource" id="Resource_ajb25"]
+script = ExtResource("5_kjswn")
+base_damage = 3.0
+element = ExtResource("4_h2yk5")
+
+[sub_resource type="Resource" id="Resource_tnr6s"]
+script = ExtResource("9_hp6oy")
+
+[resource]
+script = ExtResource("8_8mffm")
+is_basic = true
+targeting = SubResource("Resource_tnr6s")
+aoe = SubResource("Resource_1kmym")
+effects = Array[ExtResource("2_xwvb2")]([SubResource("Resource_d243g"), SubResource("Resource_ajb25")])
+id = &"skill.e.bite"
+display_name = "Bite"
+description = "Sharp teeth sink into flesh."
+icon = ExtResource("7_kb2cx")

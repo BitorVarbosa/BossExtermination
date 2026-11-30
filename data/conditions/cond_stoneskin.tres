@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ConditionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/condition_effect.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/damage_reduction_condition_effect.gd" id="2_reduce"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/earth/statue_form_new.png" id="3_icon"]
+[ext_resource type="Script" path="res://scripts/core/defs/condition_def.gd" id="4_def"]
+
+[sub_resource type="Resource" id="Resource_stone"]
+script = ExtResource("2_reduce")
+flat_per_stack = 2.0
+
+[resource]
+script = ExtResource("4_def")
+decay = 0
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_stone")])
+color = Color(0.66, 0.62, 0.55, 1)
+is_harmful = false
+state = "stone-skinned"
+id = &"cond.stoneskin"
+display_name = "Stoneskin"
+description = "A hide of living stone: every hit it takes lands softer."
+icon = ExtResource("3_icon")

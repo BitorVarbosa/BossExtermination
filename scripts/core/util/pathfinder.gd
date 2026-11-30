@@ -1,0 +1,335 @@
+class_name Pathfinder
+extends RefCounted
+## Unity's A* over a floor, kept for its deterministic tie-breaking (foundation spec §2.32, §3.5; dungeon_ai spec
+## §3.13): 8-way in Dir8.ALL8 order, no corner cutting (DECISIONS G13), octile heuristic, the open list popped by the
+## earliest-inserted lowest F, the goal tested on pop, and a path that excludes the start and includes the goal. The
+## chase AI, its entity-ignoring fallback (G27) and click-to-travel (U2) share it. Never instantiated.
+##
+## Two deliberate differences from Unity (DECISIONS T1; foundation spec Q-PATH-1, Q-PATH-2), neither of which changes
+## which paths are optimal:
+## - Costs are exact. A node's cost is kept as its count of orthogonal and diagonal steps, and every g and F is
+##   computed from integer totals as [code]orth + diag * DIAGONAL_COST[/code], so two routes of equal length tie
+##   exactly and the earliest-inserted one wins. Unity summed float32 step by step, and rounding noise decided its
+##   ties: about a quarter of its paths pick another equal-cost route. Comparisons stay exact while paths are shorter
+##   than about 10^5 steps (a floor has at most a few thousand cells).
+## - The open list is a binary heap ordered by (F, insertion number), which pops exactly what Unity's linear scan
+##   popped. Stale duplicates of already-closed cells are skipped and not counted, so [constant MAX_EXPLORED] counts
+##   real expansions. Re-expanding them changed nothing in Unity either, so the paths are identical.
+##
+## Only [method DungeonFloor.in_bounds] and [method DungeonFloor.is_walkable] are asked about terrain (a test floor may
+## override just those two; the search covers the floor's width x height rectangle). The start cell is never tested:
+## the mover stands on it.
+##
+## Speed (wave 5, the same results): the search runs over row-major cell indices (y * width + x) with packed arrays
+## for the step counts, the predecessors and the closed set, and it asks is_walkable and the blocked test at most once
+## per cell (the answers are cached for that search). A chase that explores a whole region before its entity-ignoring
+## fallback decides (G27) used to cost about 10 ms on a 28 x 28 floor. The pop order, and so every path, is the one
+## of the Vector2i-keyed search it replaced: tests/test_util_spatial.gd keeps that search as a reference and compares
+## the two on random floors.
+
+## Proposed: the expansion limit of one search (Unity's maxExplored; a 28x28 floor never reaches it).
+const MAX_EXPLORED := 4096
+## Proposed: the cost factor of a diagonal step and of the octile heuristic.
+const DIAGONAL_COST := 1.41421356
+
+# After this many expansions without reaching the goal, a search checks once whether the goal is sealed in a pocket
+# ([method _goal_sealed]): short searches never pay for the check.
+const _POCKET_AFTER := 24
+# The largest pocket [method _goal_sealed] proves sealed; a flood that finds more cells gives up (it cannot tell).
+const _POCKET_LIMIT := 64
+
+
+# The open list: a binary min-heap of cell indices keyed by (f, seq). seq is the insertion number, so equal F values
+# pop in insertion order, exactly like Unity's "first index with the strictly smallest F" scan. The keys are unique,
+# so the pop order depends only on what was pushed. Packed arrays and inlined comparisons keep a push or a pop cheap.
+class _OpenHeap extends RefCounted:
+	var _f: PackedFloat64Array = PackedFloat64Array()
+	var _seq: PackedInt32Array = PackedInt32Array()
+	var _cells: PackedInt32Array = PackedInt32Array()
+	var _size: int = 0
+	var _next_seq: int = 0
+
+	func is_empty() -> bool:
+		return _size == 0
+
+	func push(cell: int, f: float) -> void:
+		if _size == _cells.size():
+			var grown := maxi(64, _size * 2)
+			_f.resize(grown)
+			_seq.resize(grown)
+			_cells.resize(grown)
+		var seq := _next_seq
+		_next_seq += 1
+		var i := _size
+		_size += 1
+		# Sift up: parents that come after the new entry move down until its slot is found.
+		while i > 0:
+			var parent := (i - 1) >> 1
+			var parent_f := _f[parent]
+			if parent_f < f or (parent_f == f and _seq[parent] < seq):
+				break
+			_f[i] = parent_f
+			_seq[i] = _seq[parent]
+			_cells[i] = _cells[parent]
+			i = parent
+		_f[i] = f
+		_seq[i] = seq
+		_cells[i] = cell
+
+	func pop() -> int:
+		var top := _cells[0]
+		_size -= 1
+		var last := _size
+		if last == 0:
+			return top
+		var f := _f[last]
+		var seq := _seq[last]
+		var cell := _cells[last]
+		var i := 0
+		# Sift down the former last entry from the root.
+		while true:
+			var best := 2 * i + 1
+			if best >= last:
+				break
+			var right := best + 1
+			if right < last and (_f[right] < _f[best] or (_f[right] == _f[best] and _seq[right] < _seq[best])):
+				best = right
+			var best_f := _f[best]
+			if best_f > f or (best_f == f and _seq[best] > seq):
+				break
+			_f[i] = best_f
+			_seq[i] = _seq[best]
+			_cells[i] = _cells[best]
+			i = best
+		_f[i] = f
+		_seq[i] = seq
+		_cells[i] = cell
+		return top
+
+
+## Finds a path from [param from_cell] to [param to_cell] on [param dfloor] and writes it into [param out_path]
+## (cleared first; the start excluded, the goal included). Every cell must be in bounds and walkable terrain
+## (DungeonFloor.is_walkable) and a diagonal step needs both orthogonal side cells to be walkable terrain (the corner
+## rule ignores entities, like DungeonFloor.corner_ok). [param blocked]
+## ([code]func(cell: Vector2i) -> bool[/code], true for a dynamic blocker such as an entity; an empty Callable blocks
+## nothing) skips a cell, except the goal when [param allow_occupied_goal] is true; it is asked at most once per cell,
+## so it must not change its answer during the search. Returns false when there is no path (or after
+## [param max_explored] expansions); [param from_cell] == [param to_cell] returns true with an empty path.
+## Out-of-bounds ends, a goal that is not walkable terrain, a blocked goal without [param allow_occupied_goal] and a
+## null floor return false at once. [param max_explored] is a Proposed addition (tests of the cut-off).
+static func find_path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable,
+		allow_occupied_goal: bool, out_path: Array[Vector2i], max_explored: int = MAX_EXPLORED) -> bool:
+	out_path.clear()
+	if dfloor == null or not dfloor.in_bounds(from_cell) or not dfloor.in_bounds(to_cell):
+		return false
+	if from_cell == to_cell:
+		return true
+	var use_blocker := blocked.is_valid()
+	# Unreachable goals end at once (Unity explored the whole region first, then failed the same way).
+	if not dfloor.is_walkable(to_cell):
+		return false
+	if use_blocker and not allow_occupied_goal and blocked.call(to_cell):
+		return false
+
+	var width := dfloor.width
+	var height := dfloor.height
+	var cell_count := width * height
+	var start := from_cell.y * width + from_cell.x
+	var goal := to_cell.y * width + to_cell.x
+	# Per cell: its terrain (0 not asked yet, 1 walkable, 2 not), its dynamic blocker (0 not asked, 1 blocked, 2 free),
+	# its best step counts (orthogonal, diagonal; orthogonal -1 = not reached yet), its predecessor and whether it is
+	# closed. A plain DungeonFloor's terrain bytes already say 1 for walkable (is_walkable compares them with
+	# TERRAIN_FLOOR), so they start the cache and only the other cells are asked; a floor that overrides is_walkable
+	# (a test floor) is asked about every cell it reaches.
+	var terrain := PackedByteArray()
+	if dfloor.get_script() == DungeonFloor and dfloor.terrain.size() == cell_count:
+		terrain = dfloor.terrain.duplicate()
+	else:
+		terrain.resize(cell_count)
+		terrain.fill(0)
+	var dir_x := PackedInt32Array()
+	var dir_y := PackedInt32Array()
+	for d: Vector2i in Dir8.ALL8:
+		dir_x.append(d.x)
+		dir_y.append(d.y)
+	var blockers := PackedByteArray()
+	if use_blocker:
+		blockers.resize(cell_count)
+		blockers.fill(0)
+	var orth := PackedInt32Array()
+	orth.resize(cell_count)
+	orth.fill(-1)
+	var diag := PackedInt32Array()
+	diag.resize(cell_count)
+	diag.fill(0)
+	var came_from := PackedInt32Array()
+	came_from.resize(cell_count)
+	came_from.fill(-1)
+	var closed := PackedByteArray()
+	closed.resize(cell_count)
+	closed.fill(0)
+	orth[start] = 0
+	var open := _OpenHeap.new()
+	open.push(start, _cost(_octile(from_cell, to_cell)))
+	var expansions := 0
+
+	while not open.is_empty():
+		var current := open.pop()
+		if closed[current] != 0:
+			continue  # a stale duplicate: this cell was already expanded with its best cost
+		if current == goal:
+			_reconstruct(came_from, start, goal, width, out_path)
+			return true
+		closed[current] = 1
+		expansions += 1
+		if expansions > max_explored:
+			return false
+		if expansions == _POCKET_AFTER and _goal_sealed(dfloor, terrain, blocked, blockers, start, goal, dir_x, dir_y):
+			return false  # the search could only have explored the start's whole region and failed the same way
+		@warning_ignore("integer_division")
+		var cy := current / width
+		var cx := current - cy * width
+		var current_orth := orth[current]
+		var current_diag := diag[current]
+		for k in 8:
+			var nx := cx + dir_x[k]
+			var ny := cy + dir_y[k]
+			if nx < 0 or ny < 0 or nx >= width or ny >= height:
+				continue
+			var next := ny * width + nx
+			if closed[next] != 0:
+				continue
+			var walk := terrain[next]
+			if walk == 0:
+				walk = 1 if dfloor.is_walkable(Vector2i(nx, ny)) else 2
+				terrain[next] = walk
+			if walk != 1:
+				continue
+			if use_blocker and not (allow_occupied_goal and next == goal):
+				var stop := blockers[next]
+				if stop == 0:
+					stop = 1 if blocked.call(Vector2i(nx, ny)) else 2
+					blockers[next] = stop
+				if stop == 1:
+					continue
+			var diagonal := nx != cx and ny != cy
+			if diagonal:
+				# No corner cutting (static terrain only): both side cells must be walkable terrain.
+				var side := cy * width + nx
+				var side_walk := terrain[side]
+				if side_walk == 0:
+					side_walk = 1 if dfloor.is_walkable(Vector2i(nx, cy)) else 2
+					terrain[side] = side_walk
+				if side_walk != 1:
+					continue
+				side = ny * width + cx
+				side_walk = terrain[side]
+				if side_walk == 0:
+					side_walk = 1 if dfloor.is_walkable(Vector2i(cx, ny)) else 2
+					terrain[side] = side_walk
+				if side_walk != 1:
+					continue
+			var next_orth := current_orth if diagonal else current_orth + 1
+			var next_diag := current_diag + 1 if diagonal else current_diag
+			var known := orth[next]
+			if known >= 0 and float(next_orth) + float(next_diag) * DIAGONAL_COST \
+					>= float(known) + float(diag[next]) * DIAGONAL_COST:
+				continue
+			orth[next] = next_orth
+			diag[next] = next_diag
+			came_from[next] = current
+			# F = g + the octile heuristic, both as step counts summed before the one evaluation of _cost.
+			var dx := absi(nx - to_cell.x)
+			var dy := absi(ny - to_cell.y)
+			var slant := mini(dx, dy)
+			open.push(next, float(next_orth + maxi(dx, dy) - slant) + float(next_diag + slant) * DIAGONAL_COST)
+	return false
+
+
+# True when no path can reach [param goal]: a flood back from the goal over the cells a path could use (walkable
+# terrain, not blocked, entered without cutting a corner) runs out before it meets [param start] (the start is never
+# tested, as in the search) and before it finds [constant _POCKET_LIMIT] cells. A goal sealed in a small pocket (the
+# hero at the end of a corridor behind the enemy leading a queue, G27) is proven unreachable at once, where the search
+# would explore the start's whole region (up to EnemyBrain.CHASE_MAX_EXPLORED cells) to fail the same way. False when
+# it cannot tell. It shares the search's caches ([param terrain]: 0 not asked, 1 walkable, 2 not; [param blockers]:
+# 0 not asked, 1 blocked, 2 free; empty when [param blocked] is not valid), so no cell is asked twice.
+static func _goal_sealed(dfloor: DungeonFloor, terrain: PackedByteArray, blocked: Callable,
+		blockers: PackedByteArray, start: int, goal: int, dir_x: PackedInt32Array, dir_y: PackedInt32Array) -> bool:
+	var width := dfloor.width
+	var height := dfloor.height
+	var use_blocker := blocked.is_valid()
+	var seen := PackedByteArray()
+	seen.resize(width * height)
+	seen.fill(0)
+	seen[goal] = 1
+	var queue := PackedInt32Array([goal])
+	var head := 0
+	while head < queue.size():
+		var cell := queue[head]
+		head += 1
+		@warning_ignore("integer_division")
+		var cy := cell / width
+		var cx := cell - cy * width
+		for k in 8:
+			var nx := cx + dir_x[k]
+			var ny := cy + dir_y[k]
+			if nx < 0 or ny < 0 or nx >= width or ny >= height:
+				continue
+			var next := ny * width + nx
+			if seen[next] != 0:
+				continue
+			# A step between the two cells may not cut a corner, whichever way it is taken.
+			if nx != cx and ny != cy and (not _walkable_at(dfloor, terrain, cy * width + nx, nx, cy)
+					or not _walkable_at(dfloor, terrain, ny * width + cx, cx, ny)):
+				continue
+			if next == start:
+				return false
+			if not _walkable_at(dfloor, terrain, next, nx, ny):
+				continue
+			if use_blocker:
+				var stop := blockers[next]
+				if stop == 0:
+					stop = 1 if blocked.call(Vector2i(nx, ny)) else 2
+					blockers[next] = stop
+				if stop == 1:
+					continue
+			seen[next] = 1
+			if queue.size() >= _POCKET_LIMIT:
+				return false
+			queue.append(next)
+	return true
+
+
+# The terrain cache of a search: true when cell ([param x], [param y]) at row-major [param cell] is walkable, asking
+# DungeonFloor.is_walkable the first time only.
+static func _walkable_at(dfloor: DungeonFloor, terrain: PackedByteArray, cell: int, x: int, y: int) -> bool:
+	var walk := terrain[cell]
+	if walk == 0:
+		walk = 1 if dfloor.is_walkable(Vector2i(x, y)) else 2
+		terrain[cell] = walk
+	return walk == 1
+
+
+# The octile distance between [param a] and [param b] as step counts: (straight steps, diagonal steps).
+static func _octile(a: Vector2i, b: Vector2i) -> Vector2i:
+	var dx := absi(a.x - b.x)
+	var dy := absi(a.y - b.y)
+	return Vector2i(maxi(dx, dy) - mini(dx, dy), mini(dx, dy))
+
+
+# The cost of a step count: orthogonal + diagonal * DIAGONAL_COST, always evaluated the same way, so equal counts give
+# bit-identical floats.
+static func _cost(step_counts: Vector2i) -> float:
+	return float(step_counts.x) + float(step_counts.y) * DIAGONAL_COST
+
+
+# Writes the path from just after the start index [param start] to the goal index [param goal] into [param out_path]
+# (row-major indices of a floor [param width] cells wide).
+static func _reconstruct(came_from: PackedInt32Array, start: int, goal: int, width: int,
+		out_path: Array[Vector2i]) -> void:
+	var cell := goal
+	while cell != start:
+		@warning_ignore("integer_division")
+		out_path.append(Vector2i(cell % width, cell / width))
+		cell = came_from[cell]
+	out_path.reverse()

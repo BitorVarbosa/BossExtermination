@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/deep_troll_berserker.png" id="1_jjabo"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_6612c"]
+
+[resource]
+script = ExtResource("2_6612c")
+kind_tag = &"enemy"
+portrait = ExtResource("1_jjabo")
+lore = "Wound it and it only swings harder."
+family = &"trolls"
+tier = 4
+id = &"kind.trollzerk"
+display_name = "Troll Berserker"
+description = "A troll that grows deadlier the closer it is to death."

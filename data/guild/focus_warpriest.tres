@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FocusBuildDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/focus_build_def.gd" id="1_sdfuo"]
+
+[resource]
+script = ExtResource("1_sdfuo")
+strength = 2
+willpower = 1
+vitality = 1
+id = &"focus.warpriest"
+display_name = "Warpriest"
+description = "The mace first, the prayers second: Strength, Willpower and Vitality."

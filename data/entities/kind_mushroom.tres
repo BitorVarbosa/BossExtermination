@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/fungi_plants/wandering_mushroom_new.png" id="1_fxvnd"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_u42do"]
+
+[resource]
+script = ExtResource("2_u42do")
+kind_tag = &"enemy"
+portrait = ExtResource("1_fxvnd")
+lore = "It does not think, but it does bite."
+family = &"fungi"
+tier = 2
+id = &"kind.mushroom"
+display_name = "Wandering Mushroom"
+description = "An ambulatory fungus that bumbles about."

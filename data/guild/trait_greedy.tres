@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TraitDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/trait_def.gd" id="1_ueeco"]
+
+[resource]
+script = ExtResource("1_ueeco")
+wage_percent = 120
+attack_bonus = 1.0
+id = &"trait.greedy"
+display_name = "Greedy"
+description = "Hits harder for a fatter purse."

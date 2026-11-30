@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/boots/short_brown.png" id="1_t4i4o"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_0mbr6"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_mgipj"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_vpu10"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_07y2q"]
+[ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="6_77yfg"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_doq0j"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/feet/boots_1_brown_new.png" id="8_4ctvb"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_e5xl1"]
+
+[sub_resource type="Resource" id="Resource_jtsj3"]
+script = ExtResource("5_07y2q")
+stat = ExtResource("6_77yfg")
+value = 0.02
+
+[sub_resource type="Resource" id="Resource_6o1lq"]
+script = ExtResource("7_doq0j")
+requirement_attribute = 2
+category = 10
+granted_stats = Array[ExtResource("5_07y2q")]([SubResource("Resource_jtsj3")])
+
+[resource]
+script = ExtResource("9_e5xl1")
+type_name = "Boots"
+category = 2
+value = 14
+doll_texture = ExtResource("1_t4i4o")
+facets = Array[ExtResource("2_0mbr6")]([SubResource("Resource_6o1lq")])
+id = &"it.boots"
+display_name = "Leather Boots"
+description = "Sturdy boots, broken in by many miles."
+icon = ExtResource("8_4ctvb")

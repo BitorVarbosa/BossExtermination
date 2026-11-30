@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_i7n0c"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_1tfea"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_v7vwy"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_cncc0"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="5_phf8f"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="6_o2p1p"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_a4voq"]
+
+[sub_resource type="Resource" id="Resource_swes5"]
+script = ExtResource("3_v7vwy")
+element = ExtResource("4_cncc0")
+value = 0.5
+
+[sub_resource type="Resource" id="Resource_o2t5n"]
+script = ExtResource("6_o2p1p")
+stat = ExtResource("1_i7n0c")
+value = 16.0
+
+[sub_resource type="Resource" id="Resource_jghw5"]
+script = ExtResource("6_o2p1p")
+stat = ExtResource("2_1tfea")
+
+[sub_resource type="Resource" id="Resource_oirme"]
+script = ExtResource("6_o2p1p")
+stat = ExtResource("7_a4voq")
+
+[resource]
+script = ExtResource("5_phf8f")
+stats = Array[ExtResource("6_o2p1p")]([SubResource("Resource_o2t5n"), SubResource("Resource_jghw5"), SubResource("Resource_oirme")])
+resistances = Array[ExtResource("3_v7vwy")]([SubResource("Resource_swes5")])
+max_health_stat = ExtResource("1_i7n0c")
+max_mana_stat = ExtResource("2_1tfea")
+id = &"statblock.priest"
+display_name = "Deep Elf Priest"

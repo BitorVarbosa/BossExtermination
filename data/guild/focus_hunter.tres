@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FocusBuildDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/focus_build_def.gd" id="1_uft10"]
+
+[resource]
+script = ExtResource("1_uft10")
+strength = 2
+dexterity = 2
+vitality = 1
+id = &"focus.hunter"
+display_name = "Hunter"
+description = "Steady damage: Strength and Dexterity alike, some Vitality."

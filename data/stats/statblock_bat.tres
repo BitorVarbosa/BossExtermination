@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_816dr"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_ky2cg"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_g7sf7"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="4_ph27a"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="5_yuc30"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="6_vq25q"]
+[ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="m17_evasion"]
+
+[sub_resource type="Resource" id="Resource_3bxx4"]
+script = ExtResource("5_yuc30")
+stat = ExtResource("1_816dr")
+value = 7.0
+
+[sub_resource type="Resource" id="Resource_kmbqy"]
+script = ExtResource("5_yuc30")
+stat = ExtResource("2_ky2cg")
+
+[sub_resource type="Resource" id="Resource_m4fc2"]
+script = ExtResource("5_yuc30")
+stat = ExtResource("6_vq25q")
+
+[sub_resource type="Resource" id="Resource_m17ev"]
+script = ExtResource("5_yuc30")
+stat = ExtResource("m17_evasion")
+value = 0.1
+
+[resource]
+script = ExtResource("4_ph27a")
+stats = Array[ExtResource("5_yuc30")]([SubResource("Resource_3bxx4"), SubResource("Resource_kmbqy"), SubResource("Resource_m4fc2"), SubResource("Resource_m17ev")])
+max_health_stat = ExtResource("1_816dr")
+max_mana_stat = ExtResource("2_ky2cg")
+id = &"statblock.bat"
+display_name = "Giant Bat"

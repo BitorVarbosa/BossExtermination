@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_depths.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_golem.tres" id="4_summon"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(1.0, 0.8, 0.42, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([])
+families = PackedStringArray("giants")
+id = &"boss_theme.giant"
+display_name = "The Deep Halls"
+description = "Old stone halls under the mountains: golems answer its call."

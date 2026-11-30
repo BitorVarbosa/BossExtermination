@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_56sxv"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_on0gm"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_e33pw"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_f8w3c"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_56dyw"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_tsq7v"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_daggerbasic.png" id="7_rd7h0"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_dg1q4"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_henjs"]
+
+[sub_resource type="Resource" id="Resource_tkuor"]
+script = ExtResource("1_56sxv")
+
+[sub_resource type="Resource" id="Resource_acdkb"]
+script = ExtResource("3_e33pw")
+
+[sub_resource type="Resource" id="Resource_ej7m4"]
+script = ExtResource("5_56dyw")
+base_damage = 5.0
+element = ExtResource("4_f8w3c")
+
+[sub_resource type="Resource" id="Resource_jr0lw"]
+script = ExtResource("9_henjs")
+
+[resource]
+script = ExtResource("8_dg1q4")
+is_basic = true
+targeting = SubResource("Resource_jr0lw")
+aoe = SubResource("Resource_tkuor")
+crit_chance = 0.15
+effects = Array[ExtResource("2_on0gm")]([SubResource("Resource_acdkb"), SubResource("Resource_ej7m4")])
+id = &"skill.daggerbasic"
+display_name = "Stab"
+description = "A quick dagger thrust that often finds a weak spot."
+icon = ExtResource("7_rd7h0")

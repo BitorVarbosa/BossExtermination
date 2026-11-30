@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BodyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/body_def.gd" id="1_itwoy"]
+[ext_resource type="Texture2D" path="res://assets/dcss/player/base/human_male.png" id="2_e8oy7"]
+[ext_resource type="Resource" path="res://data/heroes/race_human.tres" id="3_race"]
+
+[resource]
+script = ExtResource("1_itwoy")
+texture = ExtResource("2_e8oy7")
+race = ExtResource("3_race")
+id = &"body.human_m"
+display_name = "Human (male)"

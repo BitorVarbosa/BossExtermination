@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SummonerBehavior" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/ai/behaviors/summoner_behavior.gd" id="1_274ut"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon.tres" id="2_mwvnd"]
+
+[resource]
+script = ExtResource("1_274ut")
+summon_skill = ExtResource("2_mwvnd")

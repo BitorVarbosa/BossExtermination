@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="HeroClassDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/heroes/hero_class_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/skills/stabbing.png" id="5"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="6"]
+[ext_resource type="Resource" path="res://data/stats/stat_vit.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/it_knife.tres" id="9"]
+[ext_resource type="Resource" path="res://data/items/it_orcish_leather_armour.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/it_leather_cloak.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/it_orcish_darts.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/item_healthpotion.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/item_respec.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="15"]
+[ext_resource type="Resource" path="res://data/skills/skill_backstab.tres" id="16"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="17"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2")
+stat = ExtResource("6")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2")
+stat = ExtResource("8")
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("2")
+stat = ExtResource("17")
+value = 6.0
+
+[resource]
+script = ExtResource("1")
+attributes = Array[ExtResource("2")]([SubResource("Resource_1"), SubResource("Resource_2")])
+stats = Array[ExtResource("2")]([SubResource("Resource_3")])
+hp_per_level = 2.0
+mp_per_level = 0.5
+starting_items = Array[ExtResource("3")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("12"), ExtResource("13"), ExtResource("13"), ExtResource("14"), ExtResource("15")])
+starting_skills = Array[ExtResource("4")]([ExtResource("16")])
+blurb = "Strikes first, from the shadows."
+id = &"class.rogue"
+display_name = "Rogue"
+description = "A cutpurse who knows where a knife hurts most."
+icon = ExtResource("5")

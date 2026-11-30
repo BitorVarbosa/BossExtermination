@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="GameConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/body_def.gd" id="1_x8fgj"]
+[ext_resource type="Resource" path="res://data/bodies/body_human_m.tres" id="2_40u3s"]
+[ext_resource type="Resource" path="res://data/bodies/body_human_f.tres" id="3_u7mt0"]
+[ext_resource type="Resource" path="res://data/bodies/body_elf.tres" id="4_15pes"]
+[ext_resource type="Resource" path="res://data/bodies/body_elf_f.tres" id="5_eebrc"]
+[ext_resource type="Resource" path="res://data/bodies/body_dwarf_m.tres" id="6_p86pm"]
+[ext_resource type="Resource" path="res://data/bodies/body_dwarf_f.tres" id="7_mv0p7"]
+[ext_resource type="Resource" path="res://data/bodies/body_orc_m.tres" id="8_2uepw"]
+[ext_resource type="Resource" path="res://data/bodies/body_orc_f.tres" id="9_pcc1s"]
+[ext_resource type="Resource" path="res://data/bodies/body_halfling_m.tres" id="10_4b550"]
+[ext_resource type="Resource" path="res://data/bodies/body_halfling_f.tres" id="11_ucouw"]
+[ext_resource type="Resource" path="res://data/config/dungeon_basicruins.tres" id="12_kivrf"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="13_ogo5g"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="14_3oxvm"]
+[ext_resource type="Resource" path="res://data/config/limits.tres" id="15_ne2ll"]
+[ext_resource type="Resource" path="res://data/config/loadout_default.tres" id="16_arraf"]
+[ext_resource type="Resource" path="res://data/config/progression.tres" id="17_a2cr3"]
+[ext_resource type="Resource" path="res://data/config/rarity.tres" id="18_dw7l4"]
+[ext_resource type="Resource" path="res://data/config/combat_rules.tres" id="19_x327n"]
+[ext_resource type="Script" path="res://scripts/core/defs/dungeon_run_config.gd" id="20_yyult"]
+[ext_resource type="Script" path="res://scripts/core/defs/game_config.gd" id="21_0vp33"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="22_q2vnt"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="23_ago7d"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="24_cism1"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="25_mjuqk"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="26_pnnnp"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="27_xmowr"]
+[ext_resource type="Resource" path="res://data/guild/guild_config.tres" id="28_guild"]
+[ext_resource type="Resource" path="res://data/market/market_rules.tres" id="29_market"]
+[ext_resource type="Resource" path="res://data/colosseum/colosseum_rules.tres" id="30_colosseum"]
+[ext_resource type="Resource" path="res://data/abyss/abyss_rules.tres" id="31_abyss"]
+[ext_resource type="Resource" path="res://data/hall/hall_rules.tres" id="32_hall"]
+[ext_resource type="Resource" path="res://data/smith/smith_rules.tres" id="33_smith"]
+[ext_resource type="Resource" path="res://data/library/library_rules.tres" id="34_library"]
+[ext_resource type="Resource" path="res://data/feats/feats_rules.tres" id="35_feats"]
+[ext_resource type="Resource" path="res://data/stealth/stealth_rules.tres" id="36_stealth"]
+[ext_resource type="Resource" path="res://data/weekend/weekend_rules.tres" id="37_weekend"]
+[ext_resource type="Resource" path="res://data/pets/pets_rules.tres" id="38_pets"]
+[ext_resource type="Resource" path="res://data/encounters/encounters_rules.tres" id="39_encounters"]
+[ext_resource type="Resource" path="res://data/champions/champions_rules.tres" id="40_champions"]
+[ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="41_wil"]
+[ext_resource type="Resource" path="res://data/stats/stat_vit.tres" id="42_vit"]
+[ext_resource type="Resource" path="res://data/stats/stat_spell_power.tres" id="43_sp"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="44_arm"]
+[ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="45_eva"]
+[ext_resource type="Resource" path="res://data/stats/stat_crit.tres" id="46_crit"]
+[ext_resource type="Resource" path="res://data/stats/stat_crit_damage.tres" id="47_cdmg"]
+[ext_resource type="Resource" path="res://data/stats/stat_mana_regen.tres" id="48_mreg"]
+[ext_resource type="Resource" path="res://data/stats/stat_hp_regen.tres" id="49_hreg"]
+[ext_resource type="Resource" path="res://data/stats/stat_sneak.tres" id="50_snk"]
+[ext_resource type="Resource" path="res://data/stats/stat_gold_find.tres" id="51_gold"]
+[ext_resource type="Script" path="res://scripts/core/heroes/race_def.gd" id="52_racedef"]
+[ext_resource type="Script" path="res://scripts/core/heroes/hero_class_def.gd" id="53_classdef"]
+[ext_resource type="Resource" path="res://data/heroes/race_human.tres" id="race_human"]
+[ext_resource type="Resource" path="res://data/heroes/race_elf.tres" id="race_elf"]
+[ext_resource type="Resource" path="res://data/heroes/race_dwarf.tres" id="race_dwarf"]
+[ext_resource type="Resource" path="res://data/heroes/race_halfling.tres" id="race_halfling"]
+[ext_resource type="Resource" path="res://data/heroes/race_orc.tres" id="race_orc"]
+[ext_resource type="Resource" path="res://data/heroes/class_warrior.tres" id="class_warrior"]
+[ext_resource type="Resource" path="res://data/heroes/class_archer.tres" id="class_archer"]
+[ext_resource type="Resource" path="res://data/heroes/class_rogue.tres" id="class_rogue"]
+[ext_resource type="Resource" path="res://data/heroes/class_mage.tres" id="class_mage"]
+[ext_resource type="Resource" path="res://data/heroes/class_cleric.tres" id="class_cleric"]
+[ext_resource type="Resource" path="res://data/heroes/class_warlock.tres" id="class_warlock"]
+[ext_resource type="Resource" path="res://data/heroes/class_adventurer.tres" id="class_adventurer"]
+[ext_resource type="Resource" path="res://data/traps/traps_rules.tres" id="traps_rules"]
+[ext_resource type="Resource" path="res://data/levels/levels_rules.tres" id="levels_rules"]
+[ext_resource type="Resource" path="res://data/levels/levels_bosses.tres" id="levels_bosses"]
+[ext_resource type="Resource" path="res://data/items/gear_rules.tres" id="gear_rules"]
+
+[resource]
+script = ExtResource("21_0vp33")
+loadout = ExtResource("16_arraf")
+progression = ExtResource("17_a2cr3")
+rules = ExtResource("19_x327n")
+limits = ExtResource("15_ne2ll")
+rarity = ExtResource("18_dw7l4")
+run_configs = Array[ExtResource("20_yyult")]([ExtResource("12_kivrf")])
+default_run = ExtResource("12_kivrf")
+bodies = Array[ExtResource("1_x8fgj")]([ExtResource("2_40u3s"), ExtResource("3_u7mt0"), ExtResource("4_15pes"), ExtResource("5_eebrc"), ExtResource("6_p86pm"), ExtResource("7_mv0p7"), ExtResource("8_2uepw"), ExtResource("9_pcc1s"), ExtResource("10_4b550"), ExtResource("11_ucouw")])
+races = Array[ExtResource("52_racedef")]([ExtResource("race_human"), ExtResource("race_elf"), ExtResource("race_dwarf"), ExtResource("race_halfling"), ExtResource("race_orc")])
+classes = Array[ExtResource("53_classdef")]([ExtResource("class_warrior"), ExtResource("class_archer"), ExtResource("class_rogue"), ExtResource("class_mage"), ExtResource("class_cleric"), ExtResource("class_warlock")])
+default_class = ExtResource("class_adventurer")
+gold_item = ExtResource("14_3oxvm")
+stat_max_health = ExtResource("25_mjuqk")
+stat_max_mana = ExtResource("26_pnnnp")
+stat_attack = ExtResource("22_q2vnt")
+stat_strength = ExtResource("27_xmowr")
+stat_dexterity = ExtResource("23_ago7d")
+stat_intellect = ExtResource("24_cism1")
+stat_willpower = ExtResource("41_wil")
+stat_vitality = ExtResource("42_vit")
+stat_spell_power = ExtResource("43_sp")
+stat_armour = ExtResource("44_arm")
+stat_evasion = ExtResource("45_eva")
+stat_crit = ExtResource("46_crit")
+stat_crit_damage = ExtResource("47_cdmg")
+stat_mana_regen = ExtResource("48_mreg")
+stat_hp_regen = ExtResource("49_hreg")
+stat_sneak = ExtResource("50_snk")
+stat_gold_find = ExtResource("51_gold")
+element_physical = ExtResource("13_ogo5g")
+guild = ExtResource("28_guild")
+market = ExtResource("29_market")
+colosseum = ExtResource("30_colosseum")
+abyss = ExtResource("31_abyss")
+hall = ExtResource("32_hall")
+smith = ExtResource("33_smith")
+library = ExtResource("34_library")
+feats = ExtResource("35_feats")
+stealth = ExtResource("36_stealth")
+weekend = ExtResource("37_weekend")
+pets = ExtResource("38_pets")
+encounters = ExtResource("39_encounters")
+champions = ExtResource("40_champions")
+traps = ExtResource("traps_rules")
+levels = ExtResource("levels_rules")
+bosses = ExtResource("levels_bosses")
+gear = ExtResource("gear_rules")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/startup/dungeon_sprint.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Devoted"
+detail = "Ten dailies completed by this hero."
+chapter = &"renown"
+kind = 16
+amount = 10
+id = &"feat.devoted"
+display_name = "Devoted"
+description = "Complete 10 dailies."
+icon = ExtResource("2_icon")

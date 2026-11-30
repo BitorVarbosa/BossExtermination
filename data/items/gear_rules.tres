@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GearRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/gear_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+quality_names = PackedStringArray("Basic", "Fine", "Superior", "Masterwork", "Exalted", "Mythic", "Ancient", "Primal", "Celestial", "Divine")
+quality_step = 10
+attack_base = 2.0
+weight_factors = PackedFloat64Array(1, 0.8, 1, 1.2)
+health_base = 5.0
+health_unit = 4.0
+requirement_base = 5
+requirement_per_level = 0.75
+rarity_factors = PackedFloat64Array(1, 1.05, 1.1, 1.15, 1.25)
+rarity_caps = PackedFloat64Array(0.1, 0.15, 0.2, 0.3, 0.4)
+rarity_extra = PackedInt32Array(0, 2, 4, 7, 10)
+rarity_grade_step = PackedInt32Array(0, 0, 0, 1, 1)
+grade_percents = PackedFloat64Array(0.06, 0.05, 0.04, 0.03, 0.02, 0.01)
+step_down_chance = 0.16666666666666666
+step_up_chance = 0.05
+attribute_affix_every = 2
+legendary_share = 40.0
+value_growth = 0.045
+market_weights = PackedFloat64Array(30, 22, 16, 11, 8, 5, 3.5, 2, 1.5, 1)
+id = &"gear.rules"
+display_name = "Gear"
+description = "The qualities, requirements, grades and rarity of gear."

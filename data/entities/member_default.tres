@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_fists.tres" id="1_s80r2"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="2_mwig6"]
+[ext_resource type="Resource" path="res://data/entities/kind_member.tres" id="3_dxyho"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="4_uqgqf"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="5_rtndi"]
+[ext_resource type="Resource" path="res://data/stats/statblock_guardian.tres" id="6_adcl7"]
+[ext_resource type="Texture2D" path="res://assets/dcss/player/base/human_male.png" id="7_e2l7s"]
+
+[resource]
+script = ExtResource("5_rtndi")
+kind = ExtResource("3_dxyho")
+texture = ExtResource("7_e2l7s")
+faction = 0
+stat_block = ExtResource("6_adcl7")
+basic_skill = ExtResource("1_s80r2")
+id = &"member.default"
+display_name = "Guild member"
+description = "A member of your guild, paid to follow you down."

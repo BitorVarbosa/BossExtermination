@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/retro/crowd_roar.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"crowd_roar"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -14.0
+pitch_jitter = 0.0
+bus = &"Effects"
+cooldown = 1.0
+max_voices = 1
+pans = false

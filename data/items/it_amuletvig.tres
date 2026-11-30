@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_uyftg"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="2_7cofs"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="3_8dwy1"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="4_lv5c3"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="5_3cf3o"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="6_vtj1k"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_adgkr"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/amulet/celtic_red.png" id="8_4g11w"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_4y3ar"]
+
+[sub_resource type="Resource" id="Resource_csg6v"]
+script = ExtResource("4_lv5c3")
+stat = ExtResource("5_3cf3o")
+value = 0.1
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_kk3im"]
+script = ExtResource("4_lv5c3")
+stat = ExtResource("6_vtj1k")
+value = 0.1
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_8hg5e"]
+script = ExtResource("7_adgkr")
+category = 7
+granted_stats = Array[ExtResource("4_lv5c3")]([SubResource("Resource_csg6v"), SubResource("Resource_kk3im")])
+
+[resource]
+script = ExtResource("9_4y3ar")
+rarity = 2
+type_name = "Amulet"
+category = 3
+value = 125
+facets = Array[ExtResource("1_uyftg")]([SubResource("Resource_8hg5e")])
+id = &"it.amuletvig"
+display_name = "Amulet of Vigour"
+description = "A red knotwork talisman that quickens body and hand."
+icon = ExtResource("8_4g11w")

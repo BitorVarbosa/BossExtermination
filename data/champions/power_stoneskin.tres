@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChampionPowerDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/champions/champion_power_def.gd" id="1_power"]
+[ext_resource type="Resource" path="res://data/conditions/cond_stoneskin.tres" id="2_cond"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/earth/statue_form_new.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_power")
+condition = ExtResource("2_cond")
+stacks = 1
+line = "every hit it takes is 2 lower."
+icon = ExtResource("3_icon")
+id = &"power.stoneskin"
+display_name = "Stoneskin"
+description = "A hide of living stone blunts every hit."

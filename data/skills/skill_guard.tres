@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="1_ml6ib"]
+[ext_resource type="Resource" path="res://data/conditions/cond_shield.tres" id="2_ggo3e"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="3_f1ork"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="4_ry7c7"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_guard.png" id="5_hjv4y"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="6_m7l71"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="7_4gyvr"]
+
+[sub_resource type="Resource" id="Resource_1ah8q"]
+script = ExtResource("3_f1ork")
+condition = ExtResource("2_ggo3e")
+stacks = 5
+apply_to_caster = true
+
+[sub_resource type="Resource" id="Resource_beesy"]
+script = ExtResource("7_4gyvr")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("6_m7l71")
+mana_cost = 2
+cooldown_turns = 4
+targeting = SubResource("Resource_beesy")
+effects = Array[ExtResource("1_ml6ib")]([SubResource("Resource_1ah8q")])
+cast_color = Color(0.4, 0.7, 1, 1)
+circle = 1
+technique = true
+id = &"skill.guard"
+display_name = "Guard"
+description = "Raise your guard and brace for the blows to come."
+icon = ExtResource("5_hjv4y")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/dragons/ice_dragon_new.png" id="1_0u1fg"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_yswqc"]
+
+[resource]
+script = ExtResource("2_yswqc")
+kind_tag = &"enemy"
+portrait = ExtResource("1_0u1fg")
+lore = "Its lair is a graveyard of frozen heroes."
+family = &"dragons"
+tier = 5
+id = &"kind.icedragon"
+display_name = "Ice Dragon"
+description = "An ancient wyrm exhaling killing cold."

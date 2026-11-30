@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/demons/imp.png" id="1_tdhrn"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_1n6qc"]
+
+[resource]
+script = ExtResource("2_1n6qc")
+kind_tag = &"enemy"
+portrait = ExtResource("1_tdhrn")
+lore = "You can never quite get your hands on it."
+family = &"demons"
+tier = 2
+id = &"kind.imp"
+display_name = "Imp"
+description = "A cackling fiend that blinks across the room to claw you."

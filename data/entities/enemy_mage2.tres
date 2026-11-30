@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_6gix1"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_ranged_caster.tres" id="2_xa8vb"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_vrqya"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_vl3bx"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_frostbolt.tres" id="5_ph2sb"]
+[ext_resource type="Resource" path="res://data/entities/kind_mage2.tres" id="6_wysh1"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_lfvdr"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_uj1kk"]
+[ext_resource type="Resource" path="res://data/stats/statblock_mage2.tres" id="9_xqygq"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/deep_elf_mage.png" id="10_o4gkr"]
+
+[resource]
+script = ExtResource("8_uj1kk")
+kind = ExtResource("6_wysh1")
+texture = ExtResource("10_o4gkr")
+stat_block = ExtResource("9_xqygq")
+basic_skill = ExtResource("1_6gix1")
+innate_skills = Array[ExtResource("4_vl3bx")]([ExtResource("5_ph2sb")])
+behavior = ExtResource("2_xa8vb")
+aggro_range = 14
+xp_reward = 14
+drop_item = ExtResource("3_vrqya")
+drop_count = 8
+threat = 2
+level_min = 7
+level_max = 11
+id = &"enemy.mage2"
+display_name = "Deep Elf Mage"
+description = "A frail elf hurling shards of ice."

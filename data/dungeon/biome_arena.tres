@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/biome_def.gd" id="1_biome"]
+[ext_resource type="Resource" path="res://data/dungeon/tiles_arena.tres" id="2_tiles"]
+[ext_resource type="Resource" path="res://data/dungeon/spawns_ruins.tres" id="3_spawns"]
+
+[resource]
+script = ExtResource("1_biome")
+tiles = ExtResource("2_tiles")
+spawn_table = ExtResource("3_spawns")
+id = &"biome.arena"
+display_name = "The Colosseum"
+description = "Raked sand inside sandstone walls, where the crowd pays to watch."

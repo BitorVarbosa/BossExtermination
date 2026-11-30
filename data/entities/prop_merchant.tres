@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/entities/kind_merchant.tres" id="1_kind"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/halfling_new.png" id="3_tile"]
+
+[resource]
+script = ExtResource("2_template")
+kind = ExtResource("1_kind")
+texture = ExtResource("3_tile")
+faction = 2
+can_move = false
+pushable = false
+interact = 5
+id = &"prop.merchant"
+display_name = "Wandering merchant"
+description = "A pedlar who walks the deep halls with a pack of wares, and sells them dear."

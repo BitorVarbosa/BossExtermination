@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="1_y3hfx"]
+[ext_resource type="Resource" path="res://data/entities/kind_pillar.tres" id="2_l3462"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3_v8dy1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="4_jjjnb"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/statues/crumbled_column.png" id="5_ok7w6"]
+
+[resource]
+script = ExtResource("4_jjjnb")
+kind = ExtResource("2_l3462")
+texture = ExtResource("5_ok7w6")
+faction = 2
+blocks_sight = true
+can_move = false
+pushable = false
+id = &"prop.pillar"
+display_name = "Pillar"
+description = "A crumbling stone column. It blocks the way and the view."

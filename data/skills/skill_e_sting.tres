@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_dw1ah"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_rgrhe"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_5l517"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="4_mexv7"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_g724b"]
+[ext_resource type="Resource" path="res://data/conditions/cond_poisoned.tres" id="6_1se2b"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="7_muxbv"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="8_nmxwo"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_e_sting.png" id="9_mai1i"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="10_ij0if"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="11_vlmfj"]
+
+[sub_resource type="Resource" id="Resource_lriu2"]
+script = ExtResource("1_dw1ah")
+
+[sub_resource type="Resource" id="Resource_6vahq"]
+script = ExtResource("3_5l517")
+
+[sub_resource type="Resource" id="Resource_7fod8"]
+script = ExtResource("5_g724b")
+base_damage = 3.0
+element = ExtResource("4_mexv7")
+
+[sub_resource type="Resource" id="Resource_bmoha"]
+script = ExtResource("7_muxbv")
+condition = ExtResource("6_1se2b")
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_a23hh"]
+script = ExtResource("11_vlmfj")
+
+[resource]
+script = ExtResource("10_ij0if")
+is_basic = true
+targeting = SubResource("Resource_a23hh")
+aoe = SubResource("Resource_lriu2")
+effects = Array[ExtResource("2_rgrhe")]([SubResource("Resource_6vahq"), SubResource("Resource_7fod8"), SubResource("Resource_bmoha")])
+id = &"skill.e.sting"
+display_name = "Venom Sting"
+description = "A lightning-fast strike of dripping fangs."
+icon = ExtResource("9_mai1i")

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_2tik8"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_hmh0t"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/usable_facet.gd" id="3_uh2mg"]
+[ext_resource type="Resource" path="res://data/skills/skill_potionheal.tres" id="4_6bvcq"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/potion/bubbly.png" id="5_brbdf"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_qgh52"]
+
+[sub_resource type="Resource" id="Resource_rbv2w"]
+script = ExtResource("2_hmh0t")
+max_stack = 3
+
+[sub_resource type="Resource" id="Resource_2sq5s"]
+script = ExtResource("3_uh2mg")
+use_skill = ExtResource("4_6bvcq")
+
+[resource]
+script = ExtResource("6_qgh52")
+type_name = "Potion"
+category = 5
+value = 12
+facets = Array[ExtResource("1_2tik8")]([SubResource("Resource_rbv2w"), SubResource("Resource_2sq5s")])
+id = &"item.healthpotion"
+display_name = "Health Potion"
+description = "A bubbling green draught that closes wounds."
+icon = ExtResource("5_brbdf")

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_ii1c5"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_4y1ki"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_ue6b7"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_ccbmn"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_vccdg"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_g642t"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/ice/throw_frost_new.png" id="7_ykaxo"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/crystal_spear_2.png" id="8_fik6x"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_0d8wq"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_p2rvk"]
+
+[sub_resource type="Resource" id="Resource_fvk2q"]
+script = ExtResource("1_ii1c5")
+
+[sub_resource type="Resource" id="Resource_vn7f7"]
+script = ExtResource("3_ue6b7")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_4wnsj"]
+script = ExtResource("5_vccdg")
+base_damage = 6.0
+element = ExtResource("4_ccbmn")
+
+[sub_resource type="Resource" id="Resource_ptqrg"]
+script = ExtResource("10_p2rvk")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("9_0d8wq")
+cooldown_turns = 1
+targeting = SubResource("Resource_ptqrg")
+aoe = SubResource("Resource_fvk2q")
+crit_chance = 0.05
+effects = Array[ExtResource("2_4y1ki")]([SubResource("Resource_vn7f7"), SubResource("Resource_4wnsj")])
+projectile = ExtResource("8_fik6x")
+cast_color = Color(0.5, 0.8, 1, 1)
+id = &"skill.e.frostbolt"
+display_name = "Frostbolt"
+description = "A shard of ice, hurled from afar."
+icon = ExtResource("7_ykaxo")

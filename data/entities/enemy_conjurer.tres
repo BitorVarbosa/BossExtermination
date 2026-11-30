@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_eg0w2"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_ranged_caster.tres" id="2_puulh"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_0o4mf"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_jekjw"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_firebreath.tres" id="5_05j55"]
+[ext_resource type="Resource" path="res://data/entities/kind_conjurer.tres" id="6_e1kva"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_upuel"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_gr4pt"]
+[ext_resource type="Resource" path="res://data/stats/statblock_conjurer.tres" id="9_i0a5y"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/deep_elf_conjurer.png" id="10_mbfti"]
+
+[resource]
+script = ExtResource("8_gr4pt")
+kind = ExtResource("6_e1kva")
+texture = ExtResource("10_mbfti")
+stat_block = ExtResource("9_i0a5y")
+basic_skill = ExtResource("1_eg0w2")
+innate_skills = Array[ExtResource("4_jekjw")]([ExtResource("5_05j55")])
+behavior = ExtResource("2_puulh")
+aggro_range = 14
+xp_reward = 20
+drop_item = ExtResource("3_0o4mf")
+drop_count = 11
+threat = 2
+level_min = 12
+level_max = 16
+id = &"enemy.conjurer"
+display_name = "Deep Elf Conjurer"
+description = "A pyromancer who paints the hall in flame."

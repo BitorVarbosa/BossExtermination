@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/ogre_new.png" id="1_ivfcv"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_citgv"]
+
+[resource]
+script = ExtResource("2_citgv")
+kind_tag = &"enemy"
+portrait = ExtResource("1_ivfcv")
+lore = "Slow, dim, and impossibly strong."
+family = &"giants"
+tier = 3
+id = &"kind.ogre2"
+display_name = "Ogre"
+description = "A hulking brute swinging a tree-trunk club."

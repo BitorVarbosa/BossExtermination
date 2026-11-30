@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/entity_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://scripts/view/paper_doll.gd" id="2_doll"]
+
+[node name="EntityView" type="Node2D"]
+script = ExtResource("1_view")
+
+[node name="Model" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Auras" type="Node2D" parent="Model"]
+unique_name_in_owner = true
+
+[node name="Body" type="Sprite2D" parent="Model"]
+unique_name_in_owner = true
+
+[node name="Head" type="Sprite2D" parent="Model/Body"]
+unique_name_in_owner = true
+z_index = 2
+use_parent_material = true
+position = Vector2(0, -32)
+
+[node name="Doll" type="Node2D" parent="Model"]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("2_doll")

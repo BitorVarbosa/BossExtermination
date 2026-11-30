@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/retro/tick_bleed.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"tick_bleed"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -11.5
+pitch_jitter = 0.04
+bus = &"Effects"
+cooldown = 0.2
+max_voices = 2
+pans = true

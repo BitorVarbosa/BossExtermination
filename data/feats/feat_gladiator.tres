@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/skills/fighting.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Gladiator"
+detail = "Beat every enemy of a Colosseum bout, any tier."
+chapter = &"arena"
+kind = 11
+amount = 0
+id = &"feat.gladiator"
+display_name = "Gladiator"
+description = "Win a bout."
+icon = ExtResource("2_icon")

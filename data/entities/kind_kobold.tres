@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/big_kobold_new.png" id="1_c4axl"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_wv2v4"]
+
+[resource]
+script = ExtResource("2_wv2v4")
+kind_tag = &"enemy"
+portrait = ExtResource("1_c4axl")
+lore = "Cornered, it bites; otherwise it runs."
+family = &"goblinoids"
+tier = 1
+id = &"kind.kobold"
+display_name = "Kobold Slinger"
+description = "A cowardly kobold that pelts you and retreats."

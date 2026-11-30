@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_ltpra"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_u383p"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_qn7dj"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_2c4mg"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_kpbxi"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_wnxlq"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_axebasic.png" id="7_hkx2h"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_3qrb2"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_thmns"]
+
+[sub_resource type="Resource" id="Resource_w641a"]
+script = ExtResource("1_ltpra")
+
+[sub_resource type="Resource" id="Resource_1k1pk"]
+script = ExtResource("3_qn7dj")
+
+[sub_resource type="Resource" id="Resource_gebsd"]
+script = ExtResource("5_kpbxi")
+base_damage = 7.0
+element = ExtResource("4_2c4mg")
+
+[sub_resource type="Resource" id="Resource_u51bc"]
+script = ExtResource("9_thmns")
+
+[resource]
+script = ExtResource("8_3qrb2")
+is_basic = true
+targeting = SubResource("Resource_u51bc")
+aoe = SubResource("Resource_w641a")
+crit_chance = 0.05
+effects = Array[ExtResource("2_u383p")]([SubResource("Resource_1k1pk"), SubResource("Resource_gebsd")])
+id = &"skill.axebasic"
+display_name = "Chop"
+description = "A hacking axe blow that bites deep."
+icon = ExtResource("7_hkx2h")

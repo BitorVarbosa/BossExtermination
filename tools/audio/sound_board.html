@@ -1,0 +1,457 @@
+<title>%BOARD_TITLE%</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Jersey+10&family=Silkscreen&display=swap">
+<style>
+/* Layout: a ledger of cues under a sticky tally bar; each cue is a row of its candidates, side by side, like takes
+   on a mixing desk. One dark look on purpose: the game's own Torchlit Stone palette (UI_DESIGN 31.2). */
+:root {
+	--void: #0c0b10;
+	--panel: #1b181f;
+	--raised: #24202a;
+	--well: #0f0d12;
+	--border: #3a3443;
+	--border-hi: #5b5363;
+	--text: #ede4d0;
+	--muted: #a89f92;
+	--dim: #6e665f;
+	--brass: #b88a3e;
+	--brass-hi: #f0cf7c;
+	--title: #e9c97e;
+	--accent: #f2c14e;
+	--glow: #ff9a3c;
+	--wave: #7f7586;
+	--danger: #d9694c;
+	--display: "Jersey 10", "Silkscreen", ui-monospace, monospace;
+	--label: "Silkscreen", ui-monospace, monospace;
+	--body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+	color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+	background: var(--void);
+	color: var(--text);
+	font: 15px/1.5 var(--body);
+	padding-left: max(16px, env(safe-area-inset-left, 0px));
+	padding-right: max(16px, env(safe-area-inset-right, 0px));
+	padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+header.intro { padding-top: 28px; display: grid; gap: 10px; }
+.eyebrow { font: 12px/1 var(--label); letter-spacing: 0.08em; color: var(--brass); text-transform: uppercase; }
+h1 { font: 56px/0.95 var(--display); color: var(--title); margin: 0; letter-spacing: 0.01em; text-wrap: balance; }
+#intro { display: grid; gap: 10px; }
+.intro p { margin: 0; max-width: 68ch; color: var(--muted); }
+.intro p strong { color: var(--text); font-weight: 700; }
+.bar {
+	position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+	display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+	background: var(--panel); border: 1px solid var(--border); border-top-color: var(--border-hi);
+	padding: 10px 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.tally { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.tally b { font: 30px/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.tally span { color: var(--muted); font-size: 13px; }
+.meter { flex: 1 1 140px; height: 6px; background: var(--well); border: 1px solid var(--border); min-width: 100px; }
+.meter i { display: block; height: 100%; width: 0; background: var(--brass); transition: width 0.2s ease-out; }
+.seg { display: inline-flex; border: 1px solid var(--border); }
+.seg button { font: 11px/1 var(--label); letter-spacing: 0.06em; padding: 7px 10px; background: var(--raised); color: var(--muted); border: 0; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--brass); color: var(--void); }
+.btn {
+	font: 11px/1 var(--label); letter-spacing: 0.06em; text-transform: uppercase;
+	padding: 8px 12px; background: var(--raised); color: var(--text); cursor: pointer;
+	border: 1px solid var(--border-hi); border-bottom-color: #17151b; border-right-color: #17151b;
+}
+.btn:hover { background: #37313f; }
+.status { font-size: 12px; color: var(--muted); flex-basis: 100%; }
+.status.warn { color: var(--glow); }
+section.group { display: grid; gap: 12px; }
+h2 { font: 30px/1 var(--display); color: var(--title); margin: 0; display: flex; align-items: center; gap: 12px; }
+h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--brass-hi), var(--brass) 18%, var(--border) 60%, transparent); }
+.cue {
+	display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 14px 20px;
+	background: var(--panel); border: 1px solid var(--border); padding: 14px;
+}
+.cue.done { border-color: #4f4130; }
+.about { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.cue-id { font: 500 14px/1.2 var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.when { font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 10px/1 var(--label); letter-spacing: 0.05em; padding: 4px 6px; border: 1px solid var(--border); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip.quiet { color: var(--glow); border-color: #5a3b22; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: stretch; min-width: 0; }
+.take { display: grid; grid-template-rows: auto auto; background: var(--well); border: 1px solid var(--border); min-width: 0; }
+.take.picked { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.play {
+	display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 8px;
+	text-align: left; background: transparent; border: 0; color: inherit; padding: 9px 10px 8px; cursor: pointer; min-width: 0;
+}
+.play:hover { background: #17141b; }
+.letter { grid-row: 1 / span 2; width: 28px; height: 28px; display: grid; place-items: center; font: 18px/1 var(--display); color: var(--void); background: var(--muted); }
+.take.picked .letter { background: var(--accent); }
+.playing .letter { background: var(--glow); }
+canvas.wave { width: 100%; height: 30px; display: block; }
+.meta { grid-column: 2; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); min-width: 0; }
+.meta .file { font: 12px/1.3 var(--mono); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.meta .len { font-variant-numeric: tabular-nums; flex: none; }
+.pick { border: 0; border-top: 1px solid var(--border); background: var(--raised); color: var(--muted); font: 11px/1 var(--label); letter-spacing: 0.06em; padding: 8px; cursor: pointer; }
+.pick:hover { color: var(--text); background: #2b2731; }
+.take.picked .pick { background: var(--brass); color: var(--void); }
+.side { display: grid; gap: 8px; align-content: stretch; }
+.side .btn { white-space: nowrap; }
+.none[aria-pressed="true"] { background: #4a2a22; border-color: var(--danger); color: #f3d3c8; }
+.err { font-size: 12px; color: var(--danger); }
+footer { color: var(--dim); font-size: 13px; display: grid; gap: 6px; }
+footer a { color: var(--muted); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 760px) {
+	h1 { font-size: 42px; }
+	.cue { grid-template-columns: minmax(0, 1fr); }
+	.choices { grid-template-columns: minmax(0, 1fr); }
+	.side { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+</style>
+
+<div class="wrap">
+	<header class="intro">
+		<div class="eyebrow">Daily Dungeon · milestone 20 · listening board</div>
+		<h1 id="title">%BOARD_TITLE%</h1>
+		<div id="intro">
+		<p>Each cue below has two or three candidate sounds from the four CC0 packs. Press a candidate to hear it,
+			then <strong>Pick</strong> the one that fits, or mark <strong>None fits</strong>. Your picks save as you go,
+			and Claude reads them from this page. Tell Claude in the chat when you are done.</p>
+		<p>The board plays each sound at its cue's level (hover and typing are meant to be very quiet). In the game the
+			Interface bus adds 70 % and Master 80 % on top. Use <strong>Full volume</strong> to judge a quiet one.</p>
+		</div>
+	</header>
+
+	<div class="bar" role="region" aria-label="Progress and options">
+		<div class="tally"><b id="count">0</b><span id="of">of 0 cues picked</span></div>
+		<div class="meter" aria-hidden="true"><i id="meter"></i></div>
+		<div class="seg" role="group" aria-label="Playback level">
+			<button type="button" id="lvl-cue" aria-pressed="true">Cue level</button>
+			<button type="button" id="lvl-full" aria-pressed="false">Full volume</button>
+		</div>
+		<button type="button" class="btn" id="copy">Copy picks</button>
+		<div class="status" id="status">Connecting to this board's saved picks…</div>
+	</div>
+
+	<main id="board"></main>
+
+	<footer>
+		<div>Sounds: <span id="credits"></span>. The packs are CC0 (public domain), from OpenGameArt.</div>
+		<div>Files are converted to Ogg Vorbis and peak-normalised to −1 dBFS, as the game will ship them.</div>
+	</footer>
+</div>
+
+<script>
+const BOARD = /*BOARD_DATA*/null;
+const state = { picks: {}, full: false, db: null, writing: {}, audio: null, buffers: {}, current: null };
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+function dbLabel(db) { return db > 0 ? "+" + db + " dB" : db < 0 ? "−" + Math.abs(db) + " dB" : "0 dB"; }
+
+// A board's own intro (its "#>" lines, as text: **word** is bold) replaces the default paragraphs.
+function renderIntro() {
+	if (!Array.isArray(BOARD.intro) || BOARD.intro.length === 0) return;
+	const box = $("#intro");
+	box.textContent = "";
+	for (const line of BOARD.intro) {
+		const p = el("p");
+		String(line).split("**").forEach((part, i) => p.append(i % 2 ? el("strong", null, part) : document.createTextNode(part)));
+		box.append(p);
+	}
+}
+
+function render() {
+	renderIntro();
+	const board = $("#board");
+	board.textContent = "";
+	const groups = [];
+	for (const cue of BOARD.cues) {
+		let g = groups.find(x => x.name === cue.group);
+		if (!g) { g = { name: cue.group, cues: [] }; groups.push(g); }
+		g.cues.push(cue);
+	}
+	for (const g of groups) {
+		const sec = el("section", "group");
+		sec.append(el("h2", null, g.name));
+		for (const cue of g.cues) sec.append(renderCue(cue));
+		board.append(sec);
+	}
+	const credits = Object.entries(BOARD.packs).map(([id, p]) => {
+		if (!p.page) return el("span", null, p.author + ", " + p.title);
+		const a = el("a", null, p.author + ", " + p.title);
+		a.href = p.page; a.target = "_blank"; a.rel = "noopener";
+		return a;
+	});
+	const c = $("#credits");
+	credits.forEach((a, i) => { if (i) c.append("; "); c.append(a); });
+	refresh();
+}
+
+function renderCue(cue) {
+	const row = el("article", "cue");
+	row.id = "cue-" + cue.id;
+	const about = el("div", "about");
+	about.append(el("div", "cue-id", cue.id), el("div", "when", cue.when));
+	const chips = el("div", "chips");
+	chips.append(el("span", "chip" + (cue.level_db <= -12 ? " quiet" : ""), dbLabel(cue.level_db)));
+	about.append(chips);
+	const choices = el("div", "choices");
+	for (const cand of cue.candidates) {
+		const take = el("div", "take");
+		take.dataset.cue = cue.id; take.dataset.key = cand.key;
+		const play = el("button", "play");
+		play.type = "button";
+		play.setAttribute("aria-label", "Play " + cand.key.toUpperCase() + ", " + cand.name + " by " + cand.author);
+		const letter = el("span", "letter", cand.key.toUpperCase());
+		const canvas = el("canvas", "wave");
+		canvas.width = 240; canvas.height = 30;
+		const meta = el("div", "meta");
+		meta.append(el("span", "file", cand.name), el("span", "len", cand.author + " · " + cand.seconds.toFixed(2) + " s"));
+		play.append(letter, canvas, meta);
+		play.addEventListener("click", () => playCandidate(cue, cand, take));
+		const pick = el("button", "pick", "Pick");
+		pick.type = "button";
+		pick.addEventListener("click", () => choose(cue, cand.key));
+		take.append(play, pick);
+		choices.append(take);
+		drawWave(cand, canvas, 0);
+	}
+	const side = el("div", "side");
+	const all = el("button", "btn", "Play all");
+	all.type = "button";
+	all.addEventListener("click", () => playAll(cue, choices));
+	const none = el("button", "btn none", "None fits");
+	none.type = "button";
+	none.addEventListener("click", () => choose(cue, "none"));
+	side.append(all, none);
+	choices.append(side);
+	row.append(about, choices);
+	return row;
+}
+
+function refresh() {
+	let done = 0;
+	for (const cue of BOARD.cues) {
+		const choice = state.picks[cue.id];
+		const row = document.getElementById("cue-" + cue.id);
+		if (!row) continue;
+		if (choice) done++;
+		row.classList.toggle("done", !!choice);
+		row.querySelectorAll(".take").forEach(t => {
+			const on = choice === t.dataset.key;
+			t.classList.toggle("picked", on);
+			const b = t.querySelector(".pick");
+			b.textContent = on ? "Picked" : "Pick";
+			b.setAttribute("aria-pressed", on ? "true" : "false");
+		});
+		$(".none", row).setAttribute("aria-pressed", choice === "none" ? "true" : "false");
+	}
+	$("#count").textContent = done;
+	$("#of").textContent = "of " + BOARD.cues.length + " cues picked";
+	$("#meter").style.width = (BOARD.cues.length ? 100 * done / BOARD.cues.length : 0) + "%";
+}
+
+// --- picks: the Artifact's database when this view has it, else this browser only -----------------------------------
+
+function setStatus(text, warn) { const s = $("#status"); s.textContent = text; s.classList.toggle("warn", !!warn); }
+
+function loadLocal() {
+	try { const raw = localStorage.getItem("sound-board-picks"); if (raw) state.picks = JSON.parse(raw) || {}; } catch (e) { /* storage blocked */ }
+}
+function saveLocal() {
+	try { localStorage.setItem("sound-board-picks", JSON.stringify(state.picks)); } catch (e) { /* storage blocked */ }
+}
+
+async function connect() {
+	loadLocal();
+	refresh();
+	let db = null;
+	try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+	if (!db) {
+		setStatus("Picks are kept in this browser only. When you are done, press Copy picks and paste them in the chat.", true);
+		return;
+	}
+	state.db = db;
+	let answered = false;
+	const timer = setTimeout(() => { if (!answered) setStatus("The saved picks can't be reached yet; new picks will save when the connection returns.", true); }, 10000);
+	db.collection("picks").onSnapshot(snap => {
+		const picks = {};
+		for (const d of snap.docs) { const body = d.data(); if (body && typeof body.choice === "string") picks[d.id] = body.choice; }
+		for (const id in state.writing) if (state.writing[id]) picks[id] = state.picks[id];
+		state.picks = picks;
+		saveLocal();
+		refresh();
+		if (!snap.metadata.fromCache) { answered = true; clearTimeout(timer); setStatus("Picks save to this page as you choose. Claude reads them from here."); }
+	}, err => {
+		answered = true; clearTimeout(timer);
+		state.db = null;
+		setStatus("Saving stopped (" + err.code + "). Picks stay in this browser: press Copy picks and paste them in the chat.", true);
+	});
+}
+
+const queues = {};
+function choose(cue, choice) {
+	if (state.picks[cue.id] === choice) return;
+	state.picks[cue.id] = choice;
+	saveLocal();
+	refresh();
+	if (!state.db) return;
+	const cand = cue.candidates.find(c => c.key === choice);
+	const body = { choice, file: cand ? cand.file.replace(/^sounds\//, "") : "", at: Date.now() };
+	state.writing[cue.id] = true;
+	queues[cue.id] = (queues[cue.id] || Promise.resolve()).then(() => state.db.doc("picks/" + cue.id).set(body)).then(() => {
+		state.writing[cue.id] = false;
+	}, err => {
+		state.writing[cue.id] = false;
+		setStatus("A pick didn't save (" + (err && err.code || "error") + "). It is kept in this browser; Copy picks still has it.", true);
+	});
+}
+
+function picksText() {
+	const lines = BOARD.cues.map(cue => {
+		const choice = state.picks[cue.id];
+		if (!choice) return cue.id + ": (no pick)";
+		if (choice === "none") return cue.id + ": none fits";
+		const cand = cue.candidates.find(c => c.key === choice);
+		return cue.id + ": " + choice + " (" + (cand ? cand.file.replace(/^sounds\//, "") : "?") + ")";
+	});
+	return "Sound board picks\n" + lines.join("\n");
+}
+
+$("#copy").addEventListener("click", () => {
+	const text = picksText();
+	const done = () => setStatus("Copied. Paste it in the chat.");
+	try {
+		navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text));
+	} catch (e) { fallbackCopy(text); }
+});
+function fallbackCopy(text) {
+	const area = el("textarea");
+	area.value = text; area.rows = 8; area.style.width = "100%";
+	area.setAttribute("aria-label", "Your picks");
+	const s = $("#status"); s.textContent = "Copying is blocked here: select this text and copy it."; s.append(area);
+	area.select();
+}
+
+// --- playback ---------------------------------------------------------------------------------------------------------
+
+function ctx() {
+	if (!state.audio) state.audio = new (window.AudioContext || window.webkitAudioContext)();
+	if (state.audio.state === "suspended") state.audio.resume();
+	return state.audio;
+}
+
+function buffer(cand) {
+	if (!state.buffers[cand.file]) {
+		state.buffers[cand.file] = fetch(cand.file).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+			.then(data => ctx().decodeAudioData(data));
+	}
+	return state.buffers[cand.file];
+}
+
+function stopCurrent() {
+	if (state.current) { try { state.current.src.stop(); } catch (e) { /* already ended */ } state.current.take.classList.remove("playing"); state.current = null; }
+}
+
+function playCandidate(cue, cand, take) {
+	stopCurrent();
+	return buffer(cand).then(buf => new Promise(resolve => {
+		const audio = ctx();
+		const src = audio.createBufferSource();
+		src.buffer = buf;
+		const gain = audio.createGain();
+		gain.gain.value = state.full ? 1 : Math.pow(10, cue.level_db / 20);
+		src.connect(gain).connect(audio.destination);
+		take.classList.add("playing");
+		const current = { src, take };
+		state.current = current;
+		const canvas = $("canvas", take);
+		const start = audio.currentTime;
+		const tick = () => {
+			if (state.current !== current) { drawWave(cand, canvas, 0); return; }
+			drawWave(cand, canvas, Math.min(1, (audio.currentTime - start) / buf.duration));
+			requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+		src.onended = () => { if (state.current === current) { take.classList.remove("playing"); state.current = null; } resolve(); };
+		src.start();
+	})).catch(err => {
+		const meta = $(".meta", take);
+		if (!$(".err", take)) meta.after(el("div", "err", "Can't play here (" + err.message + "). Try Chrome, Edge or Firefox."));
+	});
+}
+
+async function playAll(cue, choices) {
+	const takes = [...choices.querySelectorAll(".take")];
+	for (let i = 0; i < cue.candidates.length; i++) {
+		await playCandidate(cue, cue.candidates[i], takes[i]);
+		await new Promise(r => setTimeout(r, 450));
+	}
+}
+
+const peaks = {};
+function drawWave(cand, canvas, progress) {
+	const g = canvas.getContext("2d");
+	const w = canvas.width, h = canvas.height;
+	g.clearRect(0, 0, w, h);
+	const css = getComputedStyle(document.documentElement);
+	const data = peaks[cand.file];
+	const mid = h / 2;
+	if (!data) {
+		g.fillStyle = css.getPropertyValue("--border").trim();
+		g.fillRect(0, mid, w, 1);
+		return;
+	}
+	const cut = Math.round(progress * data.length);
+	for (let x = 0; x < data.length; x++) {
+		const amp = Math.max(1, Math.round(data[x] * (h - 4) / 2));
+		g.fillStyle = css.getPropertyValue(x < cut ? "--glow" : "--wave").trim();
+		g.fillRect(x * 2, mid - amp, 1, amp * 2);
+	}
+}
+
+function measure(cand, canvas) {
+	return buffer(cand).then(buf => {
+		const ch = buf.getChannelData(0);
+		const cols = canvas.width / 2;
+		const out = new Float32Array(cols);
+		const per = Math.max(1, Math.floor(ch.length / cols));
+		let top = 0.0001;
+		for (let i = 0; i < cols; i++) {
+			let m = 0;
+			for (let j = i * per; j < Math.min(ch.length, (i + 1) * per); j++) m = Math.max(m, Math.abs(ch[j]));
+			out[i] = m; top = Math.max(top, m);
+		}
+		for (let i = 0; i < cols; i++) out[i] /= top;
+		peaks[cand.file] = out;
+		drawWave(cand, canvas, 0);
+	}).catch(() => { /* drawn as a flat line; playing it shows the error */ });
+}
+
+$("#lvl-cue").addEventListener("click", () => setLevel(false));
+$("#lvl-full").addEventListener("click", () => setLevel(true));
+function setLevel(full) {
+	state.full = full;
+	$("#lvl-cue").setAttribute("aria-pressed", full ? "false" : "true");
+	$("#lvl-full").setAttribute("aria-pressed", full ? "true" : "false");
+}
+
+render();
+connect();
+(async () => {
+	for (const cue of BOARD.cues) {
+		const row = document.getElementById("cue-" + cue.id);
+		const canvases = row.querySelectorAll("canvas.wave");
+		await Promise.all(cue.candidates.map((cand, i) => measure(cand, canvases[i])));
+	}
+})();
+</script>

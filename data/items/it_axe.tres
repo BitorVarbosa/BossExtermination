@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/battleaxe.png" id="1_a17ed"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_wvqvf"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_lwj8v"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_0ku4n"]
+[ext_resource type="Resource" path="res://data/skills/skill_axebasic.tres" id="5_7bljb"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_cegkl"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_imh14"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="8_nrhqe"]
+[ext_resource type="Resource" path="res://data/stats/stat_crit_damage.tres" id="m17_critdmg"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="9_1cmoi"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/battle_axe_1.png" id="10_lnmkw"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="11_gxurh"]
+
+[sub_resource type="Resource" id="Resource_v4q4y"]
+script = ExtResource("6_cegkl")
+stat = ExtResource("7_imh14")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_u2tmt"]
+script = ExtResource("6_cegkl")
+stat = ExtResource("8_nrhqe")
+value = 0.1
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("6_cegkl")
+stat = ExtResource("m17_critdmg")
+value = 0.2
+
+[sub_resource type="Resource" id="Resource_5wx6m"]
+script = ExtResource("9_1cmoi")
+grade_attributes = PackedInt32Array(1)
+grades = PackedInt32Array(2)
+requirement_attribute = 1
+weight_class = 2
+attribute = 1
+granted_skills = Array[ExtResource("4_0ku4n")]([ExtResource("5_7bljb")])
+granted_stats = Array[ExtResource("6_cegkl")]([SubResource("Resource_v4q4y"), SubResource("Resource_u2tmt"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("11_gxurh")
+rarity = 2
+type_name = "Axe"
+category = 1
+value = 105
+doll_texture = ExtResource("1_a17ed")
+facets = Array[ExtResource("2_wvqvf")]([SubResource("Resource_5wx6m")])
+id = &"it.axe"
+display_name = "Battle Axe"
+description = "A broad-bladed axe that bites deep."
+icon = ExtResource("10_lnmkw")

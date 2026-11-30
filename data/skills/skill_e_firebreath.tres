@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1_mukif"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_hverm"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_jstxw"]
+[ext_resource type="Resource" path="res://data/stats/element_fire.tres" id="4_3hxl0"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_cn3xj"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_qxyc2"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/monster/fire_breath.png" id="7_conqh"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/cloud_fire_0.png" id="8_kpjqe"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_tc2xi"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_fj8ky"]
+
+[sub_resource type="Resource" id="Resource_d3k5i"]
+script = ExtResource("1_mukif")
+
+[sub_resource type="Resource" id="Resource_2hc17"]
+script = ExtResource("3_jstxw")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_2vgsr"]
+script = ExtResource("5_cn3xj")
+base_damage = 8.0
+element = ExtResource("4_3hxl0")
+
+[sub_resource type="Resource" id="Resource_au6hw"]
+script = ExtResource("10_fj8ky")
+max_range = 5
+requires_los = true
+
+[resource]
+script = ExtResource("9_tc2xi")
+cooldown_turns = 1
+targeting = SubResource("Resource_au6hw")
+aoe = SubResource("Resource_d3k5i")
+crit_chance = 0.05
+effects = Array[ExtResource("2_hverm")]([SubResource("Resource_2hc17"), SubResource("Resource_2vgsr")])
+projectile = ExtResource("8_kpjqe")
+cast_color = Color(1, 0.5, 0.1, 1)
+id = &"skill.e.firebreath"
+display_name = "Fire Breath"
+description = "A roaring gout of flame."
+icon = ExtResource("7_conqh")

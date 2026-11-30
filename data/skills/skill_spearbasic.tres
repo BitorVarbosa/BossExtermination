@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_iyyw2"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_7mqwr"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_lhvv2"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_63wbl"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_3814u"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_rlck5"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_spearbasic.png" id="7_o6mfv"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_v4rgj"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_ulvve"]
+
+[sub_resource type="Resource" id="Resource_nyooq"]
+script = ExtResource("1_iyyw2")
+
+[sub_resource type="Resource" id="Resource_g6ogc"]
+script = ExtResource("3_lhvv2")
+
+[sub_resource type="Resource" id="Resource_gnsk5"]
+script = ExtResource("5_3814u")
+base_damage = 6.0
+element = ExtResource("4_63wbl")
+
+[sub_resource type="Resource" id="Resource_8dm2k"]
+script = ExtResource("9_ulvve")
+
+[resource]
+script = ExtResource("8_v4rgj")
+is_basic = true
+targeting = SubResource("Resource_8dm2k")
+aoe = SubResource("Resource_nyooq")
+crit_chance = 0.1
+effects = Array[ExtResource("2_7mqwr")]([SubResource("Resource_g6ogc"), SubResource("Resource_gnsk5")])
+id = &"skill.spearbasic"
+display_name = "Thrust"
+description = "A darting spear thrust that slips past a guard."
+icon = ExtResource("7_o6mfv")

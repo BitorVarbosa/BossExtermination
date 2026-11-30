@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BiomeTiles" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_1.png" id="1_bh3lq"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_2.png" id="2_i1tkt"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_3.png" id="3_t4shk"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_4.png" id="4_m6217"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_5.png" id="5_wed6n"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_6.png" id="6_kbfw8"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_7.png" id="7_qwptv"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/black_cobalt_8.png" id="8_gafi2"]
+[ext_resource type="Script" path="res://scripts/core/defs/biome_tiles.gd" id="9_624gf"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_1.png" id="10_4ma75"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_2.png" id="11_gusm1"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_3.png" id="12_2wqqm"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_4.png" id="13_1tjf2"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_5.png" id="14_3atoc"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_6.png" id="15_obwx0"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_7.png" id="16_g83bh"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_8.png" id="17_b0fg8"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_9.png" id="18_cd4m7"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_10.png" id="19_wnkr4"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_11.png" id="20_vbpxq"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/cobalt_stone_12.png" id="21_wj66s"]
+
+[resource]
+script = ExtResource("9_624gf")
+floor_textures = Array[Texture2D]([ExtResource("1_bh3lq"), ExtResource("2_i1tkt"), ExtResource("3_t4shk"), ExtResource("4_m6217"), ExtResource("5_wed6n"), ExtResource("6_kbfw8"), ExtResource("7_qwptv"), ExtResource("8_gafi2")])
+wall_textures = Array[Texture2D]([ExtResource("10_4ma75"), ExtResource("11_gusm1"), ExtResource("12_2wqqm"), ExtResource("13_1tjf2"), ExtResource("14_3atoc"), ExtResource("15_obwx0"), ExtResource("16_g83bh"), ExtResource("17_b0fg8"), ExtResource("18_cd4m7"), ExtResource("19_wnkr4"), ExtResource("20_vbpxq"), ExtResource("21_wj66s")])

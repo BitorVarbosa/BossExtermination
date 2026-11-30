@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ProgressionConfig" format=3]
+
+[ext_resource type="Resource" path="res://data/config/curve.tres" id="1_qgxxv"]
+[ext_resource type="Script" path="res://scripts/core/defs/progression_config.gd" id="2_o6r60"]
+
+[resource]
+script = ExtResource("2_o6r60")
+level_curve = ExtResource("1_qgxxv")
+skill_points_per_level = 2

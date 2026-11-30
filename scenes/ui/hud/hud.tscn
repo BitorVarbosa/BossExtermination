@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/framework/drop_zone.gd" id="2_drop"]
+[ext_resource type="Script" path="res://scripts/ui/hud/edge_arrows.gd" id="3_arrows"]
+[ext_resource type="Script" path="res://scripts/ui/hud/target_card.gd" id="4_card"]
+[ext_resource type="Script" path="res://scripts/ui/hud/floor_banner.gd" id="5_banner"]
+[ext_resource type="Script" path="res://scripts/ui/hud/feature_chip.gd" id="6_chip"]
+[ext_resource type="Script" path="res://scripts/ui/hud/sidebar.gd" id="7_sidebar"]
+[ext_resource type="Script" path="res://scripts/ui/hud/sidebar_header.gd" id="8_header"]
+[ext_resource type="Script" path="res://scripts/ui/hud/minimap.gd" id="9_minimap"]
+[ext_resource type="Script" path="res://scripts/ui/hud/player_vitals.gd" id="10_vitals"]
+[ext_resource type="Script" path="res://scripts/ui/hud/conditions_row.gd" id="11_conditions"]
+[ext_resource type="Script" path="res://scripts/ui/hud/hotbar.gd" id="12_hotbar"]
+[ext_resource type="Script" path="res://scripts/ui/hud/cast_panel.gd" id="13_cast"]
+[ext_resource type="Script" path="res://scripts/ui/hud/in_view_list.gd" id="14_inview"]
+[ext_resource type="Script" path="res://scripts/ui/hud/sidebar_log.gd" id="15_log"]
+[ext_resource type="Script" path="res://scripts/ui/hud/command_buttons.gd" id="16_commands"]
+[ext_resource type="Script" path="res://scripts/ui/hud/tips.gd" id="17_tips"]
+
+[node name="Hud" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MapArea" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -240.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WorldDropZone" type="Control" parent="Root/MapArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_drop")
+
+[node name="EdgeArrows" type="Control" parent="Root/MapArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_arrows")
+
+[node name="FloorBanner" type="PanelContainer" parent="Root/MapArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 120.0
+offset_top = 72.0
+offset_right = 600.0
+offset_bottom = 162.0
+mouse_filter = 2
+theme_type_variation = &"FloorBannerPanel"
+script = ExtResource("5_banner")
+
+[node name="FeatureChip" type="Button" parent="Root/MapArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 260.0
+offset_top = 511.0
+offset_right = 460.0
+offset_bottom = 532.0
+focus_mode = 0
+theme_type_variation = &"FeatureChip"
+script = ExtResource("6_chip")
+
+[node name="TargetCard" type="PanelContainer" parent="Root/MapArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_type_variation = &"TargetCard"
+script = ExtResource("4_card")
+
+[node name="Sidebar" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_type_variation = &"SidebarPanel"
+script = ExtResource("7_sidebar")
+
+[node name="Rows" type="Control" parent="Root/Sidebar"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Header" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 140.0
+offset_bottom = 98.0
+mouse_filter = 2
+script = ExtResource("8_header")
+
+[node name="Minimap" type="PanelContainer" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 146.0
+offset_top = 8.0
+offset_right = 232.0
+offset_bottom = 94.0
+theme_type_variation = &"MinimapFrame"
+script = ExtResource("9_minimap")
+
+[node name="Vitals" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 104.0
+offset_right = 232.0
+offset_bottom = 156.0
+mouse_filter = 2
+script = ExtResource("10_vitals")
+
+[node name="Conditions" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 161.0
+offset_right = 232.0
+offset_bottom = 174.0
+mouse_filter = 2
+script = ExtResource("11_conditions")
+
+[node name="Hotbar" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 180.0
+offset_right = 232.0
+offset_bottom = 266.0
+mouse_filter = 2
+script = ExtResource("12_hotbar")
+
+[node name="Caption" type="Label" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 270.0
+offset_right = 232.0
+offset_bottom = 285.0
+theme_type_variation = &"DimLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="CastPanel" type="PanelContainer" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 8.0
+offset_top = 270.0
+offset_right = 232.0
+offset_bottom = 334.0
+mouse_filter = 2
+theme_type_variation = &"CastPanel"
+script = ExtResource("13_cast")
+
+[node name="InView" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 8.0
+offset_top = 289.0
+offset_right = 232.0
+offset_bottom = 302.0
+mouse_filter = 2
+script = ExtResource("14_inview")
+
+[node name="Log" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 289.0
+offset_right = 232.0
+offset_bottom = 498.0
+mouse_filter = 2
+script = ExtResource("15_log")
+
+[node name="Commands" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 504.0
+offset_right = 232.0
+offset_bottom = 532.0
+mouse_filter = 2
+script = ExtResource("16_commands")
+
+[node name="Tips" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("17_tips")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/deep_elf_priest.png" id="1_t4mv0"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_rd3ik"]
+
+[resource]
+script = ExtResource("2_rd3ik")
+kind_tag = &"enemy"
+portrait = ExtResource("1_t4mv0")
+lore = "Cut down the priest first, or its allies never fall."
+family = &"elves"
+tier = 3
+id = &"kind.priest"
+display_name = "Deep Elf Priest"
+description = "A robed elf that knits its wounded kin back together."

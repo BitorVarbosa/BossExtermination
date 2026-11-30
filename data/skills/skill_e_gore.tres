@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_ohewb"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_n76fu"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_v7lgh"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_h3f5y"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_foamd"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_0fcwg"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/transmutation/beastly_appendage.png" id="7_vdafe"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_liegb"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_c68uk"]
+
+[sub_resource type="Resource" id="Resource_0w7oa"]
+script = ExtResource("1_ohewb")
+
+[sub_resource type="Resource" id="Resource_jufuv"]
+script = ExtResource("3_v7lgh")
+
+[sub_resource type="Resource" id="Resource_2tcgj"]
+script = ExtResource("5_foamd")
+base_damage = 6.0
+element = ExtResource("4_h3f5y")
+
+[sub_resource type="Resource" id="Resource_3ygns"]
+script = ExtResource("9_c68uk")
+
+[resource]
+script = ExtResource("8_liegb")
+is_basic = true
+targeting = SubResource("Resource_3ygns")
+aoe = SubResource("Resource_0w7oa")
+effects = Array[ExtResource("2_n76fu")]([SubResource("Resource_jufuv"), SubResource("Resource_2tcgj")])
+id = &"skill.e.gore"
+display_name = "Gore"
+description = "A brutal charge with horns and tusks."
+icon = ExtResource("7_vdafe")

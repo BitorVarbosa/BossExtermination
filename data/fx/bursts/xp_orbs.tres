@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"xp_orbs"
+count = Vector2i(3, 8)
+size = 2
+speed = Vector2(30, 60)
+spread = 140
+radius = 6
+homing = true
+colors = PackedColorArray(1, 1, 1, 1, 0.7137, 0.5765, 1, 1)

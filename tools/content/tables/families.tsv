@@ -1,0 +1,33 @@
+# The enemy families of the content update (DECISIONS CU8, CU62). Columns and syntax: README.md in this folder.
+# A kind of enemies.tsv names its family here; the biomes are the proposal's §6.2, read by step 6's spawn tables.
+id	name	tiers	biomes	corpse	description
+vermin	Vermin and small beasts	1-2	ruins, catacombs, mire	yes	Rats, bats, lizards, worms and beetles: the dungeon's small fry, met in numbers.
+hounds	Hounds and wolves	1-4	ruins, lair	yes	Jackals, hounds and wolves that hunt in packs.
+snakes	Snakes and lizards	1-4	mire, snake, swamp	yes	Serpents and great lizards: fangs, venom and stony gazes.
+spiders	Spiders and stingers	1-4	mire, spider, catacombs, hive	yes	Spiders, scorpions, ants, bees and wasps, many of them venomous.
+beasts	Big beasts	2-5	lair, mire, ruins, ice, grove	yes	Bears, boars, oxen, elephants, turtles and crocodiles: brutes and armoured shells.
+goblinoids	Goblinoids and kobolds	1-3	ruins, orc	yes	Goblins, kobolds, gnolls and their kin, in mixed bands with a caster.
+orcs	Orcs	2-5	orc, ruins	yes	Orc warbands led by priests and warlords.
+humans	Humans and halflings	1-6	ruins, catacombs, vaults, temple, depths, labyrinth	yes	Brigands, wizards and worse: the dungeon draws every kind of folk.
+elves	Elves	2-6	elf, ruins	yes	Deep elves: archers, blades and casters of terrible skill.
+giants	Dwarves and giants	2-6	ruins, orc, ice, volcano, depths	yes	Deep dwarves, ogres and giants: brutes and rock throwers.
+trolls	Trolls	3-5	lair, orc, depths	yes	Hulking trolls whose wounds close as you watch.
+nagas	Nagas	2-5	mire, snake, swamp	yes	Serpent-bodied folk with spears, bows and spells.
+merfolk	Merfolk	2-5	mire, shoals	yes	Merfolk warriors and water mages.
+salamanders	Salamanders	2-4	mire, volcano	yes	Fire-blooded lizard folk.
+tengu	Tengu	2-4	lair, ruins	yes	Bird-headed warriors and conjurers.
+centaurs	Centaurs and yaktaurs	3-5	lair, depths	yes	Horse-bodied and ox-bodied archers.
+minotaurs	Minotaurs	4-5	ruins, labyrinth	yes	Bull-headed brutes of the labyrinths.
+spriggans	Spriggans	1-3	mire, lair, grove, elf	yes	Tiny fey folk who fight in quick, nasty squads.
+formicids	Formicids	3-4	ruins, spider, hive	yes	Ant folk, diggers and venom mages.
+fey	The fey	2-3	mire, lair, grove	yes	Fauns, satyrs and dryads of the wild places.
+undead	Undead	1-6	catacombs, crypt, tomb, ossuary	no	The restless dead: corpses, bones and spirits.
+fungi	Fungi, plants and oozes	1-5	mire, slime, swamp, grove	no	Mushrooms, thorny plants and creeping slimes.
+constructs	Elementals and constructs	2-6	vaults, hells, ice	no	Golems, gargoyles, animated weapons and the stuff of the elements.
+demons	Demons	2-6	abyss, hells, pandemonium	no	Imps, devils and fiends from beyond the world.
+demonspawn	Demonspawn	4-6	abyss, hells, ruins	yes	Half-demons of every stripe: warriors, sorcerers and stranger things.
+dragons	Dragons and drakes	3-6	lair, zot, volcano	yes	Drakes, wyverns and dragons, each with its breath.
+holy	Holy beings	3-6	temple, abyss	no	Angels and their servants, burning with holy light.
+eyes	Floating eyes	2-6	catacombs, abyss	no	Floating eyes whose gaze drains and burns.
+aberrations	Aberrations	4-6	abyss	no	Things from the Abyss that should not be.
+aquatic	Water beasts	1-6	mire, shoals, swamp	yes	Eels, sharks and stranger things of the deep water.

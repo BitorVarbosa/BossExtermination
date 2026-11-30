@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="SmithRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/smith/property_def.gd" id="1"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_sharp.tres" id="2"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_vampiric.tres" id="3"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_sturdy.tres" id="4"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_swift.tres" id="5"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_arcane.tres" id="6"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_bear.tres" id="7"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_owl.tres" id="8"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_vigour.tres" id="9"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_thorns.tres" id="10"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_mighty.tres" id="11"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_keen.tres" id="12"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_sage.tres" id="13"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_stalwart.tres" id="14"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_fireproof.tres" id="15"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_frostproof.tres" id="16"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_insulated.tres" id="17"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_antivenom.tres" id="18"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_warded.tres" id="19"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_blessed.tres" id="20"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_flaming.tres" id="21"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_freezing.tres" id="22"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_shocking.tres" id="23"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_venomous.tres" id="24"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_draining.tres" id="25"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_holy.tres" id="26"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_guarding.tres" id="27"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_regenerating.tres" id="28"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_fox.tres" id="29"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_tiger.tres" id="30"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_magi.tres" id="31"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_titan.tres" id="32"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_wisdom.tres" id="33"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_fire_resistance.tres" id="34"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_cold_resistance.tres" id="35"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_lightning_resistance.tres" id="36"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_poison_resistance.tres" id="37"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_shadow_resistance.tres" id="38"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_resistance.tres" id="39"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_burning.tres" id="40"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_frost.tres" id="41"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_venom.tres" id="42"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_slaying.tres" id="43"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_protection.tres" id="44"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_hale.tres" id="45"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_devout.tres" id="46"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_elusive.tres" id="47"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_deadly.tres" id="48"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_mystic.tres" id="49"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_ox.tres" id="50"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_faith.tres" id="51"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_precision.tres" id="52"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_clarity.tres" id="53"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_cat.tres" id="54"]
+[ext_resource type="Resource" path="res://data/smith/props/prop_greed.tres" id="55"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="56"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="57"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/shops/shop_weapon.png" id="58"]
+[ext_resource type="Script" path="res://scripts/core/smith/smith_rules.gd" id="59"]
+[ext_resource type="Resource" path="res://data/items/gear_rules.tres" id="60"]
+
+[resource]
+script = ExtResource("59")
+properties = Array[ExtResource("1")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27"), ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39"), ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47"), ExtResource("48"), ExtResource("49"), ExtResource("50"), ExtResource("51"), ExtResource("52"), ExtResource("53"), ExtResource("54"), ExtResource("55")])
+weapon_stat = ExtResource("56")
+rarity_counts = PackedInt32Array(0, 1, 2, 3, 3)
+rarity_extra = PackedFloat64Array(0.25, 0, 0, 0, 0)
+armour_stat = ExtResource("57")
+level_percent = 4.0
+gear = ExtResource("60")
+id = &"smith.rules"
+display_name = "Smith"
+description = "The smith upgrades weapons and armour, and turns unwanted gear into scrap."
+icon = ExtResource("58")

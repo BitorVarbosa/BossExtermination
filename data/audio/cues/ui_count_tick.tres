@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/kenney_interface/tick_002.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"ui_count_tick"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -6.0
+pitch_jitter = 0
+bus = &"Interface"
+cooldown = 0.06
+max_voices = 3
+pans = false

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_7nuhr"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="2_k7bk3"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="3_jjqpf"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="4_qc6h3"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="5_xrfrr"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="6_q8tof"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/ring/ring_ruby.png" id="7_xo7i2"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="8_r5ill"]
+
+[sub_resource type="Resource" id="Resource_f4v0t"]
+script = ExtResource("4_qc6h3")
+stat = ExtResource("5_xrfrr")
+value = 0.15
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_sdy67"]
+script = ExtResource("6_q8tof")
+category = 8
+granted_stats = Array[ExtResource("4_qc6h3")]([SubResource("Resource_f4v0t")])
+
+[resource]
+script = ExtResource("8_r5ill")
+rarity = 1
+type_name = "Ring"
+category = 3
+value = 55
+facets = Array[ExtResource("1_7nuhr")]([SubResource("Resource_sdy67")])
+id = &"it.ringstr"
+display_name = "Ring of Strength"
+description = "A ruby ring that swells its wearer's muscles."
+icon = ExtResource("7_xo7i2")

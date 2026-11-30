@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blood_green_gush"
+count = Vector2i(12, 18)
+size = 2
+speed = Vector2(40, 110)
+angle = -60
+spread = 140
+gravity = 700
+drag = 3
+life = Vector2(0.6, 1)
+radius = 3
+floor_lines = Vector2(6, 22)
+floor_plane = true
+pop = Vector2(0, 20)
+stains = true
+colors = PackedColorArray(0.5451, 0.8392, 0.3137, 1, 0.3686, 0.6039, 0.1804, 1, 0.1843, 0.3294, 0.0941, 1)

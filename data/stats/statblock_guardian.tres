@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_460ur"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_6gr3x"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_6q5mc"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="4_kvl3y"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="5_l7lum"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="6_d2asu"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7_jpvbl"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="8_xjv0d"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="9_evtds"]
+[ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="10_wil"]
+[ext_resource type="Resource" path="res://data/stats/stat_vit.tres" id="11_vit"]
+[ext_resource type="Resource" path="res://data/stats/stat_mana_regen.tres" id="12_mreg"]
+
+[sub_resource type="Resource" id="Resource_tanwe"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("6_d2asu")
+value = 7.0
+
+[sub_resource type="Resource" id="Resource_mlm37"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("7_jpvbl")
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_jsowg"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("8_xjv0d")
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_xa2r0"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("1_460ur")
+value = 18.0
+
+[sub_resource type="Resource" id="Resource_ns61i"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("2_6gr3x")
+value = 6.0
+
+[sub_resource type="Resource" id="Resource_14kvv"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("9_evtds")
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_wil"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("10_wil")
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_vit"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("11_vit")
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_mreg"]
+script = ExtResource("5_l7lum")
+stat = ExtResource("12_mreg")
+value = 1.25
+
+[resource]
+script = ExtResource("4_kvl3y")
+stats = Array[ExtResource("5_l7lum")]([SubResource("Resource_tanwe"), SubResource("Resource_mlm37"), SubResource("Resource_jsowg"), SubResource("Resource_xa2r0"), SubResource("Resource_ns61i"), SubResource("Resource_14kvv"), SubResource("Resource_wil"), SubResource("Resource_vit"), SubResource("Resource_mreg")])
+max_health_stat = ExtResource("1_460ur")
+max_mana_stat = ExtResource("2_6gr3x")
+id = &"statblock.guardian"
+display_name = "Guardian"

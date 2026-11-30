@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_03k1q"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_ranged_caster.tres" id="2_2ove6"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_fq8pc"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_b0c6k"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_firebreath.tres" id="5_rtjn4"]
+[ext_resource type="Resource" path="res://data/entities/kind_firedrake.tres" id="6_wid8i"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_fh1ku"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_utx82"]
+[ext_resource type="Resource" path="res://data/stats/statblock_firedrake.tres" id="9_oxouo"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/fire_drake.png" id="10_dxa0q"]
+
+[resource]
+script = ExtResource("8_utx82")
+kind = ExtResource("6_wid8i")
+texture = ExtResource("10_dxa0q")
+stat_block = ExtResource("9_oxouo")
+basic_skill = ExtResource("1_03k1q")
+innate_skills = Array[ExtResource("4_b0c6k")]([ExtResource("5_rtjn4")])
+behavior = ExtResource("2_2ove6")
+aggro_range = 14
+xp_reward = 28
+drop_item = ExtResource("3_fq8pc")
+drop_count = 16
+threat = 6
+level_min = 18
+level_max = 22
+rank = 2
+id = &"enemy.firedrake"
+display_name = "Fire Drake"
+description = "A winged reptile that breathes a gout of flame."

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="1_2d54y"]
+[ext_resource type="Resource" path="res://data/entities/kind_exit.tres" id="2_gi7gb"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3_tgt3p"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="4_5p8b0"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/gateways/exit.png" id="5_o66th"]
+
+[resource]
+script = ExtResource("4_5p8b0")
+kind = ExtResource("2_gi7gb")
+texture = ExtResource("5_o66th")
+faction = 2
+blocks_movement = false
+can_move = false
+pushable = false
+interact = 4
+id = &"prop.exit"
+display_name = "Exit door"
+description = "The way back to the surface. Leaving ends the run; on a first visit it saves your progress."

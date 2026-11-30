@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_tartarus.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_shadows.tres" id="4_summon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_tartarus.tres" id="10_serpent_of_tartarus"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gloorx_vloq.tres" id="11_gloorx_vloq"]
+[ext_resource type="Resource" path="res://data/entities/enemy_shadow_fiend.tres" id="12_shadow_fiend"]
+[ext_resource type="Resource" path="res://data/entities/enemy_shadow_dragon.tres" id="13_shadow_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hellbinder.tres" id="14_hellbinder"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(0.66, 0.46, 1.0, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([ExtResource("10_serpent_of_tartarus"), ExtResource("11_gloorx_vloq"), ExtResource("12_shadow_fiend"), ExtResource("13_shadow_dragon"), ExtResource("14_hellbinder")])
+families = PackedStringArray()
+id = &"boss_theme.tartarus"
+display_name = "Tartarus"
+description = "A shadowed hell of rune-scrawled stone: shadow creatures answer its call."

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1_1cee8"]
+
+[resource]
+script = ExtResource("1_1cee8")
+short_name = "HP"
+default_base = 30.0
+min_value = 1.0
+id = &"stat.maxhp"
+display_name = "Max Health"
+description = "The most health you can have. When your health runs out, you die."

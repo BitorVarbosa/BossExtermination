@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_hsa2b"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_5vyet"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_ew7ul"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_kowck"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_6udmj"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_uo42d"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_shootelven.png" id="7_adru0"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/crossbow_bolt_2.png" id="8_iy18u"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_odv1m"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_fgq1o"]
+
+[sub_resource type="Resource" id="Resource_j8abt"]
+script = ExtResource("1_hsa2b")
+
+[sub_resource type="Resource" id="Resource_o70fc"]
+script = ExtResource("3_ew7ul")
+projectile_tag = &"arrow"
+
+[sub_resource type="Resource" id="Resource_q3wd2"]
+script = ExtResource("5_6udmj")
+base_damage = 6.0
+element = ExtResource("4_kowck")
+
+[sub_resource type="Resource" id="Resource_c1si7"]
+script = ExtResource("10_fgq1o")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("9_odv1m")
+scaling = 2
+targeting = SubResource("Resource_c1si7")
+aoe = SubResource("Resource_j8abt")
+crit_chance = 0.05
+effects = Array[ExtResource("2_5vyet")]([SubResource("Resource_o70fc"), SubResource("Resource_q3wd2")])
+projectile = ExtResource("8_iy18u")
+id = &"skill.shootelven"
+display_name = "Elven Shot"
+description = "A whispering arrow that rarely misses its mark."
+icon = ExtResource("7_adru0")

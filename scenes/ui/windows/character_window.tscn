@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/windows/character_window.gd" id="1_window"]
+[ext_resource type="Script" path="res://scripts/ui/windows/bag_tab.gd" id="2_bag"]
+[ext_resource type="Script" path="res://scripts/ui/windows/stats_tab.gd" id="3_stats"]
+[ext_resource type="Script" path="res://scripts/ui/windows/skills_tab.gd" id="4_skills"]
+[ext_resource type="Script" path="res://scripts/ui/windows/stash_tab.gd" id="5_stash"]
+
+[node name="CharacterWindow" type="PanelContainer"]
+visible = false
+offset_right = 396.0
+offset_bottom = 412.0
+theme_type_variation = &"WindowPanel"
+script = ExtResource("1_window")
+window_id = &"character"
+title = "Character"
+use_tabs = true
+
+[node name="BagTab" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_bag")
+
+[node name="StatsTab" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_stats")
+
+[node name="SkillsTab" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_skills")
+
+[node name="StashTab" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_stash")

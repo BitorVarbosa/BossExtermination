@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_gore.tres" id="1_4yn4b"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_ex578"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_a1sfk"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_na10a"]
+[ext_resource type="Resource" path="res://data/entities/kind_gnoll.tres" id="5_2gvnk"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_nn03v"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_iu3v8"]
+[ext_resource type="Resource" path="res://data/stats/statblock_gnoll.tres" id="8_jq127"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/gnoll_new.png" id="9_lf01c"]
+
+[resource]
+script = ExtResource("7_iu3v8")
+kind = ExtResource("5_2gvnk")
+texture = ExtResource("9_lf01c")
+stat_block = ExtResource("8_jq127")
+basic_skill = ExtResource("1_4yn4b")
+behavior = ExtResource("2_ex578")
+xp_reward = 11
+drop_item = ExtResource("3_a1sfk")
+drop_count = 5
+threat = 5
+level_min = 5
+level_max = 9
+id = &"enemy.gnoll"
+display_name = "Gnoll"
+description = "A hyena-headed brute that hunts in packs."

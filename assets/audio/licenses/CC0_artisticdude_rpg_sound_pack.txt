@@ -1,0 +1,8 @@
+RPG Sound Pack by artisticdude, CC0 (public domain dedication).
+Downloaded 2026-11-06 from https://opengameart.org/content/rpg-sound-pack (rpg_sound_pack.zip); the page's licence
+field reads "CC0". The pack ships no licence file. Used in Daily Dungeon under assets/audio/artisticdude_rpg/
+(converted from WAV to Ogg Vorbis, peak-normalised; see SOURCES.txt).
+
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+The author has dedicated the work to the public domain; it may be copied, modified and distributed, even for
+commercial purposes, without asking permission. Credit is given here as a courtesy.

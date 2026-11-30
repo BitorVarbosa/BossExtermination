@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_acidtouch.tres" id="1_r8rvl"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_sentry.tres" id="2_c4rre"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_sckny"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_g4asm"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_acidspit.tres" id="5_xruqp"]
+[ext_resource type="Resource" path="res://data/entities/kind_oklob.tres" id="6_al21x"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_sxwiq"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_q083b"]
+[ext_resource type="Resource" path="res://data/stats/statblock_oklob.tres" id="9_rdoqj"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/fungi_plants/oklob_plant.png" id="10_62f71"]
+
+[resource]
+script = ExtResource("8_q083b")
+kind = ExtResource("6_al21x")
+texture = ExtResource("10_62f71")
+stat_block = ExtResource("9_rdoqj")
+basic_skill = ExtResource("1_r8rvl")
+innate_skills = Array[ExtResource("4_g4asm")]([ExtResource("5_xruqp")])
+behavior = ExtResource("2_c4rre")
+aggro_range = 8
+xp_reward = 15
+drop_item = ExtResource("3_sckny")
+drop_count = 6
+level_min = 7
+level_max = 11
+id = &"enemy.oklob"
+display_name = "Oklob Plant"
+description = "A rooted plant that spits acid at anything in sight."

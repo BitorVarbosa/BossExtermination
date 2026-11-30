@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/retro/jingle_level_up.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"jingle_level_up"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -7.5
+pitch_jitter = 0
+bus = &"Music"
+cooldown = 0.5
+max_voices = 1
+pans = false

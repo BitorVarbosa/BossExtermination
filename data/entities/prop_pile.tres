@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="1_pqnvf"]
+[ext_resource type="Resource" path="res://data/entities/kind_pile.tres" id="2_dit1a"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3_1n3eh"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="4_3g0cd"]
+[ext_resource type="Texture2D" path="res://assets/dcss/misc/unseen_item_old.png" id="5_m7k3e"]
+
+[resource]
+script = ExtResource("4_3g0cd")
+kind = ExtResource("2_dit1a")
+texture = ExtResource("5_m7k3e")
+faction = 2
+blocks_movement = false
+can_move = false
+pushable = false
+id = &"prop.pile"
+display_name = "Item pile"
+description = "Things lying on the floor. Step onto them to pick them up."

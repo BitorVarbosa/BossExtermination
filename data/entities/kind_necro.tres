@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/necromancer_new.png" id="1_otnyt"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_gkphf"]
+
+[resource]
+script = ExtResource("2_gkphf")
+kind_tag = &"enemy"
+portrait = ExtResource("1_otnyt")
+lore = "Cut it down fast — every turn it stands, the dead rise."
+family = &"humans"
+tier = 4
+id = &"kind.necro"
+display_name = "Necromancer"
+description = "A robed deathpriest who raises the fallen to fight for it."

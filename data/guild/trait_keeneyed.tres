@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TraitDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/trait_def.gd" id="1_t02pp"]
+
+[resource]
+script = ExtResource("1_t02pp")
+vision_bonus = 2
+id = &"trait.keeneyed"
+display_name = "Keen-eyed"
+description = "Sees what lurks at the edge of the torchlight."

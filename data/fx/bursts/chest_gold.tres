@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chest_gold"
+count = Vector2i(4, 4)
+speed = Vector2(30, 70)
+spread = 160
+gravity = 60
+drag = 1.5
+life = Vector2(0.4, 0.7)
+radius = 6
+keep_angle = true
+pick_colors = true
+colors = PackedColorArray(1, 0.8863, 0.4784, 1, 0.9412, 0.8118, 0.4863, 1)

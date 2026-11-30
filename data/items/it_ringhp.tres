@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_845hu"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="2_5kq6e"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="3_neju5"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="4_oord4"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="5_bysu8"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="6_mrx1v"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/ring/ring_sapphire.png" id="7_ilael"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="8_rhj6y"]
+
+[sub_resource type="Resource" id="Resource_u7xh3"]
+script = ExtResource("4_oord4")
+stat = ExtResource("5_bysu8")
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("4_oord4")
+stat = ExtResource("m17_armour")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_crffe"]
+script = ExtResource("6_mrx1v")
+category = 8
+granted_stats = Array[ExtResource("4_oord4")]([SubResource("Resource_u7xh3"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("8_rhj6y")
+rarity = 1
+type_name = "Ring"
+category = 3
+value = 50
+facets = Array[ExtResource("1_845hu")]([SubResource("Resource_crffe")])
+id = &"it.ringhp"
+display_name = "Ring of Protection"
+description = "A sapphire ring that hardens its wearer against harm."
+icon = ExtResource("7_ilael")

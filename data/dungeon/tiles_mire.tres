@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BiomeTiles" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/bog_green_0_new.png" id="1_aettf"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/bog_green_1_new.png" id="2_sefyo"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/bog_green_2_new.png" id="3_va4f7"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/bog_green_3_new.png" id="4_88sgf"]
+[ext_resource type="Script" path="res://scripts/core/defs/biome_tiles.gd" id="5_3pqic"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown-vines_1.png" id="6_6xux3"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown-vines_2.png" id="7_g2cbr"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown-vines_3.png" id="8_0xfgr"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown-vines_4.png" id="9_hu6tj"]
+
+[resource]
+script = ExtResource("5_3pqic")
+floor_textures = Array[Texture2D]([ExtResource("1_aettf"), ExtResource("2_sefyo"), ExtResource("3_va4f7"), ExtResource("4_88sgf")])
+wall_textures = Array[Texture2D]([ExtResource("6_6xux3"), ExtResource("7_g2cbr"), ExtResource("8_0xfgr"), ExtResource("9_hu6tj")])

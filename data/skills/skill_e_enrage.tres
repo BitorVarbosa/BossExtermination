@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="1_5nkxj"]
+[ext_resource type="Resource" path="res://data/conditions/cond_enraged.tres" id="2_ilwp1"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="3_vwj56"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="4_0b4fs"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/enchantment/berserker_rage_old.png" id="5_ucb71"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="6_khdp1"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="7_epdo5"]
+
+[sub_resource type="Resource" id="Resource_00amk"]
+script = ExtResource("3_vwj56")
+condition = ExtResource("2_ilwp1")
+apply_to_caster = true
+
+[sub_resource type="Resource" id="Resource_wydxn"]
+script = ExtResource("7_epdo5")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("6_khdp1")
+cooldown_turns = 98
+targeting = SubResource("Resource_wydxn")
+effects = Array[ExtResource("1_5nkxj")]([SubResource("Resource_00amk")])
+cast_color = Color(1, 0.35, 0.29, 1)
+id = &"skill.e.enrage"
+display_name = "Enrage"
+description = "Flies into a berserk rage that ends only in death."
+icon = ExtResource("5_ucb71")

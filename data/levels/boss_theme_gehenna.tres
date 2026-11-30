@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_gehenna.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_hell_beast.tres" id="4_summon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_unspeakable.tres" id="10_unspeakable"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_gehenna.tres" id="11_serpent_of_gehenna"]
+[ext_resource type="Resource" path="res://data/entities/enemy_asmodeus.tres" id="12_asmodeus"]
+[ext_resource type="Resource" path="res://data/entities/enemy_cerebov.tres" id="13_cerebov"]
+[ext_resource type="Resource" path="res://data/entities/enemy_balrug.tres" id="14_balrug"]
+[ext_resource type="Resource" path="res://data/entities/enemy_fiend.tres" id="15_fiend"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(1.0, 0.42, 0.16, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([ExtResource("10_unspeakable"), ExtResource("11_serpent_of_gehenna"), ExtResource("12_asmodeus"), ExtResource("13_cerebov"), ExtResource("14_balrug"), ExtResource("15_fiend")])
+families = PackedStringArray()
+id = &"boss_theme.gehenna"
+display_name = "Gehenna"
+description = "A burning hell of red rock and brimstone: hell beasts answer its call."

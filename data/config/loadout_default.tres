@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PlayerLoadout" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/statblock_player.tres" id="1_xxndu"]
+[ext_resource type="Resource" path="res://data/skills/skill_fists.tres" id="2_rsp7f"]
+[ext_resource type="Resource" path="res://data/entities/player_default.tres" id="3_8nl4i"]
+[ext_resource type="Script" path="res://scripts/core/defs/player_loadout.gd" id="4_hi35y"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="5_fw306"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="15_1q7ch"]
+
+[resource]
+script = ExtResource("4_hi35y")
+player_template = ExtResource("3_8nl4i")
+base_stats = ExtResource("1_xxndu")
+starting_items = Array[ExtResource("5_fw306")]([])
+starting_skills = Array[ExtResource("15_1q7ch")]([])
+default_basic = ExtResource("2_rsp7f")
+id = &"loadout.default"
+display_name = "Starting Kit"
+description = "The player's template, base stats and bare-handed attack (the kits are the classes')."

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EncounterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/encounters/encounter_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/entities/prop_fountain.tres" id="2_prop"]
+
+[resource]
+script = ExtResource("1_def")
+kind = 2
+template = ExtResource("2_prop")
+title = "A cursed fountain"
+story = "Dark red water bubbles in an old stone basin. It smells of iron. They say it mends any wound, and takes something in return."
+discovery = "A fountain of dark red water bubbles here."
+act_label = "Drink from the fountain"
+used_line = "The fountain is dry."
+id = &"encounter.fountain"
+display_name = "A cursed fountain"
+description = "Dark red water bubbles in an old stone basin. It smells of iron. They say it mends any wound, and takes something in return."

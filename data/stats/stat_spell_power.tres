@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+short_name = "SP"
+min_value = 0.0
+id = &"stat.spell_power"
+display_name = "Spell Power"
+description = "Damage added to each damage effect of your spells, before Intellect's bonus."

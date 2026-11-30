@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/head/wizard_purple.png" id="1_xke4k"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_5wfvw"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_rkkjl"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_ttuu2"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_xroo8"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="6_3qsxl"]
+[ext_resource type="Resource" path="res://data/stats/stat_spell_power.tres" id="m17_spell"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_tbi1f"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/headgear/wizard_hat_1.png" id="8_moxrl"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_n1sp4"]
+
+[sub_resource type="Resource" id="Resource_3wbbs"]
+script = ExtResource("5_xroo8")
+stat = ExtResource("6_3qsxl")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_xroo8")
+stat = ExtResource("m17_spell")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_ccdx7"]
+script = ExtResource("7_tbi1f")
+requirement_attribute = 3
+category = 4
+granted_stats = Array[ExtResource("5_xroo8")]([SubResource("Resource_3wbbs"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("9_n1sp4")
+rarity = 1
+type_name = "Hat"
+category = 2
+value = 42
+doll_texture = ExtResource("1_xke4k")
+facets = Array[ExtResource("2_5wfvw")]([SubResource("Resource_ccdx7")])
+id = &"it.hat"
+display_name = "Wizard Hat"
+description = "A tall pointed hat that seems to sharpen the mind."
+icon = ExtResource("8_moxrl")

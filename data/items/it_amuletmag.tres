@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_jo5s8"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="2_qp131"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="3_5qwvs"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="4_rv4q6"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="5_k4uws"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="6_3bcae"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_xmw4s"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/amulet/cameo_blue.png" id="8_sgey4"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_cenpq"]
+
+[sub_resource type="Resource" id="Resource_6d1h7"]
+script = ExtResource("4_rv4q6")
+stat = ExtResource("5_k4uws")
+value = 0.25
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_5xcwv"]
+script = ExtResource("4_rv4q6")
+stat = ExtResource("6_3bcae")
+value = 15.0
+
+[sub_resource type="Resource" id="Resource_w5slw"]
+script = ExtResource("7_xmw4s")
+category = 7
+granted_stats = Array[ExtResource("4_rv4q6")]([SubResource("Resource_6d1h7"), SubResource("Resource_5xcwv")])
+
+[resource]
+script = ExtResource("9_cenpq")
+rarity = 3
+type_name = "Amulet"
+category = 3
+value = 250
+facets = Array[ExtResource("1_jo5s8")]([SubResource("Resource_w5slw")])
+id = &"it.amuletmag"
+display_name = "Amulet of the Magi"
+description = "A blue cameo once worn by an archmage."
+icon = ExtResource("8_sgey4")

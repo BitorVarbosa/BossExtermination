@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_xd2y8"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_8ki18"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_f6uov"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="4_t3ig4"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_4m8dn"]
+[ext_resource type="Resource" path="res://data/conditions/cond_poisoned.tres" id="6_r4kte"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="7_li4in"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="8_rmhsg"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/poison/poison_arrow_new.png" id="9_f6f4n"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/poison_arrow_2.png" id="10_en7nd"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="11_0jsop"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="12_s31ad"]
+
+[sub_resource type="Resource" id="Resource_5vmey"]
+script = ExtResource("1_xd2y8")
+
+[sub_resource type="Resource" id="Resource_2gy0t"]
+script = ExtResource("3_f6uov")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_k5xtw"]
+script = ExtResource("5_4m8dn")
+base_damage = 6.0
+element = ExtResource("4_t3ig4")
+
+[sub_resource type="Resource" id="Resource_jenba"]
+script = ExtResource("7_li4in")
+condition = ExtResource("6_r4kte")
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_xrerp"]
+script = ExtResource("12_s31ad")
+max_range = 5
+requires_los = true
+
+[resource]
+script = ExtResource("11_0jsop")
+cooldown_turns = 1
+targeting = SubResource("Resource_xrerp")
+aoe = SubResource("Resource_5vmey")
+crit_chance = 0.05
+effects = Array[ExtResource("2_8ki18")]([SubResource("Resource_2gy0t"), SubResource("Resource_k5xtw"), SubResource("Resource_jenba")])
+projectile = ExtResource("10_en7nd")
+cast_color = Color(0.45, 0.85, 0.3, 1)
+id = &"skill.e.acidspit"
+display_name = "Acid Spit"
+description = "A glob of stinging acid, spat from afar."
+icon = ExtResource("9_f6f4n")

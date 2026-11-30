@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_swamp.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_snakes.tres" id="4_summon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_three_headed_hydra.tres" id="10_three_headed_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_four_headed_hydra.tres" id="11_four_headed_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_five_headed_hydra.tres" id="12_five_headed_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hydrataur.tres" id="13_hydrataur"]
+[ext_resource type="Resource" path="res://data/entities/enemy_lernaean_hydra.tres" id="14_lernaean_hydra"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(0.58, 0.95, 0.34, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([ExtResource("10_three_headed_hydra"), ExtResource("11_four_headed_hydra"), ExtResource("12_five_headed_hydra"), ExtResource("13_hydrataur"), ExtResource("14_lernaean_hydra")])
+families = PackedStringArray()
+id = &"boss_theme.hydra"
+display_name = "The Hydra's Fen"
+description = "Black mud and rotting reeds: serpents answer its call."

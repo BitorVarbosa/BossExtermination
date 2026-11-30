@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MarketNewsDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/market/market_news_def.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+short_name = "Mage tower"
+weight = 10.0
+percent = 25
+categories = PackedInt32Array(4)
+extra_slot = false
+effect = "tomes, wands +25%"
+id = &"news.tower"
+display_name = "The mage tower is buying"
+description = "The mage tower is buying up every tome and wand: they cost more today, and the Market pays more for them."

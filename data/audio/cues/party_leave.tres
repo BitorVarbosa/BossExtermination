@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/retro/party_leave.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"party_leave"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -10.0
+pitch_jitter = 0.03
+bus = &"Interface"
+cooldown = 0.06
+max_voices = 2
+pans = false

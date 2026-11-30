@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_calyn"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_1q6cr"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_m7tku"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_6ef0k"]
+[ext_resource type="Resource" path="res://data/stats/element_shadow.tres" id="5_n2g5d"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="6_pcm8k"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="7_1ri70"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="8_18tbs"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="9_nfosp"]
+
+[sub_resource type="Resource" id="Resource_einh1"]
+script = ExtResource("3_m7tku")
+element = ExtResource("4_6ef0k")
+value = 0.6
+
+[sub_resource type="Resource" id="Resource_j1l44"]
+script = ExtResource("3_m7tku")
+element = ExtResource("5_n2g5d")
+value = 0.8
+
+[sub_resource type="Resource" id="Resource_uhphp"]
+script = ExtResource("3_m7tku")
+element = ExtResource("6_pcm8k")
+value = 0.6
+
+[sub_resource type="Resource" id="Resource_polqk"]
+script = ExtResource("8_18tbs")
+stat = ExtResource("1_calyn")
+value = 58.0
+
+[sub_resource type="Resource" id="Resource_aocxk"]
+script = ExtResource("8_18tbs")
+stat = ExtResource("2_1q6cr")
+
+[sub_resource type="Resource" id="Resource_04ayg"]
+script = ExtResource("8_18tbs")
+stat = ExtResource("9_nfosp")
+
+[resource]
+script = ExtResource("7_1ri70")
+stats = Array[ExtResource("8_18tbs")]([SubResource("Resource_polqk"), SubResource("Resource_aocxk"), SubResource("Resource_04ayg")])
+resistances = Array[ExtResource("3_m7tku")]([SubResource("Resource_einh1"), SubResource("Resource_j1l44"), SubResource("Resource_uhphp")])
+max_health_stat = ExtResource("1_calyn")
+max_mana_stat = ExtResource("2_1q6cr")
+id = &"statblock.lich"
+display_name = "Lich"

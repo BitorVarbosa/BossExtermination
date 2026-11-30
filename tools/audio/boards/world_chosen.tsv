@@ -1,0 +1,96 @@
+# Preview board of milestone 20's step 2 (2026-11-06): the sound each world cue, jingle and late interface cue plays.
+# The user found the picking board (world.tsv) too many choices ("let's try to use a bunch of bit sounds, white noise
+# and these kind of retro sounds [...] you can make your own sounds too"), so Claude chose: recordings from the packs
+# for the physical sounds, retro sounds made by tools/audio/retro_sfx.gd for the rest. Nothing has to be picked here;
+# a cue marked "none fits" goes back to silent. Each plays at its cue's level in the game (the loudness levelling).
+# Read by tools/audio/sound_board.gd. Columns: cue, group, level in dB, when it plays, the one file it plays.
+#> This is what the dungeon now sounds like: one sound per cue, each at its level in the game. **You don't have to pick anything.** Recordings from the packs play the physical things (coins, doors, chests, pickups, footsteps); everything else is a retro sound made for the game (square waves, white noise, bit-crushed sweeps and little chip jingles).
+#> If one bothers you, mark it **None fits** (that cue goes silent) and paste **Copy picks** in the chat, or just name it. Listening is optional.
+step_stone	Footsteps (the hero only)	-14.0	A step on stone floors (most of the dungeon)	kenney_rpg/footstep07.ogg
+step_soft	Footsteps (the hero only)	-15.5	A step on dirt, grass or moss	kenney_rpg/footstep09.ogg
+door_open	The dungeon	0.0	A door opens	kenney_rpg/door_open_1.ogg
+chest_open	The dungeon	0.0	A chest opens	kenney_rpg/creak1.ogg
+stash_open	The dungeon	0.0	The stash chest opens	kenney_rpg/metal_latch.ogg
+exit_door	The dungeon	-1.5	The party leaves the dungeon by the exit	kenney_rpg/door_close_1.ogg
+pickup_gold_small	Loot and use	0.0	The hero picks up a little gold	rubberduck_rpg/item_coins_01.ogg
+pickup_gold_big	Loot and use	0.0	The hero picks up 50 gold or more	artisticdude_rpg/inventory_coin2.ogg
+pickup_item	Loot and use	0.0	The hero picks up an item (weapons, jewels, arcana)	kenney_rpg/handle_small_leather2.ogg
+pickup_potion	Loot and use	-1.0	The hero picks up a potion	artisticdude_rpg/inventory_bottle.ogg
+pickup_scroll	Loot and use	0.0	The hero picks up a scroll or a book	kenney_rpg/book_flip2.ogg
+pickup_armour	Loot and use	0.0	The hero picks up armour or a shield	artisticdude_rpg/inventory_chainmail2.ogg
+read_scroll	Loot and use	0.0	A scroll is read	kenney_rpg/book_flip1.ogg
+equip_armour	Loot and use	0.0	Armour is put on in the dungeon	artisticdude_rpg/inventory_armor_light.ogg
+equip_weapon	Loot and use	-1.0	A weapon is drawn in the dungeon	artisticdude_rpg/battle_sword_unsheathe.ogg
+trap_net	Traps	-1.0	A net trap fires	rubberduck_rpg/chain_02.ogg
+abyss_whisper	The dungeon	-6.0	The party lands on a floor of the Abyss	retro/abyss_whisper.ogg
+alert	The dungeon	-13.5	An enemy in view notices the party (the "!")	retro/alert.ogg
+arrow_fly	Swings and shots	-22.0	An arrow or bolt in flight (quiet)	retro/arrow_fly.ogg
+arrow_hit	Swings and shots	-8.5	An arrow or bolt lands (on a wall or a shield)	retro/arrow_hit.ogg
+blink_in	Auras and conditions	-13.5	A creature blinks in	retro/blink_in.ogg
+blink_out	Auras and conditions	-12.5	A creature blinks away	retro/blink_out.ogg
+block	Hits	-3.0	A blow is blocked or warded	retro/block.ogg
+bolt_fly	Swings and shots	-29.5	A magic missile in flight (quiet)	retro/bolt_fly.ogg
+bow_release	Swings and shots	-7.0	A bow or crossbow is released	retro/bow_release.ogg
+buff	Auras and conditions	-12.5	A helpful aura or condition starts	retro/buff.ogg
+cast_arcane	Spells	-11.5	An arcane (or physical) spell is cast	retro/cast_arcane.ogg
+cast_dark	Spells	-7.5	A dark spell is cast	retro/cast_dark.ogg
+cast_fire	Spells	-8.5	A fire spell is cast	retro/cast_fire.ogg
+cast_frost	Spells	-9.0	A frost spell is cast	retro/cast_frost.ogg
+cast_holy	Spells	-9.0	A holy spell is cast	retro/cast_holy.ogg
+cast_lightning	Spells	-8.5	A lightning spell is cast	retro/cast_lightning.ogg
+cast_poison	Spells	-9.5	A poison spell is cast	retro/cast_poison.ogg
+champion_roar	The dungeon	-7.0	A champion's room opens; a boss is first seen	retro/champion_roar.ogg
+thunder	The dungeon	-9.0	Thunder over a boss's floor (milestone 22 step 3)	retro/thunder.ogg
+crowd_cheer	Colosseum	-17.0	The crowd cheers a bout's kill (no pack has a crowd: one voice layered at five pitches)	retro/crowd_cheer.ogg
+crowd_gasp	Colosseum	-17.0	The crowd gasps at a near-death (no pack has a crowd: one voice layered)	retro/crowd_gasp.ogg
+debuff	Auras and conditions	-12.0	A harmful aura or condition starts	retro/debuff.ogg
+die_beast	Deaths	-5.5	A beast dies (animals, dragons, most monsters)	retro/die_beast.ogg
+die_big	Deaths	-4.5	A champion dies	retro/die_big.ogg
+boss_death	Deaths	-5.0	A boss dies (its own sound, milestone 22 step 3)	retro/boss_death.ogg
+die_humanoid	Deaths	-11.0	A humanoid dies (goblins, orcs, bandits, the party)	retro/die_humanoid.ogg
+die_insect	Deaths	-9.0	An insect or spider dies	retro/die_insect.ogg
+die_slime	Deaths	-9.5	A slime or jelly bursts	retro/die_slime.ogg
+die_undead	Deaths	-5.5	An undead crumbles (skeletons, zombies, ghosts)	retro/die_undead.ogg
+drink	Loot and use	-10.0	A potion is drunk	retro/drink.ogg
+encounter_chime	The dungeon	-7.5	An encounter's window opens (a prisoner, a merchant, a fountain, an altar)	retro/encounter_chime.ogg
+heal	Auras and conditions	-8.5	A heal lands	retro/heal.ogg
+heartbeat	Low health	-23.0	One beat of the heartbeat under 25 % health (repeated, faster under 10 %)	retro/heartbeat.ogg
+hit_armour	Hits	-2.5	A blow lands on armour, a construct or a shell	retro/hit_armour.ogg
+hit_bone	Hits	-5.5	A blow lands on bone (skeletons, undead)	retro/hit_bone.ogg
+hit_crit	Hits	-7.5	A critical hit (layered on the hit, louder)	retro/hit_crit.ogg
+hit_flesh	Hits	-6.5	A blow lands on flesh (beasts, humanoids)	retro/hit_flesh.ogg
+hit_soft	Hits	-9.0	A blow lands on a slime or a jelly	retro/hit_soft.ogg
+hurt_ally	Hits	-11.5	A party member loses 10 % or more in one hit	retro/hurt_ally.ogg
+hurt_hero	Hits	-10.5	The hero loses 10 % of their health or more in one hit	retro/hurt_hero.ogg
+impact_arcane	Spells	-8.5	An arcane (or physical) spell lands	retro/impact_arcane.ogg
+impact_dark	Spells	-6.5	A dark spell lands	retro/impact_dark.ogg
+impact_fire	Spells	-6.0	A fire spell lands	retro/impact_fire.ogg
+impact_frost	Spells	-8.5	A frost spell lands	retro/impact_frost.ogg
+impact_holy	Spells	-6.0	A holy spell lands	retro/impact_holy.ogg
+impact_lightning	Spells	-5.0	A lightning spell lands	retro/impact_lightning.ogg
+impact_poison	Spells	-9.0	A poison spell lands	retro/impact_poison.ogg
+jingle_daily	Jingles (the Music bus)	-9.0	Today's daily is left by the exit with its finds (in place of the victory jingle)	retro/jingle_daily.ogg
+jingle_death	Jingles (the Music bus)	-9.0	The hero dies	retro/jingle_death.ogg
+jingle_floor_clear	Jingles (the Music bus)	-8.5	The stairs or the exit of a floor come into view for the first time	retro/jingle_floor_clear.ogg
+jingle_level_up	Jingles (the Music bus)	-7.5	The hero gains a level (also stands in for level_up)	retro/jingle_level_up.ogg
+jingle_record	Jingles (the Music bus)	-7.5	A new record on the run summary (the Abyss's deepest floor)	retro/jingle_record.ogg
+jingle_victory	Jingles (the Music bus)	-7.5	A run is left by the exit with its finds, or a Colosseum bout is won	retro/jingle_victory.ogg
+miss_whoosh	Hits	-6.5	An attack misses or is dodged	retro/miss_whoosh.ogg
+query	The dungeon	-14.0	An enemy loses the party or grows suspicious (the "?")	retro/query.ogg
+shield	Auras and conditions	-10.0	A ward, guard or shield starts	retro/shield.ogg
+stairs_down	The dungeon	-12.5	The party takes the stairs down	retro/stairs_down.ogg
+swing_blade	Swings and shots	-5.5	A sword, axe or spear swings (at the lunge's start)	retro/swing_blade.ogg
+swing_blunt	Swings and shots	-7.0	A mace, hammer, staff or a big fist swings	retro/swing_blunt.ogg
+swing_light	Swings and shots	-5.5	A dagger, unarmed blow, claw or bite	retro/swing_light.ogg
+throw	Swings and shots	-6.0	A dagger, stone or bottle is thrown	retro/throw.ogg
+tick_bleed	Auras and conditions	-11.5	A bleed tick hurts a creature in view	retro/tick_bleed.ogg
+tick_burn	Auras and conditions	-7.5	A burn tick hurts a creature in view	retro/tick_burn.ogg
+tick_poison	Auras and conditions	-11.5	A poison tick hurts a creature in view	retro/tick_poison.ogg
+toll	The dungeon	-6.0	A gravestone is read in the graveyard	retro/toll.ogg
+trap_alarm	Traps	-15.5	An alarm trap fires	retro/trap_alarm.ogg
+trap_dart	Traps	-10.0	A dart trap fires	retro/trap_dart.ogg
+trap_found	Traps	-14.0	A hidden trap is found	retro/trap_found.ogg
+trap_spikes	Traps	-7.5	A spike trap fires	retro/trap_spikes.ogg
+ui_cancel	Interface (silent after step 1)	-13.5	Aiming or a choice is cancelled	retro/ui_cancel.ogg
+ui_close	Interface (silent after step 1)	-14.0	A window or dialog closes	retro/ui_close.ogg
+ui_tab	Interface (silent after step 1)	-14.0	A tab switches	retro/ui_tab.ogg

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_sxcal"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_x3pc3"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/gold/gold_pile.png" id="3_c8myg"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="4_efkif"]
+
+[sub_resource type="Resource" id="Resource_alfvv"]
+script = ExtResource("2_x3pc3")
+max_stack = 999
+
+[resource]
+script = ExtResource("4_efkif")
+type_name = "Currency"
+is_currency = true
+facets = Array[ExtResource("1_sxcal")]([SubResource("Resource_alfvv")])
+id = &"item.gold"
+display_name = "Gold"
+description = "Glittering coins stamped with the faces of forgotten kings."
+icon = ExtResource("3_c8myg")

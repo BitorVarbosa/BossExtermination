@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_n4qde"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_ais3r"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_fixso"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="4_0y1an"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="5_xprom"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="6_1ehwm"]
+
+[sub_resource type="Resource" id="Resource_p1gcy"]
+script = ExtResource("5_xprom")
+stat = ExtResource("1_n4qde")
+value = 12.0
+
+[sub_resource type="Resource" id="Resource_1fdht"]
+script = ExtResource("5_xprom")
+stat = ExtResource("2_ais3r")
+
+[sub_resource type="Resource" id="Resource_401ar"]
+script = ExtResource("5_xprom")
+stat = ExtResource("6_1ehwm")
+
+[resource]
+script = ExtResource("4_0y1an")
+stats = Array[ExtResource("5_xprom")]([SubResource("Resource_p1gcy"), SubResource("Resource_1fdht"), SubResource("Resource_401ar")])
+max_health_stat = ExtResource("1_n4qde")
+max_mana_stat = ExtResource("2_ais3r")
+id = &"statblock.kobold"
+display_name = "Kobold Slinger"

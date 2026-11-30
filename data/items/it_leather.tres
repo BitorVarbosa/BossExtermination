@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/body/leather_armor.png" id="1_o0kag"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_kvlva"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_cqy4t"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_mlq3q"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_mi6di"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_4d86e"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="m17_evasion"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_mx5t0"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/leather_armor_1.png" id="8_7yr71"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_6mej3"]
+
+[sub_resource type="Resource" id="Resource_f5xbh"]
+script = ExtResource("5_mi6di")
+stat = ExtResource("6_4d86e")
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_mi6di")
+stat = ExtResource("m17_armour")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_m17b"]
+script = ExtResource("5_mi6di")
+stat = ExtResource("m17_evasion")
+value = 0.02
+
+[sub_resource type="Resource" id="Resource_nrnoe"]
+script = ExtResource("7_mx5t0")
+requirement_attribute = 2
+health_basis = 8.0
+category = 5
+granted_stats = Array[ExtResource("5_mi6di")]([SubResource("Resource_f5xbh"), SubResource("Resource_m17a"), SubResource("Resource_m17b")])
+
+[resource]
+script = ExtResource("9_6mej3")
+type_name = "Armour"
+category = 2
+value = 20
+doll_texture = ExtResource("1_o0kag")
+facets = Array[ExtResource("2_kvlva")]([SubResource("Resource_nrnoe")])
+id = &"it.leather"
+display_name = "Leather Armour"
+description = "Supple boiled leather, light and quiet."
+icon = ExtResource("8_7yr71")

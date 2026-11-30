@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/broadsword.png" id="1_4o5p8"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_t2c2v"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_yny7l"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_jo3dk"]
+[ext_resource type="Resource" path="res://data/skills/skill_swordbasic.tres" id="5_vc3fa"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_ihr2r"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_gnegq"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_vyyj3"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/long_sword_1_new.png" id="9_08e2j"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_s8i1d"]
+
+[sub_resource type="Resource" id="Resource_vk001"]
+script = ExtResource("6_ihr2r")
+stat = ExtResource("7_gnegq")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_afitc"]
+script = ExtResource("8_vyyj3")
+grade_attributes = PackedInt32Array(1)
+grades = PackedInt32Array(2)
+requirement_attribute = 1
+weight_class = 2
+attribute = 1
+granted_skills = Array[ExtResource("4_jo3dk")]([ExtResource("5_vc3fa")])
+granted_stats = Array[ExtResource("6_ihr2r")]([SubResource("Resource_vk001")])
+
+[resource]
+script = ExtResource("10_s8i1d")
+rarity = 1
+type_name = "Sword"
+category = 1
+value = 48
+doll_texture = ExtResource("1_4o5p8")
+facets = Array[ExtResource("2_t2c2v")]([SubResource("Resource_afitc")])
+id = &"it.longsword"
+display_name = "Long Sword"
+description = "A long, well-balanced blade."
+icon = ExtResource("9_08e2j")

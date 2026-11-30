@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bone"
+count = Vector2i(6, 10)
+speed = Vector2(50, 110)
+angle = -70
+spread = 110
+gravity = 700
+drag = 2.5
+life = Vector2(0.5, 0.9)
+radius = 2
+floor_lines = Vector2(4, 24)
+floor_plane = true
+pop = Vector2(10, 40)
+stains = true
+colors = PackedColorArray(0.9137, 0.898, 0.851, 1, 0.7412, 0.7137, 0.651, 1, 0.549, 0.5216, 0.4627, 1)

@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/framework/overlay.gd" id="1_overlay"]
+
+[node name="Overlay" type="Node"]
+process_mode = 3
+script = ExtResource("1_overlay")
+
+[node name="Tooltips" type="CanvasLayer" parent="."]
+layer = 30
+
+[node name="TooltipRoot" type="Control" parent="Tooltips"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ContextMenus" type="CanvasLayer" parent="."]
+layer = 40
+
+[node name="MenuRoot" type="Control" parent="ContextMenus"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Modal" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="ModalRoot" type="Control" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Toasts" type="CanvasLayer" parent="."]
+layer = 60
+
+[node name="ToastRoot" type="Control" parent="Toasts"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cursor" type="CanvasLayer" parent="."]
+layer = 70
+
+[node name="CursorRoot" type="Control" parent="Cursor"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

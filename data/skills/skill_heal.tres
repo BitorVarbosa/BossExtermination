@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="1_v1mcn"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/heal_effect.gd" id="2_jmaeg"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="3_84wp5"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_heal.png" id="4_o4f23"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="5_vur1g"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="6_jyw6a"]
+
+[sub_resource type="Resource" id="Resource_1dp5w"]
+script = ExtResource("2_jmaeg")
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_nbfqo"]
+script = ExtResource("6_jyw6a")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("5_vur1g")
+mana_cost = 6
+cooldown_turns = 3
+targeting = SubResource("Resource_nbfqo")
+effects = Array[ExtResource("1_v1mcn")]([SubResource("Resource_1dp5w")])
+cast_color = Color(0.4, 1, 0.4, 1)
+circle = 2
+id = &"skill.heal"
+display_name = "Heal"
+description = "Speak a word of healing to close your wounds."
+icon = ExtResource("4_o4f23")

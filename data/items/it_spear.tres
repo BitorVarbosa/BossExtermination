@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/spear_1.png" id="1_toy7u"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_by4nf"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_44wd6"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_t7qns"]
+[ext_resource type="Resource" path="res://data/skills/skill_spearbasic.tres" id="5_8a8cd"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_ilk3e"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_ru504"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="8_y6uuq"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="9_wqkeg"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/spear_1.png" id="10_17k8a"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="11_83ba2"]
+
+[sub_resource type="Resource" id="Resource_vat5c"]
+script = ExtResource("6_ilk3e")
+stat = ExtResource("7_ru504")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_52h7s"]
+script = ExtResource("6_ilk3e")
+stat = ExtResource("8_y6uuq")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_5l3gy"]
+script = ExtResource("9_wqkeg")
+grade_attributes = PackedInt32Array(1, 2)
+grades = PackedInt32Array(3, 3)
+requirement_attribute = 1
+weight_class = 2
+attribute = 1
+granted_skills = Array[ExtResource("4_t7qns")]([ExtResource("5_8a8cd")])
+granted_stats = Array[ExtResource("6_ilk3e")]([SubResource("Resource_vat5c"), SubResource("Resource_52h7s")])
+
+[resource]
+script = ExtResource("11_83ba2")
+rarity = 1
+type_name = "Spear"
+category = 1
+value = 46
+doll_texture = ExtResource("1_toy7u")
+facets = Array[ExtResource("2_by4nf")]([SubResource("Resource_5l3gy")])
+id = &"it.spear"
+display_name = "War Spear"
+description = "A long ash shaft tipped with a leaf-shaped head."
+icon = ExtResource("10_17k8a")

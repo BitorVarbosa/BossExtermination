@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TraitDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/trait_def.gd" id="1_2qaoa"]
+
+[resource]
+script = ExtResource("1_2qaoa")
+xp_percent = 110
+id = &"trait.quicklearner"
+display_name = "Quick learner"
+description = "Picks up every trick in half the time."

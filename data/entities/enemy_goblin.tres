@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_wwt0d"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_md0mm"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_uwcxb"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_ovo0d"]
+[ext_resource type="Resource" path="res://data/entities/kind_goblin.tres" id="5_hesbu"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_ptdnf"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_jtica"]
+[ext_resource type="Resource" path="res://data/stats/statblock_goblin.tres" id="8_kfomj"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/goblin_new.png" id="9_tey8e"]
+
+[resource]
+script = ExtResource("7_jtica")
+kind = ExtResource("5_hesbu")
+texture = ExtResource("9_tey8e")
+stat_block = ExtResource("8_kfomj")
+basic_skill = ExtResource("1_wwt0d")
+behavior = ExtResource("2_md0mm")
+xp_reward = 8
+drop_item = ExtResource("3_uwcxb")
+drop_count = 4
+threat = 4
+level_min = 2
+level_max = 6
+id = &"enemy.goblin"
+display_name = "Goblin"
+description = "A scrappy raider, brave only in numbers."

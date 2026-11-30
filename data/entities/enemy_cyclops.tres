@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_crush.tres" id="1_n52sl"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_qncwx"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_dvqrt"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_kt4tt"]
+[ext_resource type="Resource" path="res://data/entities/kind_cyclops.tres" id="5_t7ywl"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_6x2e2"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_an17r"]
+[ext_resource type="Resource" path="res://data/stats/statblock_cyclops.tres" id="8_rfukj"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/cyclops_new.png" id="9_shcir"]
+
+[resource]
+script = ExtResource("7_an17r")
+kind = ExtResource("5_t7ywl")
+texture = ExtResource("9_shcir")
+blocks_sight = true
+stat_block = ExtResource("8_rfukj")
+basic_skill = ExtResource("1_n52sl")
+behavior = ExtResource("2_qncwx")
+aggro_range = 13
+xp_reward = 26
+drop_item = ExtResource("3_dvqrt")
+drop_count = 16
+threat = 9
+level_min = 17
+level_max = 21
+rank = 2
+id = &"enemy.cyclops"
+display_name = "Cyclops"
+description = "A one-eyed giant that blots out the corridor."

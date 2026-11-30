@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/gloves/glove_gray.png" id="1_sbg2j"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_b1qc4"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_k0bk6"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_cvd7l"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_cxxvg"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="6_lhik6"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_pv32g"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/hands/gauntlet_1.png" id="8_q1djc"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_d8870"]
+
+[sub_resource type="Resource" id="Resource_y1viy"]
+script = ExtResource("5_cxxvg")
+stat = ExtResource("6_lhik6")
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_nyqkk"]
+script = ExtResource("7_pv32g")
+requirement_attribute = 1
+category = 9
+granted_stats = Array[ExtResource("5_cxxvg")]([SubResource("Resource_y1viy")])
+
+[resource]
+script = ExtResource("9_d8870")
+rarity = 1
+type_name = "Gauntlets"
+category = 2
+value = 44
+doll_texture = ExtResource("1_sbg2j")
+facets = Array[ExtResource("2_b1qc4")]([SubResource("Resource_nyqkk")])
+id = &"it.gloves"
+display_name = "Steel Gauntlets"
+description = "Heavy steel gauntlets that add weight to every blow."
+icon = ExtResource("8_q1djc")

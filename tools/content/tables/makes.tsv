@@ -1,0 +1,6 @@
+# The racial makes of the item bases (DECISIONS CU13): a base of items.tsv with a make adds its twist to its type's
+# stats. Columns and syntax: README.md in this folder.
+make	stats
+orcish	attack:1; dex:-1
+elven	dex:1
+dwarven	maxhp:2

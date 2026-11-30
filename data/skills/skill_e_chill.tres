@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_4q1f8"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_6fh8r"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_ybpfu"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_wylwm"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_ur4cq"]
+[ext_resource type="Resource" path="res://data/conditions/cond_weakened.tres" id="6_r04yk"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="7_ovplm"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="8_w0y0g"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/ice/freeze_new.png" id="9_tk2n4"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="10_rxewd"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="11_wxi0i"]
+
+[sub_resource type="Resource" id="Resource_5arca"]
+script = ExtResource("1_4q1f8")
+
+[sub_resource type="Resource" id="Resource_8cxh7"]
+script = ExtResource("3_ybpfu")
+
+[sub_resource type="Resource" id="Resource_tg8ee"]
+script = ExtResource("5_ur4cq")
+base_damage = 4.0
+element = ExtResource("4_wylwm")
+
+[sub_resource type="Resource" id="Resource_q0a1b"]
+script = ExtResource("7_ovplm")
+condition = ExtResource("6_r04yk")
+
+[sub_resource type="Resource" id="Resource_fob2x"]
+script = ExtResource("11_wxi0i")
+
+[resource]
+script = ExtResource("10_rxewd")
+is_basic = true
+targeting = SubResource("Resource_fob2x")
+aoe = SubResource("Resource_5arca")
+effects = Array[ExtResource("2_6fh8r")]([SubResource("Resource_8cxh7"), SubResource("Resource_tg8ee"), SubResource("Resource_q0a1b")])
+id = &"skill.e.chill"
+display_name = "Chill Touch"
+description = "A freezing touch that numbs the limbs."
+icon = ExtResource("9_tk2n4")

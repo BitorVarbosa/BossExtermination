@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_hoxde"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="2_k6s2u"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="3_wf1yc"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="4_8vmgh"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="5_db87t"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="6_xrssw"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_ebhbu"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/ring/ring_plain_green.png" id="8_1gagb"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_m1mx6"]
+
+[sub_resource type="Resource" id="Resource_xeed1"]
+script = ExtResource("4_8vmgh")
+stat = ExtResource("5_db87t")
+value = 0.2
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_nubpx"]
+script = ExtResource("4_8vmgh")
+stat = ExtResource("6_xrssw")
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_2wk3v"]
+script = ExtResource("7_ebhbu")
+category = 8
+granted_stats = Array[ExtResource("4_8vmgh")]([SubResource("Resource_xeed1"), SubResource("Resource_nubpx")])
+
+[resource]
+script = ExtResource("9_m1mx6")
+rarity = 2
+type_name = "Ring"
+category = 3
+value = 115
+facets = Array[ExtResource("1_hoxde")]([SubResource("Resource_2wk3v")])
+id = &"it.ringint"
+display_name = "Ring of Wizardry"
+description = "A green band that deepens its wearer's arcane reserves."
+icon = ExtResource("8_1gagb")

@@ -1,0 +1,194 @@
+[gd_resource type="Resource" script_class="DungeonRunConfig" format=3]
+
+[ext_resource type="Resource" path="res://data/dungeon/generator_bsp.tres" id="1"]
+[ext_resource type="Resource" path="res://data/dungeon/terrain_wall.tres" id="2"]
+[ext_resource type="Resource" path="res://data/dungeon/terrain_floor.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/core/defs/biome_entry.gd" id="4"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_ruins.tres" id="5"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_catacombs.tres" id="6"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_mire.tres" id="7"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_lair.tres" id="8"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_orc.tres" id="9"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_elf.tres" id="10"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_swamp.tres" id="11"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_ice.tres" id="12"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_volcano.tres" id="13"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_crypt.tres" id="14"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_tomb.tres" id="15"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_vaults.tres" id="16"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_temple.tres" id="17"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_shoals.tres" id="18"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_depths.tres" id="19"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_gehenna.tres" id="20"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_dis.tres" id="21"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_cocytus.tres" id="22"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_tartarus.tres" id="23"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_pandemonium.tres" id="24"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_zot.tres" id="25"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_abyss.tres" id="26"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_labyrinth.tres" id="27"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_ossuary.tres" id="28"]
+[ext_resource type="Resource" path="res://data/entities/prop_stairs.tres" id="29"]
+[ext_resource type="Resource" path="res://data/entities/prop_exit.tres" id="30"]
+[ext_resource type="Resource" path="res://data/entities/prop_stash.tres" id="31"]
+[ext_resource type="Resource" path="res://data/entities/prop_hoard.tres" id="32"]
+[ext_resource type="Resource" path="res://data/entities/prop_pile.tres" id="33"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/gateways/enter_abyss.png" id="34"]
+[ext_resource type="Script" path="res://scripts/core/defs/dungeon_run_config.gd" id="35"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("4")
+biome = ExtResource("5")
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("4")
+biome = ExtResource("6")
+weight = 0.55
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("4")
+biome = ExtResource("7")
+weight = 0.55
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("4")
+biome = ExtResource("8")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("4")
+biome = ExtResource("9")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("4")
+biome = ExtResource("10")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("4")
+biome = ExtResource("11")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("4")
+biome = ExtResource("12")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("4")
+biome = ExtResource("13")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("4")
+biome = ExtResource("14")
+weight = 0.5
+min_floor = 6
+
+[sub_resource type="Resource" id="Resource_11"]
+script = ExtResource("4")
+biome = ExtResource("15")
+weight = 0.5
+min_floor = 6
+
+[sub_resource type="Resource" id="Resource_12"]
+script = ExtResource("4")
+biome = ExtResource("16")
+weight = 0.5
+min_floor = 6
+
+[sub_resource type="Resource" id="Resource_13"]
+script = ExtResource("4")
+biome = ExtResource("17")
+weight = 0.5
+min_floor = 6
+
+[sub_resource type="Resource" id="Resource_14"]
+script = ExtResource("4")
+biome = ExtResource("18")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_15"]
+script = ExtResource("4")
+biome = ExtResource("19")
+weight = 0.5
+min_floor = 6
+
+[sub_resource type="Resource" id="Resource_16"]
+script = ExtResource("4")
+biome = ExtResource("20")
+weight = 0.5
+min_floor = 11
+
+[sub_resource type="Resource" id="Resource_17"]
+script = ExtResource("4")
+biome = ExtResource("21")
+weight = 0.5
+min_floor = 11
+
+[sub_resource type="Resource" id="Resource_18"]
+script = ExtResource("4")
+biome = ExtResource("22")
+weight = 0.5
+min_floor = 11
+
+[sub_resource type="Resource" id="Resource_19"]
+script = ExtResource("4")
+biome = ExtResource("23")
+weight = 0.5
+min_floor = 11
+
+[sub_resource type="Resource" id="Resource_20"]
+script = ExtResource("4")
+biome = ExtResource("24")
+weight = 0.5
+min_floor = 16
+
+[sub_resource type="Resource" id="Resource_21"]
+script = ExtResource("4")
+biome = ExtResource("25")
+weight = 0.5
+min_floor = 26
+
+[sub_resource type="Resource" id="Resource_22"]
+script = ExtResource("4")
+biome = ExtResource("26")
+weight = 0.5
+min_floor = 21
+
+[sub_resource type="Resource" id="Resource_23"]
+script = ExtResource("4")
+biome = ExtResource("6")
+
+[sub_resource type="Resource" id="Resource_24"]
+script = ExtResource("4")
+biome = ExtResource("7")
+
+[sub_resource type="Resource" id="Resource_25"]
+script = ExtResource("4")
+biome = ExtResource("27")
+weight = 0.5
+
+[sub_resource type="Resource" id="Resource_26"]
+script = ExtResource("4")
+biome = ExtResource("28")
+weight = 0.5
+
+[resource]
+script = ExtResource("35")
+generator = ExtResource("1")
+wall_terrain = ExtResource("2")
+floor_terrain = ExtResource("3")
+biomes = Array[ExtResource("4")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_7"), SubResource("Resource_8"), SubResource("Resource_9"), SubResource("Resource_10"), SubResource("Resource_11"), SubResource("Resource_12"), SubResource("Resource_13"), SubResource("Resource_14"), SubResource("Resource_15"), SubResource("Resource_16"), SubResource("Resource_17"), SubResource("Resource_18"), SubResource("Resource_19"), SubResource("Resource_20"), SubResource("Resource_21"), SubResource("Resource_22")])
+room_biome_chance = 0.3
+room_biomes = Array[ExtResource("4")]([SubResource("Resource_23"), SubResource("Resource_24"), SubResource("Resource_25"), SubResource("Resource_26")])
+stairs_template = ExtResource("29")
+exit_template = ExtResource("30")
+stash_template = ExtResource("31")
+hoard_template = ExtResource("32")
+pile_template = ExtResource("33")
+id = &"dungeon.abyss"
+display_name = "The Abyss"
+description = "Endless floors, each harder than the last."
+icon = ExtResource("34")

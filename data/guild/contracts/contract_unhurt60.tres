@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/contract_def.gd" id="1_k4c7r"]
+
+[resource]
+script = ExtResource("1_k4c7r")
+goal = &"damage_under"
+amount = 60
+reward = 30
+id = &"contract.unhurt60"
+display_name = "Take less than 60 damage"
+description = "A healer's guild pays the hero who comes back without needing them."

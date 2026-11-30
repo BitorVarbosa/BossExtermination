@@ -1,0 +1,133 @@
+# The decoration props of the content update (DECISIONS CU30, CU31, CU69). Columns and syntax: README.md in this folder.
+# Each row writes an EntityTemplate (data/entities/deco_<name>.tres) of the kind kind.decoration: neutral, blocking,
+# never a target, never pushed, giving nothing; `sight` yes blocks sight too (columns, trees, big statues). It joins
+# the decorations of every biome its `biomes` cell names (biome ids), which the floor builder places on dressing:<f>.
+id	name	sprite	sight	biomes	description
+deco.crumbled_column_1	Crumbled Column	dungeon/statues/crumbled_column_1.png	yes	biome.ruins, biome.depths, biome.labyrinth	A column of old stone, broken off at shoulder height.
+deco.crumbled_column_2	Crumbled Column	dungeon/statues/crumbled_column_2.png	yes	biome.ruins, biome.depths, biome.tomb	A column split by some ancient blow.
+deco.crumbled_column_3	Crumbled Column	dungeon/statues/crumbled_column_3.png	yes	biome.ruins, biome.temple, biome.elf	A fluted column, still standing after everything.
+deco.crumbled_column_4	Fallen Column	dungeon/statues/crumbled_column_4.png	no	biome.ruins, biome.depths, biome.labyrinth	The stump of a column that fell long ago.
+deco.crumbled_column_5	Crumbled Column	dungeon/statues/crumbled_column_5.png	yes	biome.ruins, biome.vaults, biome.crypt	A cracked column holding up nothing at all.
+deco.crumbled_column_6	Fallen Column	dungeon/statues/crumbled_column_6.png	no	biome.ruins, biome.orc, biome.tomb	Drums of a column scattered where it fell.
+deco.granite_statue	Granite Statue	dungeon/statues/granite_statue.png	yes	biome.ruins, biome.depths, biome.orc	A rough granite figure, its face long weathered away.
+deco.statue_ancient_hero	Statue of a Hero	dungeon/statues/statue_ancient_hero.png	yes	biome.ruins, biome.temple	A forgotten hero, sword raised against forgotten foes.
+deco.statue_archer	Statue of an Archer	dungeon/statues/statue_archer.png	yes	biome.ruins, biome.elf	A stone archer, forever drawing its bow.
+deco.statue_dwarf	Statue of a Dwarf	dungeon/statues/statue_dwarf.png	yes	biome.ruins, biome.depths, biome.orc	A stout stone dwarf leaning on a stone axe.
+deco.statue_twins	Statue of the Twins	dungeon/statues/statue_twins.png	yes	biome.ruins, biome.temple	Two stone figures back to back, watching both ways.
+deco.statue_sigmund	Statue of a Reaper	dungeon/statues/statue_sigmund.png	yes	biome.catacombs, biome.crypt	A hooded figure carved with a scythe, grinning.
+deco.pedestal	Empty Pedestal	dungeon/statues/pedestal.png	no	biome.ruins, biome.vaults, biome.temple	A pedestal whose statue was carried off long ago.
+deco.boulder	Boulder	dungeon/boulder.png	yes	biome.lair, biome.depths, biome.shoals, biome.spider	A great round stone, too heavy to shift.
+deco.sarcophagus_open	Open Sarcophagus	dungeon/sarcophagus_open.png	no	biome.catacombs, biome.crypt, biome.tomb	A stone coffin with its lid pushed aside. It is empty.
+deco.sarcophagus_sealed	Sealed Sarcophagus	dungeon/vaults/sarcophagus_sealed.png	no	biome.catacombs, biome.crypt, biome.tomb	A stone coffin, its lid sealed fast. Best left alone.
+deco.sarcophagus_pedestal_left	Sarcophagus	dungeon/vaults/sarcophagus_pedestal_left.png	no	biome.tomb, biome.crypt	A royal sarcophagus raised on a pedestal.
+deco.sarcophagus_pedestal_right	Sarcophagus	dungeon/vaults/sarcophagus_pedestal_right.png	no	biome.tomb, biome.catacombs	A painted sarcophagus raised on a pedestal.
+deco.statue_wraith	Statue of a Wraith	dungeon/statues/statue_wraith.png	yes	biome.catacombs, biome.crypt, biome.ossuary	A shrouded stone figure. Its eyes seem to follow you.
+deco.statue_ancient_evil	Statue of an Ancient Evil	dungeon/statues/statue_ancient_evil.png	yes	biome.catacombs, biome.abyss, biome.tartarus	A horned thing carved in black stone, older than the dungeon.
+deco.spooky_statue	Eerie Statue	monster/statues/spooky_statue.png	yes	biome.catacombs, biome.ossuary, biome.tartarus	A twisted figure that seems to shift when you look away.
+deco.brick_dark_skeleton	Walled-in Skeleton	dungeon/vaults/brick_dark_skeleton.png	yes	biome.ossuary, biome.crypt	A skeleton bricked into a pillar of dark stone.
+deco.brick_dark_eyes	Watching Pillar	dungeon/vaults/brick_dark_eyes.png	yes	biome.ossuary, biome.spider	A pillar of dark brick with eyes that blink in the gloom.
+deco.mangrove_1	Mangrove	dungeon/trees/mangrove_1.png	yes	biome.mire, biome.swamp	A mangrove standing on its tangled roots.
+deco.mangrove_2	Mangrove	dungeon/trees/mangrove_2.png	yes	biome.mire, biome.swamp	A crooked mangrove dripping with moss.
+deco.mangrove_3	Mangrove	dungeon/trees/mangrove_3.png	yes	biome.mire, biome.swamp, biome.shoals	A young mangrove in the mud.
+deco.bush_2	Bush	monster/fungi_plants/bush_2.png	no	biome.mire, biome.grove, biome.lair	A thick bush of dark leaves.
+deco.bush_3	Bush	monster/fungi_plants/bush_3.png	no	biome.mire, biome.grove, biome.swamp	A tangle of thorny branches.
+deco.bush_4	Bush	monster/fungi_plants/bush_4.png	no	biome.grove, biome.lair, biome.hive	A low bush heavy with berries.
+deco.mold_large_1	Mould	dungeon/mold_large_1.png	no	biome.mire, biome.slime	A great patch of mould, soft and foul.
+deco.mold_large_2	Mould	dungeon/mold_large_2.png	no	biome.mire, biome.slime, biome.swamp	A spreading mould that glistens wetly.
+deco.mold_large_3	Mould	dungeon/mold_large_3.png	no	biome.slime, biome.hive	A crust of mould over something long dead.
+deco.mold_large_4	Mould	dungeon/mold_large_4.png	no	biome.slime, biome.spider	A spongy mound of mould.
+deco.statue_snail	Statue of a Snail	dungeon/statues/statue_snail.png	no	biome.mire, biome.slime	A snail of carved stone. Someone thought it important.
+deco.snail_statue	Snail Statue	monster/statues/snail_statue.png	no	biome.swamp, biome.grove	A mossy stone snail, slowly going nowhere.
+deco.tree_1_red	Red Tree	dungeon/trees/tree_1_red.png	yes	biome.lair, biome.grove	A tree with leaves as red as embers.
+deco.tree_1_lightred	Rose Tree	dungeon/trees/tree_1_lightred.png	yes	biome.grove, biome.elf	A tree in pink blossom, far from any sun.
+deco.tree_1_yellow	Golden Tree	dungeon/trees/tree_1_yellow.png	yes	biome.lair, biome.grove	A tree whose leaves glow like old gold.
+deco.tree_2_red	Red Tree	dungeon/trees/tree_2_red.png	yes	biome.lair, biome.grove	A gnarled tree with crimson leaves.
+deco.tree_2_lightred	Blossom Tree	dungeon/trees/tree_2_lightred.png	yes	biome.grove, biome.elf	A slender tree hung with pale blossom.
+deco.tree_2_yellow	Golden Tree	dungeon/trees/tree_2_yellow.png	yes	biome.lair, biome.grove	A broad tree of yellow leaves.
+deco.light_vine_statue	Vine-wrapped Statue	monster/statues/light_vine_statue_base_new.png	yes	biome.grove, biome.lair	A statue swallowed by pale vines.
+deco.dark_vine_statue	Vine-choked Statue	monster/statues/dark_vine_statue_base_new.png	yes	biome.grove, biome.swamp	A statue strangled by dark vines.
+deco.statue_elephant	Statue of an Elephant	dungeon/statues/statue_elephant.png	yes	biome.lair, biome.temple	A stone elephant with one tusk broken off.
+deco.elephant_statue	Elephant Statue	dungeon/statues/elephant_statue.png	yes	biome.lair, biome.tomb	A great elephant carved from the living rock.
+deco.statue_elephant_jade	Jade Elephant	dungeon/vaults/statue_elephant_jade.png	yes	biome.vaults, biome.elf	An elephant of green jade, worth a fortune if it could be moved.
+deco.statue_cat	Statue of a Cat	dungeon/statues/statue_cat.png	no	biome.tomb, biome.temple	A seated stone cat, keeping watch over the dead.
+deco.statue_centaur	Statue of a Centaur	dungeon/statues/statue_centaur.png	yes	biome.lair, biome.depths	A centaur in stone, rearing.
+deco.statue_tengu	Statue of a Tengu	dungeon/statues/statue_tengu.png	yes	biome.lair, biome.elf	A winged warrior carved mid-flight.
+deco.orcish_idol	Orcish Idol	dungeon/statues/orcish_idol_new.png	yes	biome.orc	A crude idol of the orc god, smeared with offerings.
+deco.statue_iron	Iron Statue	dungeon/statues/statue_iron.png	yes	biome.orc, biome.vaults, biome.dis	A figure of black iron, cold to the touch.
+deco.statue_naga	Statue of a Naga	dungeon/statues/statue_naga.png	yes	biome.snake, biome.shoals	A coiled naga of green stone.
+deco.statue_mermaid	Statue of a Mermaid	dungeon/statues/statue_mermaid.png	yes	biome.shoals, biome.snake	A mermaid of white stone, sea-worn and smooth.
+deco.statue_hydra	Statue of a Hydra	dungeon/statues/statue_hydra.png	yes	biome.snake, biome.swamp	A many-headed serpent carved in stone.
+deco.statue_dragon	Statue of a Dragon	dungeon/statues/statue_dragon.png	yes	biome.volcano, biome.zot, biome.lair	A dragon of stone, wings folded, jaws open.
+deco.statue_princess	Statue of a Princess	dungeon/statues/statue_princess.png	yes	biome.elf, biome.temple	A crowned figure carved with great care.
+deco.statue_angel	Statue of an Angel	dungeon/statues/statue_angel.png	yes	biome.temple, biome.elf	A winged figure in white stone, hands raised in blessing.
+deco.statue_imp	Statue of an Imp	dungeon/statues/statue_imp.png	no	biome.gehenna, biome.pandemonium	A grinning imp of red stone.
+deco.statue_demonic_bust	Demonic Bust	dungeon/statues/statue_demonic_bust.png	no	biome.gehenna, biome.dis, biome.pandemonium	The horned head of a demon lord, set on a plinth.
+deco.statue_cerebov	Statue of a Demon Lord	dungeon/statues/statue_cerebov.png	yes	biome.gehenna, biome.pandemonium	A towering fiend in black stone, wreathed in carved flame.
+deco.statue_orb	Statue of the Orb	dungeon/statues/statue_orb.png	no	biome.zot, biome.vaults	A sphere of stone on a plinth, humming faintly.
+deco.statue_orb_guardian	Statue of a Guardian	dungeon/statues/statue_orb_guardian.png	yes	biome.zot, biome.vaults	A stern stone guardian with a great staff.
+deco.statue_triangle	Triangle Statue	dungeon/statues/statue_triangle.png	yes	biome.labyrinth, biome.pandemonium	A three-sided figure that hurts to look at.
+deco.statue_bases	Statue Bases	dungeon/statues/statue_bases.png	no	biome.labyrinth, biome.temple	The empty bases of statues long since toppled.
+deco.statue_base	Statue Base	monster/statues/statue_base_new.png	no	biome.depths, biome.labyrinth	A plinth with the stone feet of a vanished statue.
+deco.zot_pillar	Crystal Pillar	dungeon/zot_pillar.png	yes	biome.zot	A pillar of glowing crystal.
+deco.zot_statue	Statue of Zot	monster/statues/zot_statue.png	yes	biome.zot	A crystal figure that drinks the light.
+deco.orange_crystal_statue	Crystal Statue	monster/statues/orange_crystal_statue_new.png	yes	biome.zot, biome.volcano	A statue of orange crystal, warm to the touch.
+deco.silver_statue	Silver Statue	monster/statues/silver_statue.png	yes	biome.vaults, biome.ice	A gleaming statue of solid silver.
+deco.ice_statue	Ice Statue	monster/statues/ice_statue.png	yes	biome.ice, biome.cocytus	A figure carved from blue ice that never melts.
+deco.block_of_ice	Block of Ice	monster/statues/block_of_ice.png	yes	biome.ice, biome.cocytus	A block of ice with something frozen inside.
+deco.block_of_ice_2	Block of Ice	monster/statues/block_of_ice_2.png	yes	biome.ice, biome.cocytus	A great cube of ice, cracking slowly.
+deco.pillar_of_salt	Pillar of Salt	monster/statues/pillar_of_salt.png	yes	biome.labyrinth, biome.shoals	A pillar of salt shaped like someone who looked back.
+deco.obelisk	Obelisk	monster/statues/obelisk.png	yes	biome.tomb, biome.abyss	A black obelisk carved with names nobody remembers.
+deco.wucad_mu_statue	Statue of a Sage	monster/statues/wucad_mu_statue_new.png	yes	biome.vaults, biome.elf	A robed sage lost in stone thought.
+deco.training_dummy	Training Dummy	monster/statues/training_dummy_new.png	no	biome.orc, biome.vaults	A straw dummy, hacked half to pieces.
+deco.fire_elementalist_statue	Statue of a Pyromancer	monster/statues/fire_elementalist_statue.png	yes	biome.volcano, biome.gehenna	A mage of stone, a carved flame in its hand.
+deco.ice_elementalist_statue	Statue of a Cryomancer	monster/statues/water_elementalist_statue.png	yes	biome.ice, biome.shoals	A mage of stone, a carved wave at its feet.
+deco.air_elementalist_statue	Statue of a Storm Mage	monster/statues/air_elementalist_statue.png	yes	biome.elf, biome.temple	A mage of stone, robes caught in a carved wind.
+deco.earth_elementalist_statue	Statue of a Geomancer	monster/statues/earth_elementalist_statue.png	yes	biome.depths, biome.volcano	A mage of stone holding a carved boulder.
+deco.guardian_flame_1	Flame Guardian	monster/statues/guardian-eyeopen-flame_1.png	yes	biome.volcano, biome.gehenna	A stone guardian with fire burning in its open eyes.
+deco.guardian_flame_2	Flame Guardian	monster/statues/guardian-eyeopen-flame_2.png	yes	biome.gehenna, biome.dis	A stone guardian, flames licking from its gaze.
+deco.guardian_flame_3	Flame Guardian	monster/statues/guardian-eyeopen-flame_3.png	yes	biome.tartarus, biome.abyss	A watchful guardian of black stone, its eyes ablaze.
+deco.guardian_flame_4	Flame Guardian	monster/statues/guardian-eyeopen-flame_4.png	yes	biome.pandemonium, biome.abyss	A guardian whose burning stare never wavers.
+deco.guardian_asleep_1	Sleeping Guardian	monster/statues/guardian-eyeclosed-flame_1.png	yes	biome.volcano, biome.temple	A stone guardian with its eyes closed, a flame on its brow.
+deco.guardian_asleep_2	Sleeping Guardian	monster/statues/guardian-eyeclosed-flame_2.png	yes	biome.dis, biome.vaults	A guardian at rest. Best not to wake it.
+deco.guardian_asleep_3	Sleeping Guardian	monster/statues/guardian-eyeclosed-flame_3.png	yes	biome.tartarus, biome.crypt	A dozing guardian, embers smouldering on its crown.
+deco.guardian_asleep_4	Sleeping Guardian	monster/statues/guardian-eyeclosed-flame_4.png	yes	biome.cocytus, biome.zot	A guardian sleeping beneath a cold flame.
+deco.golden_statue	Golden Statue	dungeon/vaults/golden_statue_1.png	yes	biome.vaults, biome.tomb	A statue of solid gold, bolted to the floor.
+deco.machine	Strange Machine	dungeon/vaults/machine_tukima.png	yes	biome.vaults, biome.labyrinth	A machine of brass and glass. Nobody knows what it did.
+deco.teleporter_vaults	Broken Teleporter	dungeon/vaults/the_teleporter_vaults.png	no	biome.vaults	A teleporter pad whose magic has long run out.
+deco.teleporter_ice	Frozen Teleporter	dungeon/vaults/the_teleporter_ice_cave.png	no	biome.ice	A teleporter pad sealed under a skin of ice.
+deco.grate	Iron Grate	dungeon/vaults/grate.png	no	biome.vaults, biome.dis	A heavy grate over a drop into darkness.
+deco.dimension_edge	Rift	dungeon/vaults/dimension_edge.png	no	biome.abyss, biome.pandemonium	A tear in the world. Something on the other side is watching.
+deco.disco_ball	Spinning Orb	dungeon/vaults/disco_ball.png	no	biome.pandemonium	A mirrored orb turning in the air, scattering light.
+deco.blue_fountain	Fountain	dungeon/blue_fountain.png	no	biome.ruins, biome.elf, biome.temple	A stone fountain of clear water. It is only water.
+deco.blue_fountain_2	Fountain	dungeon/blue_fountain_2.png	no	biome.vaults, biome.shoals	A splashing fountain, its basin green with age.
+deco.sparkling_fountain	Sparkling Fountain	dungeon/sparkling_fountain.png	no	biome.temple, biome.elf	A fountain whose water glitters with faint light.
+deco.sparkling_fountain_2	Sparkling Fountain	dungeon/sparkling_fountain_2.png	no	biome.zot, biome.grove	A fountain spilling glittering water.
+deco.blood_fountain	Fountain of Blood	dungeon/blood_fountain_2.png	no	biome.gehenna, biome.tartarus, biome.abyss	A fountain that runs red. It smells of iron.
+deco.altar_new	Altar	dungeon/altars/altar_new.png	no	biome.ruins, biome.temple	A plain stone altar, swept clean.
+deco.misc_altar	Altar	dungeon/altars/misc_altar.png	no	biome.catacombs, biome.depths	A worn altar to no god you know.
+deco.altar_unknown	Altar of an Unknown God	dungeon/altars/unknown.png	no	biome.labyrinth, biome.pandemonium	An altar to a god whose name was scratched away.
+deco.altar_shining_one	Altar of the Shining One	dungeon/altars/altar_shining_one.png	no	biome.temple	A golden altar blazing with holy light.
+deco.shining_one	Shrine of the Shining One	dungeon/altars/shining_one.png	no	biome.temple	A radiant shrine to the god of light.
+deco.altar_zin	Altar of Zin	dungeon/altars/altar_zin.png	no	biome.temple	A silver altar of the god of law.
+deco.zin	Shrine of Zin	dungeon/altars/zin.png	no	biome.temple, biome.vaults	A white shrine to the god of order.
+deco.altar_elyvilon	Altar of Elyvilon	dungeon/altars/altar_elyvilon.png	no	biome.temple, biome.elf	A gentle altar of the healing god.
+deco.altar_okawaru	Altar of Okawaru	dungeon/altars/altar_okawaru.png	no	biome.orc, biome.depths	A war god's altar, notched with old blades.
+deco.altar_trog	Altar of Trog	dungeon/altars/altar_trog.png	no	biome.orc, biome.lair	A crude altar of the berserker god, stained dark.
+deco.altar_beogh	Altar of Beogh	dungeon/altars/altar_beogh.png	no	biome.orc	An altar of the orcish god, hung with trophies.
+deco.altar_sif_muna	Altar of Sif Muna	dungeon/altars/altar_sif_muna.png	no	biome.elf, biome.vaults	An altar of the god of magic, covered in runes.
+deco.sif_muna	Shrine of Sif Muna	dungeon/altars/sif_muna.png	no	biome.elf	A blue shrine to the keeper of spells.
+deco.altar_vehumet	Altar of Vehumet	dungeon/altars/altar_vehumet.png	no	biome.elf, biome.volcano	An altar of the god of destruction, scorched black.
+deco.altar_kikubaaqudgha	Altar of Kikubaaqudgha	dungeon/altars/altar_kikubaaqudgha.png	no	biome.crypt, biome.ossuary	A necromancer's altar of black bone.
+deco.altar_yredelemnul	Altar of Yredelemnul	dungeon/altars/altar_yredelemnul.png	no	biome.crypt, biome.catacombs	A dark altar of the god of the dead.
+deco.yredelemnul	Shrine of Yredelemnul	dungeon/altars/yredelemnul.png	no	biome.ossuary, biome.tomb	A shrine of skulls to the lord of the dead.
+deco.altar_fedhas	Altar of Fedhas	dungeon/altars/altar_fedhas.png	no	biome.grove, biome.swamp	An altar overgrown with flowers and fungus.
+deco.fedhas	Shrine of Fedhas	dungeon/altars/fedhas.png	no	biome.grove, biome.mire	A living shrine of roots and blossom.
+deco.altar_cheibriados	Altar of Cheibriados	dungeon/altars/altar_cheibriados.png	no	biome.slime, biome.hive	A slow god's altar, crusted with snail shells.
+deco.cheibriados	Shrine of Cheibriados	dungeon/altars/cheibriados.png	no	biome.slime	A shrine to the god who is never in a hurry.
+deco.altar_ashenzari	Altar of Ashenzari	dungeon/altars/altar_ashenzari.png	no	biome.vaults, biome.labyrinth	An altar of the bound god, wrapped in chains.
+deco.ashenzari	Shrine of Ashenzari	dungeon/altars/ashenzari.png	no	biome.dis	A shrine of chains and keys.
+deco.altar_lugonu	Altar of Lugonu	dungeon/altars/altar_lugonu.png	no	biome.abyss, biome.pandemonium	An altar of the god of the Abyss, warping the air around it.
+deco.lugonu	Shrine of Lugonu	dungeon/altars/lugonu.png	no	biome.abyss	A shrine that seems to fold into itself.
+deco.altar_nemelex	Altar of Nemelex Xobeh	dungeon/altars/altar_nemelex_xobeh.png	no	biome.pandemonium, biome.labyrinth	A trickster god's altar, scattered with cards.
+deco.dithmenos	Shrine of Dithmenos	dungeon/altars/dithmenos.png	no	biome.tartarus, biome.spider	A shrine of shadow that swallows the light.
+deco.ru	Shrine of Ru	dungeon/altars/ru.png	no	biome.cocytus, biome.depths	A shrine to the god of sacrifice.

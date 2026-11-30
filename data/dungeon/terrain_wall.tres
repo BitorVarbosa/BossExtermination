@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TerrainDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/terrain_def.gd" id="1_fjfuj"]
+
+[resource]
+script = ExtResource("1_fjfuj")
+walkable = false
+blocks_sight = true
+id = &"terrain.wall"
+display_name = "Wall"
+description = "Solid rock and masonry: it blocks movement and sight."

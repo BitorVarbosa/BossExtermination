@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_gvfqb"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_fn23k"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/respec_facet.gd" id="3_dd3li"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/potion/magenta_new.png" id="4_dwx28"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="5_mr8dv"]
+
+[sub_resource type="Resource" id="Resource_sjovm"]
+script = ExtResource("2_fn23k")
+max_stack = 3
+
+[sub_resource type="Resource" id="Resource_4pjql"]
+script = ExtResource("3_dd3li")
+
+[resource]
+script = ExtResource("5_mr8dv")
+rarity = 1
+type_name = "Potion"
+category = 5
+value = 60
+facets = Array[ExtResource("1_gvfqb")]([SubResource("Resource_sjovm"), SubResource("Resource_4pjql")])
+id = &"item.respec"
+display_name = "Respec Potion"
+description = "A swirling magenta draught that unmakes old habits."
+icon = ExtResource("4_dwx28")

@@ -1,0 +1,135 @@
+# Every sound file kept under assets/audio/ and where it comes from (milestone 20; DECISIONS JU3, amended 2026-11-06).
+# Each was converted by tools/audio/prepare_sounds.sh (Ogg Vorbis quality 5, peak-normalised to -1 dBFS).
+# Columns: kept file, source zip, path inside the zip. Licences: the CC0_*.txt files beside this one.
+# A retro/ file was made by tools/audio/retro_sfx.gd: its columns are the file, the tool and its recipe (retro_sfx.txt).
+# A music/ file was made by tools/audio/retro_music.gd (milestone 20 step 7) and encoded by tools/audio/encode_music.sh:
+# its columns are the file, the tool and its track or ambience loop (retro_music.txt).
+artisticdude_rpg/battle_sword_unsheathe.ogg	rpg_sound_pack.zip	RPG Sound Pack/battle/sword-unsheathe.wav
+artisticdude_rpg/inventory_armor_light.ogg	rpg_sound_pack.zip	RPG Sound Pack/inventory/armor-light.wav
+artisticdude_rpg/inventory_bottle.ogg	rpg_sound_pack.zip	RPG Sound Pack/inventory/bottle.wav
+artisticdude_rpg/inventory_chainmail1.ogg	rpg_sound_pack.zip	RPG Sound Pack/inventory/chainmail1.wav
+artisticdude_rpg/inventory_chainmail2.ogg	rpg_sound_pack.zip	RPG Sound Pack/inventory/chainmail2.wav
+artisticdude_rpg/inventory_coin.ogg	rpg_sound_pack.zip	RPG Sound Pack/inventory/coin.wav
+artisticdude_rpg/inventory_coin2.ogg	rpg_sound_pack.zip	RPG Sound Pack/inventory/coin2.wav
+kenney_interface/bong_001.ogg	kenney_interfaceSounds.zip	Audio/bong_001.ogg
+kenney_interface/click_002.ogg	kenney_interfaceSounds.zip	Audio/click_002.ogg
+kenney_interface/click_004.ogg	kenney_interfaceSounds.zip	Audio/click_004.ogg
+kenney_interface/click_005.ogg	kenney_interfaceSounds.zip	Audio/click_005.ogg
+kenney_interface/confirmation_001.ogg	kenney_interfaceSounds.zip	Audio/confirmation_001.ogg
+kenney_interface/error_006.ogg	kenney_interfaceSounds.zip	Audio/error_006.ogg
+kenney_interface/pluck_001.ogg	kenney_interfaceSounds.zip	Audio/pluck_001.ogg
+kenney_interface/select_001.ogg	kenney_interfaceSounds.zip	Audio/select_001.ogg
+kenney_interface/switch_001.ogg	kenney_interfaceSounds.zip	Audio/switch_001.ogg
+kenney_interface/switch_004.ogg	kenney_interfaceSounds.zip	Audio/switch_004.ogg
+kenney_interface/tick_001.ogg	kenney_interfaceSounds.zip	Audio/tick_001.ogg
+kenney_interface/tick_002.ogg	kenney_interfaceSounds.zip	Audio/tick_002.ogg
+kenney_rpg/book_flip1.ogg	RPGsounds_Kenney.zip	OGG/bookFlip1.ogg
+kenney_rpg/book_flip2.ogg	RPGsounds_Kenney.zip	OGG/bookFlip2.ogg
+kenney_rpg/book_open.ogg	RPGsounds_Kenney.zip	OGG/bookOpen.ogg
+kenney_rpg/creak1.ogg	RPGsounds_Kenney.zip	OGG/creak1.ogg
+kenney_rpg/door_close_1.ogg	RPGsounds_Kenney.zip	OGG/doorClose_1.ogg
+kenney_rpg/door_open_1.ogg	RPGsounds_Kenney.zip	OGG/doorOpen_1.ogg
+kenney_rpg/drop_leather.ogg	RPGsounds_Kenney.zip	OGG/dropLeather.ogg
+kenney_rpg/footstep07.ogg	RPGsounds_Kenney.zip	OGG/footstep07.ogg
+kenney_rpg/footstep09.ogg	RPGsounds_Kenney.zip	OGG/footstep09.ogg
+kenney_rpg/handle_coins.ogg	RPGsounds_Kenney.zip	OGG/handleCoins.ogg
+kenney_rpg/handle_small_leather.ogg	RPGsounds_Kenney.zip	OGG/handleSmallLeather.ogg
+kenney_rpg/handle_small_leather2.ogg	RPGsounds_Kenney.zip	OGG/handleSmallLeather2.ogg
+kenney_rpg/metal_latch.ogg	RPGsounds_Kenney.zip	OGG/metalLatch.ogg
+music/ambience_crowd.ogg	tools/audio/retro_music.gd	loop crowd
+music/ambience_crypt.ogg	tools/audio/retro_music.gd	loop crypt
+music/ambience_drips.ogg	tools/audio/retro_music.gd	loop drips
+music/ambience_forest.ogg	tools/audio/retro_music.gd	loop forest
+music/ambience_lava.ogg	tools/audio/retro_music.gd	loop lava
+music/ambience_marsh.ogg	tools/audio/retro_music.gd	loop marsh
+music/ambience_nest.ogg	tools/audio/retro_music.gd	loop nest
+music/ambience_void.ogg	tools/audio/retro_music.gd	loop void
+music/ambience_wind.ogg	tools/audio/retro_music.gd	loop wind
+music/arena.ogg	tools/audio/retro_music.gd	track arena
+music/halls.ogg	tools/audio/retro_music.gd	track halls
+music/menu.ogg	tools/audio/retro_music.gd	track menu
+music/summary.ogg	tools/audio/retro_music.gd	track summary
+music/underworld.ogg	tools/audio/retro_music.gd	track underworld
+music/wilds.ogg	tools/audio/retro_music.gd	track wilds
+retro/abyss_whisper.ogg	tools/audio/retro_sfx.gd	recipe abyss_whisper
+retro/alert.ogg	tools/audio/retro_sfx.gd	recipe alert
+retro/arrow_fly.ogg	tools/audio/retro_sfx.gd	recipe arrow_fly
+retro/arrow_hit.ogg	tools/audio/retro_sfx.gd	recipe arrow_hit
+retro/blink_in.ogg	tools/audio/retro_sfx.gd	recipe blink_in
+retro/blink_out.ogg	tools/audio/retro_sfx.gd	recipe blink_out
+retro/block.ogg	tools/audio/retro_sfx.gd	recipe block
+retro/bolt_fly.ogg	tools/audio/retro_sfx.gd	recipe bolt_fly
+retro/bow_release.ogg	tools/audio/retro_sfx.gd	recipe bow_release
+retro/buff.ogg	tools/audio/retro_sfx.gd	recipe buff
+retro/cast_arcane.ogg	tools/audio/retro_sfx.gd	recipe cast_arcane
+retro/cast_dark.ogg	tools/audio/retro_sfx.gd	recipe cast_dark
+retro/cast_fire.ogg	tools/audio/retro_sfx.gd	recipe cast_fire
+retro/cast_frost.ogg	tools/audio/retro_sfx.gd	recipe cast_frost
+retro/cast_holy.ogg	tools/audio/retro_sfx.gd	recipe cast_holy
+retro/cast_lightning.ogg	tools/audio/retro_sfx.gd	recipe cast_lightning
+retro/cast_poison.ogg	tools/audio/retro_sfx.gd	recipe cast_poison
+retro/champion_roar.ogg	tools/audio/retro_sfx.gd	recipe champion_roar
+retro/crowd_cheer.ogg	tools/audio/retro_sfx.gd	recipe crowd_cheer
+retro/crowd_gasp.ogg	tools/audio/retro_sfx.gd	recipe crowd_gasp
+retro/crowd_roar.ogg	tools/audio/retro_sfx.gd	recipe crowd_roar
+retro/debuff.ogg	tools/audio/retro_sfx.gd	recipe debuff
+retro/die_beast.ogg	tools/audio/retro_sfx.gd	recipe die_beast
+retro/die_big.ogg	tools/audio/retro_sfx.gd	recipe die_big
+retro/die_humanoid.ogg	tools/audio/retro_sfx.gd	recipe die_humanoid
+retro/die_insect.ogg	tools/audio/retro_sfx.gd	recipe die_insect
+retro/die_slime.ogg	tools/audio/retro_sfx.gd	recipe die_slime
+retro/die_undead.ogg	tools/audio/retro_sfx.gd	recipe die_undead
+retro/drink.ogg	tools/audio/retro_sfx.gd	recipe drink
+retro/encounter_chime.ogg	tools/audio/retro_sfx.gd	recipe encounter_chime
+retro/fanfare_bout.ogg	tools/audio/retro_sfx.gd	recipe fanfare_bout
+retro/heal.ogg	tools/audio/retro_sfx.gd	recipe heal
+retro/heartbeat.ogg	tools/audio/retro_sfx.gd	recipe heartbeat
+retro/hit_armour.ogg	tools/audio/retro_sfx.gd	recipe hit_armour
+retro/hit_bone.ogg	tools/audio/retro_sfx.gd	recipe hit_bone
+retro/hit_crit.ogg	tools/audio/retro_sfx.gd	recipe hit_crit
+retro/hit_flesh.ogg	tools/audio/retro_sfx.gd	recipe hit_flesh
+retro/hit_soft.ogg	tools/audio/retro_sfx.gd	recipe hit_soft
+retro/hurt_ally.ogg	tools/audio/retro_sfx.gd	recipe hurt_ally
+retro/hurt_hero.ogg	tools/audio/retro_sfx.gd	recipe hurt_hero
+retro/impact_arcane.ogg	tools/audio/retro_sfx.gd	recipe impact_arcane
+retro/impact_dark.ogg	tools/audio/retro_sfx.gd	recipe impact_dark
+retro/impact_fire.ogg	tools/audio/retro_sfx.gd	recipe impact_fire
+retro/impact_frost.ogg	tools/audio/retro_sfx.gd	recipe impact_frost
+retro/impact_holy.ogg	tools/audio/retro_sfx.gd	recipe impact_holy
+retro/impact_lightning.ogg	tools/audio/retro_sfx.gd	recipe impact_lightning
+retro/impact_poison.ogg	tools/audio/retro_sfx.gd	recipe impact_poison
+retro/jingle_daily.ogg	tools/audio/retro_sfx.gd	recipe jingle_daily
+retro/jingle_death.ogg	tools/audio/retro_sfx.gd	recipe jingle_death
+retro/jingle_floor_clear.ogg	tools/audio/retro_sfx.gd	recipe jingle_floor_clear
+retro/jingle_level_up.ogg	tools/audio/retro_sfx.gd	recipe jingle_level_up
+retro/jingle_record.ogg	tools/audio/retro_sfx.gd	recipe jingle_record
+retro/jingle_victory.ogg	tools/audio/retro_sfx.gd	recipe jingle_victory
+retro/loot_epic.ogg	tools/audio/retro_sfx.gd	recipe loot_epic
+retro/loot_legendary.ogg	tools/audio/retro_sfx.gd	recipe loot_legendary
+retro/loot_rare.ogg	tools/audio/retro_sfx.gd	recipe loot_rare
+retro/miss_whoosh.ogg	tools/audio/retro_sfx.gd	recipe miss_whoosh
+retro/party_go.ogg	tools/audio/retro_sfx.gd	recipe party_go
+retro/party_join.ogg	tools/audio/retro_sfx.gd	recipe party_join
+retro/party_leave.ogg	tools/audio/retro_sfx.gd	recipe party_leave
+retro/query.ogg	tools/audio/retro_sfx.gd	recipe query
+retro/shield.ogg	tools/audio/retro_sfx.gd	recipe shield
+retro/stairs_down.ogg	tools/audio/retro_sfx.gd	recipe stairs_down
+retro/swing_blade.ogg	tools/audio/retro_sfx.gd	recipe swing_blade
+retro/swing_blunt.ogg	tools/audio/retro_sfx.gd	recipe swing_blunt
+retro/swing_light.ogg	tools/audio/retro_sfx.gd	recipe swing_light
+retro/throw.ogg	tools/audio/retro_sfx.gd	recipe throw
+retro/tick_bleed.ogg	tools/audio/retro_sfx.gd	recipe tick_bleed
+retro/tick_burn.ogg	tools/audio/retro_sfx.gd	recipe tick_burn
+retro/tick_poison.ogg	tools/audio/retro_sfx.gd	recipe tick_poison
+retro/toll.ogg	tools/audio/retro_sfx.gd	recipe toll
+retro/trap_alarm.ogg	tools/audio/retro_sfx.gd	recipe trap_alarm
+retro/trap_dart.ogg	tools/audio/retro_sfx.gd	recipe trap_dart
+retro/trap_found.ogg	tools/audio/retro_sfx.gd	recipe trap_found
+retro/trap_spikes.ogg	tools/audio/retro_sfx.gd	recipe trap_spikes
+retro/ui_cancel.ogg	tools/audio/retro_sfx.gd	recipe ui_cancel
+retro/ui_close.ogg	tools/audio/retro_sfx.gd	recipe ui_close
+retro/ui_tab.ogg	tools/audio/retro_sfx.gd	recipe ui_tab
+retro/ui_unfold.ogg	tools/audio/retro_sfx.gd	recipe ui_unfold
+rubberduck_rpg/chain_02.ogg	80-CC0-RPG-SFX_0.zip	chain_02.ogg
+rubberduck_rpg/item_coins_01.ogg	80-CC0-RPG-SFX_0.zip	item_coins_01.ogg
+rubberduck_rpg/item_wood_01.ogg	80-CC0-RPG-SFX_0.zip	item_wood_01.ogg

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PetSpeciesDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/pets/pet_species_def.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/entities/enemy_rat2.tres" id="2_enemy"]
+[ext_resource type="Resource" path="res://data/entities/petform_rat.tres" id="3_template"]
+
+[resource]
+script = ExtResource("1_script")
+tamed_from = ExtResource("2_enemy")
+template = ExtResource("3_template")
+hp_per_level = 4.0
+attack_per_level = 1.0
+blurb = "Small, stubborn and always hungry."
+id = &"pet.rat"
+display_name = "Giant Rat"
+description = "A giant rat that eats from your hand now. It grows tougher with every level."

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TerrainDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/terrain_def.gd" id="1_nyka6"]
+
+[resource]
+script = ExtResource("1_nyka6")
+id = &"terrain.floor"
+display_name = "Floor"
+description = "Open ground."

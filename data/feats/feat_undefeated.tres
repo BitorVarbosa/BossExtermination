@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/skills/shields.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Undefeated"
+detail = "Novice, Veteran and Champion, all won on the same Colosseum day."
+chapter = &"arena"
+kind = 12
+amount = 3
+id = &"feat.undefeated"
+display_name = "Undefeated"
+description = "Win all three of a day's bouts."
+icon = ExtResource("2_icon")

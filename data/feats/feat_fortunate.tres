@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/misc/misc_crystal_new.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Fortunate"
+detail = "Take an Epic item, or a rarer one, from a chest or a pile."
+chapter = &"renown"
+kind = 14
+amount = 3
+id = &"feat.fortunate"
+display_name = "Fortunate"
+description = "Find an Epic item."
+icon = ExtResource("2_icon")

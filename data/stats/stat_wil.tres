@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+short_name = "WIL"
+default_base = 5.0
+min_value = 0.0
+id = &"stat.wil"
+display_name = "Willpower"
+description = "Inner strength. Every point makes your heals stronger and your mana return faster."

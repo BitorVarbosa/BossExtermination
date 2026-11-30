@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_qna6b"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/teaches_skill_facet.gd" id="2_4nj7g"]
+[ext_resource type="Resource" path="res://data/skills/skill_heal.tres" id="3_080ul"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/book/manual_1.png" id="4_pqj5x"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="5_tks2m"]
+
+[sub_resource type="Resource" id="Resource_45sm3"]
+script = ExtResource("2_4nj7g")
+skill = ExtResource("3_080ul")
+
+[resource]
+script = ExtResource("5_tks2m")
+rarity = 1
+type_name = "Book"
+category = 4
+value = 70
+facets = Array[ExtResource("1_qna6b")]([SubResource("Resource_45sm3")])
+id = &"item.bookheal"
+display_name = "Book of Heal"
+description = "A healer's manual, its margins crowded with notes."
+icon = ExtResource("4_pqj5x")

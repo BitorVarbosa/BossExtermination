@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TrapDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/traps/trap_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/entities/prop_trap_net.tres" id="2_prop"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/traps/trap_net.png" id="3_icon"]
+[ext_resource type="Resource" path="res://data/conditions/cond_entangled.tres" id="4_cond"]
+
+[resource]
+script = ExtResource("1_def")
+template = ExtResource("2_prop")
+weight = 2.0
+effect = 1
+condition = ExtResource("4_cond")
+stacks = 2
+summary = "Nets its victim for 2 rounds (monsters only)."
+id = &"trap.net"
+display_name = "Net trap"
+description = "A weighted net hung over a tripwire."
+icon = ExtResource("3_icon")

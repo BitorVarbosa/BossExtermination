@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/dungeon/tiles_catacombs.tres" id="1"]
+[ext_resource type="Resource" path="res://data/dungeon/spawns_catacombs.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="3"]
+[ext_resource type="Resource" path="res://data/entities/deco_statue_sigmund.tres" id="4"]
+[ext_resource type="Resource" path="res://data/entities/deco_sarcophagus_open.tres" id="5"]
+[ext_resource type="Resource" path="res://data/entities/deco_sarcophagus_sealed.tres" id="6"]
+[ext_resource type="Resource" path="res://data/entities/deco_sarcophagus_pedestal_right.tres" id="7"]
+[ext_resource type="Resource" path="res://data/entities/deco_statue_wraith.tres" id="8"]
+[ext_resource type="Resource" path="res://data/entities/deco_statue_ancient_evil.tres" id="9"]
+[ext_resource type="Resource" path="res://data/entities/deco_spooky_statue.tres" id="10"]
+[ext_resource type="Resource" path="res://data/entities/deco_misc_altar.tres" id="11"]
+[ext_resource type="Resource" path="res://data/entities/deco_altar_yredelemnul.tres" id="12"]
+[ext_resource type="Script" path="res://scripts/core/defs/biome_def.gd" id="13"]
+
+[resource]
+script = ExtResource("13")
+tiles = ExtResource("1")
+spawn_table = ExtResource("2")
+ambient_tint = Color(0.72, 0.76, 0.88, 1)
+decorations = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])
+clutter = 0.1
+layout = 2
+traps = 3
+id = &"biome.catacombs"
+display_name = "Catacombs"
+description = "Dusty burial vaults where the dead do not rest."

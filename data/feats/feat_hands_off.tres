@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/enchantment/song_of_slaying.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Commander"
+detail = "Every enemy of a floor dies while you never hit one there: let your guild fight."
+chapter = &"battle"
+kind = 8
+amount = 0
+id = &"feat.hands_off"
+display_name = "Hands Off"
+description = "Clear a floor without attacking."
+icon = ExtResource("2_icon")

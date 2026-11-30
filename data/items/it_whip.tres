@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/whip_new.png" id="1_x0nvx"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_ye0go"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_5f3fx"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_tfv6l"]
+[ext_resource type="Resource" path="res://data/skills/skill_whipbasic.tres" id="5_3btyt"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_3xqf2"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7_5vbti"]
+[ext_resource type="Resource" path="res://data/stats/stat_sneak.tres" id="m17_sneak"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_xrdfq"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/bullwhip_new.png" id="9_2fd4m"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_dbsip"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="m22_main"]
+
+[sub_resource type="Resource" id="Resource_rhjdn"]
+script = ExtResource("6_3xqf2")
+stat = ExtResource("7_5vbti")
+value = 0.2
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("6_3xqf2")
+stat = ExtResource("m17_sneak")
+value = 0.2
+
+[sub_resource type="Resource" id="Resource_m22main"]
+script = ExtResource("6_3xqf2")
+stat = ExtResource("m22_main")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_wlctu"]
+script = ExtResource("8_xrdfq")
+grade_attributes = PackedInt32Array(2)
+grades = PackedInt32Array(2)
+requirement_attribute = 2
+weight_class = 1
+attribute = 2
+granted_skills = Array[ExtResource("4_tfv6l")]([ExtResource("5_3btyt")])
+granted_stats = Array[ExtResource("6_3xqf2")]([SubResource("Resource_m22main"), SubResource("Resource_rhjdn"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("10_dbsip")
+rarity = 2
+type_name = "Whip"
+category = 1
+value = 110
+doll_texture = ExtResource("1_x0nvx")
+facets = Array[ExtResource("2_ye0go")]([SubResource("Resource_wlctu")])
+id = &"it.whip"
+display_name = "Assassin's Whip"
+description = "A supple whip favoured by those who strike from the shadows."
+icon = ExtResource("9_2fd4m")

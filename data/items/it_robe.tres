@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/body/robe_purple.png" id="1_klkjk"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_wdm4m"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_betoq"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_irdjp"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_n0xo3"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="6_epn3v"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="7_gldtf"]
+[ext_resource type="Resource" path="res://data/stats/stat_spell_power.tres" id="m17_spell"]
+[ext_resource type="Resource" path="res://data/stats/stat_mana_regen.tres" id="m17_manareg"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_xs2sb"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/robe_art_2.png" id="9_hxjj1"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_58hr8"]
+
+[sub_resource type="Resource" id="Resource_omf50"]
+script = ExtResource("5_n0xo3")
+stat = ExtResource("6_epn3v")
+value = 0.2
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_1t1k2"]
+script = ExtResource("5_n0xo3")
+stat = ExtResource("7_gldtf")
+value = 10.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_n0xo3")
+stat = ExtResource("m17_spell")
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_m17b"]
+script = ExtResource("5_n0xo3")
+stat = ExtResource("m17_manareg")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_ttn2k"]
+script = ExtResource("8_xs2sb")
+requirement_attribute = 3
+category = 5
+granted_stats = Array[ExtResource("5_n0xo3")]([SubResource("Resource_omf50"), SubResource("Resource_1t1k2"), SubResource("Resource_m17a"), SubResource("Resource_m17b")])
+
+[resource]
+script = ExtResource("10_58hr8")
+rarity = 2
+type_name = "Robe"
+category = 2
+value = 110
+doll_texture = ExtResource("1_klkjk")
+facets = Array[ExtResource("2_wdm4m")]([SubResource("Resource_ttn2k")])
+id = &"it.robe"
+display_name = "Robe of Power"
+description = "A starry robe that hums with arcane power."
+icon = ExtResource("9_hxjj1")

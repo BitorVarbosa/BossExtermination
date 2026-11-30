@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ElementDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/skills/necromancy.png" id="1_kn0sl"]
+[ext_resource type="Script" path="res://scripts/core/defs/element_def.gd" id="2_aonq3"]
+
+[resource]
+script = ExtResource("2_aonq3")
+number_color = Color(0.55, 0.4, 0.8, 1)
+id = &"element.shadow"
+display_name = "Shadow"
+description = "Dark, deathly energy. Intellect makes yours deadlier."
+icon = ExtResource("1_kn0sl")

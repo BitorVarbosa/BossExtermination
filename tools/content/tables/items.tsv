@@ -1,0 +1,742 @@
+# The item bases of the content update (DECISIONS CU13, CU16, CU53). Columns and syntax: README.md in this folder.
+# A base's type (slots.tsv) gives its word, slot, skills and stats by rarity; a make (makes.tsv) adds its twist and
+# the row's stats add to both; an empty value is placed in the rarity's band by power (bands.tsv). One drawing a base.
+id	name	type	rarity	make	icon	doll	stats	passives	value	description	skill	mana
+# Step 3 slice 1, weapons. Short blades.
+it.knife	Knife	dagger	common	-	item/weapon/knife.png	player/hand_right/knife.png	-	-	-	A plain working knife, sharp enough to settle an argument.
+it.steel_dagger	Steel Dagger	dagger	uncommon	-	item/weapon/dagger_3.png	player/hand_right/dagger_slant_new.png	-	-	-	A slim steel dagger with a needle point.
+it.fine_dagger	Fine Dagger	dagger	rare	-	item/weapon/dagger_6.png	player/hand_right/dagger_slant_2.png	-	-	-	A balanced dagger that seems to find the gaps in armour by itself.
+it.masterwork_dagger	Masterwork Dagger	dagger	epic	-	item/weapon/dagger_7.png	player/hand_right/dagger_slant_old.png	-	-	-	A master's dagger, light as a feather and twice as quick.
+it.orcish_dagger	Orcish Dagger	dagger	common	orcish	item/weapon/orcish_dagger.png	player/hand_right/dagger_old.png	-	-	-	A crude, heavy blade hammered out in an orc forge.
+it.elven_dagger	Elven Dagger	dagger	uncommon	elven	item/weapon/elven_dagger.png	player/hand_right/enchantress_dagger.png	-	-	-	A leaf-shaped dagger of pale elven steel.
+it.quick_blade	Quick Blade	dagger	rare	-	item/weapon/quickblade.png	player/hand_right/sword_thief.png	dex:2	-	-	A blade so light that it strikes before its bearer has finished the thought.
+it.steel_short_sword	Steel Short Sword	sword	uncommon	-	item/weapon/short_sword_2_new.png	player/hand_right/short_sword_2.png	-	-	-	A short steel sword, quick in close quarters.
+it.fine_short_sword	Fine Short Sword	sword	rare	-	item/weapon/short_sword_3.png	player/hand_right/short_sword_slant_new.png	-	-	-	A finely balanced short sword with a keen edge.
+it.masterwork_short_sword	Masterwork Short Sword	sword	epic	-	item/weapon/short_sword_5.png	player/hand_right/short_sword_slant_2.png	-	-	-	A short sword forged by a master, its edge never dulled.
+it.bronze_short_sword	Bronze Short Sword	sword	common	-	item/weapon/short_sword_6.png	player/hand_right/short_sword_slant_3.png	-	-	-	An old bronze blade, green at the hilt.
+it.dwarven_short_sword	Dwarven Short Sword	sword	uncommon	dwarven	item/weapon/short_sword_7.png	player/hand_right/short_sword_slant_old.png	-	-	-	A stout dwarven blade, broad and heavy for its size.
+it.orcish_short_sword	Orcish Short Sword	sword	common	orcish	item/weapon/orcish_short_sword.png	player/hand_right/frodo.png	-	-	-	A jagged orcish blade made for hacking, not fencing.
+it.elven_short_sword	Elven Short Sword	sword	uncommon	elven	item/weapon/elven_short_sword.png	player/hand_right/short_sword_2.png	-	-	-	A slender elven blade that hums softly when drawn.
+it.rapier	Rapier	rapier	common	-	item/weapon/rapier_1.png	player/hand_right/rapier.png	-	-	-	A thin duelling blade made for the thrust.
+it.steel_rapier	Steel Rapier	rapier	uncommon	-	item/weapon/rapier_2.png	player/hand_right/rapier_2.png	-	-	-	A rapier of tempered steel with a swept hilt.
+it.fine_rapier	Fine Rapier	rapier	rare	-	item/weapon/rapier_3.png	player/hand_right/rapier.png	-	-	-	A duellist's rapier, quick as a striking snake.
+# Cutlasses, sabres and falchions.
+it.cutlass	Cutlass	sword	common	-	item/weapon/cutlass_1.png	player/hand_right/sword_2.png	-	-	-	A short, curved sailor's blade.
+it.steel_cutlass	Steel Cutlass	sword	uncommon	-	item/weapon/cutlass_3.png	player/hand_right/sword_3.png	-	-	-	A steel cutlass with a heavy basket hilt.
+it.fine_cutlass	Fine Cutlass	sword	rare	-	item/weapon/cutlass_4.png	player/hand_right/sword_breaker.png	-	-	-	A well-made cutlass, broad and wickedly curved.
+it.masterwork_cutlass	Masterwork Cutlass	sword	epic	-	item/weapon/cutlass_5.png	player/hand_right/sabre.png	-	-	-	A captain's cutlass, its blade folded a hundred times.
+it.orcish_cutlass	Orcish Cutlass	sword	common	orcish	item/weapon/cutlass_6.png	player/hand_right/sword_2.png	-	-	-	A notched cutlass looted and relooted by orc raiders.
+it.elven_cutlass	Elven Cutlass	sword	uncommon	elven	item/weapon/cutlass_7.png	player/hand_right/sword_3.png	-	-	-	A graceful curved blade from the elven shipwrights.
+it.dwarven_cutlass	Dwarven Cutlass	sword	uncommon	dwarven	item/weapon/cutlass_8.png	player/hand_right/sword_breaker.png	-	-	-	A thick-backed cutlass that dwarves use to clear tunnels of roots.
+it.bronze_cutlass	Bronze Cutlass	sword	common	-	item/weapon/cutlass_9.png	player/hand_right/sabre.png	-	-	-	A tarnished bronze cutlass from some forgotten fleet.
+it.sabre	Sabre	sword	common	-	item/weapon/sabre_2.png	player/hand_right/sabre.png	-	-	-	A light cavalry sabre with a curved edge.
+it.silver_sabre	Silver Sabre	sword	rare	-	item/weapon/sabre_1_silver.png	player/hand_right/sword_2.png	dex:1	-	-	A silvered sabre that flashes like moonlight in the dark.
+it.falchion	Falchion	sword	common	-	item/weapon/falchion_1_new.png	player/hand_right/falchion_new.png	-	-	-	A single-edged blade that widens towards the point.
+it.steel_falchion	Steel Falchion	sword	uncommon	-	item/weapon/falchion_2_new.png	player/hand_right/falchion_2.png	-	-	-	A steel falchion with a cleaver's weight.
+it.fine_falchion	Fine Falchion	sword	rare	-	item/weapon/falchion_3.png	player/hand_right/falchion_old.png	-	-	-	A fine falchion that cuts as cleanly as it chops.
+it.masterwork_falchion	Masterwork Falchion	sword	epic	-	item/weapon/falchion_4.png	player/hand_right/falchion_new.png	-	-	-	A master's falchion, heavy at the tip and light in the hand.
+it.orcish_falchion	Orcish Falchion	sword	common	orcish	item/weapon/falchion_5.png	player/hand_right/falchion_2.png	-	-	-	A brutish falchion with a hook filed into its back.
+it.elven_falchion	Elven Falchion	sword	uncommon	elven	item/weapon/falchion_6.png	player/hand_right/falchion_old.png	-	-	-	An elven falchion etched with vines along its spine.
+it.dwarven_falchion	Dwarven Falchion	sword	uncommon	dwarven	item/weapon/falchion_7.png	player/hand_right/falchion_new.png	-	-	-	A dwarven falchion, short and stubborn as its makers.
+# Long swords and the heavy one-handed swords.
+it.bronze_long_sword	Bronze Long Sword	sword	common	-	item/weapon/long_sword_2.png	player/hand_right/long_sword_slant_new.png	-	-	-	A long bronze sword from an older age of war.
+it.fine_long_sword	Fine Long Sword	sword	rare	-	item/weapon/long_sword_3.png	player/hand_right/long_sword_slant_2.png	-	-	-	A long sword of fine steel with a fuller down its length.
+it.masterwork_long_sword	Masterwork Long Sword	sword	epic	-	item/weapon/long_sword_5.png	player/hand_right/long_sword_slant_old.png	-	-	-	A knight's long sword, perfectly weighted from pommel to point.
+it.dwarven_long_sword	Dwarven Long Sword	sword	uncommon	dwarven	item/weapon/long_sword_6.png	player/hand_right/heavy_sword.png	-	-	-	A dwarven long sword with a blade as broad as a hand.
+it.orcish_long_sword	Orcish Long Sword	sword	common	orcish	item/weapon/orcish_long_sword.png	player/hand_right/boromir.png	-	-	-	An orc's long sword, more saw than blade.
+it.elven_broadsword	Elven Broadsword	sword	uncommon	elven	item/weapon/elven_broadsword.png	player/hand_right/aragorn.png	-	-	-	A broad elven blade that feels lighter than it looks.
+it.scimitar	Scimitar	heavy_sword	common	-	item/weapon/scimitar_1_new.png	player/hand_right/scimitar_new.png	-	-	-	A deeply curved blade from the desert lands.
+it.steel_scimitar	Steel Scimitar	heavy_sword	uncommon	-	item/weapon/scimitar_2.png	player/hand_right/scimitar_old.png	-	-	-	A steel scimitar that draws through a cut like a sickle through wheat.
+it.fine_scimitar	Fine Scimitar	heavy_sword	rare	-	item/weapon/scimitar_3.png	player/hand_right/arwen.png	-	-	-	A fine scimitar with a watered blade.
+it.katana	Katana	heavy_sword	uncommon	-	item/weapon/katana.png	player/hand_right/katana.png	-	-	-	A slender curved sword from a land far to the east.
+it.fine_katana	Fine Katana	heavy_sword	rare	-	item/weapon/katana_1.png	player/hand_right/katana_slant.png	-	-	-	A katana folded many times, its edge as keen as glass.
+it.masterwork_katana	Masterwork Katana	heavy_sword	epic	-	item/weapon/katana_2.png	player/hand_right/katana.png	-	-	-	A swordsmith's life's work, signed on the tang.
+it.tsurugi	Tsurugi	heavy_sword	rare	-	item/weapon/tsurugi.png	player/hand_right/double_sword_old.png	dex:1	-	-	A straight, double-edged sword of an ancient eastern style.
+it.double_sword	Double Sword	heavy_sword	uncommon	-	item/weapon/double_sword_new.png	player/hand_right/double_sword_new.png	-	-	-	A sword with two blades side by side on one hilt.
+it.fine_double_sword	Fine Double Sword	heavy_sword	rare	-	item/weapon/double_sword_2.png	player/hand_right/double_sword_2.png	-	-	-	A finely made double sword whose blades never tangle.
+it.masterwork_double_sword	Masterwork Double Sword	heavy_sword	epic	-	item/weapon/double_sword_3.png	player/hand_right/double_sword_3.png	-	-	-	A master's double sword, two edges for every stroke.
+it.golden_sword	Golden Sword	heavy_sword	epic	-	item/weapon/golden_sword.png	player/hand_right/sword_jag.png	str:1; dex:1	-	-	A gilded blade fit for a king, and sharper than it has any right to be.
+it.blessed_blade	Blessed Blade	heavy_sword	epic	-	item/weapon/blessed_blade.png	player/hand_right/blessed_blade.png	-	brand:holy:2	-	A sword blessed at a temple altar; its light burns the unholy.
+it.demon_blade	Demon Blade	heavy_sword	epic	-	item/weapon/demon_blade.png	player/hand_right/sword_black.png	-	brand:shadow:2	-	A black blade forged in the Abyss; shadow drips from its edge.
+# Two-handed swords.
+it.greatsword	Greatsword	great_sword	common	-	item/weapon/greatsword_1_new.png	player/hand_right/great_sword.png	-	-	-	A huge sword that needs both hands and a strong back.
+it.steel_greatsword	Steel Greatsword	great_sword	uncommon	-	item/weapon/greatsword_2.png	player/hand_right/great_sword_slant_new.png	-	-	-	A steel greatsword as long as its wielder is tall.
+it.fine_greatsword	Fine Greatsword	great_sword	rare	-	item/weapon/greatsword_3_new.png	player/hand_right/great_sword_slant_2.png	-	-	-	A fine greatsword with a ricasso for a second grip.
+it.masterwork_greatsword	Masterwork Greatsword	great_sword	epic	-	item/weapon/greatsword_4.png	player/hand_right/great_sword_slant_old.png	-	-	-	A master's greatsword that swings as if it weighed nothing.
+it.bronze_greatsword	Bronze Greatsword	great_sword	common	-	item/weapon/two_handed_sword.png	player/hand_right/great_sword.png	-	-	-	A massive bronze blade from a barrow of old kings.
+it.orcish_greatsword	Orcish Greatsword	great_sword	common	orcish	item/weapon/orcish_great_sword.png	player/hand_right/black_sword.png	-	-	-	A slab of black iron that orc chiefs carry to show who leads.
+it.claymore	Claymore	great_sword	uncommon	-	item/weapon/claymore.png	player/hand_right/great_sword_slant_new.png	-	-	-	A highland greatsword with drooping quillons.
+it.fine_claymore	Fine Claymore	great_sword	rare	-	item/weapon/claymore_2.png	player/hand_right/great_sword_slant_2.png	-	-	-	A fine claymore, its hilt wound with oiled leather.
+it.masterwork_claymore	Masterwork Claymore	great_sword	epic	-	item/weapon/claymore_3.png	player/hand_right/sword_seven.png	-	-	-	A chieftain's claymore, passed down through a dozen wars.
+it.blessed_claymore	Blessed Claymore	great_sword	epic	-	item/weapon/claymore_blessed.png	player/hand_right/blessed_blade.png	-	brand:holy:2	-	A claymore consecrated by a holy order to hunt the dead.
+it.triple_sword	Triple Sword	great_sword	uncommon	-	item/weapon/triple_sword_new.png	player/hand_right/triple_sword_new.png	-	-	-	Three blades on one long hilt, a weapon for a showman or a madman.
+it.fine_triple_sword	Fine Triple Sword	great_sword	rare	-	item/weapon/triple_sword_2.png	player/hand_right/triple_sword_2.png	-	-	-	A well-made triple sword whose blades fan out like a claw.
+it.masterwork_triple_sword	Masterwork Triple Sword	great_sword	epic	-	item/weapon/triple_sword_3.png	player/hand_right/triple_sword_old.png	-	-	-	A master's triple sword, every blade honed to the same edge.
+# Axes.
+it.hand_axe	Hand Axe	light_axe	common	-	item/weapon/hand_axe_1_new.png	player/hand_right/hand_axe_new.png	-	-	-	A small axe for one hand, good for wood and better for war.
+it.steel_hand_axe	Steel Hand Axe	light_axe	uncommon	-	item/weapon/hand_axe_2_new.png	player/hand_right/hand_axe_2.png	-	-	-	A hand axe with a bearded steel head.
+it.fine_hand_axe	Fine Hand Axe	light_axe	rare	-	item/weapon/hand_axe_3.png	player/hand_right/hand_axe_old.png	-	-	-	A fine hand axe, balanced to be thrown or swung.
+it.hatchet	Hatchet	light_axe	common	-	item/weapon/axe.png	player/hand_right/axe_small.png	-	-	-	A woodsman's hatchet pressed into sterner service.
+it.war_axe	War Axe	axe	common	-	item/weapon/war_axe_1.png	player/hand_right/war_axe_new.png	-	-	-	A soldier's axe with a long, hooked blade.
+it.steel_war_axe	Steel War Axe	axe	uncommon	-	item/weapon/war_axe_2.png	player/hand_right/war_axe_old.png	-	-	-	A war axe with a head of good steel.
+it.fine_war_axe	Fine War Axe	axe	rare	-	item/weapon/war_axe_4.png	player/hand_right/axe_short.png	-	-	-	A fine war axe whose edge bites through mail.
+it.masterwork_war_axe	Masterwork War Axe	axe	epic	-	item/weapon/war_axe_5.png	player/hand_right/axe_blood.png	-	-	-	A master's war axe with a blade like a crescent moon.
+it.orcish_war_axe	Orcish War Axe	axe	common	orcish	item/weapon/war_axe_6.png	player/hand_right/pick_axe.png	-	-	-	A heavy orcish axe, as much a club as a blade.
+it.dwarven_war_axe	Dwarven War Axe	axe	uncommon	dwarven	item/weapon/war_axe_7.png	player/hand_right/gimli.png	-	-	-	A dwarven war axe carved with the runes of its clan.
+it.broad_axe	Broad Axe	heavy_axe	common	-	item/weapon/broad_axe_1.png	player/hand_right/broad_axe.png	-	-	-	An axe with a wide blade made for felling foes.
+it.steel_broad_axe	Steel Broad Axe	heavy_axe	uncommon	-	item/weapon/broad_axe_2.png	player/hand_right/axe_double.png	-	-	-	A broad axe with a steel head as wide as a shield.
+it.fine_broad_axe	Fine Broad Axe	heavy_axe	rare	-	item/weapon/broad_axe_3.png	player/hand_right/axe_blood.png	-	-	-	A fine broad axe that cleaves as cleanly as a cleaver.
+it.masterwork_broad_axe	Masterwork Broad Axe	heavy_axe	epic	-	item/weapon/broad_axe_4.png	player/hand_right/broad_axe.png	-	-	-	A master's broad axe, its edge ground to a mirror.
+it.orcish_broad_axe	Orcish Broad Axe	heavy_axe	common	orcish	item/weapon/broad_axe_5.png	player/hand_right/axe_double.png	-	-	-	A broad axe of pitted iron with a spike on its back.
+it.elven_broad_axe	Elven Broad Axe	heavy_axe	uncommon	elven	item/weapon/broad_axe_6.png	player/hand_right/broad_axe.png	-	-	-	A graceful elven axe with a blade shaped like a leaf.
+it.dwarven_broad_axe	Dwarven Broad Axe	heavy_axe	uncommon	dwarven	item/weapon/broad_axe_7.png	player/hand_right/gimli.png	-	-	-	A dwarven broad axe banded with bronze.
+it.bronze_battle_axe	Bronze Battle Axe	heavy_axe	common	-	item/weapon/battle_axe_2.png	player/hand_right/battleaxe_2.png	-	-	-	A bronze battle axe dug up from an old battlefield.
+it.steel_battle_axe	Steel Battle Axe	heavy_axe	uncommon	-	item/weapon/battle_axe_3.png	player/hand_right/axe.png	-	-	-	A battle axe with two steel blades.
+it.fine_battle_axe	Fine Battle Axe	heavy_axe	rare	-	item/weapon/battle_axe_4.png	player/hand_right/battleaxe_2.png	-	-	-	A fine battle axe whose blades ring when struck.
+it.masterwork_battle_axe	Masterwork Battle Axe	heavy_axe	epic	-	item/weapon/battle_axe_5.png	player/hand_right/axe.png	-	-	-	A master's battle axe with a haft of black oak.
+it.orcish_battle_axe	Orcish Battle Axe	heavy_axe	uncommon	orcish	item/weapon/battle_axe_6.png	player/hand_right/battleaxe_2.png	-	-	-	An orcish battle axe that has taken many heads.
+it.dwarven_battle_axe	Dwarven Battle Axe	heavy_axe	rare	dwarven	item/weapon/battle_axe_7.png	player/hand_right/axe.png	-	-	-	A dwarven battle axe forged under the mountain.
+it.executioners_axe	Executioner's Axe	great_axe	common	-	item/weapon/executioner_axe.png	player/hand_right/axe_executioner_new.png	-	-	-	A headsman's axe with a blade as long as a forearm.
+it.steel_executioners_axe	Steel Executioner's Axe	great_axe	uncommon	-	item/weapon/executioner_axe_1.png	player/hand_right/axe_executioner_2.png	-	-	-	A steel executioner's axe, grim and heavy.
+it.fine_executioners_axe	Fine Executioner's Axe	great_axe	rare	-	item/weapon/executioner_axe_2_new.png	player/hand_right/axe_executioner_old.png	-	-	-	A fine executioner's axe whose single stroke is always enough.
+it.masterwork_executioners_axe	Masterwork Executioner's Axe	great_axe	epic	-	item/weapon/executioner_axe_4.png	player/hand_right/great_axe.png	-	-	-	A master's great axe that cleaves through bone and plate alike.
+it.orcish_executioners_axe	Orcish Executioner's Axe	great_axe	common	orcish	item/weapon/executioner_axe_5.png	player/hand_right/axe_executioner_new.png	-	-	-	An orc warlord's axe, stained and notched.
+it.dwarven_executioners_axe	Dwarven Executioner's Axe	great_axe	uncommon	dwarven	item/weapon/executioner_axe_6.png	player/hand_right/great_axe.png	-	-	-	A dwarven great axe with a counterweight of solid iron.
+it.gilded_executioners_axe	Gilded Executioner's Axe	great_axe	epic	-	item/weapon/executioner_axe_7.png	player/hand_right/axe_executioner_2.png	-	-	-	A ceremonial great axe whose gilding hides a terrible edge.
+# Clubs, maces, flails and hammers.
+it.club	Club	club	common	-	item/weapon/club_new.png	player/hand_right/club.png	-	-	-	A knobbly length of hardwood.
+it.heavy_club	Heavy Club	club	uncommon	-	item/weapon/club_2.png	player/hand_right/club_2.png	-	-	-	A club studded with iron nails.
+it.iron_mace	Iron Mace	mace	common	-	item/weapon/mace_1_new.png	player/hand_right/mace_new.png	-	-	-	A flanged iron mace that dents helmets.
+it.steel_mace	Steel Mace	mace	uncommon	-	item/weapon/mace_2_new.png	player/hand_right/mace_2_new.png	-	-	-	A steel mace with sharp flanges.
+it.fine_mace	Fine Mace	mace	rare	-	item/weapon/mace_3_new.png	player/hand_right/mace_3.png	-	-	-	A fine mace whose head is cast in one piece.
+it.masterwork_mace	Masterwork Mace	mace	epic	-	item/weapon/mace_7.png	player/hand_right/mace_ruby_new.png	-	-	-	A master's mace set with a ruby in its pommel.
+it.ankus	Ankus	mace	common	-	item/weapon/ankus.png	player/hand_right/mace_ruby_old.png	-	-	-	An elephant goad with a gilded hook and a heavy head.
+it.fine_great_mace	Fine Great Mace	heavy_mace	rare	-	item/weapon/mace_large_2_new.png	player/hand_right/large_mace.png	dex:-1	-	-	A fine great mace, ponderous and crushing.
+it.masterwork_great_mace	Masterwork Great Mace	heavy_mace	epic	-	item/weapon/mace_large_3.png	player/hand_right/great_mace_2.png	dex:-1	-	-	A master's great mace that crumples plate like paper.
+it.morningstar	Morningstar	heavy_mace	common	-	item/weapon/morningstar_1_new.png	player/hand_right/morningstar_new.png	-	-	-	A spiked ball on a stout haft.
+it.steel_morningstar	Steel Morningstar	heavy_mace	uncommon	-	item/weapon/morningstar_2_new.png	player/hand_right/morningstar_2_new.png	-	-	-	A morningstar with long steel spikes.
+it.fine_morningstar	Fine Morningstar	heavy_mace	rare	-	item/weapon/morningstar_3.png	player/hand_right/morningstar_old.png	-	-	-	A fine morningstar whose spikes are set in a spiral.
+it.masterwork_morningstar	Masterwork Morningstar	heavy_mace	epic	-	item/weapon/morningstar_4.png	player/hand_right/morningstar_2_old.png	-	-	-	A master's morningstar, beautiful and terrible.
+it.orcish_morningstar	Orcish Morningstar	heavy_mace	common	orcish	item/weapon/morningstar_5.png	player/hand_right/morningstar_new.png	-	-	-	An orcish morningstar with rusty nails for spikes.
+it.elven_morningstar	Elven Morningstar	heavy_mace	uncommon	elven	item/weapon/morningstar_6.png	player/hand_right/morningstar_2_new.png	-	-	-	A slender elven morningstar, swift in the hand.
+it.dwarven_morningstar	Dwarven Morningstar	heavy_mace	uncommon	dwarven	item/weapon/morningstar_7.png	player/hand_right/morningstar_old.png	-	-	-	A dwarven morningstar with a head of solid iron.
+it.eveningstar	Eveningstar	heavy_mace	common	-	item/weapon/eveningstar_1_new.png	player/hand_right/eveningstar_new.png	-	-	-	A morningstar's dark twin, its spikes blackened.
+it.steel_eveningstar	Steel Eveningstar	heavy_mace	uncommon	-	item/weapon/eveningstar_2_new.png	player/hand_right/eveningstar_2.png	-	-	-	A steel eveningstar with barbed spikes.
+it.fine_eveningstar	Fine Eveningstar	heavy_mace	rare	-	item/weapon/eveningstar_3.png	player/hand_right/eveningstar_old.png	-	-	-	A fine eveningstar that hums as it swings.
+it.masterwork_eveningstar	Masterwork Eveningstar	heavy_mace	epic	-	item/weapon/eveningstar_4.png	player/hand_right/eveningstar_new.png	-	-	-	A master's eveningstar, its head forged from a fallen star.
+it.orcish_eveningstar	Orcish Eveningstar	heavy_mace	common	orcish	item/weapon/eveningstar_5.png	player/hand_right/eveningstar_2.png	-	-	-	An orcish eveningstar, heavy and cruel.
+it.elven_eveningstar	Elven Eveningstar	heavy_mace	uncommon	elven	item/weapon/eveningstar_6.png	player/hand_right/eveningstar_old.png	-	-	-	An elven eveningstar with silver thorns.
+it.dwarven_eveningstar	Dwarven Eveningstar	heavy_mace	uncommon	dwarven	item/weapon/eveningstar_7.png	player/hand_right/eveningstar_new.png	-	-	-	A dwarven eveningstar banded with copper.
+it.flail	Flail	flail	common	-	item/weapon/flail_1_new.png	player/hand_right/flail_ball_new.png	-	-	-	A spiked ball on a chain, hard to block.
+it.steel_flail	Steel Flail	flail	uncommon	-	item/weapon/flail_2_new.png	player/hand_right/flail_ball_2_new.png	-	-	-	A steel flail whose chain never tangles.
+it.fine_flail	Fine Flail	flail	rare	-	item/weapon/flail_3.png	player/hand_right/flail_ball_3.png	-	-	-	A fine flail with a swivel in its haft.
+it.masterwork_flail	Masterwork Flail	flail	epic	-	item/weapon/flail_6.png	player/hand_right/flail_ball_4.png	-	-	-	A master's flail that swings around shields.
+it.orcish_flail	Orcish Flail	flail	common	orcish	item/weapon/flail_7.png	player/hand_right/flail_balls.png	-	-	-	An orcish flail of three rough balls on short chains.
+it.spiked_flail	Spiked Flail	heavy_flail	common	-	item/weapon/spiked_flail_1_new.png	player/hand_right/flail_spike.png	-	-	-	A flail whose head bristles with spikes.
+it.steel_spiked_flail	Steel Spiked Flail	heavy_flail	uncommon	-	item/weapon/spiked_flail_2_new.png	player/hand_right/flail_spike_2.png	-	-	-	A steel spiked flail, heavy and vicious.
+it.fine_spiked_flail	Fine Spiked Flail	heavy_flail	rare	-	item/weapon/spiked_flail_3.png	player/hand_right/flail_stick.png	-	-	-	A fine spiked flail on a haft of ironwood.
+it.dire_flail	Dire Flail	great_flail	common	-	item/weapon/dire_flail_1.png	player/hand_right/flail_great.png	-	-	-	A long two-handed flail with a head at each end.
+it.steel_dire_flail	Steel Dire Flail	great_flail	uncommon	-	item/weapon/dire_flail_2.png	player/hand_right/flail_great_2.png	-	-	-	A dire flail of steel and chain.
+it.fine_dire_flail	Fine Dire Flail	great_flail	rare	-	item/weapon/dire_flail_3.png	player/hand_right/flail_stick_slant.png	-	-	-	A fine dire flail that whirls in a deadly figure of eight.
+it.great_flail	Great Flail	great_flail	rare	-	item/weapon/great_flail_1.png	player/hand_right/flail_great.png	-	-	-	A huge flail that only the strongest can swing.
+it.masterwork_great_flail	Masterwork Great Flail	great_flail	epic	-	item/weapon/great_flail_2.png	player/hand_right/flail_great_2.png	-	-	-	A master's great flail, its head as big as a man's chest.
+it.hammer	Hammer	hammer	common	-	item/weapon/hammer_1_new.png	player/hand_right/hammer_new.png	-	-	-	A one-handed war hammer with a square face.
+it.steel_hammer	Steel Hammer	hammer	uncommon	-	item/weapon/hammer_2_new.png	player/hand_right/hammer_2_new.png	-	-	-	A steel hammer with a spike on its back.
+it.fine_hammer	Fine Hammer	hammer	rare	-	item/weapon/hammer_3.png	player/hand_right/hammer_old.png	-	-	-	A fine hammer that rings like a bell on armour.
+it.war_hammer	War Hammer	great_hammer	uncommon	-	item/weapon/war_hammer.png	player/hand_right/hammer_3.png	-	-	-	A maul with a head of solid iron, swung with both hands.
+it.lucern_hammer	Lucern Hammer	great_hammer	rare	-	item/weapon/lucern_hammer.png	player/hand_right/hook.png	-	-	-	A long pole topped with a hammer, a spike and a hook.
+it.giant_club	Giant Club	great_club	common	-	item/weapon/giant_club_new.png	player/hand_right/giant_club.png	-	-	-	A tree trunk with the branches knocked off.
+it.heavy_giant_club	Heavy Giant Club	great_club	uncommon	-	item/weapon/giant_club_2.png	player/hand_right/giant_club_plain.png	-	-	-	A giant's club bound with iron hoops.
+it.ancient_giant_club	Ancient Giant Club	great_club	rare	-	item/weapon/giant_club_3.png	player/hand_right/giant_club_slant.png	-	-	-	A club so old that its wood has turned to stone.
+it.giant_spiked_club	Giant Spiked Club	great_club	uncommon	-	item/weapon/giant_spiked_club_new.png	player/hand_right/giant_club_spike.png	-	-	-	A giant's club studded with iron spikes.
+it.heavy_giant_spiked_club	Heavy Giant Spiked Club	great_club	rare	-	item/weapon/giant_spiked_club_2.png	player/hand_right/giant_club_spike_slant.png	-	-	-	A spiked club that ogres fight over.
+it.ancient_giant_spiked_club	Ancient Giant Spiked Club	great_club	epic	-	item/weapon/giant_spiked_club_3.png	player/hand_right/giant_club_spike.png	-	-	-	The spiked club of a giant king, black with age.
+# Spears and polearms.
+it.hunting_spear	Hunting Spear	spear	common	-	item/weapon/spear.png	player/hand_right/spear.png	-	-	-	A simple spear for boar and worse.
+it.steel_spear	Steel Spear	spear	uncommon	-	item/weapon/spear_2_new.png	player/hand_right/spear_2_new.png	-	-	-	A spear with a long steel head.
+it.fine_spear	Fine Spear	spear	rare	-	item/weapon/spear_3.png	player/hand_right/spear_3.png	-	-	-	A fine spear with a winged head that stops a charge.
+it.masterwork_spear	Masterwork Spear	spear	epic	-	item/weapon/spear_4.png	player/hand_right/spear_4.png	-	-	-	A master's spear, straight and true as a sunbeam.
+it.orcish_spear	Orcish Spear	spear	common	orcish	item/weapon/spear_5.png	player/hand_right/spear_5.png	-	-	-	A barbed orcish spear that is hard to pull out.
+it.dwarven_spear	Dwarven Spear	spear	uncommon	dwarven	item/weapon/spear_6.png	player/hand_right/spear_2_old.png	-	-	-	A short, heavy dwarven spear made for tunnels.
+it.bronze_spear	Bronze Spear	spear	common	-	item/weapon/spear_7.png	player/hand_right/lance_2.png	-	-	-	A spear with a leaf-shaped bronze head.
+it.elven_spear	Elven Spear	spear	uncommon	elven	item/weapon/spear_1_elven.png	player/hand_right/lance.png	-	-	-	A long elven spear with a shaft of white ash.
+it.trident	Trident	spear	common	-	item/weapon/trident_1.png	player/hand_right/trident.png	-	-	-	A three-pronged fishing spear turned to darker work.
+it.steel_trident	Steel Trident	spear	uncommon	-	item/weapon/trident_2.png	player/hand_right/trident_2.png	-	-	-	A steel trident with barbed tines.
+it.demon_trident	Demon Trident	spear	epic	-	item/weapon/demon_trident.png	player/hand_right/trident_demon.png	-	brand:shadow:2	-	A trident from the pits whose tines weep shadow.
+it.trishula	Trishula	spear	epic	-	item/weapon/trishula.png	player/hand_right/trishula.png	-	brand:holy:2	-	A holy trident whose three points stand for three virtues.
+it.halberd	Halberd	polearm	common	-	item/weapon/halberd_1.png	player/hand_right/halberd_new.png	-	-	-	An axe blade and a spike on a long pole.
+it.steel_halberd	Steel Halberd	polearm	uncommon	-	item/weapon/halberd_2.png	player/hand_right/halberd_old.png	-	-	-	A guard's halberd with a polished steel head.
+it.fine_halberd	Fine Halberd	polearm	rare	-	item/weapon/halberd_4.png	player/hand_right/pike.png	-	-	-	A fine halberd, its blade engraved with a coat of arms.
+it.masterwork_halberd	Masterwork Halberd	polearm	epic	-	item/weapon/halberd_5.png	player/hand_right/halberd_new.png	-	-	-	A master's halberd that hooks, cuts and pierces.
+it.lajatang	Lajatang	polearm	rare	-	item/weapon/lajatang_1.png	player/hand_right/pole_forked.png	-	-	-	A staff with a crescent blade at each end.
+it.masterwork_lajatang	Masterwork Lajatang	polearm	epic	-	item/weapon/lajatang_2.png	player/hand_right/fork_2.png	-	-	-	A master's lajatang that spins like a wheel of blades.
+it.orcish_glaive	Orcish Glaive	bladed_polearm	common	orcish	item/weapon/orcish_glaive.png	player/hand_right/glaive_old.png	-	-	-	A crude orcish blade lashed to a pole.
+it.glaive	Glaive	bladed_polearm	uncommon	-	item/weapon/glaive_1.png	player/hand_right/glaive_new.png	-	-	-	A long blade mounted on a pole.
+it.fine_glaive	Fine Glaive	bladed_polearm	rare	-	item/weapon/glaive_2.png	player/hand_right/glaive_2.png	-	-	-	A fine glaive with a hooked back for pulling riders down.
+it.bardiche	Bardiche	bladed_polearm	common	-	item/weapon/bardiche_1.png	player/hand_right/glaive_three.png	-	-	-	A long crescent axe blade on a pole.
+it.steel_bardiche	Steel Bardiche	bladed_polearm	uncommon	-	item/weapon/bardiche_2.png	player/hand_right/glaive_three_2.png	-	-	-	A bardiche with a steel blade as long as a man's arm.
+it.fine_bardiche	Fine Bardiche	bladed_polearm	rare	-	item/weapon/bardiche_4.png	player/hand_right/d_glaive.png	-	-	-	A fine bardiche that sweeps through a crowd.
+it.masterwork_bardiche	Masterwork Bardiche	bladed_polearm	epic	-	item/weapon/bardiche_5.png	player/hand_right/glaive_3.png	-	-	-	A master's bardiche, its blade a great half moon.
+it.scythe	Scythe	scythe	common	-	item/weapon/scythe_1_new.png	player/hand_right/scythe_new.png	-	-	-	A farmer's scythe, awkward and frightening.
+it.steel_scythe	Steel Scythe	scythe	uncommon	-	item/weapon/scythe_2_new.png	player/hand_right/scythe_2.png	-	-	-	A war scythe with its blade turned straight out.
+it.fine_scythe	Fine Scythe	scythe	rare	-	item/weapon/scythe_3.png	player/hand_right/scythe_slant.png	-	-	-	A fine scythe that reaps as death itself does.
+# Whips and quarterstaves.
+it.bullwhip	Bullwhip	whip	common	-	item/weapon/bullwhip_2.png	player/hand_right/whip_2.png	-	-	-	A long braided whip that cracks like thunder.
+it.fine_bullwhip	Fine Bullwhip	whip	rare	-	item/weapon/bullwhip_3.png	player/hand_right/black_whip_new.png	-	-	-	A fine whip tipped with a steel barb.
+it.demon_whip	Demon Whip	whip	epic	-	item/weapon/demon_whip.png	player/hand_right/black_whip_old.png	-	brand:shadow:2	-	A whip of black hide from the Abyss that leaves wounds of shadow.
+it.holy_scourge	Holy Scourge	whip	epic	-	item/weapon/holy_scourge.png	player/hand_right/holy_scourge_1.png	-	brand:holy:2	-	A penitent's scourge that burns the unholy with every lash.
+it.quarterstaff	Quarterstaff	quarterstaff	common	-	item/weapon/quarterstaff_new.png	player/hand_right/quarterstaff.png	-	-	-	A long staff of seasoned oak.
+it.iron_shod_quarterstaff	Iron-Shod Quarterstaff	quarterstaff	uncommon	-	item/weapon/quarterstaff_2.png	player/hand_right/quarterstaff_1.png	-	-	-	A quarterstaff capped with iron at both ends.
+it.fine_quarterstaff	Fine Quarterstaff	quarterstaff	rare	-	item/weapon/quarterstaff_3.png	player/hand_right/quarterstaff_2_new.png	-	-	-	A fine staff of black ironwood, light and unbreakable.
+it.golden_crook	Golden Crook	quarterstaff	epic	-	item/weapon/staff_mummy.png	player/hand_right/staff_mummy.png	int:2	-	-	A gilded crook from a pharaoh's tomb, heavy with old magic.
+# Launchers: bows, crossbows, slings and blowguns (each type grants its shot).
+it.hunting_bow	Hunting Bow	short_bow	common	-	item/weapon/ranged/bow_1.png	player/hand_right/legolas.png	-	-	-	A simple bow of bent wood and gut.
+it.recurve_bow	Recurve Bow	short_bow	uncommon	-	item/weapon/ranged/bow_2.png	player/hand_right/bow_2.png	-	-	-	A bow whose tips curve away from the archer.
+it.horn_short_bow	Horn Short Bow	short_bow	uncommon	-	item/weapon/ranged/shortbow_2.png	player/hand_right/bow_3.png	-	-	-	A short bow backed with horn and sinew.
+it.fine_short_bow	Fine Short Bow	short_bow	rare	-	item/weapon/ranged/shortbow_3.png	player/hand_right/legolas.png	-	-	-	A fine short bow that shoots flat and fast.
+it.fine_long_bow	Fine Long Bow	long_bow	rare	-	item/weapon/ranged/longbow.png	player/hand_right/bow_3.png	-	-	-	A long bow of yew, taller than its archer.
+it.masterwork_long_bow	Masterwork Long Bow	long_bow	epic	-	item/weapon/ranged/longbow_2.png	player/hand_right/bow_2.png	-	-	-	A master bowyer's long bow that reaches across a field.
+it.crossbow	Crossbow	crossbow	common	-	item/weapon/ranged/crossbow_1.png	player/hand_right/crossbow.png	-	-	-	A crossbow cranked with a windlass.
+it.steel_crossbow	Steel Crossbow	crossbow	uncommon	-	item/weapon/ranged/crossbow_2.png	player/hand_right/crossbow_2.png	-	-	-	A crossbow with a steel prod.
+it.fine_crossbow	Fine Crossbow	crossbow	rare	-	item/weapon/hand_crossbow.png	player/hand_right/crossbow_3.png	-	-	-	A fine crossbow with a brass-bound stock.
+it.masterwork_crossbow	Masterwork Crossbow	crossbow	epic	-	item/weapon/hand_crossbow_2.png	player/hand_right/crossbow_4.png	-	-	-	A master's crossbow lacquered in crimson.
+it.arbalest	Arbalest	crossbow	uncommon	-	item/weapon/ranged/arbalest_1.png	player/hand_right/crossbow_3.png	-	-	-	A heavy siege crossbow that punches through plate.
+it.fine_arbalest	Fine Arbalest	crossbow	rare	-	item/weapon/ranged/arbalest_2.png	player/hand_right/crossbow_4.png	-	-	-	A fine arbalest with a crank of oiled gears.
+it.masterwork_arbalest	Masterwork Arbalest	crossbow	epic	-	item/weapon/ranged/arbalest_3.png	player/hand_right/crossbow.png	-	-	-	A master's arbalest whose bolts fly as far as the eye can see.
+it.hand_crossbow	Hand Crossbow	hand_crossbow	common	-	item/weapon/ranged/hand_crossbow.png	player/hand_right/hand_crossbow.png	-	-	-	A crossbow small enough for one hand.
+it.steel_hand_crossbow	Steel Hand Crossbow	hand_crossbow	uncommon	-	item/weapon/ranged/hand_crossbow_2.png	player/hand_right/hand_crossbow.png	-	-	-	A steel hand crossbow that hides under a cloak.
+it.fine_hand_crossbow	Fine Hand Crossbow	hand_crossbow	rare	-	item/weapon/ranged/hand_crossbow_3.png	player/hand_right/hand_crossbow.png	-	-	-	A gilded hand crossbow, a noble assassin's toy.
+it.sling	Sling	sling	common	-	item/weapon/ranged/sling_1.png	player/hand_right/sling.png	-	-	-	A leather strap that hurls stones with surprising force.
+it.braided_sling	Braided Sling	sling	uncommon	-	item/weapon/ranged/sling_2.png	player/hand_right/sling.png	-	-	-	A sling of braided cord that never slips.
+it.greatsling	Greatsling	greatsling	uncommon	-	item/weapon/ranged/greatsling.png	player/hand_right/greatsling.png	-	-	-	A sling on a staff that throws stones like a catapult.
+it.fine_greatsling	Fine Greatsling	greatsling	rare	-	item/weapon/ranged/greatsling_2.png	player/hand_right/greatsling.png	-	-	-	A fine greatsling with a cup of tooled leather.
+it.blowgun	Blowgun	blowgun	common	-	item/weapon/ranged/blowgun_1.png	player/hand_right/blowgun.png	-	-	-	A hollow reed that spits poisoned needles.
+it.fine_blowgun	Fine Blowgun	blowgun	uncommon	-	item/weapon/ranged/blowgun_2.png	player/hand_right/dart.png	-	-	-	A blowgun of carved bone, silent and deadly.
+# Step 3 slice 2, shields and armour. Body armour: robes, leathers and hides.
+it.acolytes_robe	Acolyte's Robe	robe	common	-	item/armor/torso/robe_1_old.png	player/body/robe_white.png	-	-	-	A plain white robe for those just starting on the path.
+it.cloth_robe	Cloth Robe	robe	common	-	item/armor/torso/robe_1_new.png	player/body/robe_brown.png	-	-	-	A simple robe of undyed wool.
+it.novices_robe	Novice's Robe	robe	uncommon	-	item/armor/torso/robe_2_old.png	player/body/robe_gray_2.png	-	-	-	A grey robe stitched with the first runes an apprentice learns.
+it.silk_robe	Silk Robe	robe	uncommon	-	item/armor/torso/robe_2_new.png	player/body/robe_blue.png	-	-	-	A robe of blue silk that whispers as it moves.
+it.mages_robe	Mage's Robe	robe	rare	-	item/armor/torso/robe_3.png	player/body/robe_red_gold.png	-	-	-	A scholar's robe with deep sleeves full of chalk and notes.
+it.embroidered_robe	Embroidered Robe	robe	rare	-	item/armor/torso/robe_ego_1.png	player/body/robe_green_gold.png	-	-	-	A robe embroidered with golden sigils of warding.
+it.arcane_robe	Arcane Robe	robe	epic	-	item/armor/torso/robe_ego_2.png	player/body/robe_black_gold.png	-	-	-	A black robe that drinks the light and gives back power.
+it.starry_robe	Starry Robe	robe	epic	-	item/armor/torso/robe_art_1.png	player/body/robe_clouds.png	-	-	-	A robe woven with the night sky, its stars slowly turning.
+it.animal_skin	Animal Skin	light_armour	common	-	item/armor/torso/animal_skin_1_new.png	player/body/animal_skin.png	-	-	-	A rough hide tied on with thongs.
+it.wolf_pelt	Wolf Pelt	light_armour	common	-	item/armor/torso/animal_skin_2_new.png	player/body/leather_short.png	-	-	-	A grey wolf's pelt worn over the shoulders.
+it.bear_pelt	Bear Pelt	light_armour	uncommon	-	item/armor/torso/animal_skin_3.png	player/body/leather_jacket.png	-	-	-	A heavy bearskin that turns teeth and claws.
+it.orcish_leather_armour	Orcish Leather Armour	light_armour	common	orcish	item/armor/torso/orcish_leather_armor.png	player/body/leather_red.png	-	-	-	Leather armour cured badly and worn proudly.
+it.boiled_leather_armour	Boiled Leather Armour	light_armour	uncommon	-	item/armor/torso/leather_armor_2.png	player/body/leather_armor_2.png	-	-	-	Leather boiled in wax until it is hard as wood.
+it.elven_leather_armour	Elven Leather Armour	light_armour	uncommon	elven	item/armor/torso/elven_leather_armor.png	player/body/leather_green.png	-	-	-	Supple green leather that makes no sound at all.
+it.studded_leather_armour	Studded Leather Armour	light_armour	rare	-	item/armor/torso/studded_leather_armor.png	player/body/leather_stud.png	-	-	-	Leather armour set with rows of steel studs.
+it.masterwork_leather_armour	Masterwork Leather Armour	light_armour	epic	-	item/armor/torso/leather_armor_3.png	player/body/leather_armor_3.png	-	-	-	A master armourer's leathers, light as cloth and tough as mail.
+it.troll_hide	Troll Hide	light_armour	uncommon	-	item/armor/torso/troll_hide.png	player/body/troll_hide.png	hpreg:1.25	-	-	A troll's hide that still knits itself together.
+it.troll_leather_armour	Troll Leather Armour	light_armour	rare	-	item/armor/torso/troll_leather_armor.png	player/body/leather_heavy.png	hpreg:1.67	-	-	Armour cut from troll hide; its wearer's wounds close as it does.
+# Mail.
+it.orcish_ring_mail	Orcish Ring Mail	mail	common	orcish	item/armor/torso/orcish_ringmail.png	player/body/leather_metal.png	-	-	-	Iron rings sewn unevenly onto an orc's jerkin.
+it.bronze_ring_mail	Bronze Ring Mail	mail	common	-	item/armor/torso/ring_mail_2_new.png	player/body/mesh_black.png	-	-	-	A jerkin covered in bronze rings.
+it.dwarven_ring_mail	Dwarven Ring Mail	mail	uncommon	dwarven	item/armor/torso/dwarven_ringmail.png	player/body/metal_blue.png	-	-	-	Dwarven ring mail, each ring riveted shut.
+it.elven_ring_mail	Elven Ring Mail	mail	uncommon	elven	item/armor/torso/elven_ringmail.png	player/body/green_chain.png	-	-	-	Light elven ring mail of bright, small rings.
+it.fine_ring_mail	Fine Ring Mail	mail	rare	-	item/armor/torso/ring_mail_3.png	player/body/mesh_red.png	-	-	-	Ring mail of fine steel over a padded coat.
+it.scale_mail	Scale Mail	mail	common	-	item/armor/torso/scale_mail_1_new.png	player/body/scalemail.png	-	-	-	Overlapping scales of iron like a fish's skin.
+it.steel_scale_mail	Steel Scale Mail	mail	uncommon	-	item/armor/torso/scale_mail_2_new.png	player/body/scalemail_2.png	-	-	-	Steel scales laced onto a leather coat.
+it.elven_scale_mail	Elven Scale Mail	mail	uncommon	elven	item/armor/torso/elven_scalemail.png	player/body/leather_metal.png	-	-	-	Scale mail of leaf-shaped plates that ripple as its wearer moves.
+it.fine_scale_mail	Fine Scale Mail	mail	rare	-	item/armor/torso/scale_mail_3.png	player/body/armor_blue_gold.png	-	-	-	A fine coat of blued scales edged with gold.
+it.orcish_chain_mail	Orcish Chain Mail	mail	common	orcish	item/armor/torso/orcish_chain_mail.png	player/body/breast_black.png	-	-	-	A rusty orcish hauberk, heavy and full of holes.
+it.steel_chain_mail	Steel Chain Mail	mail	uncommon	-	item/armor/torso/chain_mail_2.png	player/body/chainmail_3.png	-	-	-	A long shirt of steel links.
+it.fine_chain_mail	Fine Chain Mail	mail	rare	-	item/armor/torso/chain_mail_3.png	player/body/green_chain.png	-	-	-	Chain mail of tiny links, light enough to sleep in.
+# Banded, splint and plate.
+it.bronze_plate_armour	Bronze Plate Armour	heavy_armour	common	-	item/armor/torso/plate_1.png	player/body/half_plate_3.png	-	-	-	A bronze breastplate and backplate from an older army.
+it.banded_mail	Banded Mail	heavy_armour	uncommon	-	item/armor/torso/banded_mail_1.png	player/body/banded.png	-	-	-	Bands of steel riveted over a coat of mail.
+it.splint_mail	Splint Mail	heavy_armour	uncommon	-	item/armor/torso/splint_mail_1.png	player/body/half_plate.png	-	-	-	Long steel splints strapped over leather.
+it.orcish_plate_armour	Orcish Plate Armour	heavy_armour	uncommon	orcish	item/armor/torso/orcish_platemail.png	player/body/plate_black.png	-	-	-	Black iron plates hammered to fit an orc warlord.
+it.fine_banded_mail	Fine Banded Mail	heavy_armour	rare	-	item/armor/torso/banded_mail_2.png	player/body/banded_2.png	-	-	-	Fine banded mail whose bands slide over each other without a sound.
+it.orcish_war_plate	Orcish War Plate	heavy_armour	rare	orcish	item/armor/torso/orcish_plate_2.png	player/body/bplate_metal_1.png	-	-	-	A spiked suit of plate worn by orc champions.
+it.masterwork_splint_mail	Masterwork Splint Mail	heavy_armour	epic	-	item/armor/torso/splint_mail_2.png	player/body/half_plate_2.png	-	-	-	A master's splint mail that moves like a second skin.
+it.masterwork_plate_armour	Masterwork Plate Armour	heavy_armour	epic	-	item/armor/torso/plate_mail_2.png	player/body/plate_2.png	-	-	-	A suit of plate fitted to its owner by a master.
+it.crystal_plate_armour	Crystal Plate Armour	heavy_armour	epic	-	item/armor/torso/crystal_plate_mail.png	player/body/crystal_plate.png	-	resist:all:0.05	-	Plate grown from living crystal, harder than any steel.
+# Dragon scales (the raw hides, Rare) and the armour made of them (Epic), each resisting its dragon's element.
+it.blue_dragon_scales	Blue Dragon Scales	dragon_armour	rare	-	item/armor/torso/blue_dragon_scales_new.png	player/body/dragon_scale_blue_new.png	-	resist:lightning:0.2	-	The scales of a storm dragon, crackling faintly.
+it.blue_dragon_scale_mail	Blue Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/blue_dragon_scale_mail_new.png	player/body/dragon_armor_blue_new.png	-	resist:lightning:0.3	-	Mail of storm dragon scales that drinks the lightning.
+it.gold_dragon_hide	Gold Dragon Hide	dragon_armour	rare	-	item/armor/torso/gold_dragon_hide_new.png	player/body/dragon_scale_gold_new.png	-	resist:all:0.1	-	The hide of a golden dragon, proof against flame, frost and venom.
+it.gold_dragon_armour	Gold Dragon Armour	dragon_armour	epic	-	item/armor/torso/gold_dragon_armor_new.png	player/body/dragon_armor_gold_new.png	-	resist:all:0.12	-	Armour of golden dragon scale that shrugs off every element.
+it.green_dragon_scales	Green Dragon Scales	dragon_armour	rare	-	item/armor/torso/green_dragon_scales.png	player/body/dragon_scale_green.png	-	resist:poison:0.2	-	The scales of a swamp-breathing green dragon.
+it.green_dragon_scale_mail	Green Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/green_dragon_scale_mail.png	player/body/dragon_armor_green.png	-	resist:poison:0.3	-	Mail of green dragon scale that no venom can pass.
+it.ice_dragon_hide	Ice Dragon Hide	dragon_armour	rare	-	item/armor/torso/ice_dragon_hide_new.png	player/body/dragon_scale_cyan_new.png	-	resist:cold:0.2	-	An ice dragon's hide, always cold to the touch.
+it.ice_dragon_armour	Ice Dragon Armour	dragon_armour	epic	-	item/armor/torso/ice_dragon_armor_new.png	player/body/dragon_armor_cyan_new.png	-	resist:cold:0.3	-	Armour of ice dragon scale that laughs at the frost.
+it.mottled_dragon_hide	Mottled Dragon Hide	dragon_armour	rare	-	item/armor/torso/mottled_dragon_hide_new.png	player/body/dragon_scale_magenta_new.png	-	resist:fire:0.2	-	The blotched hide of a fire-spitting mottled dragon.
+it.mottled_dragon_armour	Mottled Dragon Armour	dragon_armour	epic	-	item/armor/torso/mottled_dragon_armor_new.png	player/body/dragon_armor_magenta_new.png	-	resist:fire:0.3	-	Armour of mottled dragon scale, scorched but never burnt.
+it.pearl_dragon_hide	Pearl Dragon Hide	dragon_armour	rare	-	item/armor/torso/pearl_dragon_hide.png	player/body/dragon_scale_pearl.png	-	resist:holy:0.2	-	The lustrous hide of a pearl dragon, a creature of pure light.
+it.pearl_dragon_armour	Pearl Dragon Armour	dragon_armour	epic	-	item/armor/torso/pearl_dragon_armor.png	player/body/dragon_armor_pearl.png	-	resist:holy:0.3	-	Armour of pearl dragon scale that gleams like the moon.
+it.quicksilver_dragon_scales	Quicksilver Dragon Scales	dragon_armour	rare	-	item/armor/torso/quicksilver_dragon_scales.png	player/body/dragon_scale_quicksilver.png	-	resist:slashing:0.1	-	Shifting silver scales that turn a blade aside.
+it.quicksilver_dragon_scale_mail	Quicksilver Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/quicksilver_dragon_scale_mail.png	player/body/dragon_armor_quicksilver.png	-	resist:slashing:0.15	-	Mail of quicksilver scale that flows like water around a blow.
+it.shadow_dragon_scales	Shadow Dragon Scales	dragon_armour	rare	-	item/armor/torso/shadow_dragon_scales.png	player/body/dragon_scale_shadow.png	-	resist:shadow:0.2	-	Scales as dark as a moonless night.
+it.shadow_dragon_scale_mail	Shadow Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/shadow_dragon_scale_mail.png	player/body/dragon_armor_shadow.png	-	resist:shadow:0.3	-	Mail of shadow dragon scale in which its wearer seems to vanish.
+it.shimmering_dragon_scales	Shimmering Dragon Scales	dragon_armour	rare	-	item/armor/torso/shimmering_dragon_scales.png	player/body/faerie_dragon_armor.png	-	resist:all:0.08	-	The rainbow scales of a faerie dragon, warded against everything a little.
+it.silver_dragon_scales	Silver Dragon Scales	dragon_armour	rare	-	item/armor/torso/silver_dragon_scales_new.png	player/body/dragon_scale_white_new.png	-	resist:fire:0.15; resist:cold:0.15	-	Bright silver scales that neither burn nor freeze.
+it.silver_dragon_scale_mail	Silver Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/silver_dragon_scale_mail_new.png	player/body/dragon_armor_white_new.png	-	resist:fire:0.2; resist:cold:0.2	-	Mail of silver dragon scale, cool in fire and warm in ice.
+it.swamp_dragon_hide	Swamp Dragon Hide	dragon_armour	rare	-	item/armor/torso/swamp_dragon_hide_new.png	player/body/dragon_scale_brown_new.png	-	resist:poison:0.2	-	The reeking hide of a swamp dragon.
+it.swamp_dragon_armour	Swamp Dragon Armour	dragon_armour	epic	-	item/armor/torso/swamp_dragon_armor_new.png	player/body/dragon_armor_brown_new.png	-	resist:poison:0.3	-	Armour of swamp dragon scale, slick and foul and very hard to pierce.
+# Headgear: caps and hoods, wizard hats, helmets.
+it.leather_cap	Leather Cap	cap	common	-	item/armor/headgear/cap_1.png	player/head/hood_ybrown.png	-	-	-	A soft leather cap with flaps for the ears.
+it.red_hood	Red Hood	cap	uncommon	-	item/armor/headgear/cap_2.png	player/head/hood_red.png	-	-	-	A deep red hood that hides the face in shadow.
+it.elven_leather_helm	Elven Leather Helm	cap	uncommon	elven	item/armor/headgear/elven_leather_helm.png	player/head/hood_green.png	-	-	-	A close-fitting elven helm of tooled leather, topped with a feather.
+it.jesters_cap	Jester's Cap	cap	rare	-	item/armor/headgear/cap_jester.png	player/head/clown_1.png	-	-	-	A belled cap that makes its wearer impossible to pin down.
+it.tribal_mask	Tribal Mask	cap	rare	-	item/armor/headgear/green_mask.png	player/head/helm_green.png	-	-	-	A carved green mask that frightens the foolish.
+it.pointed_hat	Pointed Hat	wizard_hat	common	-	item/armor/headgear/hat_1.png	player/head/wizard_bluegreen.png	-	-	-	A tall pale hat for an apprentice wizard.
+it.blue_wizard_hat	Blue Wizard Hat	wizard_hat	uncommon	-	item/armor/headgear/hat_2.png	player/head/wizard_blue.png	-	-	-	A blue wizard's hat with a golden band.
+it.fine_wizard_hat	Fine Wizard Hat	wizard_hat	rare	-	item/armor/headgear/wizard_hat_2.png	player/head/wizard_lightgreen.png	-	-	-	A green hat whose brim never droops.
+it.starry_hat	Starry Hat	wizard_hat	rare	-	item/armor/headgear/hat_3.png	player/head/wizard_blackred.png	-	-	-	A purple hat sewn with silver stars.
+it.cornuthaum	Cornuthaum	wizard_hat	epic	-	item/armor/headgear/cornuthaum.png	player/head/wizard_blackgold.png	-	-	-	A towering conical hat that hums with gathered magic.
+it.steel_helmet	Steel Helmet	helmet	uncommon	-	item/armor/headgear/helmet_5.png	player/head/iron_3.png	-	-	-	A plain steel helmet that has turned many blows.
+it.etched_helm	Etched Helm	helmet	uncommon	-	item/armor/headgear/helmet_2_etched.png	player/head/iron_2.png	-	-	-	A closed helm etched with scrollwork.
+it.plumed_helmet	Plumed Helmet	helmet	uncommon	-	item/armor/headgear/plumed_helmet.png	player/head/helm_plume.png	-	-	-	A knight's helmet with a bright plume.
+it.visored_helmet	Visored Helmet	helmet	uncommon	-	item/armor/headgear/helmet_1_visored.png	player/head/helm_red.png	-	-	-	A helmet with a visor that drops over the eyes.
+it.dwarven_horned_helm	Dwarven Horned Helm	helmet	uncommon	dwarven	item/armor/headgear/helmet_4.png	player/head/helm_gimli.png	-	-	-	A heavy dwarven helm with a horn on either side.
+it.winged_helmet	Winged Helmet	helmet	rare	-	item/armor/headgear/helmet_2.png	player/head/yellow_wing.png	-	-	-	A silver helmet with wings spread at the temples.
+it.spiked_helm	Spiked Helm	helmet	rare	-	item/armor/headgear/helmet_3_new.png	player/head/fhelm_gray_3.png	-	-	-	A full helm bristling with short spikes.
+it.black_helm	Black Helm	helmet	rare	-	item/armor/headgear/helmet_4_visor.png	player/head/full_black.png	-	-	-	A blackened full helm with a narrow slit to see through.
+it.crested_helmet	Crested Helmet	helmet	rare	-	item/armor/headgear/crested_helmet.png	player/head/fhelm_horn_2.png	-	-	-	A tall helmet with a crest of steel along its crown.
+it.raven_helm	Raven Helm	helmet	rare	-	item/armor/headgear/helmet_ego_1.png	player/head/black_horn.png	-	-	-	A dark helm with raven's wings swept back from the brow.
+it.gold_visored_helm	Gold-Visored Helm	helmet	rare	-	item/armor/headgear/helmet_ego_2.png	player/head/fhelm_horn_yellow.png	-	-	-	A black helm with a visor of gilded bars.
+it.elven_helm	Elven Helm	helmet	rare	elven	item/armor/headgear/helmet_ego_3.png	player/head/viking_gold.png	-	-	-	A green and gold elven helm, light as a leaf.
+it.crimson_helm	Crimson Helm	helmet	rare	-	item/armor/headgear/helmet_ego_4.png	player/head/iron_red.png	-	-	-	A helm lacquered red over black, a captain's mark.
+it.golden_helm	Golden Helm	helmet	epic	-	item/armor/headgear/helmet_3_old.png	player/head/full_gold.png	-	-	-	A helm of gilded steel crowned with a golden crest.
+it.jewelled_helm	Jewelled Helm	helmet	epic	-	item/armor/headgear/helmet_art_1.png	player/head/crown_gold_1.png	-	-	-	A crown-like helm set with a great red jewel.
+it.grim_helm	Grim Helm	helmet	epic	-	item/armor/headgear/helmet_art_2.png	player/head/horn_evil.png	-	-	-	A skull-faced helm with a long blue plume.
+it.centurions_helmet	Centurion's Helmet	helmet	epic	-	item/armor/headgear/helmet_art_3.png	player/head/brown_gold.png	-	-	-	A bronze helmet with a crest of white plumes, worn by legion officers.
+# Shields: bucklers, shields and tower shields (the left hand).
+it.buckler	Buckler	buckler	common	-	item/armor/shields/buckler_1_new.png	player/hand_left/buckler_round_2.png	-	-	-	A small round shield strapped to the forearm.
+it.wooden_buckler	Wooden Buckler	buckler	common	-	item/armor/shields/buckler_1_old.png	player/hand_left/buckler_spiral.png	-	-	-	A buckler of oak boards bound with iron.
+it.studded_buckler	Studded Buckler	buckler	uncommon	-	item/armor/shields/buckler_2_new.png	player/hand_left/buckler_rb.png	-	-	-	A buckler studded with iron bosses.
+it.red_buckler	Red Buckler	buckler	uncommon	-	item/armor/shields/buckler_2_old.png	player/hand_left/buckler_round_3.png	-	-	-	A buckler painted with a red sun.
+it.dwarven_buckler	Dwarven Buckler	buckler	uncommon	dwarven	item/armor/shields/dwarven_buckler_1.png	player/hand_left/shield_round_small.png	-	-	-	A heavy iron buckler from a dwarven forge.
+it.elven_buckler	Elven Buckler	buckler	uncommon	elven	item/armor/shields/elven_buckler_1.png	player/hand_left/buckler_green.png	-	-	-	A light elven buckler shaped like a leaf.
+it.fine_buckler	Fine Buckler	buckler	rare	-	item/armor/shields/buckler_3_new.png	player/hand_left/shield_round_1.png	-	-	-	A blue and gold buckler made for a duellist.
+it.dwarven_iron_buckler	Dwarven Iron Buckler	buckler	rare	dwarven	item/armor/shields/dwarven_buckler_2.png	player/hand_left/shield_round_5.png	-	-	-	A dark dwarven buckler rimmed with gold.
+it.elven_leaf_buckler	Elven Leaf Buckler	buckler	rare	elven	item/armor/shields/elven_buckler_2.png	player/hand_left/shield_round_2.png	-	-	-	An elven buckler of blue enamel and gold leaves.
+it.gilded_buckler	Gilded Buckler	buckler	epic	-	item/armor/shields/buckler_3_old.png	player/hand_left/bullseye.png	-	-	-	A gilded buckler with a bright boss, fit for a prince.
+it.iron_shield	Iron Shield	shield	common	-	item/armor/shields/shield_2_old.png	player/hand_left/shield_middle_gray.png	-	-	-	A plain iron heater shield.
+it.round_shield	Round Shield	shield	common	-	item/armor/shields/shield_3_round.png	player/hand_left/shield_round_4.png	-	-	-	A round shield painted red.
+it.heater_shield	Heater Shield	shield	common	-	item/armor/shields/shield_1.png	player/hand_left/shield_kite_1.png	-	-	-	A heater shield in green and blue.
+it.kite_shield	Kite Shield	shield	uncommon	-	item/armor/shields/shield_2_kite.png	player/hand_left/shield_kite_2.png	-	-	-	A long kite shield that covers the leg.
+it.elven_shield	Elven Shield	shield	uncommon	elven	item/armor/shields/shield_1_elven.png	player/hand_left/shield_middle_cyan.png	-	-	-	An elven shield bearing a green dragon.
+it.spiked_shield	Spiked Shield	shield	uncommon	-	item/armor/shields/shield_4_spriggan.png	player/hand_left/shield_spriggan.png	-	-	-	A small shield covered in spikes that hurt to strike.
+it.quartered_shield	Quartered Shield	shield	uncommon	-	item/armor/shields/shield_donald.png	player/hand_left/shield_donald.png	-	-	-	A heraldic shield quartered red and gold.
+it.dragon_shield	Dragon Shield	shield	rare	-	item/armor/shields/shield_2_new.png	player/hand_left/shield_kite_3.png	-	-	-	A shield painted with a coiled orange dragon.
+it.fine_shield	Fine Shield	shield	rare	-	item/armor/shields/shield_3.png	player/hand_left/shield_middle_ethn.png	-	-	-	A purple shield chased with gold.
+it.deaths_head_shield	Death's Head Shield	shield	rare	-	item/armor/shields/shield_dd.png	player/hand_left/shield_dd.png	-	-	-	A dark round shield with a grinning skull.
+it.demon_face_shield	Demon Face Shield	shield	epic	-	item/armor/shields/shield_dd_scion.png	player/hand_left/shield_dd_scion.png	-	-	-	A round shield whose horned face seems to snarl at its foes.
+it.mirror_shield	Mirror Shield	shield	epic	-	item/armor/shields/shield_of_reflection.png	player/hand_left/shield_knight_gray.png	-	-	-	A shield polished until it shows the enemy their own fear.
+it.old_tower_shield	Old Tower Shield	tower_shield	common	-	item/armor/shields/large_shield_1_old.png	player/hand_left/shield_long_red.png	-	-	-	A battered tower shield, its paint long faded.
+it.iron_tower_shield	Iron Tower Shield	tower_shield	uncommon	-	item/armor/shields/large_shield_2_old.png	player/hand_left/shield_long_cross.png	-	-	-	A tower shield of riveted iron plates.
+it.steel_tower_shield	Steel Tower Shield	tower_shield	rare	-	item/armor/shields/large_shield_2_new.png	player/hand_left/lshield_teal.png	-	-	-	A blue tower shield that hides its bearer entirely.
+it.great_oval_shield	Great Oval Shield	tower_shield	rare	-	item/armor/shields/lshield_louise.png	player/hand_left/lshield_louise.png	-	-	-	A huge oval shield with a bright enamel boss.
+it.gilded_kite_shield	Gilded Kite Shield	tower_shield	rare	-	item/armor/shields/large_shield_3_old.png	player/hand_left/shield_kite_4.png	-	-	-	A tall gilded kite shield for a knight of rank.
+it.masterwork_tower_shield	Masterwork Tower Shield	tower_shield	epic	-	item/armor/shields/large_shield_3_new.png	player/hand_left/lshield_gold.png	-	-	-	A jewelled tower shield, a fortress on one arm.
+it.dark_knights_shield	Dark Knight's Shield	tower_shield	epic	-	item/armor/shields/lshield_dd_dk.png	player/hand_left/shield_large_dd_dk.png	-	-	-	A black shield bearing a pale horned head.
+# Cloaks, gloves and boots.
+it.leather_cloak	Leather Cloak	cloak	common	-	item/armor/back/cloak_1_leather.png	player/cloak/brown.png	-	-	-	A cloak of oiled leather that sheds the rain.
+it.travelling_cloak	Travelling Cloak	cloak	uncommon	-	item/armor/back/cloak_3.png	player/cloak/blue.png	-	-	-	A blue wool cloak for the long road.
+it.velvet_cloak	Velvet Cloak	cloak	rare	-	item/armor/back/cloak_4.png	player/cloak/magenta.png	-	-	-	A rich velvet cloak that falls in heavy folds.
+it.leather_gloves	Leather Gloves	gloves	common	-	item/armor/hands/glove_1_new.png	player/gloves/glove_brown.png	-	-	-	Plain leather gloves with good grip.
+it.wool_mittens	Wool Mittens	gloves	common	-	item/armor/hands/glove_1_old.png	player/gloves/glove_short_yellow.png	-	-	-	Thick mittens that keep the fingers warm and nimble.
+it.padded_mitts	Padded Mitts	gloves	common	-	item/armor/hands/glove_3_old.png	player/gloves/glove_short_gray.png	-	-	-	Quilted mitts that soften a blow.
+it.riding_gloves	Riding Gloves	gloves	uncommon	-	item/armor/hands/glove_2_new.png	player/gloves/glove_short_green.png	-	-	-	Dark green gloves made for the reins.
+it.duelling_gloves	Duelling Gloves	gloves	uncommon	-	item/armor/hands/glove_2_old.png	player/gloves/glove_red.png	-	-	-	Red gloves thrown down as a challenge and picked up again.
+it.archers_gloves	Archer's Gloves	gloves	rare	-	item/armor/hands/glove_4_old.png	player/gloves/glove_orange.png	-	-	-	Gloves with leather tabs that spare the fingers on the string.
+it.studded_gauntlets	Studded Gauntlets	gauntlets	uncommon	-	item/armor/hands/glove_3_new.png	player/gloves/glove_black.png	-	-	-	Black gauntlets with studded knuckles.
+it.black_gauntlets	Black Gauntlets	gauntlets	rare	-	item/armor/hands/glove_4_new.png	player/gloves/glove_grayfist.png	-	-	-	Articulated black gauntlets that make a fist of iron.
+it.enchanters_gauntlets	Enchanter's Gauntlets	gauntlets	rare	-	item/armor/hands/glove_4_gauntlets.png	player/gloves/glove_purple.png	-	-	-	Violet gauntlets traced with faint runes.
+it.masterwork_gauntlets	Masterwork Gauntlets	gauntlets	epic	-	item/armor/hands/glove_5.png	player/gloves/gauntlet_blue.png	-	-	-	A master's gauntlets of blued steel and gold.
+it.shoes	Shoes	boots	common	-	item/armor/feet/low_boots.png	player/boots/short_red.png	-	-	-	Low leather shoes, quiet on stone.
+it.worn_boots	Worn Boots	boots	common	-	item/armor/feet/boots_1_brown_old.png	player/boots/short_brown_2.png	-	-	-	Boots that have walked a long way and still have far to go.
+it.elven_boots	Elven Boots	boots	uncommon	elven	item/armor/feet/boots_4_green.png	player/boots/middle_green.png	-	-	-	Soft green elven boots that leave no tracks.
+it.gilded_boots	Gilded Boots	boots	rare	-	item/armor/feet/boots_3_stripe_old.png	player/boots/blue_gold.png	-	-	-	Boots striped with gold thread, light on the feet.
+it.jackboots	Jackboots	greaves	uncommon	-	item/armor/feet/boots_2_jackboots.png	player/boots/middle_brown_2.png	-	-	-	Tall stiff boots that brace the legs.
+it.iron_greaves	Iron Greaves	greaves	rare	-	item/armor/feet/boots_iron_2.png	player/boots/mesh_white.png	-	-	-	Plate greaves and sabatons of polished iron.
+# Step 3 slice 3, jewellery (no doll layer: DCSS draws none). Rings by what they grant.
+it.iron_ring_of_strength	Iron Ring of Strength	ring_might	common	-	item/ring/iron.png	-	-	-	-	A plain iron band that makes the arm feel stronger.
+it.bronze_ring_of_strength	Bronze Ring of Strength	ring_might	uncommon	-	item/ring/bronze.png	-	-	-	-	A heavy bronze ring that a wrestler would envy.
+it.gilded_ring_of_strength	Gilded Ring of Strength	ring_might	rare	-	item/ring/gold_red.png	-	-	-	-	A gold ring set with a red stone that pulses like a heartbeat.
+it.tigers_eye_ring_of_strength	Tiger's Eye Ring of Strength	ring_might	epic	-	item/ring/tiger_eye.png	-	-	-	-	A striped stone that lends its wearer a great cat's power.
+it.wooden_ring_of_dexterity	Wooden Ring of Dexterity	ring_agility	common	-	item/ring/wooden.png	-	-	-	-	A ring carved from willow, light and supple.
+it.copper_ring_of_dexterity	Copper Ring of Dexterity	ring_agility	uncommon	-	item/ring/copper.png	-	-	-	-	A copper ring that makes the fingers quick.
+it.gilded_ring_of_dexterity	Gilded Ring of Dexterity	ring_agility	rare	-	item/ring/gold_green.png	-	-	-	-	A gold ring set with a green stone that flickers like a darting fish.
+it.jade_ring_of_dexterity	Jade Ring of Dexterity	ring_agility	epic	-	item/ring/jade.png	-	-	-	-	A jade ring that makes every movement a dancer's.
+it.glass_ring_of_intellect	Glass Ring of Intellect	ring_mind	common	-	item/ring/glass.png	-	-	-	-	A clear glass ring that seems to sharpen the thoughts.
+it.brass_ring_of_intellect	Brass Ring of Intellect	ring_mind	uncommon	-	item/ring/brass.png	-	-	-	-	A brass ring engraved with tiny formulae.
+it.gilded_ring_of_intellect	Gilded Ring of Intellect	ring_mind	rare	-	item/ring/gold_blue.png	-	-	-	-	A gold ring set with a blue stone as deep as a scholar's well.
+it.diamond_ring_of_intellect	Diamond Ring of Intellect	ring_mind	epic	-	item/ring/diamond.png	-	-	-	-	A diamond that makes the mind as hard and bright as itself.
+it.clay_ring_of_vitality	Clay Ring of Vitality	ring_vitality	common	-	item/ring/clay.png	-	-	-	-	A fired clay ring with a healer's mark.
+it.red_ring_of_vitality	Red Ring of Vitality	ring_vitality	uncommon	-	item/ring/plain_red.png	-	-	-	-	A red ring that warms the blood.
+it.coral_ring_of_vitality	Coral Ring of Vitality	ring_vitality	rare	-	item/ring/coral.png	-	-	-	-	A ring of sea coral that fills its wearer with the strength of the tide.
+it.amethyst_ring_of_vitality	Amethyst Ring of Vitality	ring_vitality	epic	-	item/ring/ring_gold_magenta.png	-	-	-	-	A gold ring with an amethyst that keeps death at arm's length.
+it.blue_ring_of_magical_power	Blue Ring of Magical Power	ring_power	common	-	item/ring/ring_plain_blue.png	-	-	-	-	A blue band that hums when a spell is near.
+it.violet_ring_of_magical_power	Violet Ring of Magical Power	ring_power	uncommon	-	item/ring/ring_plain_magenta.png	-	-	-	-	A violet ring that stores a little magic for later.
+it.moonstone_ring_of_magical_power	Moonstone Ring of Magical Power	ring_power	rare	-	item/ring/moonstone.png	-	-	-	-	A moonstone that brims with silver power.
+it.opal_ring_of_magical_power	Opal Ring of Magical Power	ring_power	epic	-	item/ring/opal.png	-	-	-	-	An opal whose shifting fire is pure magic.
+it.granite_ring_of_fury	Granite Ring of Fury	ring_fury	common	-	item/ring/granite.png	-	-	-	-	A rough stone ring that makes the fist heavier.
+it.steel_ring_of_fury	Steel Ring of Fury	ring_fury	uncommon	-	item/ring/steel.png	-	-	-	-	A steel ring forged from a broken blade.
+it.black_ring_of_fury	Black Ring of Fury	ring_fury	rare	-	item/ring/plain_black.png	-	-	-	-	A black ring that fills its wearer with cold anger.
+it.sunstone_ring_of_fury	Sunstone Ring of Fury	ring_fury	epic	-	item/ring/ring_gold_yellow.png	-	-	-	-	A gold ring with a sunstone that burns with a warrior's wrath.
+it.ruby_ring_of_fire_warding	Ruby Ring of Fire Warding	ring_ward	rare	-	item/ring/ruby.png	-	-	resist:fire:0.2	-	A ruby that drinks the heat of any flame.
+it.aquamarine_ring_of_frost_warding	Aquamarine Ring of Frost Warding	ring_ward	rare	-	item/ring/ring_gold_cyan.png	-	-	resist:cold:0.2	-	A pale blue stone that keeps the winter out.
+it.emerald_ring_of_venom_warding	Emerald Ring of Venom Warding	ring_ward	rare	-	item/ring/emerald.png	-	-	resist:poison:0.2	-	An emerald that clouds when poison is near.
+it.topaz_ring_of_storm_warding	Topaz Ring of Storm Warding	ring_ward	rare	-	item/ring/ring_topaz.png	-	-	resist:lightning:0.2	-	A topaz that turns the lightning aside.
+it.onyx_ring_of_shadow_warding	Onyx Ring of Shadow Warding	ring_ward	rare	-	item/ring/ring_black_onyx.png	-	-	resist:shadow:0.2	-	A black onyx that swallows the dark before it reaches you.
+it.pearl_ring_of_holy_warding	Pearl Ring of Holy Warding	ring_ward	rare	-	item/ring/pearl.png	-	-	resist:holy:0.2	-	A pearl that dims the light of wrathful heavens.
+it.tourmaline_ring_of_warding	Tourmaline Ring of Warding	ring_ward	rare	-	item/ring/tourmaline.png	-	-	resist:all:0.08	-	A many-coloured stone that wards against every element a little.
+it.ring_of_the_elements	Ring of the Elements	ring_ward	epic	-	item/ring/ring_gold_white.png	-	-	resist:all:0.12	-	A white gold ring that holds fire, frost and storm at bay.
+it.ivory_ring_of_shielding	Ivory Ring of Shielding	ring_ward	uncommon	-	item/ring/ring_ivory.png	-	-	guard:1	-	An ivory ring that blunts every blow a little.
+it.silver_ring_of_shielding	Silver Ring of Shielding	ring_ward	rare	-	item/ring/silver.png	-	-	guard:1	-	A silver ring that wraps its wearer in an unseen shield.
+it.shining_ring_of_shielding	Shining Ring of Shielding	ring_ward	epic	-	item/ring/ring_shiny.png	-	-	guard:2	-	A ring so bright that blows seem to slide off its wearer.
+it.yellow_ring_of_mending	Yellow Ring of Mending	ring_ward	uncommon	-	item/ring/plain_yellow.png	-	hpreg:1.67	-	-	A yellow ring that slowly knits small wounds.
+it.twisted_ring_of_mending	Twisted Ring of Mending	ring_ward	rare	-	item/ring/ring_twisted.png	-	hpreg:2	-	-	A ring of twisted wire that mends its wearer as it turns.
+it.ring_of_renewal	Ring of Renewal	ring_ward	epic	-	item/ring/ring_engagement.png	-	hpreg:2.5	-	-	A jewelled ring that makes the flesh whole again and again.
+it.agate_ring_of_wizardry	Agate Ring of Wizardry	ring_wizardry	rare	-	item/ring/agate.png	-	-	-	-	A banded agate that sharpens the mind and deepens its well of magic.
+it.gold_ring_of_wizardry	Gold Ring of Wizardry	ring_wizardry	epic	-	item/ring/gold.png	-	-	-	-	A heavy gold ring once worn by an archmage.
+# Amulets.
+it.red_amulet_of_strength	Red Amulet of Strength	amulet_might	common	-	item/amulet/ring_red.png	-	-	-	-	A red stone on a leather thong.
+it.garnet_amulet_of_strength	Garnet Amulet of Strength	amulet_might	uncommon	-	item/amulet/stone_2_red.png	-	-	-	-	A garnet that lends its strength to its wearer's arms.
+it.orange_cameo_of_strength	Orange Cameo of Strength	amulet_might	rare	-	item/amulet/cameo_orange.png	-	-	-	-	A cameo of a hero carved in orange shell.
+it.green_amulet_of_dexterity	Green Amulet of Dexterity	amulet_agility	common	-	item/amulet/ring_green.png	-	-	-	-	A green stone ring worn on a chain.
+it.jade_amulet_of_dexterity	Jade Amulet of Dexterity	amulet_agility	uncommon	-	item/amulet/stone_2_green.png	-	-	-	-	A jade pendant cool against the skin.
+it.celtic_amulet_of_dexterity	Celtic Amulet of Dexterity	amulet_agility	rare	-	item/amulet/celtic_yellow.png	-	-	-	-	A knotwork amulet of yellow gold, endless and quick.
+it.cyan_amulet_of_intellect	Cyan Amulet of Intellect	amulet_mind	common	-	item/amulet/ring_cyan.png	-	-	-	-	A cyan stone ring hung from a cord.
+it.sapphire_amulet_of_intellect	Sapphire Amulet of Intellect	amulet_mind	uncommon	-	item/amulet/stone_2_blue.png	-	-	-	-	A sapphire pendant that helps its wearer think.
+it.celtic_amulet_of_intellect	Celtic Amulet of Intellect	amulet_mind	rare	-	item/amulet/celtic_blue.png	-	-	-	-	A blue knotwork amulet that untangles knotted thoughts.
+it.starstone_amulet_of_intellect	Starstone Amulet of Intellect	amulet_mind	epic	-	item/amulet/stone_3_blue.png	-	-	-	-	A blue starstone that holds a sage's memories.
+it.bone_amulet_of_vitality	Bone Amulet of Vitality	amulet_vitality	common	-	item/amulet/bone_gray.png	-	-	-	-	A charm of carved bone against sickness.
+it.malachite_amulet_of_vitality	Malachite Amulet of Vitality	amulet_vitality	uncommon	-	item/amulet/stone_1_green.png	-	-	-	-	A green malachite pendant that steadies the heart.
+it.emerald_amulet_of_vitality	Emerald Amulet of Vitality	amulet_vitality	rare	-	item/amulet/stone_3_green.png	-	-	-	-	A great emerald that brims with life.
+it.aquamarine_amulet_of_magical_power	Aquamarine Amulet of Magical Power	amulet_power	uncommon	-	item/amulet/stone_1_cyan.png	-	-	-	-	A pale blue pendant that stores magic like a cistern stores rain.
+it.eye_amulet_of_magical_power	Eye Amulet of Magical Power	amulet_power	rare	-	item/amulet/eye_cyan.png	-	-	-	-	A staring eye of enamel that never closes and never runs dry.
+it.rose_amulet_of_fury	Rose Amulet of Fury	amulet_fury	uncommon	-	item/amulet/stone_1_pink.png	-	-	-	-	A rose-pink stone that makes its wearer quick to anger.
+it.blood_crystal_amulet_of_rage	Blood Crystal Amulet of Rage	amulet_fury	rare	-	item/amulet/crystal_red.png	-	-	frenzy:cond.enraged:1	-	A crystal of red blood that wakes a berserker's rage when its wearer bleeds.
+it.golden_mask_of_rage	Golden Mask of Rage	amulet_fury	epic	-	item/amulet/face_1_gold.png	-	-	frenzy:cond.enraged:1	-	A snarling golden face that lends its fury to the badly hurt.
+it.iron_amulet_of_shielding	Iron Amulet of Shielding	amulet_ward	uncommon	-	item/amulet/cylinder_gray.png	-	-	guard:1	-	An iron cylinder hung on a chain, heavy as a promise.
+it.stone_face_of_shielding	Stone Face of Shielding	amulet_ward	rare	-	item/amulet/face_2.png	-	-	guard:1	-	A stone face that takes the blows meant for its wearer.
+it.crystal_amulet_of_mending	Crystal Amulet of Mending	amulet_ward	rare	-	item/amulet/crystal_green.png	-	hpreg:2	-	-	A green crystal that glows a little brighter as wounds close.
+it.pentacle_of_mending	Pentacle of Mending	amulet_ward	epic	-	item/amulet/penta_green.png	-	hpreg:2.5	-	-	A green pentacle of old healing magic.
+it.clear_crystal_of_warding	Clear Crystal of Warding	amulet_ward	rare	-	item/amulet/crystal_white.png	-	-	resist:all:0.1	-	A clear crystal that splits every element like light.
+it.eye_of_the_elements	Eye of the Elements	amulet_ward	epic	-	item/amulet/eye_magenta.png	-	-	resist:all:0.15	-	A violet eye that has stared down fire, frost and storm.
+it.pentacle_of_fire_warding	Pentacle of Fire Warding	amulet_ward	rare	-	item/amulet/penta_orange.png	-	-	resist:fire:0.25	-	An orange pentacle that turns flames into warm air.
+it.amethyst_amulet_of_shadow_warding	Amethyst Amulet of Shadow Warding	amulet_ward	rare	-	item/amulet/stone_3_magenta.png	-	-	resist:shadow:0.25	-	A dark amethyst that keeps the shadows from the soul.
+it.green_eye_of_venom_warding	Green Eye of Venom Warding	amulet_ward	rare	-	item/amulet/eye_green.png	-	-	resist:poison:0.25	-	A green eye that weeps out any poison its wearer takes.
+# Step 4 slice 1, arcana (CU57). Tomes: each teaches one hero spell; its rarity follows the spell's power (Minor
+# Common, Standard Uncommon, Major Rare; a utility spell by its mana) and its value its mana (the spell band).
+it.tome_of_throw_flame	Tome of Throw Flame	tome	common	-	item/book/book_orange.png	-	-	-	-	A singed primer whose first lesson is how to hold a flame without dropping it.	skill.throw_flame	-
+it.tome_of_flame_tongue	Tome of Flame Tongue	tome	common	-	item/book/copper.png	-	-	-	-	A copper-bound book, warm as a hearthstone, its pages edged in soot.	skill.flame_tongue	-
+it.tome_of_bolt_of_fire	Tome of Bolt of Fire	tome	rare	-	item/book/red_new.png	-	-	-	-	A crimson tome whose words burn themselves into the reader's memory.	skill.bolt_of_fire	-
+it.tome_of_inner_flame	Tome of Inner Flame	tome	uncommon	-	item/book/bronze.png	-	-	-	-	A bronze-clasped book on the fire that sleeps in every living thing.	skill.inner_flame	-
+it.tome_of_freeze	Tome of Freeze	tome	common	-	item/book/white_new.png	-	-	-	-	A pale book so cold that frost creeps along its spine.	skill.freeze	-
+it.tome_of_refrigeration	Tome of Refrigeration	tome	rare	-	item/book/cyan_new.png	-	-	-	-	Ozocubu's own notes on drawing the warmth out of a room, and everyone in it.	skill.ozocubus_refrigeration	-
+it.tome_of_englaciation	Tome of Englaciation	tome	uncommon	-	item/book/light_gray_new.png	-	-	-	-	A grey treatise on slowing the blood until it all but stops.	skill.metabolic_englaciation	-
+it.tome_of_lightning_bolt	Tome of Lightning Bolt	tome	rare	-	item/book/metal_blue_new.png	-	-	-	-	A steel-cased tome that crackles when it is opened.	skill.lightning_bolt	-
+it.tome_of_airstrike	Tome of Airstrike	tome	uncommon	-	item/book/turquoise_new.png	-	-	-	-	A light book whose pages flutter in a wind nobody else can feel.	skill.airstrike	-
+it.tome_of_ball_lightning	Tome of Ball Lightning	tome	rare	-	item/book/metal_cyan_new.png	-	-	-	-	A metal-bound tome that hums like a storm about to break.	skill.conjure_ball_lightning	-
+it.tome_of_swiftness	Tome of Swiftness	tome	uncommon	-	item/book/yellow_new.png	-	-	-	-	A slim yellow book that seems to turn its own pages.	skill.swiftness	-
+it.tome_of_insulation	Tome of Insulation	tome	common	-	item/book/dark_blue_new.png	-	-	-	-	A dull blue manual on letting the lightning pass you by.	skill.insulation	-
+it.tome_of_sandblast	Tome of Sandblast	tome	common	-	item/book/light_brown_new.png	-	-	-	-	A gritty book that leaves sand on the fingers of whoever reads it.	skill.sandblast	-
+it.tome_of_deconstruction	Tome of Deconstruction	tome	rare	-	item/book/dark_brown_new.png	-	-	-	-	Lee's notes on finding the one stone that brings the whole wall down.	skill.lees_rapid_deconstruction	-
+it.tome_of_liquefaction	Tome of Liquefaction	tome	uncommon	-	item/book/tan_new.png	-	-	-	-	Leda's treatise on turning solid ground to sucking mud.	skill.ledas_liquefaction	-
+it.tome_of_mephitic_cloud	Tome of Mephitic Cloud	tome	uncommon	-	item/book/dark_green_new.png	-	-	-	-	A green tome that smells faintly of rotten eggs.	skill.mephitic_cloud	-
+it.tome_of_poisonous_cloud	Tome of Poisonous Cloud	tome	rare	-	item/book/metal_green_new.png	-	-	-	-	A tome sealed in green metal, its clasp stained by something that leaked.	skill.poisonous_cloud	-
+it.tome_of_intoxication	Tome of Intoxication	tome	rare	-	item/book/plaid_new.png	-	-	-	-	Alistair's merry little book on making a whole room sick.	skill.alistairs_intoxication	-
+it.tome_of_cure_poison	Tome of Cure Poison	tome	common	-	item/book/light_green_new.png	-	-	-	-	A herbalist's book of purges, much thumbed by the nervous.	skill.cure_poison	-
+it.tome_of_resist_poison	Tome of Resist Poison	tome	common	-	item/book/cloth_new.png	-	-	-	-	A cloth-bound book on teaching the body to shrug off venom.	skill.resist_poison	-
+it.tome_of_pain	Tome of Pain	tome	common	-	item/book/dark_gray_new.png	-	-	-	-	A grey book on the simplest of the dark arts: hurting.	skill.pain	-
+it.tome_of_vampiric_draining	Tome of Vampiric Draining	tome	uncommon	-	item/book/purple_new.png	-	-	-	-	A purple tome on taking the life another no longer needs.	skill.vampiric_draining	-
+it.tome_of_corpse_rot	Tome of Corpse Rot	tome	uncommon	-	item/book/book_gray.png	-	-	-	-	A mouldering book that rots a little more each time it is read.	skill.corpse_rot	-
+it.tome_of_bone_shards	Tome of Bone Shards	tome	uncommon	-	item/book/book_of_the_dead_new.png	-	-	-	-	A book of the dead, bound in something that was once someone.	skill.bone_shards	-
+it.tome_of_sublimation	Tome of Sublimation	tome	uncommon	-	item/book/magenta_new.png	-	-	-	-	A blood-red treatise on paying for magic with your own veins.	skill.sublimation_of_blood	-
+it.tome_of_searing_ray	Tome of Searing Ray	tome	uncommon	-	item/book/glittering.png	-	-	-	-	A glittering tome too bright to read for long.	skill.searing_ray	-
+it.tome_of_corona	Tome of Corona	tome	common	-	item/book/gold.png	-	-	-	-	A gilded book on wrapping a foe in a glow it cannot hide from.	skill.corona	-
+it.tome_of_dispersal	Tome of Dispersal	tome	rare	-	item/book/parchment_new.png	-	-	-	-	Loose parchment pages that never stay in the order they were left.	skill.dispersal	-
+it.tome_of_irradiate	Tome of Irradiate	tome	uncommon	-	item/book/misc_book.png	-	-	-	-	A strange book whose letters glow faintly in the dark.	skill.irradiate	-
+it.tome_of_cleansing_flame	Tome of Cleansing Flame	tome	rare	-	item/book/silver.png	-	-	-	-	A silver tome of the old rites that burn only what is unclean.	skill.cleansing_flame	-
+it.tome_of_lesser_healing	Tome of Lesser Healing	tome	uncommon	-	item/book/pink.png	-	-	-	-	A gentle book of a healer's first prayers.	skill.lesser_healing	-
+it.tome_of_greater_healing	Tome of Greater Healing	tome	rare	-	item/book/manual_2.png	-	-	-	-	A temple's manual of the prayers that close mortal wounds.	skill.greater_healing	-
+it.tome_of_smite	Tome of Smite	tome	uncommon	-	item/book/book_indigo.png	-	-	-	-	An indigo book of judgements, each one a little harsher than the last.	skill.smite	-
+# Wands: cast their spell for its own mana cost (the mana facet, G11) and are never used up.
+it.wand_of_magic_darts	Wand of Magic Darts	wand	common	-	item/wand/gem_wood_new.png	-	-	-	-	A plain wooden wand with a chip of crystal at its tip.	skill.magic_dart	-
+it.wand_of_frost	Wand of Frost	wand	common	-	item/wand/gem_glass_new.png	-	-	-	-	A glass wand always beaded with cold water.	skill.throw_frost	-
+it.wand_of_sparks	Wand of Sparks	wand	common	-	item/wand/gem_copper_new.png	-	-	-	-	A copper wand that makes the hair on your arm stand up.	skill.shock	-
+it.wand_of_stings	Wand of Stings	wand	common	-	item/wand/gem_lead_new.png	-	-	-	-	A dull lead wand with a sharp, mean little gem.	skill.sting	-
+it.wand_of_sticky_flame	Wand of Sticky Flame	wand	uncommon	-	item/wand/gem_bronze_new.png	-	-	-	-	A bronze wand that drips a tarry, burning sap.	skill.sticky_flame	-
+it.wand_of_stone_arrows	Wand of Stone Arrows	wand	uncommon	-	item/wand/gem_iron_new.png	-	-	-	-	A heavy iron wand that hurls splinters of rock.	skill.stone_arrow	-
+it.wand_of_degeneration	Wand of Degeneration	wand	uncommon	-	item/wand/gem_bone_new.png	-	-	-	-	A wand of yellowed bone that eats at whatever it points to.	skill.cigotuvis_degeneration	-
+it.wand_of_slowing	Wand of Slowing	wand	uncommon	-	item/wand/gem_plastic_new.png	-	-	-	-	A smooth, oddly light wand that makes time drag.	skill.slow	-
+it.wand_of_sleeping	Wand of Sleeping	wand	uncommon	-	item/wand/gem_ivory_new.png	-	-	-	-	An ivory wand carved with yawning faces.	skill.ensorcelled_hibernation	-
+it.wand_of_magma	Wand of Magma	wand	rare	-	item/wand/wand_copper.png	-	-	-	-	A scorched copper wand, too hot to hold for long.	skill.bolt_of_magma	-
+it.wand_of_dispelling	Wand of Dispelling	wand	rare	-	item/wand/gem_silver_new.png	-	-	-	-	A silver wand that the dead cannot bear to look at.	skill.dispel_undead	-
+it.wand_of_petrification	Wand of Petrification	wand	rare	-	item/wand/gem_brass_new.png	-	-	-	-	A brass wand tipped with a stone that was once an eye.	skill.petrify	-
+it.wand_of_the_crystal_spear	Wand of the Crystal Spear	wand	epic	-	item/wand/gem_gold_new.png	-	-	-	-	A golden wand that grows a spear of crystal at a word.	skill.lehudibs_crystal_spear	-
+# Staves: either-hand weapons of a school, each granting a spell, Intellect and Max Mana (the mind band).
+it.staff_of_cold	Staff of Cold	magic_staff	uncommon	-	item/staff/staff_0.png	player/hand_right/staff_ring_blue.png	-	-	-	A staff of blue-white wood, rimed with frost that never melts.	skill.throw_icicle	-
+it.staff_of_air	Staff of Air	magic_staff	epic	-	item/staff/staff_1.png	player/hand_right/staff_mage_2.png	-	-	-	A light staff that hums with the storm caught in its head.	skill.chain_lightning	-
+it.staff_of_earth	Staff of Earth	magic_staff	rare	-	item/staff/staff_2.png	player/hand_right/staff_large.png	-	-	-	A heavy staff of stone-grained wood, cool and steady in the hand.	skill.iron_shot	-
+it.staff_of_poison	Staff of Poison	magic_staff	uncommon	-	item/staff/staff_3.png	player/hand_right/staff_fork.png	-	-	-	A forked staff whose tines weep a green venom.	skill.venom_bolt	-
+it.staff_of_death	Staff of Death	magic_staff	rare	-	item/staff/staff_4.png	player/hand_right/staff_skull.png	-	-	-	A black staff crowned with a skull that whispers to its bearer.	skill.bolt_of_draining	-
+it.staff_of_conjuration	Staff of Conjuration	magic_staff	epic	-	item/staff/staff_5.png	player/hand_right/staff_mage.png	-	-	-	A wizard's staff that gathers raw magic into a ball of ruin.	skill.orb_of_destruction	-
+it.staff_of_enchantment	Staff of Enchantment	magic_staff	common	-	item/staff/staff_6.png	player/hand_right/staff_plain.png	-	-	-	A plain staff that leaves whoever it touches dizzy and dull.	skill.confusing_touch	-
+it.staff_of_translocation	Staff of Translocation	magic_staff	uncommon	-	item/staff/staff_7.png	player/hand_right/staff_scepter.png	-	-	-	A staff that sends a foe elsewhere with a flick of its head.	skill.teleport_other	-
+it.staff_of_the_sun	Staff of the Sun	magic_staff	epic	-	item/staff/staff_8.png	player/hand_right/staff_ruby.png	-	-	-	A staff of gold and ruby that speaks a word of holy wrath.	skill.holy_word	-
+# Rods: off-hand foci (the left hand's lights and flames) granting a spell, Max Mana and, from Rare, Intellect.
+it.rod_of_flame	Rod of Flame	rod	uncommon	-	item/rod/rod_0_new.png	player/hand_left/misc/light_red.png	-	-	-	A short rod that sets a fire running along any blade held near it.	skill.fire_brand	-
+it.rod_of_frost	Rod of Frost	rod	uncommon	-	item/rod/rod_1_new.png	player/hand_left/misc/light_blue.png	-	-	-	A rod that breathes a cold mist over its bearer's weapon.	skill.freezing_aura	-
+it.rod_of_venom	Rod of Venom	rod	uncommon	-	item/rod/rod_2_new.png	player/hand_left/misc/fire_green.png	-	-	-	A green rod that leaves its bearer's blade slick with venom.	skill.poison_brand	-
+it.rod_of_pain	Rod of Pain	rod	rare	-	item/rod/rod_3_new.png	player/hand_left/misc/fire_dark.png	-	-	-	A rod of black iron that makes every wound it touches worse.	skill.excruciating_wounds	-
+it.rod_of_ice_armour	Rod of Ice Armour	rod	uncommon	-	item/rod/rod_4_new.png	player/hand_left/misc/fire_cyan.png	-	-	-	A rod that wraps its bearer in a hard shell of ice.	skill.ozocubus_armour	-
+it.rod_of_stone	Rod of Stone	rod	rare	-	item/rod/rod_5_new.png	player/hand_left/misc/fire_white_2.png	-	-	-	A grey rod that turns its bearer's flesh to living stone.	skill.statue_form	-
+it.rod_of_renewal	Rod of Renewal	rod	rare	-	item/rod/rod_6_new.png	player/hand_left/misc/light_yellow.png	-	-	-	A warm rod that knits its bearer's wounds while they fight.	skill.regeneration	-
+it.rod_of_the_sure_blade	Rod of the Sure Blade	rod	common	-	item/rod/rod_7_new.png	player/hand_left/misc/spark.png	-	-	-	A rod that steadies the sword hand of whoever holds it.	skill.sure_blade	-
+it.rod_of_shrouds	Rod of Shrouds	rod	uncommon	-	item/rod/rod_8_new.png	player/hand_left/misc/lantern.png	-	-	-	A rod that folds the space around its bearer like a cloak.	skill.shroud_of_golubria	-
+it.rod_of_blades	Rod of Blades	rod	rare	-	item/rod/rod_9_new.png	player/hand_left/misc/torch.png	-	-	-	A rod that turns its bearer's hands into blades of their own.	skill.blade_hands	-
+it.rod_of_sanctuary	Rod of Sanctuary	rod	rare	-	item/rod/rod_forked.png	player/hand_left/misc/fire_white.png	-	-	-	A forked rod that raises a shield of holy light.	skill.divine_shield	-
+# Curios: DCSS's evocables, wand-like (a mana cost of four to eight, never used up), casting a hero spell or one of
+# their own (Gale, Lamp Fire, Horn Blast).
+it.fan_of_gales	Fan of Gales	curio	uncommon	-	item/misc/misc_fan_new.png	-	-	-	-	A painted fan that whips up a gale with a single flick.	skill.curio_gale	4
+it.lamp_of_fire	Lamp of Fire	curio	rare	-	item/misc/misc_lamp_new.png	-	-	-	-	A brass lamp that pours out a cone of roaring flame.	skill.curio_lamp_fire	6
+it.crystal_ball_of_seeing	Crystal Ball of Seeing	curio	rare	-	item/misc/misc_orb.png	-	-	-	-	A crystal ball that shows its gazer the whole floor at once.	skill.magic_mapping	6
+it.lantern_of_shadows	Lantern of Shadows	curio	rare	-	item/misc/misc_lantern.png	-	-	-	-	A lantern that sheds darkness instead of light.	skill.invisibility	5
+it.disc_of_storms	Disc of Storms	curio	uncommon	-	item/misc/misc_disc_new.png	-	-	-	-	A bronze disc that throws sparks at anything standing close.	skill.static_discharge	4
+it.stone_of_tremors	Stone of Tremors	curio	rare	-	item/misc/misc_stone_new.png	-	-	-	-	A heavy stone that shakes the ground when it is struck.	skill.shatter	7
+it.horn_of_geryon	Horn of Geryon	curio	rare	-	item/misc/misc_horn.png	-	-	-	-	A great horn whose blast leaves every beast nearby reeling.	skill.curio_horn	6
+it.phial_of_floods	Phial of Floods	curio	uncommon	-	item/misc/misc_phial.png	-	-	-	-	A phial that holds far more icy water than it ought to.	skill.freezing_cloud	6
+it.djinnis_lamp	Djinni's Lamp	curio	rare	-	item/misc/magic_lamp.png	-	-	-	-	An old lamp whose djinni answers every rub with a ring of fire.	skill.ring_of_flames	7
+it.mirror_of_dazzling	Mirror of Dazzling	curio	uncommon	-	item/misc/mirror.png	-	-	-	-	A hand mirror that flashes a blinding spray of light.	skill.dazzling_spray	5
+it.phantom_mirror	Phantom Mirror	curio	uncommon	-	item/misc/misc_phantom_mirror.png	-	-	-	-	A mirror that lets its holder step through and out somewhere else.	skill.phase_shift	4
+it.bottled_efreet	Bottled Efreet	curio	uncommon	-	item/misc/misc_bottle.png	-	-	-	-	A stoppered bottle with an angry fire spirit inside.	skill.conjure_flame	5
+it.quad_stone	Quad Stone	curio	uncommon	-	item/misc/misc_quad.png	-	-	-	-	A carved stone that puts a giant's strength behind every blow.	skill.sure_blade	4
+it.deck_of_escape	Deck of Escape	curio	uncommon	-	item/misc/misc_deck_new.png	-	-	-	-	A worn deck of cards; draw the right one and you are elsewhere.	skill.controlled_blink	4
+it.deck_of_destruction	Deck of Destruction	curio	rare	-	item/misc/misc_deck_rare_new.png	-	-	-	-	A black deck whose every card explodes when it is thrown down.	skill.fulminant_prism	7
+it.deck_of_wonders	Deck of Wonders	curio	epic	-	item/misc/misc_deck_legendary_new.png	-	-	-	-	A gilded deck that blasts everything around its dealer away.	skill.iskenderuns_mystic_blast	7
+it.phial_of_holy_water	Phial of Holy Water	curio	common	-	item/misc/misc_phial_inert.png	-	-	-	-	A little phial of blessed water that washes a curse away.	skill.remove_curse	4
+# Step 4 slice 2, consumables and valuables (CU58). Supplies keep their cheap bands whatever their rarity (CU16:
+# potions 10 to 40, scrolls 15 to 30, food 2 to 8; throwing stacks 2 to 12); valuables lie in their rarity's value band.
+# Potions: drunk, used up; each casts a drink of its own (spells.tsv).
+it.potion_of_heal_wounds	Potion of Heal Wounds	potion	uncommon	-	item/potion/pink.png	-	-	-	20	A pink draught that closes cuts and bruises in moments.	skill.drink_heal_wounds	-
+it.potion_of_greater_healing	Potion of Greater Healing	potion	rare	-	item/potion/golden.png	-	-	-	35	A golden draught that mends even a mortal wound.	skill.drink_greater_healing	-
+it.potion_of_mana	Potion of Mana	potion	common	-	item/potion/sky_blue.png	-	-	-	14	A pale blue draught that refills the well of magic.	skill.drink_mana	-
+it.potion_of_magic	Potion of Magic	potion	uncommon	-	item/potion/brilliant_blue_new.png	-	-	-	28	A brilliant blue draught that floods the mind with power.	skill.drink_magic	-
+it.potion_of_restoration	Potion of Restoration	potion	uncommon	-	item/potion/silver.png	-	-	-	25	A silvery draught that restores body and mind alike.	skill.drink_restoration	-
+it.potion_of_regeneration	Potion of Regeneration	potion	uncommon	-	item/potion/emerald.png	-	-	-	22	An emerald draught that sets the flesh knitting on its own.	skill.drink_regeneration	-
+it.potion_of_might	Potion of Might	potion	uncommon	-	item/potion/orange_new.png	-	-	-	20	A fiery orange draught that swells the muscles.	skill.drink_might	-
+it.potion_of_agility	Potion of Agility	potion	uncommon	-	item/potion/yellow_new.png	-	-	-	20	A yellow draught that quickens the limbs.	skill.drink_agility	-
+it.potion_of_brilliance	Potion of Brilliance	potion	uncommon	-	item/potion/cyan_new.png	-	-	-	20	A cyan draught that sharpens the mind to a point.	skill.drink_brilliance	-
+it.potion_of_resist_fire	Potion of Resist Fire	potion	common	-	item/potion/puce.png	-	-	-	15	A smoky draught that makes flames feel like a summer breeze.	skill.drink_resist_fire	-
+it.potion_of_resist_cold	Potion of Resist Cold	potion	common	-	item/potion/cloudy.png	-	-	-	15	A cloudy draught that warms from the inside out.	skill.drink_resist_cold	-
+it.potion_of_insulation	Potion of Insulation	potion	common	-	item/potion/effervescent.png	-	-	-	15	An effervescent draught that lets lightning pass you by.	skill.drink_insulation	-
+it.potion_of_resist_poison	Potion of Resist Poison	potion	common	-	item/potion/murky.png	-	-	-	15	A murky, bitter draught that venom will not stick to.	skill.drink_resist_poison	-
+it.potion_of_resist_shadow	Potion of Resist Shadow	potion	common	-	item/potion/dark.png	-	-	-	15	A dark draught that keeps the shadows at arm's length.	skill.drink_resist_shadow	-
+it.potion_of_curing	Potion of Curing	potion	common	-	item/potion/white_new.png	-	-	-	16	A chalky white draught that purges every ill from the body.	skill.drink_curing	-
+it.potion_of_invisibility	Potion of Invisibility	potion	rare	-	item/potion/clear.png	-	-	-	30	A draught so clear that its drinker fades from sight.	skill.drink_invisibility	-
+it.potion_of_protection	Potion of Protection	potion	uncommon	-	item/potion/black_new.png	-	-	-	22	A thick black draught that hardens the skin against blows.	skill.drink_protection	-
+it.potion_of_statue_form	Potion of Statue Form	potion	rare	-	item/potion/brown_new.png	-	-	-	30	A gritty brown draught that turns flesh to living stone.	skill.drink_statue_form	-
+it.potion_of_heroism	Potion of Heroism	potion	rare	-	item/potion/fizzy.png	-	-	-	32	A fizzing draught that makes its drinker bold and quick.	skill.drink_heroism	-
+# Scrolls: read, used up; each casts a hero spell for nothing but itself (G11).
+it.scroll_of_lightning	Scroll of Lightning	scroll	uncommon	-	item/scroll/scroll-cyan.png	-	-	-	24	A scroll whose glyphs leap off the page as a bolt of lightning.	skill.lightning_bolt	-
+it.scroll_of_poison	Scroll of Poison	scroll	uncommon	-	item/scroll/scroll-green.png	-	-	-	22	A scroll that breathes out a cloud of choking fumes.	skill.poisonous_cloud	-
+it.scroll_of_teleportation	Scroll of Teleportation	scroll	common	-	item/scroll/scroll-purple.png	-	-	-	18	A scroll that snatches its reader away from danger.	skill.phase_shift	-
+it.scroll_of_blinking	Scroll of Blinking	scroll	uncommon	-	item/scroll/scroll-grey.png	-	-	-	20	A scroll that sets its reader down exactly where they choose.	skill.controlled_blink	-
+it.scroll_of_magic_mapping	Scroll of Magic Mapping	scroll	uncommon	-	item/scroll/scroll_new.png	-	-	-	25	A scroll that fills itself with a map of the floor as it is read.	skill.magic_mapping	-
+it.scroll_of_remove_curse	Scroll of Remove Curse	scroll	common	-	item/scroll/blank_paper.png	-	-	-	15	A blank sheet whose blessing lifts a curse as it is read.	skill.remove_curse	-
+it.scroll_of_immolation	Scroll of Immolation	scroll	uncommon	-	item/scroll/scroll-brown.png	-	-	-	26	A scroll that bursts into a ring of flame around its reader.	skill.ring_of_flames	-
+# Food: eaten, used up; each heals three to fifteen (CU14).
+it.apple	Apple	food	common	-	item/food/apple.png	-	-	-	3	A crisp red apple, a little bruised.	skill.eat_apple	-
+it.apricot	Apricot	food	common	-	item/food/apricot_new.png	-	-	-	2	A small, sweet apricot.	skill.eat_apricot	-
+it.banana	Banana	food	common	-	item/food/banana_new.png	-	-	-	3	A ripe banana, somehow unsquashed.	skill.eat_banana	-
+it.beef_jerky	Beef Jerky	food	common	-	item/food/beef_jerky_new.png	-	-	-	4	Strips of dried beef, tough as boot leather.	skill.eat_beef_jerky	-
+it.marrow_bone	Marrow Bone	food	common	-	item/food/bone.png	-	-	-	2	A big bone with a little marrow left in it.	skill.eat_bone	-
+it.cheese	Wedge of Cheese	food	common	-	item/food/cheese.png	-	-	-	4	A wedge of hard, pungent cheese.	skill.eat_cheese	-
+it.choko	Choko	food	common	-	item/food/choko.png	-	-	-	3	A pale green gourd, crunchy and bland.	skill.eat_choko	-
+it.raw_meat	Raw Meat	food	common	-	item/food/chunk.png	-	-	-	4	A bloody chunk of meat from something best not named.	skill.eat_chunk	-
+it.rotten_meat	Rotten Meat	food	common	-	item/food/chunk_rotten.png	-	-	-	2	A grey, stinking chunk of meat. Only the desperate would.	skill.eat_chunk_rotten	-
+it.mixed_fruit	Mixed Fruit	food	common	-	item/food/fruit.png	-	-	-	3	A handful of berries and fruit from a forgotten garden.	skill.eat_fruit	-
+it.grapes	Grapes	food	common	-	item/food/grape.png	-	-	-	2	A bunch of purple grapes.	skill.eat_grape	-
+it.honeycomb	Honeycomb	food	uncommon	-	item/food/honeycomb_new.png	-	-	-	6	A slab of honeycomb, dripping gold.	skill.eat_honeycomb	-
+it.lemon	Lemon	food	common	-	item/food/lemon_new.png	-	-	-	2	A bright, sour lemon.	skill.eat_lemon	-
+it.royal_jelly	Royal Jelly	food	uncommon	-	item/food/lump_of_royal_jelly_new.png	-	-	-	8	A lump of royal jelly from a giant bee's hive.	skill.eat_royal_jelly	-
+it.lychee	Lychee	food	common	-	item/food/lychee_new.png	-	-	-	3	A rough-skinned lychee with sweet white flesh.	skill.eat_lychee	-
+it.meat_ration	Meat Ration	food	uncommon	-	item/food/meat_ration_new.png	-	-	-	6	A soldier's ration of salted meat, sealed in wax.	skill.eat_meat_ration	-
+it.orange	Orange	food	common	-	item/food/orange.png	-	-	-	3	A plump orange with a thick peel.	skill.eat_orange	-
+it.pear	Pear	food	common	-	item/food/pear.png	-	-	-	3	A ripe pear, soft and dripping.	skill.eat_pear	-
+it.ambrosia	Piece of Ambrosia	food	uncommon	-	item/food/piece_of_ambrosia_new.png	-	-	-	8	A morsel of the food of the gods, glowing faintly.	skill.eat_ambrosia	-
+it.pizza	Slice of Pizza	food	uncommon	-	item/food/pizza_new.png	-	-	-	6	A slice of pizza, still warm. Nobody knows how.	skill.eat_pizza	-
+it.rambutan	Rambutan	food	common	-	item/food/rambutan_new.png	-	-	-	3	A hairy red fruit with a sweet heart.	skill.eat_rambutan	-
+it.sausage	Sausage	food	common	-	item/food/sausage.png	-	-	-	5	A fat, spicy sausage.	skill.eat_sausage	-
+it.snozzcumber	Snozzcumber	food	common	-	item/food/snozzcumber.png	-	-	-	4	A warty, foul-tasting vegetable that fills the belly.	skill.eat_snozzcumber	-
+it.strawberry	Strawberry	food	common	-	item/food/strawberry_new.png	-	-	-	2	A small, perfect strawberry.	skill.eat_strawberry	-
+it.sultanas	Sultanas	food	common	-	item/food/sultana.png	-	-	-	2	A handful of dried grapes.	skill.eat_sultana	-
+# Throwing stacks: thrown at a target (an aimed item cast, used up one at a time).
+it.elven_darts	Elven Darts	dart	uncommon	-	item/weapon/ranged/elven_arrow.png	-	-	-	8	Slender darts fletched with silver feathers.	skill.throw_elven_dart	-
+it.orcish_darts	Orcish Darts	dart	common	-	item/weapon/ranged/orcish_arrow.png	-	-	-	5	Crude darts smeared with something foul.	skill.throw_orcish_dart	-
+it.large_rock	Large Rock	stone	common	-	item/weapon/ranged/rock_new.png	-	-	-	2	A rock too big to throw far and too heavy to ignore.	skill.throw_rock	-
+it.throwing_stone	Throwing Stone	stone	common	-	item/weapon/ranged/stone_new.png	-	-	-	2	A smooth stone that sits just right in the hand.	skill.throw_stone	-
+it.lead_shot	Lead Shot	stone	common	-	item/weapon/ranged/sling_bullet_2_new.png	-	-	-	3	A heavy lead ball, meant for a sling but fine for a hand.	skill.throw_lead_shot	-
+it.tomahawk	Tomahawk	tomahawk	common	-	item/weapon/ranged/tomahawk_1.png	-	-	-	5	A light hatchet balanced for throwing.	skill.throw_tomahawk	-
+it.bronze_tomahawk	Bronze Tomahawk	tomahawk	uncommon	-	item/weapon/ranged/tomahawk_2.png	-	-	-	7	A bronze hatchet balanced for throwing.	skill.throw_bronze_tomahawk	-
+it.steel_tomahawk	Steel Tomahawk	tomahawk	uncommon	-	item/weapon/ranged/steel_tomahawk.png	-	-	-	8	A steel hatchet that spins true.	skill.throw_steel_tomahawk	-
+it.silver_tomahawk	Silver Tomahawk	tomahawk	rare	-	item/weapon/ranged/silver_tomahawk.png	-	-	-	12	A silver hatchet that the unholy dread.	skill.throw_silver_tomahawk	-
+it.throwing_net	Throwing Net	net	uncommon	-	item/weapon/ranged/throwing_net.png	-	-	-	10	A weighted net that tangles whatever it lands on.	skill.throw_net	-
+# Valuables: sold at their full value (MK9), never used; each in its rarity's value band.
+it.rune_stone	Rune Stone	valuable	common	-	item/misc/runes/generic.png	-	-	-	20	A grey stone cut with a rune nobody can read any more.	-	-
+it.smoky_quartz	Smoky Quartz	valuable	common	-	item/misc/runes/rune_demonic_6.png	-	-	-	22	A cloudy grey crystal, pretty enough to sell.	-	-
+it.decaying_rune	Decaying Rune	valuable	common	-	item/misc/runes/rune_swamp.png	-	-	-	24	A mossy rune stone from a sunken shrine, slowly rotting away.	-	-
+it.torn_fan	Torn Fan	valuable	common	-	item/misc/misc_fan_inert.png	-	-	-	20	A fan of gales whose wind has long since blown out.	-	-
+it.tarnished_lamp	Tarnished Lamp	valuable	common	-	item/misc/misc_lamp_inert.png	-	-	-	22	A lamp of fire gone cold, still worth its brass.	-	-
+it.cracked_stone	Cracked Stone	valuable	common	-	item/misc/misc_stone_inert.png	-	-	-	18	A stone of tremors, split down the middle and silent.	-	-
+it.slimy_rune	Slimy Rune	valuable	uncommon	-	item/misc/runes/rune_slime.png	-	-	-	42	A rune stone coated in a slime that never quite dries.	-	-
+it.barnacled_rune	Barnacled Rune	valuable	uncommon	-	item/misc/runes/rune_shoals.png	-	-	-	45	A rune stone dredged from the sea, crusted with barnacles.	-	-
+it.glass_orb	Glass Orb	valuable	uncommon	-	item/misc/misc_orb_2.png	-	-	-	45	A flawless sphere of glass with a faint glow at its heart.	-	-
+it.gossamer_rune	Gossamer Rune	valuable	uncommon	-	item/misc/runes/rune_spider.png	-	-	-	48	A rune woven of spider silk, light as a breath.	-	-
+it.elven_rune	Elven Rune	valuable	uncommon	-	item/misc/runes/rune_elven.png	-	-	-	50	A leaf of green and gold that the elves carved into a rune.	-	-
+it.bone_rune	Bone Rune	valuable	uncommon	-	item/misc/runes/rune_tartarus_new.png	-	-	-	52	A rune scratched into a long bone from the deepest pits.	-	-
+it.iron_rune	Iron Rune	valuable	uncommon	-	item/misc/runes/rune_dis_new.png	-	-	-	55	A slab of black iron from the city of Dis.	-	-
+it.topaz	Topaz	valuable	uncommon	-	item/misc/runes/rune_demonic_3.png	-	-	-	55	A warm orange gem, cut square.	-	-
+it.jewelled_box	Jewelled Box	box	uncommon	-	item/misc/misc_box.png	-	-	-	55	A box studded with gems. Something rattles inside: open it in your bag.	-	-
+it.obsidian_rune	Obsidian Rune	valuable	uncommon	-	item/misc/runes/rune_gehenna_new.png	-	-	-	58	A lump of black glass still glowing from the fires of Gehenna.	-	-
+it.emerald	Emerald	valuable	uncommon	-	item/misc/runes/rune_demonic_2.png	-	-	-	60	A deep green gem with a single flaw at its heart.	-	-
+it.icy_rune	Icy Rune	valuable	uncommon	-	item/misc/runes/rune_cocytus_new.png	-	-	-	60	A shard of ice from Cocytus that never melts.	-	-
+it.ruby	Ruby	valuable	uncommon	-	item/misc/runes/rune_demonic_4.png	-	-	-	65	A blood-red ruby, cut by a patient hand.	-	-
+it.silver_rune	Silver Rune	valuable	uncommon	-	item/misc/runes/rune_vaults.png	-	-	-	70	A rune of polished silver from the great vaults.	-	-
+it.dark_orb	Dark Orb	valuable	rare	-	item/misc/runes/rune_gloorx_vloq_new.png	-	-	-	100	A violet orb that swallows the light around it.	-	-
+it.magical_orb	Magical Orb	valuable	rare	-	item/misc/runes/rune_lom_lobon_new.png	-	-	-	100	A deep blue orb humming with trapped magic.	-	-
+it.fiery_rune	Fiery Rune	valuable	rare	-	item/misc/runes/rune_cerebov_new.png	-	-	-	105	A tablet of burning stone from a demon lord's forge.	-	-
+it.glowing_rune	Glowing Rune	valuable	rare	-	item/misc/runes/rune_mnoleg_new.png	-	-	-	105	A green rune that glows with a sickly, shifting light.	-	-
+it.abyssal_rune	Abyssal Rune	valuable	rare	-	item/misc/runes/rune_abyss.png	-	-	-	110	A rune from the Abyss, warm and faintly beating.	-	-
+it.golden_rune	Golden Rune	valuable	rare	-	item/misc/runes/rune_tomb.png	-	-	-	115	A golden rune taken from a royal tomb.	-	-
+it.rune_of_zot	Rune of Zot	valuable	rare	-	item/misc/misc_rune.png	-	-	-	120	One of the fabled runes of Zot, sought by every adventurer.	-	-
+it.diamond	Diamond	valuable	rare	-	item/misc/runes/rune_demonic_5.png	-	-	-	120	A diamond as big as a thumbnail, cold and clear.	-	-
+# Step 4 slice 3, legendaries (CU15, CU59): the artefact drawings as Legendary bases, each with fixed strong stats (its
+# type's legendary column) and a fixed special (its passives, sometimes a spell); found only in hoards and champions'
+# hoards. Weapons.
+it.glaive_of_prune	Glaive of Prune	bladed_polearm	legendary	-	item/weapon/artefact/spwpn_glaive_of_prune_new.png	player/hand_right/artefact/glaive_of_prune_new.png	dex:2	factor:115	-	A glaive of legend whose wielder moves with uncanny grace.	-	-
+it.mace_of_variability	Mace of Variability	mace	legendary	-	item/weapon/artefact/spwpn_mace_of_variability_new.png	player/hand_right/artefact/mace_of_variability.png	-	brand:fire:2; brand:cold:2	-	A mace whose head never holds the same shape twice.	-	-
+it.majin_bo	Majin-Bo	quarterstaff	legendary	-	item/weapon/artefact/spwpn_majin.png	player/hand_right/artefact/majin.png	maxmana:6	factor:110	-	A staff of black wood that drinks the magic of its bearer and gives it back doubled.	-	-
+it.sceptre_of_asmodeus	Sceptre of Asmodeus	heavy_mace	legendary	-	item/weapon/artefact/spwpn_sceptre_of_asmodeus.png	player/hand_right/artefact/asmodeus_new.png	-	brand:fire:4; resist:fire:0.2	-	The sceptre of a lord of hell, still hot from the forge of the pit.	skill.fire_storm	-
+it.sceptre_of_the_pit	Sceptre of the Pit	mace	legendary	-	item/weapon/artefact/spwpn_scepter_of_asmodeus.png	player/hand_right/scepter.png	-	brand:fire:3	-	A lesser twin of the Sceptre of Asmodeus, forged from the same hellish iron.	skill.bolt_of_magma	-
+it.sceptre_of_brimstone	Sceptre of Brimstone	mace	legendary	-	item/weapon/artefact/spwpn_scepter_of_asmodeus_2.png	player/hand_right/staff_evil.png	-	brand:fire:3; resist:fire:0.15	-	A sceptre that reeks of sulphur and leaves scorch marks where it rests.	-	-
+it.sceptre_of_torment	Sceptre of Torment	heavy_mace	legendary	-	item/weapon/artefact/spwpn_sceptre_of_torment.png	player/hand_right/scepter.png	-	brand:shadow:4	-	A sceptre whose touch is pain, and whose word is worse.	skill.symbol_of_torment	-
+it.sceptre_of_agony	Sceptre of Agony	mace	legendary	-	item/weapon/artefact/spwpn_scepter_of_torment.png	player/hand_right/staff_evil.png	-	brand:shadow:3	-	A cruel sceptre that tears at the life of whatever it touches.	skill.agony	-
+it.sceptre_of_anguish	Sceptre of Anguish	mace	legendary	-	item/weapon/artefact/spwpn_scepter_of_torment_2.png	player/hand_right/scepter.png	-	brand:cond=cond.weakened:1; resist:shadow:0.15	-	A sceptre that leaves its victims weak and weeping.	skill.pain	-
+it.scythe_of_curses	Scythe of Curses	scythe	legendary	-	item/weapon/artefact/spwpn_scythe_of_curses_new.png	player/hand_right/sickle.png	-	brand:shadow:3; factor:110	-	A reaper's scythe, cursed by every soul it has harvested.	-	-
+it.singing_sword	Singing Sword	sword	legendary	-	item/weapon/artefact/spwpn_singing_sword.png	player/hand_right/artefact/singing_sword.png	str:2	factor:110	-	A sword that sings with joy in battle and sulks in its sheath.	-	-
+it.staff_of_dispater	Staff of Dispater	magic_staff	legendary	-	item/weapon/artefact/spwpn_staff_of_dispater_new.png	player/hand_right/artefact/dispater_new.png	-	resist:shadow:0.2	-	The iron staff of the lord of Dis, cold and heavy with old power.	skill.lehudibs_crystal_spear	-
+it.staff_of_the_iron_city	Staff of the Iron City	magic_staff	legendary	-	item/weapon/artefact/spwpn_staff_of_dispater_2.png	player/hand_right/artefact/dispater_new.png	-	resist:fire:0.15	-	A staff of black iron carried by the wardens of Dis.	skill.iron_shot	-
+it.staff_of_olgreb	Staff of Olgreb	magic_staff	legendary	-	item/weapon/artefact/spwpn_staff_of_olgreb.png	player/hand_right/artefact/olgreb.png	-	resist:poison:0.3	-	The poisoner Olgreb's staff, green with the venom it breathes.	skill.olgrebs_toxic_radiance	-
+it.sword_of_cerebov	Sword of Cerebov	heavy_sword	legendary	-	item/weapon/artefact/spwpn_sword_of_cerebov_new.png	player/hand_right/sword_tri.png	-	brand:fire:4; resist:fire:0.2	-	The great flaming blade of the demon lord Cerebov.	-	-
+it.sword_of_power	Sword of Power	great_sword	legendary	-	item/weapon/artefact/spwpn_sword_of_power_new.png	player/hand_right/artefact/sword_of_power_new.png	-	factor:120	-	A great sword that grows mightier in mighty hands.	-	-
+it.sword_of_zonguldrok	Sword of Zonguldrok	sword	legendary	-	item/weapon/artefact/spwpn_sword_of_zonguldrok_new.png	player/hand_right/artefact/zonguldrok.png	hpreg:2.5	brand:shadow:3	-	A sword of bone that feeds its bearer on the deaths it deals.	-	-
+it.sword_of_the_dead	Sword of the Dead	sword	legendary	-	item/weapon/artefact/spwpn_sword_of_zonguldrok_2.png	player/hand_right/artefact/zonguldrok.png	-	brand:shadow:2; resist:shadow:0.2	-	A blade carried out of a tomb by the last of its guards.	-	-
+it.vampires_tooth	Vampire's Tooth	dagger	legendary	-	item/weapon/artefact/spwpn_vampires_tooth.png	player/hand_right/artefact/vampires_tooth.png	dex:2	vampiric:2	-	A curved fang of a blade that drinks the blood it spills.	-	-
+it.wrath_of_trog	Wrath of Trog	heavy_axe	legendary	-	item/weapon/artefact/spwpn_wrath_of_trog_new.png	player/hand_right/artefact/axe_trog.png	str:2	frenzy:cond.enraged:1	-	The berserker god's own axe, hungry for blood.	-	-
+it.fury_of_trog	Fury of Trog	axe	legendary	-	item/weapon/artefact/spwpn_wrath_of_trog_2.png	player/hand_right/artefact/axe_trog.png	-	frenzy:cond.enraged:1; factor:110	-	An axe given to Trog's most furious followers.	-	-
+it.staff_of_wucad_mu	Staff of Wucad Mu	quarterstaff	legendary	-	item/weapon/artefact/spwpn_wucad_mu_new.png	player/hand_right/artefact/wucad_mu.png	maxmana:8; hpreg:2	-	-	The staff of the mad wizard Wucad Mu, humming with stolen magic.	skill.orb_of_destruction	-
+it.arc_blade	Arc Blade	sword	legendary	-	item/weapon/artefact/urand_arc_blade.png	player/hand_right/artefact/arc_blade.png	-	brand:lightning:4; resist:lightning:0.2	-	A blade that throws sparks with every swing.	-	-
+it.arga	Arga	axe	legendary	-	item/weapon/artefact/urand_arga_new.png	player/hand_right/artefact/arga_new.png	maxhp:8; dex:1	guard:1	-	A mithril axe, light as a feather and hard as a mountain.	-	-
+it.axe_of_woe	Axe of Woe	great_axe	legendary	-	item/weapon/artefact/urand_axe_of_woe.png	player/hand_right/artefact/axe_of_woe.png	-	factor:125	-	An axe that has brought woe to everyone who ever held it, and worse to everyone it hit.	-	-
+it.bloodbane	Bloodbane	sword	legendary	-	item/weapon/artefact/urand_bloodbane_new.png	player/hand_right/artefact/bloodbane_new.png	-	brand:shadow:2; frenzy:cond.enraged:1	-	A demon blade that drives its wielder into a killing rage.	-	-
+it.blowgun_of_the_assassin	Blowgun of the Assassin	blowgun	legendary	-	item/weapon/artefact/urand_blowgun.png	player/hand_right/artefact/blowgun_assassin.png	dex:2	factor:120	-	A slim blowgun that never misses a sleeping mark.	-	-
+it.spear_of_the_botono	Spear of the Botono	spear	legendary	-	item/weapon/artefact/urand_botono.png	player/hand_right/artefact/botono.png	dex:2	factor:110	-	A spear that carries its bearer to wherever it is thrown.	skill.controlled_blink	-
+it.mace_of_brilliance	Mace of Brilliance	mace	legendary	-	item/weapon/artefact/urand_brilliance.png	player/hand_right/artefact/mace_of_brilliance.png	int:3	brand:holy:3	-	A shining mace that clears the mind of whoever holds it.	-	-
+it.glaive_of_chilly_death	Glaive of Chilly Death	bladed_polearm	legendary	-	item/weapon/artefact/urand_chilly_death_new.png	player/hand_right/artefact/chilly_death_new.png	-	brand:cold:4; resist:cold:0.2	-	A glaive whose blade is always rimed with frost.	-	-
+it.crystal_spear	Crystal Spear	polearm	legendary	-	item/weapon/artefact/urand_crystal_spear_new.png	player/hand_right/artefact/crystal_spear_new.png	-	factor:115	-	A spear of living crystal that grows its own points.	skill.lehudibs_crystal_spear	-
+it.captains_cutlass	Captain's Cutlass	sword	legendary	-	item/weapon/artefact/urand_cutlass_new.png	player/hand_right/artefact/cutlass.png	dex:2	factor:110	-	A pirate captain's cutlass, light, quick and dirty.	-	-
+it.doom_knight	Doom Knight	great_sword	legendary	-	item/weapon/artefact/urand_doom_knight_new.png	player/hand_right/artefact/doom_knight_new.png	-	brand:shadow:3; guard:1	-	The black great sword of a knight who rode out to end the world.	-	-
+it.elemental_staff	Elemental Staff	magic_staff	legendary	-	item/weapon/artefact/urand_elemental.png	player/hand_right/artefact/elemental_staff.png	-	resist:all:0.1	-	A staff that holds fire, frost, air and stone in balance.	skill.chain_lightning	-
+it.eos	Eos	heavy_flail	legendary	-	item/weapon/artefact/urand_eos.png	player/hand_right/artefact/eos.png	-	brand:holy:4	-	A morningstar that shines like the first light of dawn.	-	-
+it.finisher	Finisher	heavy_sword	legendary	-	item/weapon/artefact/urand_finisher.png	player/hand_right/artefact/finisher.png	-	factor:120	-	A blade made to end fights, quickly and for good.	-	-
+it.firestarter	Firestarter	heavy_mace	legendary	-	item/weapon/artefact/urand_firestarter.png	player/hand_right/artefact/firestarter.png	-	brand:fire:4; resist:fire:0.2	-	A great mace whose head smoulders like a live coal.	-	-
+it.flaming_death	Flaming Death	sword	legendary	-	item/weapon/artefact/urand_flaming_death_new.png	player/hand_right/artefact/flaming_death_new.png	-	brand:fire:3; brand:cond=cond.burn:1	-	A scimitar wreathed in flames that cling to everything it cuts.	-	-
+it.glaive_of_the_guard	Glaive of the Guard	bladed_polearm	legendary	-	item/weapon/artefact/urand_guard_new.png	player/hand_right/artefact/glaive_of_the_guard_new.png	maxhp:6	guard:2	-	The glaive of a palace guard who never let anyone past.	-	-
+it.gyre_and_gimble	Gyre and Gimble	dagger	legendary	-	item/weapon/artefact/urand_gyre.png	player/hand_right/artefact/gyre.png	dex:3	factor:110	-	Twin blades that whirl and twist in the hand.	-	-
+it.hellfire	Hellfire	crossbow	legendary	-	item/weapon/artefact/urand_hellfire.png	player/hand_right/artefact/crossbow_fire.png	-	resist:fire:0.2; factor:115	-	An arbalest whose bolts burn with the fires of hell.	-	-
+it.holy_avenger	Holy Avenger	sword	legendary	-	item/weapon/artefact/urand_jihad_new.png	player/hand_right/artefact/jihad.png	-	brand:holy:4; resist:shadow:0.2	-	A blessed sword sworn to hunt down every unholy thing.	-	-
+it.ronin_katana	Ronin's Katana	sword	legendary	-	item/weapon/artefact/urand_katana.png	player/hand_right/katana_slant.png	dex:2	factor:115	-	The katana of a masterless warrior, sharper than regret.	-	-
+it.knife_of_accuracy	Knife of Accuracy	dagger	legendary	-	item/weapon/artefact/urand_knife_of_accuracy.png	player/hand_right/artefact/knife_of_accuracy.png	dex:4	factor:110	-	A knife that always finds the gap in the armour.	-	-
+it.krishna	Krishna	whip	legendary	-	item/weapon/artefact/urand_krishna_new.png	player/hand_right/artefact/krishna.png	hpreg:2.5	brand:holy:3	-	A sacred scourge that heals the hand that wields it.	-	-
+it.leech	Leech	spear	legendary	-	item/weapon/artefact/urand_leech.png	player/hand_right/artefact/leech.png	-	vampiric:2	-	A demon trident that drinks deep from every wound.	-	-
+it.morg	Morg	dagger	legendary	-	item/weapon/artefact/urand_morg.png	player/hand_right/artefact/morg.png	int:2	brand:shadow:2	-	A dagger of the mage Boris, cold with his old spite.	-	-
+it.trident_of_the_octopus_king	Trident of the Octopus King	spear	legendary	-	item/weapon/artefact/urand_octopus_king.png	player/hand_right/artefact/trident_octopus_king.png	-	brand:cold:2; resist:cold:0.2	-	The trident of a sea king, still dripping with brine.	-	-
+it.lajatang_of_order	Lajatang of Order	polearm	legendary	-	item/weapon/artefact/urand_order.png	player/hand_right/artefact/order.png	-	guard:1; resist:all:0.08	-	A lajatang of perfect symmetry that keeps chaos at bay.	-	-
+it.piercer	Piercer	spear	legendary	-	item/weapon/artefact/urand_piercer_new.png	player/hand_right/artefact/dire_lajatang.png	-	factor:115	-	A long spear that runs through armour as if it were cloth.	-	-
+it.plutonium_sword	Plutonium Sword	great_sword	legendary	-	item/weapon/artefact/urand_plutonium_new.png	player/hand_right/artefact/plutonium_sword_new.png	-	brand:poison:4	-	A sword of glowing green metal that sickens everything it cuts.	-	-
+it.punk	Punk	greatsling	legendary	-	item/weapon/artefact/urand_punk.png	player/hand_right/artefact/punk.png	str:2	factor:110	-	A greatsling with a bad attitude and a worse aim, which hardly matters.	-	-
+it.serpent_scourge	Serpent Scourge	whip	legendary	-	item/weapon/artefact/urand_serpent_scourge.png	player/hand_right/artefact/serpent_scourge.png	-	brand:cond=cond.poisoned:2; resist:poison:0.2	-	A whip of living snakes that bite whatever it strikes.	-	-
+it.shillelagh	Shillelagh	club	legendary	-	item/weapon/artefact/urand_shillelagh.png	player/hand_right/artefact/shillelagh.png	str:2	factor:115	-	A knobbly blackthorn club that settles every argument.	-	-
+it.skullcrusher	Skullcrusher	great_club	legendary	-	item/weapon/artefact/urand_skullcrusher.png	player/hand_right/club_3.png	str:2	factor:120	-	A giant's club named for what it does best.	-	-
+it.snakebite	Snakebite	whip	legendary	-	item/weapon/artefact/urand_snakebite.png	player/hand_right/holy_scourge_2.png	-	brand:poison:2; brand:cond=cond.poisoned:1	-	A whip whose lash bites like a snake.	-	-
+it.sniper	Sniper	crossbow	legendary	-	item/weapon/artefact/urand_sniper.png	player/hand_right/artefact/sniper.png	dex:2	factor:115	-	A heavy crossbow that never wastes a bolt.	-	-
+it.spriggans_knife	Spriggan's Knife	dagger	legendary	-	item/weapon/artefact/urand_spriggans_knife_new.png	player/hand_right/artefact/spriggans_knife_new.png	dex:3; int:1	factor:110	-	A tiny knife, quick as its tiny maker.	-	-
+it.storm_bow	Storm Bow	long_bow	legendary	-	item/weapon/artefact/urand_storm_bow.png	player/hand_right/bow_3.png	-	resist:lightning:0.2	-	A bow strung with a thread of lightning.	skill.lightning_bolt	-
+it.undead_hunter	Undead Hunter	heavy_mace	legendary	-	item/weapon/artefact/urand_undeadhunter.png	player/hand_right/artefact/undeadhunter.png	-	brand:holy:5	-	A great mace blessed to send the dead back to their graves.	-	-
+it.wyrmbane	Wyrmbane	spear	legendary	-	item/weapon/artefact/urand_wyrmbane_new.png	player/hand_right/artefact/wyrmbane.png	-	factor:115; resist:fire:0.15	-	A dragon-slayer's lance, scarred by dragonfire.	-	-
+# Legendary armour.
+it.hat_of_the_alchemist	Hat of the Alchemist	wizard_hat	legendary	-	item/armor/artefact/urand_alchemist.png	player/head/turban_purple.png	-	resist:poison:0.25; resist:fire:0.15	-	A purple hood stained by a lifetime of spilled potions.	-	-
+it.bearskin_cap	Bearskin Cap	cap	legendary	-	item/armor/artefact/urand_bear.png	player/head/bear.png	str:2; hpreg:2	-	-	A cap of bear fur that lends its wearer the bear's endurance.	-	-
+it.mask_of_the_dragon	Mask of the Dragon	helmet	legendary	-	item/armor/artefact/urand_dragonmask.png	player/head/art_dragonhelm.png	-	resist:fire:0.25	-	A helm shaped like a dragon's head, cool even in dragonfire.	-	-
+it.crown_of_dyrovepreva	Crown of Dyrovepreva	helmet	legendary	-	item/armor/artefact/urand_dyrovepreva_new.png	player/head/dyrovepreva_new.png	int:2	resist:all:0.1	-	A jewelled crown that hums with every colour of magic.	-	-
+it.crown_of_eternal_torment	Crown of Eternal Torment	helmet	legendary	-	item/armor/artefact/urand_eternal_torment.png	player/head/eternal_torment.png	-	resist:shadow:0.3; factor:110	-	A crown of golden skulls that whisper of everlasting pain.	-	-
+it.etheric_cage	Etheric Cage	helmet	legendary	-	item/armor/artefact/urand_etheric_cage.png	player/head/etheric_cage.png	int:2; maxmana:8	resist:shadow:0.15	-	A cage of silver wire that traps stray magic for its wearer.	-	-
+it.hat_of_the_high_council	Hat of the High Council	wizard_hat	legendary	-	item/armor/artefact/urand_high_council.png	player/head/wizard_darkgreen.png	-	resist:all:0.08	-	The green hat of the wizards' high council, worn with great self-importance.	-	-
+it.hat_of_pondering	Hat of Pondering	wizard_hat	legendary	-	item/armor/artefact/urand_pondering_new.png	player/head/cone_blue.png	maxmana:4; hpreg:1.67	-	-	A blue hat that makes its wearer think very hard about everything.	-	-
+it.boots_of_the_assassin	Boots of the Assassin	boots	legendary	-	item/armor/artefact/urand_assassin.png	player/boots/mesh_black.png	dex:2	factor:110	-	Soft black boots that never make a sound.	-	-
+it.robe_of_augmentation	Robe of Augmentation	robe	legendary	-	item/armor/artefact/urand_augmentation.png	player/body/robe_white_blue.png	str:2; dex:2; hpreg:1.67	-	-	A white robe that makes its wearer a little more of everything.	-	-
+it.robe_of_clouds	Robe of Clouds	robe	legendary	-	item/armor/artefact/urand_clouds.png	player/body/robe_blue_white.png	dex:2	resist:lightning:0.3	-	A robe the colour of a storm sky, light as a cloud.	-	-
+it.dragon_kings_armour	Dragon King's Armour	dragon_armour	legendary	-	item/armor/artefact/urand_dragon_king.png	player/body/gil-galad.png	-	resist:all:0.12; guard:1	-	The golden scale armour of a king who ruled the dragons.	-	-
+it.faerie_dragon_scales	Faerie Dragon Scales	dragon_armour	legendary	-	item/armor/artefact/urand_faerie.png	player/body/robe_rainbow.png	hpreg:1.67	resist:all:0.1	-	Scales that shimmer with every colour of the rainbow.	-	-
+it.robe_of_folly	Robe of Folly	robe	legendary	-	item/armor/artefact/urand_folly.png	player/body/robe_jester.png	maxmana:6	resist:holy:0.2	-	A red robe that only a fool or a genius would wear.	-	-
+it.lears_hauberk	Lear's Hauberk	mail	legendary	-	item/armor/artefact/urand_lear.png	player/body/lears_chain_mail.png	-	guard:2	-	A golden hauberk that covers its wearer from head to toe.	-	-
+it.lightning_scales	Lightning Scales	dragon_armour	legendary	-	item/armor/artefact/urand_lightning_scales.png	player/body/plate_and_cloth.png	-	resist:lightning:0.3; brand:lightning:2	-	Scales that crackle with stored lightning.	-	-
+it.maxwells_patent_armour	Maxwell's Patent Armour	heavy_armour	legendary	-	item/armor/artefact/urand_maxwell.png	player/body/maxwell_new.png	-	guard:2; resist:all:0.05	-	A patented suit of green plate, guaranteed against everything.	-	-
+it.robe_of_misfortune	Robe of Misfortune	robe	legendary	-	item/armor/artefact/urand_misfortune.png	player/body/robe_misfortune.png	dex:3	resist:shadow:0.2	-	A white robe that brings misfortune to everyone but its wearer.	-	-
+it.robe_of_night	Robe of Night	robe	legendary	-	item/armor/artefact/urand_night_new.png	player/body/robe_of_night.png	dex:2	resist:shadow:0.25	-	A robe of starry darkness that hides its wearer in shadow.	-	-
+it.orange_crystal_plate	Orange Crystal Plate	heavy_armour	legendary	-	item/armor/artefact/urand_orange_crystal.png	player/body/orange_crystal.png	-	resist:fire:0.2; resist:holy:0.2	-	Plate armour of glowing orange crystal.	-	-
+it.salamander_hide	Salamander Hide	light_armour	legendary	-	item/armor/artefact/urand_salamander.png	player/body/china_red.png	-	resist:fire:0.3; brand:fire:2	-	The scaly red hide of a great salamander, still warm.	-	-
+it.skin_of_zhor	Skin of Zhor	light_armour	legendary	-	item/armor/artefact/urand_zhor.png	player/body/zhor.png	hpreg:2	resist:cold:0.3	-	The thick red skin of the ice beast Zhor.	-	-
+it.bullseye	Bullseye	shield	legendary	-	item/armor/artefact/urand_bullseye.png	player/hand_left/shield_round_7.png	attack:1	factor:110	-	A round red shield painted like a target, which only makes its bearer angrier.	-	-
+it.gong	Gong	shield	legendary	-	item/armor/artefact/urand_gong.png	player/hand_left/gong.png	-	guard:2	-	A great bronze gong carried as a shield. It rings with every blow.	-	-
+it.shield_of_ignorance	Shield of Ignorance	tower_shield	legendary	-	item/armor/artefact/urand_ignorance.png	player/hand_left/shield_of_ignorance.png	maxhp:6	guard:1	-	A huge wooden shield its bearer hides behind and never looks over.	-	-
+it.shield_of_resistance	Shield of Resistance	shield	legendary	-	item/armor/artefact/urand_resistance.png	player/hand_left/shield_of_resistance.png	-	resist:all:0.12	-	A green shield that turns aside fire, frost and worse.	-	-
+it.dragonskin_cloak	Dragonskin Cloak	cloak	legendary	-	item/armor/artefact/urand_dragonskin.png	player/cloak/dragonskin.png	-	resist:fire:0.15; resist:cold:0.15	-	A cloak cut from the skin of a dragon, patterned like its scales.	-	-
+it.cloak_of_the_flash	Cloak of the Flash	cloak	legendary	-	item/armor/artefact/urand_flash.png	player/cloak/red.png	dex:3	factor:110	-	A red cloak that streams behind its wearer even when they stand still.	-	-
+it.ratskin_cloak	Ratskin Cloak	cloak	legendary	-	item/armor/artefact/urand_ratskin_cloak.png	player/cloak/ratskin.png	dex:1	resist:poison:0.2	-	A ragged cloak of rat skins that no rat will ever bite.	-	-
+it.cloak_of_starlight	Cloak of Starlight	cloak	legendary	-	item/armor/artefact/urand_starlight.png	player/cloak/white.png	-	resist:shadow:0.2; resist:holy:0.2	-	A white cloak that glitters like the night sky.	-	-
+it.cloak_of_the_thief	Cloak of the Thief	cloak	legendary	-	item/armor/artefact/urand_thief.png	player/cloak/black.png	dex:2	guard:1	-	A grey cloak with a great many hidden pockets.	-	-
+it.fencers_gloves	Fencer's Gloves	gloves	legendary	-	item/armor/artefact/urand_fencer_new.png	player/gloves/glove_white.png	dex:2	factor:110	-	Supple white gloves that make every thrust a little quicker.	-	-
+it.gauntlets_of_war	Gauntlets of War	gauntlets	legendary	-	item/armor/artefact/urand_war.png	player/gloves/glove_black_2.png	str:2	factor:115	-	Heavy black gauntlets that hunger for a fight.	-	-
+# Legendary jewels.
+it.amulet_of_the_air	Amulet of the Air	amulet_agility	legendary	-	item/amulet/artefact/urand_air_new.png	-	-	resist:lightning:0.25	-	An amulet as light as the wind it holds.	-	-
+it.amulet_of_bloodlust	Amulet of Bloodlust	amulet_fury	legendary	-	item/amulet/artefact/urand_bloodlust_new.png	-	-	frenzy:cond.enraged:1; vampiric:1	-	A blood-red amulet that drinks deep when its wearer kills.	-	-
+it.brooch_of_shielding	Brooch of Shielding	amulet_ward	legendary	-	item/amulet/artefact/urand_brooch_of_shielding_new.png	-	maxhp:4	guard:2	-	A silver brooch that turns aside every blow a little.	-	-
+it.amulet_of_cekugob	Amulet of Cekugob	amulet_power	legendary	-	item/amulet/artefact/urand_cekugob_new.png	-	-	resist:all:0.1	-	The strange amulet of Cekugob, warm and faintly beating.	-	-
+it.finger_necklace	Finger Necklace	amulet_might	legendary	-	item/amulet/artefact/urand_finger.png	-	-	thorns:2	-	A necklace of bony fingers that pinch whoever comes too close.	-	-
+it.amulet_of_the_four_winds	Amulet of the Four Winds	amulet_ward	legendary	-	item/amulet/artefact/urand_four_winds_new.png	-	maxhp:4	resist:all:0.15	-	An amulet of four stones, one for each wind.	-	-
+it.amulet_of_vitality	Amulet of Vitality	amulet_vitality	legendary	-	item/amulet/artefact/urand_vitality.png	-	hpreg:3.33	-	-	A green amulet that throbs like a living heart.	-	-
+it.ring_of_the_mage	Ring of the Mage	ring_wizardry	legendary	-	item/ring/artefact/urand_mage.png	-	-	factor:110	-	A ring that sharpens every spell its wearer casts.	-	-
+it.octoring	Octoring	ring_ward	legendary	-	item/ring/artefact/urand_octoring.png	-	maxhp:4	resist:all:0.12	-	An eight-sided ring of eight metals, proof against eight ills.	-	-
+it.ring_of_robustness	Ring of Robustness	ring_vitality	legendary	-	item/ring/artefact/urand_robustness.png	-	-	guard:1	-	A heavy iron ring that makes its wearer hard to hurt.	-	-
+it.ring_of_shadows	Ring of Shadows	ring_agility	legendary	-	item/ring/artefact/urand_shadows_new.png	-	-	resist:shadow:0.25	-	A black ring that wraps its wearer in shadow.	-	-
+it.ring_of_shaolin	Ring of Shaolin	ring_agility	legendary	-	item/ring/artefact/urand_shaolin.png	-	dex:1	factor:110	-	The ring of a wandering monk, quick and sure.	-	-
+# Legendary manuals: each teaches a grand or rare spell no other tome teaches.
+it.codex_of_fire_storm	Codex of Fire Storm	tome	legendary	-	item/book/artefact/buckle_new.png	-	-	-	-	A buckled codex that bursts into flame when read carelessly.	skill.fire_storm	-
+it.codex_of_ice_storm	Codex of Ice Storm	tome	legendary	-	item/book/artefact/vellum_new.png	-	-	-	-	A vellum codex whose pages are always rimed with frost.	skill.ice_storm	-
+it.codex_of_tornado	Codex of Tornado	tome	legendary	-	item/book/artefact/thin_new.png	-	-	-	-	A thin codex whose pages never stop fluttering.	skill.tornado	-
+it.olgrebs_notebook	Olgreb's Notebook	tome	legendary	-	item/book/artefact/wrinkled_new.png	-	-	-	-	The poisoner Olgreb's own notes, wrinkled and stained green.	skill.olgrebs_toxic_radiance	-
+it.codex_of_agony	Codex of Agony	tome	legendary	-	item/book/artefact/thick_new.png	-	-	-	-	A thick codex of the cruellest of the dark arts.	skill.agony	-
+it.codex_of_torment	Codex of Torment	tome	legendary	-	item/book/artefact/velvet_new.png	-	-	-	-	A velvet-bound codex whose every page screams.	skill.symbol_of_torment	-
+it.codex_of_gravitas	Codex of Gravitas	tome	legendary	-	item/book/artefact/bookmark_new.png	-	-	-	-	A heavy codex, far heavier than any book should be.	skill.gravitas	-
+# Milestone 22 step 5 (DECISIONS LV23): manuals, the books of the techniques (a Strength or Dexterity requirement by
+# circle, never Intellect); a manual's rarity follows its technique's circle (1 Common, 2 Uncommon), its value its mana.
+it.manual_of_guard	Manual of Guard	manual	common	-	item/book/leather_old.png	-	-	-	-	A soldier's drill book, its pages creased where the stances are drawn.	skill.guard	-
+it.manual_of_shield_bash	Manual of Shield Bash	manual	uncommon	-	item/book/dark_brown_old.png	-	-	-	-	A shield-bearer's manual, its cover dented by more than one rim.	skill.shieldbash	-
+it.manual_of_challenge	Manual of Challenge	manual	common	-	item/book/light_brown_old.png	-	-	-	-	A sergeant's notes on shouting a whole room into turning round.	skill.challenge	-
+it.manual_of_bulwark	Manual of Bulwark	manual	uncommon	-	item/book/tan_old.png	-	-	-	-	A guardsman's manual on holding a line with one shield and a stubborn back.	skill.bulwark	-
+it.manual_of_aimed_shot	Manual of Aimed Shot	manual	common	-	item/book/red_old.png	-	-	-	-	A hunter's primer on breath, patience and the gap between two plates.	skill.aimedshot	-
+it.manual_of_volley	Manual of Volley	manual	uncommon	-	item/book/dark_gray_old.png	-	-	-	-	An archer captain's manual on filling the sky and letting it fall.	skill.volley	-
+it.manual_of_poison_arrow	Manual of Poison Arrow	manual	uncommon	-	item/book/dark_green_old.png	-	-	-	-	A stained manual of venoms, and of where to dip an arrowhead.	skill.poisonarrow	-
+it.manual_of_backstab	Manual of Backstab	manual	common	-	item/book/light_gray_old.png	-	-	-	-	A thin, unsigned book on where to stand while someone else is fighting.	skill.backstab	-
+it.manual_of_cleave	Manual of Cleave	manual	uncommon	-	item/book/metal_blue_old.png	-	-	-	-	A heavy manual on the sweep of a heavy blade through a crowded doorway.	skill.cleave	-
+it.manual_of_power_strike	Manual of Power Strike	manual	common	-	item/book/parchment_old.png	-	-	-	-	A blacksmith's manual on putting the whole body behind a single blow.	skill.power_strike	-

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_4qo25"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_rgx45"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_2eo6i"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_e1lrd"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_p1ir0"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_da6jd"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/earth/shatter_new.png" id="7_gsgtn"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_rd2xg"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_xtbnf"]
+
+[sub_resource type="Resource" id="Resource_bibqw"]
+script = ExtResource("1_4qo25")
+
+[sub_resource type="Resource" id="Resource_4wg2r"]
+script = ExtResource("3_2eo6i")
+
+[sub_resource type="Resource" id="Resource_v5k71"]
+script = ExtResource("5_p1ir0")
+base_damage = 9.0
+element = ExtResource("4_e1lrd")
+
+[sub_resource type="Resource" id="Resource_gh77k"]
+script = ExtResource("9_xtbnf")
+
+[resource]
+script = ExtResource("8_rd2xg")
+is_basic = true
+targeting = SubResource("Resource_gh77k")
+aoe = SubResource("Resource_bibqw")
+effects = Array[ExtResource("2_rgx45")]([SubResource("Resource_4wg2r"), SubResource("Resource_v5k71")])
+id = &"skill.e.slam"
+display_name = "Slam"
+description = "A bone-jarring blow from a fist or a club."
+icon = ExtResource("7_gsgtn")

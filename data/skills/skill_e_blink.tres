@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_a6il3"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_75e6v"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/blink_effect.gd" id="3_nyaty"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="4_2oi7n"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_e_blink.png" id="5_4w0rv"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="6_0bjpl"]
+[ext_resource type="Script" path="res://scripts/core/skills/predicates/hostile_predicate.gd" id="7_tcm2q"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="8_ivkv4"]
+
+[sub_resource type="Resource" id="Resource_l60ek"]
+script = ExtResource("1_a6il3")
+
+[sub_resource type="Resource" id="Resource_1t6wa"]
+script = ExtResource("3_nyaty")
+
+[sub_resource type="Resource" id="Resource_2vbln"]
+script = ExtResource("7_tcm2q")
+
+[sub_resource type="Resource" id="Resource_sugb6"]
+script = ExtResource("8_ivkv4")
+max_range = 10
+predicate = SubResource("Resource_2vbln")
+
+[resource]
+script = ExtResource("6_0bjpl")
+cooldown_turns = 2
+targeting = SubResource("Resource_sugb6")
+aoe = SubResource("Resource_l60ek")
+effects = Array[ExtResource("2_75e6v")]([SubResource("Resource_1t6wa")])
+id = &"skill.e.blink"
+display_name = "Blink"
+description = "Vanishes and reappears right beside its target."
+icon = ExtResource("5_4w0rv")

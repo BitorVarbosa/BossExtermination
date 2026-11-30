@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PropertyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/smith/property_def.gd" id="1_prop"]
+[ext_resource type="Resource" path="res://data/passives/passive_vampiric.tres" id="2_passive"]
+[ext_resource type="Texture2D" path="res://assets/dcss/misc/brands/bottom_right/i-vampiricism.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_prop")
+affix = 0
+categories = PackedInt32Array(1)
+effect = 1
+min_rarity = 2
+passive = ExtResource("2_passive")
+values = PackedFloat64Array(1, 1, 2, 2, 3)
+share_percent = PackedFloat64Array(10, 15, 20, 25, 30)
+weight = 6.0
+id = &"prop.vampiric"
+display_name = "Vampiric"
+icon = ExtResource("3_icon")
+description = "Each basic hit that draws blood heals its wearer."

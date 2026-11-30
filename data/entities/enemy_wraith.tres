@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_chill.tres" id="1_xoj6t"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_skirmisher.tres" id="2_lco81"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_viy2n"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_t4yrs"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_frostbolt.tres" id="5_4jmne"]
+[ext_resource type="Resource" path="res://data/entities/kind_wraith.tres" id="6_pj20q"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_5ywhs"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_swcrq"]
+[ext_resource type="Resource" path="res://data/stats/statblock_wraith.tres" id="9_kpjpv"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/undead/freezing_wraith.png" id="10_044qj"]
+
+[resource]
+script = ExtResource("8_swcrq")
+kind = ExtResource("6_pj20q")
+texture = ExtResource("10_044qj")
+stat_block = ExtResource("9_kpjpv")
+basic_skill = ExtResource("1_xoj6t")
+innate_skills = Array[ExtResource("4_t4yrs")]([ExtResource("5_4jmne")])
+behavior = ExtResource("2_lco81")
+xp_reward = 16
+drop_item = ExtResource("3_viy2n")
+drop_count = 7
+threat = 4
+level_min = 8
+level_max = 12
+id = &"enemy.wraith"
+display_name = "Freezing Wraith"
+description = "A drifting cold spirit that chills from afar."

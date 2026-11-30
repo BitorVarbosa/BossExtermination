@@ -1,0 +1,1027 @@
+[gd_resource type="Resource" script_class="SpawnTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/spawn_entry.gd" id="1"]
+[ext_resource type="Resource" path="res://data/entities/enemy_rat2.tres" id="2"]
+[ext_resource type="Resource" path="res://data/entities/enemy_adder.tres" id="3"]
+[ext_resource type="Resource" path="res://data/entities/enemy_goblin.tres" id="4"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gnoll.tres" id="5"]
+[ext_resource type="Resource" path="res://data/entities/enemy_corpse.tres" id="6"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ghoul.tres" id="7"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ogre2.tres" id="8"]
+[ext_resource type="Resource" path="res://data/entities/enemy_cyclops.tres" id="9"]
+[ext_resource type="Resource" path="res://data/entities/enemy_kobold.tres" id="10"]
+[ext_resource type="Resource" path="res://data/entities/enemy_wraith.tres" id="11"]
+[ext_resource type="Resource" path="res://data/entities/enemy_bat.tres" id="12"]
+[ext_resource type="Resource" path="res://data/entities/enemy_mushroom.tres" id="13"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ooze.tres" id="14"]
+[ext_resource type="Resource" path="res://data/entities/enemy_oklob.tres" id="15"]
+[ext_resource type="Resource" path="res://data/entities/enemy_mage2.tres" id="16"]
+[ext_resource type="Resource" path="res://data/entities/enemy_conjurer.tres" id="17"]
+[ext_resource type="Resource" path="res://data/entities/enemy_lich.tres" id="18"]
+[ext_resource type="Resource" path="res://data/entities/enemy_firedrake.tres" id="19"]
+[ext_resource type="Resource" path="res://data/entities/enemy_icedragon.tres" id="20"]
+[ext_resource type="Resource" path="res://data/entities/enemy_cacodemon.tres" id="21"]
+[ext_resource type="Resource" path="res://data/entities/enemy_necro.tres" id="22"]
+[ext_resource type="Resource" path="res://data/entities/enemy_priest.tres" id="23"]
+[ext_resource type="Resource" path="res://data/entities/enemy_imp.tres" id="24"]
+[ext_resource type="Resource" path="res://data/entities/enemy_trollzerk.tres" id="25"]
+[ext_resource type="Resource" path="res://data/entities/enemy_grey_rat.tres" id="26"]
+[ext_resource type="Resource" path="res://data/entities/enemy_green_rat.tres" id="27"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orange_rat.tres" id="28"]
+[ext_resource type="Resource" path="res://data/entities/enemy_quokka.tres" id="29"]
+[ext_resource type="Resource" path="res://data/entities/enemy_cave_bat.tres" id="30"]
+[ext_resource type="Resource" path="res://data/entities/enemy_fire_bat.tres" id="31"]
+[ext_resource type="Resource" path="res://data/entities/enemy_microbat.tres" id="32"]
+[ext_resource type="Resource" path="res://data/entities/enemy_megabat.tres" id="33"]
+[ext_resource type="Resource" path="res://data/entities/enemy_phase_bat.tres" id="34"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_newt.tres" id="35"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_gecko.tres" id="36"]
+[ext_resource type="Resource" path="res://data/entities/enemy_iguana.tres" id="37"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_lizard.tres" id="38"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_worm.tres" id="39"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_leech.tres" id="40"]
+[ext_resource type="Resource" path="res://data/entities/enemy_spiny_worm.tres" id="41"]
+[ext_resource type="Resource" path="res://data/entities/enemy_brain_worm.tres" id="42"]
+[ext_resource type="Resource" path="res://data/entities/enemy_rock_worm.tres" id="43"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_slug.tres" id="44"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_snail.tres" id="45"]
+[ext_resource type="Resource" path="res://data/entities/enemy_elephant_slug.tres" id="46"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_cockroach.tres" id="47"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_mite.tres" id="48"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_mosquito.tres" id="49"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_blowfly.tres" id="50"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_firefly.tres" id="51"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_centipede.tres" id="52"]
+[ext_resource type="Resource" path="res://data/entities/enemy_boring_beetle.tres" id="53"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_beetle.tres" id="54"]
+[ext_resource type="Resource" path="res://data/entities/enemy_boulder_beetle.tres" id="55"]
+[ext_resource type="Resource" path="res://data/entities/enemy_butterfly.tres" id="56"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_frog.tres" id="57"]
+[ext_resource type="Resource" path="res://data/entities/enemy_giant_toad.tres" id="58"]
+[ext_resource type="Resource" path="res://data/entities/enemy_spiny_frog.tres" id="59"]
+[ext_resource type="Resource" path="res://data/entities/enemy_blink_frog.tres" id="60"]
+[ext_resource type="Resource" path="res://data/entities/enemy_raven.tres" id="61"]
+[ext_resource type="Resource" path="res://data/entities/enemy_caustic_shrike.tres" id="62"]
+[ext_resource type="Resource" path="res://data/entities/enemy_sheep.tres" id="63"]
+[ext_resource type="Resource" path="res://data/entities/enemy_black_sheep.tres" id="64"]
+[ext_resource type="Resource" path="res://data/entities/enemy_jackal.tres" id="65"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hound.tres" id="66"]
+[ext_resource type="Resource" path="res://data/entities/enemy_war_dog.tres" id="67"]
+[ext_resource type="Resource" path="res://data/entities/enemy_wolf.tres" id="68"]
+[ext_resource type="Resource" path="res://data/entities/enemy_warg.tres" id="69"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hog.tres" id="70"]
+[ext_resource type="Resource" path="res://data/entities/enemy_black_bear.tres" id="71"]
+[ext_resource type="Resource" path="res://data/entities/enemy_brown_bear.tres" id="72"]
+[ext_resource type="Resource" path="res://data/entities/enemy_grizzly_bear.tres" id="73"]
+[ext_resource type="Resource" path="res://data/entities/enemy_yak.tres" id="74"]
+[ext_resource type="Resource" path="res://data/entities/enemy_elephant.tres" id="75"]
+[ext_resource type="Resource" path="res://data/entities/enemy_turtle.tres" id="76"]
+[ext_resource type="Resource" path="res://data/entities/enemy_snapping_turtle.tres" id="77"]
+[ext_resource type="Resource" path="res://data/entities/enemy_alligator_snapping_turtle.tres" id="78"]
+[ext_resource type="Resource" path="res://data/entities/enemy_crocodile.tres" id="79"]
+[ext_resource type="Resource" path="res://data/entities/enemy_alligator.tres" id="80"]
+[ext_resource type="Resource" path="res://data/entities/enemy_baby_alligator.tres" id="81"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ice_beast.tres" id="82"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hippogriff.tres" id="83"]
+[ext_resource type="Resource" path="res://data/entities/enemy_griffon.tres" id="84"]
+[ext_resource type="Resource" path="res://data/entities/enemy_raiju.tres" id="85"]
+[ext_resource type="Resource" path="res://data/entities/enemy_fire_crab.tres" id="86"]
+[ext_resource type="Resource" path="res://data/entities/enemy_holy_swine.tres" id="87"]
+[ext_resource type="Resource" path="res://data/entities/enemy_kobold_brute.tres" id="88"]
+[ext_resource type="Resource" path="res://data/entities/enemy_kobold_demonologist.tres" id="89"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hobgoblin.tres" id="90"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gnoll_sergeant.tres" id="91"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gnoll_shaman.tres" id="92"]
+[ext_resource type="Resource" path="res://data/entities/enemy_boggart.tres" id="93"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gnome.tres" id="94"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc.tres" id="95"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc_warrior.tres" id="96"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc_priest.tres" id="97"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc_wizard.tres" id="98"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc_knight.tres" id="99"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc_sorcerer.tres" id="100"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc_high_priest.tres" id="101"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deformed_orc.tres" id="102"]
+[ext_resource type="Resource" path="res://data/entities/enemy_brigand.tres" id="103"]
+[ext_resource type="Resource" path="res://data/entities/enemy_bandit.tres" id="104"]
+[ext_resource type="Resource" path="res://data/entities/enemy_wizard.tres" id="105"]
+[ext_resource type="Resource" path="res://data/entities/enemy_enchantress.tres" id="106"]
+[ext_resource type="Resource" path="res://data/entities/enemy_escaped_thrall.tres" id="107"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deformed_human.tres" id="108"]
+[ext_resource type="Resource" path="res://data/entities/enemy_vault_guard.tres" id="109"]
+[ext_resource type="Resource" path="res://data/entities/enemy_elf_scout.tres" id="110"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_fighter.tres" id="111"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_soldier.tres" id="112"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_knight.tres" id="113"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_summoner.tres" id="114"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deformed_elf.tres" id="115"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_dwarf.tres" id="116"]
+[ext_resource type="Resource" path="res://data/entities/enemy_dwarf.tres" id="117"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_dwarf_berserker.tres" id="118"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_dwarf_artificer.tres" id="119"]
+[ext_resource type="Resource" path="res://data/entities/enemy_two_headed_ogre.tres" id="120"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ogre_mage.tres" id="121"]
+[ext_resource type="Resource" path="res://data/entities/enemy_tengu.tres" id="122"]
+[ext_resource type="Resource" path="res://data/entities/enemy_tengu_warrior.tres" id="123"]
+[ext_resource type="Resource" path="res://data/entities/enemy_tengu_conjurer.tres" id="124"]
+[ext_resource type="Resource" path="res://data/entities/enemy_kenku.tres" id="125"]
+[ext_resource type="Resource" path="res://data/entities/enemy_formicid.tres" id="126"]
+[ext_resource type="Resource" path="res://data/entities/enemy_formicid_venom_mage.tres" id="127"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hell_hound.tres" id="128"]
+[ext_resource type="Resource" path="res://data/entities/enemy_polar_bear.tres" id="129"]
+[ext_resource type="Resource" path="res://data/entities/enemy_death_yak.tres" id="130"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hell_hog.tres" id="131"]
+[ext_resource type="Resource" path="res://data/entities/enemy_lava_worm.tres" id="132"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gigabat.tres" id="133"]
+[ext_resource type="Resource" path="res://data/entities/enemy_catoblepas.tres" id="134"]
+[ext_resource type="Resource" path="res://data/entities/enemy_manticore.tres" id="135"]
+[ext_resource type="Resource" path="res://data/entities/enemy_dire_elephant.tres" id="136"]
+[ext_resource type="Resource" path="res://data/entities/enemy_demonic_elephant.tres" id="137"]
+[ext_resource type="Resource" path="res://data/entities/enemy_sphinx.tres" id="138"]
+[ext_resource type="Resource" path="res://data/entities/enemy_orc_warlord.tres" id="139"]
+[ext_resource type="Resource" path="res://data/entities/enemy_vault_sentinel.tres" id="140"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hell_knight.tres" id="141"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ironheart_preserver.tres" id="142"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ironbrand_convoker.tres" id="143"]
+[ext_resource type="Resource" path="res://data/entities/enemy_vault_warden.tres" id="144"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hell_wizard.tres" id="145"]
+[ext_resource type="Resource" path="res://data/entities/enemy_death_knight.tres" id="146"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hellbinder.tres" id="147"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_blademaster.tres" id="148"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_high_priest.tres" id="149"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_demonologist.tres" id="150"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_master_archer.tres" id="151"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_death_mage.tres" id="152"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_sorcerer.tres" id="153"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_elf_annihilator.tres" id="154"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hill_giant.tres" id="155"]
+[ext_resource type="Resource" path="res://data/entities/enemy_deep_dwarf_death_knight.tres" id="156"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ettin.tres" id="157"]
+[ext_resource type="Resource" path="res://data/entities/enemy_stone_giant.tres" id="158"]
+[ext_resource type="Resource" path="res://data/entities/enemy_fire_giant.tres" id="159"]
+[ext_resource type="Resource" path="res://data/entities/enemy_frost_giant.tres" id="160"]
+[ext_resource type="Resource" path="res://data/entities/enemy_juggernaut.tres" id="161"]
+[ext_resource type="Resource" path="res://data/entities/enemy_titan.tres" id="162"]
+[ext_resource type="Resource" path="res://data/entities/enemy_tengu_reaver.tres" id="163"]
+[ext_resource type="Resource" path="res://data/entities/enemy_minotaur.tres" id="164"]
+[ext_resource type="Resource" path="res://data/entities/enemy_demonspawn.tres" id="165"]
+[ext_resource type="Resource" path="res://data/entities/enemy_putrid_demonspawn.tres" id="166"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gelid_demonspawn.tres" id="167"]
+[ext_resource type="Resource" path="res://data/entities/enemy_infernal_demonspawn.tres" id="168"]
+[ext_resource type="Resource" path="res://data/entities/enemy_torturous_demonspawn.tres" id="169"]
+[ext_resource type="Resource" path="res://data/entities/enemy_monstrous_demonspawn.tres" id="170"]
+[ext_resource type="Resource" path="res://data/entities/enemy_blood_saint.tres" id="171"]
+[ext_resource type="Resource" path="res://data/entities/enemy_corrupter.tres" id="172"]
+[ext_resource type="Resource" path="res://data/entities/enemy_black_sun.tres" id="173"]
+[ext_resource type="Resource" path="res://data/entities/enemy_chaos_champion.tres" id="174"]
+[ext_resource type="Resource" path="res://data/entities/enemy_warmonger.tres" id="175"]
+[ext_resource type="Resource" path="res://data/entities/prop_chest.tres" id="176"]
+[ext_resource type="Script" path="res://scripts/core/defs/structure_entry.gd" id="177"]
+[ext_resource type="Resource" path="res://data/dungeon/structure_shrine.tres" id="178"]
+[ext_resource type="Script" path="res://scripts/core/defs/spawn_table.gd" id="179"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("1")
+template = ExtResource("2")
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("1")
+template = ExtResource("3")
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("1")
+template = ExtResource("4")
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("1")
+template = ExtResource("5")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("1")
+template = ExtResource("6")
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("1")
+template = ExtResource("7")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("1")
+template = ExtResource("8")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("1")
+template = ExtResource("9")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("1")
+template = ExtResource("10")
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("1")
+template = ExtResource("11")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_11"]
+script = ExtResource("1")
+template = ExtResource("12")
+
+[sub_resource type="Resource" id="Resource_12"]
+script = ExtResource("1")
+template = ExtResource("13")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_13"]
+script = ExtResource("1")
+template = ExtResource("14")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_14"]
+script = ExtResource("1")
+template = ExtResource("15")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_15"]
+script = ExtResource("1")
+template = ExtResource("16")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_16"]
+script = ExtResource("1")
+template = ExtResource("17")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_17"]
+script = ExtResource("1")
+template = ExtResource("18")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_18"]
+script = ExtResource("1")
+template = ExtResource("19")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_19"]
+script = ExtResource("1")
+template = ExtResource("20")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_20"]
+script = ExtResource("1")
+template = ExtResource("21")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_21"]
+script = ExtResource("1")
+template = ExtResource("22")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_22"]
+script = ExtResource("1")
+template = ExtResource("23")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_23"]
+script = ExtResource("1")
+template = ExtResource("24")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_24"]
+script = ExtResource("1")
+template = ExtResource("25")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_25"]
+script = ExtResource("1")
+template = ExtResource("26")
+
+[sub_resource type="Resource" id="Resource_26"]
+script = ExtResource("1")
+template = ExtResource("27")
+
+[sub_resource type="Resource" id="Resource_27"]
+script = ExtResource("1")
+template = ExtResource("28")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_28"]
+script = ExtResource("1")
+template = ExtResource("29")
+
+[sub_resource type="Resource" id="Resource_29"]
+script = ExtResource("1")
+template = ExtResource("30")
+
+[sub_resource type="Resource" id="Resource_30"]
+script = ExtResource("1")
+template = ExtResource("31")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_31"]
+script = ExtResource("1")
+template = ExtResource("32")
+
+[sub_resource type="Resource" id="Resource_32"]
+script = ExtResource("1")
+template = ExtResource("33")
+
+[sub_resource type="Resource" id="Resource_33"]
+script = ExtResource("1")
+template = ExtResource("34")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_34"]
+script = ExtResource("1")
+template = ExtResource("35")
+
+[sub_resource type="Resource" id="Resource_35"]
+script = ExtResource("1")
+template = ExtResource("36")
+
+[sub_resource type="Resource" id="Resource_36"]
+script = ExtResource("1")
+template = ExtResource("37")
+
+[sub_resource type="Resource" id="Resource_37"]
+script = ExtResource("1")
+template = ExtResource("38")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_38"]
+script = ExtResource("1")
+template = ExtResource("39")
+
+[sub_resource type="Resource" id="Resource_39"]
+script = ExtResource("1")
+template = ExtResource("40")
+
+[sub_resource type="Resource" id="Resource_40"]
+script = ExtResource("1")
+template = ExtResource("41")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_41"]
+script = ExtResource("1")
+template = ExtResource("42")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_42"]
+script = ExtResource("1")
+template = ExtResource("43")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_43"]
+script = ExtResource("1")
+template = ExtResource("44")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_44"]
+script = ExtResource("1")
+template = ExtResource("45")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_45"]
+script = ExtResource("1")
+template = ExtResource("46")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_46"]
+script = ExtResource("1")
+template = ExtResource("47")
+
+[sub_resource type="Resource" id="Resource_47"]
+script = ExtResource("1")
+template = ExtResource("48")
+
+[sub_resource type="Resource" id="Resource_48"]
+script = ExtResource("1")
+template = ExtResource("49")
+
+[sub_resource type="Resource" id="Resource_49"]
+script = ExtResource("1")
+template = ExtResource("50")
+
+[sub_resource type="Resource" id="Resource_50"]
+script = ExtResource("1")
+template = ExtResource("51")
+
+[sub_resource type="Resource" id="Resource_51"]
+script = ExtResource("1")
+template = ExtResource("52")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_52"]
+script = ExtResource("1")
+template = ExtResource("53")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_53"]
+script = ExtResource("1")
+template = ExtResource("54")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_54"]
+script = ExtResource("1")
+template = ExtResource("55")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_55"]
+script = ExtResource("1")
+template = ExtResource("56")
+
+[sub_resource type="Resource" id="Resource_56"]
+script = ExtResource("1")
+template = ExtResource("57")
+
+[sub_resource type="Resource" id="Resource_57"]
+script = ExtResource("1")
+template = ExtResource("58")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_58"]
+script = ExtResource("1")
+template = ExtResource("59")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_59"]
+script = ExtResource("1")
+template = ExtResource("60")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_60"]
+script = ExtResource("1")
+template = ExtResource("61")
+
+[sub_resource type="Resource" id="Resource_61"]
+script = ExtResource("1")
+template = ExtResource("62")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_62"]
+script = ExtResource("1")
+template = ExtResource("63")
+
+[sub_resource type="Resource" id="Resource_63"]
+script = ExtResource("1")
+template = ExtResource("64")
+
+[sub_resource type="Resource" id="Resource_64"]
+script = ExtResource("1")
+template = ExtResource("65")
+
+[sub_resource type="Resource" id="Resource_65"]
+script = ExtResource("1")
+template = ExtResource("66")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_66"]
+script = ExtResource("1")
+template = ExtResource("67")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_67"]
+script = ExtResource("1")
+template = ExtResource("68")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_68"]
+script = ExtResource("1")
+template = ExtResource("69")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_69"]
+script = ExtResource("1")
+template = ExtResource("70")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_70"]
+script = ExtResource("1")
+template = ExtResource("71")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_71"]
+script = ExtResource("1")
+template = ExtResource("72")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_72"]
+script = ExtResource("1")
+template = ExtResource("73")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_73"]
+script = ExtResource("1")
+template = ExtResource("74")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_74"]
+script = ExtResource("1")
+template = ExtResource("75")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_75"]
+script = ExtResource("1")
+template = ExtResource("76")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_76"]
+script = ExtResource("1")
+template = ExtResource("77")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_77"]
+script = ExtResource("1")
+template = ExtResource("78")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_78"]
+script = ExtResource("1")
+template = ExtResource("79")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_79"]
+script = ExtResource("1")
+template = ExtResource("80")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_80"]
+script = ExtResource("1")
+template = ExtResource("81")
+
+[sub_resource type="Resource" id="Resource_81"]
+script = ExtResource("1")
+template = ExtResource("82")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_82"]
+script = ExtResource("1")
+template = ExtResource("83")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_83"]
+script = ExtResource("1")
+template = ExtResource("84")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_84"]
+script = ExtResource("1")
+template = ExtResource("85")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_85"]
+script = ExtResource("1")
+template = ExtResource("86")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_86"]
+script = ExtResource("1")
+template = ExtResource("87")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_87"]
+script = ExtResource("1")
+template = ExtResource("88")
+
+[sub_resource type="Resource" id="Resource_88"]
+script = ExtResource("1")
+template = ExtResource("89")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_89"]
+script = ExtResource("1")
+template = ExtResource("90")
+
+[sub_resource type="Resource" id="Resource_90"]
+script = ExtResource("1")
+template = ExtResource("91")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_91"]
+script = ExtResource("1")
+template = ExtResource("92")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_92"]
+script = ExtResource("1")
+template = ExtResource("93")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_93"]
+script = ExtResource("1")
+template = ExtResource("94")
+
+[sub_resource type="Resource" id="Resource_94"]
+script = ExtResource("1")
+template = ExtResource("95")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_95"]
+script = ExtResource("1")
+template = ExtResource("96")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_96"]
+script = ExtResource("1")
+template = ExtResource("97")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_97"]
+script = ExtResource("1")
+template = ExtResource("98")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_98"]
+script = ExtResource("1")
+template = ExtResource("99")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_99"]
+script = ExtResource("1")
+template = ExtResource("100")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_100"]
+script = ExtResource("1")
+template = ExtResource("101")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_101"]
+script = ExtResource("1")
+template = ExtResource("102")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_102"]
+script = ExtResource("1")
+template = ExtResource("103")
+
+[sub_resource type="Resource" id="Resource_103"]
+script = ExtResource("1")
+template = ExtResource("104")
+
+[sub_resource type="Resource" id="Resource_104"]
+script = ExtResource("1")
+template = ExtResource("105")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_105"]
+script = ExtResource("1")
+template = ExtResource("106")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_106"]
+script = ExtResource("1")
+template = ExtResource("107")
+
+[sub_resource type="Resource" id="Resource_107"]
+script = ExtResource("1")
+template = ExtResource("108")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_108"]
+script = ExtResource("1")
+template = ExtResource("109")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_109"]
+script = ExtResource("1")
+template = ExtResource("110")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_110"]
+script = ExtResource("1")
+template = ExtResource("111")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_111"]
+script = ExtResource("1")
+template = ExtResource("112")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_112"]
+script = ExtResource("1")
+template = ExtResource("113")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_113"]
+script = ExtResource("1")
+template = ExtResource("114")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_114"]
+script = ExtResource("1")
+template = ExtResource("115")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_115"]
+script = ExtResource("1")
+template = ExtResource("116")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_116"]
+script = ExtResource("1")
+template = ExtResource("117")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_117"]
+script = ExtResource("1")
+template = ExtResource("118")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_118"]
+script = ExtResource("1")
+template = ExtResource("119")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_119"]
+script = ExtResource("1")
+template = ExtResource("120")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_120"]
+script = ExtResource("1")
+template = ExtResource("121")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_121"]
+script = ExtResource("1")
+template = ExtResource("122")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_122"]
+script = ExtResource("1")
+template = ExtResource("123")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_123"]
+script = ExtResource("1")
+template = ExtResource("124")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_124"]
+script = ExtResource("1")
+template = ExtResource("125")
+weight = 0.8653846153846154
+
+[sub_resource type="Resource" id="Resource_125"]
+script = ExtResource("1")
+template = ExtResource("126")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_126"]
+script = ExtResource("1")
+template = ExtResource("127")
+weight = 0.38235294117647056
+
+[sub_resource type="Resource" id="Resource_127"]
+script = ExtResource("1")
+template = ExtResource("128")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_128"]
+script = ExtResource("1")
+template = ExtResource("129")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_129"]
+script = ExtResource("1")
+template = ExtResource("130")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_130"]
+script = ExtResource("1")
+template = ExtResource("131")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_131"]
+script = ExtResource("1")
+template = ExtResource("132")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_132"]
+script = ExtResource("1")
+template = ExtResource("133")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_133"]
+script = ExtResource("1")
+template = ExtResource("134")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_134"]
+script = ExtResource("1")
+template = ExtResource("135")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_135"]
+script = ExtResource("1")
+template = ExtResource("136")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_136"]
+script = ExtResource("1")
+template = ExtResource("137")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_137"]
+script = ExtResource("1")
+template = ExtResource("138")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_138"]
+script = ExtResource("1")
+template = ExtResource("139")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_139"]
+script = ExtResource("1")
+template = ExtResource("140")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_140"]
+script = ExtResource("1")
+template = ExtResource("141")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_141"]
+script = ExtResource("1")
+template = ExtResource("142")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_142"]
+script = ExtResource("1")
+template = ExtResource("143")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_143"]
+script = ExtResource("1")
+template = ExtResource("144")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_144"]
+script = ExtResource("1")
+template = ExtResource("145")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_145"]
+script = ExtResource("1")
+template = ExtResource("146")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_146"]
+script = ExtResource("1")
+template = ExtResource("147")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_147"]
+script = ExtResource("1")
+template = ExtResource("148")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_148"]
+script = ExtResource("1")
+template = ExtResource("149")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_149"]
+script = ExtResource("1")
+template = ExtResource("150")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_150"]
+script = ExtResource("1")
+template = ExtResource("151")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_151"]
+script = ExtResource("1")
+template = ExtResource("152")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_152"]
+script = ExtResource("1")
+template = ExtResource("153")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_153"]
+script = ExtResource("1")
+template = ExtResource("154")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_154"]
+script = ExtResource("1")
+template = ExtResource("155")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_155"]
+script = ExtResource("1")
+template = ExtResource("156")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_156"]
+script = ExtResource("1")
+template = ExtResource("157")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_157"]
+script = ExtResource("1")
+template = ExtResource("158")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_158"]
+script = ExtResource("1")
+template = ExtResource("159")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_159"]
+script = ExtResource("1")
+template = ExtResource("160")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_160"]
+script = ExtResource("1")
+template = ExtResource("161")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_161"]
+script = ExtResource("1")
+template = ExtResource("162")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_162"]
+script = ExtResource("1")
+template = ExtResource("163")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_163"]
+script = ExtResource("1")
+template = ExtResource("164")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_164"]
+script = ExtResource("1")
+template = ExtResource("165")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_165"]
+script = ExtResource("1")
+template = ExtResource("166")
+weight = 0.23809523809523808
+
+[sub_resource type="Resource" id="Resource_166"]
+script = ExtResource("1")
+template = ExtResource("167")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_167"]
+script = ExtResource("1")
+template = ExtResource("168")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_168"]
+script = ExtResource("1")
+template = ExtResource("169")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_169"]
+script = ExtResource("1")
+template = ExtResource("170")
+weight = 0.06521739130434782
+
+[sub_resource type="Resource" id="Resource_170"]
+script = ExtResource("1")
+template = ExtResource("171")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_171"]
+script = ExtResource("1")
+template = ExtResource("172")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_172"]
+script = ExtResource("1")
+template = ExtResource("173")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_173"]
+script = ExtResource("1")
+template = ExtResource("174")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_174"]
+script = ExtResource("1")
+template = ExtResource("175")
+weight = 0.05555555555555555
+
+[sub_resource type="Resource" id="Resource_175"]
+script = ExtResource("177")
+structure = ExtResource("178")
+
+[resource]
+script = ExtResource("179")
+enemies = Array[ExtResource("1")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_7"), SubResource("Resource_8"), SubResource("Resource_9"), SubResource("Resource_10"), SubResource("Resource_11"), SubResource("Resource_12"), SubResource("Resource_13"), SubResource("Resource_14"), SubResource("Resource_15"), SubResource("Resource_16"), SubResource("Resource_17"), SubResource("Resource_18"), SubResource("Resource_19"), SubResource("Resource_20"), SubResource("Resource_21"), SubResource("Resource_22"), SubResource("Resource_23"), SubResource("Resource_24"), SubResource("Resource_25"), SubResource("Resource_26"), SubResource("Resource_27"), SubResource("Resource_28"), SubResource("Resource_29"), SubResource("Resource_30"), SubResource("Resource_31"), SubResource("Resource_32"), SubResource("Resource_33"), SubResource("Resource_34"), SubResource("Resource_35"), SubResource("Resource_36"), SubResource("Resource_37"), SubResource("Resource_38"), SubResource("Resource_39"), SubResource("Resource_40"), SubResource("Resource_41"), SubResource("Resource_42"), SubResource("Resource_43"), SubResource("Resource_44"), SubResource("Resource_45"), SubResource("Resource_46"), SubResource("Resource_47"), SubResource("Resource_48"), SubResource("Resource_49"), SubResource("Resource_50"), SubResource("Resource_51"), SubResource("Resource_52"), SubResource("Resource_53"), SubResource("Resource_54"), SubResource("Resource_55"), SubResource("Resource_56"), SubResource("Resource_57"), SubResource("Resource_58"), SubResource("Resource_59"), SubResource("Resource_60"), SubResource("Resource_61"), SubResource("Resource_62"), SubResource("Resource_63"), SubResource("Resource_64"), SubResource("Resource_65"), SubResource("Resource_66"), SubResource("Resource_67"), SubResource("Resource_68"), SubResource("Resource_69"), SubResource("Resource_70"), SubResource("Resource_71"), SubResource("Resource_72"), SubResource("Resource_73"), SubResource("Resource_74"), SubResource("Resource_75"), SubResource("Resource_76"), SubResource("Resource_77"), SubResource("Resource_78"), SubResource("Resource_79"), SubResource("Resource_80"), SubResource("Resource_81"), SubResource("Resource_82"), SubResource("Resource_83"), SubResource("Resource_84"), SubResource("Resource_85"), SubResource("Resource_86"), SubResource("Resource_87"), SubResource("Resource_88"), SubResource("Resource_89"), SubResource("Resource_90"), SubResource("Resource_91"), SubResource("Resource_92"), SubResource("Resource_93"), SubResource("Resource_94"), SubResource("Resource_95"), SubResource("Resource_96"), SubResource("Resource_97"), SubResource("Resource_98"), SubResource("Resource_99"), SubResource("Resource_100"), SubResource("Resource_101"), SubResource("Resource_102"), SubResource("Resource_103"), SubResource("Resource_104"), SubResource("Resource_105"), SubResource("Resource_106"), SubResource("Resource_107"), SubResource("Resource_108"), SubResource("Resource_109"), SubResource("Resource_110"), SubResource("Resource_111"), SubResource("Resource_112"), SubResource("Resource_113"), SubResource("Resource_114"), SubResource("Resource_115"), SubResource("Resource_116"), SubResource("Resource_117"), SubResource("Resource_118"), SubResource("Resource_119"), SubResource("Resource_120"), SubResource("Resource_121"), SubResource("Resource_122"), SubResource("Resource_123"), SubResource("Resource_124"), SubResource("Resource_125"), SubResource("Resource_126"), SubResource("Resource_127"), SubResource("Resource_128"), SubResource("Resource_129"), SubResource("Resource_130"), SubResource("Resource_131"), SubResource("Resource_132"), SubResource("Resource_133"), SubResource("Resource_134"), SubResource("Resource_135"), SubResource("Resource_136"), SubResource("Resource_137"), SubResource("Resource_138"), SubResource("Resource_139"), SubResource("Resource_140"), SubResource("Resource_141"), SubResource("Resource_142"), SubResource("Resource_143"), SubResource("Resource_144"), SubResource("Resource_145"), SubResource("Resource_146"), SubResource("Resource_147"), SubResource("Resource_148"), SubResource("Resource_149"), SubResource("Resource_150"), SubResource("Resource_151"), SubResource("Resource_152"), SubResource("Resource_153"), SubResource("Resource_154"), SubResource("Resource_155"), SubResource("Resource_156"), SubResource("Resource_157"), SubResource("Resource_158"), SubResource("Resource_159"), SubResource("Resource_160"), SubResource("Resource_161"), SubResource("Resource_162"), SubResource("Resource_163"), SubResource("Resource_164"), SubResource("Resource_165"), SubResource("Resource_166"), SubResource("Resource_167"), SubResource("Resource_168"), SubResource("Resource_169"), SubResource("Resource_170"), SubResource("Resource_171"), SubResource("Resource_172"), SubResource("Resource_173"), SubResource("Resource_174")])
+chest_template = ExtResource("176")
+structures = Array[ExtResource("177")]([SubResource("Resource_175")])
+structure_chance_per_room = 0.25

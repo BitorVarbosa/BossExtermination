@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_lnnxv"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_skirmisher.tres" id="2_5s4fj"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_6umvv"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_bqsa0"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_rock.tres" id="5_d80yq"]
+[ext_resource type="Resource" path="res://data/entities/kind_kobold.tres" id="6_8s18y"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_l74x7"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_4kcpa"]
+[ext_resource type="Resource" path="res://data/stats/statblock_kobold.tres" id="9_gipb8"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/big_kobold_new.png" id="10_fbflc"]
+
+[resource]
+script = ExtResource("8_4kcpa")
+kind = ExtResource("6_8s18y")
+texture = ExtResource("10_fbflc")
+stat_block = ExtResource("9_gipb8")
+basic_skill = ExtResource("1_lnnxv")
+innate_skills = Array[ExtResource("4_bqsa0")]([ExtResource("5_d80yq")])
+behavior = ExtResource("2_5s4fj")
+xp_reward = 9
+drop_item = ExtResource("3_6umvv")
+drop_count = 4
+threat = 3
+level_min = 2
+level_max = 6
+id = &"enemy.kobold"
+display_name = "Kobold Slinger"
+description = "A cowardly kobold that pelts you and retreats."

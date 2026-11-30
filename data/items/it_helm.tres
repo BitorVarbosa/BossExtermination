@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/head/iron_1.png" id="1_tiu3m"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_c4sq4"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_t4vqc"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_e3wx5"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_f5f8r"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_l4ug3"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_6kqvk"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/headgear/helmet_1.png" id="8_u8g2k"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_w0orx"]
+
+[sub_resource type="Resource" id="Resource_3rhgq"]
+script = ExtResource("5_f5f8r")
+stat = ExtResource("6_l4ug3")
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_f5f8r")
+stat = ExtResource("m17_armour")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_pcfef"]
+script = ExtResource("7_6kqvk")
+requirement_attribute = 1
+health_basis = 4.0
+category = 4
+granted_stats = Array[ExtResource("5_f5f8r")]([SubResource("Resource_3rhgq"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("9_w0orx")
+type_name = "Helmet"
+category = 2
+value = 18
+doll_texture = ExtResource("1_tiu3m")
+facets = Array[ExtResource("2_c4sq4")]([SubResource("Resource_pcfef")])
+id = &"it.helm"
+display_name = "Iron Helmet"
+description = "A plain, solid iron helm."
+icon = ExtResource("8_u8g2k")

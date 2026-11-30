@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sparks"
+count = Vector2i(6, 10)
+speed = Vector2(70, 130)
+spread = 70
+gravity = 120
+drag = 3
+life = Vector2(0.15, 0.25)
+radius = 2
+colors = PackedColorArray(1, 1, 1, 1, 0.9412, 0.8118, 0.4863, 1, 0.7216, 0.5412, 0.2431, 1)

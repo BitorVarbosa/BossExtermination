@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_dceix"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_s87ga"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_l8pqq"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="4_mc8v4"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="5_7kbie"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="6_cuuye"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_glm62"]
+
+[sub_resource type="Resource" id="Resource_3obsh"]
+script = ExtResource("3_l8pqq")
+element = ExtResource("4_mc8v4")
+value = 0.8
+
+[sub_resource type="Resource" id="Resource_8ojox"]
+script = ExtResource("6_cuuye")
+stat = ExtResource("1_dceix")
+value = 24.0
+
+[sub_resource type="Resource" id="Resource_xf7ga"]
+script = ExtResource("6_cuuye")
+stat = ExtResource("2_s87ga")
+
+[sub_resource type="Resource" id="Resource_3bqk7"]
+script = ExtResource("6_cuuye")
+stat = ExtResource("7_glm62")
+
+[resource]
+script = ExtResource("5_7kbie")
+stats = Array[ExtResource("6_cuuye")]([SubResource("Resource_8ojox"), SubResource("Resource_xf7ga"), SubResource("Resource_3bqk7")])
+resistances = Array[ExtResource("3_l8pqq")]([SubResource("Resource_3obsh")])
+max_health_stat = ExtResource("1_dceix")
+max_mana_stat = ExtResource("2_s87ga")
+id = &"statblock.mushroom"
+display_name = "Wandering Mushroom"

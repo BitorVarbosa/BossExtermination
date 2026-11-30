@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_gula3"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_0st4t"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_hxkgd"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="4_c4k47"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="5_5xkm5"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="6_e4p4b"]
+
+[sub_resource type="Resource" id="Resource_ao60x"]
+script = ExtResource("5_5xkm5")
+stat = ExtResource("1_gula3")
+value = 40.0
+
+[sub_resource type="Resource" id="Resource_s5o36"]
+script = ExtResource("5_5xkm5")
+stat = ExtResource("2_0st4t")
+
+[sub_resource type="Resource" id="Resource_l4838"]
+script = ExtResource("5_5xkm5")
+stat = ExtResource("6_e4p4b")
+
+[resource]
+script = ExtResource("4_c4k47")
+stats = Array[ExtResource("5_5xkm5")]([SubResource("Resource_ao60x"), SubResource("Resource_s5o36"), SubResource("Resource_l4838")])
+max_health_stat = ExtResource("1_gula3")
+max_mana_stat = ExtResource("2_0st4t")
+id = &"statblock.trollzerk"
+display_name = "Troll Berserker"

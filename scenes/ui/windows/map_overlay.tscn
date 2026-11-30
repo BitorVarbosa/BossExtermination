@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/windows/map_overlay.gd" id="1_overlay"]
+[ext_resource type="Script" path="res://scripts/ui/framework/key_cap.gd" id="2_keycap"]
+
+[node name="MapOverlay" type="PanelContainer"]
+offset_right = 624.0
+offset_bottom = 512.0
+mouse_filter = 0
+theme_type_variation = &"WindowPanel"
+script = ExtResource("1_overlay")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"StackColumn"
+
+[node name="TitleBar" type="PanelContainer" parent="Column"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowTitleBarFocused"
+
+[node name="TitleLine" type="Control" parent="Column/TitleBar"]
+custom_minimum_size = Vector2(0, 11)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleRow" type="HBoxContainer" parent="Column/TitleBar/TitleLine"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"GapRow"
+
+[node name="Title" type="Label" parent="Column/TitleBar/TitleLine/TitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"WindowTitleLabelFocused"
+text = "MAP"
+uppercase = true
+
+[node name="Key" type="Label" parent="Column/TitleBar/TitleLine/TitleRow"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"KeyCap"
+text = "M"
+script = ExtResource("2_keycap")
+action = &"toggle_map"
+
+[node name="Body" type="MarginContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"WindowBody"
+
+[node name="Rows" type="VBoxContainer" parent="Column/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GapColumn"
+
+[node name="Row" type="HBoxContainer" parent="Column/Body/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ButtonRow"
+
+[node name="Map" type="Control" parent="Column/Body/Rows/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(448, 448)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_default_cursor_shape = 2
+
+[node name="Legend" type="VBoxContainer" parent="Column/Body/Rows/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GapColumn"
+
+[node name="Footer" type="Label" parent="Column/Body/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MicroLabel"
+uppercase = true

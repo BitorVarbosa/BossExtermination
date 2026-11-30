@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_acidtouch.tres" id="1_vfphi"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_wanderer.tres" id="2_coytn"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_kfbdu"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_8lnyd"]
+[ext_resource type="Resource" path="res://data/entities/kind_ooze.tres" id="5_o7yvx"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_olc7l"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_k3d7u"]
+[ext_resource type="Resource" path="res://data/stats/statblock_ooze.tres" id="8_pegqa"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/brown_ooze.png" id="9_tv4gv"]
+
+[resource]
+script = ExtResource("7_k3d7u")
+kind = ExtResource("5_o7yvx")
+texture = ExtResource("9_tv4gv")
+stat_block = ExtResource("8_pegqa")
+basic_skill = ExtResource("1_vfphi")
+behavior = ExtResource("2_coytn")
+xp_reward = 13
+drop_item = ExtResource("3_kfbdu")
+drop_count = 4
+threat = 4
+level_min = 6
+level_max = 10
+id = &"enemy.ooze"
+display_name = "Brown Ooze"
+description = "A creeping sludge that dissolves what it touches."

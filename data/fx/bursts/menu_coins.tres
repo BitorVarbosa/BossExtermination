@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"menu_coins"
+count = Vector2i(3, 12)
+size = 2
+speed = Vector2(40, 80)
+spread = 120
+radius = 4
+shape = &"disc"
+homing = true
+pick_colors = true
+colors = PackedColorArray(1, 0.8863, 0.4784, 1, 0.9412, 0.8118, 0.4863, 1)

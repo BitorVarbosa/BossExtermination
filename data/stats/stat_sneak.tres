@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+short_name = "SNK"
+min_value = 0.0
+id = &"stat.sneak"
+display_name = "Sneak Damage"
+description = "Added to the damage factor of your sneak attacks."

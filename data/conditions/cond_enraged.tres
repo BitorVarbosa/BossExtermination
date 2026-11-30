@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ConditionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/condition_effect.gd" id="1_lclov"]
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/stat_modifier_condition_effect.gd" id="2_gttyy"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="3_el55e"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/enchantment/berserker_rage_new.png" id="4_too2s"]
+[ext_resource type="Script" path="res://scripts/core/defs/condition_def.gd" id="5_a4lka"]
+[ext_resource type="Texture2D" path="res://assets/dcss/misc/brands/top_right/might.png" id="badge_1"]
+
+[sub_resource type="Resource" id="Resource_8lcbb"]
+script = ExtResource("2_gttyy")
+stat = ExtResource("3_el55e")
+value_per_stack = 4.0
+
+[resource]
+script = ExtResource("5_a4lka")
+decay = 0
+effects = Array[ExtResource("1_lclov")]([SubResource("Resource_8lcbb")])
+color = Color(1, 0.35, 0.29, 1)
+is_harmful = false
+id = &"cond.enraged"
+display_name = "Enraged"
+description = "Lost in a blind, howling fury."
+icon = ExtResource("4_too2s")
+badge = ExtResource("badge_1")

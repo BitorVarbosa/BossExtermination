@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_2n4o6"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_p6ajr"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/respec_facet.gd" id="3_8p6nu"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/potion/purple_red.png" id="4_rjl82"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="5_64mgy"]
+
+[sub_resource type="Resource" id="Resource_4ifs2"]
+script = ExtResource("2_p6ajr")
+max_stack = 3
+
+[sub_resource type="Resource" id="Resource_ifuto"]
+script = ExtResource("3_8p6nu")
+
+[resource]
+script = ExtResource("5_64mgy")
+rarity = 1
+type_name = "Potion"
+category = 5
+value = 60
+facets = Array[ExtResource("1_2n4o6")]([SubResource("Resource_4ifs2"), SubResource("Resource_ifuto")])
+id = &"it.respec2"
+display_name = "Potion of Respec"
+description = "A murky draught of forgetting."
+icon = ExtResource("4_rjl82")

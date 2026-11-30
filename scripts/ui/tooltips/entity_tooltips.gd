@@ -1,0 +1,725 @@
+class_name EntityTooltips
+extends RefCounted
+## Tooltips of things on the map (UI_DESIGN 5.6.4, 5.6.7; DECISIONS G26, G28, G30, G6, S3): enemies (awareness and
+## distance, HP, the threat next turn, attacks predicted against the hero, resistances, condition chips, the click
+## hint), item piles, stairs, the exit door, chests, the stash chest, corpses and pillars, plus the awareness and
+## behaviour sentences Inspect reuses. The caller anchors a world tooltip to the cell (placement WORLD,
+## TooltipContent.anchor_rect). Never instantiated.
+##
+## Every number is the core's: the threat from RunQueries.threat_of (6.11), attack damage from DamageService.preview
+## against the hero (after the hero's resistances and Guard), XP from Experience.gain_for. Nothing the player has not
+## seen is revealed (a chest's loot stays hidden, G30).
+
+## Addition: the awareness word of an enemy that hunts the hero.
+const AWARE_HUNTING := "Hunting you"
+## Addition: the awareness word of an enemy that lost track of the hero.
+const AWARE_SEARCHING := "Searching"
+## Addition: the awareness word of an enemy that has not noticed the hero.
+const AWARE_UNAWARE := "Unaware"
+## Addition (UI_DESIGN 22.4): the awareness word of an unaware enemy that glimpsed a sneaking party member.
+const AWARE_SUSPICIOUS := "Suspicious"
+## Addition: the stash chest's hint outside a stash session (5.6.7): a bump opens it, and the bump is a turn (G20).
+const STASH_BUMP_HINT := "Bump it to open (1 turn)."
+## Addition (milestone 22 step 2; DECISIONS LV11; UI_DESIGN 34.5): the exit door tooltip's line, every time.
+const EXIT_LINE := "Leave here, on any floor, to end the run and keep your loot and XP."
+## Addition: the stash chest's hint during its session (G24): using it shows the Stash tab for free
+## (WorldInput.show_open_stash, the HUD chip's "Show the stash"; wave 5).
+const STASH_SHOW_HINT := "Use it to show the stash (free)."
+## Addition (UI_DESIGN 25.3): the subtitle of an encounter's tooltip.
+const ENCOUNTER_SUBTITLE := "ENCOUNTER"
+## Addition (UI_DESIGN 25.3): the footer of an unused encounter's tooltip.
+const ENCOUNTER_FOOTER := "[E] BESIDE IT OPENS THE WINDOW"
+## Addition (UI_DESIGN 26.3): the subtitle of a champion door's tooltip.
+const CHAMPION_SUBTITLE := "CHAMPION ROOM"
+## Addition (UI_DESIGN 26.3): the footer of an unopened champion door's tooltip.
+const CHAMPION_FOOTER := "[E] IN FRONT OF IT OPENS THE WINDOW"
+## Addition (DECISIONS CH24): an open champion door's title and line.
+const OPEN_DOOR_TITLE := "An open door"
+const OPEN_DOOR_LINE := "The champion's room lies beyond."
+## Addition (UI_DESIGN 30.2): the subtitle of a found trap's tooltip.
+const TRAP_SUBTITLE := "TRAP"
+## Addition (UI_DESIGN 30.2, DECISIONS FR10): who sets a found trap off, the last line of its tooltip and Inspect.
+const TRAP_PARTY_LINE := "Your party steps over it. A hunting enemy will not."
+## Addition (UI_DESIGN 26.4): the champion chip's word, and the champion's tooltip footer.
+const CHAMPION_CHIP := "Champion"
+## Addition (milestone 22 step 3): a boss's line starts with it.
+const BOSS_CHIP := "Boss"
+const CHAMPION_HOARD_FOOTER := "ITS HOARD DROPS WHEN IT DIES"
+## Addition (UI_DESIGN 28.1): an enemy's tier, and a thorny kind's passive line.
+const TIER_TEXT := "Tier %d"
+const THORNY_LINE := "Thorny: %d back to melee"
+## Addition (UI_DESIGN 34.2; DECISIONS LV6): the line under an unknown enemy's HP row ("Lv ??": more than 10 levels
+## above the hero).
+const FAR_BEYOND_LINE := "Far beyond you."
+
+## One sentence per behaviour script (UI_DESIGN 4.13), keyed by the behaviour's class name.
+const BEHAVIOURS := {
+	&"ChaserBehavior": "Chaser: closes in and fights in melee.",
+	&"SkirmisherBehavior": "Skirmisher: keeps its distance and shoots; fights back when cornered.",
+	&"WandererBehavior": "Wanderer: wanders and bites what it meets.",
+	&"SentryBehavior": "Sentry: never moves; spits at anything in sight.",
+	&"RangedCasterBehavior": "Ranged caster: casts from range and holds position while its spell recharges.",
+	&"SummonerBehavior": "Summoner: raises the dead to fight for it; its minions give no reward.",
+	&"HealerBehavior": "Healer: heals its wounded allies first.",
+	&"TeleporterBehavior": "Teleporter: blinks next to you.",
+	&"BerserkerBehavior": "Berserker: enrages below half health: +4 Attack.",
+	&"SupporterBehavior": "Supporter: strengthens its allies, then fights.",
+	&"LurkerBehavior": "Lurker: waits unseen until you come close, then strikes.",
+}
+
+
+## Proposed: The tooltip of [param entity].
+static func build(entity: Entity, run: RunSession) -> TooltipContent:
+	var tip := TooltipContent.new()
+	tip.placement = TooltipContent.Placement.WORLD
+	if entity == null:
+		return tip
+	var hero: Entity = run.player if run != null else null
+	if entity == hero:
+		_hero(tip, entity, run)
+	elif entity.is_combatant() and entity.brain != null:
+		_enemy(tip, entity, run)
+	elif entity.is_pile():
+		# DECISIONS UL17: a pile with an item reads as that item's own tooltip.
+		var item_tip := pile_item_tooltip(entity, run)
+		if item_tip != null:
+			return item_tip
+		_pile(tip, entity, run)
+	elif entity.encounter != null:
+		_encounter(tip, entity, run)
+	elif entity.champion != null and entity.champion.door_id == entity.id:
+		_champion_door(tip, entity, run)
+	elif Traps.is_trap(entity):
+		_trap(tip, entity)
+	elif entity.is_corpse():
+		tip.titled("Corpse of %s" % SkillText.with_article(entity.display_name()))
+	else:
+		_prop(tip, entity, run)
+	return tip
+
+
+## Proposed: The tooltip of what the screen shows on [param cell] (RunQueries.entity_at), or null for nothing.
+static func for_cell(cell: Vector2i, run: RunSession) -> TooltipContent:
+	if run == null or run.queries == null:
+		return null
+	var top := run.queries.entity_at(cell)
+	if top == null:
+		return null
+	return build(top, run)
+
+
+## Proposed: "Hunting you", "Searching", "Suspicious" (UI_DESIGN 22.4) or "Unaware" (G26).
+static func awareness_text(entity: Entity, run: RunSession) -> String:
+	if entity == null or entity.brain == null:
+		return ""
+	var kind := _threat_kind(entity, run)
+	if kind == RunQueries.THREAT_UNAWARE:
+		return AWARE_UNAWARE
+	if kind == RunQueries.THREAT_SUSPICIOUS:
+		return AWARE_SUSPICIOUS
+	if kind == RunQueries.THREAT_SEARCH:
+		return AWARE_SEARCHING
+	if kind == &"":
+		if not entity.brain.noticed:
+			return AWARE_SUSPICIOUS if entity.brain.is_suspicious() else AWARE_UNAWARE
+		return AWARE_HUNTING if entity.brain.perceived else AWARE_SEARCHING
+	return AWARE_HUNTING
+
+
+## Addition (UI_DESIGN 22.4): the label variation of [param awareness] (awareness_text): DangerLabel hunting,
+## WarningLabel searching, SuspiciousLabel suspicious, MutedLabel unaware.
+static func awareness_variation(awareness: String) -> StringName:
+	match awareness:
+		AWARE_HUNTING:
+			return &"DangerLabel"
+		AWARE_SEARCHING:
+			return &"WarningLabel"
+		AWARE_SUSPICIOUS:
+			return &"SuspiciousLabel"
+	return &"MutedLabel"
+
+
+## Addition (UI_DESIGN 24.6; DECISIONS PE4): the tameable line of an animal the hero could tame in this run ("Tameable:
+## feed it Stale Bread (Shift+T) before it notices you, or at half its health."); "" otherwise.
+static func tame_text(entity: Entity, run: RunSession) -> String:
+	if entity == null or run == null or run.queries == null or not run.queries.tame_offered(entity.id):
+		return ""
+	var rules := Taming.rules_of(run)
+	return "Tameable: feed it %s (%s) before it notices you, or at half its health." % [rules.food_name(),
+			UiFormat.action_text(&"tame")]
+
+
+## Addition (UI_DESIGN 22.5): the Inspect window's sight line: "Sees you from 12 cells · 6 while you sneak." for an
+## unaware or suspicious enemy with the stealth rules on, else "Sees you from 12 cells."; "" without a brain.
+static func sight_text(entity: Entity, run: RunSession) -> String:
+	if entity == null or entity.brain == null or run == null or run.queries == null:
+		return ""
+	var sight := run.queries.sight_of(entity.id)
+	if sight.x <= 0:
+		return ""
+	if sight.y < sight.x:
+		return "Sees you from %s · %d while you sneak." % [UiFormat.count_noun(sight.x, "cell"), sight.y]
+	return "Sees you from %s." % UiFormat.count_noun(sight.x, "cell")
+
+
+## Proposed: One sentence per behaviour (4.13: "Chaser: closes in and fights in melee.").
+static func behaviour_text(entity: Entity) -> String:
+	if entity == null or entity.template == null or entity.template.behavior == null:
+		return ""
+	var script := entity.template.behavior.get_script() as Script
+	while script != null:
+		var global_name := script.get_global_name()
+		if BEHAVIOURS.has(global_name):
+			return str(BEHAVIOURS[global_name])
+		script = script.get_base_script()
+	return ""
+
+
+## Addition: the threat sentence of 5.6.4 and its colour: {text, color}: "Can hit you for 5 next turn (Claw)." (danger),
+## "Can't reach you next turn." / "Hasn't noticed you." / "Has lost track of you." (text_muted).
+static func threat_line(entity: Entity, run: RunSession) -> Dictionary:
+	var threat := run.queries.threat_of(entity.id) if run != null and run.queries != null else {}
+	var kind: StringName = threat.get("kind", &"")
+	match kind:
+		RunQueries.THREAT_MELEE, RunQueries.THREAT_RANGED, RunQueries.THREAT_AREA:
+			var skill: SkillDef = threat.get("skill")
+			return {"text": "Can hit you for %s next turn (%s)." % [UiFormat.amount(float(threat.get("damage", 0.0))),
+					_name_of(skill)], "color": UiPalette.DANGER, "damage": float(threat.get("damage", 0.0))}
+		RunQueries.THREAT_UNAWARE:
+			return {"text": "Hasn't noticed you.", "color": UiPalette.TEXT_MUTED, "damage": 0.0}
+		RunQueries.THREAT_SUSPICIOUS:
+			return {"text": "Glimpsed you: one more look and it notices you.", "color": UiPalette.SUSPICIOUS,
+					"damage": 0.0}
+		RunQueries.THREAT_SEARCH:
+			return {"text": "Has lost track of you.", "color": UiPalette.TEXT_MUTED, "damage": 0.0}
+	return {"text": "Can't reach you next turn.", "color": UiPalette.TEXT_MUTED, "damage": 0.0}
+
+
+## Addition: one line per attack of [param entity] (5.6.4, 4.13): "Claw: melee · 5 Slashing", "Frostbolt: range 6 · 6
+## Cold · ready in 1"; damage is the core's non-crit prediction against the hero.
+static func attack_lines(entity: Entity, run: RunSession) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if entity == null or entity.skills == null:
+		return lines
+	var hero: Entity = run.player if run != null else null
+	var skills: Array[SkillDef] = []
+	var basic := entity.skills.basic_attack()
+	if basic != null:
+		skills.append(basic)
+	for skill: SkillDef in entity.skills.available():
+		if skill != null and not skills.has(skill) and not skill.is_basic:
+			skills.append(skill)
+	for skill: SkillDef in skills:
+		var parts := PackedStringArray([SkillTooltips.range_text(skill)])
+		var damage := SkillTooltips.first_damage(skill)
+		if damage != null:
+			var amount := run.damage.preview(entity, skill, hero).x if hero != null and run.damage != null \
+					else damage.base_damage
+			var element_name := SkillText.element_name(damage.element)
+			parts.append("%s %s" % [UiFormat.amount(amount), element_name if not element_name.is_empty() else "damage"])
+		else:
+			for effect: SkillEffect in skill.effects:
+				var text := effect.describe().strip_edges().trim_suffix(".") if effect != null else ""
+				if not text.is_empty():
+					parts.append(text.left(1).to_lower() + text.substr(1))
+					break
+		if run != null:
+			var left := entity.skills.cooldown_left(skill, CastValidator.round_of(run))
+			if left > 0:
+				parts.append("ready in %d" % left)
+		lines.append("%s: %s" % [_name_of(skill), UiFormat.join(parts)])
+	return lines
+
+
+## Addition: the resistance parts of [param entity] as coloured parts ({text, color}): "Cold 40%", "Immune to Poison";
+## empty when it resists nothing.
+static func resist_parts(entity: Entity) -> Array[Dictionary]:
+	var parts: Array[Dictionary] = []
+	for entry: Dictionary in StatTooltips.resist_entries(entity):
+		var element: ElementDef = entry["element"]
+		var amount := float(entry["value"])
+		var text := "Immune to %s" % _name_of(element) if amount >= 1.0 \
+				else "%s %s" % [_name_of(element), UiFormat.percent(amount)]
+		parts.append({"text": text, "color": element.number_color})
+	return parts
+
+
+## Addition (UI_DESIGN 29.3; DECISIONS AT8, AT9): "Armour 3 · Evasion 10%" for an entity that has either (the
+## Inspect window's line under its health); "" otherwise.
+static func defence_text(entity: Entity) -> String:
+	var parts := PackedStringArray()
+	var armour := CombatFormulas.armour(entity)
+	if armour > 0.0:
+		parts.append("Armour %s" % UiFormat.number(armour))
+	var evasion := CombatFormulas.evasion(entity)
+	if evasion > 0.0:
+		parts.append("Evasion %s" % UiFormat.percent(evasion))
+	return UiFormat.join(parts)
+
+
+## Addition: the resistance line of 5.6.4 as one row of parts: "Resists: " then "Cold 40% · Shadow 50%" in element
+## colours, or "Resists nothing.".
+static func resist_row(tip: TooltipContent, entity: Entity) -> void:
+	var parts := resist_parts(entity)
+	if parts.is_empty():
+		tip.row("Resists nothing.", UiPalette.TEXT_MUTED)
+		return
+	var row: Array[Dictionary] = [{"text": "Resists: "}]
+	for i in parts.size():
+		if i > 0:
+			row.append({"text": UiFormat.SEPARATOR})
+		row.append(parts[i])
+	tip.row_parts(row)
+
+
+## Addition: the condition chips of [param entity] ({text, color} per condition, newest first).
+static func condition_chips(entity: Entity) -> Array[Dictionary]:
+	var chips: Array[Dictionary] = []
+	if entity == null or entity.conditions == null:
+		return chips
+	var instances := entity.conditions.instances()
+	for i in range(instances.size() - 1, -1, -1):
+		var inst := instances[i]
+		if inst.def != null:
+			chips.append({"text": ConditionTooltips.chip_text(inst), "color": inst.def.color})
+	return chips
+
+
+## Addition: how to use the stash chest [param entity] now: [constant STASH_SHOW_HINT] while the stash session is
+## open (run.stash_open; the session's chest is the floor's living stash chest, as WorldInput finds it), else
+## [constant STASH_BUMP_HINT].
+static func stash_hint(entity: Entity, run: RunSession) -> String:
+	if run != null and run.stash_open and entity != null and entity.is_alive() \
+			and entity.interact == Enums.InteractKind.STASH:
+		return STASH_SHOW_HINT
+	return STASH_BUMP_HINT
+
+
+## Addition (UI_DESIGN 25.3): the one line of an encounter's offer, "" for any other entity: "Free them: they join
+## your applicants.", "Wares: Long Sword, Ring Mail, Ring of Wizardry.", "Heals in full, then curses.", "Offers
+## Amulet of Vigour for 30 % of your health."; a used one's used line.
+static func encounter_text(entity: Entity, _run: RunSession = null) -> String:
+	if entity == null or entity.encounter == null:
+		return ""
+	var encounter := entity.encounter
+	if encounter.is_used():
+		return encounter.def.used_line if encounter.def != null else ""
+	match encounter.kind():
+		Enums.EncounterKind.PRISONER:
+			return "Free them: they join your applicants."
+		Enums.EncounterKind.MERCHANT:
+			var names := PackedStringArray()
+			for i in encounter.wares.size():
+				if not encounter.sold[i]:
+					names.append(ItemPiles.item_name(encounter.wares[i].def))
+			return "Wares: %s." % ", ".join(names)
+		Enums.EncounterKind.FOUNTAIN:
+			return "Heals in full, then curses."
+		Enums.EncounterKind.ALTAR:
+			if encounter.offer != null:
+				return "Offers %s for %d %% of your health." % [ItemPiles.item_name(encounter.offer.def),
+						encounter.hp_percent]
+	return ""
+
+
+## Addition (milestone 22 step 3, the user's change to DECISIONS LV15): damaging ground's line, "Burns 52 Fire at the
+## start of each turn in it. 3 rounds left."; "" for any other entity.
+static func hazard_line(entity: Entity) -> String:
+	if entity == null or entity.hazard == null:
+		return ""
+	var hazard := entity.hazard
+	var element := hazard.element.display_name if hazard.element != null else "damage"
+	return "Burns %d %s at the start of each turn in it. %s left." % [roundi(hazard.damage), element,
+			UiFormat.count_noun(hazard.rounds_left, "round")]
+
+
+## Addition (milestone 22 step 3, DECISIONS LV15): true for an enemy whose line and powers show like a champion's: a
+## champion or a boss.
+static func is_marked(entity: Entity) -> bool:
+	return entity != null and (entity.is_champion() or entity.is_boss())
+
+
+## Addition (UI_DESIGN 26.4): a champion's line, "CHAMPION · VAMPIRIC · THORNY"; "" for any other entity. Addition
+## (milestone 22 step 3): a boss's, "BOSS · VAMPIRIC · MIGHTY" ("BOSS" without powers).
+static func champion_line(entity: Entity) -> String:
+	if entity != null and entity.is_boss():
+		var boss_parts := PackedStringArray([BOSS_CHIP])
+		boss_parts.append_array(entity.boss.power_names())
+		return " · ".join(boss_parts).to_upper()
+	if entity == null or not entity.is_champion():
+		return ""
+	# DECISIONS CU10: a named champion's chip names its kind ("Goblin Champion").
+	var parts := PackedStringArray([entity.champion.chip_text() if entity.champion.named != null else CHAMPION_CHIP])
+	parts.append_array(entity.champion.power_names())
+	return " · ".join(parts).to_upper()
+
+
+## Addition (UI_DESIGN 28.1, 28.4; DECISIONS CU33): an enemy's tier as its header shows it, "Tier 3"; "" for an entity
+## whose kind has none (props, the player, members).
+static func tier_text(entity: Entity) -> String:
+	if entity == null or entity.kind == null or entity.kind.tier <= 0:
+		return ""
+	return TIER_TEXT % entity.kind.tier
+
+
+## Addition (UI_DESIGN 34.2; DECISIONS LV6): the level-gap tone of [param entity] against the hero of [param run] (an
+## Enums.GapTone from MonsterLevels.tone_for); EVEN for an entity without a level.
+static func level_tone(entity: Entity, run: RunSession) -> int:
+	if entity == null or entity.level <= 0:
+		return Enums.GapTone.EVEN
+	return MonsterLevels.tone_for(run, entity.level)
+
+
+## Addition (UI_DESIGN 34.2): the rank word an enemy's header starts with, from strong up ("Elite"); "" for a minion,
+## a standard monster and anything without a level.
+static func rank_text(entity: Entity) -> String:
+	if entity == null or entity.level <= 0:
+		return ""
+	return Levels.rank_word(entity.rank)
+
+
+## Addition (UI_DESIGN 28.1, 28.4; DECISIONS CU9): the lines of the passives an enemy's kind is born with
+## (EntityTemplate.passives), one each, in their order: [method passive_line]. A champion's powers are its own
+## section, not these.
+static func passive_lines(entity: Entity) -> PackedStringArray:
+	var out := PackedStringArray()
+	if entity == null or entity.template == null:
+		return out
+	for passive: PassiveDef in entity.template.passives:
+		if passive != null:
+			out.append(passive_line(passive))
+	return out
+
+
+## Addition (UI_DESIGN 28.1): one passive's line: its own (PassiveDef.line: "Regenerates 2 every 3 turns", "Hits taken
+## -2", "Resist Fire 20%", "Hits burn +3 Fire"), the thorns' "Thorny: 2 back to melee", else its name ("Vampiric",
+## "Venomous").
+static func passive_line(passive: PassiveDef) -> String:
+	if passive == null:
+		return ""
+	var own := passive.line()
+	if not own.is_empty():
+		return own
+	if passive is ThornsPassive:
+		return THORNY_LINE % (passive as ThornsPassive).amount
+	return passive.display_name if not passive.display_name.is_empty() else "Passive"
+
+
+## Addition (UI_DESIGN 26.4): a champion's powers, one line each, "Vampiric: heals 5 HP with each hit that draws
+## blood." (the floor's amounts); empty for any other entity.
+static func champion_power_lines(entity: Entity, run: RunSession) -> PackedStringArray:
+	var out := PackedStringArray()
+	# Milestone 22 step 3: a boss's powers read the same way (Bosses.power_lines).
+	if entity != null and entity.is_boss():
+		return Bosses.power_lines(run, entity.boss)
+	if entity == null or not entity.is_champion():
+		return out
+	var rules := Champions.rules_of(run)
+	for power: ChampionPowerDef in entity.champion.powers:
+		if power != null:
+			out.append("%s: %s" % [power.display_name, power.line_at(entity.champion.floor_index, rules)])
+	return out
+
+
+## Addition (UI_DESIGN 26.3): the lines of a champion door, "" for any other entity: "Ogre Champion · Vampiric,
+## Thorny" and "Guards a Rare piece of gear and 70 gold.", one per line; an open door's "The champion's room lies
+## beyond." (CH24).
+static func champion_door_text(entity: Entity, run: RunSession) -> String:
+	if entity == null or entity.champion == null or entity.champion.door_id != entity.id:
+		return ""
+	var room := entity.champion
+	if room.opened:
+		return OPEN_DOOR_LINE
+	var view := Champions.view(run, entity)
+	var who := room.champion_name()
+	if not room.powers.is_empty():
+		who += " · " + ", ".join(room.power_names())
+	var hoard := ChampionDoorWindow.hoard_text(view)
+	return "%s\nGuards %s and %d gold." % [who, hoard.left(1).to_lower() + hoard.substr(1), room.gold]
+
+
+## Addition: the consequence-first sentence of a feature, pile or chest (4.13, 5.6.7), "" for anything else.
+static func feature_text(entity: Entity, run: RunSession) -> String:
+	if entity == null:
+		return ""
+	# UI_DESIGN 30.2: a found trap's effect (the Inspect window adds who sets it off).
+	if Traps.is_trap(entity):
+		return trap_text(entity)
+	# UI_DESIGN 26.3: a champion door's line and its hint (the Inspect window).
+	if entity.champion != null and entity.champion.door_id == entity.id:
+		if entity.champion.opened:
+			return OPEN_DOOR_LINE
+		return "%s %s" % [Champions.DOOR_LINE, champion_door_text(entity, run).replace("\n", ". ")]
+	if entity.is_pile():
+		var names := PackedStringArray()
+		for stack: ItemStack in entity.pile:
+			if stack != null and stack.def != null:
+				names.append(ItemText.name_with_count(stack.def, stack.count))
+		return "%s: %s. Step on it to pick everything up (part of the move)." % [
+				UiFormat.count_noun(names.size(), "item"), ", ".join(names)]
+	# UI_DESIGN 25.3: an encounter's story and offer (the Inspect window).
+	if entity.encounter != null:
+		var story := entity.encounter.def.story if entity.encounter.def != null else ""
+		return ("%s %s" % [story, encounter_text(entity, run)]).strip_edges()
+	match entity.interact:
+		Enums.InteractKind.STAIRS_DOWN:
+			var down := "Down to floor %d." % (_floor_number(run) + 1)
+			return down + " Going down ends your turn at once: enemies here do not act. Health and mana do not " \
+					+ "refill. Items left on this floor are lost."
+		Enums.InteractKind.EXIT:
+			return "Leave the dungeon. First visit: your progress is saved. Revisit: nothing is kept."
+		Enums.InteractKind.STASH:
+			return "Shared stash %s. %s" % [_stash_fill(run), stash_hint(entity, run)]
+		Enums.InteractKind.CHEST:
+			if _is_hoard(entity, run):
+				return "Hoard chest: the final floor's treasure, %s. Opening it takes 1 turn." % _loot_words(entity)
+			return "Closed chest. Opening it takes 1 turn and grants %d XP." % _chest_xp(entity, run)
+	# Only while it stands: a corpse never blocks (Entity.blocks_cell and sight_blocking need a living entity).
+	if entity.blocks_cell() and entity.sight_blocking():
+		return "Blocks movement and sight."
+	if entity.blocks_cell():
+		return "Blocks movement."
+	return ""
+
+
+# --- Templates -----------------------------------------------------------------------------------------------------
+
+
+static func _enemy(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
+	var hero: Entity = run.player if run != null else null
+	var parts := PackedStringArray()
+	# UI_DESIGN 34.2: from strong up the rank starts the header's line ("ELITE · HUNTING YOU · 3 CELLS").
+	var rank := rank_text(entity)
+	if not rank.is_empty():
+		parts.append(rank)
+	parts.append(awareness_text(entity, run))
+	if hero != null:
+		parts.append(UiFormat.count_noun(Dir8.chebyshev(hero.cell, entity.cell), "cell"))
+	if entity.is_summon:
+		parts.append("summoned")
+	# UI_DESIGN 28.4: the tier closes the header's line; amended by 34.2 (as built): the level badge replaces it.
+	var tier := tier_text(entity) if entity.level <= 0 else ""
+	if not tier.is_empty():
+		parts.append(tier)
+	tip.titled(entity.display_name(), TooltipContent.DEFAULT_COLOR, UiFormat.join(parts).to_upper())
+	var tone := level_tone(entity, run)
+	tip.with_level_badge(entity.level, tone)
+	tip.section()
+	# UI_DESIGN 26.4: a champion says so, with its powers, before its health.
+	if is_marked(entity):
+		tip.row(champion_line(entity), UiPalette.DANGER)
+		for line: String in champion_power_lines(entity, run):
+			tip.row(line, UiPalette.WARNING)
+	var hp := entity.stats.hp
+	tip.bar_row(hp.fraction(), UiFormat.pair(hp.current, hp.maximum(), true, entity.is_alive()))
+	# UI_DESIGN 34.2: more than 10 levels above the hero.
+	if entity.level > 0 and tone == Enums.GapTone.UNKNOWN:
+		tip.row(FAR_BEYOND_LINE, UiPalette.DANGER)
+	if run != null and run.queries != null:
+		var threat := threat_line(entity, run)
+		tip.row(str(threat["text"]), threat["color"])
+	for line: String in attack_lines(entity, run):
+		tip.row(line)
+	# UI_DESIGN 28.4: the kind's passives under the attacks.
+	for line: String in passive_lines(entity):
+		tip.row(line, UiPalette.WARNING)
+	resist_row(tip, entity)
+	var chips := condition_chips(entity)
+	if not chips.is_empty():
+		tip.chips_row(chips)
+	# UI_DESIGN 24.6: a tameable animal says how to tame it.
+	var tame := tame_text(entity, run)
+	if not tame.is_empty():
+		tip.row(tame, UiPalette.ALLY)
+	var adjacent := hero != null and Dir8.chebyshev(hero.cell, entity.cell) <= 1
+	var click := "CLICK: ATTACK (1 TURN)" if adjacent else "CLICK: TRAVEL AND ATTACK"
+	var footer := PackedStringArray([click, "RIGHT-CLICK: MORE", "%s: DETAILS" % DungeonWindow.key_text(&"inspect", "V")])
+	if is_marked(entity):
+		footer.append(CHAMPION_HOARD_FOOTER)
+	tip.with_footer(ItemTooltips.footer_lines(footer))
+
+
+static func _hero(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
+	var title := run.profile.name if run.profile != null and not run.profile.name.is_empty() else entity.display_name()
+	tip.titled(title, TooltipContent.DEFAULT_COLOR, "You")
+	if entity.stats != null:
+		tip.section()
+		var hp := entity.stats.hp
+		tip.bar_row(hp.fraction(), UiFormat.pair(hp.current, hp.maximum(), true, entity.is_alive()))
+	var chips := condition_chips(entity)
+	if not chips.is_empty():
+		tip.chips_row(chips)
+
+
+## Addition (2026-11-14, DECISIONS UL17, the user's word: "When we hover over an item dropped on the floor, we should be
+## able to read the entire item description just like if we were previewing it on the player's bag"): the tooltip of a
+## pile holding an item: its best item's full tooltip (ItemTooltips, the pile's context: its lines, its properties, its
+## requirements, Shift to compare), then "ALSO HERE" listing the pile's other stacks in their rarity colours, and the
+## pile's click footer. Null for a pile of gold alone (it keeps the pile's list).
+static func pile_item_tooltip(entity: Entity, run: RunSession) -> TooltipContent:
+	if entity == null or not entity.is_pile():
+		return null
+	var best: ItemStack = null
+	for stack: ItemStack in entity.pile:
+		if stack == null or stack.def == null or stack.def.is_currency:
+			continue
+		if best == null or int(stack.def.rarity) > int(best.def.rarity):
+			best = stack
+	if best == null:
+		return null
+	var tip := ItemTooltips.build(best.def, run, best.count, ItemTooltips.CONTEXT_PILE)
+	tip.placement = TooltipContent.Placement.WORLD
+	var game: GameConfig = run.game if run != null else null
+	var others: Array[ItemStack] = []
+	for stack: ItemStack in entity.pile:
+		if stack != null and stack.def != null and stack != best:
+			others.append(stack)
+	if not others.is_empty():
+		tip.section("ALSO HERE")
+		for stack: ItemStack in others:
+			tip.row(ItemText.name_with_count(stack.def, stack.count), ItemText.rarity_color(stack.def, game))
+	var standing := run != null and run.player != null and run.player.cell == entity.cell
+	var click := "CLICK: PICK UP (1 TURN)" if standing else "CLICK: GO THERE AND PICK UP"
+	tip.with_footer(click if tip.footer.is_empty() else click + "
+" + tip.footer)
+	return tip
+
+
+static func _pile(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
+	tip.titled("Item pile")
+	tip.section()
+	var game: GameConfig = run.game if run != null else null
+	for stack: ItemStack in entity.pile:
+		if stack != null and stack.def != null:
+			tip.row(ItemText.name_with_count(stack.def, stack.count), ItemText.rarity_color(stack.def, game))
+	var standing := run != null and run.player != null and run.player.cell == entity.cell
+	tip.with_footer("CLICK: PICK UP (1 TURN)" if standing else "CLICK: GO THERE AND PICK UP")
+
+
+# An encounter's tooltip (UI_DESIGN 25.3): its title, ENCOUNTER, the discovery line, its offer and the key footer.
+static func _encounter(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
+	var def := entity.encounter.def
+	tip.titled(def.title if def != null else entity.display_name(), TooltipContent.DEFAULT_COLOR, ENCOUNTER_SUBTITLE)
+	tip.section()
+	if def != null and not def.discovery.is_empty():
+		tip.row(def.discovery, UiPalette.TEXT_MUTED)
+	tip.row(encounter_text(entity, run))
+	if not entity.encounter.is_used():
+		tip.with_footer(ENCOUNTER_FOOTER)
+
+
+# UI_DESIGN 26.3: a champion door (closed: the champion, its powers and its hoard, the footer; open: CH24's line).
+static func _champion_door(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
+	if entity.champion.opened:
+		tip.titled(OPEN_DOOR_TITLE)
+		tip.section()
+		tip.row(OPEN_DOOR_LINE, UiPalette.TEXT_MUTED)
+		return
+	tip.titled(Champions.DOOR_TITLE, TooltipContent.DEFAULT_COLOR, CHAMPION_SUBTITLE)
+	tip.section()
+	var lines := champion_door_text(entity, run).split("\n")
+	tip.row(lines[0])
+	if lines.size() > 1:
+		tip.row(lines[1], UiPalette.TEXT_MUTED)
+	tip.with_footer(CHAMPION_FOOTER)
+
+
+# UI_DESIGN 30.2: a found trap (a hidden one is never perceived, so it never gets here): its name, TRAP, its effect in
+# one line, then who sets it off, dim.
+static func _trap(tip: TooltipContent, entity: Entity) -> void:
+	tip.titled(entity.display_name(), TooltipContent.DEFAULT_COLOR, TRAP_SUBTITLE)
+	tip.section()
+	tip.row(trap_text(entity))
+	tip.row(TRAP_PARTY_LINE, UiPalette.TEXT_DIM)
+
+
+## Addition (UI_DESIGN 30.2): a found trap's effect in one line ("Cuts for a quarter of its victim's health."), "" for
+## anything else and for a hidden trap (never named, by any text).
+static func trap_text(entity: Entity) -> String:
+	if not Traps.is_trap(entity) or entity.lurking or entity.trap.def == null:
+		return ""
+	return entity.trap.def.summary
+
+
+static func _prop(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
+	var title := entity.display_name()
+	var line := ""
+	match entity.interact:
+		Enums.InteractKind.STAIRS_DOWN:
+			line = "Down to floor %d. You can't come back up. Items left on this floor are lost." \
+					% (_floor_number(run) + 1)
+		Enums.InteractKind.EXIT:
+			var info: LeaveInfo = run.leave_info() if run != null else null
+			if info != null and not info.first_visit:
+				line = "Leave the dungeon here. This dungeon was already completed: nothing from this run is kept."
+			else:
+				line = "Leave the dungeon here. First visit: your progress is saved."
+		Enums.InteractKind.STASH:
+			line = "Shared by all your characters (%s). %s" % [_stash_fill(run), stash_hint(entity, run)]
+		Enums.InteractKind.CHEST:
+			if _is_hoard(entity, run):
+				line = "The final floor's treasure: %s. Opening it takes 1 turn." % _loot_words(entity)
+			else:
+				line = "Opening it takes 1 turn and grants %d XP." % _chest_xp(entity, run)
+		_:
+			line = feature_text(entity, run)
+	tip.titled(title)
+	if not line.is_empty():
+		tip.section()
+		tip.row(line)
+	# Milestone 22 step 3 (the user's change to DECISIONS LV15): damaging ground says what it burns and for how long.
+	var burning := hazard_line(entity)
+	if not burning.is_empty():
+		tip.row(burning, UiPalette.DANGER)
+	# DECISIONS LV11 (step 2; UI_DESIGN 34.5): the exit door says every time that it ends the run on any floor.
+	if entity.interact == Enums.InteractKind.EXIT:
+		tip.row(EXIT_LINE)
+
+
+# --- Helpers -------------------------------------------------------------------------------------------------------
+
+
+static func _threat_kind(entity: Entity, run: RunSession) -> StringName:
+	if run == null or run.queries == null:
+		return &""
+	var threat := run.queries.threat_of(entity.id)
+	return threat.get("kind", &"")
+
+
+static func _floor_number(run: RunSession) -> int:
+	return (run.floor_index + 1) if run != null else 1
+
+
+static func _stash_fill(run: RunSession) -> String:
+	if run == null or run.stash == null:
+		return ""
+	return "%d/%d" % [run.stash.used_slots(), run.stash.capacity]
+
+
+static func _is_hoard(entity: Entity, run: RunSession) -> bool:
+	return run != null and run.config != null and entity.template != null and entity.template == run.config.hoard_template
+
+
+static func _loot_words(entity: Entity) -> String:
+	var rolls := entity.template.loot_rolls if entity.template != null else 1
+	match rolls:
+		1:
+			return "one item"
+		2:
+			return "two items"
+		3:
+			return "three items"
+	return "%d items" % rolls
+
+
+static func _chest_xp(entity: Entity, run: RunSession) -> int:
+	var base := entity.template.interact_xp if entity.template != null else 0
+	if run != null and run.experience != null:
+		return run.experience.gain_for(base)
+	return base
+
+
+static func _name_of(def: Definition) -> String:
+	if def == null:
+		return ""
+	return def.display_name if not def.display_name.is_empty() else String(def.id)

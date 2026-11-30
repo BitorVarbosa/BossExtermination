@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/sword_twist.png" id="1_tpu8s"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_fqthh"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_3tbrb"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_e3m8j"]
+[ext_resource type="Resource" path="res://data/skills/skill_swordbasic.tres" id="5_4kth8"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_ifyol"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_bj2uo"]
+[ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="8_fn578"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="9_oa86t"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="10_pve15"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/long_sword_7.png" id="11_f36gc"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="12_reaat"]
+
+[sub_resource type="Resource" id="Resource_055ts"]
+script = ExtResource("6_ifyol")
+stat = ExtResource("7_bj2uo")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_xvvt0"]
+script = ExtResource("6_ifyol")
+stat = ExtResource("8_fn578")
+value = 0.15
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_kwtib"]
+script = ExtResource("6_ifyol")
+stat = ExtResource("9_oa86t")
+value = 0.1
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_n1lyn"]
+script = ExtResource("10_pve15")
+grade_attributes = PackedInt32Array(1)
+grades = PackedInt32Array(2)
+requirement_attribute = 1
+weight_class = 2
+attribute = 1
+granted_skills = Array[ExtResource("4_e3m8j")]([ExtResource("5_4kth8")])
+granted_stats = Array[ExtResource("6_ifyol")]([SubResource("Resource_055ts"), SubResource("Resource_xvvt0"), SubResource("Resource_kwtib")])
+
+[resource]
+script = ExtResource("12_reaat")
+rarity = 3
+type_name = "Sword"
+category = 1
+value = 240
+doll_texture = ExtResource("1_tpu8s")
+facets = Array[ExtResource("2_fqthh")]([SubResource("Resource_n1lyn")])
+id = &"it.runedsword"
+display_name = "Runed Sword"
+description = "An ancient blade etched with runes that glow in the dark."
+icon = ExtResource("11_f36gc")

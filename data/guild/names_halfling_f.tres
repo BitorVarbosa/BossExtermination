@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NameTableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/name_table_def.gd" id="1_d1xmk"]
+
+[resource]
+script = ExtResource("1_d1xmk")
+body_ids = PackedStringArray("body.halfling_f")
+names = PackedStringArray("Posy", "Lavender", "Tilly", "Marigold", "Bree", "Nell", "Rosie", "Daisy")
+id = &"names.halfling_f"
+display_name = "Halfling names"

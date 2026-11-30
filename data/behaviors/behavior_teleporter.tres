@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TeleporterBehavior" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_blink.tres" id="1_12iml"]
+[ext_resource type="Script" path="res://scripts/core/ai/behaviors/teleporter_behavior.gd" id="2_18hlu"]
+
+[resource]
+script = ExtResource("2_18hlu")
+blink_skill = ExtResource("1_12iml")

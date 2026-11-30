@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_gapr1"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_usr5h"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_rfsbi"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="4_kxec6"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="5_o7uar"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="6_cix2t"]
+
+[sub_resource type="Resource" id="Resource_rysl4"]
+script = ExtResource("5_o7uar")
+stat = ExtResource("1_gapr1")
+value = 18.0
+
+[sub_resource type="Resource" id="Resource_4f55u"]
+script = ExtResource("5_o7uar")
+stat = ExtResource("2_usr5h")
+
+[sub_resource type="Resource" id="Resource_aosgm"]
+script = ExtResource("5_o7uar")
+stat = ExtResource("6_cix2t")
+
+[resource]
+script = ExtResource("4_kxec6")
+stats = Array[ExtResource("5_o7uar")]([SubResource("Resource_rysl4"), SubResource("Resource_4f55u"), SubResource("Resource_aosgm")])
+max_health_stat = ExtResource("1_gapr1")
+max_mana_stat = ExtResource("2_usr5h")
+id = &"statblock.gnoll"
+display_name = "Gnoll"

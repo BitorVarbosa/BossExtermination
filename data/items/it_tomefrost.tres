@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_r1n8i"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/teaches_skill_facet.gd" id="2_712sp"]
+[ext_resource type="Resource" path="res://data/skills/skill_frostbolt.tres" id="3_876rk"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/book/light_blue_new.png" id="4_aatxw"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="5_a5n8u"]
+
+[sub_resource type="Resource" id="Resource_7n1y6"]
+script = ExtResource("2_712sp")
+skill = ExtResource("3_876rk")
+
+[resource]
+script = ExtResource("5_a5n8u")
+rarity = 1
+type_name = "Book"
+category = 4
+value = 70
+facets = Array[ExtResource("1_r1n8i")]([SubResource("Resource_7n1y6")])
+id = &"it.tomefrost"
+display_name = "Tome of Frost"
+description = "A tome bound in rime-crusted leather, cold to the touch."
+icon = ExtResource("4_aatxw")

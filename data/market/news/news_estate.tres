@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MarketNewsDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/market/market_news_def.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+short_name = "Estate sale"
+weight = 10.0
+percent = 0
+categories = PackedInt32Array()
+extra_slot = true
+effect = "a 9th slot, rare or better"
+id = &"news.estate"
+display_name = "A noble's estate sale"
+description = "A noble's estate is sold off: one more good on the shelf today, rare or better."

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"loot_motes_epic"
+count = Vector2i(2, 4)
+speed = Vector2(12, 16)
+spread = 20
+life = Vector2(0.5, 0.75)
+radius = 14
+emit_shape = &"rim"
+squash = 0.357
+keep_angle = true
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0.7, 0.7, 0.7, 1)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_yaw5i"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_xfht1"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/misc/runes/rune_demonic_1.png" id="3_71r1t"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="4_y6p3d"]
+
+[sub_resource type="Resource" id="Resource_ie87d"]
+script = ExtResource("2_xfht1")
+max_stack = 99
+
+[resource]
+script = ExtResource("4_y6p3d")
+rarity = 2
+type_name = "Valuable"
+category = 6
+value = 40
+facets = Array[ExtResource("1_yaw5i")]([SubResource("Resource_ie87d")])
+id = &"it.gem"
+display_name = "Gemstone"
+description = "A flawless violet gem, cut by a long-dead jeweller. Useless in a fight, but worth a small fortune."
+icon = ExtResource("3_71r1t")

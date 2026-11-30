@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/chest.png" id="1_1nydy"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_sr1cm"]
+
+[resource]
+script = ExtResource("2_sr1cm")
+kind_tag = &"prop"
+portrait = ExtResource("1_1nydy")
+leaves_corpse = false
+id = &"kind.hoard"
+display_name = "Hoard chest"
+description = "The dungeon's hoard: a gilded chest holding its finest spoils."

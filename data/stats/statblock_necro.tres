@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_46tvo"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_dmq4e"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_1liml"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_7ei6h"]
+[ext_resource type="Resource" path="res://data/stats/element_shadow.tres" id="5_tjy1x"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="6_fp2ke"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="7_qxord"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="8_ju0gk"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="9_h8fk7"]
+
+[sub_resource type="Resource" id="Resource_8jaaf"]
+script = ExtResource("3_1liml")
+element = ExtResource("4_7ei6h")
+value = 0.5
+
+[sub_resource type="Resource" id="Resource_3qgn5"]
+script = ExtResource("3_1liml")
+element = ExtResource("5_tjy1x")
+value = 0.7
+
+[sub_resource type="Resource" id="Resource_lmnkx"]
+script = ExtResource("3_1liml")
+element = ExtResource("6_fp2ke")
+value = 0.5
+
+[sub_resource type="Resource" id="Resource_jabxv"]
+script = ExtResource("8_ju0gk")
+stat = ExtResource("1_46tvo")
+value = 38.0
+
+[sub_resource type="Resource" id="Resource_1r1n4"]
+script = ExtResource("8_ju0gk")
+stat = ExtResource("2_dmq4e")
+
+[sub_resource type="Resource" id="Resource_2laaw"]
+script = ExtResource("8_ju0gk")
+stat = ExtResource("9_h8fk7")
+
+[resource]
+script = ExtResource("7_qxord")
+stats = Array[ExtResource("8_ju0gk")]([SubResource("Resource_jabxv"), SubResource("Resource_1r1n4"), SubResource("Resource_2laaw")])
+resistances = Array[ExtResource("3_1liml")]([SubResource("Resource_8jaaf"), SubResource("Resource_3qgn5"), SubResource("Resource_lmnkx")])
+max_health_stat = ExtResource("1_46tvo")
+max_mana_stat = ExtResource("2_dmq4e")
+id = &"statblock.necro"
+display_name = "Necromancer"

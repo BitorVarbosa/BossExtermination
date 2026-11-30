@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/dagger_new.png" id="1_pso1i"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_n7ebf"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_ltay2"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_nur8v"]
+[ext_resource type="Resource" path="res://data/skills/skill_daggerbasic.tres" id="5_pnvrl"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_5boic"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7_yckss"]
+[ext_resource type="Resource" path="res://data/stats/stat_crit.tres" id="m17_crit"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_nu8mi"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/dagger_new.png" id="9_3t6wx"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_xjcxd"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="m22_main"]
+
+[sub_resource type="Resource" id="Resource_3it31"]
+script = ExtResource("6_5boic")
+stat = ExtResource("7_yckss")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("6_5boic")
+stat = ExtResource("m17_crit")
+value = 0.02
+
+[sub_resource type="Resource" id="Resource_m22main"]
+script = ExtResource("6_5boic")
+stat = ExtResource("m22_main")
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_c7k4i"]
+script = ExtResource("8_nu8mi")
+grade_attributes = PackedInt32Array(2)
+grades = PackedInt32Array(1)
+requirement_attribute = 2
+weight_class = 1
+attribute = 2
+granted_skills = Array[ExtResource("4_nur8v")]([ExtResource("5_pnvrl")])
+granted_stats = Array[ExtResource("6_5boic")]([SubResource("Resource_m22main"), SubResource("Resource_3it31"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("10_xjcxd")
+type_name = "Dagger"
+category = 1
+value = 15
+doll_texture = ExtResource("1_pso1i")
+facets = Array[ExtResource("2_n7ebf")]([SubResource("Resource_c7k4i")])
+id = &"it.dagger"
+display_name = "Iron Dagger"
+description = "A short, keen blade made for finding weak spots."
+icon = ExtResource("9_3t6wx")

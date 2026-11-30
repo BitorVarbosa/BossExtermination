@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_saaoe"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_saeff"]
+[ext_resource type="Script" path="res://scripts/core/party/party_heal_effect.gd" id="3_saheal"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="4_sastp"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_sanctuary.png" id="5_saico"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="6_sadef"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="7_satgt"]
+
+[sub_resource type="Resource" id="Resource_saaoe"]
+script = ExtResource("1_saaoe")
+
+[sub_resource type="Resource" id="Resource_saheal"]
+script = ExtResource("3_saheal")
+amount = 10.0
+heal_caster = false
+
+[sub_resource type="Resource" id="Resource_satgt"]
+script = ExtResource("7_satgt")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("6_sadef")
+mana_cost = 8
+cooldown_turns = 8
+targeting = SubResource("Resource_satgt")
+aoe = SubResource("Resource_saaoe")
+effects = Array[ExtResource("2_saeff")]([SubResource("Resource_saheal")])
+cast_color = Color(1, 0.95, 0.6, 1)
+circle = 3
+id = &"skill.sanctuary"
+display_name = "Sanctuary"
+description = "Holy light that mends everyone close to the Cleric."
+icon = ExtResource("5_saico")

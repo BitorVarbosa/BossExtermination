@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/body/ringmail.png" id="1_lif12"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_dls1g"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_0nqjq"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_ia7h1"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_34v3x"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_lu3ub"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_jq7kb"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/ring_mail_1_new.png" id="8_rc4b8"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_nq2vv"]
+
+[sub_resource type="Resource" id="Resource_4sq0f"]
+script = ExtResource("5_34v3x")
+stat = ExtResource("6_lu3ub")
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_34v3x")
+stat = ExtResource("m17_armour")
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_nq0of"]
+script = ExtResource("7_jq7kb")
+requirement_attribute = 2
+health_basis = 8.0
+category = 5
+granted_stats = Array[ExtResource("5_34v3x")]([SubResource("Resource_4sq0f"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("9_nq2vv")
+rarity = 1
+type_name = "Armour"
+category = 2
+value = 45
+doll_texture = ExtResource("1_lif12")
+facets = Array[ExtResource("2_dls1g")]([SubResource("Resource_nq0of")])
+id = &"it.ringmail"
+display_name = "Ring Mail"
+description = "Leather backed with rows of iron rings."
+icon = ExtResource("8_rc4b8")

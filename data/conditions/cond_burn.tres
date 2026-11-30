@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ConditionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/condition_effect.gd" id="1_q8rbm"]
+[ext_resource type="Resource" path="res://data/stats/element_fire.tres" id="2_bucd2"]
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/tick_damage_condition_effect.gd" id="3_6l0so"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/fire/sticky_flame_new.png" id="4_gfjcy"]
+[ext_resource type="Script" path="res://scripts/core/defs/condition_def.gd" id="5_6481x"]
+[ext_resource type="Texture2D" path="res://assets/dcss/misc/brands/top_right/sticky_flame.png" id="badge_1"]
+
+[sub_resource type="Resource" id="Resource_xvumk"]
+script = ExtResource("3_6l0so")
+element = ExtResource("2_bucd2")
+flat_per_stack = 2.0
+
+[resource]
+script = ExtResource("5_6481x")
+max_stacks = 5
+effects = Array[ExtResource("1_q8rbm")]([SubResource("Resource_xvumk")])
+color = Color(1, 0.5, 0.1, 1)
+id = &"cond.burn"
+display_name = "Burn"
+description = "Wreathed in clinging flames."
+icon = ExtResource("4_gfjcy")
+badge = ExtResource("badge_1")

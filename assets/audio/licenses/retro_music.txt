@@ -1,0 +1,11 @@
+Retro music and ambience (assets/audio/music/*.ogg)
+
+Made for Daily Dungeon by its own tool, tools/audio/retro_music.gd (milestone 20, step 7, 2026-11-07; DECISIONS JU16
+as amended). The six music tracks are original compositions written for this game as data in that file (modes, chord
+progressions, melodies and patterns; none imitates or quotes another work), played by its chip synthesiser: triangle,
+pulse and sine waves, generated noise drums, envelopes, filters and an echo. The nine ambience loops are generated
+noise, filtered and slowly modulated, with small synthesised events (drips, chirps, bubbles, crackles, whispers) placed
+by a generator seeded by each loop's name. They contain no recorded or third-party material. Each file is encoded by
+tools/audio/encode_music.sh (Ogg Vorbis, mono; the music at quality 1.5 and 32 kHz, the ambience at quality 1 and
+22.05 kHz; bit-exact). Run the tool again to make them again (see its header); SOURCES.txt names the recipe of each
+file.

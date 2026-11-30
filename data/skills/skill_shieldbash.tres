@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_qkmnc"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_4hoy8"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_tcgjf"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_8lddi"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_plupm"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/push_effect.gd" id="6_as0lt"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="7_fox0q"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_shieldbash.png" id="8_u1lty"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_cg54u"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_jbamw"]
+
+[sub_resource type="Resource" id="Resource_iqdn3"]
+script = ExtResource("1_qkmnc")
+
+[sub_resource type="Resource" id="Resource_kn3hr"]
+script = ExtResource("3_tcgjf")
+
+[sub_resource type="Resource" id="Resource_j0io3"]
+script = ExtResource("5_plupm")
+base_damage = 6.0
+element = ExtResource("4_8lddi")
+
+[sub_resource type="Resource" id="Resource_cy1r5"]
+script = ExtResource("6_as0lt")
+element = ExtResource("4_8lddi")
+
+[sub_resource type="Resource" id="Resource_b8e0h"]
+script = ExtResource("10_jbamw")
+
+[resource]
+script = ExtResource("9_cg54u")
+scaling = 1
+mana_cost = 2
+cooldown_turns = 2
+targeting = SubResource("Resource_b8e0h")
+aoe = SubResource("Resource_iqdn3")
+crit_chance = 0.05
+effects = Array[ExtResource("2_4hoy8")]([SubResource("Resource_kn3hr"), SubResource("Resource_j0io3"), SubResource("Resource_cy1r5")])
+circle = 2
+technique = true
+id = &"skill.shieldbash"
+display_name = "Shield Bash"
+description = "A shove with the shield's rim that sends the target reeling."
+icon = ExtResource("8_u1lty")

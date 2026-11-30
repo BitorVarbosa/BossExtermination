@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_5p3rd"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_klu4n"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_413ty"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_ij4kr"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_gn0gk"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_5pveo"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_macebasic.png" id="7_2dlow"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_0j800"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_ih0i2"]
+
+[sub_resource type="Resource" id="Resource_v6mgx"]
+script = ExtResource("1_5p3rd")
+
+[sub_resource type="Resource" id="Resource_xaqo5"]
+script = ExtResource("3_413ty")
+
+[sub_resource type="Resource" id="Resource_e888s"]
+script = ExtResource("5_gn0gk")
+base_damage = 8.0
+element = ExtResource("4_ij4kr")
+
+[sub_resource type="Resource" id="Resource_eaxcx"]
+script = ExtResource("9_ih0i2")
+
+[resource]
+script = ExtResource("8_0j800")
+is_basic = true
+targeting = SubResource("Resource_eaxcx")
+aoe = SubResource("Resource_v6mgx")
+effects = Array[ExtResource("2_klu4n")]([SubResource("Resource_xaqo5"), SubResource("Resource_e888s")])
+id = &"skill.macebasic"
+display_name = "Smash"
+description = "A ponderous, crushing mace blow that lands hard."
+icon = ExtResource("7_2dlow")

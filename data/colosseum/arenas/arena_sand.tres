@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ArenaDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/colosseum/arena_def.gd" id="1_arena"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_arena.tres" id="2_biome"]
+
+[resource]
+script = ExtResource("1_arena")
+note = "An open oval: nowhere to hide"
+rows = PackedStringArray("########===########", "#####.........#####", "###...e.....e...###", "##.......e.......##", "#..e...........e..#", "#.....e.....e.....#", "#........e........#", "#.................#", "#.................#", "#.................#", "#.................#", "##...............##", "###.............###", "#####....@....#####", "########===########")
+biome = ExtResource("2_biome")
+id = &"arena.sand"
+display_name = "The Sand"
+description = "An open oval of raked sand. Nothing stands between you and the crowd's favourites."

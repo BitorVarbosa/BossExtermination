@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_da5wh"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_ofrb7"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/usable_facet.gd" id="3_atu5s"]
+[ext_resource type="Resource" path="res://data/skills/skill_fireball.tres" id="4_awi2y"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/scroll/scroll-yellow.png" id="5_7kgsn"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_043ql"]
+
+[sub_resource type="Resource" id="Resource_obl8q"]
+script = ExtResource("2_ofrb7")
+max_stack = 5
+
+[sub_resource type="Resource" id="Resource_6gpto"]
+script = ExtResource("3_atu5s")
+use_skill = ExtResource("4_awi2y")
+
+[resource]
+script = ExtResource("6_043ql")
+rarity = 1
+type_name = "Scroll"
+category = 5
+value = 18
+facets = Array[ExtResource("1_da5wh")]([SubResource("Resource_obl8q"), SubResource("Resource_6gpto")])
+id = &"it.scrollfire"
+display_name = "Scroll of Fire"
+description = "A scroll scrawled with smouldering glyphs."
+icon = ExtResource("5_7kgsn")

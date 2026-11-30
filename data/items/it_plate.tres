@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/body/plate.png" id="1_01aro"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_08cpv"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_b143k"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_xwe6g"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_l5a5j"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_vl0fr"]
+[ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="7_s36lm"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_faobg"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/plate_mail_1.png" id="9_036sn"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_2vfao"]
+
+[sub_resource type="Resource" id="Resource_4nhfd"]
+script = ExtResource("5_l5a5j")
+stat = ExtResource("6_vl0fr")
+value = 9.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_l5a5j")
+stat = ExtResource("m17_armour")
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_gpdq7"]
+script = ExtResource("5_l5a5j")
+stat = ExtResource("7_s36lm")
+value = -0.03
+
+[sub_resource type="Resource" id="Resource_i1con"]
+script = ExtResource("8_faobg")
+requirement_attribute = 1
+health_basis = 8.0
+category = 5
+granted_stats = Array[ExtResource("5_l5a5j")]([SubResource("Resource_4nhfd"), SubResource("Resource_m17a"), SubResource("Resource_gpdq7")])
+
+[resource]
+script = ExtResource("10_2vfao")
+rarity = 2
+type_name = "Armour"
+category = 2
+value = 120
+doll_texture = ExtResource("1_01aro")
+facets = Array[ExtResource("2_08cpv")]([SubResource("Resource_i1con")])
+id = &"it.plate"
+display_name = "Plate Armour"
+description = "Heavy steel plates: superb protection, at the cost of some agility."
+icon = ExtResource("9_036sn")

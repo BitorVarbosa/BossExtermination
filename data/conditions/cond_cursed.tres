@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ConditionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/condition_effect.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/stat_modifier_condition_effect.gd" id="2_mod"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="3_attack"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/necromancy/corpse_rot_new.png" id="4_icon"]
+[ext_resource type="Script" path="res://scripts/core/defs/condition_def.gd" id="5_def"]
+
+[sub_resource type="Resource" id="Resource_curse"]
+script = ExtResource("2_mod")
+stat = ExtResource("3_attack")
+value_per_stack = -2.0
+
+[resource]
+script = ExtResource("5_def")
+max_stacks = 3
+decay = 0
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_curse")])
+color = Color(0.71, 0.45, 0.85, 1)
+id = &"cond.cursed"
+display_name = "Cursed"
+description = "A chill from the fountain's water: every blow lands softer until the run ends, or a cleanse lifts it."
+icon = ExtResource("4_icon")

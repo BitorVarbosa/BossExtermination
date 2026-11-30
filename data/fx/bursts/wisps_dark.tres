@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"wisps_dark"
+count = Vector2i(6, 6)
+speed = Vector2(8, 18)
+spread = 140
+gravity = 10
+life = Vector2(0.7, 1.0)
+radius = 6
+wobble = 3
+rises = true
+keep_angle = true
+colors = PackedColorArray(0.7882, 0.5451, 0.9216, 1, 0.549, 0.302, 1, 1, 0.1647, 0.0941, 0.2196, 1)

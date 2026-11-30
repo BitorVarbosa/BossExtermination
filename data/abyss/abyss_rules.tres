@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbyssRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/abyss/abyss_rules.gd" id="1_rules"]
+[ext_resource type="Resource" path="res://data/config/dungeon_abyss.tres" id="2_config"]
+
+[resource]
+script = ExtResource("1_rules")
+run_config = ExtResource("2_config")
+stretch_floors = 5
+landing_every = 5
+landing_gold = 10
+bounty_gold = 20
+extra_enemy_every = 2
+max_extra_enemies = 10
+threat_base = 10
+threat_per_floor = 6
+hp_percent_per_floor = 6
+attack_percent_per_floor = 3
+threat_floor_percent = 20
+threat_floor_from = 6
+threat_floor_top = 81

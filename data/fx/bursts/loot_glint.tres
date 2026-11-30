@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"loot_glint"
+count = Vector2i(1, 3)
+speed = Vector2(4, 10)
+spread = 60
+life = Vector2(0.4, 0.7)
+radius = 8
+rises = true
+keep_angle = true
+ambient = true
+colors = PackedColorArray(1, 1, 1, 1)

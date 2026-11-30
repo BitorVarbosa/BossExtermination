@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/goblin_new.png" id="1_bt70g"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_ta145"]
+
+[resource]
+script = ExtResource("2_ta145")
+kind_tag = &"enemy"
+portrait = ExtResource("1_bt70g")
+lore = "Where one goblin lurks, a dozen wait."
+family = &"goblinoids"
+tier = 1
+id = &"kind.goblin"
+display_name = "Goblin"
+description = "A scrappy raider, brave only in numbers."

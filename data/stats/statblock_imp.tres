@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_ttir4"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_3d87t"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_p7hsd"]
+[ext_resource type="Resource" path="res://data/stats/element_fire.tres" id="4_7a7cw"]
+[ext_resource type="Resource" path="res://data/stats/element_shadow.tres" id="5_a42w0"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="6_ul3c2"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="7_xacpp"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="8_vw8sv"]
+
+[sub_resource type="Resource" id="Resource_0085i"]
+script = ExtResource("3_p7hsd")
+element = ExtResource("4_7a7cw")
+value = 0.6
+
+[sub_resource type="Resource" id="Resource_gjvne"]
+script = ExtResource("3_p7hsd")
+element = ExtResource("5_a42w0")
+value = 0.4
+
+[sub_resource type="Resource" id="Resource_4bbqf"]
+script = ExtResource("7_xacpp")
+stat = ExtResource("1_ttir4")
+value = 14.0
+
+[sub_resource type="Resource" id="Resource_w2l55"]
+script = ExtResource("7_xacpp")
+stat = ExtResource("2_3d87t")
+
+[sub_resource type="Resource" id="Resource_d48xr"]
+script = ExtResource("7_xacpp")
+stat = ExtResource("8_vw8sv")
+
+[resource]
+script = ExtResource("6_ul3c2")
+stats = Array[ExtResource("7_xacpp")]([SubResource("Resource_4bbqf"), SubResource("Resource_w2l55"), SubResource("Resource_d48xr")])
+resistances = Array[ExtResource("3_p7hsd")]([SubResource("Resource_0085i"), SubResource("Resource_gjvne")])
+max_health_stat = ExtResource("1_ttir4")
+max_mana_stat = ExtResource("2_3d87t")
+id = &"statblock.imp"
+display_name = "Imp"

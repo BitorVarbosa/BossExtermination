@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_7edx8"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_4d85l"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_t26tk"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_pjgqs"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_tqmqb"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_melth"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_shootlong.png" id="7_r16sm"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/stone_arrow_2.png" id="8_suf4f"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_61ckd"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_ipta3"]
+
+[sub_resource type="Resource" id="Resource_kmfd1"]
+script = ExtResource("1_7edx8")
+
+[sub_resource type="Resource" id="Resource_texaw"]
+script = ExtResource("3_t26tk")
+projectile_tag = &"arrow"
+
+[sub_resource type="Resource" id="Resource_4p1fq"]
+script = ExtResource("5_tqmqb")
+base_damage = 8.0
+element = ExtResource("4_pjgqs")
+
+[sub_resource type="Resource" id="Resource_vhjyb"]
+script = ExtResource("10_ipta3")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("9_61ckd")
+scaling = 2
+targeting = SubResource("Resource_vhjyb")
+aoe = SubResource("Resource_kmfd1")
+crit_chance = 0.05
+effects = Array[ExtResource("2_4d85l")]([SubResource("Resource_texaw"), SubResource("Resource_4p1fq")])
+projectile = ExtResource("8_suf4f")
+id = &"skill.shootlong"
+display_name = "Long Shot"
+description = "A heavy war arrow from a bow taller than its archer."
+icon = ExtResource("7_r16sm")

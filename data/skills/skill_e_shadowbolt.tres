@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_dodid"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_lm3jh"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_xylsc"]
+[ext_resource type="Resource" path="res://data/stats/element_shadow.tres" id="4_41vmk"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_3v27u"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_1mck2"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_e_shadowbolt.png" id="7_yvqh2"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/magic_dart_0.png" id="8_lesur"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_0bvq1"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_77xyh"]
+
+[sub_resource type="Resource" id="Resource_die51"]
+script = ExtResource("1_dodid")
+
+[sub_resource type="Resource" id="Resource_cqjur"]
+script = ExtResource("3_xylsc")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_bcsrx"]
+script = ExtResource("5_3v27u")
+base_damage = 7.0
+element = ExtResource("4_41vmk")
+
+[sub_resource type="Resource" id="Resource_25d7j"]
+script = ExtResource("10_77xyh")
+max_range = 7
+requires_los = true
+
+[resource]
+script = ExtResource("9_0bvq1")
+cooldown_turns = 1
+targeting = SubResource("Resource_25d7j")
+aoe = SubResource("Resource_die51")
+crit_chance = 0.05
+effects = Array[ExtResource("2_lm3jh")]([SubResource("Resource_cqjur"), SubResource("Resource_bcsrx")])
+projectile = ExtResource("8_lesur")
+cast_color = Color(0.55, 0.4, 0.8, 1)
+id = &"skill.e.shadowbolt"
+display_name = "Shadow Bolt"
+description = "A bolt of killing shadow."
+icon = ExtResource("7_yvqh2")

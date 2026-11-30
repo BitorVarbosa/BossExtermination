@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/gateways/enter_abyss.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Deep"
+detail = "Go down the Abyss until floor 10."
+chapter = &"arena"
+kind = 13
+amount = 10
+id = &"feat.deep"
+display_name = "Deep"
+description = "Reach floor 10 of the Abyss."
+icon = ExtResource("2_icon")

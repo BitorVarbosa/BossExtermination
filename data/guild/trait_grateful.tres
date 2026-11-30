@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TraitDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/trait_def.gd" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+wage_percent = 75
+id = &"trait.grateful"
+display_name = "Grateful"
+description = "You broke their chains in the dungeon. They have not forgotten, and ask for less."

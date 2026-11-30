@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="1_apwt1"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/heal_effect.gd" id="2_hj2gd"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="3_osdm0"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/food/bread_ration_new.png" id="4_skrnt"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="5_7ph7x"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="6_2dff4"]
+
+[sub_resource type="Resource" id="Resource_js88b"]
+script = ExtResource("2_hj2gd")
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_08rhx"]
+script = ExtResource("6_2dff4")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("5_7ph7x")
+targeting = SubResource("Resource_08rhx")
+effects = Array[ExtResource("1_apwt1")]([SubResource("Resource_js88b")])
+cast_color = Color(0.4, 1, 0.4, 1)
+id = &"skill.eat"
+display_name = "Eat"
+description = "A hasty meal snatched between fights."
+icon = ExtResource("4_skrnt")

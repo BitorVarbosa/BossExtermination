@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_2ghsj"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_kj1su"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_ol540"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_1amlh"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_ckhof"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_722tt"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_frostbolt.png" id="7_sokvo"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/icicle_2.png" id="8_ijotl"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_q1eeo"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_cxwef"]
+
+[sub_resource type="Resource" id="Resource_127up"]
+script = ExtResource("1_2ghsj")
+
+[sub_resource type="Resource" id="Resource_fwvca"]
+script = ExtResource("3_ol540")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_5ns00"]
+script = ExtResource("5_ckhof")
+base_damage = 7.0
+element = ExtResource("4_1amlh")
+
+[sub_resource type="Resource" id="Resource_nnkj2"]
+script = ExtResource("10_cxwef")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("9_q1eeo")
+mana_cost = 4
+cooldown_turns = 1
+targeting = SubResource("Resource_nnkj2")
+aoe = SubResource("Resource_127up")
+crit_chance = 0.05
+effects = Array[ExtResource("2_kj1su")]([SubResource("Resource_fwvca"), SubResource("Resource_5ns00")])
+projectile = ExtResource("8_ijotl")
+cast_color = Color(0.5, 0.8, 1, 1)
+circle = 1
+id = &"skill.frostbolt"
+display_name = "Frost Bolt"
+description = "A lance of ice that shatters on its target."
+icon = ExtResource("7_sokvo")

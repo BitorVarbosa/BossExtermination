@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/cyclops_new.png" id="1_smc77"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_50soe"]
+
+[resource]
+script = ExtResource("2_50soe")
+kind_tag = &"enemy"
+portrait = ExtResource("1_smc77")
+lore = "It hurls boulders and worse."
+family = &"giants"
+tier = 3
+id = &"kind.cyclops"
+display_name = "Cyclops"
+description = "A one-eyed giant that blots out the corridor."

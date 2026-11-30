@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_iw43t"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_1ry03"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_rjlgl"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_t5q5a"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_pcnsv"]
+[ext_resource type="Resource" path="res://data/conditions/cond_poisoned.tres" id="6_28bt0"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="7_h2rry"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="8_ix4vy"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_poisonarrow.png" id="9_jsgwn"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/needle_2.png" id="10_7s8rk"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="11_miy3t"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="12_m1tqa"]
+
+[sub_resource type="Resource" id="Resource_3wnwy"]
+script = ExtResource("1_iw43t")
+
+[sub_resource type="Resource" id="Resource_4ngjj"]
+script = ExtResource("3_rjlgl")
+projectile_tag = &"arrow"
+
+[sub_resource type="Resource" id="Resource_qgiv2"]
+script = ExtResource("5_pcnsv")
+base_damage = 4.0
+element = ExtResource("4_t5q5a")
+
+[sub_resource type="Resource" id="Resource_3enj8"]
+script = ExtResource("7_h2rry")
+condition = ExtResource("6_28bt0")
+stacks = 3
+
+[sub_resource type="Resource" id="Resource_drhey"]
+script = ExtResource("12_m1tqa")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("11_miy3t")
+scaling = 2
+mana_cost = 3
+cooldown_turns = 3
+targeting = SubResource("Resource_drhey")
+aoe = SubResource("Resource_3wnwy")
+crit_chance = 0.05
+effects = Array[ExtResource("2_1ry03")]([SubResource("Resource_4ngjj"), SubResource("Resource_qgiv2"), SubResource("Resource_3enj8")])
+projectile = ExtResource("10_7s8rk")
+cast_color = Color(0.45, 0.85, 0.3, 1)
+circle = 2
+technique = true
+technique_factor = 0.8
+id = &"skill.poisonarrow"
+display_name = "Poison Arrow"
+description = "An arrowhead dipped in something green."
+icon = ExtResource("9_jsgwn")

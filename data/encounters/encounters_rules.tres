@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EncounterRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/encounters/encounter_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://scripts/core/encounters/encounter_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/encounters/encounter_prisoner.tres" id="3_prisoner"]
+[ext_resource type="Resource" path="res://data/encounters/encounter_merchant.tres" id="4_merchant"]
+[ext_resource type="Resource" path="res://data/encounters/encounter_fountain.tres" id="5_fountain"]
+[ext_resource type="Resource" path="res://data/encounters/encounter_altar.tres" id="6_altar"]
+[ext_resource type="Resource" path="res://data/conditions/cond_cursed.tres" id="7_curse"]
+[ext_resource type="Resource" path="res://data/guild/trait_grateful.tres" id="8_trait"]
+
+[resource]
+script = ExtResource("1_rules")
+chance = 0.25
+kinds = Array[ExtResource("2_def")]([ExtResource("3_prisoner"), ExtResource("4_merchant"), ExtResource("5_fountain"), ExtResource("6_altar")])
+merchant_wares = 3
+merchant_percent = 125
+altar_weights = PackedFloat64Array(0, 0, 17, 3, 0)
+altar_rare_percent = 30
+altar_epic_percent = 50
+curse = ExtResource("7_curse")
+prisoner_trait = ExtResource("8_trait")
+grateful_max = 3
+id = &"encounters.rules"
+display_name = "Encounters"
+description = "Rare rooms with a small story, rolled with the floor."

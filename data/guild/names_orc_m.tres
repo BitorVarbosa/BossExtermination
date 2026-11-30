@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NameTableDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/name_table_def.gd" id="1_67qn8"]
+
+[resource]
+script = ExtResource("1_67qn8")
+body_ids = PackedStringArray("body.orc_m")
+names = PackedStringArray("Gorm", "Urzag", "Krosh", "Mog", "Dregga", "Thruk", "Bolg", "Ragash")
+id = &"names.orc_m"
+display_name = "Orc names"

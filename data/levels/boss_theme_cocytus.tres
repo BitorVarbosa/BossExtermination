@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_cocytus.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_ice_beast.tres" id="4_summon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_cocytus.tres" id="10_serpent_of_cocytus"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ice_fiend.tres" id="11_ice_fiend"]
+[ext_resource type="Resource" path="res://data/entities/enemy_frost_giant.tres" id="12_frost_giant"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(0.55, 0.85, 1.0, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([ExtResource("10_serpent_of_cocytus"), ExtResource("11_ice_fiend"), ExtResource("12_frost_giant")])
+families = PackedStringArray()
+id = &"boss_theme.cocytus"
+display_name = "Cocytus"
+description = "A frozen hell of black ice: beasts of ice answer its call."

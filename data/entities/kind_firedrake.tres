@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/fire_drake.png" id="1_roe6e"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_a6b0k"]
+
+[resource]
+script = ExtResource("2_a6b0k")
+kind_tag = &"enemy"
+portrait = ExtResource("1_roe6e")
+lore = "Hatchling of something far worse below."
+family = &"dragons"
+tier = 3
+id = &"kind.firedrake"
+display_name = "Fire Drake"
+description = "A winged reptile that breathes a gout of flame."

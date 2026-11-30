@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_zot.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_wraiths.tres" id="4_summon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ereshkigal.tres" id="10_ereshkigal"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(0.74, 0.58, 1.0, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([ExtResource("10_ereshkigal")])
+families = PackedStringArray()
+id = &"boss_theme.cosmos"
+display_name = "The Starless Halls"
+description = "Crystal halls adrift among the stars: wraiths answer its call."

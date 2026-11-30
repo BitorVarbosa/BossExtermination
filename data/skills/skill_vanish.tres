@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_vnaoe"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_vneff"]
+[ext_resource type="Resource" path="res://data/conditions/cond_hidden.tres" id="3_vncnd"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="4_vnapp"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="5_vnstp"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_vanish.png" id="6_vnico"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="7_vndef"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="8_vntgt"]
+
+[sub_resource type="Resource" id="Resource_vnaoe"]
+script = ExtResource("1_vnaoe")
+
+[sub_resource type="Resource" id="Resource_vnapp"]
+script = ExtResource("4_vnapp")
+condition = ExtResource("3_vncnd")
+stacks = 3
+apply_to_caster = true
+
+[sub_resource type="Resource" id="Resource_vntgt"]
+script = ExtResource("8_vntgt")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("7_vndef")
+mana_cost = 4
+cooldown_turns = 8
+targeting = SubResource("Resource_vntgt")
+aoe = SubResource("Resource_vnaoe")
+effects = Array[ExtResource("2_vneff")]([SubResource("Resource_vnapp")])
+cast_color = Color(0.55, 0.5, 0.75, 1)
+circle = 1
+id = &"skill.vanish"
+display_name = "Vanish"
+description = "A step into the shadows, and the enemy loses track."
+icon = ExtResource("6_vnico")

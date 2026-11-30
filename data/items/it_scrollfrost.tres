@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_mb5fq"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_dvbvc"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/usable_facet.gd" id="3_sjdmv"]
+[ext_resource type="Resource" path="res://data/skills/skill_frostbolt.tres" id="4_co0a3"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/scroll/scroll-blue.png" id="5_ke2g7"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_srqcy"]
+
+[sub_resource type="Resource" id="Resource_o666v"]
+script = ExtResource("2_dvbvc")
+max_stack = 5
+
+[sub_resource type="Resource" id="Resource_80tf3"]
+script = ExtResource("3_sjdmv")
+use_skill = ExtResource("4_co0a3")
+
+[resource]
+script = ExtResource("6_srqcy")
+rarity = 1
+type_name = "Scroll"
+category = 5
+value = 18
+facets = Array[ExtResource("1_mb5fq")]([SubResource("Resource_o666v"), SubResource("Resource_80tf3")])
+id = &"it.scrollfrost"
+display_name = "Scroll of Frost"
+description = "A scroll rimed with frost that never melts."
+icon = ExtResource("5_ke2g7")

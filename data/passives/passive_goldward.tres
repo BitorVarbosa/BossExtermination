@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GoldWardPassive" format=3]
+
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="1_qnfaf"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/invocations/gozag_bribe_branch.png" id="2_hj248"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/gold_ward_passive.gd" id="3_s5h2n"]
+[ext_resource type="Resource" path="res://data/stats/element_fire.tres" id="4_o8ehu"]
+
+[resource]
+script = ExtResource("3_s5h2n")
+gold_item = ExtResource("1_qnfaf")
+warded_element = ExtResource("4_o8ehu")
+id = &"passive.goldward"
+display_name = "Gold Fire Ward"
+description = "While you carry gold, every fire hit you would take, Burn included, costs a coin instead."
+icon = ExtResource("2_hj248")

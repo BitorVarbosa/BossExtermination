@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/great_mace.png" id="1_vq6ow"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_11c4i"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_i33a3"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_ybv3j"]
+[ext_resource type="Resource" path="res://data/skills/skill_macebasic.tres" id="5_48jvx"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_epatm"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_ik0ip"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="8_678pw"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="9_fhsd3"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/mace_large_1_new.png" id="10_8r4bw"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="11_vrdqj"]
+
+[sub_resource type="Resource" id="Resource_j5ktn"]
+script = ExtResource("6_epatm")
+stat = ExtResource("7_ik0ip")
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_gou1o"]
+script = ExtResource("6_epatm")
+stat = ExtResource("8_678pw")
+value = -1.0
+
+[sub_resource type="Resource" id="Resource_q7lpb"]
+script = ExtResource("9_fhsd3")
+grade_attributes = PackedInt32Array(1)
+grades = PackedInt32Array(2)
+requirement_attribute = 1
+weight_class = 3
+attribute = 1
+granted_skills = Array[ExtResource("4_ybv3j")]([ExtResource("5_48jvx")])
+granted_stats = Array[ExtResource("6_epatm")]([SubResource("Resource_j5ktn"), SubResource("Resource_gou1o")])
+
+[resource]
+script = ExtResource("11_vrdqj")
+rarity = 1
+type_name = "Mace"
+category = 1
+value = 50
+doll_texture = ExtResource("1_vq6ow")
+facets = Array[ExtResource("2_11c4i")]([SubResource("Resource_q7lpb")])
+id = &"it.mace"
+display_name = "Great Mace"
+description = "A massive flanged mace: heavy, slow and brutal."
+icon = ExtResource("10_8r4bw")

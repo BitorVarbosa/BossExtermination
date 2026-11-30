@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_r6gk0"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_itoa0"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/heal_effect.gd" id="3_0va2a"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="4_q2hn4"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_e_healally.png" id="5_whfwp"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="6_rrtvy"]
+[ext_resource type="Script" path="res://scripts/core/skills/predicates/ally_predicate.gd" id="7_u1ri4"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="8_y4xds"]
+
+[sub_resource type="Resource" id="Resource_fwbj2"]
+script = ExtResource("1_r6gk0")
+
+[sub_resource type="Resource" id="Resource_lnxg0"]
+script = ExtResource("3_0va2a")
+amount = 8.0
+heal_caster = false
+
+[sub_resource type="Resource" id="Resource_skjna"]
+script = ExtResource("7_u1ri4")
+
+[sub_resource type="Resource" id="Resource_160cr"]
+script = ExtResource("8_y4xds")
+max_range = 5
+predicate = SubResource("Resource_skjna")
+
+[resource]
+script = ExtResource("6_rrtvy")
+cooldown_turns = 2
+targeting = SubResource("Resource_160cr")
+aoe = SubResource("Resource_fwbj2")
+effects = Array[ExtResource("2_itoa0")]([SubResource("Resource_lnxg0")])
+cast_color = Color(0.4, 1, 0.4, 1)
+id = &"skill.e.healally"
+display_name = "Mend Ally"
+description = "Knits a wounded ally's flesh back together."
+icon = ExtResource("5_whfwp")

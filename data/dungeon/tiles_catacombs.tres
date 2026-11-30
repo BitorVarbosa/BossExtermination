@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BiomeTiles" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_0_new.png" id="1_i58g4"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_1_new.png" id="2_r36mu"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_2_new.png" id="3_qvowp"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_3_new.png" id="4_h4le4"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_4_new.png" id="5_kisfw"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_5_new.png" id="6_k15jt"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_6_new.png" id="7_yaoay"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/floor/grey_dirt_7_new.png" id="8_n4n87"]
+[ext_resource type="Script" path="res://scripts/core/defs/biome_tiles.gd" id="9_fvxia"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_0.png" id="10_1p2gs"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_1.png" id="11_1omg8"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_2.png" id="12_vrhlx"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_3.png" id="13_072bb"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_4.png" id="14_eqju4"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_5.png" id="15_m7one"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_6.png" id="16_lgd20"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/wall/brick_brown_7.png" id="17_mhciy"]
+
+[resource]
+script = ExtResource("9_fvxia")
+floor_textures = Array[Texture2D]([ExtResource("1_i58g4"), ExtResource("2_r36mu"), ExtResource("3_qvowp"), ExtResource("4_h4le4"), ExtResource("5_kisfw"), ExtResource("6_k15jt"), ExtResource("7_yaoay"), ExtResource("8_n4n87")])
+wall_textures = Array[Texture2D]([ExtResource("10_1p2gs"), ExtResource("11_1omg8"), ExtResource("12_vrhlx"), ExtResource("13_072bb"), ExtResource("14_eqju4"), ExtResource("15_m7one"), ExtResource("16_lgd20"), ExtResource("17_mhciy")])

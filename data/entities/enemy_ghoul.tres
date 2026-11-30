@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_rend.tres" id="1_3pvyt"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_kep1u"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_6m8w5"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_fwn84"]
+[ext_resource type="Resource" path="res://data/entities/kind_ghoul.tres" id="5_s0la8"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_6e8j4"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_b7cj8"]
+[ext_resource type="Resource" path="res://data/stats/statblock_ghoul.tres" id="8_o418l"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/undead/ghoul.png" id="9_ehw4x"]
+
+[resource]
+script = ExtResource("7_b7cj8")
+kind = ExtResource("5_s0la8")
+texture = ExtResource("9_ehw4x")
+stat_block = ExtResource("8_o418l")
+basic_skill = ExtResource("1_3pvyt")
+behavior = ExtResource("2_kep1u")
+aggro_range = 11
+xp_reward = 14
+drop_item = ExtResource("3_6m8w5")
+drop_count = 6
+threat = 5
+level_min = 7
+level_max = 11
+id = &"enemy.ghoul"
+display_name = "Ghoul"
+description = "A famished undead whose claws sap your strength."

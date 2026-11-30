@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_up7j2"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_healer.tres" id="2_esb0d"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_j6jl4"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_3das4"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_healally.tres" id="5_totmy"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_frostbolt.tres" id="6_l275c"]
+[ext_resource type="Resource" path="res://data/entities/kind_priest.tres" id="7_wgacc"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="8_mln4e"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="9_qq53u"]
+[ext_resource type="Resource" path="res://data/stats/statblock_priest.tres" id="10_qlyva"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/deep_elf_priest.png" id="11_qtgdf"]
+
+[resource]
+script = ExtResource("9_qq53u")
+kind = ExtResource("7_wgacc")
+texture = ExtResource("11_qtgdf")
+stat_block = ExtResource("10_qlyva")
+basic_skill = ExtResource("1_up7j2")
+innate_skills = Array[ExtResource("4_3das4")]([ExtResource("5_totmy"), ExtResource("6_l275c")])
+behavior = ExtResource("2_esb0d")
+aggro_range = 14
+xp_reward = 24
+drop_item = ExtResource("3_j6jl4")
+drop_count = 14
+threat = 2
+level_min = 15
+level_max = 19
+id = &"enemy.priest"
+display_name = "Deep Elf Priest"
+description = "A robed elf that knits its wounded kin back together."

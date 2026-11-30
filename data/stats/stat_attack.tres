@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1_d4pht"]
+
+[resource]
+script = ExtResource("1_d4pht")
+short_name = "ATK"
+id = &"stat.attack"
+display_name = "Attack"
+description = "Bonus damage added to each of your basic attacks: weapon strikes, fists and claws."

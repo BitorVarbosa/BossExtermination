@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_iuyhp"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_jw546"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_5ysyk"]
+[ext_resource type="Resource" path="res://data/stats/element_cold.tres" id="4_l7w23"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="5_6aa2k"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="6_geq5l"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_gh7nj"]
+
+[sub_resource type="Resource" id="Resource_5p3vp"]
+script = ExtResource("3_5ysyk")
+element = ExtResource("4_l7w23")
+value = 0.9
+
+[sub_resource type="Resource" id="Resource_6jhb4"]
+script = ExtResource("6_geq5l")
+stat = ExtResource("1_iuyhp")
+value = 72.0
+
+[sub_resource type="Resource" id="Resource_csned"]
+script = ExtResource("6_geq5l")
+stat = ExtResource("2_jw546")
+
+[sub_resource type="Resource" id="Resource_argrj"]
+script = ExtResource("6_geq5l")
+stat = ExtResource("7_gh7nj")
+
+[resource]
+script = ExtResource("5_6aa2k")
+stats = Array[ExtResource("6_geq5l")]([SubResource("Resource_6jhb4"), SubResource("Resource_csned"), SubResource("Resource_argrj")])
+resistances = Array[ExtResource("3_5ysyk")]([SubResource("Resource_5p3vp")])
+max_health_stat = ExtResource("1_iuyhp")
+max_mana_stat = ExtResource("2_jw546")
+id = &"statblock.icedragon"
+display_name = "Ice Dragon"

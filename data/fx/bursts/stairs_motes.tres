@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"stairs_motes"
+count = Vector2i(1, 1)
+speed = Vector2(6, 12)
+spread = 40
+life = Vector2(0.8, 1.2)
+radius = 10
+offset = Vector2(0, 6)
+rises = true
+keep_angle = true
+ambient = true
+colors = PackedColorArray(0.8784, 0.8, 1, 1, 0.7137, 0.5765, 1, 1)

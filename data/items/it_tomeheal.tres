@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_nej7j"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/teaches_skill_facet.gd" id="2_g4mnh"]
+[ext_resource type="Resource" path="res://data/skills/skill_heal.tres" id="3_tmv84"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/book/leather_new.png" id="4_db2km"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="5_ux3xm"]
+
+[sub_resource type="Resource" id="Resource_cfcl2"]
+script = ExtResource("2_g4mnh")
+skill = ExtResource("3_tmv84")
+
+[resource]
+script = ExtResource("5_ux3xm")
+rarity = 1
+type_name = "Book"
+category = 4
+value = 70
+facets = Array[ExtResource("1_nej7j")]([SubResource("Resource_cfcl2")])
+id = &"it.tomeheal"
+display_name = "Tome of Healing"
+description = "A worn tome of restorative prayers."
+icon = ExtResource("4_db2km")

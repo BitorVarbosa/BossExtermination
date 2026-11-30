@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/entities/kind_trap_blade.tres" id="1_kind"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/traps/trap_blade.png" id="3_tile"]
+
+[resource]
+script = ExtResource("2_template")
+kind = ExtResource("1_kind")
+texture = ExtResource("3_tile")
+faction = 2
+blocks_movement = false
+can_move = false
+pushable = false
+id = &"prop.trap_blade"
+display_name = "Blade trap"
+description = "A loose flagstone over a scything blade."

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/bow_blue.png" id="1_kot84"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_qic7f"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_av0iy"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_nrqjh"]
+[ext_resource type="Resource" path="res://data/skills/skill_shootelven.tres" id="5_o5djo"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_srl0t"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7_m8v5y"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_rqoel"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/ranged/longbow_3.png" id="9_g7uxp"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_vgcj6"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="s5_attack"]
+
+[sub_resource type="Resource" id="Resource_2opfn"]
+script = ExtResource("6_srl0t")
+stat = ExtResource("7_m8v5y")
+value = 0.15
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_s5atk"]
+script = ExtResource("6_srl0t")
+stat = ExtResource("s5_attack")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_en6od"]
+script = ExtResource("8_rqoel")
+weight_class = 2
+grade_attributes = PackedInt32Array(2)
+grades = PackedInt32Array(1)
+requirement_attribute = 2
+attribute = 2
+category = 3
+granted_skills = Array[ExtResource("4_nrqjh")]([ExtResource("5_o5djo")])
+granted_stats = Array[ExtResource("6_srl0t")]([SubResource("Resource_s5atk"), SubResource("Resource_2opfn")])
+
+[resource]
+script = ExtResource("10_vgcj6")
+rarity = 2
+type_name = "Bow"
+category = 1
+value = 115
+doll_texture = ExtResource("1_kot84")
+facets = Array[ExtResource("2_qic7f")]([SubResource("Resource_en6od")])
+id = &"item.elvenbow"
+display_name = "Elven Bow"
+description = "Pale wood that never warps, strung with a hair-fine silver line."
+icon = ExtResource("9_g7uxp")

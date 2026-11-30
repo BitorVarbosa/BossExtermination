@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BossTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_dis.tres" id="3_biome"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_demonic_horde.tres" id="4_summon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_dis.tres" id="10_serpent_of_dis"]
+[ext_resource type="Resource" path="res://data/entities/enemy_dispater.tres" id="11_dispater"]
+[ext_resource type="Resource" path="res://data/entities/enemy_iron_dragon.tres" id="12_iron_dragon"]
+
+[resource]
+script = ExtResource("1_theme")
+biome = ExtResource("3_biome")
+aura_color = Color(1.0, 0.62, 0.36, 1)
+summon = ExtResource("4_summon")
+kinds = Array[ExtResource("2_template")]([ExtResource("10_serpent_of_dis"), ExtResource("11_dispater"), ExtResource("12_iron_dragon")])
+families = PackedStringArray()
+id = &"boss_theme.dis"
+display_name = "Dis"
+description = "A city of iron walls and red bars: iron imps answer its call."

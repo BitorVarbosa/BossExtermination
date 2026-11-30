@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/help_overlay.gd" id="1_help"]
+
+[node name="HelpOverlay" type="PanelContainer"]
+offset_right = 640.0
+offset_bottom = 480.0
+theme_type_variation = &"WindowPanel"
+script = ExtResource("1_help")

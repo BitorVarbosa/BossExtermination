@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/dungeon_scene.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://scenes/world/dungeon_view.tscn" id="2_world"]
+[ext_resource type="Script" path="res://scripts/view/replay_player.gd" id="3_replay"]
+[ext_resource type="Script" path="res://scripts/ui/play/input_router.gd" id="4_router"]
+[ext_resource type="Script" path="res://scripts/ui/play/player_input.gd" id="5_input"]
+[ext_resource type="Script" path="res://scripts/ui/play/world_input.gd" id="6_world_input"]
+[ext_resource type="Script" path="res://scripts/ui/play/travel.gd" id="7_travel"]
+[ext_resource type="Script" path="res://scripts/ui/play/targeting.gd" id="8_targeting"]
+[ext_resource type="Script" path="res://scripts/ui/play/look_mode.gd" id="9_look"]
+[ext_resource type="Script" path="res://scripts/ui/play/cursor_hints.gd" id="10_hints"]
+[ext_resource type="Script" path="res://scripts/ui/play/run_dialogs.gd" id="11_dialogs"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud/hud.tscn" id="12_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/windows/windows.tscn" id="13_windows"]
+
+[node name="Dungeon" type="Node"]
+script = ExtResource("1_scene")
+
+[node name="World" parent="." instance=ExtResource("2_world")]
+unique_name_in_owner = true
+
+[node name="Replay" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_replay")
+
+[node name="PlayerInput" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_input")
+
+[node name="WorldInput" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_world_input")
+
+[node name="Travel" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("7_travel")
+
+[node name="Targeting" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_targeting")
+
+[node name="LookMode" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("9_look")
+
+[node name="CursorHints" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("10_hints")
+
+[node name="RunDialogs" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("11_dialogs")
+
+[node name="Hud" parent="." instance=ExtResource("12_hud")]
+unique_name_in_owner = true
+
+[node name="Windows" parent="." instance=ExtResource("13_windows")]
+unique_name_in_owner = true
+
+[node name="Curtain" type="CanvasLayer" parent="."]
+layer = 25
+
+[node name="CurtainRect" type="ColorRect" parent="Curtain"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="InputRouter" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4_router")

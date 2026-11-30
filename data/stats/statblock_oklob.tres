@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_xv73f"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_3w46h"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_m44y6"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="4_5qh2v"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="5_i6gcv"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="6_a04e2"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_ss0pa"]
+
+[sub_resource type="Resource" id="Resource_tgr3e"]
+script = ExtResource("3_m44y6")
+element = ExtResource("4_5qh2v")
+value = 0.9
+
+[sub_resource type="Resource" id="Resource_tl0k1"]
+script = ExtResource("6_a04e2")
+stat = ExtResource("1_xv73f")
+value = 30.0
+
+[sub_resource type="Resource" id="Resource_g28d8"]
+script = ExtResource("6_a04e2")
+stat = ExtResource("2_3w46h")
+
+[sub_resource type="Resource" id="Resource_d6air"]
+script = ExtResource("6_a04e2")
+stat = ExtResource("7_ss0pa")
+
+[resource]
+script = ExtResource("5_i6gcv")
+stats = Array[ExtResource("6_a04e2")]([SubResource("Resource_tl0k1"), SubResource("Resource_g28d8"), SubResource("Resource_d6air")])
+resistances = Array[ExtResource("3_m44y6")]([SubResource("Resource_tgr3e")])
+max_health_stat = ExtResource("1_xv73f")
+max_mana_stat = ExtResource("2_3w46h")
+id = &"statblock.oklob"
+display_name = "Oklob Plant"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MarketNewsDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/market/market_news_def.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+short_name = "Quiet day"
+weight = 30.0
+percent = 0
+categories = PackedInt32Array()
+extra_slot = false
+effect = "nothing"
+id = &"news.quiet"
+display_name = "Quiet day"
+description = "Nothing much happens in the square: prices are what they are."

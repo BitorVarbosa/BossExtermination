@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FocusBuildDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/focus_build_def.gd" id="1_hxu7k"]
+
+[resource]
+script = ExtResource("1_hxu7k")
+intellect = 3
+willpower = 1
+id = &"focus.pyromancer"
+display_name = "Pyromancer"
+description = "Burns everything: mostly Intellect, some Willpower."

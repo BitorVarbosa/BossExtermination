@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_tsacb"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_8befr"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_e606p"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_gctdd"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_2j81c"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_ugpdn"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/earth/maxwells_silver_hammer.png" id="7_1niv1"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_as1af"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_mprs8"]
+
+[sub_resource type="Resource" id="Resource_ghdcs"]
+script = ExtResource("1_tsacb")
+
+[sub_resource type="Resource" id="Resource_6wj3a"]
+script = ExtResource("3_e606p")
+
+[sub_resource type="Resource" id="Resource_ld4sm"]
+script = ExtResource("5_2j81c")
+base_damage = 10.0
+element = ExtResource("4_gctdd")
+
+[sub_resource type="Resource" id="Resource_jx72l"]
+script = ExtResource("9_mprs8")
+
+[resource]
+script = ExtResource("8_as1af")
+is_basic = true
+targeting = SubResource("Resource_jx72l")
+aoe = SubResource("Resource_ghdcs")
+effects = Array[ExtResource("2_8befr")]([SubResource("Resource_6wj3a"), SubResource("Resource_ld4sm")])
+id = &"skill.e.crush"
+display_name = "Crushing Blow"
+description = "A devastating overhead strike."
+icon = ExtResource("7_1niv1")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BodyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/body_def.gd" id="1_dfda5"]
+[ext_resource type="Texture2D" path="res://assets/dcss/player/base/orc_male.png" id="2_tua6k"]
+[ext_resource type="Resource" path="res://data/heroes/race_orc.tres" id="3_race"]
+
+[resource]
+script = ExtResource("1_dfda5")
+texture = ExtResource("2_tua6k")
+race = ExtResource("3_race")
+id = &"body.orc_m"
+display_name = "Orc (male)"

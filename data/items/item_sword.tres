@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/long_sword.png" id="1_gfl7g"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_abs1j"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_g3arr"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_7jmjf"]
+[ext_resource type="Resource" path="res://data/skills/skill_swordbasic.tres" id="5_gwy08"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_6fmgm"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_delei"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/ancient_sword.png" id="8_0svoi"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_54xr0"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="m22_main"]
+
+[sub_resource type="Resource" id="Resource_m22main"]
+script = ExtResource("6_6fmgm")
+stat = ExtResource("m22_main")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_pxfn7"]
+script = ExtResource("7_delei")
+granted_stats = Array[ExtResource("6_6fmgm")]([SubResource("Resource_m22main")])
+grade_attributes = PackedInt32Array(1)
+grades = PackedInt32Array(2)
+requirement_attribute = 1
+weight_class = 2
+attribute = 1
+granted_skills = Array[ExtResource("4_7jmjf")]([ExtResource("5_gwy08")])
+
+[resource]
+script = ExtResource("9_54xr0")
+type_name = "Sword"
+category = 1
+value = 20
+doll_texture = ExtResource("1_gfl7g")
+facets = Array[ExtResource("2_abs1j")]([SubResource("Resource_pxfn7")])
+id = &"item.sword"
+display_name = "Sword"
+description = "An old but trusty blade, its bronze worn smooth by many hands."
+icon = ExtResource("8_0svoi")

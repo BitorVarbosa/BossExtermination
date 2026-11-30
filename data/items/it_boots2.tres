@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/boots/middle_gold.png" id="1_aas4j"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_12f1u"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_870ta"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_byhhn"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_4p10n"]
+[ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="6_pq0u1"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="7_jxd5g"]
+[ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="m17_evasion"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_omrhn"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/feet/boots_3_stripe_new.png" id="9_2he6e"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_g2vsr"]
+
+[sub_resource type="Resource" id="Resource_sji4v"]
+script = ExtResource("5_4p10n")
+stat = ExtResource("6_pq0u1")
+value = 0.15
+mod_type = 200
+
+[sub_resource type="Resource" id="Resource_lgwi2"]
+script = ExtResource("5_4p10n")
+stat = ExtResource("7_jxd5g")
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_4p10n")
+stat = ExtResource("m17_evasion")
+value = 0.04
+
+[sub_resource type="Resource" id="Resource_bhagf"]
+script = ExtResource("8_omrhn")
+requirement_attribute = 2
+health_basis = 4.0
+category = 10
+granted_stats = Array[ExtResource("5_4p10n")]([SubResource("Resource_lgwi2"), SubResource("Resource_sji4v"), SubResource("Resource_m17a")])
+
+[resource]
+script = ExtResource("10_g2vsr")
+rarity = 2
+type_name = "Boots"
+category = 2
+value = 100
+doll_texture = ExtResource("1_aas4j")
+facets = Array[ExtResource("2_12f1u")]([SubResource("Resource_bhagf")])
+id = &"it.boots2"
+display_name = "Boots of Striding"
+description = "Light, gilded boots that lend a sure and swift step."
+icon = ExtResource("9_2he6e")

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_bite.tres" id="1_hr2ff"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_xyf32"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_uust3"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_ppkkq"]
+[ext_resource type="Resource" path="res://data/entities/kind_rat2.tres" id="5_i1g1m"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_883p1"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_x8e6o"]
+[ext_resource type="Resource" path="res://data/stats/statblock_rat2.tres" id="8_kamwf"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/animals/rat.png" id="9_synkr"]
+
+[resource]
+script = ExtResource("7_x8e6o")
+kind = ExtResource("5_i1g1m")
+texture = ExtResource("9_synkr")
+stat_block = ExtResource("8_kamwf")
+basic_skill = ExtResource("1_hr2ff")
+behavior = ExtResource("2_xyf32")
+aggro_range = 10
+xp_reward = 5
+drop_item = ExtResource("3_uust3")
+drop_count = 2
+threat = 3
+level_min = 1
+level_max = 5
+rank = 0
+id = &"enemy.rat2"
+display_name = "Giant Rat"
+description = "A diseased rodent the size of a dog."

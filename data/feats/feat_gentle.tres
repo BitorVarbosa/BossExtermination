@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/enchantment/invisibility_new.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Gentle"
+detail = "Take a floor's stairs, or escape from it, without hitting an enemy there with a skill or an item."
+chapter = &"battle"
+kind = 7
+amount = 0
+id = &"feat.gentle"
+display_name = "Gentle"
+description = "Leave a floor without attacking."
+icon = ExtResource("2_icon")

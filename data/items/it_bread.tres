@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_l43o5"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/stackable_facet.gd" id="2_isoki"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/usable_facet.gd" id="3_87x2h"]
+[ext_resource type="Resource" path="res://data/skills/skill_eat.tres" id="4_ow536"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/food/bread_ration_new.png" id="5_nv58n"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_f3xl5"]
+
+[sub_resource type="Resource" id="Resource_f3o4e"]
+script = ExtResource("2_isoki")
+max_stack = 9
+
+[sub_resource type="Resource" id="Resource_6o1u3"]
+script = ExtResource("3_87x2h")
+use_skill = ExtResource("4_ow536")
+
+[resource]
+script = ExtResource("6_f3xl5")
+type_name = "Food"
+category = 5
+value = 3
+facets = Array[ExtResource("1_l43o5")]([SubResource("Resource_f3o4e"), SubResource("Resource_6o1u3")])
+id = &"it.bread"
+display_name = "Stale Bread"
+description = "A hard heel of bread. It won't win any feasts."
+icon = ExtResource("5_nv58n")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ArenaDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/colosseum/arena_def.gd" id="1_arena"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_arena.tres" id="2_biome"]
+
+[resource]
+script = ExtResource("1_arena")
+note = "Six columns break sight"
+rows = PackedStringArray("########===########", "#.................#", "#..e.....e.....e..#", "#.....e.....e.....#", "#.................#", "#....o...o...o....#", "#..e.....e.....e..#", "#.................#", "#.................#", "#....o...o...o....#", "#.................#", "#.................#", "#.................#", "#........@........#", "########===########")
+biome = ExtResource("2_biome")
+id = &"arena.pillars"
+display_name = "The Pillars"
+description = "Two rows of old columns. Casters lose their aim behind them, and so do you."

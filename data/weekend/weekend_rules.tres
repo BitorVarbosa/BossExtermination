@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeekendRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/weekend/weekend_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+saturday_floors = 9
+sunday_floors = 9
+enemies_per_extra_floor = 0
+extra_chests = 0
+hoard_rolls_per_extra_floor = 0
+leave_xp_per_extra_floor = 0
+scaled_goals = Array[StringName]([&"kills", &"member_kills", &"items_at_least", &"gold_at_least", &"turns_under", &"damage_under"])
+id = &"weekend.rules"
+display_name = "Weekend dailies"

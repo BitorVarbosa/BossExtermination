@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/deep_elf_mage.png" id="1_qhw0a"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_ihwbi"]
+
+[resource]
+script = ExtResource("2_ihwbi")
+kind_tag = &"enemy"
+portrait = ExtResource("1_qhw0a")
+lore = "Glass-boned, but its bolts bite deep."
+family = &"elves"
+tier = 2
+id = &"kind.mage2"
+display_name = "Deep Elf Mage"
+description = "A frail elf hurling shards of ice."

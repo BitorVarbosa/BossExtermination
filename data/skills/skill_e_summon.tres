@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="1_lvgm0"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/spawn_minion_effect.gd" id="2_b18d5"]
+[ext_resource type="Resource" path="res://data/entities/enemy_corpse.tres" id="3_rok1p"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="4_ol006"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/necromancy/animate_dead_new.png" id="5_qrptg"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="6_udd0b"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="7_hwuv8"]
+
+[sub_resource type="Resource" id="Resource_hflvy"]
+script = ExtResource("2_b18d5")
+template = ExtResource("3_rok1p")
+
+[sub_resource type="Resource" id="Resource_aj5cv"]
+script = ExtResource("7_hwuv8")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("6_udd0b")
+cooldown_turns = 4
+targeting = SubResource("Resource_aj5cv")
+effects = Array[ExtResource("1_lvgm0")]([SubResource("Resource_hflvy")])
+cast_color = Color(0.55, 0.4, 0.8, 1)
+id = &"skill.e.summon"
+display_name = "Raise Dead"
+description = "Calls the restless dead up through the floor."
+icon = ExtResource("5_qrptg")

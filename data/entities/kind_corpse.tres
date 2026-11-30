@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/undead/crawling_corpse.png" id="1_vqok0"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_er7v2"]
+
+[resource]
+script = ExtResource("2_er7v2")
+kind_tag = &"enemy"
+portrait = ExtResource("1_vqok0")
+lore = "Death was only an interruption."
+family = &"undead"
+tier = 1
+id = &"kind.corpse"
+display_name = "Crawling Corpse"
+description = "A reanimated body dragging itself toward the living."

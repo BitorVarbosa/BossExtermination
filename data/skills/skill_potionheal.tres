@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="1_6i4hb"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/heal_effect.gd" id="2_cyyd8"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="3_rbyix"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_potionheal.png" id="4_qrvuk"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="5_s1h5o"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="6_m3gch"]
+
+[sub_resource type="Resource" id="Resource_8fuwr"]
+script = ExtResource("2_cyyd8")
+percent = 30.0
+
+[sub_resource type="Resource" id="Resource_p2tgt"]
+script = ExtResource("6_m3gch")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("5_s1h5o")
+targeting = SubResource("Resource_p2tgt")
+effects = Array[ExtResource("1_6i4hb")]([SubResource("Resource_8fuwr")])
+cast_color = Color(0.4, 1, 0.4, 1)
+id = &"skill.potionheal"
+display_name = "Potion Heal"
+description = "Drink a healing draught to restore a share of your health."
+icon = ExtResource("4_qrvuk")

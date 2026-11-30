@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_q4blv"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_co2fy"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_rq7pt"]
+[ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="4_y2c6a"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_6seep"]
+[ext_resource type="Resource" path="res://data/conditions/cond_poisoned.tres" id="6_8uiwq"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="7_a8muv"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="8_dhvfh"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/poison/olgrebs_toxic_radiance_new.png" id="9_4j8gu"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="10_uxrxg"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="11_3yd3t"]
+
+[sub_resource type="Resource" id="Resource_56c3k"]
+script = ExtResource("1_q4blv")
+
+[sub_resource type="Resource" id="Resource_siawp"]
+script = ExtResource("3_rq7pt")
+
+[sub_resource type="Resource" id="Resource_w1e6y"]
+script = ExtResource("5_6seep")
+base_damage = 4.0
+element = ExtResource("4_y2c6a")
+
+[sub_resource type="Resource" id="Resource_k5ncl"]
+script = ExtResource("7_a8muv")
+condition = ExtResource("6_8uiwq")
+
+[sub_resource type="Resource" id="Resource_sleti"]
+script = ExtResource("11_3yd3t")
+
+[resource]
+script = ExtResource("10_uxrxg")
+is_basic = true
+targeting = SubResource("Resource_sleti")
+aoe = SubResource("Resource_56c3k")
+effects = Array[ExtResource("2_co2fy")]([SubResource("Resource_siawp"), SubResource("Resource_w1e6y"), SubResource("Resource_k5ncl")])
+id = &"skill.e.acidtouch"
+display_name = "Acid Touch"
+description = "A caustic touch that eats into flesh."
+icon = ExtResource("9_4j8gu")

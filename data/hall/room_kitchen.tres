@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HallRoomDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/hall/hall_room_def.gd" id="1_room"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/food/bread_ration_new.png" id="2_icon"]
+[ext_resource type="Resource" path="res://data/items/it_bread.tres" id="3_item"]
+
+[resource]
+script = ExtResource("1_room")
+cost = 150
+effect = 0
+amount = 3
+item = ExtResource("3_item")
+shared = false
+id = &"room.kitchen"
+display_name = "Kitchen"
+description = "A warm hearth and a cook who packs bread for every expedition."
+icon = ExtResource("2_icon")

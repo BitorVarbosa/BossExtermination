@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="BossRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/levels/boss_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="2_template"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="40_skill"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_cataclysm.tres" id="41_cataclysm"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_hellfire_ground.tres" id="42_hellfire"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_dark_ascension.tres" id="43_ascension"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon_shadows.tres" id="44_shadows"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_blink.tres" id="45_blink"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_boss.tres" id="46_behavior"]
+[ext_resource type="Resource" path="res://data/entities/enemy_lich.tres" id="3_lich"]
+[ext_resource type="Resource" path="res://data/entities/enemy_three_headed_hydra.tres" id="4_three_headed_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_four_headed_hydra.tres" id="5_four_headed_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_spectral_hydra.tres" id="6_spectral_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_simulacrum_hydra.tres" id="7_simulacrum_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_five_headed_hydra.tres" id="8_five_headed_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hydra_skeleton.tres" id="9_hydra_skeleton"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hydrataur.tres" id="10_hydrataur"]
+[ext_resource type="Resource" path="res://data/entities/enemy_swamp_dragon.tres" id="11_swamp_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_steam_dragon.tres" id="12_steam_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_mottled_dragon.tres" id="13_mottled_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_simulacrum_dragon.tres" id="14_simulacrum_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_spectral_dragon.tres" id="15_spectral_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_dragon_skeleton.tres" id="16_dragon_skeleton"]
+[ext_resource type="Resource" path="res://data/entities/enemy_fire_dragon.tres" id="17_fire_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_icedragon.tres" id="18_icedragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_storm_dragon.tres" id="19_storm_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_shadow_dragon.tres" id="20_shadow_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_quicksilver_dragon.tres" id="21_quicksilver_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_bone_dragon.tres" id="22_bone_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_iron_dragon.tres" id="23_iron_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_celestial_dragon.tres" id="24_celestial_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_holy_dragon.tres" id="25_holy_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_golden_dragon.tres" id="26_golden_dragon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_stone_giant.tres" id="27_stone_giant"]
+[ext_resource type="Resource" path="res://data/entities/enemy_fire_giant.tres" id="28_fire_giant"]
+[ext_resource type="Resource" path="res://data/entities/enemy_frost_giant.tres" id="29_frost_giant"]
+[ext_resource type="Resource" path="res://data/entities/enemy_juggernaut.tres" id="30_juggernaut"]
+[ext_resource type="Resource" path="res://data/entities/enemy_titan.tres" id="31_titan"]
+[ext_resource type="Resource" path="res://data/entities/enemy_dread_lich.tres" id="32_dread_lich"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ancient_lich.tres" id="33_ancient_lich"]
+[ext_resource type="Resource" path="res://data/entities/enemy_hellbinder.tres" id="34_hellbinder"]
+[ext_resource type="Resource" path="res://data/entities/enemy_shadow_fiend.tres" id="35_shadow_fiend"]
+[ext_resource type="Resource" path="res://data/entities/enemy_fiend.tres" id="36_fiend"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ice_fiend.tres" id="37_ice_fiend"]
+[ext_resource type="Resource" path="res://data/entities/enemy_balrug.tres" id="38_balrug"]
+[ext_resource type="Resource" path="res://data/entities/enemy_pit_fiend.tres" id="39_pit_fiend"]
+[ext_resource type="Resource" path="res://data/entities/enemy_royal_jelly.tres" id="40_royal_jelly"]
+[ext_resource type="Resource" path="res://data/entities/enemy_lernaean_hydra.tres" id="41_lernaean_hydra"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_cocytus.tres" id="42_serpent_of_cocytus"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_dis.tres" id="43_serpent_of_dis"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_gehenna.tres" id="44_serpent_of_gehenna"]
+[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_tartarus.tres" id="45_serpent_of_tartarus"]
+[ext_resource type="Resource" path="res://data/entities/enemy_seraph.tres" id="46_seraph"]
+[ext_resource type="Resource" path="res://data/entities/enemy_mnoleg.tres" id="47_mnoleg"]
+[ext_resource type="Resource" path="res://data/entities/enemy_gloorx_vloq.tres" id="48_gloorx_vloq"]
+[ext_resource type="Resource" path="res://data/entities/enemy_cerebov.tres" id="49_cerebov"]
+[ext_resource type="Resource" path="res://data/entities/enemy_dispater.tres" id="50_dispater"]
+[ext_resource type="Resource" path="res://data/entities/enemy_asmodeus.tres" id="51_asmodeus"]
+[ext_resource type="Resource" path="res://data/entities/enemy_ereshkigal.tres" id="52_ereshkigal"]
+[ext_resource type="Resource" path="res://data/entities/enemy_unspeakable.tres" id="53_unspeakable"]
+[ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="59_theme"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_demon.tres" id="60_demon"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_gehenna.tres" id="60_gehenna"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_cocytus.tres" id="60_cocytus"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_dis.tres" id="60_dis"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_tartarus.tres" id="60_tartarus"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_cosmos.tres" id="60_cosmos"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_hydra.tres" id="60_hydra"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_dragon.tres" id="60_dragon"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_undead.tres" id="60_undead"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_giant.tres" id="60_giant"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_holy.tres" id="60_holy"]
+[ext_resource type="Resource" path="res://data/levels/boss_theme_slime.tres" id="60_slime"]
+
+[resource]
+script = ExtResource("1_rules")
+level = 50
+powers = 2
+powers_above_level = 50
+skills = Array[ExtResource("40_skill")]([ExtResource("41_cataclysm"), ExtResource("42_hellfire"), ExtResource("43_ascension"), ExtResource("44_shadows"), ExtResource("45_blink")])
+skill_counts = PackedVector2Array(1, 1, 40, 2, 50, 3, 70, 4, 90, 5)
+behavior = ExtResource("46_behavior")
+hoard_rolls = 2
+hoard_weights = PackedFloat64Array(0, 0, 0, 70, 30)
+hoard_quality = 5
+hoard_gold_kills = 16.0
+bout_chance = 0.1
+bout_levels = Vector2i(45, 50)
+bout_powers = Vector2i(1, 2)
+bout_purse_factor = 3.0
+bout_difficulty = Vector2i(46, 50)
+abyss_powers_from = 14
+kinds = Array[ExtResource("2_template")]([ExtResource("3_lich"), ExtResource("4_three_headed_hydra"), ExtResource("5_four_headed_hydra"), ExtResource("6_spectral_hydra"), ExtResource("7_simulacrum_hydra"), ExtResource("8_five_headed_hydra"), ExtResource("9_hydra_skeleton"), ExtResource("10_hydrataur"), ExtResource("11_swamp_dragon"), ExtResource("12_steam_dragon"), ExtResource("13_mottled_dragon"), ExtResource("14_simulacrum_dragon"), ExtResource("15_spectral_dragon"), ExtResource("16_dragon_skeleton"), ExtResource("17_fire_dragon"), ExtResource("18_icedragon"), ExtResource("19_storm_dragon"), ExtResource("20_shadow_dragon"), ExtResource("21_quicksilver_dragon"), ExtResource("22_bone_dragon"), ExtResource("23_iron_dragon"), ExtResource("24_celestial_dragon"), ExtResource("25_holy_dragon"), ExtResource("26_golden_dragon"), ExtResource("27_stone_giant"), ExtResource("28_fire_giant"), ExtResource("29_frost_giant"), ExtResource("30_juggernaut"), ExtResource("31_titan"), ExtResource("32_dread_lich"), ExtResource("33_ancient_lich"), ExtResource("34_hellbinder"), ExtResource("35_shadow_fiend"), ExtResource("36_fiend"), ExtResource("37_ice_fiend"), ExtResource("38_balrug"), ExtResource("39_pit_fiend")])
+abyss_kinds = Array[ExtResource("2_template")]([ExtResource("40_royal_jelly"), ExtResource("41_lernaean_hydra"), ExtResource("42_serpent_of_cocytus"), ExtResource("43_serpent_of_dis"), ExtResource("44_serpent_of_gehenna"), ExtResource("45_serpent_of_tartarus"), ExtResource("46_seraph"), ExtResource("47_mnoleg"), ExtResource("48_gloorx_vloq"), ExtResource("49_cerebov"), ExtResource("50_dispater"), ExtResource("51_asmodeus"), ExtResource("52_ereshkigal"), ExtResource("53_unspeakable")])
+abyss_from = PackedInt32Array(9, 9, 14, 14, 14, 14, 19, 19, 24, 24, 29, 29, 39, 39)
+themes = Array[ExtResource("59_theme")]([ExtResource("60_demon"), ExtResource("60_gehenna"), ExtResource("60_cocytus"), ExtResource("60_dis"), ExtResource("60_tartarus"), ExtResource("60_cosmos"), ExtResource("60_hydra"), ExtResource("60_dragon"), ExtResource("60_undead"), ExtResource("60_giant"), ExtResource("60_holy"), ExtResource("60_slime")])
+mighty_kinds = Array[ExtResource("2_template")]([ExtResource("52_ereshkigal"), ExtResource("53_unspeakable")])
+id = &"levels.bosses"
+display_name = "Bosses"

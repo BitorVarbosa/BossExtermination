@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_4qw1d"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_2j60l"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_h3t28"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_h20p7"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_35d4f"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_hxara"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_shoot.png" id="7_y13m8"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/arrow_2.png" id="8_ajrqy"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_l8i45"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_yihuw"]
+
+[sub_resource type="Resource" id="Resource_t2m1r"]
+script = ExtResource("1_4qw1d")
+
+[sub_resource type="Resource" id="Resource_od3c3"]
+script = ExtResource("3_h3t28")
+projectile_tag = &"arrow"
+
+[sub_resource type="Resource" id="Resource_cc8mx"]
+script = ExtResource("5_35d4f")
+base_damage = 5.0
+element = ExtResource("4_h20p7")
+
+[sub_resource type="Resource" id="Resource_m5n0o"]
+script = ExtResource("10_yihuw")
+max_range = 5
+requires_los = true
+
+[resource]
+script = ExtResource("9_l8i45")
+scaling = 2
+targeting = SubResource("Resource_m5n0o")
+aoe = SubResource("Resource_t2m1r")
+crit_chance = 0.05
+effects = Array[ExtResource("2_2j60l")]([SubResource("Resource_od3c3"), SubResource("Resource_cc8mx")])
+projectile = ExtResource("8_ajrqy")
+id = &"skill.shoot"
+display_name = "Shoot"
+description = "Draw, aim and loose: an arrow for anything in sight."
+icon = ExtResource("7_y13m8")

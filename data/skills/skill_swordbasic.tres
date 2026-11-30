@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_0dy0r"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_buxei"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_pcc0o"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_k40ta"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_ivlo7"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_my1bx"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_swordbasic.png" id="7_isici"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_gdcl2"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_y6344"]
+
+[sub_resource type="Resource" id="Resource_vpvlg"]
+script = ExtResource("1_0dy0r")
+
+[sub_resource type="Resource" id="Resource_wn7o1"]
+script = ExtResource("3_pcc0o")
+
+[sub_resource type="Resource" id="Resource_0d2lp"]
+script = ExtResource("5_ivlo7")
+base_damage = 6.0
+element = ExtResource("4_k40ta")
+
+[sub_resource type="Resource" id="Resource_lg4hs"]
+script = ExtResource("9_y6344")
+
+[resource]
+script = ExtResource("8_gdcl2")
+is_basic = true
+targeting = SubResource("Resource_lg4hs")
+aoe = SubResource("Resource_vpvlg")
+crit_chance = 0.05
+effects = Array[ExtResource("2_buxei")]([SubResource("Resource_wn7o1"), SubResource("Resource_0d2lp")])
+id = &"skill.swordbasic"
+display_name = "Sword Strike"
+description = "A balanced, well-practised sword swing."
+icon = ExtResource("7_isici")

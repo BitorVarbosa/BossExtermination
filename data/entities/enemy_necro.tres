@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_vo4ul"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_summoner.tres" id="2_1cwdc"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_id83j"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_y00a0"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_summon.tres" id="5_4hfgb"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_shadowbolt.tres" id="6_4exb8"]
+[ext_resource type="Resource" path="res://data/entities/kind_necro.tres" id="7_eimhp"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="8_ffkhi"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="9_ujww1"]
+[ext_resource type="Resource" path="res://data/stats/statblock_necro.tres" id="10_0oy7a"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/necromancer_new.png" id="11_17vav"]
+
+[resource]
+script = ExtResource("9_ujww1")
+kind = ExtResource("7_eimhp")
+texture = ExtResource("11_17vav")
+stat_block = ExtResource("10_0oy7a")
+basic_skill = ExtResource("1_vo4ul")
+innate_skills = Array[ExtResource("4_y00a0")]([ExtResource("5_4hfgb"), ExtResource("6_4exb8")])
+behavior = ExtResource("2_1cwdc")
+aggro_range = 15
+xp_reward = 50
+drop_item = ExtResource("3_id83j")
+drop_count = 30
+threat = 4
+level_min = 28
+level_max = 32
+id = &"enemy.necro"
+display_name = "Necromancer"
+description = "A robed deathpriest who raises the fallen to fight for it."

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_slam.tres" id="1_c15bo"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_ranged_caster.tres" id="2_xmkrl"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_71w42"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_u1gx0"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_frostbreath.tres" id="5_3cn4x"]
+[ext_resource type="Resource" path="res://data/entities/kind_icedragon.tres" id="6_6pipu"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_gem4x"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_7qq3r"]
+[ext_resource type="Resource" path="res://data/stats/statblock_icedragon.tres" id="9_74bdk"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/dragons/ice_dragon_new.png" id="10_dsta4"]
+
+[resource]
+script = ExtResource("8_7qq3r")
+kind = ExtResource("6_6pipu")
+texture = ExtResource("10_dsta4")
+blocks_sight = true
+stat_block = ExtResource("9_74bdk")
+basic_skill = ExtResource("1_c15bo")
+innate_skills = Array[ExtResource("4_u1gx0")]([ExtResource("5_3cn4x")])
+behavior = ExtResource("2_xmkrl")
+aggro_range = 16
+xp_reward = 70
+drop_item = ExtResource("3_71w42")
+drop_count = 50
+threat = 8
+level_min = 40
+level_max = 44
+rank = 3
+id = &"enemy.icedragon"
+display_name = "Ice Dragon"
+description = "An ancient wyrm exhaling killing cold."

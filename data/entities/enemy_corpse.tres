@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_am0ql"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_41yfj"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_7uewa"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_aory0"]
+[ext_resource type="Resource" path="res://data/entities/kind_corpse.tres" id="5_femgn"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_5tpml"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_4k0uv"]
+[ext_resource type="Resource" path="res://data/stats/statblock_corpse.tres" id="8_7kmeh"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/undead/crawling_corpse.png" id="9_iv56o"]
+
+[resource]
+script = ExtResource("7_4k0uv")
+kind = ExtResource("5_femgn")
+texture = ExtResource("9_iv56o")
+stat_block = ExtResource("8_7kmeh")
+basic_skill = ExtResource("1_am0ql")
+behavior = ExtResource("2_41yfj")
+aggro_range = 9
+xp_reward = 9
+drop_item = ExtResource("3_7uewa")
+drop_count = 3
+threat = 4
+level_min = 2
+level_max = 6
+id = &"enemy.corpse"
+display_name = "Crawling Corpse"
+description = "A reanimated body dragging itself toward the living."

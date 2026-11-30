@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EncounterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/encounters/encounter_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/entities/prop_merchant.tres" id="2_prop"]
+
+[resource]
+script = ExtResource("1_def")
+kind = 1
+template = ExtResource("2_prop")
+title = "A wandering merchant"
+story = "A merchant has spread a blanket of wares between the stones. 'Coin first, friend. The way back up is long.'"
+discovery = "A merchant has set out wares on a blanket."
+act_label = "Trade with the merchant"
+used_line = "The merchant has nothing left to sell."
+id = &"encounter.merchant"
+display_name = "A wandering merchant"
+description = "A pedlar who walks the deep halls with a pack of wares, and sells them dear."

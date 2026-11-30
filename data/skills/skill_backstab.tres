@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_bsaoe"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_bseff"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_bslng"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_bsel"]
+[ext_resource type="Script" path="res://scripts/core/party/flank_damage_effect.gd" id="5_bsfl"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_bsstp"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_backstab.png" id="7_bsico"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_bsdef"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_bstgt"]
+
+[sub_resource type="Resource" id="Resource_bsaoe"]
+script = ExtResource("1_bsaoe")
+
+[sub_resource type="Resource" id="Resource_bslng"]
+script = ExtResource("3_bslng")
+
+[sub_resource type="Resource" id="Resource_bsdmg"]
+script = ExtResource("5_bsfl")
+base_damage = 5.0
+element = ExtResource("4_bsel")
+
+[sub_resource type="Resource" id="Resource_bstgt"]
+script = ExtResource("9_bstgt")
+
+[resource]
+script = ExtResource("8_bsdef")
+scaling = 2
+cooldown_turns = 2
+targeting = SubResource("Resource_bstgt")
+aoe = SubResource("Resource_bsaoe")
+effects = Array[ExtResource("2_bseff")]([SubResource("Resource_bslng"), SubResource("Resource_bsdmg")])
+circle = 1
+technique = true
+mana_cost = 1
+id = &"skill.backstab"
+display_name = "Backstab"
+description = "A blade slipped in while the enemy faces someone else."
+icon = ExtResource("7_bsico")

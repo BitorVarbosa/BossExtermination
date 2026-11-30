@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_gwbmb"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/usable_facet.gd" id="2_jnrls"]
+[ext_resource type="Resource" path="res://data/skills/skill_fireball.tres" id="3_3kexx"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/mana_cost_facet.gd" id="4_to8ql"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/wand/wand_silver.png" id="5_g6p6d"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_vucgv"]
+
+[sub_resource type="Resource" id="Resource_6w380"]
+script = ExtResource("2_jnrls")
+use_skill = ExtResource("3_3kexx")
+consume_on_use = false
+
+[sub_resource type="Resource" id="Resource_22lls"]
+script = ExtResource("4_to8ql")
+cost = 5
+
+[resource]
+script = ExtResource("6_vucgv")
+rarity = 2
+type_name = "Wand"
+category = 4
+value = 130
+facets = Array[ExtResource("1_gwbmb")]([SubResource("Resource_6w380"), SubResource("Resource_22lls")])
+id = &"item.wandfireball"
+display_name = "Wand of Fireball"
+description = "A silver wand, its tip blackened by countless blasts."
+icon = ExtResource("5_g6p6d")

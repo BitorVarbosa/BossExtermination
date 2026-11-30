@@ -1,0 +1,30 @@
+# The conditions of the content update (DECISIONS CU22, CU42). Columns and syntax: README.md in this folder.
+# Amounts are per stack and a turn-decaying condition loses a stack a turn, so its effect fades (CU42).
+id	name	icon	badge	color	stacks	decay	harmful	skip_first	effects	description	state
+cond.might	Might	gui/spells/components/hand_3.png	misc/brands/top_left/i-rage_new.png	#e8743a	10	turn	no	no	stat:attack:1	Swollen with borrowed strength.	mighty
+cond.stunned	Stunned	gui/spells/components/stone_cracked.png	misc/brands/top_left/i-stasis_new.png	#d8c070	3	turn	yes	no	stun	Reeling, unable to act.	-
+cond.frozen	Frozen	gui/spells/components/ice.png	misc/brands/bottom_right/i-ice.png	#8fd8ff	3	turn	yes	no	stun	Locked in a shell of ice.	frozen
+cond.petrified	Petrified	gui/spells/components/stone.png	misc/brands/top_right/petrified.png	#a8a090	3	turn	yes	no	stun	Turned to stone for a while.	-
+cond.asleep	Asleep	gui/spells/components/person_3.png	misc/brands/top_right/sleeping.png	#9aa8e0	3	turn	yes	no	stun	Sunk in an enchanted sleep.	asleep
+cond.dazed	Dazed	gui/spells/components/face.png	misc/brands/top_right/blind.png	#e0c8f0	3	turn	yes	no	stun	Dazzled and reeling.	-
+cond.regenerating	Regenerating	gui/spells/necromancy/borgnjors_revivification_old.png	misc/brands/bottom_right/i-regeneration_new.png	#70e070	10	turn	no	no	regen:1	Flesh knitting itself whole.	regenerating
+cond.resist_fire	Resist Fire	gui/spells/fire/evaporate.png	misc/brands/bottom_right/i-r-fire.png	#ff9a50	10	turn	no	no	resist:fire:0.05	Warded against flame.	resistant to fire
+cond.resist_cold	Resist Cold	gui/spells/components/snowflake.png	misc/brands/bottom_right/i-r-cold.png	#a8d8ff	10	turn	no	no	resist:cold:0.05	Warded against frost.	resistant to cold
+cond.resist_poison	Resist Poison	gui/spells/components/bowl.png	misc/brands/bottom_right/i-r-poison_new.png	#90e070	10	turn	no	no	resist:poison:0.05	Warded against venom.	resistant to poison
+cond.resist_shadow	Resist Shadow	gui/spells/components/skull.png	misc/brands/bottom_right/i-life-protection_new.png	#b8a0e8	10	turn	no	no	resist:shadow:0.05	Warded against the killing dark.	resistant to shadow
+cond.insulated	Insulated	gui/spells/components/bolt.png	misc/brands/bottom_right/i-r-lightning_new.png	#f0e060	10	turn	no	no	resist:lightning:0.05	Grounded against lightning.	-
+cond.vulnerable	Vulnerable	gui/spells/components/eye.png	misc/brands/bottom_right/i-vulnerability_new.png	#f08080	10	turn	yes	no	resist:slashing:-0.05	Outlined and exposed: every blow bites deeper.	vulnerable
+cond.agility	Agility	gui/spells/components/running.png	misc/brands/top_right/hasted.png	#80f0c0	10	turn	no	no	stat:dex:1	Quick on the feet and quicker with a blade.	nimble
+cond.brilliance	Brilliance	gui/spells/components/scroll.png	misc/brands/top_left/i-clarity_new.png	#a0b8ff	10	turn	no	no	stat:int:1	A mind burning bright.	brilliant
+cond.slowed	Slowed	gui/spells/enchantment/slow_old.png	misc/brands/bottom_right/i-slowing_new.png	#9090b0	5	turn	yes	no	stat:dex:-1	Every move as if through deep water.	-
+cond.fire_brand	Fire Brand	gui/spells/components/sword.png	misc/brands/top_right/flame.png	#ff7030	10	turn	no	no	brand:fire:1	A weapon wreathed in fire.	wielding a fire brand
+cond.frost_brand	Frost Brand	gui/spells/components/ice_spear.png	misc/brands/bottom_right/i-frost_new.png	#80c8ff	10	turn	no	no	brand:cold:1	A weapon rimed with frost.	wielding a frost brand
+cond.venom_brand	Venom Brand	gui/spells/poison/spider_form.png	misc/brands/bottom_right/i-venom_new.png	#60d040	10	turn	no	no	brand:cond=cond.poisoned	A weapon dripping venom.	wielding a venom brand
+cond.draining_brand	Draining Brand	gui/spells/components/corpse.png	misc/brands/top_right/deaths_door.png	#9070c0	10	turn	no	no	brand:shadow:1	A weapon that drinks the life it touches.	wielding a draining brand
+cond.statue_form	Statue Form	gui/spells/components/stones.png	misc/brands/top_right/petrifying.png	#b0a898	10	turn	no	no	stat:maxhp:2; guard:0.5	A body of living stone.	in statue form
+cond.ozocubus_armour	Ozocubu's Armour	gui/spells/ice/ozocubus_armor_old.png	misc/brands/top_left/i-warding_new.png	#a0e0ff	10	turn	no	no	guard:1; resist:cold:0.05	A mail of thick ice.	wrapped in Ozocubu's Armour
+cond.corroded	Corroded	gui/spells/components/hand_4.png	misc/brands/top_left/i-r-corrosion_new.png	#b0c040	3	turn	yes	no	stat:attack:-1	Arms and armour eaten away.	-
+cond.shrouded	Shrouded	gui/spells/components/person_1.png	misc/brands/top_left/i-spirit_new.png	#c090f0	10	turn	no	no	guard:1	Wrapped in a shroud that turns blows aside.	-
+cond.divine_shield	Divine Shield	gui/spells/components/pentagram_vertical.png	misc/brands/top_left/i-faith_new.png	#fff0b0	10	turn	no	no	guard:1; resist:shadow:0.05	A shield of holy light.	shielded by the divine
+cond.blade_hands	Blade Hands	gui/spells/components/hand_2.png	misc/brands/top_left/animated_weapon_new.png	#d0d0e0	10	turn	no	no	stat:attack:1	Hands grown into blades.	armed with blade hands
+cond.entangled	Entangled	effect/net_trap.png	misc/brands/top_right/constricted.png	#c8a878	2	turn	yes	no	stun	Caught in a net, unable to act.	-

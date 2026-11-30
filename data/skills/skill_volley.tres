@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1_au2qf"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_iqko5"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_i3jlh"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_v5ywr"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_ou5e8"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_18juc"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_volley.png" id="7_kcaq7"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/iron_shot_2.png" id="8_gsjv2"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_nefrh"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_xywje"]
+
+[sub_resource type="Resource" id="Resource_2lp31"]
+script = ExtResource("1_au2qf")
+
+[sub_resource type="Resource" id="Resource_7hnsk"]
+script = ExtResource("3_i3jlh")
+projectile_tag = &"arrow"
+
+[sub_resource type="Resource" id="Resource_62mjd"]
+script = ExtResource("5_ou5e8")
+base_damage = 5.0
+element = ExtResource("4_v5ywr")
+
+[sub_resource type="Resource" id="Resource_48vcg"]
+script = ExtResource("10_xywje")
+mode = 2
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("9_nefrh")
+scaling = 2
+mana_cost = 3
+cooldown_turns = 4
+targeting = SubResource("Resource_48vcg")
+aoe = SubResource("Resource_2lp31")
+crit_chance = 0.05
+effects = Array[ExtResource("2_iqko5")]([SubResource("Resource_7hnsk"), SubResource("Resource_62mjd")])
+projectile = ExtResource("8_gsjv2")
+circle = 2
+technique = true
+id = &"skill.volley"
+display_name = "Volley"
+description = "A fistful of arrows into the air; the sky does the rest."
+icon = ExtResource("7_kcaq7")

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_slam.tres" id="1_n06yu"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_86mmn"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_2prae"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_u78c2"]
+[ext_resource type="Resource" path="res://data/entities/kind_ogre2.tres" id="5_78r0c"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_03q3j"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_a132p"]
+[ext_resource type="Resource" path="res://data/stats/statblock_ogre2.tres" id="8_lhqfx"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/ogre_new.png" id="9_0aigj"]
+
+[resource]
+script = ExtResource("7_a132p")
+kind = ExtResource("5_78r0c")
+texture = ExtResource("9_0aigj")
+stat_block = ExtResource("8_lhqfx")
+basic_skill = ExtResource("1_n06yu")
+behavior = ExtResource("2_86mmn")
+xp_reward = 18
+drop_item = ExtResource("3_2prae")
+drop_count = 10
+threat = 7
+level_min = 11
+level_max = 15
+rank = 2
+id = &"enemy.ogre2"
+display_name = "Ogre"
+description = "A hulking brute swinging a tree-trunk club."

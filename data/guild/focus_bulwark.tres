@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FocusBuildDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/focus_build_def.gd" id="1_k8dta"]
+
+[resource]
+script = ExtResource("1_k8dta")
+strength = 2
+dexterity = 1
+vitality = 2
+id = &"focus.bulwark"
+display_name = "Bulwark"
+description = "Stands firm: Strength and Vitality, some Dexterity."

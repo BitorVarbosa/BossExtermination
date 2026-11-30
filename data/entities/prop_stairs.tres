@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="1_rli1r"]
+[ext_resource type="Resource" path="res://data/entities/kind_stairs.tres" id="2_3sc3i"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3_8ewsg"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="4_1h47n"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/gateways/stone_stairs_down.png" id="5_1p08w"]
+
+[resource]
+script = ExtResource("4_1h47n")
+kind = ExtResource("2_3sc3i")
+texture = ExtResource("5_1p08w")
+faction = 2
+blocks_movement = false
+can_move = false
+pushable = false
+interact = 3
+id = &"prop.stairs"
+display_name = "Stairs down"
+description = "Stairs leading deeper into the dungeon."

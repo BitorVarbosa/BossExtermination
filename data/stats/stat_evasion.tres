@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+short_name = "EVA"
+min_value = 0.0
+max_value = 0.5
+id = &"stat.evasion"
+display_name = "Evasion"
+description = "The chance to avoid a single-target attack or spell entirely. It has a cap."

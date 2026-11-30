@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_slam.tres" id="1_veigl"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_berserker.tres" id="2_ft4ix"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_cj03n"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_thfam"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_enrage.tres" id="5_ro8wu"]
+[ext_resource type="Resource" path="res://data/entities/kind_trollzerk.tres" id="6_2grm8"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_dvbip"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_vqped"]
+[ext_resource type="Resource" path="res://data/stats/statblock_trollzerk.tres" id="9_jp06l"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/deep_troll_berserker.png" id="10_l76d6"]
+
+[resource]
+script = ExtResource("8_vqped")
+kind = ExtResource("6_2grm8")
+texture = ExtResource("10_l76d6")
+stat_block = ExtResource("9_jp06l")
+basic_skill = ExtResource("1_veigl")
+innate_skills = Array[ExtResource("4_thfam")]([ExtResource("5_ro8wu")])
+behavior = ExtResource("2_ft4ix")
+xp_reward = 32
+drop_item = ExtResource("3_cj03n")
+drop_count = 18
+threat = 6
+level_min = 21
+level_max = 25
+rank = 2
+id = &"enemy.trollzerk"
+display_name = "Troll Berserker"
+description = "A troll that grows deadlier the closer it is to death."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FocusBuildDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/focus_build_def.gd" id="1_sdfuo"]
+
+[resource]
+script = ExtResource("1_sdfuo")
+willpower = 2
+vitality = 1
+id = &"focus.healer"
+display_name = "Healer"
+description = "Every point for the prayers: Willpower first, then Vitality."

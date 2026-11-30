@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+short_name = "GOLD"
+min_value = 0.0
+id = &"stat.gold_find"
+display_name = "Gold Find"
+description = "More gold from every pickup, chest, pile and hoard you find."

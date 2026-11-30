@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1_7iaw2"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_hqodf"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_cuhxf"]
+[ext_resource type="Resource" path="res://data/stats/element_fire.tres" id="4_hu5uk"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_75ivh"]
+[ext_resource type="Resource" path="res://data/conditions/cond_burn.tres" id="6_cad4c"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="7_aqn0h"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="8_5830s"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_fireball.png" id="9_wlkup"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/flame_0.png" id="10_hj57w"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="11_rms5v"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="12_t814n"]
+
+[sub_resource type="Resource" id="Resource_2qdaw"]
+script = ExtResource("1_7iaw2")
+
+[sub_resource type="Resource" id="Resource_np5x5"]
+script = ExtResource("3_cuhxf")
+projectile_tag = &"fireball"
+
+[sub_resource type="Resource" id="Resource_0c7mt"]
+script = ExtResource("5_75ivh")
+base_damage = 8.0
+element = ExtResource("4_hu5uk")
+
+[sub_resource type="Resource" id="Resource_s4hap"]
+script = ExtResource("7_aqn0h")
+condition = ExtResource("6_cad4c")
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_dmdsj"]
+script = ExtResource("12_t814n")
+max_range = 6
+requires_los = true
+
+[resource]
+script = ExtResource("11_rms5v")
+mana_cost = 5
+cooldown_turns = 2
+targeting = SubResource("Resource_dmdsj")
+aoe = SubResource("Resource_2qdaw")
+crit_chance = 0.1
+effects = Array[ExtResource("2_hqodf")]([SubResource("Resource_np5x5"), SubResource("Resource_0c7mt"), SubResource("Resource_s4hap")])
+projectile = ExtResource("10_hj57w")
+cast_color = Color(1, 0.5, 0.1, 1)
+circle = 2
+id = &"skill.fireball"
+display_name = "Fireball"
+description = "A roaring ball of flame that bursts on impact."
+icon = ExtResource("9_wlkup")

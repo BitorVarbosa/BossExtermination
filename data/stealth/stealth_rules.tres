@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StealthRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/stealth/stealth_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+sneak_sight_factor = 0.5
+notice_turns = 2
+noise_sneak = 0
+noise_open = 3
+noise_attack = 4
+sneak_attack_factor = 2.0
+id = &"stealth.rules"
+display_name = "Stealth"

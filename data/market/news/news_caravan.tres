@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MarketNewsDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/market/market_news_def.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+short_name = "Caravan"
+weight = 10.0
+percent = -20
+categories = PackedInt32Array(3)
+extra_slot = false
+effect = "jewellery -20%"
+id = &"news.caravan"
+display_name = "Caravan from the coast"
+description = "A caravan from the coast floods the stalls with rings and amulets: jewellery is cheaper today, and the Market pays less for it."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ThornsPassive" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/combat/passives/thorns_passive.gd" id="1_passive"]
+
+[resource]
+script = ExtResource("1_passive")
+amount = 0
+id = &"passive.thorns"
+display_name = "Thorns"
+description = "A melee attacker that hurts the wearer is hurt back."

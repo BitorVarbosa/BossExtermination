@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_grna7"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_ranged_caster.tres" id="2_gshhp"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_khw1r"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_hwfwh"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_shadowbolt.tres" id="5_hislr"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_darkblast.tres" id="6_56h7k"]
+[ext_resource type="Resource" path="res://data/entities/kind_lich.tres" id="7_6erc1"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="8_2xoyn"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="9_eige3"]
+[ext_resource type="Resource" path="res://data/stats/statblock_lich.tres" id="10_vach1"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/undead/lich.png" id="11_xdxbm"]
+
+[resource]
+script = ExtResource("9_eige3")
+kind = ExtResource("7_6erc1")
+texture = ExtResource("11_xdxbm")
+stat_block = ExtResource("10_vach1")
+basic_skill = ExtResource("1_grna7")
+innate_skills = Array[ExtResource("4_hwfwh")]([ExtResource("5_hislr"), ExtResource("6_56h7k")])
+behavior = ExtResource("2_gshhp")
+aggro_range = 16
+xp_reward = 60
+drop_item = ExtResource("3_khw1r")
+drop_count = 40
+threat = 6
+level_min = 36
+level_max = 40
+rank = 3
+id = &"enemy.lich"
+display_name = "Lich"
+description = "An undead archmage wreathed in killing shadow."

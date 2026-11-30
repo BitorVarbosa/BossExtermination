@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_sting.tres" id="1_arnuy"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_chaser.tres" id="2_5p6xu"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_byvvm"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_dc08c"]
+[ext_resource type="Resource" path="res://data/entities/kind_adder.tres" id="5_ga27l"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_2qjkr"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="7_e7thk"]
+[ext_resource type="Resource" path="res://data/stats/statblock_adder.tres" id="8_icblq"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/animals/adder.png" id="9_pvf2f"]
+
+[resource]
+script = ExtResource("7_e7thk")
+kind = ExtResource("5_ga27l")
+texture = ExtResource("9_pvf2f")
+stat_block = ExtResource("8_icblq")
+basic_skill = ExtResource("1_arnuy")
+behavior = ExtResource("2_5p6xu")
+aggro_range = 10
+xp_reward = 7
+drop_item = ExtResource("3_byvvm")
+drop_count = 2
+threat = 2
+level_min = 2
+level_max = 6
+id = &"enemy.adder"
+display_name = "Adder"
+description = "A venomous snake that strikes and recoils."

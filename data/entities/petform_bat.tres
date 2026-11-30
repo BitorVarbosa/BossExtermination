@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_bite.tres" id="1_skill"]
+[ext_resource type="Resource" path="res://data/entities/kind_pet.tres" id="2_kind"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="3_script"]
+[ext_resource type="Resource" path="res://data/stats/statblock_bat.tres" id="4_stats"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/animals/bat.png" id="5_texture"]
+
+[resource]
+script = ExtResource("3_script")
+kind = ExtResource("2_kind")
+texture = ExtResource("5_texture")
+faction = 0
+stat_block = ExtResource("4_stats")
+basic_skill = ExtResource("1_skill")
+id = &"petform.bat"
+display_name = "Giant Bat"
+description = "An animal you tamed. It follows you down for a meal."

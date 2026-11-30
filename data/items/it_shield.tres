@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_left/lshield_long_red.png" id="1_esk12"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_kohok"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_vcso2"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_jgj0k"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_vfct0"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_83t8h"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_mpj5q"]
+[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="m17_evasion"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_lifhp"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/armor/shields/large_shield_1_new.png" id="9_btte3"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_ij4bh"]
+
+[sub_resource type="Resource" id="Resource_s1jfy"]
+script = ExtResource("5_vfct0")
+stat = ExtResource("6_83t8h")
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_vkbtf"]
+script = ExtResource("5_vfct0")
+stat = ExtResource("7_mpj5q")
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_m17a"]
+script = ExtResource("5_vfct0")
+stat = ExtResource("m17_armour")
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_m17b"]
+script = ExtResource("5_vfct0")
+stat = ExtResource("m17_evasion")
+value = -0.03
+
+[sub_resource type="Resource" id="Resource_f270t"]
+script = ExtResource("8_lifhp")
+requirement_attribute = 1
+health_basis = 4.0
+category = 1
+granted_stats = Array[ExtResource("5_vfct0")]([SubResource("Resource_s1jfy"), SubResource("Resource_vkbtf"), SubResource("Resource_m17a"), SubResource("Resource_m17b")])
+
+[resource]
+script = ExtResource("10_ij4bh")
+rarity = 1
+type_name = "Shield"
+category = 2
+value = 50
+doll_texture = ExtResource("1_esk12")
+facets = Array[ExtResource("2_kohok")]([SubResource("Resource_f270t")])
+id = &"it.shield"
+display_name = "Tower Shield"
+description = "A tall shield that covers most of the body."
+icon = ExtResource("9_btte3")

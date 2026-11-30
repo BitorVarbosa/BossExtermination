@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FeatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="1_feat"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/transmutation/dragon_form.png" id="2_icon"]
+[ext_resource type="Resource" path="res://data/entities/enemy_icedragon.tres" id="3_enemy"]
+
+[resource]
+script = ExtResource("1_feat")
+title = "the Dragonslayer"
+detail = "An Ice Dragon falls in your run, by your blow or your guild's."
+chapter = &"battle"
+kind = 10
+amount = 0
+enemy = ExtResource("3_enemy")
+id = &"feat.dragonslayer"
+display_name = "Dragonslayer"
+description = "Kill an Ice Dragon."
+icon = ExtResource("2_icon")

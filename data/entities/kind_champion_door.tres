@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/doors/runed_door.png" id="1_tile"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_kind"]
+
+[resource]
+script = ExtResource("2_kind")
+kind_tag = &"prop"
+portrait = ExtResource("1_tile")
+leaves_corpse = false
+id = &"kind.champion_door"
+display_name = "Runed door"
+description = "An iron-bound door set in the wall. Claw marks score the iron, and something breathes behind it."

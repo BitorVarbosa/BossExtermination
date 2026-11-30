@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="DungeonRunConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/biome_entry.gd" id="1_entry"]
+[ext_resource type="Resource" path="res://data/dungeon/biome_arena.tres" id="2_arena"]
+[ext_resource type="Resource" path="res://data/entities/prop_exit.tres" id="3_exit"]
+[ext_resource type="Resource" path="res://data/dungeon/terrain_floor.tres" id="4_floor"]
+[ext_resource type="Resource" path="res://data/dungeon/generator_bsp.tres" id="5_generator"]
+[ext_resource type="Resource" path="res://data/entities/prop_hoard.tres" id="6_hoard"]
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/statues/statue_sword.png" id="7_icon"]
+[ext_resource type="Resource" path="res://data/entities/prop_pile.tres" id="8_pile"]
+[ext_resource type="Script" path="res://scripts/core/defs/dungeon_run_config.gd" id="9_config"]
+[ext_resource type="Resource" path="res://data/entities/prop_stairs.tres" id="10_stairs"]
+[ext_resource type="Resource" path="res://data/entities/prop_stash.tres" id="11_stash"]
+[ext_resource type="Resource" path="res://data/dungeon/terrain_wall.tres" id="12_wall"]
+
+[sub_resource type="Resource" id="Resource_arena"]
+script = ExtResource("1_entry")
+biome = ExtResource("2_arena")
+
+[resource]
+script = ExtResource("9_config")
+generator = ExtResource("5_generator")
+wall_terrain = ExtResource("12_wall")
+floor_terrain = ExtResource("4_floor")
+biomes = Array[ExtResource("1_entry")]([SubResource("Resource_arena")])
+floor_count = 1
+stairs_template = ExtResource("10_stairs")
+exit_template = ExtResource("3_exit")
+stash_template = ExtResource("11_stash")
+hoard_template = ExtResource("6_hoard")
+pile_template = ExtResource("8_pile")
+id = &"dungeon.colosseum"
+display_name = "The Colosseum"
+description = "One arena, its gate shut behind you, and a crowd that pays for a good fight."
+icon = ExtResource("7_icon")

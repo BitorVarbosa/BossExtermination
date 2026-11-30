@@ -1,0 +1,40 @@
+class_name PriceBook
+extends RefCounted
+## The Market's prices (DECISIONS MK8, MK9, MK11; ARCHITECTURE §21.4), in integers only so every player and every
+## platform gets the same number: a good's price with the news and its jitter, what the Market pays, and a
+## reservation's fee. No loop pays: the Market pays at most 54 % of a value and a good costs at least 72 %. Never
+## instantiated.
+
+
+## A good's price (MK8): value × (100 + news) × jitter / 10000, rounded half up, at least 1.
+static func goods_price(value: int, news_percent: int, jitter: int) -> int:
+	var scaled := maxi(0, value) * maxi(0, 100 + news_percent) * maxi(0, jitter)
+	@warning_ignore("integer_division")
+	return maxi(1, (scaled + 5000) / 10000)
+
+
+## What the Market pays for one [param def] today (MK9): [code]sell_percent[/code] of value × (100 + the news for its
+## category) / 100, rounded down, at least 1; a valuable its full value; 0 for an item the Market does not trade.
+static func sell_price(def: ItemDef, stock: MarketStock, market: MarketRules) -> int:
+	if not trades(def):
+		return 0
+	if def.category == Enums.ItemCategory.VALUABLE:
+		return def.value
+	var news := stock.news_percent(def.category) if stock != null else 0
+	var rate := market.sell_percent if market != null else 40
+	@warning_ignore("integer_division")
+	return maxi(1, def.value * rate * maxi(0, 100 + news) / 10000)
+
+
+## A reservation's fee for [param price] (MK11): [code]fee_percent[/code] of it rounded up, at least
+## [code]fee_min[/code].
+static func fee(price: int, market: MarketRules) -> int:
+	var rate := market.fee_percent if market != null else 10
+	var least := market.fee_min if market != null else 2
+	@warning_ignore("integer_division")
+	return maxi(least, (maxi(0, price) * rate + 99) / 100)
+
+
+## True when the Market buys and sells [param def]: a category and a value above 0 (gold has neither, MK10).
+static func trades(def: ItemDef) -> bool:
+	return def != null and not def.is_currency and def.category != Enums.ItemCategory.NONE and def.value > 0

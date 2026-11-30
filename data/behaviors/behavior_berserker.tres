@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BerserkerBehavior" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_enrage.tres" id="1_l8gen"]
+[ext_resource type="Script" path="res://scripts/core/ai/behaviors/berserker_behavior.gd" id="2_06wvt"]
+
+[resource]
+script = ExtResource("2_06wvt")
+rage_skill = ExtResource("1_l8gen")

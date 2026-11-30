@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EntityTemplate" format=3]
+
+[ext_resource type="Resource" path="res://data/skills/skill_e_claw.tres" id="1_ys73f"]
+[ext_resource type="Resource" path="res://data/behaviors/behavior_teleporter.tres" id="2_w4df7"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="3_j1aje"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_po0l0"]
+[ext_resource type="Resource" path="res://data/skills/skill_e_blink.tres" id="5_ibyc2"]
+[ext_resource type="Resource" path="res://data/entities/kind_imp.tres" id="6_j2sv8"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="7_2k5b6"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_template.gd" id="8_t1ia3"]
+[ext_resource type="Resource" path="res://data/stats/statblock_imp.tres" id="9_tnvj4"]
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/demons/imp.png" id="10_yvrix"]
+
+[resource]
+script = ExtResource("8_t1ia3")
+kind = ExtResource("6_j2sv8")
+texture = ExtResource("10_yvrix")
+stat_block = ExtResource("9_tnvj4")
+basic_skill = ExtResource("1_ys73f")
+innate_skills = Array[ExtResource("4_po0l0")]([ExtResource("5_ibyc2")])
+behavior = ExtResource("2_w4df7")
+aggro_range = 14
+xp_reward = 16
+drop_item = ExtResource("3_j1aje")
+drop_count = 8
+threat = 4
+level_min = 8
+level_max = 12
+id = &"enemy.imp"
+display_name = "Imp"
+description = "A cackling fiend that blinks across the room to claw you."

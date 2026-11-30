@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_ts14q"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_ao1oj"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/lunge_effect.gd" id="3_d5vb5"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_6s0ff"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_fbiqt"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_u7hrm"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/transmutation/blade_hands_new.png" id="7_yppw3"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="8_tas8x"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="9_s6r8a"]
+
+[sub_resource type="Resource" id="Resource_v140e"]
+script = ExtResource("1_ts14q")
+
+[sub_resource type="Resource" id="Resource_o66e7"]
+script = ExtResource("3_d5vb5")
+
+[sub_resource type="Resource" id="Resource_xvvne"]
+script = ExtResource("5_fbiqt")
+base_damage = 5.0
+element = ExtResource("4_6s0ff")
+
+[sub_resource type="Resource" id="Resource_0rdmk"]
+script = ExtResource("9_s6r8a")
+
+[resource]
+script = ExtResource("8_tas8x")
+is_basic = true
+targeting = SubResource("Resource_0rdmk")
+aoe = SubResource("Resource_v140e")
+effects = Array[ExtResource("2_ao1oj")]([SubResource("Resource_o66e7"), SubResource("Resource_xvvne")])
+id = &"skill.e.claw"
+display_name = "Claw"
+description = "A raking swipe of claws or blades."
+icon = ExtResource("7_yppw3")

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FeatRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/feats/feat_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://scripts/core/feats/feat_def.gd" id="2_feat"]
+[ext_resource type="Resource" path="res://data/feats/feat_survivor.tres" id="10_survivor"]
+[ext_resource type="Resource" path="res://data/feats/feat_thread.tres" id="11_thread"]
+[ext_resource type="Resource" path="res://data/feats/feat_untouched.tres" id="12_untouched"]
+[ext_resource type="Resource" path="res://data/feats/feat_swift.tres" id="13_swift"]
+[ext_resource type="Resource" path="res://data/feats/feat_rich.tres" id="14_rich"]
+[ext_resource type="Resource" path="res://data/feats/feat_gentle.tres" id="15_gentle"]
+[ext_resource type="Resource" path="res://data/feats/feat_hands_off.tres" id="16_hands_off"]
+[ext_resource type="Resource" path="res://data/feats/feat_storm.tres" id="17_storm"]
+[ext_resource type="Resource" path="res://data/feats/feat_thorough.tres" id="18_thorough"]
+[ext_resource type="Resource" path="res://data/feats/feat_dragonslayer.tres" id="19_dragonslayer"]
+[ext_resource type="Resource" path="res://data/feats/feat_gladiator.tres" id="20_gladiator"]
+[ext_resource type="Resource" path="res://data/feats/feat_champion.tres" id="21_champion"]
+[ext_resource type="Resource" path="res://data/feats/feat_undefeated.tres" id="22_undefeated"]
+[ext_resource type="Resource" path="res://data/feats/feat_deep.tres" id="23_deep"]
+[ext_resource type="Resource" path="res://data/feats/feat_abyssal.tres" id="24_abyssal"]
+[ext_resource type="Resource" path="res://data/feats/feat_fortunate.tres" id="25_fortunate"]
+[ext_resource type="Resource" path="res://data/feats/feat_captain.tres" id="26_captain"]
+[ext_resource type="Resource" path="res://data/feats/feat_veteran.tres" id="27_veteran"]
+[ext_resource type="Resource" path="res://data/feats/feat_ironclad.tres" id="28_ironclad"]
+[ext_resource type="Resource" path="res://data/feats/feat_devoted.tres" id="29_devoted"]
+
+[resource]
+script = ExtResource("1_rules")
+feats = Array[ExtResource("2_feat")]([ExtResource("10_survivor"), ExtResource("11_thread"), ExtResource("12_untouched"), ExtResource("13_swift"), ExtResource("14_rich"), ExtResource("15_gentle"), ExtResource("16_hands_off"), ExtResource("17_storm"), ExtResource("18_thorough"), ExtResource("19_dragonslayer"), ExtResource("20_gladiator"), ExtResource("21_champion"), ExtResource("22_undefeated"), ExtResource("23_deep"), ExtResource("24_abyssal"), ExtResource("25_fortunate"), ExtResource("26_captain"), ExtResource("27_veteran"), ExtResource("28_ironclad"), ExtResource("29_devoted")])
+chapter_ids = Array[StringName]([&"survival", &"battle", &"arena", &"renown"])
+chapter_names = PackedStringArray("Survival", "Battle", "Arena and Abyss", "Renown")
+abyss_escape_floor = 5
+id = &"feats.rules"
+display_name = "Feats"
+description = "Deeds a hero can do in its runs, each giving a title."

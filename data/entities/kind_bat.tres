@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/animals/bat.png" id="1_kqlnu"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_iun5x"]
+
+[resource]
+script = ExtResource("2_iun5x")
+kind_tag = &"enemy"
+portrait = ExtResource("1_kqlnu")
+lore = "Impossible to predict, easy to crush."
+family = &"vermin"
+tier = 1
+id = &"kind.bat"
+display_name = "Giant Bat"
+description = "A leathery bat flitting on erratic wings."

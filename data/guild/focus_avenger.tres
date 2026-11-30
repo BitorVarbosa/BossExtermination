@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FocusBuildDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/party/focus_build_def.gd" id="1_ae0k0"]
+
+[resource]
+script = ExtResource("1_ae0k0")
+strength = 3
+vitality = 1
+id = &"focus.avenger"
+display_name = "Avenger"
+description = "Hits back hard: mostly Strength, some Vitality."

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/radius_aoe.gd" id="1_8pj4t"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_mqc32"]
+[ext_resource type="Resource" path="res://data/conditions/cond_shield.tres" id="3_1ugg0"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/apply_condition_effect.gd" id="4_g700j"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="5_3086v"]
+[ext_resource type="Texture2D" path="res://assets/icons/skills/skill_bulwark.png" id="6_7om88"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="7_cs6bp"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="8_75sc0"]
+
+[sub_resource type="Resource" id="Resource_eku6q"]
+script = ExtResource("1_8pj4t")
+
+[sub_resource type="Resource" id="Resource_303an"]
+script = ExtResource("4_g700j")
+condition = ExtResource("3_1ugg0")
+stacks = 3
+apply_to_caster = true
+
+[sub_resource type="Resource" id="Resource_bca0s"]
+script = ExtResource("4_g700j")
+condition = ExtResource("3_1ugg0")
+stacks = 3
+
+[sub_resource type="Resource" id="Resource_dm846"]
+script = ExtResource("8_75sc0")
+mode = 0
+max_range = 0
+
+[resource]
+script = ExtResource("7_cs6bp")
+scaling = 1
+mana_cost = 3
+cooldown_turns = 5
+targeting = SubResource("Resource_dm846")
+aoe = SubResource("Resource_eku6q")
+effects = Array[ExtResource("2_mqc32")]([SubResource("Resource_303an"), SubResource("Resource_bca0s")])
+cast_color = Color(0.4, 0.7, 1, 1)
+circle = 2
+technique = true
+id = &"skill.bulwark"
+display_name = "Bulwark"
+description = "Shield raised, the Guardian covers everyone at its side."
+icon = ExtResource("6_7om88")

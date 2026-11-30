@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/retro/swing_blunt.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"swing_blunt"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -7.0
+pitch_jitter = 0.08
+bus = &"Effects"
+cooldown = 0.04
+max_voices = 4
+pans = true

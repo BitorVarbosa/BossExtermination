@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/fungi_plants/oklob_plant.png" id="1_84f2j"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_q7pi7"]
+
+[resource]
+script = ExtResource("2_q7pi7")
+kind_tag = &"enemy"
+portrait = ExtResource("1_84f2j")
+lore = "It cannot give chase — but it never misses."
+family = &"fungi"
+tier = 2
+id = &"kind.oklob"
+display_name = "Oklob Plant"
+description = "A rooted plant that spits acid at anything in sight."

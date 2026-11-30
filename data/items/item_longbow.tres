@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/player/hand_right/great_bow.png" id="1_70kqi"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="2_1h3mw"]
+[ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="3_qn8qi"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_hl2b4"]
+[ext_resource type="Resource" path="res://data/skills/skill_shootlong.tres" id="5_y02kk"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_rxoyl"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_p2kml"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/ranged/longbow_1.png" id="8_5vaes"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_g8u1m"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="s5_attack"]
+
+[sub_resource type="Resource" id="Resource_s5atk"]
+script = ExtResource("6_rxoyl")
+stat = ExtResource("s5_attack")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_u5k4q"]
+script = ExtResource("7_p2kml")
+weight_class = 2
+grade_attributes = PackedInt32Array(2)
+grades = PackedInt32Array(1)
+requirement_attribute = 2
+attribute = 2
+category = 3
+granted_skills = Array[ExtResource("4_hl2b4")]([ExtResource("5_y02kk")])
+granted_stats = Array[ExtResource("6_rxoyl")]([SubResource("Resource_s5atk")])
+
+[resource]
+script = ExtResource("9_g8u1m")
+rarity = 1
+type_name = "Bow"
+category = 1
+value = 52
+doll_texture = ExtResource("1_70kqi")
+facets = Array[ExtResource("2_1h3mw")]([SubResource("Resource_u5k4q")])
+id = &"item.longbow"
+display_name = "Long Bow"
+description = "A war bow as tall as a man, slow to draw and fearsome to meet."
+icon = ExtResource("8_5vaes")

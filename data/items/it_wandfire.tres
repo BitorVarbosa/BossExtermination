@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/items/facets/item_facet.gd" id="1_nxm5y"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/usable_facet.gd" id="2_6g4sh"]
+[ext_resource type="Resource" path="res://data/skills/skill_fireball.tres" id="3_smix2"]
+[ext_resource type="Script" path="res://scripts/core/items/facets/mana_cost_facet.gd" id="4_j8iyo"]
+[ext_resource type="Texture2D" path="res://assets/dcss/item/wand/wand_brass.png" id="5_mjh12"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="6_df0i2"]
+
+[sub_resource type="Resource" id="Resource_h15yt"]
+script = ExtResource("2_6g4sh")
+use_skill = ExtResource("3_smix2")
+consume_on_use = false
+
+[sub_resource type="Resource" id="Resource_kcpus"]
+script = ExtResource("4_j8iyo")
+cost = 5
+
+[resource]
+script = ExtResource("6_df0i2")
+rarity = 2
+type_name = "Wand"
+category = 4
+value = 130
+facets = Array[ExtResource("1_nxm5y")]([SubResource("Resource_h15yt"), SubResource("Resource_kcpus")])
+id = &"it.wandfire"
+display_name = "Wand of Fire"
+description = "A brass wand that crackles with trapped flame."
+icon = ExtResource("5_mjh12")

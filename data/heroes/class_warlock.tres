@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="HeroClassDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/heroes/hero_class_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/skills/necromancy.png" id="5"]
+[ext_resource type="Resource" path="res://data/stats/stat_int.tres" id="6"]
+[ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/it_quarterstaff.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/it_cloth_robe.tres" id="9"]
+[ext_resource type="Resource" path="res://data/items/it_potion_of_mana.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/item_healthpotion.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/item_respec.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/item_gold.tres" id="13"]
+[ext_resource type="Resource" path="res://data/skills/skill_pain.tres" id="14"]
+[ext_resource type="Resource" path="res://data/skills/skill_sting.tres" id="15"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2")
+stat = ExtResource("6")
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("2")
+stat = ExtResource("7")
+value = 2.0
+
+[resource]
+script = ExtResource("1")
+attributes = Array[ExtResource("2")]([SubResource("Resource_1"), SubResource("Resource_2")])
+hp_per_level = 1.0
+mp_per_level = 1.0
+starting_items = Array[ExtResource("3")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+starting_skills = Array[ExtResource("4")]([ExtResource("14"), ExtResource("15")])
+blurb = "Bargains with pain and poison."
+id = &"class.warlock"
+display_name = "Warlock"
+description = "A dabbler in dark arts who wears the enemy down from afar."
+icon = ExtResource("5")

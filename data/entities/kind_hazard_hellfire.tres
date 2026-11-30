@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/cloud_fire_1.png" id="1_tile"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_kind"]
+
+[resource]
+script = ExtResource("2_kind")
+kind_tag = &"hazard"
+portrait = ExtResource("1_tile")
+leaves_corpse = false
+id = &"kind.hazard_hellfire"
+display_name = "Hellfire"
+description = "Ground set burning by a boss. It burns whoever starts a turn in it."

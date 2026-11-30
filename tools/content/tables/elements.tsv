@@ -1,0 +1,4 @@
+# The elements of the content update (DECISIONS CU23, X14). Columns: README.md in this folder.
+id	name	color	physical	icon	description
+element.lightning	Lightning	1, 0.92, 0.35	no	gui/skills/air_magic.png	Crackling storm energy. Intellect makes yours strike harder.
+element.holy	Holy	1, 0.97, 0.78	no	gui/skills/invocations.png	Searing divine light, bane of the dead and the damned. Intellect makes yours burn brighter.

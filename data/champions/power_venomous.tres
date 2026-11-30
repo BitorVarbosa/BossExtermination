@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ChampionPowerDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/champions/champion_power_def.gd" id="1_power"]
+[ext_resource type="Resource" path="res://data/passives/passive_champion_venomous.tres" id="2_passive"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/poison/venom_bolt_new.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_power")
+passive = ExtResource("2_passive")
+line = "each hit that draws blood poisons: 2 damage a turn."
+icon = ExtResource("3_icon")
+id = &"power.venomous"
+display_name = "Venomous"
+description = "Each basic hit of the champion that draws blood poisons."

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/kenney_rpg/book_flip1.ogg" id="2_stream"]
+[ext_resource type="AudioStream" path="res://assets/audio/kenney_rpg/book_flip2.ogg" id="3_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"ui_page"
+streams = Array[AudioStream]([ExtResource("2_stream"), ExtResource("3_stream")])
+volume_db = -6.0
+pitch_jitter = 0.04
+bus = &"Interface"
+cooldown = 0.12
+max_voices = 2
+pans = false

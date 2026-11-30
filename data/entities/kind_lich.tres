@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/monster/undead/lich.png" id="1_85idc"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_gx2p0"]
+
+[resource]
+script = ExtResource("2_gx2p0")
+kind_tag = &"enemy"
+portrait = ExtResource("1_85idc")
+lore = "It bartered its flesh for an unliving eternity."
+family = &"undead"
+tier = 5
+id = &"kind.lich"
+display_name = "Lich"
+description = "An undead archmage wreathed in killing shadow."

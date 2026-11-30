@@ -1,0 +1,251 @@
+# The DCSS sprites that cannot sensibly be used as content (read by tools/content/sprite_coverage.gd; roadmap
+# milestone 16, docs/proposals/content_update.md §4).
+# Format: "[group] reason" opens a group; each following line is a pattern over the path relative to
+# res://assets/dcss/: a glob ("*" matches anything, "/" included; "?" one character but a period) or, after "re:", a
+# regular expression that must match the whole path. A sprite in two groups counts in the first. A sprite the game
+# uses is never excluded, so a group may name a folder some of whose sprites are in use (the UI's own icons).
+# The computed group "superseded" (two drawings of one thing, foo_old / foo / foo_new) is not listed here.
+
+[placeholders] Debug and placeholder tiles (an unseen cell, a test spawner, a missing ghost's outline, the tutorial pad, a joke variant).
+dungeon/unseen.png
+dungeon/floor/tutorial_pad.png
+monster/nonliving/test_spawner*
+monster/labrat_unseen.png
+monster/undead/missing_ghost.png
+monster/unique/norris_with_board.png
+
+[gui chrome] The interface's own art (tabs, command buttons, the startup tiles, prompts, skill-state frames): the UI uses a few, content never does.
+gui/tabs/*
+gui/commands/*
+gui/startup/*
+gui/prompt_*
+gui/tavern.png
+gui/skills/*-base.png
+gui/skills/*-fg.png
+gui/spells/memorise.png
+gui/abilities/stop_*
+
+[spell parts] Spell components and school symbols: pieces DCSS builds its icons from, not icons of their own.
+gui/spells/components/*
+gui/spells/disciplines/*
+
+[ui overlays] DCSS's interface overlays (digits, health meters, cursors, travel marks, sensed-monster marks, unseen-item marks, slot frames, render masks): the game draws its own.
+misc/numbers/*
+misc/damage_meter_*
+misc/mdam_*
+misc/sensed_monster_*
+misc/slot*
+misc/travel_*
+misc/cursor*
+misc/tutorial_cursor.png
+misc/error.png
+misc/todo.png
+misc/tried.png
+misc/suppressed.png
+misc/out_of_*
+misc/ray*
+misc/magicmap.png
+misc/landing.png
+misc/stab_brand.png
+misc/unseen_monster.png
+misc/unseen_*
+misc/mask_*
+misc/brands/top_right/new_stair_*
+
+[composite parts] Pieces of sprites drawn from several tiles or layers (the top and bottom halves of big monsters, pandemonium lords built from parts, draconian job and statue weapon overlays, tentacle segments, the gods' emissaries).
+re: .*_(top|bottom)(_(new|old))?\.png
+monster/panlord/*
+monster/tentacles/*
+monster/statues/overlay_*
+monster/draconic/draconic_job-*
+emissaries/*
+
+[animation frames] Frames of an animated tile (vortices, flickering portals, burning or shifting altars, torches): one frame stands for the thing until the game animates tiles.
+re: monster/nonliving/(fire_vortex|spatial_vortex|maelstrom|twister|fulminant_prism|orb_of_destruction)_[0-9]+\.png
+re: dungeon/altars/altar_(jiyva|xom|makhleb_flame|cheibriados)_[0-9]+\.png
+re: dungeon/altars/(gozag|qazlal|nemelex|vehumet|dithmenos)_[0-9]+\.png
+re: dungeon/gateways/enter_(abyss|cocytus|dis|gehenna|hell|tartarus)_[1-3]\.png
+re: dungeon/gateways/.*_flickering(_new)?\.png
+re: dungeon/wall/torches/torch_[1-9]\.png
+re: dungeon/vaults/golden_statue_2\.png
+
+[pose and colour variants] The same creature in another pose or colour (swimming merfolk, melee centaurs, the killer klown's colours, butterflies, ugly things, chaos spawn and abominations by number, hydras by head count (their skeletons, simulacra and ghosts too), turtles in their shells, the shieldless spriggan defender, the unique naga warrior, the fading hell wizard, the older potion drawings): the base drawing stands for them.
+re: monster/.*_water(_(female|male))?(_(new|old))?\.png
+re: monster/.*-melee(_(new|old))?\.png
+re: monster/killer_klown_.*\.png
+re: monster/animals/butterfly_[0-9]+(_new)?\.png
+re: monster/demons/(ugly_thing|very_ugly_thing|chaos_spawn|abomination_large|abomination_small)_[0-9]+\.png
+re: monster/dragons/hydra_[2-5]\.png
+re: monster/undead/(simulacra/simulacrum|skeletons/skeleton|spectrals/spectral)_hydra_[1-4](_new)?\.png
+monster/animals/*_shell.png
+monster/naga_warrior_unique.png
+monster/spriggan_defender_shieldless.png
+re: monster/vault/hell_wizard_(50|75)\.png
+re: monster/undead/zonguldrok_lich_2\.png
+re: item/potion/potion_.*\.png
+item/potion/i-label.png
+item/potion/unknown.png
+
+[multi-cell gates] Gates three cells wide or tall (left, middle and right pieces): the dungeon's doors are one cell.
+dungeon/doors/gate_*
+dungeon/doors/vgate_*
+
+[edges and glyph pieces] Terrain edges and connectable glyph segments and the shadows beside walls: they join up only with autotiling, which the game does not have (five standalone sigils stay usable as floor marks).
+re: dungeon/floor/sigils/(?!(algiz|circle|cross|rhombus|x-shaped)\.png).*\.png
+dungeon/floor/sigil_*
+re: dungeon/floor/dirt_(north|south|east|west|northeast|northwest|southeast|southwest|full)_.*\.png
+re: dungeon/floor/grass/grass_(north|south|east|west|northeast|northwest|southeast|southwest|full)_.*\.png
+dungeon/floor/pedestal_*
+dungeon/floor/slime_overlay_*
+dungeon/water/*wave*
+dungeon/water/*border*
+dungeon/water/grey_dirt_bl.png
+dungeon/wall/shadow_*
+
+[foreign doll parts] Doll layers and bodies of DCSS races and forms the game has no place for (draconian heads and wings, felids, mutations and their claws, hooves and horns, transformations and blade hands, horse bardings, bodies without legs, with a tail or with four arms that the equipment layers do not fit).
+player/draconic_head/*
+player/draconic_wing/*
+player/felids/*
+player/mutations/*
+player/transform/*
+player/barding/*
+player/enchantment/*
+player/halo/*
+player/gloves/claws.png
+player/boots/hooves.png
+player/head/horns_*
+player/hand_right/misc/bladehands_*
+re: player/base/(centaur|naga|octopode|formicid|shadow|draconian).*\.png
+re: player/base/merfolk_water_.*\.png
+item/armor/bardings/*
+item/armor/artefact/urand_bk_barding.png
+
+[foreign item badges] DCSS's identification badges for item kinds the game does not have (decks, rods and staves by DCSS name, curses, mutation, hunger and rot, the amnesia, noise and chaos scrolls, speed and flight, ammunition egos).
+re: misc/brands/bottom_right/i-(deck|rod|staff)_.*\.png
+re: misc/brands/bottom_right/i-(curse|cure-mutation|mutation|good-mutation|hunger|inedible|rotten|porridge|sustenance|coagulated-blood|blood|decay|sickness|degeneration|amnesia|label|noise|loudness|chaos|random_effects|polymorph|polymorph_other|lignify|forbidden|cancel|s-abil|s-attr|acquirement|recharging|identify|detect_curse|restore-abilities|preservation|ponderous|returning|penetration|reaching|dispersal|curare|ambrosia|experience|enslavement|distortion|reaping|vorpal|antimagic|archery|orc_slaying|dragon_slaying|holy_word|torment|fog|jumping|running|speed|speed_|hasting|levitation|levitation_2|levitation_3|flight|water|disintegration|digging|explosion).*\.png
+re: misc/brands/top_left/i-(r-mutation|gourmand).*\.png
+
+[duplicates] Older drawings of creatures their family folders draw again, kept at the monster folder's root (an angel, a daeva, a demonspawn, a golden dragon, an ice beast, a jelly, a lava worm, a merfolk, a quasit, a salamander, a shadow imp, a spriggan rider), and the uniques' second drawings (a smaller Asmodeus, Dispater and Ereshkigal, Frances as a man, Grinder with a cleaver): the drawings in use stand for them.
+re: monster/(angel|daeva|demonspawn|golden_dragon|ice_beast|jelly|lava_worm|merfolk|quasit|salamander|shadow_imp|spriggan_rider)\.png
+re: monster/unique/(asmodeus_small|dispater_small|ereshkigal_small|frances_male|grinder_cleaver)\.png
+
+[older and dried drawings] Drawings of a kind the game shows another way (named outside the _old/_new pairs): the dried blood on walls (the game's blood is fresh where a kind dies, CU32), the older lava beside the lava set, the other directions of the javelin the Bolt Shot flies as one turned sprite (CU54).
+misc/blood/wall_old_blood_*
+dungeon/floor/lava_old.png
+re: effect/javelin_[0-9]_new\.png
+
+[foreign spells] Icons of DCSS mechanics the game does not have: Ru's sacrifices (a god of its own), curses, identification and amnesia (as the foreign item badges).
+gui/invocations/ru_sacrifice_*
+gui/spells/divination/detect_curse.png
+gui/spells/divination/identify.png
+gui/spells/enchantment/selective_amnesia.png
+
+[retired skill icons] The DCSS icons the hero's spells and techniques wore until 2026-11-11, when they took their own School Plate icons (DECISIONS SI6), and three the guild members' borrowed enemy skills wore until 2026-11-13 (DECISIONS MS10): kept as DCSS ships them, given no other use.
+gui/invocations/dithmenos_shadow_step.png
+gui/invocations/gozag_potion_petition.png
+gui/invocations/ru_apocalypse.png
+gui/invocations/ru_sacrifice_health.png
+gui/invocations/ru_sacrifice_love.png
+gui/invocations/ru_sacrifice_purity.png
+gui/skills/axes.png
+gui/skills/crossbows.png
+gui/skills/maces_flails.png
+gui/skills/polearms.png
+gui/skills/slings.png
+gui/skills/unarmed_combat.png
+gui/spells/abjuration.png
+gui/spells/air/airstrike_new.png
+gui/spells/air/chain_lightning_new.png
+gui/spells/air/conjure_ball_lightning_new.png
+gui/spells/air/insulation.png
+gui/spells/air/lightning_bolt_new.png
+gui/spells/air/shock_new.png
+gui/spells/air/static_discharge_new.png
+gui/spells/air/swiftness_old.png
+gui/spells/air/tornado.png
+gui/spells/conjuration/dazzling_spray.png
+gui/spells/conjuration/force_lance.png
+gui/spells/conjuration/fulminant_prism.png
+gui/spells/conjuration/iskenderuns_mystic_blast_new.png
+gui/spells/conjuration/magic_dart.png
+gui/spells/conjuration/orb_of_destruction_new.png
+gui/spells/conjuration/searing_ray.png
+gui/spells/divination/detect_secret_doors.png
+gui/spells/earth/iron_shot_new.png
+gui/spells/earth/ledas_liquefaction.png
+gui/spells/earth/lees_rapid_deconstruction_new.png
+gui/spells/earth/lehudibs_crystal_spear_new.png
+gui/spells/earth/petrify.png
+gui/spells/earth/sandblast_new.png
+gui/spells/earth/shatter_old.png
+gui/spells/earth/statue_form_old.png
+gui/spells/earth/stone_arrow_new.png
+gui/spells/enchantment/confusing_touch_new.png
+gui/spells/enchantment/corona.png
+gui/spells/enchantment/invisibility_old.png
+gui/spells/enchantment/slow_new.png
+gui/spells/enchantment/sure_blade_new.png
+gui/spells/fire/bolt_of_fire_new.png
+gui/spells/fire/bolt_of_magma_new.png
+gui/spells/fire/conjure_flame_new.png
+gui/spells/fire/fire_brand.png
+gui/spells/fire/fire_storm_old.png
+gui/spells/fire/fireball_new.png
+gui/spells/fire/flame_tongue_new.png
+gui/spells/fire/inner_flame.png
+gui/spells/fire/ring_of_flames_new.png
+gui/spells/fire/sticky_flame_old.png
+gui/spells/fire/throw_flame_new.png
+gui/spells/forceful_dismissal.png
+gui/spells/ice/bolt_of_cold_new.png
+gui/spells/ice/ensorcelled_hibernation_new.png
+gui/spells/ice/freeze_old.png
+gui/spells/ice/freezing_aura.png
+gui/spells/ice/freezing_cloud_new.png
+gui/spells/ice/ice_storm_new.png
+gui/spells/ice/metabolic_englaciation_new.png
+gui/spells/ice/ozocubus_armor_new.png
+gui/spells/ice/ozocubus_refrigeration_new.png
+gui/spells/ice/throw_frost_old.png
+gui/spells/ice/throw_icicle_new.png
+gui/spells/necromancy/agony.png
+gui/spells/necromancy/bolt_of_draining_old.png
+gui/spells/necromancy/bone_shards.png
+gui/spells/necromancy/borgnjors_revivification_new.png
+gui/spells/necromancy/cigotuvis_degeneration.png
+gui/spells/necromancy/corpse_rot_old.png
+gui/spells/necromancy/dispel_undead_new.png
+gui/spells/necromancy/excruciating_wounds_old.png
+gui/spells/necromancy/pain_new.png
+gui/spells/necromancy/regeneration_new.png
+gui/spells/necromancy/regeneration_old.png
+gui/spells/necromancy/sublimation_of_blood_new.png
+gui/spells/necromancy/symbol_of_torment_old.png
+gui/spells/necromancy/vampiric_draining_old.png
+gui/spells/poison/alistairs_intoxication_new.png
+gui/spells/poison/cure_poison_new.png
+gui/spells/poison/cure_poison_old.png
+gui/spells/poison/mephitic_cloud_new.png
+gui/spells/poison/olgrebs_toxic_radiance_old.png
+gui/spells/poison/poison_ammunition.png
+gui/spells/poison/poison_brand.png
+gui/spells/poison/poisonous_cloud_new.png
+gui/spells/poison/resist_poison.png
+gui/spells/poison/sting_old.png
+gui/spells/poison/venom_bolt_old.png
+gui/spells/remove_curse.png
+gui/spells/translocation/controlled_blink_new.png
+gui/spells/translocation/dispersal_new.png
+gui/spells/translocation/gravitas.png
+gui/spells/translocation/phase_shift_new.png
+gui/spells/translocation/shroud_of_golubria.png
+gui/spells/translocation/teleport_other_new.png
+gui/spells/translocation/warp_weapon_old.png
+gui/spells/transmutation/blade_hands_old.png
+gui/spells/transmutation/irradiate.png
+item/weapon/hammer_2_old.png
+item/weapon/ranged/silver_arrow.png
+item/weapon/ranged/sling_bullet_1_new.png
+gui/spells/necromancy/bolt_of_draining_new.png
+gui/spells/poison/sting_new.png
+gui/spells/translocation/blink.png

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EntityKindDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/dcss/dungeon/gateways/exit.png" id="1_cu147"]
+[ext_resource type="Script" path="res://scripts/core/defs/entity_kind_def.gd" id="2_fm0w6"]
+
+[resource]
+script = ExtResource("2_fm0w6")
+kind_tag = &"prop"
+portrait = ExtResource("1_cu147")
+leaves_corpse = false
+id = &"kind.exit"
+display_name = "Exit door"
+description = "The way back to the surface. Leaving ends the run; on a first visit it saves your progress."

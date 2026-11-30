@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/skills/aoe/single_cell_aoe.gd" id="1_3y701"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/skill_effect.gd" id="2_r2m43"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/projectile_travel_effect.gd" id="3_kn6g8"]
+[ext_resource type="Resource" path="res://data/stats/element_slashing.tres" id="4_awxhj"]
+[ext_resource type="Script" path="res://scripts/core/skills/effects/deal_damage_effect.gd" id="5_dcgqg"]
+[ext_resource type="Script" path="res://scripts/core/defs/target_step.gd" id="6_45yj1"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/skills/throwing.png" id="7_4wsdl"]
+[ext_resource type="Texture2D" path="res://assets/dcss/effect/rock_0_new.png" id="8_gletw"]
+[ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="9_cjbwu"]
+[ext_resource type="Script" path="res://scripts/core/defs/targeting_profile.gd" id="10_qipke"]
+
+[sub_resource type="Resource" id="Resource_rr4u0"]
+script = ExtResource("1_3y701")
+
+[sub_resource type="Resource" id="Resource_4tt45"]
+script = ExtResource("3_kn6g8")
+projectile_tag = &"bolt"
+
+[sub_resource type="Resource" id="Resource_qcykj"]
+script = ExtResource("5_dcgqg")
+base_damage = 5.0
+element = ExtResource("4_awxhj")
+
+[sub_resource type="Resource" id="Resource_3p2qx"]
+script = ExtResource("10_qipke")
+max_range = 5
+requires_los = true
+
+[resource]
+script = ExtResource("9_cjbwu")
+cooldown_turns = 1
+targeting = SubResource("Resource_3p2qx")
+aoe = SubResource("Resource_rr4u0")
+crit_chance = 0.05
+effects = Array[ExtResource("2_r2m43")]([SubResource("Resource_4tt45"), SubResource("Resource_qcykj")])
+projectile = ExtResource("8_gletw")
+cast_color = Color(0.9, 0.9, 0.9, 1)
+id = &"skill.e.rock"
+display_name = "Rock Throw"
+description = "A fist-sized rock, flung hard."
+icon = ExtResource("7_4wsdl")

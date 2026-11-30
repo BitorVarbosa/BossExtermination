@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StatBlockDef" format=3]
+
+[ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="1_phnrc"]
+[ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="2_suqxg"]
+[ext_resource type="Script" path="res://scripts/core/defs/resistance_entry.gd" id="3_7pj70"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_block_def.gd" id="4_1twqy"]
+[ext_resource type="Script" path="res://scripts/core/defs/stat_entry.gd" id="5_y2dem"]
+[ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="6_2ph7a"]
+
+[sub_resource type="Resource" id="Resource_y70ge"]
+script = ExtResource("5_y2dem")
+stat = ExtResource("1_phnrc")
+value = 9.0
+
+[sub_resource type="Resource" id="Resource_7rb7f"]
+script = ExtResource("5_y2dem")
+stat = ExtResource("2_suqxg")
+
+[sub_resource type="Resource" id="Resource_mubyc"]
+script = ExtResource("5_y2dem")
+stat = ExtResource("6_2ph7a")
+
+[resource]
+script = ExtResource("4_1twqy")
+stats = Array[ExtResource("5_y2dem")]([SubResource("Resource_y70ge"), SubResource("Resource_7rb7f"), SubResource("Resource_mubyc")])
+max_health_stat = ExtResource("1_phnrc")
+max_mana_stat = ExtResource("2_suqxg")
+id = &"statblock.adder"
+display_name = "Adder"

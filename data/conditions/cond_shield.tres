@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ConditionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/condition_effect.gd" id="1_22272"]
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/damage_reduction_condition_effect.gd" id="2_jmpkw"]
+[ext_resource type="Script" path="res://scripts/core/conditions/effects/spawn_visual_condition_effect.gd" id="3_gmpvi"]
+[ext_resource type="Texture2D" path="res://assets/dcss/gui/spells/ice/condensation_shield_new.png" id="4_ibqg2"]
+[ext_resource type="Script" path="res://scripts/core/defs/condition_def.gd" id="5_xmu0s"]
+
+[sub_resource type="Resource" id="Resource_p8h1w"]
+script = ExtResource("2_jmpkw")
+
+[sub_resource type="Resource" id="Resource_qglep"]
+script = ExtResource("3_gmpvi")
+attachment_id = &"shield"
+
+[resource]
+script = ExtResource("5_xmu0s")
+max_stacks = 5
+effects = Array[ExtResource("1_22272")]([SubResource("Resource_p8h1w"), SubResource("Resource_qglep")])
+color = Color(0.4, 0.7, 1, 1)
+is_harmful = false
+id = &"cond.shield"
+display_name = "Guarded"
+description = "Braced behind a raised guard."
+icon = ExtResource("4_ibqg2")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EncounterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/encounters/encounter_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/entities/prop_prisoner.tres" id="2_prop"]
+
+[resource]
+script = ExtResource("1_def")
+kind = 0
+template = ExtResource("2_prop")
+title = "A prisoner in chains"
+story = "A prisoner hangs in rusted chains. 'Please. The key is long lost, but the chain is weak. Break it and I will find my own way out.'"
+discovery = "Chains rattle in the dark: someone is held prisoner here."
+act_label = "Free the prisoner"
+used_line = "The chains hang empty."
+id = &"encounter.prisoner"
+display_name = "A prisoner in chains"
+description = "A prisoner in rusted chains, far from the light, who asks only to be set free."
