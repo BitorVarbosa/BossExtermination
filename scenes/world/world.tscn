@@ -59,6 +59,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="Curtain" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
 layer = 25
 
 [node name="CurtainRect" type="ColorRect" parent="Curtain"]

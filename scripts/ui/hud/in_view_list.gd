@@ -37,7 +37,7 @@ const CAP_TALL := 6
 ## Proposed addition: The footer of a row's enemy tooltip: what the row's own gestures do (3.6), not the world click.
 const ROW_FOOTER := "CLICK: LOOK · DOUBLE-CLICK: DETAILS\nRIGHT-CLICK: LOOK · INSPECT · AIM"
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _header: Label
 var _rows: Array[InViewRow] = []
 var _ids := PackedInt32Array()
@@ -60,7 +60,7 @@ func _init() -> void:
 
 
 ## Proposed: Binds the list.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	HudHover.attach(_header, _header_tip)
 	if not Settings.changed.is_connected(_on_setting_changed):

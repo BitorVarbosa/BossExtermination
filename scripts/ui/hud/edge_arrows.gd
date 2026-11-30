@@ -29,7 +29,7 @@ const TOAST_MARGIN := 2.0
 ## click.
 const ARROW_FOOTER := "CLICK: LOOK"
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _free: Rect2 = Rect2()
 var _items: Array[EdgeArrowItem] = []
 var _threats: Dictionary[int, Dictionary] = {}
@@ -52,7 +52,7 @@ func _init() -> void:
 
 
 ## Proposed: Binds the arrows.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 
 
@@ -133,7 +133,14 @@ func _update() -> void:
 	if _ctx != null and _ctx.world != null and is_instance_valid(_ctx.world) and _ctx.hud != null and _free.has_area() \
 			and _ctx.run != null:
 		var center := _free.get_center()
-		for id: int in _ctx.hud.in_view().entity_ids():
+		# BE phase C3 (GDD §4.11): a visible boss gets its arrow first, in the hunt's colour.
+		var session := HuntStatus.session_of(_ctx.run)
+		var boss_id := session.boss_spawn.boss_id if session != null and session.boss_spawn != null else 0
+		var ids := _ctx.hud.in_view().entity_ids()
+		if boss_id != 0 and ids.has(boss_id):
+			ids.remove_at(ids.find(boss_id))
+			ids.insert(0, boss_id)
+		for id: int in ids:
 			if used >= MAX_ARROWS:
 				break
 			var view := _ctx.world.view_of(id)
@@ -152,7 +159,7 @@ func _update() -> void:
 			if danger and bool(Settings.get_value(Settings.THREAT_PREVIEW)):
 				number = UiFormat.amount(float(threat.get("damage", 0.0)))
 			var item := _items[used]
-			item.show_arrow(id, UiGlyphs.arrow_for(spot - center), danger, number)
+			item.show_arrow(id, UiGlyphs.arrow_for(spot - center), danger, number, id == boss_id)
 			var arrow := arrow_spot(_free, spot)
 			var side := _chip_side(arrow)
 			# Whole pixels: a toast's y can be fractional during its entry motion.

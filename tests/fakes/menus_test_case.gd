@@ -82,9 +82,19 @@ func open_menu(canvas: Vector2i = Vector2i(960, 540)) -> MainMenu:
 	return menu
 
 
-## The home screen of the open menu (StartScreen since BE phase A2).
-func home() -> StartScreen:
-	return menu.screen_node(MainMenu.SCREEN_HOME) as StartScreen
+## The Main Menu of the open menu (HomeScreen since BE phase C5; StartScreen in phase A2).
+func home() -> HomeScreen:
+	return menu.screen_node(MainMenu.SCREEN_HOME) as HomeScreen
+
+
+## BE phase C5: Boss Selection of the open menu.
+func boss_screen() -> BossSelectScreen:
+	return menu.screen_node(MainMenu.SCREEN_BOSS) as BossSelectScreen
+
+
+## BE phase C5: Character Selection of the open menu.
+func character_screen() -> CharacterSelectScreen:
+	return menu.screen_node(MainMenu.SCREEN_CHARACTER) as CharacterSelectScreen
 
 
 ## The focus owner of the root viewport.
@@ -169,3 +179,83 @@ func pass_grace() -> void:
 func set_canvas(canvas: Vector2i) -> void:
 	tree.root.size = canvas
 	DisplayScale.refresh()
+
+
+## BE phase C5: a hunt's RunResult as WorldSession fills it (GDD §3 "Run Summary"), ended [param end]: Morvath on
+## Standard with the Warden, seed 7F3A-92C1, turn 963 of 1,200, every block's numbers set.
+static func hunt_result(end: Enums.RunEnd = Enums.RunEnd.BOSS_SLAIN) -> RunResult:
+	var result := RunResult.new()
+	result.hunt = true
+	result.end = end
+	result.boss_id = &"boss.morvath"
+	result.boss_name = "Morvath, the Lich King"
+	result.character_id = &"character.warden"
+	result.character_name = "Warden"
+	result.mode = Enums.Mode.STANDARD
+	result.run_seed = 0x7F3A92C1
+	result.seed_text = "7F3A-92C1"
+	result.turns_spent = 963
+	result.max_turns = 1200
+	result.stage_reached = 5
+	result.seconds_played = 2232.0
+	result.end_level = 13
+	result.xp_gained = 931
+	result.gold_earned = 712
+	result.gold_spent = 559
+	result.auto_assign = true
+	result.attributes = {&"strength": 17, &"dexterity": 10, &"intellect": 5, &"willpower": 5, &"vitality": 17}
+	result.kills_by_rank = {Enums.Rank.MINION: 7, Enums.Rank.STANDARD: 46, Enums.Rank.STRONG: 9}
+	result.damage_dealt = 9486.0
+	result.damage_taken = 2214.0
+	result.potions_used = 6
+	result.food_used = 9
+	result.second_wind_saves = 1
+	result.regions_discovered = 9
+	result.regions_total = 12
+	result.explored_share = 0.38
+	result.chests_opened = 13
+	result.fountains_used = 7
+	result.quests_completed = 4
+	result.lair_intel = 3
+	result.lair_found_round = 423
+	result.structures_destroyed = 2
+	result.structures_total = 3
+	result.undead_risen = 88
+	result.undead_slain = 41
+	result.boss_rounds = 22
+	result.boss_damage = 967.0
+	result.boss_hp_max = 967.0
+	result.clock_marks.assign([{"round": 260, "kind": &"level", "text": "Level 5"},
+			{"round": 423, "kind": &"intel", "text": "Lair Intel 3"}, {"round": 963, "kind": &"ending", "text": "The end"}])
+	var warden := DB.character(&"character.warden")
+	for unlock: AbilityUnlock in warden.abilities:
+		var id: StringName = unlock.skill.id if unlock.skill != null else unlock.passive.id
+		result.abilities_total.append(id)
+		if unlock.level <= 11:
+			result.abilities_learned.append(id)
+	result.found_items.append({"def": DB.item(&"gear.sword_rare"), "count": 1})
+	result.found_items.append({"def": DB.item(&"food.bread"), "count": 3})
+	result.found_items.append({"def": DB.item(&"gear.scale_mail_epic"), "count": 1})
+	match end:
+		Enums.RunEnd.BOSS_SLAIN:
+			result.headline = "MORVATH FALLS"
+			result.subline = "The dead lie down again."
+			result.turns_to_spare = 237
+		Enums.RunEnd.DIED:
+			result.headline = "YOU DIED"
+			result.cause_of_death = "Slain by a Skeleton Spearman's Thrust on turn 612."
+			result.subline = result.cause_of_death
+			result.recent_hits.assign(["Zombie's Grave Touch 6", "Skeleton Spearman's Thrust 9",
+					"Skeleton Spearman's Thrust 11", "Skeleton Spearman's Thrust 14"])
+			result.boss_line = "Never met"
+		Enums.RunEnd.CORRUPTED:
+			result.headline = "THE WORLD IS CORRUPTED"
+			result.subline = "The dead outnumber the living. Morvath rules a silent island."
+			result.closing_line = "Too late! The world is already lost."
+			result.turns_spent = 1200
+			result.stage_reached = 6
+			result.boss_hp_left = 412.0
+		Enums.RunEnd.ABANDONED:
+			result.headline = "HUNT ABANDONED"
+			result.boss_line = "Lair never found"
+	return result

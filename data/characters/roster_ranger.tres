@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="RosterCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/roster_card_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/menu/roster_ability.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/ranger.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/aimed_shot.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/disengage.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/poison_arrow.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/keen_eye.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/fleet_footed.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/volley.png" id="10"]
+[ext_resource type="Resource" path="res://data/items/gear_short_bow.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/gear_leather_armor.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/gear_cloak.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/consumable_health_potion.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/food_raw_meat.tres" id="15"]
+
+[sub_resource type="Resource" id="aimed_shot"]
+script = ExtResource("2")
+level = 1
+ability_name = "Aimed Shot"
+line = "shot ×1.4, crit 30 %"
+cost = "2 Energy · cooldown 2 · range 6"
+effect = "Shoot one enemy in line of sight for ×1.4 the bow shot, with 30 % crit on top of Dexterity and Crit Chance."
+icon = ExtResource("5")
+
+[sub_resource type="Resource" id="disengage"]
+script = ExtResource("2")
+level = 3
+ability_name = "Disengage"
+line = "leap 2-3 cells away from an adjacent enemy"
+cost = "2 Energy · cooldown 5 · range 2-3"
+effect = "With an enemy next to you, leap onto a free cell 2-3 cells away in line of sight, then gain Agility ×4: +4 Dexterity, losing 1 a turn."
+icon = ExtResource("6")
+
+[sub_resource type="Resource" id="poison_arrow"]
+script = ExtResource("2")
+level = 5
+ability_name = "Poison Arrow"
+line = "shot ×0.8 + Poisoned ×4"
+cost = "3 Energy · cooldown 2 · range 6"
+effect = "Shoot for ×0.8 the bow shot, then Poisoned ×4: 2 Poison per stack a turn, scaled by Dexterity. Poison ignores Armor."
+icon = ExtResource("7")
+
+[sub_resource type="Resource" id="keen_eye"]
+script = ExtResource("2")
+level = 7
+ability_name = "Keen Eye"
+active = false
+line = "Crit Chance +5 %, Crit Damage +0.25"
+effect = "Crit Chance +5 % and Crit Damage +0.25: your crits hit for ×2.25."
+icon = ExtResource("8")
+
+[sub_resource type="Resource" id="fleet_footed"]
+script = ExtResource("2")
+level = 9
+ability_name = "Fleet-footed"
+active = false
+line = "Evasion +8 %"
+effect = "Evasion +8 %: dodges single-target hostile skills. Areas and damage over time cannot be dodged."
+icon = ExtResource("9")
+
+[sub_resource type="Resource" id="volley"]
+script = ExtResource("2")
+level = 12
+ability_name = "Volley"
+line = "arrow rain on a 3×3 area"
+cost = "3 Energy · cooldown 4 · range 6"
+effect = "An arrow rain on a 3×3 area in line of sight: ×1.0 the bow shot to every enemy in it, crit 5 %."
+icon = ExtResource("10")
+
+[resource]
+script = ExtResource("1")
+order = 1
+unlock_line = "Unlock: the Ranger joins the hunt in a later build"
+fantasy = "a hunter who never lets prey close"
+vitals_line = "HP 68 · Energy 15 (+5.5 per 10 turns) · +1.5 HP and +0.5 Energy a level"
+basic_attack = "Short Bow (ranged, 5 cells)"
+bonus_line = "DEX +1 from the bow"
+sprite = ExtResource("4")
+difficulty = 2
+difficulty_line = "Medium"
+selection_line = "Must keep distance; weak when cornered."
+attributes = PackedInt32Array(5, 8, 5, 5, 7)
+abilities = Array[ExtResource("2")]([SubResource("aimed_shot"), SubResource("disengage"), SubResource("poison_arrow"), SubResource("keen_eye"), SubResource("fleet_footed"), SubResource("volley")])
+kit = Array[ExtResource("3")]([ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15")])
+kit_counts = PackedInt32Array(1, 1, 1, 2, 2)
+focus_line = "STR 1 : DEX 3 : VIT 1"
+id = &"roster.ranger"
+display_name = "Ranger"
+icon = ExtResource("4")

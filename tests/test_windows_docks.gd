@@ -78,10 +78,10 @@ func test_the_toggle_table_of_4_8() -> void:
 	assert_true(window.handle_input(action_key(&"prev_tab")))
 	assert_true(window.handle_input(action_key(&"prev_tab")))
 	assert_eq(window.current_tab(), WindowManager.TAB_SKILLS, "wrapping, the hidden Stash tab skipped")
-	assert_eq(window.tabs.get_tab_title(1), "Stats · C")
+	assert_eq(window.tabs.get_tab_title(1), "STATS · C")
 	fixture.run.profile.skill_points = 2
 	window.refresh()
-	assert_eq(window.tabs.get_tab_title(1), "Stats · C (2)", "unspent points show on the tab")
+	assert_eq(window.tabs.get_tab_title(1), "STATS · C (2)", "unspent points show on the tab")
 
 
 func test_escape_closes_the_most_recent_window_and_tab_follows_the_dock_order() -> void:
@@ -174,12 +174,12 @@ func test_key_texts_follow_a_rebind() -> void:
 	await make_stage()
 	manager.open_character(WindowManager.TAB_BAG, true)
 	var window := manager.character()
-	assert_eq(window.tabs.get_tab_title(0), "Bag · I")
+	assert_eq(window.tabs.get_tab_title(0), "BAG · I")
 	assert_eq(window.footer_text(), BagTab.FOOTER_KEYS, "the default keys give the 4.9 footer")
 	var bag_key := PlayStage.key_event(KEY_B)
 	var saved_bag := rebind(&"toggle_bag", bag_key)
 	var saved_confirm := rebind(&"confirm", PlayStage.key_event(KEY_SPACE))
-	assert_eq(window.tabs.get_tab_title(0), "Bag · B", "the tab title follows")
+	assert_eq(window.tabs.get_tab_title(0), "BAG · B", "the tab title follows")
 	assert_true(window.footer_text().begins_with("SPACE USE"), window.footer_text())
 	var saved_inspect := rebind(&"inspect", PlayStage.key_event(KEY_Z))
 	assert_eq(manager.inspect().key_hint, "Z", "the Inspect key cap")
@@ -193,7 +193,7 @@ func test_key_texts_follow_a_rebind() -> void:
 	restore_binding(&"inspect", saved_inspect)
 	restore_binding(&"confirm", saved_confirm)
 	restore_binding(&"toggle_bag", saved_bag)
-	assert_eq(window.tabs.get_tab_title(0), "Bag · I")
+	assert_eq(window.tabs.get_tab_title(0), "BAG · I")
 	assert_eq(window.footer_text(), SkillsTab.FOOTER_KEYS)
 
 

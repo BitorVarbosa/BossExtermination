@@ -6,8 +6,8 @@ extends TestCase
 ## PlayerInput.request_action, and waits by real time for fades and replays. RunInvariants checks the run after every
 ## round.
 ##
-## The flows: a new player (boot, the start screen, a run with the default hero, a few rounds, the leave dialog, the
-## summary, back to the start screen); a death (the darkening, the death recap, Replay seed); the escape menu's
+## The flows: a new player (boot, the Main Menu, Boss and Character Selection, a hunt, the summary, back to the Main
+## Menu); a death (the darkening, the death recap, Hunt Again; BE phase C5); the escape menu's
 ## abandon; closing the window mid-run; the settings across a restart of the autoload, with the UI scale applied.
 ## BE phase A2 removed DD's flows of the saves (character creation, the daily and its revisit, ironman deletions, the
 ## shared stash, the run marker, a damaged save, every profile field through the file).
@@ -67,7 +67,8 @@ func test_a_reckless_hero_dies_and_the_seed_can_be_replayed() -> void:
 	bot.reckless = true
 	await flow.play_until(bot, flow.run_over, DEATH_ROUNDS)
 	assert_true(live.ended, "the reckless hero died within %d rounds" % DEATH_ROUNDS)
-	await flow.await_curtain(VisualTimings.defaults().death_darken_alpha, "the death darkening")
+	# BE phase C5: the ending sequence (scenes/ui/endings, on the world scene's curtain layer) darkens the map area.
+	var darkest := await _await_death_darkening()
 	await flow.capture("death_darkening")
 	var summary := await flow.await_summary("the death ends on the run summary")
 	if not _flow_ok("the death's summary"):
@@ -76,36 +77,35 @@ func test_a_reckless_hero_dies_and_the_seed_can_be_replayed() -> void:
 	assert_eq(result.end, Enums.RunEnd.DIED)
 	assert_false(result.saved)
 	assert_false(result.cause_of_death.is_empty(), "the killer is named")
-	assert_near(flow.curtain_alphas[0], VisualTimings.defaults().death_darken_alpha, 0.01,
-			"the death darkens the dungeon before the summary")
-	assert_eq(summary.headline()["text"], "YOU DIED")
-	assert_eq(summary.subtitle(), "Killed by %s on floor %d, turn %d." % [result.cause_of_death,
-			maxi(1, result.floors_reached), result.rounds])
-	assert_eq(summary.run_lines(), _expected_run_lines(result))
-	var recap := summary.recap_lines()
+	assert_near(darkest, Endings.DIED_ALPHA, 0.01, "YOU DIED darkens the map area to 50 % before the summary")
+	assert_eq(summary.headline_text(), "YOU DIED")
+	assert_eq(summary.stamp_text(), "DIED")
+	# The block's lines: its title, then the killing blow first.
+	var recap := summary.block_lines("DEATH RECAP").slice(1)
 	assert_true(recap.size() >= 1, "the death recap is shown")
-	if recap.size() >= 1:
-		assert_eq(recap[0], "Killing blow: %s." % result.cause_of_death)
-	if not result.recent_hits.is_empty() and recap.size() >= 2:
-		assert_eq(recap[1], "Last hits, oldest first: " + UiFormat.join(PackedStringArray(result.recent_hits)))
-	assert_eq(summary.saved_lines(), PackedStringArray(["Nothing kept", "Death ends the run."]))
-	assert_true(summary.button(&"replay_seed").visible, "Replay seed is offered")
+	if recap.size() >= 1 and not result.cause_of_death.is_empty():
+		assert_eq(recap[0], result.cause_of_death, "the killing blow")
+	assert_true(summary.hunt_again_button().visible, "Hunt Again is offered")
 	await flow.capture("summary_died")
-	# Replay seed: the same seed starts at once; abandoning it leads back to a summary, then home.
+	# BE phase C5 (GDD §3): Hunt Again starts the same boss and character on a new seed; abandoning it leads back to a
+	# summary, then the Main Menu.
 	main = flow.menu()
-	await flow.click_control(summary.button(&"replay_seed"))
-	scene = await flow.await_dungeon("Replay seed starts the same seed")
-	if not _flow_ok("the replayed seed"):
+	await flow.click_control(summary.hunt_again_button())
+	scene = await flow.await_dungeon("Hunt Again starts the hunt again")
+	if not _flow_ok("the hunt again"):
 		return
-	assert_eq(scene.context.run.selection.run_seed, run_seed, "the same seed")
+	var again := scene.context.run.selection
+	assert_eq(again.boss_id, &"boss.morvath", "the same boss")
+	assert_eq(again.character_id, &"character.warden", "the same character")
+	assert_ne(again.run_seed, run_seed, "a new seed")
 	await _abandon_from_the_escape_menu()
 	summary = await flow.await_summary("the replayed run's abandon")
 	if not _flow_ok("the replayed run's summary"):
 		return
 	assert_eq(flow.finished[1].end, Enums.RunEnd.ABANDONED)
 	main = flow.menu()
-	await flow.tap(KEY_ENTER)
-	assert_eq(main.current_screen(), MainMenu.SCREEN_HOME)
+	await flow.tap(KEY_ESCAPE)
+	assert_eq(main.current_screen(), MainMenu.SCREEN_HOME, "Esc = Main Menu")
 	live = null
 	scene = null
 	await _assert_nothing_survives()
@@ -125,14 +125,16 @@ func test_abandon_from_the_escape_menu_keeps_nothing() -> void:
 	var live := scene.context.run
 	var bot := RunPlayBot.new(live.selection.run_seed)
 	await flow.play_until(bot, func() -> bool: return false, 4)
-	# Esc opens the escape menu, A its abandon confirmation; the danger button abandons.
+	# Esc opens the Pause (BE phase C5: PauseMenu), A its abandon confirmation; holding the danger button abandons.
 	await flow.press_action(&"cancel")
 	var menu_dialog := await flow.await_run_dialog(&"menu", "Esc opens the escape menu")
 	if not _flow_ok("the escape menu"):
 		return
-	var menu_lines := _dialog_texts(menu_dialog)
-	assert_true(menu_lines[0].begins_with("Standard · Morvath"), "the escape menu names the hunt: %s" % menu_lines)
-	assert_eq(menu_lines[1], "Turn %d" % live.turns.round_index, "and the turn")
+	assert_eq(menu_dialog.spec.title, PauseMenu.TITLE)
+	var header := _labels(menu_dialog.spec.extra)
+	assert_true(header.has("Morvath, the Lich King") and header.has("STANDARD HUNT"), "the Pause names the hunt: %s"
+			% header)
+	assert_true(header.has(PauseMenu.turn_line(live)), "and the turn and stage: %s" % header)
 	await flow.capture("escape_menu")
 	await flow.wait_seconds(0.3)
 	# S opens the settings over the escape menu, Esc closes them; F1 opens Help, Esc closes it.
@@ -147,22 +149,21 @@ func test_abandon_from_the_escape_menu_keeps_nothing() -> void:
 	assert_eq(Overlay.top_modal(), menu_dialog, "Esc closes Help")
 	await flow.wait_seconds(0.3)
 	await flow.tap(KEY_A)
-	var confirm := await flow.await_run_dialog(&"abandon", "A opens the abandon confirmation")
+	var confirm := await _await_abandon_confirm()
 	if not _flow_ok("the abandon confirmation"):
 		return
-	assert_eq(_dialog_texts(confirm), PackedStringArray(["Nothing from this run will be kept."]))
+	assert_eq(_dialog_texts(confirm), PackedStringArray([PauseMenu.ABANDON_LINE, PauseMenu.HOLD_HINT]))
 	await flow.capture("abandon_confirm")
 	await flow.wait_seconds(0.3)
-	await flow.click_control(confirm.button_node(&"abandon"))
+	await flow.hold_control(confirm.button_node(&"confirm"), PauseMenu.HOLD_SECONDS + 0.3)
 	var summary := await flow.await_summary("the abandon ends on the run summary")
 	if not _flow_ok("the abandon's summary"):
 		return
 	var result := flow.finished[0]
 	assert_eq(result.end, Enums.RunEnd.ABANDONED)
 	assert_false(result.saved)
-	assert_eq(summary.headline()["text"], "RUN ABANDONED")
-	assert_eq(summary.saved_lines(), PackedStringArray(["Nothing kept", "The run was abandoned."]))
-	assert_true(summary.recap_lines().is_empty(), "no death recap for an abandon")
+	assert_eq(summary.headline_text(), "HUNT ABANDONED")
+	assert_false(summary.block_titles().has("DEATH RECAP"), "no death recap for an abandon")
 	await flow.capture("summary_abandoned")
 	live = null
 	scene = null
@@ -185,7 +186,7 @@ func test_closing_the_window_mid_run_abandons_first() -> void:
 	var confirm := await flow.await_run_dialog(&"quit", "the close request opens the quit confirmation")
 	if not _flow_ok("the quit confirmation"):
 		return
-	assert_eq(_dialog_texts(confirm), PackedStringArray(["The run in progress will be lost."]))
+	assert_eq(_dialog_texts(confirm), PackedStringArray([PauseMenu.QUIT_GAME_LINE]))
 	await flow.capture("quit_confirm")
 	await flow.wait_seconds(0.3)
 	await flow.click_control(confirm.button_node(&"quit"))
@@ -243,7 +244,7 @@ func test_settings_persist_across_a_restart_and_apply_the_ui_scale() -> void:
 		assert_ne(Settings.get_value(Settings.ANIMATION_SPEED), Settings.ANIMATION_NORMAL, "the speed changed")
 		assert_eq(Settings.get_value(Settings.ANIMATION_SPEED), speed_row.value())
 	await flow.tap(KEY_ESCAPE)
-	assert_eq(main.current_screen(), MainMenu.SCREEN_HOME, "Esc goes back to the start screen")
+	assert_eq(main.current_screen(), MainMenu.SCREEN_HOME, "Esc goes back to the Main Menu")
 	# The keys without a menu path in this test: a rebinding, a window offset, a tip, the window mode.
 	var f8 := InputEventKey.new()
 	f8.keycode = KEY_F8
@@ -316,17 +317,57 @@ func _assert_nothing_survives() -> void:
 	assert_eq(flow.survivors(), {"runs": 0, "scenes": 0}, "finished runs and their scenes are freed")
 
 
-# Esc (the escape menu), A (its abandon confirmation), then a click on Abandon run.
+# Esc (the Pause), A (its abandon confirmation), then the hold on Hold to abandon.
 func _abandon_from_the_escape_menu() -> void:
 	await flow.press_action(&"cancel")
 	await flow.await_run_dialog(&"menu", "Esc opens the escape menu")
 	await flow.wait_seconds(0.3)
 	await flow.tap(KEY_A)
-	var confirm := await flow.await_run_dialog(&"abandon", "A opens the abandon confirmation")
+	var confirm := await _await_abandon_confirm()
 	if confirm == null:
 		return
 	await flow.wait_seconds(0.3)
-	await flow.click_control(confirm.button_node(&"abandon"))
+	await flow.hold_control(confirm.button_node(&"confirm"), PauseMenu.HOLD_SECONDS + 0.3)
+
+
+# BE phase C5: the Pause opens its abandon confirmation itself (over the Pause, outside RunDialogs' registry): the top
+# modal titled "Give up the hunt?" (null on a timeout, recorded in the flow's errors).
+func _await_abandon_confirm() -> GameDialog:
+	var ok := await flow.wait_until(func() -> bool: return _top_dialog_titled(PauseMenu.ABANDON_TITLE) != null,
+			IntegrationFlow.STEP_TIMEOUT, "A opens the abandon confirmation")
+	return _top_dialog_titled(PauseMenu.ABANDON_TITLE) if ok else null
+
+
+static func _top_dialog_titled(title: String) -> GameDialog:
+	var top := Overlay.top_modal() as GameDialog
+	return top if top != null and top.spec != null and top.spec.title == title else null
+
+
+# BE phase C5: waits until YOU DIED's darkening reached its 50 % (or the world scene is gone); returns the darkest
+# shade seen.
+func _await_death_darkening() -> float:
+	var darkest: Array[float] = [0.0]
+	await flow.wait_until(func() -> bool:
+		var world := flow.dungeon()
+		if world == null:
+			return true
+		var ending := world.ending_node() as Endings
+		if ending != null:
+			darkest[0] = maxf(darkest[0], ending.shade_alpha())
+		return darkest[0] >= Endings.DIED_ALPHA - 0.01, IntegrationFlow.STEP_TIMEOUT, "the death darkening")
+	return darkest[0]
+
+
+# The texts of every Label under [param node].
+static func _labels(node: Node) -> PackedStringArray:
+	var out := PackedStringArray()
+	if node == null:
+		return out
+	if node is Label:
+		out.append((node as Label).text)
+	for child: Node in node.get_children():
+		out.append_array(_labels(child))
+	return out
 
 
 # The XP a character of [param level] with [param xp] into it has earned in all (the level curve's steps).
@@ -336,19 +377,6 @@ static func _total_xp(level: int, xp: int) -> int:
 	for step_level in range(1, level):
 		total += curve.xp_for_next(step_level)
 	return total
-
-
-# FOUND names the result's items ("Nothing found." without any) and shows an icon per item, up to its limit.
-func _check_found(summary: RunSummaryScreen, result: RunResult) -> void:
-	var shown := summary.found()
-	if result.items_found.is_empty():
-		assert_eq(shown["names"], "Nothing found.", "FOUND says nothing was found")
-		assert_eq(shown["icons"], 0)
-		return
-	var first := str(RunSummaryScreen.found_order(result)[0]["text"])
-	assert_true(str(shown["names"]).begins_with(first) or str(shown["names"]).begins_with("+"),
-			"FOUND names the items: %s / %s" % [shown["names"], result.items_found])
-	assert_eq(shown["icons"], mini(result.found_items.size(), RunSummaryScreen.MAX_ICONS), "one icon per item found")
 
 
 # The logical canvas the root window shows at [param factor] (floor(window / factor): a windowed run's OS window
@@ -402,30 +430,20 @@ static func _dialog_texts(dialog: GameDialog) -> PackedStringArray:
 	return out
 
 
-# THE RUN's lines as the summary must show [param result] (UI_DESIGN 4.20).
-static func _expected_run_lines(result: RunResult) -> PackedStringArray:
-	var levels := "none"
-	if result.levels_gained > 0:
-		levels = "%d (%d to %d)" % [result.levels_gained, result.start_level, result.start_level + result.levels_gained]
-	return PackedStringArray([
-		"Floor reached: %d of %d" % [maxi(1, result.floors_reached), maxi(1, result.floor_count)],
-		"Turns: %d" % result.rounds,
-		"Enemies killed: %d" % result.kills,
-		"XP gained: +%d" % result.xp_gained,
-		"Level-ups: %s" % levels,
-	])
-
-
-# Seeds the start screen's seed roller ([constant ROLLER_SEED]) and starts a run with N; returns the running dungeon
-# scene (null on a failure, already reported).
+# BE phase C5: seeds the menu's seed roller ([constant ROLLER_SEED]) and starts the hunt as a player does: Enter on the
+# Main Menu's Play, Enter on the focused boss card (Morvath) to select it and again to choose it, Enter on Character
+# Selection (the Warden) to begin; returns the running world scene (null on a failure, already reported).
 func _start_run(main: MainMenu) -> WorldScene:
-	var home := main.screen_node(MainMenu.SCREEN_HOME) as StartScreen
-	if home == null:
-		fail("the home screen is not the start screen")
+	if main.screen_node(MainMenu.SCREEN_HOME) == null:
+		fail("the menu has no Main Menu")
 		return null
-	home.seed_roller.seed = ROLLER_SEED
-	await flow.tap(KEY_N)
-	var scene := await flow.await_dungeon("N starts a run")
+	main.seed_roller.seed = ROLLER_SEED
+	for i: int in 4:
+		await flow.tap(KEY_ENTER)
+		await flow.wait_seconds(0.15)
+		if App.is_changing_scene():
+			break
+	var scene := await flow.await_dungeon("Play, Morvath, the Warden: Begin Hunt starts the hunt")
 	if not _flow_ok("the run starts"):
 		return null
 	assert_false(is_instance_valid(main), "the menu scene was replaced")

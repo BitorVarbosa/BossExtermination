@@ -220,7 +220,7 @@ func _run() -> void:
 # Plays up to ROUNDS rounds of [param run]; returns the rounds played, or -1 after a failure. A run that ends early
 # (the hero died) stops the play, and [param ctx] is not touched any more (the scene disposes it): the end of the run is
 # checked by the summary stage.
-func _play(ctx: DungeonContext, run: RunSession) -> int:
+func _play(ctx: WorldContext, run: RunSession) -> int:
 	var first_round := run.turns.round_index
 	var last_round := first_round
 	while not run.ended and run.turns.round_index - first_round < ROUNDS:
@@ -297,7 +297,7 @@ func _check_content() -> String:
 
 # After a round, once the replay caught up: the hero's view stands on its cell and shows its HP; every visible hostile
 # has a view on its cell; the HUD shows the run's round, floor, HP and mana.
-func _check_round(ctx: DungeonContext) -> String:
+func _check_round(ctx: WorldContext) -> String:
 	var run := ctx.run
 	var hero := run.player
 	if hero == null:
@@ -393,7 +393,7 @@ func _summary_ready() -> bool:
 
 # The input takes a command (or [param run] ended); a modal that opened (a prompt the policy walked into) is closed
 # with the cancel key (pressed at most every CANCEL_EVERY_MS).
-func _idle(ctx: DungeonContext, run: RunSession) -> bool:
+func _idle(ctx: WorldContext, run: RunSession) -> bool:
 	if run.ended:
 		return true
 	if Overlay.has_modal():
@@ -406,7 +406,7 @@ func _idle(ctx: DungeonContext, run: RunSession) -> bool:
 
 
 # The replay played every queued batch (or [param run] ended).
-func _caught_up(ctx: DungeonContext, run: RunSession) -> bool:
+func _caught_up(ctx: WorldContext, run: RunSession) -> bool:
 	return run.ended or (not ctx.replay.is_busy() and ctx.replay.pending_batches() == 0)
 
 

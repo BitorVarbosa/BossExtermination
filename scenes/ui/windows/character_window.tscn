@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/windows/bag_tab.gd" id="2_bag"]
 [ext_resource type="Script" path="res://scripts/ui/windows/stats_tab.gd" id="3_stats"]
 [ext_resource type="Script" path="res://scripts/ui/windows/skills_tab.gd" id="4_skills"]
+[ext_resource type="Script" path="res://scripts/ui/windows/trade_tab.gd" id="5_trade"]
 
 [node name="CharacterWindow" type="PanelContainer"]
 visible = false
@@ -34,3 +35,10 @@ visible = false
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("4_skills")
+
+[node name="TradeTab" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_trade")

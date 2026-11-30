@@ -1,7 +1,8 @@
 class_name ClickRipple
 extends Node2D
 ## The click ripple (milestone 20 step 6; DECISIONS JU14; ARCHITECTURE §39.7 M15; UI_DESIGN 32.7): a click on the map
-## draws a 1-px ring growing out of the clicked cell, brass when the click was taken and danger red when it was refused
+## draws a 1-px ring growing out of the clicked cell, coral (the accent; BE phase C3: DD's brass went with Torchlit
+## Stone) when the click was taken and danger red when it was refused
 ## at once, so the player sees where the click landed and whether it did anything. CursorHints owns it and puts it on
 ## the world's overlay layer (above the cell overlays, under the bursts), in world pixels.
 ##
@@ -15,8 +16,8 @@ extends Node2D
 ## A ripple's whole time, its first and last radius and the share of its time from which it thins out (CursorHints'
 ## RIPPLE_* values, UI_DESIGN 32.7: 0.25 s).
 var seconds: float = 0.25
-var radius_from: float = 6.0
-var radius_to: float = 19.0
+var radius_from: float = 12.0
+var radius_to: float = 38.0
 var fade_from: float = 0.5
 
 # Each ripple: {centre: Vector2 (world pixels, the cell's middle), age: float, rejected: bool}.
@@ -108,7 +109,7 @@ func _draw() -> void:
 	for ripple: Dictionary in _ripples:
 		var age := float(ripple["age"])
 		var centre: Vector2 = ripple["centre"]
-		var ink := UiPalette.DANGER if bool(ripple["rejected"]) else UiPalette.BRASS_HI
+		var ink := UiPalette.DANGER if bool(ripple["rejected"]) else UiPalette.ACCENT
 		var ring := ring_pixels(int(radius_at(age, still)))
 		var coverage := coverage_at(age, still)
 		var shown := {}

@@ -87,12 +87,12 @@ const MOVE_ACTIONS := {
 ## Addition: the actions the world reads (UI_DESIGN 6.2, 6.3 "world" context), besides the movement actions.
 ## [code]item_menu[/code] (Shift+Enter, Menu) opens the hotbar menu while the world has the keyboard (wave 5, U1); a
 ## focused window borrows it first (BORROWED_ACTIONS: its cursor's item menu).
-const WORLD_ACTIONS: Array[StringName] = [&"wait", &"rest", &"interact", &"pick_up", &"descend", &"leave", &"look",
+const WORLD_ACTIONS: Array[StringName] = [&"wait", &"rest", &"interact", &"pick_up", &"descend", &"travel_flag", &"look",
 	&"inspect", &"quaff", &"read", &"apply", &"wear", &"take_off", &"drop", &"hotbar_1", &"hotbar_2", &"hotbar_3",
 	&"hotbar_4", &"hotbar_5", &"hotbar_6", &"hotbar_7", &"hotbar_8", &"hotbar_9", &"assign_1", &"assign_2", &"assign_3",
 	&"assign_4", &"assign_5", &"assign_6", &"assign_7", &"assign_8", &"assign_9", &"cycle_target", &"cycle_target_back",
 	&"toggle_bag", &"toggle_character", &"toggle_skills", &"toggle_map", &"toggle_messages", &"toggle_help",
-	&"toggle_danger", &"cancel", &"fullscreen", &"item_menu"]
+	&"toggle_danger", &"cancel", &"fullscreen", &"item_menu", &"toggle_quests"]
 
 ## Addition: the keys look mode reads (UI_DESIGN 6.4, 7.12); the other keys go on to the world.
 const LOOK_ACTIONS: Array[StringName] = [&"cycle_target", &"cycle_target_back", &"inspect", &"confirm", &"cancel",
@@ -105,7 +105,7 @@ const PROMPT_ACTIONS: Array[StringName] = [&"wait", &"cancel", &"interact"]
 ## Addition: the raw keys a focused window also receives (the Stats tab's - and =, UI_DESIGN 6.1).
 const BORROWED_KEYS: Array[Key] = [KEY_MINUS, KEY_EQUAL, KEY_KP_SUBTRACT, KEY_KP_ADD]
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 # name -> {"priority": int, "handler": Callable, "phase": Phase, "order": int}
 var _handlers: Dictionary = {}
 var _order: int = 0
@@ -116,7 +116,7 @@ var state_source: Callable = Callable()
 
 
 ## Proposed: Binds the router and registers the Overlay at PRIORITY_OVERLAY.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	register(&"window", PRIORITY_WINDOW, _handle_window, Phase.INPUT)
 

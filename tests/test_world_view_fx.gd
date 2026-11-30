@@ -149,7 +149,7 @@ func test_every_style_plays_and_finishes() -> void:
 	assert_eq(spawned[FloatingText.STYLES.find(FloatingText.STYLE_HIT)].text, "Text")
 	assert_eq(FloatingText.variation_of(FloatingText.STYLE_CRIT), WorldFonts.TITLE, "Jersey 37")
 	assert_eq(FloatingText.variation_of(FloatingText.STYLE_HIT), WorldFonts.HEADING, "Jersey 19")
-	assert_eq(WorldFonts.outline_size(WorldFonts.HEADING), 3, "the 2026-10-25 amendment")
+	assert_eq(WorldFonts.outline_size(WorldFonts.HEADING), 2, "BE phase C3: 1 px with the vector fonts (C1's request)")
 	var t := VisualTimings.defaults()
 	assert_near(FloatingText.duration_of(FloatingText.STYLE_HIT, t), 0.95, 0.001, "rise, hold, fade")
 	assert_near(FloatingText.duration_of(FloatingText.STYLE_CRIT, t), 1.10, 0.001)

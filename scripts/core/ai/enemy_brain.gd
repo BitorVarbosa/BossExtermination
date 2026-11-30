@@ -142,6 +142,14 @@ func _init(host: Entity = null, session: RunSession = null) -> void:
 			Dispositions.setup(host)
 
 
+## Gate C: how an alert line starts with [param e]: "The Giant Rat", but a name of its own takes no article ("Morvath
+## notices you!", Entity.has_own_name, as CombatText.the_name).
+static func subject_of(e: Entity) -> String:
+	if e == null:
+		return "Something"
+	return e.display_name() if e.has_own_name() else "The " + e.display_name()
+
+
 ## Addition (2026-11-14, DECISIONS UL16, the user's word: "in the case of a boss, it should stay dormant until it comes
 ## into view [...] then from there it can try to detect the player as normal"): true for a floor boss the hero has not
 ## seen yet (its [member Entity.seen], set as the round's field of view reaches its cell; BossRoom's first sight
@@ -221,7 +229,7 @@ func update_perception() -> void:
 		turns_unseen = 0
 		if not noticed:
 			noticed = true
-			_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(player, run)],
+			_alert(NOTICED_TEXT, "%s notices %s!" % [subject_of(self_entity), CombatText.the_name(player, run)],
 					VisualEvent.TONE_DANGER)
 			if be:
 				Dispositions.on_noticed(self)
@@ -235,9 +243,9 @@ func update_perception() -> void:
 		if be and self_entity.provoked:
 			self_entity.provoked = false
 			end_flee()
-			_alert(LOST_TEXT, "The %s calms down." % self_entity.display_name(), VisualEvent.TONE_INFO)
+			_alert(LOST_TEXT, "%s calms down." % subject_of(self_entity), VisualEvent.TONE_INFO)
 		else:
-			_alert(LOST_TEXT, "The %s loses track of you." % self_entity.display_name(), VisualEvent.TONE_INFO)
+			_alert(LOST_TEXT, "%s loses track of you." % subject_of(self_entity), VisualEvent.TONE_INFO)
 
 
 ## Addition (DECISIONS CO21, ARCHITECTURE §22.4): this enemy has noticed the player on [param cell] without its popup
@@ -282,7 +290,7 @@ func alert_to(cell: Vector2i, by: Entity = null) -> void:
 	if not noticed:
 		noticed = true
 		var who := CombatText.the_name(by, run) if by != null else "you"
-		_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), who], VisualEvent.TONE_DANGER)
+		_alert(NOTICED_TEXT, "%s notices %s!" % [subject_of(self_entity), who], VisualEvent.TONE_DANGER)
 		if be:
 			Dispositions.on_noticed(self)
 
@@ -554,7 +562,7 @@ func reveal(by: Entity) -> void:
 	if not noticed:
 		noticed = true
 		# GDD §11.2: an island lurker rises with its own line ("A Shadow Wraith rises from the dark!").
-		var line := "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(by, run)]
+		var line := "%s notices %s!" % [subject_of(self_entity), CombatText.the_name(by, run)]
 		if is_be():
 			line = "A %s rises from the dark!" % self_entity.display_name()
 		_alert(NOTICED_TEXT, line, VisualEvent.TONE_DANGER)
@@ -652,7 +660,7 @@ func flee() -> Action:
 		fleeing = false
 		if not cornered and not _cornered_logged:
 			_cornered_logged = true
-			_alert(NOTICED_TEXT, "The %s is cornered!" % self_entity.display_name(), VisualEvent.TONE_DANGER,
+			_alert(NOTICED_TEXT, "%s is cornered!" % subject_of(self_entity), VisualEvent.TONE_DANGER,
 					ALERT_TAG, Color.WHITE)
 		cornered = true
 		return null

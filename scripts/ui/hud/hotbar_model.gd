@@ -4,7 +4,7 @@ extends RefCounted
 ## an item id (items bind by id and use the stack in the lowest bag slot), swaps and replacements, the seeding of a
 ## profile without a bar (the kit's non-basic skills in order, the first healing potion in 9) and the auto-placement of
 ## new skills. Every change is written into the run's profile prefs at once.
-## Shared by the HUD (M13), the windows (M14) and play (M15) through DungeonContext.hotbar.
+## Shared by the HUD (M13), the windows (M14) and play (M15) through WorldContext.hotbar.
 ##
 ## Saving: [method bind_profile] (the HUD calls it in its bind) makes every change write the list into the profile's
 ## prefs (nothing reaches a file since BE phase A2 removed the saves). Without a bound profile the model only changes in
@@ -33,6 +33,10 @@ const NOT_BINDABLE_REASON := "Only skills and usable items go on the hotbar."
 
 var _slots: Array[Dictionary] = []
 var _profile: PlayerProfile = null
+# BE phase C3 (GDD §8.8): a hunt's bar is its HeroState's: the model mirrors it and writes through the session's free
+# commands (hotbar_bind, hotbar_unbind).
+var _session: WorldSession = null
+var _pushing: bool = false
 
 
 func _init() -> void:
@@ -47,6 +51,10 @@ func _init() -> void:
 func load_from(profile: PlayerProfile, run: RunSession) -> void:
 	for i in SLOT_COUNT:
 		_slots[i] = {}
+	var hunt := run as WorldSession
+	if hunt != null and hunt.hero_state != null:
+		_bind_hunt(hunt)
+		return
 	var prefs: Variant = profile.prefs.get(PREFS_KEY) if profile != null else null
 	if prefs is Array:
 		var list: Array = prefs
@@ -234,9 +242,69 @@ static func is_healing_potion(def: ItemDef) -> bool:
 
 
 func _commit() -> void:
+	if _session != null:
+		_push()
 	if _profile != null:
 		save(_profile)
 	changed.emit()
+
+
+## BE phase C3: whether the model mirrors a hunt's HeroState bar (tests).
+func is_hunt_bar() -> bool:
+	return _session != null
+
+
+# BE phase C3: mirrors [param session]'s HeroState bar and follows its changes (a level-up's placement, the windows'
+# binds through the session).
+func _bind_hunt(session: WorldSession) -> void:
+	if _session != null and _session.hero_state != null and _session.hero_state.changed.is_connected(_pull):
+		_session.hero_state.changed.disconnect(_pull)
+	_session = session
+	session.hero_state.changed.connect(_pull)
+	_pull()
+
+
+# Reads the HeroState's bar into the slots and tells the views.
+func _pull() -> void:
+	if _pushing or _session == null or _session.hero_state == null:
+		return
+	var state := _session.hero_state
+	for i in SLOT_COUNT:
+		var bound := state.hotbar_entry(i)
+		if bound.is_empty():
+			_slots[i] = {}
+		else:
+			_slots[i] = {"kind": StringName(bound.get("kind", KIND_SKILL)), "id": String(bound.get("id", &""))}
+	changed.emit()
+
+
+# Writes the slots to the HeroState through the session's free commands, slot by slot (a bind of an id held elsewhere
+# swaps, so the bar reaches the slots' state in one pass).
+func _push() -> void:
+	var state := _session.hero_state
+	if state == null:
+		return
+	_pushing = true
+	for i in SLOT_COUNT:
+		var want := _slots[i]
+		var have := state.hotbar_entry(i)
+		if want.is_empty():
+			if not have.is_empty():
+				_session.hotbar_unbind(i)
+		elif have.is_empty() or StringName(have.get("id", &"")) != StringName(want["id"]) \
+				or StringName(have.get("kind", &"")) != StringName(want["kind"]):
+			_session.hotbar_bind(i, StringName(want["kind"]), StringName(want["id"]))
+	_pushing = false
+	_pull_quietly()
+
+
+# The HeroState may refuse a binding: the slots follow what it holds, without a second changed signal.
+func _pull_quietly() -> void:
+	var state := _session.hero_state
+	for i in SLOT_COUNT:
+		var bound := state.hotbar_entry(i)
+		_slots[i] = {} if bound.is_empty() else {"kind": StringName(bound.get("kind", KIND_SKILL)),
+				"id": String(bound.get("id", &""))}
 
 
 # The kit's non-basic skills in their order (the hero's available skills: the staff's Fireball, then Guard), then the

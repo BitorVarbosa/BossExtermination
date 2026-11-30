@@ -5,8 +5,10 @@ extends Control
 ## preview, the recent-loss ghost and the low-HP pulse. Values follow the replayed HP and MANA beats, never ahead of the
 ## picture.
 ##
-## The block is the 224×52 rect at sidebar-local (8, 104): HP (0, 0, 224, 15), MP (0, 18, 224, 15), the regeneration
-## strip (0, 34, 224, 2) and XP (0, 39, 224, 13), which are canvas y 104, 122, 138 and 143 at every height.
+## The block is the 224×52 rect at sidebar-local (8, 120) (GDD §15.2 H7-H10, 16 px under DD's): HP (0, 0, 224, 15), the
+## pool (0, 18, 224, 15), the regeneration
+## strip (0, 34, 224, 2) and XP (0, 39, 224, 13), which are canvas y 120, 138, 154 and 159 at every height. BE phase
+## C3: the pool bar is the character's resource, ENERGY (EnergyBar) or MANA (ManaBar), [method set_pool].
 ##
 ## Addition (milestone 21 step 1; DECISIONS MJ6; UI_DESIGN 33.2): a replayed hit knocks the HP bar's drawing down by the
 ## share of the health it took (UiMotion.loss_knock), in place of milestone 20's 1-px jolt.
@@ -22,7 +24,7 @@ const XP_RECT := Rect2(0, 39, 224, 13)
 ## Proposed addition: The XP bar's text at the level cap.
 const MAX_LEVEL_TEXT := "MAX LEVEL"
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _hp: ValueBar
 var _mp: ValueBar
 var _regen: RegenStrip
@@ -50,13 +52,29 @@ func _init() -> void:
 
 
 ## Proposed: Binds the bars.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	HudHover.attach(_hp, _tip.bind(HudTooltips.ELEMENT_HP))
 	HudHover.attach(_mp, _tip.bind(HudTooltips.ELEMENT_MP))
 	HudHover.attach(_xp, _tip.bind(HudTooltips.ELEMENT_XP))
 	if not Settings.changed.is_connected(_on_setting_changed):
 		Settings.changed.connect(_on_setting_changed)
+	if ctx != null and ctx.run != null:
+		set_pool(HudTooltips.uses_energy(ctx.run), HuntStatus.is_hunt(ctx.run))
+
+
+## BE phase C3 (GDD §15.2 H8): the pool bar of the character's resource: "ENERGY 9/18" (EnergyBar, the Warden's and
+## the Ranger's) or "MANA 23/31" (ManaBar); [param hunt] false keeps DD's "MP" (the engine's arena runs).
+func set_pool(energy: bool, hunt: bool = true) -> void:
+	_mp.bar_style = &"EnergyBar" if energy else &"ManaBar"
+	_mp.caption = "ENERGY" if energy else ("MANA" if hunt else "MP")
+	_hp.caption = "HP"
+	_mp.queue_redraw()
+
+
+## BE phase C3: the pool bar's caption ("ENERGY", "MANA"; tests).
+func pool_caption() -> String:
+	return _mp.caption
 
 
 ## Proposed: The HP bar (S8).

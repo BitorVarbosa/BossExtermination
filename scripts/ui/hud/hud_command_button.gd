@@ -12,8 +12,11 @@ extends Button
 ## Addition (milestone 21 step 1): the hover spring's channel.
 const LIFT_CHANNEL := &"content_lift"
 
-## Proposed addition: The button's size.
+## Proposed addition: The button's size (DD's five-button row). BE phase C3: the six-button row uses [constant
+## COMPACT_SIZE] (GDD §15.2 H17: 34 × 28).
 const BUTTON_SIZE := Vector2(40, 28)
+## BE phase C3: the size of the six buttons of GDD §15.2 H17.
+const COMPACT_SIZE := Vector2(34, 28)
 ## Proposed addition: The top of the name's line box.
 const LABEL_TOP := 2
 ## Proposed addition: The top of the key's line box.
@@ -40,15 +43,16 @@ var key_fallback: String = "":
 var _lift: float = 0.0
 
 
-func _init(text_label: String = "", action: StringName = &"", fallback: String = "") -> void:
+func _init(text_label: String = "", action: StringName = &"", fallback: String = "",
+		button_size: Vector2 = BUTTON_SIZE) -> void:
 	theme_type_variation = &"CommandButton"
 	focus_mode = Control.FOCUS_NONE
 	toggle_mode = true
 	action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	button_mask = MOUSE_BUTTON_MASK_LEFT
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	custom_minimum_size = BUTTON_SIZE
-	size = BUTTON_SIZE
+	custom_minimum_size = button_size
+	size = button_size
 	label_text = text_label
 	key_action = action
 	key_fallback = fallback

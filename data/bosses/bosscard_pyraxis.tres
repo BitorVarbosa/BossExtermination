@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/boss_card_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/menu/matchup_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/bosses/boss_pyraxis.tres" id="3"]
+
+[sub_resource type="Resource" id="warden"]
+script = ExtResource("2")
+roster_id = &"roster.warden"
+reason = "outlasts raids"
+
+[sub_resource type="Resource" id="ranger"]
+script = ExtResource("2")
+roster_id = &"roster.ranger"
+reason = "kites the breath"
+
+[sub_resource type="Resource" id="pyromancer"]
+script = ExtResource("2")
+roster_id = &"roster.pyromancer"
+recommended = false
+reason = "Pyraxis resists fire: Kindling lets half through until it turns Molten at 50 % HP"
+
+[resource]
+script = ExtResource("1")
+boss = ExtResource("3")
+order = 2
+matchups = Array[ExtResource("2")]([SubResource("warden"), SubResource("ranger"), SubResource("pyromancer")])
+expert_line = "4 raids (Greed 8 / 16 / 24 / 32); Fire Imps guard the hoard"
+locked_line = "Pyraxis waits for a later build."
+id = &"bosscard.pyraxis"
+display_name = "Pyraxis"

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/boss_card_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/menu/matchup_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/bosses/boss_morvath.tres" id="3"]
+
+[sub_resource type="Resource" id="warden"]
+script = ExtResource("2")
+roster_id = &"roster.warden"
+reason = "Cleave holds the undead waves"
+
+[sub_resource type="Resource" id="pyromancer"]
+script = ExtResource("2")
+roster_id = &"roster.pyromancer"
+reason = "fire through crowds"
+
+[resource]
+script = ExtResource("1")
+boss = ExtResource("3")
+order = 0
+matchups = Array[ExtResource("2")]([SubResource("warden"), SubResource("pyromancer")])
+matchup_note = "Morvath is immune to Poison and Shadow."
+expert_line = "Undying: rises once at 50 % HP unless all 4 Cursed Graveyards fall"
+id = &"bosscard.morvath"
+display_name = "Morvath"

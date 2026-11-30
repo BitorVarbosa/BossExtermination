@@ -34,7 +34,7 @@ func test_start_run_binds_everything_and_plays_the_opening() -> void:
 	var scene := PlayStage.SCENE.instantiate() as WorldScene
 	scene.auto_start = false
 	var started: Array = []
-	scene.run_started.connect(func(bound: DungeonContext) -> void: started.append(bound))
+	scene.run_started.connect(func(bound: WorldContext) -> void: started.append(bound))
 	tree.root.add_child(scene)
 	assert_false(scene.is_running())
 	var profile := RunFixture.kit_profile()

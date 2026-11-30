@@ -11,6 +11,13 @@ extends CanvasLayer
 ## drink) waits for the replay to catch up (ReplayPlayer.caught_up), while the
 ## windows' own free commands refresh at once. A window dragged out of its dock keeps its place and never changes the
 ## free rect.
+##
+## BE phase C4 (GDD §15.4, §14.2, §13): the Quest Log in the LEFT dock ([method toggle_quests]), the World Map with its
+## Recall mode ([method toggle_map], [method open_map_at], [method open_recall]), the POI dialogs
+## ([method interact_poi], [method open_poi]) and the Trade tab (a trader's 1-turn opening adds it to the Character
+## window once the round shows; walking away removes it; Esc closes the window, not the session; [method open_trade]
+## reopens it free while adjacent). The World Map and the POI dialogs are exclusive windows on the Overlay's modal
+## stack (they take every key and click); the tooltip layer lifts over them while they are open.
 
 ## Proposed: The free rect (canvas coordinates) changed because a docked window opened or closed (3.8); WorldScene
 ## forwards it to the CameraRig and the HUD.
@@ -25,14 +32,19 @@ const TAB_STATS := &"stats"
 ## Proposed: The Skills tab.
 const TAB_SKILLS := &"skills"
 
+## BE phase C4: the Trade tab (a trader's stall, GDD §15.4).
+const TAB_TRADE := &"trade"
 
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _free_rect: Rect2 = Rect2()
 var _hidden: Array[DungeonWindow] = []
 var _hidden_states: Dictionary = {}
 var _hidden_owner: DungeonWindow = null
-var _map_overlay: MapOverlay = null
+var _map_overlay: WorldMapWindow = null
+var _poi_dialog: PoiDialog = null
+var _map_flag: Vector2i = Vector2i(-1, -1)
+var _trade_shown: bool = false
 var _verb_prompt: VerbPrompt = null
 var _dirty: bool = false
 var _refresh_queued: bool = false
@@ -55,7 +67,7 @@ func _ready() -> void:
 
 
 ## Proposed: Binds every window and follows the hero's models.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	for window: DungeonWindow in _windows():
 		window.bind(ctx)
@@ -160,29 +172,200 @@ func toggle_messages(by_key: bool) -> void:
 		window.close()
 
 
-## Proposed: Opens or closes the map overlay (M, the Map button; 4.15).
+## Proposed: Opens or closes the World Map (M, the MAP button, the minimap; GDD §14.2). Opening is free and skips the
+## replay to its end first.
 func toggle_map() -> void:
 	if is_map_open():
-		_map_overlay.close_overlay()
+		_map_overlay.close_map()
 		return
-	if _ctx == null:
-		return
-	leave_targeting()
-	if _ctx.replay != null and _ctx.replay.is_busy():
-		_ctx.replay.skip_to_end()
-	_map_overlay = MapOverlay.open_modal(_ctx)
-	_map_overlay.closed.connect(_on_map_closed)
-	_map_overlay.travel_chosen.connect(_on_travel_chosen)
+	_open_map(0)
 
 
-## Proposed: Whether the map overlay is open.
+## BE phase C4: opens the World Map with its cursor on [param cell] (the Quest Log's Show on map, the boss tracker's
+## click on the nearest Hunt marker).
+func open_map_at(cell: Vector2i) -> void:
+	if not is_map_open():
+		_open_map(0)
+	if is_map_open():
+		_map_overlay.view().set_zoom(WorldMapView.Zoom.REGION)
+		_map_overlay.view().center_on(cell)
+		_map_overlay.view().set_cursor(cell, true)
+
+
+## BE phase C4 (GDD §14.2 "Recall mode"): opens the World Map in Recall mode for the Scroll of Recall of bag stack
+## [param stack_uid]: only the camp and the discovered unscorched fountains can be chosen; the choice reads the scroll
+## (1 turn); Esc cancels free. False when the map could not open.
+func open_recall(stack_uid: int) -> bool:
+	if is_map_open():
+		_map_overlay.close_map()
+	_open_map(stack_uid)
+	return is_map_open()
+
+
+## BE phase C4: true for an item whose use is the Scroll of Recall's teleport (it opens the World Map's Recall mode
+## instead of the world's targeting).
+static func is_recall_item(def: ItemDef) -> bool:
+	var skill := ItemUse.use_skill_of(def) if def != null else null
+	if skill == null:
+		return false
+	for effect: SkillEffect in skill.effects:
+		if effect is RecallEffect:
+			return true
+	return false
+
+
+## Proposed: Whether the World Map is open.
 func is_map_open() -> bool:
 	return _map_overlay != null and is_instance_valid(_map_overlay)
 
 
-## Addition: the open map overlay, or null.
-func map_overlay() -> MapOverlay:
+## Addition: the open World Map, or null.
+func map_overlay() -> WorldMapWindow:
 	return _map_overlay if is_map_open() else null
+
+
+## Gate C (C3's request, GDD §15.1): whether an exclusive window holds the map area: the World Map or a POI dialog.
+## The map-area HUD hides under it and the banners wait.
+func is_exclusive_open() -> bool:
+	return is_map_open() or poi_dialog() != null
+
+
+## BE phase C4: the travel flag the World Map placed (Vector2i(-1, -1): none). Seam for C3's `>` (travel_flag).
+func map_flag() -> Vector2i:
+	return _map_flag
+
+
+## BE phase C4: places (or clears with (-1, -1)) the travel flag.
+func set_map_flag(cell: Vector2i) -> void:
+	_map_flag = cell
+
+
+# --- The Quest Log (GDD §15.4) ----------------------------------------------------------------------------------
+
+
+## BE phase C4: the Quest Log.
+func quests() -> QuestLogWindow:
+	return get_node("%Quests") as QuestLogWindow
+
+
+## BE phase C4: whether the Quest Log is open (C3's QUEST button reads it).
+func is_quests_open() -> bool:
+	return quests().is_open()
+
+
+## BE phase C4: opens or closes the Quest Log (L, the QUEST button, a tracker click), the Messages window's rule.
+func toggle_quests(by_key: bool = false) -> void:
+	leave_targeting()
+	var window := quests()
+	if not window.is_open():
+		_open(window, by_key)
+	elif by_key and _keyboard_owner() != window:
+		_give_keyboard(window)
+	else:
+		window.close()
+
+
+## BE phase C4: opens the Quest Log on quest [param quest_id] (a tracker row's click).
+func open_quests(quest_id: StringName = &"", focus: bool = false) -> void:
+	leave_targeting()
+	var window := quests()
+	if not window.is_open():
+		_open(window, focus)
+	if quest_id != &"":
+		window.select(quest_id)
+
+
+# --- POIs and the Trade tab (GDD §13, §15.4) ---------------------------------------------------------------------
+
+
+## BE phase C4: the one entry for a POI prop (a bump, E or a click arriving at it; C3's input calls it): its free
+## window opens (a quest giver's, a fountain's, a clue site's or the campfire's dialog; a trader's TRADE tab while its
+## session is already open), a trader's 1-turn opening act is requested (the tab opens once the round shows), a
+## landmark's line or a reach refusal is shown. True when it did something.
+func interact_poi(prop_id: int) -> bool:
+	var session := HuntInfo.session_of(_ctx.run if _ctx != null else null)
+	if session == null or session.hunt == null:
+		return false
+	var how := session.poi_interaction(prop_id)
+	if how.is_empty():
+		return false
+	var reason := str(how.get("reason", ""))
+	var window: StringName = how.get("window", &"")
+	if not reason.is_empty() and window != &"trade":
+		_ctx.reject(reason)
+		return true
+	if window == &"trade":
+		if bool(how.get("free", false)):
+			return open_trade()
+		var action: Action = how.get("action")
+		if not reason.is_empty() or action == null:
+			_ctx.reject(reason if not reason.is_empty() else Pois.NOWHERE_REASON)
+			return true
+		if _ctx.input != null:
+			_ctx.input.request_action(action)
+		return true
+	if window == &"":
+		return false
+	open_poi(prop_id, window)
+	return true
+
+
+## BE phase C4: opens the dialog [param window] (&"quest", &"fountain", &"clue", &"camp") of POI prop [param prop_id]
+## (free). The replay is skipped first, so the dialog shows the round's end.
+func open_poi(prop_id: int, window: StringName) -> PoiDialog:
+	if _ctx == null:
+		return null
+	leave_targeting()
+	if _ctx.replay != null and _ctx.replay.is_busy():
+		_ctx.replay.skip_to_end()
+	if poi_dialog() != null:
+		_poi_dialog.close_dialog()
+	_poi_dialog = PoiDialog.open_for(_ctx, prop_id, window)
+	_poi_dialog.closed.connect(_on_poi_closed)
+	Audio.play(&"ui_open")
+	return _poi_dialog
+
+
+## BE phase C4: the open POI dialog, or null.
+func poi_dialog() -> PoiDialog:
+	if _poi_dialog == null or not is_instance_valid(_poi_dialog) or _poi_dialog.is_queued_for_deletion():
+		return null
+	return _poi_dialog
+
+
+## BE phase C4: shows the Trade tab while a trade session is open (reopening the window is free while adjacent,
+## GDD §4.2); false when no session is open.
+func open_trade() -> bool:
+	var session := HuntInfo.session_of(_ctx.run if _ctx != null else null)
+	if session == null or session.hunt == null or not session.hunt.trade.is_active():
+		return false
+	if not session.hunt.trade.window_open:
+		var reason := session.trade_reopen()
+		if not reason.is_empty():
+			_ctx.reject(reason)
+			return false
+	leave_targeting()
+	var window := character()
+	window.begin_trade(true)
+	_open(window, true)
+	_trade_shown = true
+	window.refresh()
+	return true
+
+
+## BE phase C4: follows the trade session after a shown round: a session that opened shows the TRADE tab, one that
+## ended (the hero walked away) removes it.
+func sync_trade() -> void:
+	var session := HuntInfo.session_of(_ctx.run if _ctx != null else null)
+	var active := session != null and session.hunt != null and session.hunt.trade.is_active()
+	var window := character()
+	if active and session.hunt.trade.window_open and not window.is_trading():
+		open_trade()
+	elif not active and window.is_trading():
+		window.end_trade()
+		_trade_shown = false
+		_apply_dock_rules(window)
+		_update_free_rect()
 
 
 ## Proposed: The verb prompt of [param verb], an InputMap action (quaff, read, apply, wear, take_off, drop; 4.19); false
@@ -311,7 +494,7 @@ func refresh_all() -> void:
 
 
 func _windows() -> Array[DungeonWindow]:
-	var out: Array[DungeonWindow] = [character(), inspect(), messages()]
+	var out: Array[DungeonWindow] = [character(), inspect(), messages(), quests()]
 	return out
 
 
@@ -360,6 +543,7 @@ func _update_free_rect(force: bool = false) -> void:
 func _on_canvas_resized() -> void:
 	inspect().fit_canvas()
 	messages().fit_canvas()
+	quests().fit_canvas()
 	_update_free_rect()
 
 
@@ -411,9 +595,17 @@ func _on_window_closed(window: DungeonWindow) -> void:
 		var bag := character().bag_tab()
 		if bag != null:
 			bag.remember_items()
-		for tab: CharacterTab in [character().bag_tab(), character().stats_tab(), character().skills_tab()]:
+		for tab: CharacterTab in [character().bag_tab(), character().stats_tab(), character().skills_tab(),
+				character().trade_tab()]:
 			if tab != null:
 				tab.on_hidden()
+		# GDD §15.4: Esc closes the window, not the trade session (reopening it while adjacent is free).
+		if character().is_trading():
+			var session := HuntInfo.session_of(_ctx.run if _ctx != null else null)
+			if session != null and session.hunt != null and session.hunt.trade.is_active():
+				session.trade_close_window()
+			character().end_trade()
+			_trade_shown = false
 	_update_free_rect()
 
 
@@ -462,7 +654,7 @@ func _on_action_submitting(action: Action) -> void:
 
 # UI_DESIGN 8.6 (P7): ui_equip sounds when the core accepts an equip, an unequip or a move between hands or rings,
 # whatever surface asked for it (the bag, the paperdoll, a drag, the w and t prompts, a buffered command when it runs).
-# A refusal already sounds ui_error through DungeonContext.reject. Addition (JU5): a weapon or an armor put on plays
+# A refusal already sounds ui_error through WorldContext.reject. Addition (JU5): a weapon or an armor put on plays
 # its world cue instead, a potion drunk or a scroll read its own (use_cue, read as the action was submitted).
 func _on_action_submitted(action: Action, result: SubmitResult) -> void:
 	var cue := _submitting_cue
@@ -534,6 +726,7 @@ func _round_in_flight() -> bool:
 # once the round has been shown, as a model change would be ([method _round_dependent_shown]).
 func _on_round_resolved(_batch: VisualBatch) -> void:
 	if _ctx == null or _ctx.replay == null:
+		sync_trade()
 		refresh_all()
 		return
 	if _round_dependent_shown():
@@ -550,6 +743,7 @@ func _round_dependent_shown() -> bool:
 
 
 func _on_caught_up() -> void:
+	sync_trade()
 	if _dirty:
 		refresh_all()
 	inspect().on_caught_up()
@@ -570,8 +764,21 @@ func _on_look_moved(_cell: Vector2i, entity_id: int) -> void:
 
 func _on_map_closed() -> void:
 	_map_overlay = null
+	Audio.play(&"ui_close")
 
 
-func _on_travel_chosen(cell: Vector2i) -> void:
-	if _ctx != null and _ctx.travel != null:
-		_ctx.travel.travel_to(cell)
+func _on_poi_closed() -> void:
+	_poi_dialog = null
+	Audio.play(&"ui_close")
+
+
+# Opens the World Map (recall mode for a non-zero [param recall_uid]); the replay is skipped first (GDD §14.2).
+func _open_map(recall_uid: int) -> void:
+	if _ctx == null:
+		return
+	leave_targeting()
+	if _ctx.replay != null and _ctx.replay.is_busy():
+		_ctx.replay.skip_to_end()
+	_map_overlay = WorldMapWindow.open_modal(_ctx, recall_uid)
+	_map_overlay.closed.connect(_on_map_closed)
+	Audio.play(&"ui_open")

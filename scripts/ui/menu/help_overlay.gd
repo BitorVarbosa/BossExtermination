@@ -11,6 +11,10 @@ extends PanelContainer
 ## Up/Down and Page Up/Down scroll, Esc, F1 or ? close; the mouse clicks the close button or a tab and scrolls with the
 ## wheel. In the menu it reads its keys in _input while it is the top modal; in the dungeon the InputRouter reaches it
 ## through the Overlay ([method handle_input]).
+##
+## BE phase C5 (GDD §2 S9, §16.12, review change 4): a third tab, THE HUNT (a primer on the clock, Lair Intel,
+## dispositions, fountains, resting and the campfire, and the four endings), and the World Map's keys on KEYS (§14.2).
+## Help is static: it rises in as DH's popup (S19), its tabs switch at once, nothing inside springs or is staged.
 
 ## Proposed: The overlay closed.
 signal closed
@@ -23,6 +27,12 @@ const TAB_KEYS := &"keys"
 
 ## Proposed: The MOUSE tab.
 const TAB_MOUSE := &"mouse"
+
+## BE phase C5 (GDD §2 S9): THE HUNT tab, a one-page primer.
+const TAB_HUNT := &"hunt"
+
+## BE phase C5: the tabs in order.
+const TABS: Array[StringName] = [TAB_KEYS, TAB_MOUSE, TAB_HUNT]
 
 ## The overlay's width (UI_DESIGN 4.24).
 const WIDTH := 640
@@ -40,17 +50,17 @@ const CLOSE_SIZE := 12
 const LEFT_GROUPS: Array[StringName] = [&"movement", &"actions", &"items"]
 ## The MOUSE tab: group title, then its sentences (UI_DESIGN 6.5, 6.6).
 const MOUSE_TEXT: Array[Dictionary] = [
-	{"title": "In the dungeon", "lines": [
-		"Left click: walk to a cell, attack an enemy next to you, open a chest, or travel to a distant cell, enemy "
-				+ "or feature and act on arrival.",
-		"Shift + left click: travel without acting (next to an enemy, onto a pile).",
+	{"title": "On the island", "lines": [
+		"Left click: walk to a cell, attack a creature next to you, open a chest, or travel to a distant cell, "
+				+ "creature or place and act on arrival (a trader opens for 1 turn; a dialog opens free).",
+		"Shift + left click: travel without acting (next to a creature, onto a pile, beside a place).",
 		"Right click: the options of the cell, item, slot or row under the pointer.",
 		"Hover: tooltips, the path preview and what a click would do.",
 		"Click the minimap: travel there.",
 	]},
 	{"title": "Items and windows", "lines": [
-		"Drag: move items between the bag, the paperdoll and the stash; drop an item on the map to drop it at your "
-				+ "feet.",
+		"Drag: move items between the bag and the paperdoll, or to a trader's panel; drop an item on the map to drop "
+				+ "it at your feet.",
 		"Shift + drag a stack onto an empty slot: split it.",
 		"Drag a skill or a usable item onto the hotbar to bind it; drag it off the bar to remove it.",
 		"Double-click: use or equip an item; cast a skill from the Skills tab.",
@@ -63,12 +73,59 @@ const MOUSE_TEXT: Array[Dictionary] = [
 		"Esc or a right click also cancels a drag.",
 	]},
 ]
+## BE phase C5 (GDD §2 S9, §3, §4, §11, §13, §14): THE HUNT tab: the clock (what costs a turn, what is free), Lair
+## Intel, dispositions, fountains, resting and the campfire, and the four ways a hunt ends.
+const HUNT_TEXT: Array[Dictionary] = [
+	{"title": "The clock", "lines": [
+		"Every accepted action costs 1 turn of the corruption clock: a step, an attack, a cast, using or eating an item, "
+				+ "equipping, dropping, picking up, opening a chest, a place's act, a wait or a round of rest.",
+		"Free: refused actions, the windows, the World Map, tooltips, sorting the bag, the hotbar, your attribute "
+				+ "points, dialogs, and buying and selling once a trader's stall is open. Real time never moves the clock.",
+		"Every 200 turns (400 on Expert) a new stage begins and the boss grows stronger. Warnings come at 75 % and "
+				+ "90 %.",
+	]},
+	{"title": "Lair Intel", "lines": [
+		"The boss's lair is hidden. Clue sites, clue quests, rumors from traders and the boss's own structures "
+				+ "raise Lair Intel from 0 to 3: first its region, then circles around its structures, then the lair "
+				+ "itself. Press M: the World Map marks what you know in the boss's colour.",
+	]},
+	{"title": "Creatures", "lines": [
+		"Hostile creatures hunt you once they notice you. Passive ones fight back if attacked; Timid ones flee if "
+				+ "attacked and bite when cornered; Skittish ones bolt when you come close. Hover one to see what it can "
+				+ "do to you; V inspects it.",
+	]},
+	{"title": "Fountains, rest and the camp", "lines": [
+		"Fountains restore health and Energy or Mana in full and cleanse harmful conditions; then they cool down.",
+		"Resting (Shift+R) refills Energy or Mana and costs turns. It heals only with Health Regen gear, or within 2 "
+				+ "cells of the Hunter's Camp campfire (+2 % Max HP a round). Potions, food and fountains are faster.",
+	]},
+	{"title": "How a hunt ends", "lines": [
+		"Victory: the boss dies, from any source. Ties go to the hunter.",
+		"Death: your health reaches 0 and nothing saves you.",
+		"Corruption: the clock fills before the boss falls.",
+		"Abandoned: you give up the hunt from the Pause menu.",
+	]},
+]
+## BE phase C5 (GDD §14.2 "Keyboard"): the World Map's own keys, listed on the KEYS tab: {name, keys}.
+const MAP_KEYS: Array[Dictionary] = [
+	{"name": "Move the map cursor", "keys": ["Arrows"]},
+	{"name": "Zoom in · out", "keys": ["+", "-"]},
+	{"name": "Cursor to you", "keys": ["Space"]},
+	{"name": "Next · previous marker", "keys": ["Tab", "Shift+Tab"]},
+	{"name": "Nearest of a category", "keys": ["H", "Q", "T", "F", "C", "R"]},
+	{"name": "Toggle a category", "keys": ["Shift+H"]},
+	{"name": "Travel to the cursor", "keys": ["Enter"]},
+	{"name": "Travel without acting", "keys": ["Shift+Enter"]},
+	{"name": "Clear the flag", "keys": ["Delete"]},
+	{"name": "Close the map", "keys": ["M", "Esc"]},
+]
 
 var _tab: StringName = TAB_KEYS
 var _tabs: TabBar
 var _scroll: PixelScroll
 var _keys_page: HBoxContainer
 var _mouse_page: VBoxContainer
+var _hunt_page: VBoxContainer
 var _close_button: Button
 var _closing: bool = false
 
@@ -77,6 +134,10 @@ func _init() -> void:
 	theme_type_variation = &"WindowPanel"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
+	# BE phase C5 (GDD §16.12, review change 4): Help is static: only the overlay arrives (DH's popup), tabs switch at
+	# once and nothing inside springs; it never scales (an information panel).
+	UiMotion.make_static(self)
+	UiMotion.lock_scale(self)
 
 
 func _ready() -> void:
@@ -97,18 +158,15 @@ func _ready() -> void:
 static func open_modal() -> HelpOverlay:
 	var help := (load(SCENE_PATH) as PackedScene).instantiate() as HelpOverlay
 	Overlay.push_modal(help, &"ModalScrimDark", false)
-	# Milestone 21 step 2 (UI_DESIGN 33.3): the overlay pops whole (the frame and its tab bar), then its page's rows.
-	UiMotion.open_staged(help, [], help.opening_sections(), [], UiOpening.CAP_MENU, true)
+	# BE phase C5 (GDD §16.12 S19): the overlay rises in as DH's popup; its pages are static.
+	MenuMotion.popup_rise(help)
 	return help
 
 
-## Addition (milestone 21 step 2; UI_DESIGN 33.3): stage 2 of the overlay's staged opening, the shown page's rows in
-## view (the KEYS page's two columns row by row); a tab switch replays it.
+## Addition (milestone 21 step 2): stage 2 of the overlay's staged opening. BE phase C5 (review change 4): Help is
+## static, so nothing inside is staged.
 func opening_sections() -> Array:
-	if _keys_page == null:
-		return []
-	var columns: Array = _keys_page.get_children() if _tab == TAB_KEYS else [_mouse_page]
-	return [UiOpening.rows(columns, _scroll)]
+	return []
 
 
 ## Addition: the title bar's close button (tests; a click closes the overlay, the mouse path of DECISIONS U1).
@@ -118,18 +176,15 @@ func close_button() -> Button:
 
 ## Proposed: Shows [param tab] (TAB_*).
 func show_tab(tab: StringName) -> void:
-	var previous := _tab
-	_tab = tab if tab == TAB_MOUSE else TAB_KEYS
+	_tab = tab if TABS.has(tab) else TAB_KEYS
 	_tabs.set_block_signals(true)
-	_tabs.current_tab = 1 if _tab == TAB_MOUSE else 0
+	_tabs.current_tab = TABS.find(_tab)
 	_tabs.set_block_signals(false)
 	_keys_page.visible = _tab == TAB_KEYS
 	_mouse_page.visible = _tab == TAB_MOUSE
+	_hunt_page.visible = _tab == TAB_HUNT
+	# BE phase C5 (GDD §16.12, review change 4): the page switches at once (DD slid it in from the tab's side).
 	_scroll.scroll_vertical = 0
-	# Milestone 20 step 6 (UI_DESIGN 32.6 "Tabs"): the new page slides 6 px in from the chosen tab's side. Milestone 21
-	# step 2 (UI_DESIGN 33.3): its rows replay stage 2 from that side, fading in.
-	if previous != _tab and (previous == TAB_KEYS or previous == TAB_MOUSE) and is_visible_in_tree():
-		UiMotion.stage_page(self, opening_sections(), 1 if _tab == TAB_MOUSE else -1)
 
 
 ## Addition: the tab shown.
@@ -153,7 +208,10 @@ func handle_input(event: InputEvent) -> bool:
 			or key_event.is_action_pressed(&"ui_left", false, true) \
 			or key_event.is_action_pressed(&"ui_right", false, true):
 		if not key_event.echo:
-			show_tab(TAB_MOUSE if _tab == TAB_KEYS else TAB_KEYS)
+			var back := key_event.is_action_pressed(&"prev_tab", false, true) \
+					or key_event.is_action_pressed(&"ui_left", false, true)
+			var index := posmod(TABS.find(_tab) + (-1 if back else 1), TABS.size())
+			show_tab(TABS[index])
 			Audio.play(&"ui_tab")
 		return true
 	if key_event.is_action_pressed(&"ui_up", true, true):
@@ -195,13 +253,17 @@ func rebuild_keys() -> void:
 			_add_range_row(target, "Cast hotbar slots 1-9", "hotbar_")
 			_add_range_row(target, "Put on hotbar slots 1-9", "assign_")
 		else:
-			for action: StringName in group["actions"]:
+			for action: StringName in InputCatalog.group_actions(group):
 				_add_row(target, InputCatalog.name_of(action), _labels_of(action))
 		if group["id"] == &"movement":
 			target.add_child(MenuScreen.make_label("Run: Shift or Ctrl + a move key.", &"MutedLabel"))
 		elif group["id"] == &"targeting":
 			_add_row(target, "Cancel, close, menu", PackedStringArray(["Esc"]))
 		target.add_child(_gap(6))
+	# BE phase C5 (GDD §14.2): the World Map's own keys (it is a modal: the world's keys do not apply in it).
+	right.add_child(MenuScreen.make_label("WORLD MAP", &"SectionHeader"))
+	for entry: Dictionary in MAP_KEYS:
+		_add_row(right, str(entry["name"]), PackedStringArray(entry["keys"]))
 
 
 ## Addition: the KEYS rows as text, "name: key key" (tests: the help reads the live bindings).
@@ -261,6 +323,7 @@ func _build() -> void:
 	_tabs.clip_tabs = false
 	_tabs.add_tab("KEYS")
 	_tabs.add_tab("MOUSE")
+	_tabs.add_tab("THE HUNT")
 	_tabs.tab_changed.connect(_on_tab_changed)
 	column.add_child(_tabs)
 	_scroll = PixelScroll.new()
@@ -283,6 +346,16 @@ func _build() -> void:
 		for text: String in group["lines"]:
 			_mouse_page.add_child(_sentence(text, &"BodyLabel"))
 		_mouse_page.add_child(_gap(6))
+	_hunt_page = VBoxContainer.new()
+	_hunt_page.theme_type_variation = &"StackColumn"
+	_hunt_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hunt_page.visible = false
+	pages.add_child(_hunt_page)
+	for group: Dictionary in HUNT_TEXT:
+		_hunt_page.add_child(MenuScreen.make_label(str(group["title"]).to_upper(), &"SectionHeader"))
+		for text: String in group["lines"]:
+			_hunt_page.add_child(_sentence(text, &"BodyLabel"))
+		_hunt_page.add_child(_gap(6))
 	var footer := HBoxContainer.new()
 	footer.theme_type_variation = &"GapRow"
 	column.add_child(footer)
@@ -394,7 +467,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_tab_changed(index: int) -> void:
-	var tab := TAB_MOUSE if index == 1 else TAB_KEYS
+	var tab := TABS[clampi(index, 0, TABS.size() - 1)]
 	if tab != _tab:
 		Audio.play(&"ui_tab")
 	show_tab(tab)

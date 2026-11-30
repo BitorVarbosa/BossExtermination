@@ -1,35 +1,45 @@
 class_name WorldInput
 extends Node
-## The world's keys and mouse (UI_DESIGN 4.19, 6.2, 6.5, 6.7 state 9; DECISIONS U1, U2, G13, G16, G22): movement and
-## bumps read from the displayed picture, wait and rest, the verbs and their prompts, the digits, the window keys, > and
-## <, look, inspect and the danger map, the hotbar menu (Shift+Enter, Menu), left clicks on cells (move, attack, open,
-## travel and act) and right clicks (the cell's context menu), and the direction prompt of an ambiguous e. It turns
-## input into commands for PlayerInput, Travel, Targeting, LookMode, the HUD, the windows and the dialogs, at the
-## InputRouter's world priority.
+## The world's keys and mouse (GDD §4.4, §4.5, §4.7, §15.7; DD UI_DESIGN 4.19, 6.2, 6.5, 6.7 state 9): movement and
+## bumps read from the displayed picture, wait and rest, the verbs and their prompts, the digits, the window keys
+## (I, C, S, L, M, P, F1), `>` (travel to the flag), look, inspect and the danger map, the hotbar menu (Shift+Enter,
+## Menu), left clicks on cells (move, attack, open, travel and act) and right clicks (the cell's context menu), and E's
+## direction prompt when two or more things are in reach. It turns input into commands for PlayerInput, Travel,
+## Targeting, LookMode, the HUD, the windows and the dialogs, at the InputRouter's world priority.
 ##
 ## Why "the displayed picture": during a replay the simulation is already a round ahead of the screen, so a key toward
-## a Goblin that is drawn next to the hero means "attack that Goblin", even if it has since moved; the command names the
-## Goblin and its drawn cell, and the core refuses it ("The Goblin is out of reach.") rather than turning it into a
-## step (UI_DESIGN 6.8). The mouse and the keyboard reach every action of 6.2 (U1): the context menu of a cell offers
-## the same verbs as the keys, with their turn cost.
+## a creature drawn next to the hero means "attack that creature", even if it has since moved; the command names the
+## creature and its drawn cell, and the core refuses it ("The Ogre Brute is out of reach.") rather than turning it into
+## a step (GDD §4.1). The mouse and the keyboard reach every action: the context menu of a cell offers the same verbs
+## as the keys, with their turn cost.
+##
+## BE phase C3 (GDD §4.4-4.5): a POI is bumped, E-used or clicked into its arrival act (PlayActs.arrive: a dialog opens
+## free, a trader opens for 1 turn, a landmark refuses with its line); a far click on a POI or a chest travels there
+## and acts; Shift+click only travels. E uses the one thing in reach at once and asks for a direction when two or more
+## are (the props are outlined and the feature chip asks "Interact: which direction? (Esc cancels)"); clicks never
+## prompt. DD's stairs, exit door and their keys are gone: `>` travels to the flag, `<` does nothing.
 
-## Addition: the feature chip's status while the direction prompt waits (4.19).
+## The feature chip's status while the direction prompt waits (GDD §4.4).
 const PROMPT_TEXT := "Interact: which direction? (Esc cancels)"
-## Addition: the refusal of v with nothing to inspect.
+## The refusal of V with nothing to inspect.
 const NOTHING_TO_INSPECT := "There is nothing in view to inspect."
-## Addition: the refusal of < before the exit door was seen.
+## DD's refusal of `<` (kept for the tools; the key does nothing on the island).
 const EXIT_UNKNOWN_REASON := "You haven't found the exit yet."
-## Addition: the context-menu hints of 4.23.
+## The context-menu hints.
 const HINT_TURN := "1 TURN"
 const HINT_FREE := "FREE"
+## BE phase C3: the InputMap actions of the Quest Log and the travel flag (GDD §15.7). Until the project's input map
+## has them (requested of C5's tools/dev/write_project_input.gd), L and `>` (DD's descend binding) stand in.
+const QUESTS_ACTION := &"toggle_quests"
+const FLAG_ACTION := &"travel_flag"
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _prompting: bool = false
 var _candidates: Array[Dictionary] = []
 
 
-## Proposed: Binds the handler and registers it with the router.
-func bind(ctx: DungeonContext) -> void:
+## Binds the handler and registers it with the router.
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx.router != null:
 		ctx.router.register(&"world", InputRouter.PRIORITY_WORLD, handle_input, InputRouter.Phase.UNHANDLED)
@@ -45,7 +55,7 @@ func _exit_tree() -> void:
 		Overlay.modal_changed.disconnect(_on_modal_changed)
 
 
-## Proposed: The world handler (6.7 state 9); true when consumed.
+## The world handler; true when consumed.
 func handle_input(event: InputEvent) -> bool:
 	if _ctx == null or not _ctx.is_active():
 		return false
@@ -57,7 +67,7 @@ func handle_input(event: InputEvent) -> bool:
 			return false
 		var cell := _ctx.world.mouse_cell()
 		if button.button_index == MOUSE_BUTTON_LEFT:
-			# Milestone 20 step 6 (UI_DESIGN 32.7): the click's ripple, danger red when the click was refused at once.
+			# The click's ripple, danger red when the click was refused at once.
 			var refusals := _ctx.reject_count
 			act_on_cell(cell, button.shift_pressed)
 			if _ctx.hints != null and cell != WorldView.NO_CELL:
@@ -97,6 +107,9 @@ func handle_input(event: InputEvent) -> bool:
 		_toggle_character(WindowManager.TAB_STATS)
 	elif InputRouter.matches(key, &"toggle_skills"):
 		_toggle_character(WindowManager.TAB_SKILLS)
+	elif is_quests_key(key):
+		if _ctx.hud != null:
+			_ctx.hud.toggle_quests(true)
 	elif InputRouter.matches(key, &"toggle_map"):
 		_ctx.input.skip_replay(false)
 		if _ctx.windows != null:
@@ -126,10 +139,17 @@ func handle_input(event: InputEvent) -> bool:
 	return true
 
 
-## Proposed: Runs the world meaning of an InputMap action as if its key were pressed (the feature chip, the Wait slot,
-## context menus); false when it does nothing here. These callers are clicks: [code]&"interact"[/code] acts on the
-## thing the feature chip names (the first chest in reach, Hud.feature_for's order) without the
-## keyboard's direction prompt.
+## BE phase C3: whether [param key] opens the Quest Log: the toggle_quests action, or L while the input map has none.
+static func is_quests_key(key: InputEventKey) -> bool:
+	if InputMap.has_action(QUESTS_ACTION):
+		return InputRouter.matches(key, QUESTS_ACTION)
+	return key != null and key.pressed and not key.echo and key.keycode == KEY_L and not key.shift_pressed \
+			and not key.ctrl_pressed and not key.alt_pressed and not key.meta_pressed
+
+
+## Runs the world meaning of an InputMap action as if its key were pressed (the feature chip, the Wait slot, context
+## menus); false when it does nothing here. These callers are clicks: [code]&"interact"[/code] acts on the thing the
+## feature chip names without the keyboard's direction prompt.
 func perform(action: StringName) -> bool:
 	if _ctx == null or not _ctx.is_active():
 		return false
@@ -144,10 +164,10 @@ func perform(action: StringName) -> bool:
 			_interact(false)
 		&"pick_up":
 			_ctx.input.request_action(PickupAction.new())
-		&"descend":
-			_descend()
-		&"leave":
-			_leave()
+		FLAG_ACTION, &"descend":
+			# GDD §4.5, §4.7: `>` travels to the flag (DD's descend binding until the input map names travel_flag).
+			if _ctx.travel != null:
+				_ctx.travel.resume_flag()
 		&"look":
 			_ctx.input.skip_replay(false)
 			if _ctx.look != null:
@@ -159,9 +179,10 @@ func perform(action: StringName) -> bool:
 	return true
 
 
-## Proposed: A left click on [param cell] per 6.5 (Enter in look mode reuses it): the own cell picks up, goes down or
-## asks to leave; an adjacent cell steps, attacks or opens (from the displayed picture); a distant cell, entity or feature travels there and acts
-## (Shift: travel only). Unexplored or unreachable: "No known path.".
+## A left click on [param cell] (GDD §4.5, §4.7; Enter in look mode reuses it): the own cell picks up a pile; an
+## adjacent cell steps, attacks, opens a chest or performs a POI's arrival act (from the displayed picture; Shift: only
+## a step); a distant cell, creature, chest or POI travels there and acts on arrival (Shift: travel only). Unexplored or
+## unreachable: "No known path.".
 func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 	if _ctx == null or not _ctx.is_active():
 		return
@@ -179,21 +200,19 @@ func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 			if e.is_pile():
 				_ctx.input.request_action(PickupAction.new())
 				return
-			if e.is_feature():
-				if e.interact == Enums.InteractKind.STAIRS_DOWN:
-					_descend()
-				else:
-					_leave()
-				return
 		return
+	var usable := PlayActs.usable_at(_ctx.run, cell)
 	var adjacent := Dir8.is_adjacent(hero.cell, cell)
 	if adjacent:
 		_unpin()
-		if top != null and (top.is_feature() or top.is_pile()):
-			if top.is_pile():
-				_ctx.input.request_action(_command_toward(cell))
-			else:
-				_ctx.travel.travel_to(cell, top.id, not shift_held)
+		if usable != null and not (top != null and top.is_combatant() and top != usable):
+			if not shift_held and dfloor.corner_ok(hero.cell, cell):
+				PlayActs.arrive(_ctx, usable)
+			elif not shift_held:
+				_ctx.reject(MoveAction.CORNER_REASON, null, true)
+			return
+		if top != null and top.is_pile():
+			_ctx.input.request_action(_command_toward(cell))
 			return
 		var command := _command_toward(cell)
 		if shift_held and not (command is MoveAction):
@@ -209,13 +228,14 @@ func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 	_unpin()
 	var target_id := 0
 	if top != null and top != hero and top.is_alive():
-		var hostile := top.is_combatant() and hero.is_hostile_to(top)
-		if hostile or top.interact != Enums.InteractKind.NONE or top.is_pile():
+		if top.is_combatant() or usable == top or top.is_pile():
 			target_id = top.id
+	elif usable != null:
+		target_id = usable.id
 	_ctx.travel.travel_to(cell, target_id, not shift_held)
 
 
-## Proposed: The context-menu entries of [param cell] (the world rows of 4.23).
+## The context-menu entries of [param cell] (GDD §4.7 "Right click").
 func context_entries(cell: Vector2i) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if _ctx == null or not _ctx.is_active():
@@ -231,32 +251,27 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 		for e: Entity in _ctx.queries.perceived_at(cell):
 			if e.is_pile():
 				out.append(_entry("Pick up", HINT_TURN, perform.bind(&"pick_up")))
-			elif e.is_feature() and e.interact == Enums.InteractKind.STAIRS_DOWN:
-				out.append(_entry("Go down", HINT_TURN, perform.bind(&"descend")))
-			elif e.is_feature() and e.interact == Enums.InteractKind.EXIT:
-				out.append(_entry("Leave…", HINT_FREE, perform.bind(&"leave")))
 		return out
 	var adjacent := Dir8.is_adjacent(hero.cell, cell) and dfloor.corner_ok(hero.cell, cell)
 	var look_entry := _entry("Look", HINT_FREE, _look_at.bind(cell, top.id if top != null else 0))
-	if top != null and top.is_combatant() and hero.is_hostile_to(top):
+	if top != null and top.is_combatant() and top != hero and top.is_alive():
+		var provokes := not hero.is_hostile_to(top)
+		var verb := "Attack (provokes)" if provokes else "Attack"
 		if adjacent:
-			out.append(_entry("Attack", HINT_TURN, act_on_cell.bind(cell, false), true))
+			out.append(_entry(verb, HINT_TURN, act_on_cell.bind(cell, false), true))
 		else:
 			out.append(_entry("Travel and attack", "", _travel.bind(cell, top.id, true), true))
 		out.append(look_entry)
 		out.append(_entry("Inspect", HINT_FREE, _inspect.bind(top.id)))
 		return out
-	if top != null and top.is_alive() and top.interact == Enums.InteractKind.CHEST:
+	var usable := PlayActs.usable_at(_ctx.run, cell)
+	if usable != null:
+		var word := PlayActs.chip_text(_ctx.run, usable)
 		if adjacent:
-			out.append(_entry("Open", HINT_TURN, _request.bind(InteractAction.new(top.id)), true))
+			out.append(_entry(word, HINT_TURN if _costs_turn(usable) else HINT_FREE, _arrive_at.bind(usable.id), true))
 		else:
-			out.append(_entry("Travel and open", "", _travel.bind(cell, top.id, true), true))
-		out.append(look_entry)
-		return out
-	if top != null and top.is_feature():
-		var down := top.interact == Enums.InteractKind.STAIRS_DOWN
-		out.append(_entry("Travel and go down" if down else "Travel and leave", "", _travel.bind(cell, top.id, true),
-				true))
+			out.append(_entry("Go there: %s" % word, "", _travel.bind(cell, usable.id, true), true))
+			out.append(_entry("Travel next to it", "", _travel.bind(cell, usable.id, false)))
 		out.append(look_entry)
 		return out
 	if top != null and top.is_pile():
@@ -284,7 +299,7 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 	return out
 
 
-## Proposed: Opens [param cell]'s context menu at [param at] (canvas coordinates).
+## Opens [param cell]'s context menu at [param at] (canvas coordinates).
 func open_cell_menu(cell: Vector2i, at: Vector2) -> void:
 	var entries := context_entries(cell)
 	if entries.is_empty():
@@ -292,12 +307,12 @@ func open_cell_menu(cell: Vector2i, at: Vector2) -> void:
 	Overlay.context_menu(at, entries)
 
 
-## Proposed: Whether the direction prompt of 4.19 waits for a direction.
+## Whether E's direction prompt waits for a direction.
 func is_prompting_direction() -> bool:
 	return _prompting
 
 
-## Proposed: Cancels the direction prompt.
+## Cancels the direction prompt.
 func cancel_direction_prompt() -> void:
 	if not _prompting:
 		return
@@ -310,8 +325,8 @@ func cancel_direction_prompt() -> void:
 		chip.clear_status()
 
 
-## Addition: casts or uses hotbar slot [param index] as its digit does (Hotbar.activate; the HotbarModel when the HUD
-## has no hotbar).
+## Casts or uses hotbar slot [param index] as its digit does (Hotbar.activate; the HotbarModel when the HUD has no
+## hotbar).
 func activate_hotbar(index: int) -> void:
 	if _ctx == null or not _ctx.is_active():
 		return
@@ -336,9 +351,9 @@ func activate_hotbar(index: int) -> void:
 		_ctx.input.request_item(model.stack_uid_at(index, _ctx.run))
 
 
-## Addition: the command a step or a bump toward the neighbouring [param cell] means on the displayed picture (6.8): an
-## attack naming the hostile drawn there and its drawn cell, an interaction with the chest drawn there, else a step to
-## the cell (refused with its reason when the core disagrees).
+## The command a step or a bump toward the neighbouring [param cell] means on the displayed picture: an attack naming
+## the creature drawn there (a non-hostile one is provoked) and its drawn cell, an interaction with the chest drawn
+## there, else a step to the cell (refused with its reason when the core disagrees). A POI's bump is PlayActs.arrive's.
 func command_toward(cell: Vector2i) -> Action:
 	return _command_toward(cell)
 
@@ -349,6 +364,15 @@ func command_toward(cell: Vector2i) -> Action:
 func _move_key(dir: Vector2i, key: InputEventKey) -> void:
 	var hero := _ctx.player()
 	var cell := hero.cell + dir
+	# GDD §4.4: a move key toward a POI bumps it (its dialog, its 1-turn act or its line); never a walk or a run.
+	var poi := _displayed_poi(cell)
+	if poi != null:
+		if _ctx.run.current_floor.corner_ok(hero.cell, cell):
+			PlayActs.arrive(_ctx, poi, true)
+		else:
+			_ctx.input.mark_key_request()
+			_ctx.input.request_action(MoveAction.new(cell))
+		return
 	if key.shift_pressed or key.ctrl_pressed:
 		if _ctx.travel != null and _ctx.travel.run_toward(dir):
 			return
@@ -364,7 +388,8 @@ func _command_toward(cell: Vector2i) -> Action:
 	var occupant_id := _ctx.world.displayed_occupant(cell) if _ctx.world != null else 0
 	var occupant := _ctx.run.registry.find_any(occupant_id) if occupant_id != 0 else null
 	if occupant != null and occupant != hero:
-		if occupant.stats != null and hero.is_hostile_to(occupant) and hero.skills != null \
+		# GDD §4.4: any creature is attacked (a non-hostile one is provoked, no confirmation).
+		if occupant.stats != null and occupant.is_combatant() and occupant.is_alive() and hero.skills != null \
 				and hero.skills.basic_attack() != null:
 			var basic := hero.skills.basic_attack()
 			var plan := CastPlan.new()
@@ -376,8 +401,15 @@ func _command_toward(cell: Vector2i) -> Action:
 	return MoveAction.new(cell)
 
 
+# The POI prop drawn (or remembered) on [param cell], else null.
+func _displayed_poi(cell: Vector2i) -> Entity:
+	var usable := PlayActs.usable_at(_ctx.run, cell)
+	return usable if PlayActs.is_poi(usable) else null
+
+
 func _world_action_of(key: InputEventKey) -> StringName:
-	for action: StringName in [&"wait", &"rest", &"interact", &"pick_up", &"descend", &"leave", &"look"]:
+	var flag := FLAG_ACTION if InputMap.has_action(FLAG_ACTION) else &"descend"
+	for action: StringName in [&"wait", &"rest", &"interact", &"pick_up", flag, &"look"]:
 		if InputRouter.matches(key, action):
 			return action
 	return &""
@@ -407,8 +439,14 @@ func _look_at_hostile(backwards: bool) -> void:
 	_ctx.look.begin(target.cell, target.id)
 
 
-# v in the world: Inspect the nearest visible hostile (4.13).
+# V in the world: with the pointer on the boss tracker, the boss's Inspect page (GDD §15.2 H2, once open); else
+# Inspect the nearest visible threat.
 func _inspect_key() -> void:
+	var tracker := _ctx.hud.boss_tracker() if _ctx.hud != null else null
+	if tracker != null and tracker.is_visible_in_tree() \
+			and tracker.get_global_rect().has_point(tracker.get_global_mouse_position()):
+		tracker.open_details()
+		return
 	var order := LookMode.hostile_order(_ctx.run)
 	if order.is_empty():
 		_ctx.reject(NOTHING_TO_INSPECT)
@@ -421,12 +459,8 @@ func _inspect(entity_id: int) -> void:
 		_ctx.windows.open_inspect(entity_id, true)
 
 
-# Shift+Enter or Menu in the world (6.3 item_menu; DECISIONS U1, G25; wave 5): the hotbar menu by key
-# (Hotbar.open_bar_menu: one row per slot, each that slot's 4.23 menu as a submenu), the keyboard's door to every
-# slot's menu, so a binding no window lists (an item with no copy left) leaves the bar without the mouse. The router
-# gives a focused window the key first (its cursor's item menu), so this runs only while the world has the keyboard.
-# Look mode ends first: the menu takes the arrow keys, as a focused window does (6.1), and the look tooltip must not
-# come back over it.
+# Shift+Enter or Menu in the world: the hotbar menu by key (one row per slot, each that slot's menu as a submenu).
+# Look mode ends first: the menu takes the arrow keys.
 func _open_hotbar_menu() -> void:
 	var bar := _ctx.hud.hotbar() if _ctx.hud != null else null
 	if bar == null:
@@ -436,7 +470,7 @@ func _open_hotbar_menu() -> void:
 	bar.open_bar_menu(true)
 
 
-# Ctrl+1-9 in the world: the hovered skill or usable item goes on the hotbar (6.3).
+# Ctrl+1-9 in the world: the hovered skill or usable item goes on the hotbar.
 func _assign_hovered(index: int) -> void:
 	var hovered := get_viewport().gui_get_hovered_control() if is_inside_tree() else null
 	var def: Resource = null
@@ -453,34 +487,22 @@ func _assign_hovered(index: int) -> void:
 		ItemCommands.put_on_hotbar(_ctx, index, def as ItemDef)
 
 
-# --- Stairs, door and interactions ----------------------------------------------------------------------------------
+# --- E and its direction prompt (GDD §4.4) ---------------------------------------------------------------------------
 
 
-# > (and the feature chip): BE phase B7b retired DD's stairs with its floors; the island has none.
-func _descend() -> void:
-	_ctx.reject(RunQueries.STAIRS_UNKNOWN_REASON)
-
-
-# < (and the feature chip): BE phase B7b retired DD's exit door and its leave dialog; a hunt ends by its own endings
-# (the Abandon of the menu included).
-func _leave() -> void:
-	_ctx.reject(EXIT_UNKNOWN_REASON)
-
-
-# e: one interactable in reach acts at once; two or more open the direction prompt; none: "There is nothing here to
-# use." (4.19). Without [param by_key] (the feature chip's click) the thing the chip names acts, never the prompt. The
-# prompt ends look mode first (as targeting does): both read the direction keys and Esc, and look mode outranks the
-# prompt (6.7), so while both were open the arrows chose a chest while the look cursor stood still (wave 5).
+# E: one thing in reach is used at once; two or more open the direction prompt; none: "There is nothing here to use."
+# Without [param by_key] (the feature chip's click) the first thing in reach is used, never the prompt. The prompt
+# ends look mode first: both read the direction keys and Esc.
 func _interact(by_key: bool) -> void:
 	var found := _interact_candidates()
 	if found.is_empty():
-		_ctx.reject(InteractAction.NOTHING_REASON)
+		_ctx.reject(PlayActs.NOTHING_REASON)
 		return
 	if found.size() == 1:
 		_use_candidate(found[0], by_key)
 		return
 	if not by_key:
-		_use_candidate(_chip_candidate(found), false)
+		_use_candidate(found[0], false)
 		return
 	if _ctx.look != null and _ctx.look.is_active():
 		_ctx.look.end_look()
@@ -495,66 +517,28 @@ func _interact(by_key: bool) -> void:
 		chip.show_status(PROMPT_TEXT)
 
 
-## Addition: what e can use now: the chests on the hero's legal neighbours, the stairs or the exit
-## door under the hero, as [code]{"cell", "id", "kind"}[/code] in Dir8 order after the own cell.
+## What E can use now: the POIs and chests on the hero's legal neighbours (PlayActs.reach), as
+## [code]{"cell", "id", "kind"}[/code] in Dir8 order.
 func interact_candidates() -> Array[Dictionary]:
 	return _interact_candidates()
 
 
 func _interact_candidates() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var hero := _ctx.player()
-	var dfloor := _ctx.run.current_floor
-	for e: Entity in _ctx.queries.perceived_at(hero.cell):
-		if e.is_alive() and e.is_feature():
-			out.append({"cell": hero.cell, "id": e.id, "kind": e.interact})
-			break
-	for d: Vector2i in Dir8.ALL8:
-		var c := hero.cell + d
-		if not dfloor.in_bounds(c) or not dfloor.corner_ok(hero.cell, c):
-			continue
-		for e: Entity in _ctx.queries.perceived_at(c):
-			if e.is_alive() and e.interact == Enums.InteractKind.CHEST:
-				out.append({"cell": c, "id": e.id, "kind": e.interact})
-				break
-			# DECISIONS EN21: an unused encounter's prop in reach is one more thing e can use (its window).
-			if e.is_alive() and e.encounter != null and not e.encounter.is_used():
-				out.append({"cell": c, "id": e.id, "kind": Enums.InteractKind.ENCOUNTER})
-				break
+	for e: Entity in PlayActs.reach(_ctx.run):
+		out.append({"cell": e.cell, "id": e.id, "kind": e.interact})
 	return out
 
 
-# The candidate a click on the feature chip means: the first chest in Dir8 order (the one
-# Hud.feature_for names), else the first candidate.
-static func _chip_candidate(found: Array[Dictionary]) -> Dictionary:
-	for candidate: Dictionary in found:
-		var kind: int = candidate.get("kind", Enums.InteractKind.NONE)
-		if kind == Enums.InteractKind.CHEST:
-			return candidate
-	# UI_DESIGN 25.3: after a chest, an encounter's prop (the chip names it next).
-	for candidate: Dictionary in found:
-		if int(candidate.get("kind", Enums.InteractKind.NONE)) == Enums.InteractKind.ENCOUNTER:
-			return candidate
-	return found[0]
-
-
-# Uses [param candidate]; [param by_key] marks the request as a key's (6.1).
+# Uses [param candidate]; [param by_key] marks the request as a key's.
 func _use_candidate(candidate: Dictionary, by_key: bool) -> void:
-	var kind: int = candidate.get("kind", Enums.InteractKind.NONE)
-	match kind:
-		Enums.InteractKind.STAIRS_DOWN:
-			_descend()
-		Enums.InteractKind.EXIT:
-			_leave()
-		_:
-			var target_id := int(candidate.get("id", 0))
-			if by_key:
-				_ctx.input.mark_key_request()
-			_ctx.input.request_action(InteractAction.new(target_id))
+	var target := _ctx.run.registry.get_entity(int(candidate.get("id", 0))) if _ctx.run.registry != null else null
+	if target != null:
+		PlayActs.arrive(_ctx, target, by_key)
 
 
-# The direction prompt's keys (router priority PROMPT): a direction (or . / Numpad 5 for the own cell) chooses, Esc or
-# e cancels.
+# The direction prompt's keys (router priority PROMPT): a direction chooses, Esc or E cancels (free); a direction with
+# nothing to use is refused (free).
 func _handle_prompt(event: InputEvent) -> bool:
 	if not _prompting:
 		return false
@@ -563,12 +547,9 @@ func _handle_prompt(event: InputEvent) -> bool:
 		return true
 	var hero := _ctx.player()
 	var cell := WorldView.NO_CELL
-	if InputRouter.matches(event, &"wait"):
-		cell = hero.cell
-	else:
-		var dir := InputRouter.direction_of(event)
-		if dir != Vector2i.ZERO:
-			cell = hero.cell + dir
+	var dir := InputRouter.direction_of(event)
+	if dir != Vector2i.ZERO:
+		cell = hero.cell + dir
 	if cell == WorldView.NO_CELL:
 		return false
 	var chosen: Dictionary = {}
@@ -578,7 +559,7 @@ func _handle_prompt(event: InputEvent) -> bool:
 			break
 	cancel_direction_prompt()
 	if chosen.is_empty():
-		_ctx.reject(InteractAction.NOTHING_REASON)
+		_ctx.reject(PlayActs.NOTHING_REASON)
 	else:
 		_use_candidate(chosen, true)
 	return true
@@ -587,12 +568,29 @@ func _handle_prompt(event: InputEvent) -> bool:
 # --- Helpers --------------------------------------------------------------------------------------------------------
 
 
+# Whether bumping [param e] costs a turn now: a chest, a trader without an open session (the context menu's hint).
+func _costs_turn(e: Entity) -> bool:
+	if not PlayActs.is_poi(e):
+		return true
+	var session := _ctx.run as WorldSession
+	if session == null:
+		return false
+	return not bool(session.poi_interaction(e.id).get("free", true))
+
+
 func _entry(text: String, hint: String, callback: Callable, is_default: bool = false) -> Dictionary:
 	return {"text": text, "hint": hint, "callback": callback, "disabled": false, "default": is_default}
 
 
 func _request(action: Action) -> void:
 	_ctx.input.request_action(action)
+
+
+# A context menu's POI or chest row: its arrival act, if it is still there.
+func _arrive_at(entity_id: int) -> void:
+	var target := _ctx.run.registry.get_entity(entity_id) if _ctx != null and _ctx.run != null else null
+	if target != null:
+		PlayActs.arrive(_ctx, target)
 
 
 func _travel(cell: Vector2i, target_id: int, act: bool) -> void:

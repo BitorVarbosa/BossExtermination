@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/windows/character_window.tscn" id="2_character"]
 [ext_resource type="PackedScene" path="res://scenes/ui/windows/inspect_window.tscn" id="3_inspect"]
 [ext_resource type="PackedScene" path="res://scenes/ui/windows/messages_window.tscn" id="4_messages"]
+[ext_resource type="PackedScene" path="res://scenes/ui/windows/quest_log_window.tscn" id="5_quests"]
 
 [node name="Windows" type="CanvasLayer"]
 layer = 20
@@ -29,5 +30,9 @@ unique_name_in_owner = true
 layout_mode = 0
 
 [node name="Messages" parent="MapArea" instance=ExtResource("4_messages")]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Quests" parent="MapArea" instance=ExtResource("5_quests")]
 unique_name_in_owner = true
 layout_mode = 0

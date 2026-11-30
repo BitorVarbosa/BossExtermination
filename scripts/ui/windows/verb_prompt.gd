@@ -45,7 +45,7 @@ const NOTHING := {
 	&"take_off": "You have nothing to take off.", &"drop": "You have nothing to drop.",
 }
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _verb: StringName = &""
 ## One entry per row: {letter, uid (bag stacks), slot (equipment), def, refused, reason}.
 var _entries: Array[Dictionary] = []
@@ -61,7 +61,7 @@ var _closing: bool = false
 
 ## Proposed: Opens the prompt of [param verb], or returns null after the "You have nothing to drink." toast (and its
 ## siblings) when nothing matches.
-static func open_for(ctx: DungeonContext, verb: StringName) -> VerbPrompt:
+static func open_for(ctx: WorldContext, verb: StringName) -> VerbPrompt:
 	var entries := entries_for(ctx, verb)
 	if entries.is_empty():
 		if ctx != null:
@@ -75,7 +75,7 @@ static func open_for(ctx: DungeonContext, verb: StringName) -> VerbPrompt:
 
 ## Addition: the rows of [param verb]'s prompt for the hero: {letter, uid, slot, def, count, title, summary,
 ## refused, reason, heals}, in letter order.
-static func entries_for(ctx: DungeonContext, verb: StringName) -> Array[Dictionary]:
+static func entries_for(ctx: WorldContext, verb: StringName) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	var run: RunSession = ctx.run if ctx != null else null
 	var hero: Entity = run.player if run != null else null
@@ -143,7 +143,7 @@ static func default_index(verb: StringName, entries: Array[Dictionary]) -> int:
 
 
 ## Addition: builds the prompt for [param verb] with [param entries] (open_for calls it).
-func setup(ctx: DungeonContext, verb: StringName, entries: Array[Dictionary]) -> void:
+func setup(ctx: WorldContext, verb: StringName, entries: Array[Dictionary]) -> void:
 	_ctx = ctx
 	_verb = verb
 	_entries = entries

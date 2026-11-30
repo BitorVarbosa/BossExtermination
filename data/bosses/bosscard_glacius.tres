@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BossCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/boss_card_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/menu/matchup_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/bosses/boss_glacius.tres" id="3"]
+
+[sub_resource type="Resource" id="pyromancer"]
+script = ExtResource("2")
+roster_id = &"roster.pyromancer"
+reason = "fire ignores Armor and hits its weakness"
+
+[sub_resource type="Resource" id="ranger"]
+script = ExtResource("2")
+roster_id = &"roster.ranger"
+reason = "big shots beat Guard; range avoids Thorny and Cold Presence's adjacent damage"
+
+[sub_resource type="Resource" id="warden"]
+script = ExtResource("2")
+roster_id = &"roster.warden"
+recommended = false
+reason = "all-physical damage into Armor 10 + Guard"
+
+[resource]
+script = ExtResource("1")
+boss = ExtResource("3")
+order = 1
+matchups = Array[ExtResource("2")]([SubResource("pyromancer"), SubResource("ranger"), SubResource("warden")])
+expert_line = "Rime Shell: immune for 3 turns at 66 % and 33 % HP, calls 2 Frost Owlbears; 4 obelisks"
+locked_line = "Glacius waits for a later build."
+id = &"bosscard.glacius"
+display_name = "Glacius"

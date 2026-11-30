@@ -111,7 +111,8 @@ func _header(tip: TooltipContent) -> Control:
 		picture.texture = tip.icon
 		picture.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		# Gate C: BE's 128-px item art fits the 32-px well (DD's 32-px icons draw 1:1 as before).
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(picture)

@@ -2,7 +2,7 @@ class_name HudWorld
 extends RefCounted
 ## A bound HUD over a real run, for the M13 hud tests: a RunFixture (the shipped content, a kit profile), a SubViewport
 ## of the canvas size under test (the HUD's CanvasLayer lays out in it, so 800×450, 960×540 and 1280×720 can be
-## checked headless), the hud.tscn scene, a DungeonContext holding the run, its queries, a HotbarModel loaded from the
+## checked headless), the hud.tscn scene, a WorldContext holding the run, its queries, a HotbarModel loaded from the
 ## profile, a MessageLog, fake action gate and world input (they record), Targeting and LookMode nodes whose signals the
 ## tests emit, and a ReplayPlayer on a null stage with a manual clock (the tests advance or skip it). The run's
 ## round_resolved feeds the replay, as WorldScene wires it. A dev run: nothing is saved. Call [method dispose].
@@ -14,7 +14,7 @@ var fixture: RunFixture
 ## The run.
 var run: RunSession
 ## The context the HUD is bound with.
-var ctx: DungeonContext
+var ctx: WorldContext
 ## The SubViewport the HUD lives in.
 var viewport: SubViewport
 ## The HUD under test.
@@ -44,7 +44,7 @@ static func make(tree: SceneTree, canvas: Vector2i = Vector2i(960, 540), with_re
 	world.viewport.size = canvas
 	world.viewport.disable_3d = true
 	tree.root.add_child(world.viewport)
-	var context := DungeonContext.new()
+	var context: WorldContext = WorldContext.new()
 	world.ctx = context
 	context.run = world.run
 	context.queries = world.run.queries

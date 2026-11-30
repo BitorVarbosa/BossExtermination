@@ -72,7 +72,7 @@ func test_the_settings_screen_keys_and_defaults() -> void:
 		&"interface/rarity_pips": false,
 		&"interface/frame_hero": true, &"gameplay/animation_speed": 1.0, &"gameplay/walk_stops": true,
 		&"gameplay/travel_item_stop": true, &"gameplay/travel_confirm": false,
-		&"gameplay/confirm_descend": SettingsScript.CONFIRM_DESCEND_LOOT, &"gameplay/confirm_drop_rare": true,
+		&"gameplay/confirm_drop_rare": true,
 		&"gameplay/quick_cast": true,
 		# Milestone 20 step 1 (UI_DESIGN 32.8): the Audio tab.
 		&"audio/master": 80, &"audio/effects": 70, &"audio/interface": 50, &"audio/mute_background": true,
@@ -80,14 +80,16 @@ func test_the_settings_screen_keys_and_defaults() -> void:
 		&"gameplay/hit_pause": true,
 		# Milestone 20 step 4: Particles.
 		&"interface/particles": SettingsScript.PARTICLES_FULL,
-		# Milestone 20 step 5: the Dungeon light.
-		&"interface/light": SettingsScript.LIGHT_FULL,
 		# Milestone 20 step 7 (UI_DESIGN 32.8): the Music and Ambience volumes.
 		&"audio/music": 80, &"audio/ambience": 70,
 		# Milestone 21 step 1 (UI_DESIGN 33.9): Interface motion.
 		&"interface/motion": SettingsScript.MOTION_FULL,
 		# Milestone 21 step 4 (UI_DESIGN 33.9): Blood.
 		&"interface/blood": SettingsScript.BLOOD_FULL,
+		# BE phase C5 (GDD §15.8): Creature plates, Quest tracker, Auto-pickup, Confirm long rests; Dungeon light and
+		# Confirm descending are retired (RETIRED).
+		&"interface/creature_plates": SettingsScript.PLATES_ON, &"interface/quest_tracker": true,
+		&"gameplay/auto_pickup": SettingsScript.AUTO_PICKUP_ALL, &"gameplay/confirm_long_rests": true,
 	}
 	assert_eq(SettingsScript.DEFAULTS.size(), expected.size(), "no key more, no key less")
 	for key: StringName in expected:
@@ -109,11 +111,11 @@ func test_numbers_are_clamped_to_their_range() -> void:
 	settings.set_value(SettingsScript.TOOLTIP_DELAY, NAN)
 	assert_eq(settings.get_value(SettingsScript.TOOLTIP_DELAY), SettingsScript.TOOLTIP_NORMAL, "NaN is refused")
 	var file := ConfigFile.new()
-	file.set_value("gameplay", "confirm_descend", 7)
+	file.set_value("gameplay", "auto_pickup", 7)
 	file.set_value("interface", "tooltip_delay", 99.0)
 	assert_eq(file.save(path), OK)
 	var reloaded := _instance()
-	assert_eq(reloaded.get_value(SettingsScript.CONFIRM_DESCEND), SettingsScript.CONFIRM_DESCEND_ALWAYS,
+	assert_eq(reloaded.get_value(SettingsScript.AUTO_PICKUP), SettingsScript.AUTO_PICKUP_ALL,
 			"a hand-edited value is clamped when read")
 	assert_eq(reloaded.get_value(SettingsScript.TOOLTIP_DELAY), 5.0)
 	reloaded.free()
@@ -279,3 +281,13 @@ func test_a_damaged_file_falls_back_to_the_defaults() -> void:
 func test_the_autoload_reads_its_file() -> void:
 	assert_eq(Settings.file_path, Settings.FILE_PATH)
 	assert_true(Settings.get_value(Settings.UI_SCALE) is int)
+
+
+func test_retired_keys_still_answer_their_readers() -> void:
+	# BE phase C5 (GDD §15.8 "Dropped DD keys"): no row, no default of their own, but their readers get a value.
+	assert_false(SettingsScript.DEFAULTS.has(SettingsScript.LIGHT))
+	assert_false(SettingsScript.DEFAULTS.has(SettingsScript.CONFIRM_DESCEND))
+	assert_eq(settings.get_value(SettingsScript.LIGHT), SettingsScript.LIGHT_FULL)
+	assert_eq(settings.get_value(SettingsScript.CONFIRM_DESCEND), SettingsScript.CONFIRM_DESCEND_LOOT)
+	settings.set_value(SettingsScript.LIGHT, SettingsScript.LIGHT_OFF)
+	assert_eq(settings.get_value(SettingsScript.LIGHT), SettingsScript.LIGHT_OFF, "a stored value still reads back")

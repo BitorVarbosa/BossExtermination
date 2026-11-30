@@ -949,7 +949,7 @@ func _goblin_row(_s: ShotSession, d: ShotDungeon, count: int) -> Vector2i:
 
 
 # The context of the dungeon scene the state built (the stage's first child).
-func _context(s: ShotSession) -> DungeonContext:
+func _context(s: ShotSession) -> WorldContext:
 	var scene := s.stage.get_child(0) as WorldScene if s.stage.get_child_count() > 0 else null
 	return scene.context if scene != null else null
 

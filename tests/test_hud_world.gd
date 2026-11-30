@@ -401,8 +401,8 @@ func test_960x504_every_window_in_turn_leaves_the_sidebar_and_the_hero_in_the_fr
 	assert_eq(tree.root.get_visible_rect().size, Vector2(960, 504), "the logical canvas is 960×504")
 	var hud := _hud()
 	assert_eq(hud.sidebar_rect(), Rect2(720, 0, 240, 504))
-	assert_eq(hud.sidebar().log_view().get_global_rect().size.y, 504.0 - 42.0 - 289.0, "the log to H - 42 (3.3)")
-	assert_eq(hud.sidebar().log_view().visible_lines(), 11)
+	assert_eq(hud.sidebar().log_view().get_global_rect().size.y, 504.0 - 42.0 - 305.0, "the log to H - 42 (GDD §15.2 H16)")
+	assert_eq(hud.sidebar().log_view().visible_lines(), 10)
 	var windows := _stage.ctx.windows
 	var goblin := _stage.spawn(&"enemy.goblin", _stage.hero().cell + Vector2i(2, 0))
 	var openers: Array[Callable] = [

@@ -24,9 +24,9 @@ const GROUPS: Array[Dictionary] = [
 	{"id": &"movement", "title": "Movement",
 		"actions": [&"move_n", &"move_ne", &"move_e", &"move_se", &"move_s", &"move_sw", &"move_w", &"move_nw"]},
 	{"id": &"actions", "title": "Actions",
-		"actions": [&"wait", &"rest", &"interact", &"pick_up", &"descend", &"leave", &"toggle_danger"]},
+		"actions": [&"wait", &"rest", &"interact", &"pick_up", &"travel_flag", &"toggle_danger"]},
 	{"id": &"items", "title": "Items",
-		"actions": [&"quaff", &"read", &"apply", &"wear", &"take_off", &"drop"]},
+		"actions": [&"quaff", &"read", &"wear", &"take_off", &"drop"]},
 	{"id": &"hotbar", "title": "Hotbar",
 		"actions": [&"hotbar_1", &"hotbar_2", &"hotbar_3", &"hotbar_4", &"hotbar_5", &"hotbar_6", &"hotbar_7",
 				&"hotbar_8", &"hotbar_9", &"assign_1", &"assign_2", &"assign_3", &"assign_4", &"assign_5",
@@ -34,17 +34,19 @@ const GROUPS: Array[Dictionary] = [
 	{"id": &"targeting", "title": "Targeting and look",
 		"actions": [&"look", &"inspect", &"cycle_target", &"cycle_target_back", &"confirm", &"step_back"]},
 	{"id": &"windows", "title": "Windows",
-		"actions": [&"toggle_bag", &"toggle_character", &"toggle_skills", &"toggle_map", &"toggle_messages",
-				&"toggle_help", &"next_tab", &"prev_tab", &"item_menu", &"slot_drop", &"slot_split", &"list_sort",
-				&"fullscreen"]},
-	# BE phase A3 removed the Party group (orders, members, wait for the party, tame) and Sneak.
+		"actions": [&"toggle_bag", &"toggle_character", &"toggle_skills", &"toggle_quests", &"toggle_map",
+				&"toggle_messages", &"toggle_help", &"next_tab", &"prev_tab", &"item_menu", &"slot_drop", &"slot_split",
+				&"list_sort", &"fullscreen"]},
+	# BE phase A3 removed the Party group (orders, members, wait for the party, tame) and Sneak. BE phase C5 (GDD §4.7):
+	# DD's descend and leave keys went with the floors, apply (wands) is unbound; the flag's travel (>) and the Quest
+	# log (L) are BE's. An action the InputMap does not define yet is left out (all_actions).
 ]
 
 ## Human names (sentence case, DECISIONS C4).
 const NAMES := {
 	&"move_n": "Move north", &"move_ne": "Move north-east", &"move_e": "Move east", &"move_se": "Move south-east",
 	&"move_s": "Move south", &"move_sw": "Move south-west", &"move_w": "Move west", &"move_nw": "Move north-west",
-	&"wait": "Wait a turn", &"rest": "Rest until mana is full", &"interact": "Interact", &"pick_up": "Pick up",
+	&"wait": "Wait a turn", &"rest": "Rest until full", &"interact": "Interact", &"pick_up": "Pick up",
 	&"descend": "Go down the stairs", &"leave": "Leave by the exit door", &"toggle_danger": "Danger map",
 	&"quaff": "Drink or eat", &"read": "Read", &"apply": "Apply a wand", &"wear": "Wear or wield",
 	&"take_off": "Take off", &"drop": "Drop",
@@ -58,6 +60,7 @@ const NAMES := {
 	&"confirm": "Confirm", &"step_back": "Step back",
 	&"toggle_bag": "Bag", &"toggle_character": "Stats", &"toggle_skills": "Skills", &"toggle_map": "Map",
 	&"toggle_messages": "Messages", &"toggle_help": "Help", &"next_tab": "Next tab", &"prev_tab": "Previous tab",
+	&"travel_flag": "Travel to the flag", &"toggle_quests": "Quest log",
 	&"item_menu": "Item or hotbar menu", &"slot_drop": "Drop from a slot", &"slot_split": "Split a stack",
 	&"list_sort": "Sort", &"fullscreen": "Fullscreen",
 }
@@ -89,6 +92,7 @@ const CONTEXTS := {
 	&"next_tab": CONTEXT_WINDOWS, &"prev_tab": CONTEXT_WINDOWS, &"item_menu": CONTEXT_WORLD | CONTEXT_WINDOWS,
 	&"slot_drop": CONTEXT_WINDOWS, &"slot_split": CONTEXT_WINDOWS, &"list_sort": CONTEXT_WINDOWS,
 	&"fullscreen": CONTEXT_ALL,
+	&"travel_flag": CONTEXT_WORLD, &"toggle_quests": CONTEXT_WORLD | CONTEXT_WINDOWS,
 }
 
 ## The vi key of each move action (UI_DESIGN 4.6: h j k l y u b n).
@@ -101,11 +105,20 @@ const VI_KEYS := {
 const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_F1]
 
 
-## Every action of [constant GROUPS], in order.
+## Every action of [constant GROUPS] the InputMap defines, in order (BE phase C5: an action BE adds to the catalogue
+## appears once the project binds it, tools/dev/write_project_input.gd).
 static func all_actions() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for group: Dictionary in GROUPS:
-		for action: StringName in group["actions"]:
+		out.append_array(group_actions(group))
+	return out
+
+
+## BE phase C5: the actions of [param group] (a [constant GROUPS] entry) the InputMap defines, in order.
+static func group_actions(group: Dictionary) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for action: StringName in group["actions"]:
+		if InputMap.has_action(action):
 			out.append(action)
 	return out
 

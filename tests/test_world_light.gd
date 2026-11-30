@@ -206,15 +206,17 @@ func test_the_floor_curtain_wipes_from_the_hero() -> void:
 	assert_eq(world.void_amount(), 0.0)
 
 
-func test_app_fades_wear_the_wipe() -> void:
-	var rect := App.get_node_or_null(^"FadeLayer/Fade") as ColorRect
-	assert_not_null(rect)
-	if rect == null:
+# BE phase C5 (GDD §16.12): App's scene changes run the Hunter's Curtain instead of DD's dithered wipe (ARCHITECTURE
+# §39.6), on the topmost layer; the wipe shader stays for the world's own void fades (above).
+func test_app_scene_changes_run_the_hunters_curtain() -> void:
+	var curtain := App.curtain()
+	assert_not_null(curtain, "App owns the Hunter's Curtain")
+	if curtain == null:
 		return
-	var material := rect.material as ShaderMaterial
-	assert_not_null(material, "the scene fades are a dithered wipe (ARCHITECTURE §39.6)")
-	if material != null:
-		assert_eq(material.shader.resource_path, App.WIPE_SHADER_PATH)
+	var layer := curtain.get_parent() as CanvasLayer
+	assert_true(layer != null and layer.layer == App.CURTAIN_LAYER, "above every other layer")
+	assert_null(App.get_node_or_null(^"FadeLayer/Fade"), "DD's fade rect is gone")
+	assert_true(ResourceLoader.exists(App.WIPE_SHADER_PATH), "the wipe shader stays for the void fades")
 
 
 # --- The replay ------------------------------------------------------------------------------------------------------

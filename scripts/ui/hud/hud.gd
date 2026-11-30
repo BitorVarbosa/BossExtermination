@@ -1,53 +1,53 @@
 class_name Hud
 extends CanvasLayer
-## The dungeon HUD on CanvasLayer 10 (UI_DESIGN 2.3, 2.4, 3; ARCHITECTURE §10.2): the 240-px sidebar (S1-S18) and the
-## map-area elements (floor banner, feature chip, edge arrows, target card, and the world drop zone: M4's DropZone)
-## placed from the free rect. It shows the replayed picture, not the simulation: values change on
-## ReplayPlayer.event_played and are reconciled to the run once the replay has caught up; free commands refresh it at
-## once. Root of scenes/ui/hud/hud.tscn, instanced by dungeon.tscn as Hud. Every control is FOCUS_NONE.
+## The in-run HUD on CanvasLayer 10 (GDD §15.1-15.3; DD UI_DESIGN 2.3, 2.4, 3): the 240-px sidebar (H1-H17) and the
+## map-area HUD placed from the free rect: the objective tracker (top-left), the boss bar (top-centre), the banners,
+## the feature chip, the edge arrows, the target card, the corruption's ripple and vignette, and the world drop zone.
+## It shows the replayed picture, not the simulation: values change on ReplayPlayer.event_played and are reconciled to
+## the run once the replay has caught up; free commands refresh it at once. Root of scenes/ui/hud/hud.tscn, instanced
+## by world.tscn as Hud. Every control is FOCUS_NONE.
 ##
-## The replayed picture (FILE_MANIFEST contract 6): the hero's HP and mana follow the replayed HP and MANA events, the
-## conditions row the CONDITIONS events, the log the LOG events (alert lines of enemies the replay does not show are
-## dropped; a bag-full line is toasted as well, 4.9), the hero's PICKUP events play the pickup or coin cue (8.6), the
-## XP bar and the level line the "+N XP" popups and LEVEL_UP beats (4.22); the turn counter and the hotbar
-## cooldowns move on when a round's replay ends; everything is reconciled to the simulation when the replay has caught
-## up (ReplayPlayer.caught_up), and the In-view list and the threat parts also at each batch's end while more batches
-## wait (a chained walk never catches up until it stops). Free commands (RunSession.message_logged, profile_changed at
-## idle, bag changes at idle) show at once. Without a replay (tests, tools) the HUD refreshes on every round_resolved.
+## The replayed picture (DD's contract 6): the hero's HP and pool follow the replayed HP and MANA events, the
+## conditions row the CONDITIONS events, the log the LOG events (alert lines of creatures the replay does not show are
+## dropped; a bag-full line is toasted as well), the XP bar and the level line the "+N XP" popups and LEVEL_UP beats;
+## the turn counter, the corruption bar and the hotbar cooldowns move on when a round's replay ends; everything is
+## reconciled to the simulation when the replay has caught up. Free commands (RunSession.message_logged, the hunt's
+## WorldSession.announced, profile_changed at idle, bag changes at idle) show at once. Without a replay (tests, tools)
+## the HUD refreshes on every round_resolved.
 ##
-## Addition (milestone 20 step 4; DECISIONS JU11; ARCHITECTURE §39.5; UI_DESIGN 32.6): flights to the HUD. The HUD
-## lends the world its targets ([method fly_target]: the gold row, the Bag button, the XP bar). While the replay's
-## coins or XP orbs fly (ReplayPlayer.flight_started), the gold row and the XP bar keep showing the value without
-## them; when they land (flight_landed) the gold row counts up, the XP bar fills and its numbers count, an item's
-## landing bumps the Bag button. The run already holds the true values (a save or a quit never waits), shown_state()
-## keeps the replay's picture, and every value still in the air is shown at the latest when the next batch starts.
+## BE phase C3: the hunt's ANNOUNCE events (the stage, the warnings, a region, Lair Intel, quests, the boss's moments)
+## become banners, toasts and motion through HuntMoments; a level-up shows GDD §16.7's toast and each new ability's
+## toast "You learned Charge! — slot 2" with its icon flying from the hero to its hotbar slot (HudFlights, layer 11);
+## the hunt's colour is set at bind (UiPalette.set_hunt). Flights to the HUD (DD milestone 20 step 4): the gold row
+## and the XP bar wait for the replay's coins and XP orbs ([method fly_target]).
 
-## Proposed addition: The sidebar's width (UI_DESIGN 2.3).
+## The sidebar's width (GDD §15.2).
 const SIDEBAR_WIDTH := 240
-## Proposed addition: The feature chip's distance from the canvas bottom.
+## The feature chip's distance from the canvas bottom.
 const CHIP_BOTTOM := 8
-## Proposed addition: The bottom toast's distance from the canvas bottom with the feature chip showing (H - 37).
+## The bottom toast's distance from the canvas bottom with the feature chip showing (H - 37).
 const TOAST_BOTTOM_CHIP := 37
-## Proposed addition: The bottom toast's distance from the canvas bottom without the chip (H - 16).
+## The bottom toast's distance from the canvas bottom without the chip (H - 16).
 const TOAST_BOTTOM := 16
-## Proposed addition: Below this free-rect width toasts centre in the map area (3.4): a toast is at least
-## ToastStack.MIN_WIDTH (120) wide with 8 px on each side. A free rect at least this wide keeps them, narrower toasts
-## wrapping, so they never cover a docked window (wave 5: 240 put them over the Character window at 800×450).
+## Below this free-rect width toasts centre in the map area: a toast is at least ToastStack.MIN_WIDTH (120) wide with
+## 8 px on each side.
 const TOAST_MIN_FREE := 136
-## Addition: In the map-area fallback, the bottom toast's lowest edge (H - 4), used to clear the docked windows.
+## In the map-area fallback, the bottom toast's lowest edge (H - 4), used to clear the docked windows.
 const TOAST_BOTTOM_LOW := 4
-## Addition: The room the map-area fallback keeps under the lowest docked window when the canvas allows it: a 4-px gap
-## and three one-line toasts (21 px each) with their two 4-px gaps.
+## The room the map-area fallback keeps under the lowest docked window when the canvas allows it: a 4-px gap and three
+## one-line toasts (21 px each) with their two 4-px gaps.
 const TOAST_ROOM := 75
-## Proposed addition: The look-mode caption (7.12), built from the live keys.
+## The look-mode caption, built from the live keys.
 const LOOK_CAPTION := "Look%s%s next%s%s details%s%s go%sEsc done"
-## Proposed addition: The look-mode caption that fits the 224-px caption row with the default keys ("LOOK · TAB NEXT
-## · V INFO · ENTER GO · ESC", 205 px in the micro font; 7.12's own wording is 248 px and lost "ESC DONE").
+## The look-mode caption that fits the 224-px caption row with the default keys.
 const LOOK_CAPTION_SHORT := "Look%s%s next%s%s info%s%s go%sEsc"
-## Proposed addition: The shortest look-mode caption (long rebound keys): LOOK_CAPTION_SHORT without "LOOK · ".
+## The shortest look-mode caption (long rebound keys): LOOK_CAPTION_SHORT without "LOOK · ".
 const LOOK_CAPTION_KEYS := "%s next%s%s info%s%s go%sEsc"
+## BE phase C3 (GDD §16.7): the level-up toasts, auto-assign on and off.
+const LEVEL_UP_AUTO := "Level %d!%s"
+const LEVEL_UP_POINTS := "Level %d! %s to spend (%s)"
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _free_rect: Rect2 = Rect2()
 var _free_is_map: bool = true
 var _shown_round: int = 0
@@ -62,6 +62,7 @@ var _hovered_slot: int = -1
 var _known_skills: Dictionary[String, bool] = {}
 var _view_cells: Rect2 = Rect2()
 var _feature: Dictionary = {}
+var _hunt: bool = false
 
 @onready var _root: Control = %Root
 @onready var _map_area: Control = %MapArea
@@ -72,12 +73,17 @@ var _feature: Dictionary = {}
 @onready var _chip: FeatureChip = %FeatureChip
 @onready var _sidebar: Sidebar = %Sidebar
 @onready var _tips: Tips = %Tips
-# Addition (DECISIONS JU9): the low-health heartbeat, made on first use.
+@onready var _objectives: ObjectiveTracker = %ObjectiveTracker
+@onready var _boss_bar: BossBar = %BossBar
+@onready var _corruption_fx: CorruptionFx = %CorruptionFx
+# The low-health heartbeat, made on first use.
 var _heartbeat: HeartbeatLoop = null
-# Addition (DECISIONS JU11): the flights to the HUD still in the air, by flight id ({"kind", "amount", "held"}), and
-# the XP they hold back from the bar.
+# The flights to the HUD still in the air, by flight id ({"kind", "amount", "held"}), and the XP they hold back.
 var _flights: Dictionary[int, Dictionary] = {}
 var _held_xp: int = 0
+# BE phase C3: the HUD's own flights (layer 11) and the hunt's moments.
+var _hud_flights: HudFlights = null
+var _moments: HuntMoments = null
 
 
 func _ready() -> void:
@@ -89,6 +95,10 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_canvas_resized)
 	if not Settings.changed.is_connected(_on_setting_changed):
 		Settings.changed.connect(_on_setting_changed)
+	_hud_flights = HudFlights.new()
+	_hud_flights.name = "HudFlights"
+	add_child(_hud_flights)
+	_moments = HuntMoments.new(self)
 	_free_rect = map_area_rect()
 
 
@@ -100,12 +110,14 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	_update_view_rect()
+	# GDD §15.3: banners wait under exclusive windows (the World Map, the POI dialogs) and modals.
+	_banner.set_blocked(Overlay.has_modal() or _exclusive_open())
 
 
-## Proposed: Binds every part and connects to what the HUD follows: ReplayPlayer (event_played, batch_finished,
-## busy_changed, floor_entered), RunSession (message_logged, profile_changed), Targeting, LookMode,
-## PlayerInput (buffer_changed) and Travel (status_changed). WorldScene calls it after RunSession.start().
-func bind(ctx: DungeonContext) -> void:
+## Binds every part and connects to what the HUD follows: ReplayPlayer (event_played, batch_finished, busy_changed),
+## the run (message_logged, profile_changed; a hunt's announced), Targeting, LookMode, PlayerInput (buffer_changed)
+## and Travel (status_changed). WorldScene calls it after the run's start.
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx == null or ctx.run == null:
 		return
@@ -117,6 +129,12 @@ func bind(ctx: DungeonContext) -> void:
 		ctx.hotbar = HotbarModel.new()
 		ctx.hotbar.load_from(ctx.run.profile, ctx.run)
 	ctx.hotbar.bind_profile(ctx.run.profile)
+	var session := HuntStatus.session_of(ctx.run)
+	_hunt = session != null
+	if session != null:
+		# GDD §15.1: every boss fill, chip, stripe and marker reads the hunt's colour.
+		UiPalette.set_hunt(session.boss_def.color)
+		_link(session.announced, _on_announced)
 	_sync_shown_from_run()
 	var run := ctx.run
 	_link(run.message_logged, _on_message_logged)
@@ -130,17 +148,16 @@ func bind(ctx: DungeonContext) -> void:
 		_link(ctx.replay.caught_up, refresh)
 		_link(ctx.replay.floor_entered, _on_floor_entered)
 		_link(ctx.replay.busy_changed, _on_busy_changed)
-		# Milestone 20 step 4 (DECISIONS JU11): the flights to the HUD.
 		_link(ctx.replay.flight_started, _on_flight_started)
 		_link(ctx.replay.flight_landed, _on_flight_landed)
 	else:
 		_link(run.round_resolved, _on_round_resolved_without_replay)
-	# Milestone 20 step 3 (DECISIONS JU9): the low-health vignette breathes with the heartbeat.
+	# The low-health vignette breathes with the heartbeat.
 	if ctx.world != null and is_instance_valid(ctx.world) and ctx.world.screen_fx() != null:
 		var screen := ctx.world.screen_fx()
 		_link(heartbeat().rate_changed, screen.set_low_health)
 		_link(heartbeat().beat_played, screen.breathe)
-	# Milestone 20 step 4 (DECISIONS JU11): the world's flights land on the HUD's targets.
+	# The world's flights land on the HUD's targets.
 	if ctx.world != null and is_instance_valid(ctx.world):
 		ctx.world.set_fly_targets(fly_target)
 	if ctx.targeting != null:
@@ -159,6 +176,10 @@ func bind(ctx: DungeonContext) -> void:
 	_sidebar.bind(ctx)
 	_edge_arrows.bind(ctx)
 	_target_card.bind(ctx)
+	_objectives.bind(ctx)
+	_boss_bar.bind(ctx)
+	_moments.bind(ctx)
+	_corruption_fx.set_vignette(session != null and session.clock != null and session.clock.warning_level >= 2)
 	_link(_sidebar.hotbar().slot_hovered, _on_slot_hovered)
 	_link(_sidebar.in_view().row_clicked, _on_row_clicked)
 	_link(_sidebar.in_view().row_double_clicked, _on_row_double_clicked)
@@ -166,6 +187,12 @@ func bind(ctx: DungeonContext) -> void:
 	_link(_sidebar.minimap().map_requested, _on_command.bind(CommandButtons.COMMAND_MAP))
 	_link(_sidebar.log_view().messages_requested, _on_messages_requested)
 	_link(_sidebar.commands().command_pressed, _on_command)
+	_link(_sidebar.boss_tracker().map_requested, _on_command.bind(CommandButtons.COMMAND_MAP))
+	_link(_sidebar.boss_tracker().quests_requested, _on_command.bind(CommandButtons.COMMAND_QUESTS))
+	_link(_sidebar.boss_tracker().details_requested, _on_boss_details)
+	_link(_objectives.quests_requested, _on_command.bind(CommandButtons.COMMAND_QUESTS))
+	_link(_objectives.map_requested, _on_objective_map)
+	_link(_objectives.quest_requested, _on_objective_quest)
 	_remember_skills(false)
 	_tips.bind(ctx)
 	if _free_is_map:
@@ -175,8 +202,8 @@ func bind(ctx: DungeonContext) -> void:
 	_update_caption()
 
 
-## Proposed: Places the floor banner, the feature chip, the toasts (Overlay.set_toast_region) and the edge arrows in
-## [param rect] (canvas coordinates) and keeps the Overlay's modal region on the map area (UI_DESIGN 2.3, 3.4).
+## Places the banners, the feature chip, the toasts (Overlay.set_toast_region), the objective tracker, the boss bar and
+## the edge arrows in [param rect] (canvas coordinates) and keeps the Overlay's modal region on the map area.
 func set_free_rect(rect: Rect2) -> void:
 	_free_rect = rect if rect.has_area() else map_area_rect()
 	_free_is_map = _free_rect.is_equal_approx(map_area_rect())
@@ -184,90 +211,116 @@ func set_free_rect(rect: Rect2) -> void:
 	_place_map_elements()
 
 
-## Proposed addition: The free rect in use (canvas coordinates).
+## The free rect in use (canvas coordinates).
 func free_rect() -> Rect2:
 	return _free_rect
 
 
-## Proposed: The full-height Control left of the sidebar (offset_right -240) that map-area elements anchor to.
+## The full-height Control left of the sidebar (offset_right -240) that map-area elements anchor to.
 func map_area() -> Control:
 	return _map_area
 
 
-## Proposed: The map area in canvas coordinates.
+## The map area in canvas coordinates.
 func map_area_rect() -> Rect2:
 	if _map_area == null or not _map_area.is_inside_tree():
 		return Rect2()
 	return _map_area.get_global_rect()
 
 
-## Proposed: The sidebar in canvas coordinates (tooltip frames, world tooltips' bounds).
+## The sidebar in canvas coordinates (tooltip frames, world tooltips' bounds).
 func sidebar_rect() -> Rect2:
 	if _sidebar == null or not _sidebar.is_inside_tree():
 		return Rect2()
 	return _sidebar.get_global_rect()
 
 
-## Proposed: The hotbar (WorldInput activates its slots; Targeting reads them for quick cast).
+## The hotbar (WorldInput activates its slots; Targeting reads them for quick cast).
 func hotbar() -> Hotbar:
 	return _sidebar.hotbar() if _sidebar != null else null
 
 
-## Proposed: The In-view list (its order is the Tab order).
+## The In-view list (its order is the Tab order).
 func in_view() -> InViewList:
 	return _sidebar.in_view() if _sidebar != null else null
 
 
-## Proposed: The feature chip (Travel and WorldInput show their status in it).
+## The feature chip (Travel and WorldInput show their status in it).
 func feature_chip() -> FeatureChip:
 	return _chip
 
 
-## Proposed: The one-time tips (WorldScene puts it in the context).
+## The one-time tips (WorldScene puts it in the context).
 func tips() -> Tips:
 	return _tips
 
 
-## Proposed addition: The sidebar (tests, captures).
+## The sidebar (tests, captures).
 func sidebar() -> Sidebar:
 	return _sidebar
 
 
-## Proposed addition: The floor banner (tests, captures).
+## The banners (DD's name: tests, captures, tools).
 func floor_banner() -> FloorBanner:
 	return _banner
 
 
-## Proposed addition: The target card (tests, captures).
+## The target card (tests, captures).
 func target_card() -> TargetCard:
 	return _target_card
 
 
-## Proposed addition: The edge arrows (tests, captures).
+## The edge arrows (tests, captures).
 func edge_arrows() -> EdgeArrows:
 	return _edge_arrows
 
 
-## Proposed addition: The world drop zone (tests).
+## The world drop zone (tests).
 func drop_zone() -> DropZone:
 	return _drop_zone
 
 
-## Proposed addition: What the sidebar shows now (the replayed picture): level, xp, xp_next, round (the round counter
-## the screen shows), turn (the same counter, S6), floor (0-based) and log_round (the round a log line that is not
-## replayed is written under: the shown round, or the newest line's when a replay has already written lines of the
-## round it plays, so a refusal during a replay never reads as older than the lines above it).
+## BE phase C3: the objective tracker (tests, captures).
+func objective_tracker() -> ObjectiveTracker:
+	return _objectives
+
+
+## BE phase C3: the boss bar (tests, captures).
+func boss_bar() -> BossBar:
+	return _boss_bar
+
+
+## BE phase C3: the corruption's ripple and vignette (tests, captures).
+func corruption_fx() -> CorruptionFx:
+	return _corruption_fx
+
+
+## BE phase C3: the HUD's own flights (tests).
+func hud_flights() -> HudFlights:
+	return _hud_flights
+
+
+## BE phase C3: the boss tracker (WorldInput's V over it).
+func boss_tracker() -> BossTracker:
+	return _sidebar.boss_tracker() if _sidebar != null else null
+
+
+## What the sidebar shows now (the replayed picture): level, xp, xp_next, round (the round counter the screen shows),
+## turn (the same counter), floor (0-based) and log_round (the round a log line that is not replayed is written under).
 func shown_state() -> Dictionary:
 	var xp_next := 0
-	if _ctx != null and _ctx.run != null and _ctx.run.game != null and _ctx.run.game.progression != null \
-			and _ctx.run.game.progression.level_curve != null:
-		xp_next = _ctx.run.game.progression.level_curve.xp_for_next(_shown_level)
+	if _ctx != null and _ctx.run != null:
+		if _ctx.run.experience != null:
+			xp_next = _ctx.run.experience.xp_for_next()
+		elif _ctx.run.game != null and _ctx.run.game.progression != null \
+				and _ctx.run.game.progression.level_curve != null:
+			xp_next = _ctx.run.game.progression.level_curve.xp_for_next(_shown_level)
 	return {"level": _shown_level, "xp": _shown_xp, "xp_next": xp_next, "round": _shown_round,
 			"turn": _shown_round, "floor": _shown_floor, "log_round": log_round()}
 
 
-## Proposed addition: The round a log line that is not replayed (a free command's, a refusal, a tip) is written under:
-## the shown round, or the newest line's round when the replay has already written lines of the round it plays.
+## The round a log line that is not replayed (a free command's, a refusal, a tip) is written under: the shown round, or
+## the newest line's round when the replay has already written lines of the round it plays.
 func log_round() -> int:
 	var round_index := _shown_round
 	if _ctx != null and _ctx.messages != null:
@@ -275,26 +328,33 @@ func log_round() -> int:
 	return round_index
 
 
-## Proposed: Shows the floor banner (WorldScene at run start; the replay's floor_entered after a descent).
+## The arena run's banner (DD's floor banner; a hunt shows THE HUNT BEGINS from its opening batch instead).
 func show_floor_banner() -> void:
-	if _ctx == null or _ctx.run == null:
+	if _ctx == null or _ctx.run == null or _hunt:
 		return
 	_banner.place(_free_rect, map_area_rect())
 	_banner.show_floor(_ctx.run)
 
 
-## Addition (milestone 22 step 3, DECISIONS LV15; UI_DESIGN 34.4): the current floor's boss's banner (FloorBanner.
-## show_boss: "BOSS", its name, "Lv 50 · its powers"), at the beat of its first sight's line.
+## The boss's first-sight banner from the hunt (the replay shows it from the boss_seen ANNOUNCE; kept for the tools).
 func show_boss_banner() -> void:
-	if _ctx == null or _ctx.run == null or _ctx.run.current_floor == null or _ctx.run.current_floor.boss == null:
+	var session := HuntStatus.session_of(_ctx.run) if _ctx != null else null
+	if session == null or session.boss_def == null:
 		return
-	var room := _ctx.run.current_floor.boss
 	_banner.place(_free_rect, map_area_rect())
-	_banner.show_boss(room.boss_name(), room.level, room.power_names())
+	_banner.show_banner(FloorBanner.KIND_BOSS, {"kicker": FloorBanner.BOSS_TEXT, "title": session.boss_def.full_name(),
+			"sub": "Lv %d" % session.boss_def.level_for(session.mode), "hunt": true})
 
 
-## Addition (DECISIONS JU9; ARCHITECTURE §39.3): the low-health heartbeat, which follows the hero's health as the HUD
-## shows it (made on first use).
+## GDD §2 S5, §16.12 "Run start": the HUD's arrival. The sidebar slides in from the right (S13), then the map-area
+## HUD springs in: the tracker rows from the left 0.05 s apart and the minimap with the tooltip's pop (S11).
+func play_arrival() -> void:
+	_sidebar.play_intro()
+	_objectives.play_intro()
+	_sidebar.minimap().pop()
+
+
+## The low-health heartbeat, which follows the hero's health as the HUD shows it (made on first use).
 func heartbeat() -> HeartbeatLoop:
 	if _heartbeat == null:
 		_heartbeat = HeartbeatLoop.new()
@@ -303,7 +363,7 @@ func heartbeat() -> HeartbeatLoop:
 	return _heartbeat
 
 
-## Proposed: Reconciles every part to the run state.
+## Reconciles every part to the run state.
 func refresh() -> void:
 	if _ctx == null or _ctx.run == null:
 		return
@@ -325,13 +385,34 @@ func refresh() -> void:
 	_remember_skills(true)
 	_refresh_badges()
 	_update_feature()
+	refresh_hunt(false)
 	_edge_arrows.refresh(_free_rect)
 	_tips.check_state(_sidebar.in_view().entity_ids().size())
 	_update_caption()
 
 
-## Proposed: The MP bar's cost ghost (S9) for a skill, or the wand of [param stack_uid], hovered outside the hotbar (a
-## Skills-tab row; the hotbar and targeting drive it themselves).
+## BE phase C3: the hunt's parts from the session: the boss tracker (with [param animate], a gate change pops its chip,
+## an Intel or counter change hops it and pings its well), the objective tracker, the boss bar and the corruption bar.
+func refresh_hunt(animate: bool) -> void:
+	if not _hunt or _ctx == null or _ctx.run == null:
+		return
+	_sidebar.boss_tracker().refresh(animate)
+	_objectives.refresh(animate)
+	_boss_bar.refresh()
+	_sidebar.refresh_clock(_shown_round)
+	_refresh_badges()
+	_place_map_elements()
+
+
+## The corruption bar's cost ghost (GDD §15.2 H1): the [param turns] a previewed travel path, map target or rest
+## would spend; 0 hides it.
+func set_turn_ghost(turns: int) -> void:
+	if _sidebar != null:
+		_sidebar.corruption().set_ghost(turns)
+
+
+## The pool bar's cost ghost for a skill, or the wand of [param stack_uid], hovered outside the hotbar (a Skills-tab
+## row; the hotbar and targeting drive it themselves).
 func preview_cost(skill: SkillDef, stack_uid: int = 0) -> void:
 	if _ctx == null or _ctx.run == null or _ctx.run.player == null or _aiming:
 		return
@@ -345,14 +426,14 @@ func preview_cost(skill: SkillDef, stack_uid: int = 0) -> void:
 	_show_cost(float(cost))
 
 
-## Proposed: The HP bar's heal preview (S8: "24 » 30" and the gain segment) for a hovered heal.
+## The HP bar's heal preview ("24 » 30" and the gain segment) for a hovered heal.
 func preview_heal(amount: int) -> void:
 	if _aiming:
 		return
 	_sidebar.vitals().set_heal_preview(float(maxi(amount, 0)))
 
 
-## Proposed: Removes the cost and heal previews.
+## Removes the cost and heal previews.
 func clear_previews() -> void:
 	if _sidebar != null:
 		_sidebar.vitals().clear_previews()
@@ -370,13 +451,11 @@ func _on_event_played(ev: VisualEvent) -> void:
 			if ev.entity_id != 0 and _ctx.replay != null and not _ctx.replay.shows_alert_of(ev.entity_id):
 				return
 			_ctx.messages.add(ev.text, ev.tag, _event_round())
-			# A bag result is a toast too (4.9, 4.21, G21): what a full bag left on the floor, after a step onto a pile
-			# (G22's auto-pickup, the main pickup path) or a chest's overflow, at the beat of its line.
+			# A bag result is a toast too: what a full bag left on the floor, at the beat of its line.
 			if is_bag_full_line(ev.text):
 				Overlay.toast(ev.text, &"warning")
-			# Milestone 22 step 3 (DECISIONS LV15; UI_DESIGN 34.4): the boss's first sight shows its banner.
-			if ev.boss:
-				show_boss_banner()
+		Enums.VisualKind.ANNOUNCE:
+			_moments.play(ev)
 		Enums.VisualKind.HP:
 			if ev.entity_id == hero_id:
 				_sidebar.vitals().set_health(ev.amount, ev.bar_maximum(), true)
@@ -384,6 +463,8 @@ func _on_event_played(ev: VisualEvent) -> void:
 				heartbeat().set_health(ev.amount, ev.bar_maximum())
 			else:
 				_sidebar.in_view().update_hp(ev.entity_id)
+				if ev.entity_id == _boss_bar.boss_id() and _boss_bar.is_showing():
+					_boss_bar.set_health(ev.amount, ev.bar_maximum(), true)
 		Enums.VisualKind.MANA:
 			if ev.entity_id == hero_id:
 				_sidebar.vitals().set_mana(ev.amount, ev.bar_maximum(), true)
@@ -391,7 +472,7 @@ func _on_event_played(ev: VisualEvent) -> void:
 			if ev.entity_id == hero_id and _ctx.run.player.conditions != null:
 				_sidebar.conditions().set_conditions(_ctx.run.player.conditions.instances())
 		Enums.VisualKind.LEVEL_UP:
-			# Only the hero's level-up moves the level line (DD: a guild member's was its own, ARCHITECTURE §20.6).
+			# Only the hero's level-up moves the level line.
 			if ev.entity_id == hero_id or ev.entity_id == 0:
 				_on_level_up(ev.int_value)
 		Enums.VisualKind.POPUP:
@@ -404,12 +485,17 @@ func _on_event_played(ev: VisualEvent) -> void:
 				Enums.VisualKind.OPEN:
 			_sidebar.minimap().refresh()
 		Enums.VisualKind.PICKUP:
-			# DECISIONS JU5 (ARCHITECTURE §39.3): the pickup's sound is the replay's (ReplayCues), at its beat.
+			# The pickup's sound is the replay's (ReplayCues), at its beat.
 			_sidebar.header().refresh()
 
 
+# A free command's ANNOUNCE (a rumor's Lair Intel toast): shown at once.
+func _on_announced(ev: VisualEvent) -> void:
+	_moments.play(ev)
+
+
 func _on_batch_started(batch: VisualBatch) -> void:
-	# DECISIONS JU11 (ARCHITECTURE §39.5): what still flies is shown at the latest when the next batch starts.
+	# What still flies is shown at the latest when the next batch starts.
 	_release_flights()
 	_batch = batch
 	_pending_level_ups = 0
@@ -430,6 +516,7 @@ func _on_batch_finished() -> void:
 	elif _ctx.run.turns != null:
 		_shown_round = _ctx.run.turns.round_index
 	_sidebar.header().set_turn(_shown_round)
+	_sidebar.refresh_clock(_shown_round)
 	_sidebar.hotbar().set_round(_shown_round)
 	_sidebar.hotbar().refresh()
 	_refresh_regen()
@@ -438,16 +525,14 @@ func _on_batch_finished() -> void:
 
 
 # The In-view list and the threat parts (the HP bar's threat stripe, the edge arrows and their threat chips) from the
-# simulation. caught_up refreshes them with everything else, but it waits for the whole queue and its trailing feedback:
-# during a chained walk (hold-to-walk, run, travel) a batch is always pending, so they follow each batch's end instead.
-# The vitals keep the replayed HP and mana until caught_up.
+# simulation, at each batch's end while more batches wait (a chained walk never catches up until it stops).
 func _refresh_threat_parts() -> void:
 	_sidebar.in_view().refresh()
 	_sidebar.vitals().set_threat(_incoming_threat())
 	_edge_arrows.refresh(_free_rect)
 
 
-# What the visible hostiles would deal if the hero waited (RunQueries.incoming_if_wait), 0 for a dead hero.
+# What the visible threats would deal if the hero waited (RunQueries.incoming_if_wait), 0 for a dead hero.
 func _incoming_threat() -> float:
 	var run := _ctx.run
 	var hero := run.player
@@ -456,6 +541,7 @@ func _incoming_threat() -> float:
 	return float(run.queries.incoming_if_wait().get("total", 0.0))
 
 
+# BE phase C3: the replay's floor_entered is never emitted on the island (C2); an arena run keeps DD's banner.
 func _on_floor_entered(floor_index: int) -> void:
 	_shown_floor = floor_index
 	_sidebar.header().refresh()
@@ -472,15 +558,17 @@ func _on_round_resolved_without_replay(_batch_done: VisualBatch) -> void:
 	refresh()
 
 
+# GDD §16.7 "HUD" and "Text": the XP bar fills and flashes, the level row flashes and hops, the toast (auto-assign on:
+# "Level 8! (Dexterity +1, Strength +1)"; off: "Level 8! 2 attribute points to spend (C)", STATS "+2"); then each
+# ability learned at that level: its toast and its icon's flight to its hotbar slot (a passive's to the SKILL button).
 func _on_level_up(level: int) -> void:
 	var run := _ctx.run
+	var before := _shown_level
 	_shown_level = level
 	_pending_level_ups = maxi(_pending_level_ups - 1, 0)
-	var curve: LevelCurve = run.game.progression.level_curve if run.game != null and run.game.progression != null \
-			else null
-	var at_max := curve != null and level >= curve.max_level
+	var at_max := run.experience != null and run.experience.is_max_level() and level == HeroProgress.level(run)
 	var next_xp := 0
-	var next_max := curve.xp_for_next(level) if curve != null else 1
+	var next_max := run.experience.xp_for_next() if run.experience != null and level == HeroProgress.level(run) else 1
 	if _pending_level_ups == 0 and level == HeroProgress.level(run):
 		next_xp = HeroProgress.xp(run)
 	_shown_xp = next_xp
@@ -489,15 +577,94 @@ func _on_level_up(level: int) -> void:
 	_sidebar.header().flash_level()
 	var points := HeroProgress.points(run)
 	_sidebar.commands().set_points_badge(points)
-	var key := UiFormat.action_text(&"toggle_character")
-	var line := "Level %d!" % level
+	HuntToasts.timed(level_up_text(level, points, _spent_text(level)), &"success", 2.5)
+	if _hunt:
+		_announce_abilities(before, level)
+
+
+## BE phase C3 (GDD §16.7): the level-up toast: "Level 8! (Dexterity +1, Strength +1)" with Auto-assign on
+## ([param spent] the points' part, "" for none), "Level 8! 2 attribute points to spend (C)" while [param points] wait.
+static func level_up_text(level: int, points: int, spent: String) -> String:
 	if points > 0:
-		line += " You have %s: press %s to spend it." % [UiFormat.count_noun(points, "attribute point"),
+		var key := UiFormat.action_text(&"toggle_character")
+		return LEVEL_UP_POINTS % [level, UiFormat.count_noun(points, "attribute point"),
 				key if not key.is_empty() else "C"]
-		if points > 1:
-			line = line.trim_suffix("it.") + "them."
-	# DECISIONS JU6 (ARCHITECTURE §39.3): the level-up's sound is the replay's jingle_level_up, at its beat.
-	Overlay.toast(line, &"success")
+	return LEVEL_UP_AUTO % [level, (" " + spent) if not spent.is_empty() else ""]
+
+
+# The points part of the level's log line ("(Dexterity +1, Strength +1)"), read from the batch's own line (LevelUp.line).
+func _spent_text(level: int) -> String:
+	if _batch == null:
+		return ""
+	var head := "You reach level %d." % level
+	for ev: VisualEvent in _batch.flattened():
+		if ev.kind == Enums.VisualKind.LOG and ev.text.begins_with(head):
+			var rest := ev.text.substr(head.length()).strip_edges()
+			if rest.begins_with("("):
+				return rest.substr(0, rest.find(")") + 1)
+	return ""
+
+
+# The abilities learned between [param from_level] and [param to_level]: their toasts and flights, 0.4 s apart.
+func _announce_abilities(from_level: int, to_level: int) -> void:
+	var session := HuntStatus.session_of(_ctx.run)
+	if session == null or session.character == null or session.hero_state == null:
+		return
+	for unlock: AbilityUnlock in AbilityBook.unlocked_between(session.character, from_level, to_level):
+		if unlock == null:
+			continue
+		var skill := unlock.skill
+		var slot := session.hero_state.slot_of(HeroState.KIND_SKILL, skill.id) if skill != null else -1
+		# LevelUp.toast: "You learned Charge! — slot 2" for an active, "You learned Second Wind!" for a passive.
+		HuntToasts.timed(LevelUp.toast(unlock, slot), &"info", HuntToasts.LEARNED_SECONDS)
+		HuntMoments.play_cue(&"ability_learned", &"level_up")
+		if skill != null:
+			_known_skills[String(skill.id)] = true
+		_fly_ability(unlock, slot)
+
+
+# The icon of [param unlock]: its skill's or its passive's.
+static func _unlock_icon(unlock: AbilityUnlock) -> Texture2D:
+	if unlock == null:
+		return null
+	if unlock.skill != null:
+		return unlock.skill.icon
+	return unlock.passive.icon if unlock.passive != null else null
+
+
+# GDD §16.7: the 32-px icon flies hero → its hotbar slot (0.45 s), which knocks 2 px and sparkles; a passive's flies to
+# the SKILL button, which wears NEW.
+func _fly_ability(unlock: AbilityUnlock, slot: int) -> void:
+	var icon := _unlock_icon(unlock)
+	var from := _hero_canvas_point()
+	if slot >= 0:
+		var slot_view := _sidebar.hotbar().slot_control(slot)
+		var to := slot_view.get_global_rect().get_center() if slot_view != null else from
+		_hud_flights.fly(icon, from, to, _land_on_slot.bind(slot))
+	else:
+		var button := _sidebar.commands().button(CommandButtons.COMMAND_SKILLS)
+		var to := button.get_global_rect().get_center() if button != null else from
+		_hud_flights.fly(icon, from, to, _land_on_skills)
+
+
+func _land_on_slot(slot: int) -> void:
+	var slot_view := _sidebar.hotbar().slot_control(slot)
+	if slot_view != null and slot_view.is_inside_tree():
+		UiMotion.knock(slot_view, 2)
+	_sidebar.hotbar().sparkle(slot)
+	_sidebar.commands().set_skill_new(true)
+
+
+func _land_on_skills() -> void:
+	_sidebar.commands().bump(CommandButtons.COMMAND_SKILLS)
+	_sidebar.commands().set_skill_new(true)
+
+
+# The hero's centre on the canvas (the flights' start), else the map area's centre.
+func _hero_canvas_point() -> Vector2:
+	if _ctx != null and _ctx.world != null and is_instance_valid(_ctx.world) and _ctx.run.player != null:
+		return _ctx.world.cell_canvas_rect(_ctx.run.player.cell).get_center()
+	return map_area_rect().get_center()
 
 
 func _on_xp_gained() -> void:
@@ -506,13 +673,12 @@ func _on_xp_gained() -> void:
 	_refresh_xp(true)
 
 
-# --- flights to the HUD (milestone 20 step 4; DECISIONS JU11; ARCHITECTURE §39.5; UI_DESIGN 32.6) -------------------
+# --- flights to the HUD (DD milestone 20 step 4) ---------------------------------------------------------------------
 
 
-## Addition (DECISIONS JU11; ARCHITECTURE §39.5): the canvas point a flight of [param kind] lands on: the middle of
-## the gold row's number (ReplayBursts.FLY_GOLD), the Bag button's centre (FLY_BAG) or the XP bar's centre (FLY_XP);
-## WorldView.NO_TARGET for another kind or while the sidebar is not shown. WorldView reads it through
-## set_fly_targets (Hud.bind).
+## The canvas point a flight of [param kind] lands on: the middle of the gold row's number (ReplayBursts.FLY_GOLD),
+## the BAG button's centre (FLY_BAG) or the XP bar's centre (FLY_XP); WorldView.NO_TARGET for another kind or while
+## the sidebar is not shown. WorldView reads it through set_fly_targets (Hud.bind).
 func fly_target(kind: StringName) -> Vector2:
 	if _sidebar == null or not _sidebar.is_inside_tree() or not _sidebar.is_visible_in_tree():
 		return WorldView.NO_TARGET
@@ -528,12 +694,12 @@ func fly_target(kind: StringName) -> Vector2:
 	return WorldView.NO_TARGET
 
 
-## Addition: the flights still in the air (tests, tools: the HUD shows the run's values once it is 0).
+## The flights still in the air (tests, tools: the HUD shows the run's values once it is 0).
 func flights_pending() -> int:
 	return _flights.size()
 
 
-## Addition: the XP the bar holds back for orbs still in the air (tests).
+## The XP the bar holds back for orbs still in the air (tests).
 func held_xp() -> int:
 	return _held_xp
 
@@ -555,7 +721,7 @@ func _on_flight_started(flight_id: int, kind: StringName, amount: int) -> void:
 	_flights[flight_id] = flight
 
 
-# A flight landed: the gold row counts up, the XP bar fills (with a tick), the Bag button bumps.
+# A flight landed: the gold row counts up, the XP bar fills (with a tick), the BAG button bumps.
 func _on_flight_landed(flight_id: int, kind: StringName, _amount: int) -> void:
 	if kind == ReplayBursts.FLY_BAG:
 		_sidebar.commands().bump(CommandButtons.COMMAND_BAG)
@@ -586,17 +752,15 @@ func _release_flight(flight_id: int) -> void:
 				_refresh_xp(true)
 
 
-## Addition: Whether [param text] is the core's bag-full line ("Your bag is full: Long Sword stays on the floor.",
-## ItemPiles.bag_full_line, logged after a pickup or a chest's opening left items on the floor), which the HUD toasts
-## when it replays (UI_DESIGN 4.9, 4.21). The prefix is read from the core's own line, so a new wording follows it.
+## Whether [param text] is the core's bag-full line ("Your bag is full: Long Sword stays on the floor.",
+## ItemPiles.bag_full_line), which the HUD toasts when it replays. The prefix is read from the core's own line.
 static func is_bag_full_line(text: String) -> bool:
 	var none: Array[ItemStack] = []
 	var prefix := ItemPiles.bag_full_line(none).get_slice(":", 0)
 	return not prefix.is_empty() and text.begins_with(prefix + ":")
 
 
-# The round counter a replayed line belongs to (MessageLog's "round"): the counter after the round it describes (a
-# resolved batch of round r reads under "Turn r + 1", the number the sidebar shows once that round has played); the
+# The round counter a replayed line belongs to (MessageLog's "round"): the counter after the round it describes; the
 # opening batch, which resolves no round, keeps the counter it starts at.
 func _event_round() -> int:
 	if _batch == null:
@@ -629,8 +793,7 @@ func _on_bag_changed() -> void:
 	_update_feature()
 
 
-# True when the screen shows the simulation's state: no round is resolving (a round's own notify signals fire before
-# its batch is even queued) and the replay has nothing left to play. Free commands happen only then.
+# True when the screen shows the simulation's state: no round is resolving and the replay has nothing left to play.
 func _replay_idle() -> bool:
 	if _ctx == null:
 		return true
@@ -669,8 +832,8 @@ func _on_preview_changed(preview: TargetPreview) -> void:
 	vitals.set_heal_preview(float(own.get("heal", 0.0)))
 
 
-# An invalid confirm flashes line 3 in danger with its reason (7.7); "no target" and "no valid targets" (Enter or Tab
-# with nothing to aim at: 7.2, 7.6) flash the notice the preview already shows, in warning.
+# An invalid confirm flashes the cast panel's line 3 in danger with its reason; "no target" and "no valid targets"
+# flash the notice the preview already shows, in warning.
 func _on_confirm_refused(reason: String) -> void:
 	if not _aiming:
 		return
@@ -716,7 +879,7 @@ func _on_travel_status(status: String) -> void:
 		_chip.show_status(status)
 
 
-# --- hotbar hover: caption, cost ghost, heal preview, Targeting's hover preview (7.11) ---------------------------------
+# --- hotbar hover: caption, cost ghost, heal preview, Targeting's hover preview ----------------------------------------
 
 
 func _on_slot_hovered(index: int, inside: bool) -> void:
@@ -781,7 +944,7 @@ func _update_caption() -> void:
 	_sidebar.set_caption("1-9 cast%sdrag skills or items here" % UiFormat.SEPARATOR, true)
 
 
-# --- the sidebar's gestures -----------------------------------------------------------------------------------------
+# --- the sidebar's and the map-area HUD's gestures ------------------------------------------------------------------
 
 
 func _on_row_clicked(entity_id: int) -> void:
@@ -807,6 +970,30 @@ func _on_messages_requested() -> void:
 		_ctx.windows.toggle_messages(false)
 
 
+# The boss tracker's Shift+click (or V over it): the boss's Inspect page.
+func _on_boss_details(entity_id: int) -> void:
+	if _ctx != null and _ctx.windows != null and entity_id != 0:
+		_ctx.windows.open_inspect(entity_id, false)
+
+
+# A quest row's click: the Quest Log on that quest (C4's WindowManager.open_quests).
+func _on_objective_quest(quest_id: StringName) -> void:
+	if _ctx == null or _ctx.windows == null:
+		return
+	Audio.play(&"ui_select")
+	_ctx.windows.open_quests(quest_id, false)
+
+
+# A tracker row's right click: the World Map (C4's map opens on [param cell] when it can).
+func _on_objective_map(cell: Vector2i) -> void:
+	if _ctx == null or _ctx.windows == null:
+		return
+	if cell.x >= 0:
+		_ctx.windows.open_map_at(cell)
+	else:
+		_on_command(CommandButtons.COMMAND_MAP)
+
+
 func _on_command(command: StringName) -> void:
 	if _ctx == null:
 		return
@@ -821,12 +1008,24 @@ func _on_command(command: StringName) -> void:
 		CommandButtons.COMMAND_SKILLS:
 			if _ctx.windows != null:
 				_ctx.windows.toggle_character(WindowManager.TAB_SKILLS, false)
+		CommandButtons.COMMAND_QUESTS:
+			toggle_quests(false)
 		CommandButtons.COMMAND_MAP:
+			if _ctx.input != null:
+				_ctx.input.skip_replay(false)
 			if _ctx.windows != null:
 				_ctx.windows.toggle_map()
 		CommandButtons.COMMAND_MENU:
 			if _ctx.dialogs != null:
 				_ctx.dialogs.open_escape_menu()
+
+
+## BE phase C3 (GDD §15.4, §15.7): the Quest Log (L, the QUEST button, a tracker click), through C4's
+## WindowManager.toggle_quests. [param by_key] gives it the keyboard.
+func toggle_quests(by_key: bool) -> void:
+	if _ctx == null or _ctx.windows == null:
+		return
+	_ctx.windows.toggle_quests(by_key)
 
 
 func _on_feature_activated(action: StringName) -> void:
@@ -836,7 +1035,7 @@ func _on_feature_activated(action: StringName) -> void:
 		_ctx.world_input.perform(action)
 
 
-# --- the world drop zone (6.6) --------------------------------------------------------------------------------------
+# --- the world drop zone --------------------------------------------------------------------------------------------
 
 
 func _world_drop_filter(payload: SlotPayload) -> String:
@@ -882,13 +1081,13 @@ func _refresh_xp(animate: bool) -> void:
 	var at_max := run.experience != null and run.experience.is_max_level()
 	var next := run.experience.xp_for_next() if run.experience != null else 1
 	_shown_xp = HeroProgress.xp(run)
-	# DECISIONS JU11: the bar waits for the XP orbs still flying to it.
+	# The bar waits for the XP orbs still flying to it.
 	_sidebar.vitals().set_xp(maxi(0, HeroProgress.xp(run) - _held_xp), next, at_max, animate)
 
 
 func _refresh_regen() -> void:
 	var run := _ctx.run
-	# DECISIONS AT11: one segment a turn of the next point at the hero's Mana Regen, lit by its store.
+	# One segment a turn of the next point at the hero's regeneration, lit by its store.
 	var interval := HudTooltips.regen_interval(run)
 	var hero := run.player
 	var full := hero == null or hero.stats == null or hero.stats.mana.current >= hero.stats.mana.maximum()
@@ -902,9 +1101,15 @@ func _refresh_badges() -> void:
 	commands.set_points_badge(HeroProgress.points(run))
 	var bag := run.player.inventory if run.player != null else null
 	commands.set_bag_full(bag != null and bag.is_full())
+	var session := HuntStatus.session_of(run)
+	var any_ready := false
+	if session != null and session.hunt != null and session.hunt.quests != null:
+		any_ready = not session.hunt.quests.in_state(Enums.QuestState.READY).is_empty()
+	commands.set_quest_ready(any_ready)
 
 
-# The skills the hero has had since the run started; a new one is auto-placed (3.5: "Heal added to slot 3.").
+# The skills the hero has had since the run started; a new one is auto-placed in an arena run ("Heal added to slot
+# 3."). A hunt's bar is its HeroState's: the core places a learned ability and the level-up beat shows it.
 func _remember_skills(place: bool) -> void:
 	var hero := _ctx.run.player
 	if hero == null or hero.skills == null:
@@ -916,7 +1121,7 @@ func _remember_skills(place: bool) -> void:
 		if _known_skills.has(id):
 			continue
 		_known_skills[id] = true
-		if not place or _ctx.hotbar.index_of(HotbarModel.KIND_SKILL, id) >= 0:
+		if _hunt or not place or _ctx.hotbar.index_of(HotbarModel.KIND_SKILL, id) >= 0:
 			continue
 		var index := _ctx.hotbar.auto_place(id)
 		Overlay.toast(HotbarModel.placed_text(CombatText.def_name(skill), index), &"info")
@@ -924,7 +1129,7 @@ func _remember_skills(place: bool) -> void:
 			_sidebar.hotbar().sparkle(index)
 
 
-# What the context key does where the hero stands (3.4 feature chip), computed at idle.
+# What the context key does where the hero stands (GDD §15.3 feature chip), computed at idle.
 func _update_feature() -> void:
 	_feature = feature_for(_ctx.run)
 	_apply_feature()
@@ -940,50 +1145,34 @@ func _apply_feature() -> void:
 		_chip.show_feature(_feature["text"], _feature["action"])
 
 
-## Proposed addition: The feature chip's content for the hero's cell (3.4): {text, action} or {}: the stairs ("Go down
-## to floor 2", descend), the exit door ("Leave the dungeon", leave), a pile left by a full bag ("Pick up: Plate
-## Armor (bag full)", pick_up), an adjacent chest ("Open the chest", interact).
+## The feature chip's content for the hero's cell (GDD §15.3): {text, action} or {}. A pile under the hero ("Pick up
+## Keen Short Bow and 2 more"; "(bag full)"), then what E uses in reach: a POI ("Trade with Marta", "Talk to Huntmaster
+## Kessa", "Drink from Elmbrook Spring (cooling 87)", "Inspect the Open Grave", "Camp summary") or a chest ("Open the
+## chest"); with two or more things in reach "Interact (2 in reach)". BE phase C3 removed DD's stairs, exit door and
+## encounters.
 static func feature_for(run: RunSession) -> Dictionary:
 	if run == null or run.player == null or run.current_floor == null or not run.player.is_alive() or run.ended:
 		return {}
 	var hero := run.player
 	var dfloor := run.current_floor
-	var feature := dfloor.occupancy.feature_at(hero.cell)
-	if feature != null and feature.interact == Enums.InteractKind.STAIRS_DOWN \
-			and run.floor_index < run.floor_count() - 1:
-		return {"text": "Go down to floor %d" % (run.floor_index + 2), "action": &"descend"}
-	if feature != null and feature.interact == Enums.InteractKind.EXIT:
-		return {"text": "Leave the dungeon", "action": &"leave"}
 	for e: Entity in dfloor.occupancy.at(hero.cell):
-		if e.is_pile():
+		if e.is_pile() and not e.pile.is_empty():
 			var first: ItemStack = e.pile[0]
 			var label := UiFormat.with_count(CombatText.def_name(first.def), first.count) if first != null else "items"
 			if e.pile.size() > 1:
-				label += " +%d more" % (e.pile.size() - 1)
+				label += " and %d more" % (e.pile.size() - 1)
 			var full := hero.inventory != null and first != null and first.def != null \
 					and not first.def.is_currency and hero.inventory.room_for(first.def) <= 0
-			return {"text": "Pick up: %s%s" % [label, " (bag full)" if full else ""], "action": &"pick_up"}
-	for d: Vector2i in Dir8.ALL8:
-		var c := hero.cell + d
-		if not dfloor.in_bounds(c) or not dfloor.corner_ok(hero.cell, c):
-			continue
-		for e: Entity in dfloor.occupancy.at(c):
-			if not e.is_alive():
-				continue
-			if e.interact == Enums.InteractKind.CHEST:
-				return {"text": "Open the chest", "action": &"interact"}
-	# UI_DESIGN 25.3: after a chest, an unused encounter's prop in reach ("Trade with the merchant").
-	for d: Vector2i in Dir8.ALL8:
-		var c := hero.cell + d
-		if not dfloor.in_bounds(c) or not dfloor.corner_ok(hero.cell, c):
-			continue
-		for e: Entity in dfloor.occupancy.at(c):
-			if e.is_alive() and e.encounter != null and not e.encounter.is_used() and e.encounter.def != null:
-				return {"text": e.encounter.def.act_label, "action": &"interact"}
-	return {}
+			return {"text": "Pick up %s%s" % [label, " (bag full)" if full else ""], "action": &"pick_up"}
+	var things := PlayActs.reach(run)
+	if things.is_empty():
+		return {}
+	if things.size() > 1:
+		return {"text": "Interact (%d in reach)" % things.size(), "action": &"interact"}
+	return {"text": PlayActs.chip_text(run, things[0]), "action": &"interact"}
 
 
-# --- placement in the free rect (2.3, 3.4) ---------------------------------------------------------------------------
+# --- placement in the free rect (GDD §15.3) --------------------------------------------------------------------------
 
 
 func _place_map_elements() -> void:
@@ -1000,6 +1189,11 @@ func _place_map_elements() -> void:
 	Overlay.set_toast_region(toast_region_for(area, map_rect, canvas.y, _chip.visible, _docked_windows_bottom()))
 	_banner.place(area, map_rect)
 	_target_card.set_bounds(area)
+	_boss_bar.place(area)
+	_objectives.place(area)
+	var overlap := _boss_bar.is_showing() and _objectives.rows_rect().intersects(_boss_bar.shown_rect())
+	_objectives.set_shown(_hunt and not _aiming and ObjectiveTracker.fits(area) and HuntStatus.tracker_enabled()
+			and not overlap and not _exclusive_open())
 	var avoid: Array[Rect2] = []
 	if _chip.visible:
 		avoid.append(_chip.get_global_rect().grow(2.0))
@@ -1007,13 +1201,12 @@ func _place_map_elements() -> void:
 	_edge_arrows.refresh(area)
 
 
-## Addition: The toast region (Overlay.set_toast_region: centred in it, the bottom toast on its bottom edge) for the
-## free rect [param area] in the map area [param map_rect] on a canvas [param height] px tall (3.4): the free rect
-## when it is at least TOAST_MIN_FREE wide (narrow toasts wrap; a free rect never holds a docked window), else the
-## map area. The bottom edge is H - 37 above a shown feature chip ([param chip_shown]), else H - 16; in the map-area
-## fallback without the chip it is lowered, down to H - 4, so the stack starts under the lowest docked window
-## ([param windows_bottom], 0 = none) with room for three one-line toasts when the canvas has it (at 800×450 with the
-## Stash tab one toast fits under the window).
+## The toast region (Overlay.set_toast_region: centred in it, the bottom toast on its bottom edge) for the free rect
+## [param area] in the map area [param map_rect] on a canvas [param height] px tall: the free rect when it is at least
+## TOAST_MIN_FREE wide (narrow toasts wrap; a free rect never holds a docked window), else the map area. The bottom
+## edge is H - 37 above a shown feature chip ([param chip_shown]), else H - 16; in the map-area fallback without the
+## chip it is lowered, down to H - 4, so the stack starts under the lowest docked window ([param windows_bottom], 0 =
+## none) with room for three one-line toasts when the canvas has it.
 static func toast_region_for(area: Rect2, map_rect: Rect2, height: float, chip_shown: bool,
 		windows_bottom: float = 0.0) -> Rect2:
 	var bottom := height - (TOAST_BOTTOM_CHIP if chip_shown else TOAST_BOTTOM)
@@ -1038,6 +1231,14 @@ func _docked_windows_bottom() -> float:
 	return lowest
 
 
+# Whether an exclusive window (the World Map; C4's POI dialogs) holds the map area: the map-area HUD hides under it
+# and the banners wait.
+func _exclusive_open() -> bool:
+	if _ctx == null or _ctx.windows == null or not is_instance_valid(_ctx.windows):
+		return false
+	return _ctx.windows.is_exclusive_open()
+
+
 func _on_canvas_resized() -> void:
 	if _free_is_map:
 		_free_rect = map_area_rect()
@@ -1046,7 +1247,7 @@ func _on_canvas_resized() -> void:
 	_place_map_elements()
 
 
-# The free rect's world area on the minimap (4.15: a 1-px border_hi rectangle), in cells.
+# The free rect's world area on the minimap (a 1-px border_hi rectangle), in cells.
 func _update_view_rect() -> void:
 	if _ctx == null or _ctx.world == null or not is_instance_valid(_ctx.world) or not _ctx.world.is_inside_tree():
 		return
@@ -1059,9 +1260,9 @@ func _update_view_rect() -> void:
 		_sidebar.minimap().set_view_rect(cells)
 
 
-## Proposed addition: The look-mode caption (7.12) from the live keys that fits [param max_width] px as measured by
-## [param measure] ([code]func(text: String) -> float[/code], the caption's font, upper case): LOOK_CAPTION if it
-## fits, else LOOK_CAPTION_SHORT, else LOOK_CAPTION_KEYS, so the key that leaves look mode always shows.
+## The look-mode caption from the live keys that fits [param max_width] px as measured by [param measure]
+## ([code]func(text: String) -> float[/code], the caption's font, upper case): LOOK_CAPTION if it fits, else
+## LOOK_CAPTION_SHORT, else LOOK_CAPTION_KEYS, so the key that leaves look mode always shows.
 static func look_caption(measure: Callable, max_width: float = Sidebar.CAPTION_WIDTH) -> String:
 	var tab := _key(&"cycle_target", "Tab")
 	var inspect := _key(&"inspect", "V")
@@ -1076,8 +1277,11 @@ static func look_caption(measure: Callable, max_width: float = Sidebar.CAPTION_W
 
 
 func _on_setting_changed(key: StringName) -> void:
-	# A rebind (UI_DESIGN 6.10; the in-run settings can rebind mid-run): the caption and the cast panel's key line read
-	# the live keys. The hotbar, the command buttons, the feature chip and the In-view list follow it themselves.
+	# A rebind: the caption and the cast panel's key line read the live keys. The hotbar, the command buttons, the
+	# feature chip and the In-view list follow it themselves. The quest tracker's setting shows or hides it.
+	if key == HuntStatus.QUEST_TRACKER_KEY:
+		_place_map_elements()
+		return
 	if not String(key).begins_with(Settings.CONTROLS_SECTION) or _sidebar == null:
 		return
 	_update_caption()

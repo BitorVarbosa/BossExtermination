@@ -33,7 +33,7 @@ const MOUSE_HANDOFF_PX := 4.0
 ## Addition: cells per aim key with Shift or Ctrl (7.6).
 const FAST_STEP := 4
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _active: bool = false
 var _skill: SkillDef = null
 var _stack_uid: int = 0
@@ -59,7 +59,7 @@ var _drawn_info: TargetingInfo = null
 
 
 ## Proposed: Binds targeting and registers at the router's targeting priority.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx.router != null:
 		ctx.router.register(&"targeting", InputRouter.PRIORITY_TARGETING, handle_input)
@@ -733,7 +733,8 @@ func _fill_cost(p: TargetPreview, hero: Entity) -> void:
 	p.mana_cost = cost
 	p.mana_after = mana_now - cost
 	if cost > 0:
-		p.cost_text = "%d MP (%s)" % [cost, UiFormat.becomes(UiFormat.number(mana_now), UiFormat.number(mana_now - cost))]
+		p.cost_text = "%d %s (%s)" % [cost, HuntInfo.pool_word(_ctx.run if _ctx != null else null),
+				UiFormat.becomes(UiFormat.number(mana_now), UiFormat.number(mana_now - cost))]
 	elif _item != null and ItemUse.consumes(_item):
 		var word := _item.type_name.to_lower() if not _item.type_name.is_empty() else "item"
 		p.cost_text = "uses up 1 %s" % word

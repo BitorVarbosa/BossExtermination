@@ -54,13 +54,11 @@ func test_the_hint_table_of_12_2() -> void:
 	assert_eq(_hint(Vector2i(0, 0))["chip"], CursorHints.HINT_NO_PATH, "the explored border wall too")
 
 
-func test_a_corner_squeeze_and_the_stairs_underfoot() -> void:
+func test_a_corner_squeeze_and_a_wall_beside_the_hero() -> void:
 	_stage.arena(["#####", "#..##", "##..#", "#...#", "#####"] as Array[String], Vector2i(2, 2))
 	assert_eq(_hint(Vector2i(1, 1))["chip"], CursorHints.HINT_NO_DIAGONAL, "a diagonal across a corner (G13)")
 	assert_eq(_hint(Vector2i(1, 2))["chip"], CursorHints.HINT_BLOCKED, "a wall beside the hero: the click bumps it")
 	assert_eq(_hint(Vector2i(1, 2))["cursor"], &"blocked")
-	_stage.spawn(&"prop.stairs", Vector2i(2, 2))
-	assert_eq(_hint(Vector2i(2, 2))["chip"], CursorHints.HINT_GO_DOWN, "the stairs underfoot")
 
 
 func test_an_ambiguous_e_prompts_for_a_direction() -> void:
@@ -127,8 +125,10 @@ func test_the_context_rows_of_a_hostile_and_a_chest() -> void:
 	assert_eq(rows[1]["text"], "Look")
 	assert_eq(rows[2]["text"], "Inspect")
 	var far := _stage.ctx.world_input.context_entries(chest.cell)
-	assert_eq(far[0]["text"], "Travel and open")
-	assert_eq(far[1]["text"], "Look")
+	# BE phase C3 (GDD §4.5): a far chest: go there and open it, or only travel next to it (Shift+click's act).
+	assert_eq(far[0]["text"], "Go there: Open the chest")
+	assert_eq(far[1]["text"], "Travel next to it")
+	assert_eq(far[2]["text"], "Look")
 
 
 func test_the_danger_map_and_the_move_highlights() -> void:

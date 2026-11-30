@@ -93,6 +93,9 @@ var _biome_tint: Color = Color.WHITE
 var _biome_goal: Color = Color.WHITE
 var _corruption_tint: Color = Color.WHITE
 var _corruption_goal: Color = Color.WHITE
+# Gate C: the victory's wash (wash_corruption): the corruption tint stays white once washed, and the wash's tween.
+var _washed: bool = false
+var _wash_tween: Tween = null
 var _round_index: int = 0
 
 @onready var _terrain: TerrainLayers = %Terrain
@@ -116,6 +119,9 @@ var _boss_ki: BossKi = BossKi.new()
 
 
 func _ready() -> void:
+	# Gate C (GDD §18.1): the 128-px sprites and terrain are imported with mipmaps, so the 2:1 minification at UI factor
+	# ×1 (zoom 0.5) reads clean instead of dropping texels; at ×2 and above the full-size level draws, as Nearest.
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	_aura.set_bursts(_loot_bursts)
 	_timings = _fx.timings()
 	_screen_fx.set_timings(_timings)
@@ -227,7 +233,7 @@ func apply_biome_tint(at_once: bool = false) -> void:
 		if biome != null:
 			tint = biome.ambient_tint
 	_biome_goal = tint
-	_corruption_goal = corruption_tint()
+	_corruption_goal = Color.WHITE if _washed else corruption_tint()
 	if at_once:
 		_biome_tint = _biome_goal
 		_corruption_tint = _corruption_goal
@@ -241,6 +247,34 @@ func corruption_tint() -> Color:
 	if hunt == null or hunt.clock == null:
 		return Color.WHITE
 	return Color.WHITE.lerp(_hunt_color, CORRUPTION_STEP * maxf(0.0, float(hunt.clock.stage - 1)))
+
+
+## Gate C (GDD §16.10 Victory, C5's Endings): the corruption tint washes away to white over [param seconds] (QUAD
+## out; 0 at once) and stays white for the rest of the scene.
+func wash_corruption(seconds: float) -> void:
+	_washed = true
+	_corruption_goal = Color.WHITE
+	if _wash_tween != null and _wash_tween.is_valid():
+		_wash_tween.kill()
+	_wash_tween = null
+	if seconds <= 0.0 or not is_inside_tree():
+		_corruption_tint = Color.WHITE
+		_show_tint()
+		return
+	var from := _corruption_tint
+	_wash_tween = create_tween()
+	_wash_tween.tween_method(_wash_step.bind(from), 0.0, 1.0, seconds).set_trans(Tween.TRANS_QUAD) \
+			.set_ease(Tween.EASE_OUT)
+
+
+## Gate C: whether the corruption tint was washed away (the victory).
+func is_corruption_washed() -> bool:
+	return _washed
+
+
+func _wash_step(share: float, from: Color) -> void:
+	_corruption_tint = from.lerp(Color.WHITE, share)
+	_show_tint()
 
 
 ## The World tint shown now (biome × corruption).
@@ -1009,7 +1043,8 @@ func _ease_tint(delta: float) -> void:
 	if _biome_tint == _biome_goal and _corruption_tint == _corruption_goal:
 		return
 	_biome_tint = _step_color(_biome_tint, _biome_goal, delta / TINT_EASE)
-	_corruption_tint = _step_color(_corruption_tint, _corruption_goal, delta / CORRUPTION_EASE)
+	if _wash_tween == null or not _wash_tween.is_valid():
+		_corruption_tint = _step_color(_corruption_tint, _corruption_goal, delta / CORRUPTION_EASE)
 	_show_tint()
 
 
@@ -1053,6 +1088,7 @@ func _apply_settings() -> void:
 	_camera.set_shake_strength(int(Settings.get_value(Settings.SCREEN_SHAKE)))
 	EntityView.reduce_flashing = bool(Settings.get_value(Settings.REDUCE_FLASHING))
 	EntityView.motion_off = int(Settings.get_value(Settings.MOTION)) == Settings.MOTION_OFF
+	EntityView.plates_mode = int(Settings.get_value(Settings.CREATURE_PLATES))
 	_fx.numbers_enabled = bool(Settings.get_value(Settings.DAMAGE_NUMBERS))
 	_bursts.set_amount(int(Settings.get_value(Settings.PARTICLES)))
 	_loot_bursts.set_amount(int(Settings.get_value(Settings.PARTICLES)))
@@ -1062,5 +1098,11 @@ func _apply_settings() -> void:
 	UiSpring.world_rate = maxf(0.0, float(Settings.get_value(Settings.ANIMATION_SPEED)))
 
 
-func _on_setting_changed(_key: StringName) -> void:
+func _on_setting_changed(key: StringName) -> void:
 	_apply_settings()
+	# Gate C: the Creature plates setting redraws every plate at once.
+	if key == Settings.CREATURE_PLATES and _run != null and _run.registry != null:
+		for view: EntityView in _views:
+			var entity := _run.registry.find_any(view.entity_id)
+			if entity != null and entity.life != Enums.LifeState.REMOVED:
+				view.refresh_look(entity)

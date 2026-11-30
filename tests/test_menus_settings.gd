@@ -303,13 +303,15 @@ func test_the_vi_checkbox_fills_and_clears_key_3() -> void:
 	var screen := await _screen()
 	screen.show_tab(SettingsScreen.TAB_CONTROLS)
 	var panel := screen.controls_panel()
-	assert_true(panel.vi_box().button_pressed, "on by default (6.3 binds h j k l y u b n)")
-	panel.vi_box().button_pressed = false
+	assert_false(panel.vi_box().button_pressed, "BE: off by default (L is the Quest Log; GDD §4.7)")
 	assert_false(panel.vi_enabled())
 	assert_eq(panel.cell_texts(&"move_n"), PackedStringArray(["Up", "Num 8", "-"]))
 	panel.vi_box().button_pressed = true
 	assert_true(panel.vi_enabled())
 	assert_eq(panel.cell_texts(&"move_n")[2], "K")
+	panel.vi_box().button_pressed = false
+	assert_false(panel.vi_enabled())
+	assert_eq(panel.cell_texts(&"move_n"), PackedStringArray(["Up", "Num 8", "-"]))
 	screen.queue_free()
 
 
@@ -349,7 +351,7 @@ func test_the_help_keys_follow_the_live_bindings() -> void:
 	await wait_frames(2)
 	var lines := help.key_lines()
 	assert_true(lines.has("Interact: E"), "generated from the InputMap")
-	assert_true(lines.has("Move north: Up Num 8 K"))
+	assert_true(lines.has("Move north: Up Num 8"), str(lines))
 	assert_true(lines.has("Cast hotbar slots 1-9: 1 … 9"))
 	assert_true(lines.has("Cancel, close, menu: Esc"))
 	Settings.set_value(&"controls/interact", [InputCatalog.make_key(KEY_F2)])
@@ -369,7 +371,12 @@ func test_the_help_tabs_size_and_closing() -> void:
 	await press_key(KEY_RIGHT)
 	assert_eq(help.current_tab(), HelpOverlay.TAB_MOUSE)
 	await press_key(KEY_TAB, false, true)
-	assert_eq(help.current_tab(), HelpOverlay.TAB_KEYS)
+	assert_eq(help.current_tab(), HelpOverlay.TAB_HUNT, "BE phase C5: THE HUNT tab (GDD §2 S9)")
+	await press_key(KEY_TAB, false, true)
+	assert_eq(help.current_tab(), HelpOverlay.TAB_KEYS, "Ctrl+Tab wraps")
+	await press_key(KEY_LEFT)
+	assert_eq(help.current_tab(), HelpOverlay.TAB_HUNT, "Left goes back")
+	await press_key(KEY_LEFT)
 	var closed := [0]
 	help.closed.connect(func() -> void: closed[0] += 1)
 	await press_key(KEY_ESCAPE)

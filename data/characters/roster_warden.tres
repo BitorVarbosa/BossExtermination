@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RosterCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/roster_card_def.gd" id="1"]
+[ext_resource type="Resource" path="res://data/characters/character_warden.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/warden.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+character = ExtResource("2")
+order = 0
+fantasy = "a shield-bearing veteran who outlasts"
+vitals_line = "HP 73 · Energy 15 (+5.5 per 10 turns) · +2.5 HP and +0.5 Energy a level"
+basic_attack = "Sword (melee)"
+bonus_line = "Attack +4"
+ability_lines = PackedStringArray("strike + Stunned 1", "heal on basic hits", "dash up to 4 cells in a line and strike", "first lethal hit leaves you at 1 HP; recharges at fountains", "strike every adjacent hostile")
+id = &"roster.warden"
+display_name = "Warden"
+icon = ExtResource("3")

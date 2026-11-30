@@ -101,9 +101,10 @@ func test_a_hero_in_a_run_is_measured_and_its_footer_drops_the_equip_line() -> v
 	hero.inventory.add(sword, 1)
 	var stack := hero.inventory.stack_at(0)
 	var tip := ItemTooltips.build(sword, _fx.run, 1, ItemTooltips.CONTEXT_BAG, stack.uid)
-	assert_eq(str(_row_of(tip, "Requires level 10")["text"]), "Requires level 10  (you have 1)")
-	assert_eq(str(_row_of(tip, "CAN'T EQUIP")["text"]), "CAN'T EQUIP: Requires level 10.")
-	assert_true(_row_of(tip, "IF EQUIPPED").is_empty(), "CAN'T EQUIP replaces IF EQUIPPED")
+	# BE phase C4 (GDD §15.6): a missing level is said once, "(you are 1)" in danger; no CAN'T EQUIP repeat.
+	assert_eq(str(_row_of(tip, "Requires level 10")["text"]), "Requires level 10 (you are 1)")
+	assert_true(_row_of(tip, "CAN'T EQUIP").is_empty(), "the level is not repeated")
+	assert_true(_row_of(tip, "IF EQUIPPED").is_empty(), "no IF EQUIPPED for an equip that cannot happen")
 	for header: Dictionary in _rows(tip):
 		assert_false(str(header["header"]).begins_with("IF EQUIPPED"))
 	assert_false(tip.footer.contains("EQUIP (1 TURN)"), "the footer drops its equip line: " + tip.footer)

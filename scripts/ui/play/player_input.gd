@@ -32,7 +32,7 @@ const FAST_HELD := &"held"
 ## Addition: the refusal a mover gets when it steps while the replay plays or a modal is open.
 const NOT_IDLE_REASON := TurnSystem.BUSY_REASON
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _buffered: Action = null
 var _buffered_source: Control = null
 var _buffered_by_key: bool = false
@@ -43,7 +43,7 @@ var _fast: Dictionary = {}
 
 
 ## Proposed: Binds the gate and follows ReplayPlayer.busy_changed.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx.router != null:
 		ctx.router.register(&"buffer", InputRouter.PRIORITY_BUFFER, _handle_buffer)
@@ -61,7 +61,7 @@ func _exit_tree() -> void:
 
 
 ## Submits [param action] now, buffers it while the replay plays, or ignores it (run ended, modal open); a refusal shows
-## its reason (DungeonContext.reject, shaking [param source]).
+## its reason (WorldContext.reject, shaking [param source]).
 func request_action(action: Action, source: Control = null) -> void:
 	var by_key := _next_by_key
 	_next_by_key = false
@@ -117,6 +117,10 @@ func request_item(stack_uid: int, source: Control = null) -> void:
 	if stack_uid == 0:
 		_ctx.reject(ItemUse.GONE_REASON, source)
 		return
+	# Gate C (GDD §14.2 "Recall mode"): the Scroll of Recall chooses its destination on the World Map, from the
+	# hotbar's digit or click as from the Bag (ItemCommands.default_action).
+	if _open_recall(stack_uid, source):
+		return
 	var targeting := _ctx.targeting
 	var aiming := targeting != null and targeting.is_active()
 	if aiming and targeting.current_stack_uid() == stack_uid:
@@ -140,6 +144,25 @@ func request_item(stack_uid: int, source: Control = null) -> void:
 	if aiming:
 		targeting.cancel()
 	request_action(UseItemAction.new(stack_uid), source)
+
+
+# Gate C: opens the World Map's Recall mode for the Scroll of Recall [param stack_uid] (its refusals other than "no
+# destination chosen" are said instead); false for any other item, outside a hunt, or without the windows.
+func _open_recall(stack_uid: int, source: Control) -> bool:
+	if _ctx.windows == null or _ctx.session() == null or _ctx.run.player == null or _ctx.run.player.inventory == null:
+		return false
+	var bag := _ctx.run.player.inventory
+	var stack := bag.stack_at(bag.find_uid(stack_uid))
+	if stack == null or not WindowManager.is_recall_item(stack.def):
+		return false
+	var reason := str(_ctx.queries.item_check(stack_uid).get("reason", "")) if _ctx.queries != null else ""
+	if not reason.is_empty() and reason != RecallEffect.NOT_A_DESTINATION:
+		_ctx.reject(reason, source)
+		return true
+	if _ctx.targeting != null and _ctx.targeting.is_active():
+		_ctx.targeting.cancel()
+	_ctx.windows.open_recall(stack_uid)
+	return true
 
 
 ## Proposed: Whether a command waits for the replay to end.

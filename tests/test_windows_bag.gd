@@ -1,5 +1,5 @@
 extends WindowsTestCase
-## The Bag tab (M14; UI_DESIGN 4.9; DECISIONS G20-G25, P4): the layout of the paperdoll, the doll and the 5×5 bag, the
+## The Bag tab (M14; UI_DESIGN 4.9; DECISIONS G20-G25, P4): the layout of the worn slots, the hero's sprite and the 6×5 bag (BE phase C4), the
 ## caption and the stat strip (with the core's equip preview), the try-on, the keyboard cursor over the 7×5 grid with
 ## Enter, Shift+carry, Ctrl+1-9 and Delete, the refresh at idle (contract 7) and the new-item dots.
 
@@ -20,27 +20,27 @@ func test_the_layout_of_4_9() -> void:
 	assert_eq(tab.size, Vector2(376, 372), "the content of a 396×412 window")
 	assert_eq(tab.equip_slot(Enums.EquipSlot.HEAD).position, Vector2(0, 25))
 	assert_eq(tab.equip_slot(Enums.EquipSlot.RIGHT_RING).position, Vector2(0, 177))
-	assert_eq(tab.equip_slot(Enums.EquipSlot.NECKLACE).position, Vector2(140, 25))
-	assert_eq(tab.equip_slot(Enums.EquipSlot.LEFT_RING).position, Vector2(140, 177))
-	assert_eq(tab.doll().position, Vector2(40, 71))
-	assert_eq(tab.doll().pixel_scale, 3)
-	assert_eq(tab.grid().position, Vector2(188, 25))
+	assert_eq(tab.equip_slot(Enums.EquipSlot.NECKLACE).position, Vector2(108, 25), "GDD §15.4: the right column at x 108")
+	assert_eq(tab.equip_slot(Enums.EquipSlot.LEFT_RING).position, Vector2(108, 177))
+	assert_eq(tab.sprite().position, Vector2(40, 87), "BE phase C4: the hero's 64-px sprite, no paperdoll")
+	assert_eq(tab.sprite().size, Vector2(64, 64))
+	assert_eq(tab.grid().position, Vector2(148, 25))
 	assert_eq(tab.grid().slot_count(), 25, "capacity from InventoryLimits")
-	assert_eq(tab.grid().slot(6).position, Vector2(38, 38))
-	assert_eq(tab.grid().slot(0).key_text, "a", "occupied slots show their letter")
+	assert_eq(tab.grid().slot(6).position, Vector2(0, 38), "six slots a row")
+	assert_eq(tab.grid().slot(0).key_text, "", "GDD §15.4: no slot letters")
 	var head := tab.equip_slot(Enums.EquipSlot.HEAD)
 	assert_false(head.has_item())
 	assert_eq(head.caption, "HEAD", "an empty paperdoll slot shows its caption")
 	var right := tab.equip_slot(Enums.EquipSlot.RIGHT_HAND)
 	assert_eq(right.item_def, DB.item(&"item.sword"))
 	assert_eq(right.rarity_color, DB.config.rarity.color_for(Enums.Rarity.COMMON))
-	assert_true(tab.doll().drawn_textures().size() > 1, "the hero's paperdoll layers")
+	assert_not_null(tab.sprite().texture, "the hero's sprite")
 	assert_eq(manager.character().footer_text(), BagTab.FOOTER_KEYS, "key hints while focused")
 	# Wave 5: [Sort] is right-aligned on the content's edge like the grid below it; 4.9's 41 px are below the 48-px
 	# button minimum (9.7), so at x 335 it ran 7 px past the content.
 	var sort := tab.sort_button().get_rect()
 	assert_eq(sort.end.x, tab.grid().get_rect().end.x, "Sort ends where the bag grid ends: %s" % sort)
-	assert_eq(sort.end.x, 376.0)
+	assert_eq(sort.end.x, 374.0, "BE phase C4: six 36-px slots at pitch 38 from x 148")
 	assert_eq(sort.position.y, 0.0)
 	assert_eq(sort.size.y, 21.0)
 	assert_true(sort.size.x >= float(PixelButton.MIN_WIDTH), "the button minimum: %s" % sort)
@@ -60,10 +60,10 @@ func test_the_caption_names_the_hovered_slot() -> void:
 	tab.set_hover(SlotPayload.KIND_EQUIP, Enums.EquipSlot.HEAD)
 	assert_eq(tab.caption_text(), PackedStringArray(["Head: empty", "Accepts helmets and hats."]))
 	tab.set_hover(SlotPayload.KIND_BAG, 24)
-	assert_eq(tab.caption_text(), PackedStringArray(["Empty slot · y", "Drag an item here to move it."]))
+	assert_eq(tab.caption_text(), PackedStringArray(["Empty slot", "Drag an item here to move it."]))
 
 
-func test_the_stat_strip_previews_an_equip_and_the_doll_tries_it_on() -> void:
+func test_the_stat_strip_previews_an_equip() -> void:
 	await make_stage()
 	var tab := _open_bag(false)
 	assert_eq(tab.strip_text(), PackedStringArray(["HP 55/55 · MP 19/19 · Attack 7",
@@ -80,12 +80,9 @@ func test_the_stat_strip_previews_an_equip_and_the_doll_tries_it_on() -> void:
 			"G10: +9 Max Health (step 4's Basic Rare plate), -1.2 with the vest's Strength (AT4), heals 7.8: %s"
 			% strip[0])
 	assert_true(strip[1].contains("DEX 6.6 » "), "a value the equip changes shows its new value: %s" % strip[1])
-	var plate := DB.item(&"it.plate")
-	assert_true(tab.doll().drawn_textures().has(plate.doll_texture), "the try-on draws the plate's layer")
 	assert_eq(tab.equip_slot(Enums.EquipSlot.CHEST).drop_state, SlotView.DropState.VALID, "its legal slot lights")
 	assert_eq(tab.equip_slot(Enums.EquipSlot.HEAD).drop_state, SlotView.DropState.NONE)
 	tab.set_hover(&"", -1)
-	assert_false(tab.doll().drawn_textures().has(plate.doll_texture), "the try-on ends with the hover")
 	assert_eq(tab.strip_text()[0], "HP 55/55 · MP 19/19 · Attack 7")
 
 
@@ -190,8 +187,8 @@ func test_the_keyboard_cursor_leaving_a_paperdoll_slot_hides_its_tooltip() -> vo
 	assert_true(Overlay.is_tooltip_owner(staff), "the cursor's paperdoll slot shows its tooltip at once")
 	assert_eq(Overlay.tooltips().current_content().title, "Fire Staff")
 	assert_true(window.handle_input(action_key(&"move_e")))
-	assert_eq(tab.cursor_bag_slot(), 10)
-	assert_null(bag().stack_at(10), "bag slot k is empty: it has no tooltip")
+	assert_eq(tab.cursor_bag_slot(), 12)
+	assert_null(bag().stack_at(12), "bag slot 12 is empty: it has no tooltip")
 	assert_false(staff.selected)
 	assert_false(Overlay.is_tooltip_owner(staff), "the Fire Staff's tooltip hid with the cursor")
 	assert_false(Overlay.tooltips().is_showing(), "nothing beside an empty slot")

@@ -66,6 +66,8 @@ static func build(entity: Entity, run: RunSession) -> TooltipContent:
 	var hero: Entity = run.player if run != null else null
 	if entity == hero:
 		_hero(tip, entity, run)
+	elif entity.is_structure() and entity.is_combatant():
+		_structure(tip, entity, run)
 	elif entity.is_combatant() and entity.brain != null:
 		_enemy(tip, entity, run)
 	elif entity.is_pile():
@@ -79,6 +81,12 @@ static func build(entity: Entity, run: RunSession) -> TooltipContent:
 	elif entity.is_corpse():
 		tip.titled("Corpse of %s" % SkillText.with_article(entity.display_name()))
 	else:
+		# BE phase C4 (GDD §15.6 "POIs"): the hunt's POIs and chests read consequence first, with their click footers.
+		var poi := PoiTooltips.build(entity, run)
+		if poi != null:
+			return poi
+		if entity.interact == Enums.InteractKind.CHEST and HuntInfo.is_hunt(run) and not _is_hoard(entity, run):
+			return PoiTooltips.chest(entity, run, _chest_xp(entity, run))
 		_prop(tip, entity, run)
 	return tip
 
@@ -417,6 +425,117 @@ static func feature_text(entity: Entity, run: RunSession) -> String:
 # --- Templates -----------------------------------------------------------------------------------------------------
 
 
+## BE phase C4 (GDD §15.6, §11.11): whether [param entity] is an island creature (its behaviour is a disposition layer)
+## or the hunt's boss: its tooltip then shows the disposition line, the state word and the drops line.
+static func is_island(entity: Entity, run: RunSession = null) -> bool:
+	if entity == null:
+		return false
+	if is_hunt_boss(entity, run):
+		return true
+	return entity.template != null and entity.template.behavior != null and entity.template.behavior.island()
+
+
+## BE phase C4: whether [param entity] is the hunt's boss.
+static func is_hunt_boss(entity: Entity, run: RunSession) -> bool:
+	var session := HuntInfo.session_of(run)
+	return entity != null and session != null and session.boss_spawn != null and session.boss_spawn.boss_id == entity.id
+
+
+## BE phase C4 (GDD §11.11, §15.1): the colour of [param entity]'s disposition line (Hostile and Provoked, Passive,
+## Timid and Skittish).
+static func disposition_color(entity: Entity) -> Color:
+	match entity.disposition if entity != null else Enums.Disposition.HOSTILE:
+		Enums.Disposition.PASSIVE:
+			return UiPalette.DISP_PASSIVE
+		Enums.Disposition.TIMID, Enums.Disposition.SKITTISH:
+			return UiPalette.DISP_FLEE
+	return UiPalette.DISP_HOSTILE
+
+
+## BE phase C4 (GDD §15.6, §6.6): the kill XP as granted (after BE's factors and the hunt XP rate), 0 for none.
+static func reward_xp(entity: Entity, run: RunSession) -> int:
+	if entity == null or run == null:
+		return 0
+	var base := HuntRewards.xp_after_factors(MonsterLevels.kill_xp_of(run, entity), entity)
+	return run.experience.gain_for(base) if run.experience != null else base
+
+
+## BE phase C4 (GDD §15.6 "Creature"): "Drops: Raw Meat 90% · Honeycomb 15% · gold 60% · gear 8%" from its drop
+## table ("" without one; a summon and a director undead drop nothing).
+static func drops_line(entity: Entity) -> String:
+	if entity == null or entity.template == null or entity.template.drop_table == null or entity.is_summon:
+		return ""
+	var table := entity.template.drop_table
+	var parts := PackedStringArray()
+	for entry: DropEntry in table.entries:
+		if entry == null:
+			continue
+		var noun := entry.item.display_name if entry.item != null else (String(entry.pool.id).get_slice(".", 1)
+				if entry.pool != null else "")
+		if not noun.is_empty():
+			parts.append("%s %s" % [noun, UiFormat.percent(entry.chance)])
+	if table.gold_chance > 0.0:
+		parts.append("gold %s" % UiFormat.percent(1.0 if entity.is_champion() else table.gold_chance))
+	var rank := clampi(entity.rank, 0, CreatureDrops.RANK_GEAR.size() - 1)
+	var gear := 1.0 if entity.is_champion() else (table.gear_chance if table.gear_chance >= 0.0
+			else float(CreatureDrops.RANK_GEAR[rank]))
+	if gear > 0.0:
+		parts.append("gear %s" % UiFormat.percent(gear))
+	return "Drops: " + UiFormat.join(parts) if not parts.is_empty() else ""
+
+
+## BE phase C4 (GDD §15.6 "Boss", §12): the boss's hunt lines in its colour: the gate sentence, "Lair Intel 2/3" and
+## the stage line.
+static func boss_lines(run: RunSession) -> PackedStringArray:
+	var out := PackedStringArray()
+	var session := HuntInfo.session_of(run)
+	if session == null or session.boss_def == null:
+		return out
+	var def := session.boss_def
+	if not def.gate_lines.is_empty() and session.structures != null:
+		var standing := session.structures.standing_count()
+		out.append(def.gate_lines[0].replace("{n}", str(standing)))
+	var stage := session.stage()
+	var stage_line := def.stage_lines[stage - 1] if stage >= 1 and stage <= def.stage_lines.size() else ""
+	out.append("Lair Intel %d/%d%s" % [HuntInfo.intel_level(run), LairIntel.MAX_LEVEL,
+			(" · stage %d: %s" % [stage, stage_line]) if not stage_line.is_empty() else ""])
+	return out
+
+
+static func _structure(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
+	var hero: Entity = run.player if run != null else null
+	var def := entity.structure_def
+	var parts := PackedStringArray(["STRUCTURE"])
+	var rank := rank_text(entity)
+	if not rank.is_empty():
+		parts.append(rank.to_upper())
+	if hero != null:
+		parts.append(UiFormat.count_noun(Dir8.chebyshev(hero.cell, entity.cell), "cell").to_upper())
+	tip.titled(entity.display_name(), HuntInfo.color(run), UiFormat.join(parts))
+	tip.with_level_badge(entity.level, level_tone(entity, run))
+	tip.section()
+	var hp := entity.stats.hp
+	tip.bar_row(hp.fraction(), UiFormat.pair(hp.current, hp.maximum(), true, entity.is_alive()))
+	var session := HuntInfo.session_of(run)
+	if def != null and not def.gate_line.is_empty():
+		tip.row(def.gate_line.replace("{boss}", HuntInfo.boss_name(run)), HuntInfo.color(run))
+	elif session != null and session.structures != null:
+		tip.row("Strengthens %s while it stands (%d/%d destroyed)." % [HuntInfo.boss_name(run),
+				session.structures.destroyed_count(), session.structures.total()], HuntInfo.color(run))
+	if def != null and not def.aura_line.is_empty():
+		tip.row(def.aura_line, UiPalette.WARNING)
+	var guards := session.structures.guardians_of(entity.id).size() if session != null and session.structures != null \
+			else 0
+	if guards > 0:
+		tip.row("Guarded by %s: striking it provokes them." % UiFormat.count_noun(guards, "guardian"))
+	resist_row(tip, entity)
+	tip.row("Reward: %d XP · +%d Lair Intel" % [reward_xp(entity, run), def.intel if def != null else 1], UiPalette.XP)
+	var adjacent := hero != null and Dir8.chebyshev(hero.cell, entity.cell) <= 1
+	tip.with_footer(ItemTooltips.footer_lines(PackedStringArray([
+		"CLICK: ATTACK · PROVOKES GUARDS (1 TURN)" if adjacent else "CLICK: TRAVEL AND ATTACK",
+		"%s: DETAILS" % DungeonWindow.key_text(&"inspect", "V")])))
+
+
 static func _enemy(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
 	var hero: Entity = run.player if run != null else null
 	var parts := PackedStringArray()
@@ -424,7 +543,10 @@ static func _enemy(tip: TooltipContent, entity: Entity, run: RunSession) -> void
 	var rank := rank_text(entity)
 	if not rank.is_empty():
 		parts.append(rank)
-	parts.append(awareness_text(entity, run))
+	# BE phase C4 (GDD §11.11): an island creature's state word (UNAWARE, HUNTING YOU, PASSIVE, FLEEING, ...).
+	var island := is_island(entity, run)
+	var word := Dispositions.header_word(entity) if island else ""
+	parts.append(word if not word.is_empty() else awareness_text(entity, run))
 	if hero != null:
 		parts.append(UiFormat.count_noun(Dir8.chebyshev(hero.cell, entity.cell), "cell"))
 	if entity.is_summon:
@@ -447,9 +569,23 @@ static func _enemy(tip: TooltipContent, entity: Entity, run: RunSession) -> void
 	# UI_DESIGN 34.2: more than 10 levels above the hero.
 	if entity.level > 0 and tone == Enums.GapTone.UNKNOWN:
 		tip.row(FAR_BEYOND_LINE, UiPalette.DANGER)
-	if run != null and run.queries != null:
+	# BE phase C4 (GDD §15.6): the disposition line in its colour, the boss's hunt lines, then the state's threat line.
+	if island:
+		tip.row(Dispositions.disposition_line(entity), disposition_color(entity))
+		if entity.illuminated:
+			tip.row("Turned by The Gleaming One: +1 level, ×1.3 HP, Holy strikes.", UiPalette.GOLD)
+	if is_hunt_boss(entity, run):
+		for line: String in boss_lines(run):
+			tip.row(line, HuntInfo.color(run))
+	var calm := Dispositions.threat_line(entity) if island else ""
+	if not calm.is_empty():
+		tip.row(calm, UiPalette.TEXT_MUTED)
+	elif run != null and run.queries != null:
 		var threat := threat_line(entity, run)
-		tip.row(str(threat["text"]), threat["color"])
+		var text := str(threat["text"])
+		if word == "CORNERED" and float(threat.get("damage", 0.0)) > 0.0:
+			text = "Cornered! Can bite you for %s next turn." % UiFormat.amount(float(threat["damage"]))
+		tip.row(text, threat["color"])
 	for line: String in attack_lines(entity, run):
 		tip.row(line)
 	# UI_DESIGN 28.4: the kind's passives under the attacks.
@@ -459,10 +595,22 @@ static func _enemy(tip: TooltipContent, entity: Entity, run: RunSession) -> void
 	var chips := condition_chips(entity)
 	if not chips.is_empty():
 		tip.chips_row(chips)
+	if island and not is_hunt_boss(entity, run):
+		var drops := drops_line(entity)
+		var xp := reward_xp(entity, run)
+		if xp > 0:
+			tip.row("%d XP%s" % [xp, " (half: risen by %s)" % HuntInfo.boss_name(run) if entity.director_spawn else ""],
+					UiPalette.XP)
+		if not drops.is_empty():
+			tip.row(drops, UiPalette.TEXT_MUTED)
 	var adjacent := hero != null and Dir8.chebyshev(hero.cell, entity.cell) <= 1
-	var click := "CLICK: ATTACK (1 TURN)" if adjacent else "CLICK: TRAVEL AND ATTACK"
+	var provokes := island and entity.disposition != Enums.Disposition.HOSTILE and not entity.provoked
+	var click := "CLICK: ATTACK%s (1 TURN)" % (" · PROVOKES" if provokes else "") if adjacent \
+			else "CLICK: TRAVEL AND ATTACK"
 	var footer := PackedStringArray([click, "RIGHT-CLICK: MORE", "%s: DETAILS" % DungeonWindow.key_text(&"inspect", "V")])
-	if is_marked(entity):
+	if entity.is_champion():
+		footer.append("ITS LOOT DROPS WHEN IT DIES")
+	elif is_marked(entity) and not is_hunt_boss(entity, run):
 		footer.append(CHAMPION_HOARD_FOOTER)
 	tip.with_footer(ItemTooltips.footer_lines(footer))
 

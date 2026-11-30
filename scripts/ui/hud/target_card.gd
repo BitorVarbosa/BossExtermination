@@ -26,7 +26,7 @@ const GAP := 4
 ## Addition (UI_DESIGN 34.2; DECISIONS LV4): the line under the hit range when the level gap changes the hero's hit.
 const GAP_TEXT := "Level gap %+d%%"
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _preview: TargetPreview = null
 var _name: Label
 var _hp: Label
@@ -90,7 +90,7 @@ func _init() -> void:
 
 
 ## Proposed: Binds the card.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 
 

@@ -247,8 +247,9 @@ static func basic_hit(run: RunSession, pending: Dictionary = {}) -> float:
 
 ## Addition (UI_DESIGN 29.1 "Effects"): the parts of [param e]'s attribute row [param attribute], totals of the
 ## attribute's final value: [code][{"now": String, "planned": String}][/code] ("+44%" and "+11 HP" for Strength 11);
-## "planned" is "" unless [param extra] planned points change that part.
-static func effect_parts_of(e: Entity, attribute: StringName, extra: int = 0) -> Array[Dictionary]:
+## "planned" is "" unless [param extra] planned points change that part. Gate C: [param pool] names the Max Mana part
+## ("Energy" in a Warden's hunt; DD's "MP" by default).
+static func effect_parts_of(e: Entity, attribute: StringName, extra: int = 0, pool: String = "MP") -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var game := _game_of(e)
 	if game == null:
@@ -272,14 +273,14 @@ static func effect_parts_of(e: Entity, attribute: StringName, extra: int = 0) ->
 	for rule: StatDerivation in _rules_in(game).derivations:
 		if rule == null or rule.source != def or rule.target == null:
 			continue
-		parts.append(_part(_derived_word(game, rule.target, value_of(e, def) * rule.per_point),
-				_derived_word(game, rule.target, value_of(e, def, extra) * rule.per_point), planned))
+		parts.append(_part(_derived_word(game, rule.target, value_of(e, def) * rule.per_point, pool),
+				_derived_word(game, rule.target, value_of(e, def, extra) * rule.per_point, pool), planned))
 	return parts
 
 
 ## Addition: the hero's [method effect_parts_of] with the planned points of [param pending].
 static func attribute_effect_parts(run: RunSession, attribute: StringName, pending: Dictionary = {}) -> Array[Dictionary]:
-	return effect_parts_of(_hero(run), attribute, _pending(pending, attribute))
+	return effect_parts_of(_hero(run), attribute, _pending(pending, attribute), HuntInfo.pool_word(run))
 
 
 ## Addition: [method attribute_effect_parts] as one plain line: "+44% · +11 HP" (planned values after "»").
@@ -839,12 +840,12 @@ static func _or_dash(amount: float, text: String) -> String:
 
 
 # A derived total of an attribute row: "+11 HP", "+10 MP", "+1.5 regen", else "+N <short name>".
-static func _derived_word(game: GameConfig, target: StatDef, amount: float) -> String:
+static func _derived_word(game: GameConfig, target: StatDef, amount: float, pool: String = "MP") -> String:
 	var value := UiFormat.signed(amount, 2)
 	if target == game.stat_max_health:
 		return value + " HP"
 	if target == game.stat_max_mana:
-		return value + " MP"
+		return value + " " + pool
 	if target == game.stat_mana_regen:
 		return value + " regen"
 	if target == game.stat_hp_regen:

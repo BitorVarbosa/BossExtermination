@@ -263,5 +263,5 @@ func _check_rects(tab: StatsTab, canvas: String) -> void:
 	assert_eq(apply.end.x, 376.0, "Apply ends at the content's edge: %s" % apply)
 	assert_eq(reset.end.x + 4.0, apply.position.x, "a 4-px gap: %s %s" % [reset, apply])
 	assert_true(reset.position.x >= 274.0, "Reset clear of the points line: %s" % reset)
-	assert_eq(apply.position.y, 21.0)
+	assert_eq(apply.position.y, 37.0, "BE phase C4 (GDD §15.4): the points row at y 40, under the auto row")
 	assert_eq(reset.size, Vector2(49, 21))

@@ -57,10 +57,19 @@ const ELEMENT_THREAT := &"threat"
 ## Proposed addition: A condition chip's "+N" overflow (detail: the hidden ConditionInstances, an Array).
 const ELEMENT_MORE_CONDITIONS := &"more_conditions"
 
+## BE phase C3 (GDD §15.2 H1, §15.6 "HUD"): the corruption bar.
+const ELEMENT_CORRUPTION := &"corruption"
+
+## BE phase C3 (GDD §15.2 H2): the boss tracker (the hunt tooltip: name, gate, Lair Intel, every counter).
+const ELEMENT_BOSS_TRACKER := &"boss_tracker"
+
+## BE phase C3 (GDD §15.2 H4): the region row (biome, ring band, "Regions 5/12").
+const ELEMENT_REGION := &"region"
+
 
 ## Proposed: The tooltip of [param element] (ELEMENT_*); [param detail] is the slot index, command or entity id where
 ## the element needs one. Null when there is nothing to say (no run, an unknown element).
-static func build(element: StringName, ctx: DungeonContext, detail: Variant = null) -> TooltipContent:
+static func build(element: StringName, ctx: WorldContext, detail: Variant = null) -> TooltipContent:
 	if ctx == null or ctx.run == null:
 		return null
 	var content: TooltipContent = null
@@ -100,7 +109,13 @@ static func build(element: StringName, ctx: DungeonContext, detail: Variant = nu
 			content = _threat(ctx, int(detail) if detail != null else 0)
 		ELEMENT_MORE_CONDITIONS:
 			content = _more_conditions(detail)
-	if content == null:
+		ELEMENT_CORRUPTION:
+			content = HuntStatus.corruption_tooltip(HuntStatus.session_of(ctx.run))
+		ELEMENT_BOSS_TRACKER:
+			content = HuntStatus.tracker_tooltip(HuntStatus.session_of(ctx.run))
+		ELEMENT_REGION:
+			content = _region(ctx)
+	if content == null or content.is_empty():
 		return null
 	var hotbar := element == ELEMENT_EMPTY_SLOT or element == ELEMENT_UNAVAILABLE_SLOT or element == ELEMENT_WAIT
 	return content.placed(TooltipContent.Placement.HOTBAR if hotbar else TooltipContent.Placement.SIDEBAR,
@@ -108,7 +123,7 @@ static func build(element: StringName, ctx: DungeonContext, detail: Variant = nu
 
 
 ## Proposed addition: The sidebar's canvas rect (the frame of SIDEBAR and HOTBAR placements), or an empty rect.
-static func sidebar_frame(ctx: DungeonContext) -> Rect2:
+static func sidebar_frame(ctx: WorldContext) -> Rect2:
 	if ctx != null and ctx.hud != null and ctx.hud.is_inside_tree():
 		return ctx.hud.sidebar_rect()
 	return Rect2()
@@ -124,10 +139,13 @@ static func command_text(command: StringName) -> String:
 			return "Stats and attributes (%s)" % _key(&"toggle_character", "C")
 		&"skills":
 			return "Skills (%s)" % _key(&"toggle_skills", "S")
+		&"quests":
+			# BE phase C3 (GDD §15.2 H17): the Quest Log.
+			return "Quest Log (%s)" % _key(&"toggle_quests", "L")
 		&"map":
-			return "Map (%s)" % _key(&"toggle_map", "M")
+			return "World Map (%s)" % _key(&"toggle_map", "M")
 		&"menu":
-			return "Menu (Esc). Help: %s." % _key(&"toggle_help", "F1")
+			return "Pause menu (Esc). Help: %s." % _key(&"toggle_help", "F1")
 	return ""
 
 
@@ -182,12 +200,12 @@ static func _keys(action: StringName, count: int) -> String:
 	return " ".join(parts)
 
 
-static func _name(ctx: DungeonContext) -> TooltipContent:
+static func _name(ctx: WorldContext) -> TooltipContent:
 	var hero_name := HeroProgress.hero_name(ctx.run)
 	return TooltipContent.new().titled(hero_name)
 
 
-static func _level(ctx: DungeonContext) -> TooltipContent:
+static func _level(ctx: WorldContext) -> TooltipContent:
 	var state := state_of(ctx)
 	var level: int = state["level"]
 	var content := TooltipContent.new().titled("Level %d" % level).section()
@@ -202,7 +220,7 @@ static func _level(ctx: DungeonContext) -> TooltipContent:
 	return content
 
 
-static func _dungeon(ctx: DungeonContext) -> TooltipContent:
+static func _dungeon(ctx: WorldContext) -> TooltipContent:
 	var run := ctx.run
 	var title := run.config.display_name if run.config != null and not run.config.display_name.is_empty() \
 			else "Dungeon"
@@ -214,7 +232,7 @@ static func _dungeon(ctx: DungeonContext) -> TooltipContent:
 	return content
 
 
-static func _floor(ctx: DungeonContext) -> TooltipContent:
+static func _floor(ctx: WorldContext) -> TooltipContent:
 	var run := ctx.run
 	var state := state_of(ctx)
 	var shown_floor: int = state["floor"]
@@ -247,9 +265,15 @@ static func band_tip(band: Vector2i) -> String:
 	return "Monsters here: %s. Recommended for a party of %s." % [words, words]
 
 
-static func _gold_turn(ctx: DungeonContext) -> TooltipContent:
+static func _gold_turn(ctx: WorldContext) -> TooltipContent:
 	var state := state_of(ctx)
 	var content := TooltipContent.new().titled("Gold and turn").section()
+	if HuntStatus.is_hunt(ctx.run):
+		# BE phase C3 (GDD §15.2 H5): the purse is the hunt's; traders take it, nothing is kept after the hunt.
+		content.row("Gold %d: what you carry. Traders buy and sell for it; it is gone when the hunt ends."
+				% gold_of(ctx.run), UiPalette.GOLD)
+		content.row("Turn %d. Every accepted action is 1 turn; cooldowns count turns." % int(state["turn"]))
+		return content
 	content.row("Gold %d: the gold you carry in this run. A saved leave puts it in your treasury (Treasury %d). "
 			% [gold_of(ctx.run), treasury_of(ctx.run)] + "The Gold Fire Ward spends 1 per fire hit it stops.",
 			UiPalette.GOLD)
@@ -257,7 +281,38 @@ static func _gold_turn(ctx: DungeonContext) -> TooltipContent:
 	return content
 
 
-static func _health(ctx: DungeonContext) -> TooltipContent:
+## BE phase C3 (GDD §15.2 H4): the region row: its name (the exclusive region in the hunt's colour), its biome and
+## ring band, and the regions discovered.
+static func _region(ctx: WorldContext) -> TooltipContent:
+	var run := ctx.run
+	var region := region_of(run)
+	if region == null:
+		return null
+	var title_color := UiPalette.hunt() if region.exclusive else UiPalette.TEXT
+	var biome := region.biome.display_name if region.biome != null else ""
+	var content := TooltipContent.new().titled(region.display_name, title_color, biome.to_upper()).section()
+	if region.level_band != Vector2i.ZERO:
+		content.row("Ring %d · creatures of levels %d-%d." % [region.ring, region.level_band.x, region.level_band.y])
+	var found := 0
+	var total := 0
+	for each: WorldRegion in run.current_floor.regions:
+		if each == null:
+			continue
+		total += 1
+		if each.discovered:
+			found += 1
+	content.row("Regions %d/%d" % [found, total], UiPalette.TEXT_DIM)
+	return content
+
+
+## BE phase C3: the region the hero stands in, or null (a bare arena, the sea).
+static func region_of(run: RunSession) -> WorldRegion:
+	if run == null or run.player == null or run.current_floor == null or run.current_floor.regions.is_empty():
+		return null
+	return run.current_floor.region_of(run.player.cell)
+
+
+static func _health(ctx: WorldContext) -> TooltipContent:
 	var hero := ctx.run.player
 	var hp := Vector2.ZERO
 	if hero != null and ctx.replay != null:
@@ -265,7 +320,10 @@ static func _health(ctx: DungeonContext) -> TooltipContent:
 	elif hero != null and hero.stats != null:
 		hp = Vector2(hero.stats.hp.current, hero.stats.hp.maximum())
 	var content := TooltipContent.new().titled("Health %s" % UiFormat.pair(hp.x, hp.y, true)).section()
-	content.row("No natural regeneration: potions and Heal restore it. Max Health comes from gear.")
+	if HuntStatus.is_hunt(ctx.run):
+		content.row("No natural regeneration: potions, food and fountains restore it.")
+	else:
+		content.row("No natural regeneration: potions and Heal restore it. Max Health comes from gear.")
 	if ctx.run.queries != null and hero != null and hero.is_alive():
 		var incoming := ctx.run.queries.incoming_if_wait()
 		var total: float = incoming.get("total", 0.0)
@@ -278,28 +336,44 @@ static func _health(ctx: DungeonContext) -> TooltipContent:
 	return content
 
 
-static func _mana(ctx: DungeonContext) -> TooltipContent:
+static func _mana(ctx: WorldContext) -> TooltipContent:
 	var hero := ctx.run.player
 	var current := 0.0
 	var maximum := 0.0
 	if hero != null and hero.stats != null:
 		current = hero.stats.mana.current
 		maximum = hero.stats.mana.maximum()
-	var content := TooltipContent.new().titled("Mana %s" % UiFormat.pair(current, maximum)).section()
+	# BE phase C3 (GDD §15.2 H8): the pool is called by the character's resource (Energy or Mana).
+	var pool := pool_name(ctx.run)
+	var content := TooltipContent.new().titled("%s %s" % [pool, UiFormat.pair(current, maximum)]).section()
 	# DECISIONS AT11: the hero's Mana Regen, per 10 turns.
 	var rate := mana_regen(ctx.run)
 	if rate <= 0.0:
-		content.row("Mana does not regenerate.")
+		content.row("%s does not regenerate." % pool)
 	elif current >= maximum:
-		content.row("You regain %s every 10 turns. Mana is full." % UiFormat.number(rate, 2))
+		content.row("You regain %s every 10 turns. %s is full." % [UiFormat.number(rate, 2), pool])
 	else:
 		content.row("You regain %s every 10 turns: next point in %s." % [UiFormat.number(rate, 2),
 				UiFormat.turns(regen_next(ctx.run))])
-	content.row("Max Mana comes from Intellect and gear.")
+	if HuntStatus.is_hunt(ctx.run):
+		content.row("Resting (%s) refills it; tonics and fountains are faster." % _key(&"rest", "Shift+R"))
+	else:
+		content.row("Max Mana comes from Intellect and gear.")
 	return content
 
 
-static func _xp(ctx: DungeonContext) -> TooltipContent:
+## BE phase C3 (GDD §5, §15.2 H8): the hero's pool name, "Energy" or "Mana" (Mana outside a hunt).
+static func pool_name(run: RunSession) -> String:
+	return "Energy" if uses_energy(run) else "Mana"
+
+
+## BE phase C3: whether the hunt's character spends Energy (the Warden, the Ranger) rather than Mana.
+static func uses_energy(run: RunSession) -> bool:
+	var hunt := run as WorldSession
+	return hunt != null and hunt.character != null and hunt.character.resource == Enums.HeroResource.ENERGY
+
+
+static func _xp(ctx: WorldContext) -> TooltipContent:
 	var state := state_of(ctx)
 	var level: int = state["level"]
 	var content := TooltipContent.new().titled("Experience").section()
@@ -324,7 +398,7 @@ static func _empty_slot(index: int) -> TooltipContent:
 			_key(StringName("assign_%d" % (index + 1)), "Ctrl+%d" % (index + 1))])
 
 
-static func _unavailable_slot(ctx: DungeonContext, index: int) -> TooltipContent:
+static func _unavailable_slot(ctx: WorldContext, index: int) -> TooltipContent:
 	var model := ctx.hotbar
 	if model == null:
 		return null
@@ -350,7 +424,7 @@ static func _removal_hint() -> String:
 	return "Drag it off the bar, or press %s, to remove it." % key
 
 
-static func _threat(ctx: DungeonContext, entity_id: int) -> TooltipContent:
+static func _threat(ctx: WorldContext, entity_id: int) -> TooltipContent:
 	if ctx.run.queries == null:
 		return null
 	var threat := ctx.run.queries.threat_of(entity_id)
@@ -422,7 +496,7 @@ static func granting_item_name(run: RunSession, skill: SkillDef) -> String:
 ## EntityTooltips.build (the threat tooltip when it gives nothing) with [param footer] in place of the world-hover footer
 ## (a row or an arrow click looks, it never attacks: 3.4, 3.6) and the HP bar row at the replayed HP, so the tooltip
 ## matches the row's mini bar during a replay; null without an entity.
-static func enemy_tip(e: Entity, ctx: DungeonContext, footer: String) -> TooltipContent:
+static func enemy_tip(e: Entity, ctx: WorldContext, footer: String) -> TooltipContent:
 	if e == null or ctx == null or ctx.run == null:
 		return null
 	var content := EntityTooltips.build(e, ctx.run)
@@ -510,7 +584,7 @@ static func _part_name(run: RunSession, part: Dictionary) -> String:
 
 
 ## Proposed addition: What the sidebar shows (Hud.shown_state), or the run's own state without a HUD.
-static func state_of(ctx: DungeonContext) -> Dictionary:
+static func state_of(ctx: WorldContext) -> Dictionary:
 	if ctx.hud != null:
 		return ctx.hud.shown_state()
 	var run := ctx.run

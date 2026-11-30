@@ -504,8 +504,11 @@ func test_key_names_show_characters_not_word_names() -> void:
 	assert_eq(UiFormat.action_text(&"wait", 0), ".", "not \"Period\"")
 	assert_eq(UiFormat.action_text(&"wait", 1), "Num 5")
 	assert_eq(UiFormat.action_text(&"wait", 2), "Space")
-	assert_eq(UiFormat.action_text(&"descend"), ">", "Shift+Period reads \">\"")
-	assert_eq(UiFormat.action_text(&"leave"), "<")
+	assert_eq(UiFormat.action_text(&"travel_flag"), ">", "Shift+Period reads \">\" (BE: the travel flag)")
+	var shift_comma := InputEventKey.new()
+	shift_comma.physical_keycode = KEY_COMMA
+	shift_comma.shift_pressed = true
+	assert_eq(UiFormat.event_text(shift_comma), "<")
 	assert_eq(UiFormat.action_text(&"toggle_help", 0), "F1")
 	assert_eq(UiFormat.action_text(&"toggle_help", 1), "?")
 	assert_eq(UiFormat.action_text(&"slot_split"), "/")
@@ -517,7 +520,7 @@ func test_key_names_show_characters_not_word_names() -> void:
 	ctrl_one.ctrl_pressed = true
 	assert_eq(UiFormat.event_text(ctrl_one), "Ctrl+1")
 	var cap := KeyCap.new()
-	cap.action = &"descend"
+	cap.action = &"travel_flag"
 	assert_eq(cap.text, ">", "key caps read the same names")
 	cap.free()
 	assert_eq(UiFormat.key_label(KEY_SLASH), "/")

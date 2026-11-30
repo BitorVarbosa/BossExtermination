@@ -36,7 +36,7 @@ const HINT_NONE_LEFT := "NONE LEFT"
 ## Addition: the hint of a slot whose skill the hero no longer has (O2: the binding stays, Unavailable).
 const HINT_UNAVAILABLE := "UNAVAILABLE"
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _slots: Array[SlotView] = []
 var _wait: Button
 var _round: int = -1
@@ -81,7 +81,7 @@ func _init() -> void:
 
 
 ## Proposed: Binds the slots to ctx.hotbar and the run.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx != null and ctx.hotbar != null and not ctx.hotbar.changed.is_connected(refresh):
 		ctx.hotbar.changed.connect(refresh)
@@ -221,7 +221,7 @@ func key_text(index: int) -> String:
 static func skill_caption(skill: SkillDef, key: String, run: RunSession) -> String:
 	var parts := PackedStringArray([key, CombatText.def_name(skill)])
 	if skill.mana_cost > 0:
-		parts.append("%d MP" % skill.mana_cost)
+		parts.append("%d %s" % [skill.mana_cost, HuntInfo.pool_word(run)])
 	if skill.cooldown_turns > 0:
 		parts.append("CD %d" % skill.cooldown_turns)
 	var first := TargetResolver.step_of(skill, 0)

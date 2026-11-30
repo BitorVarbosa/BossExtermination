@@ -1,45 +1,52 @@
 class_name CharacterWindow
 extends DungeonWindow
-## The Character window (UI_DESIGN 4.8-4.12; DECISIONS U7): one RIGHT-docked window whose tab bar is its title bar, with
-## the Bag (paperdoll and bag), Stats (attributes and derived stats) and Skills (the skill book) tabs; 396×412. Scene:
-## scenes/ui/windows/character_window.tscn (the tabs are %BagTab, %StatsTab and %SkillsTab; GameWindow moves them into
-## its content with reparent(), which keeps their unique names, so %Name lookups work after _ready).
+## The Character window (GDD §15.4; UI_DESIGN 4.8-4.12; DECISIONS U7): one RIGHT-docked window whose tab bar is its
+## title bar, with the BAG (the worn slots and the 30-slot bag), STATS (attributes, Auto-assign and the derived stats)
+## and SKILLS (the kit, locked abilities last) tabs, 396 × 412; a trader's opening act adds the TRADE tab ("TRADE ·
+## MARTA") and the window grows to 490 × 412 to the left (GDD §15.4 "Trader panel = the TRADE tab"). Scene:
+## scenes/ui/windows/character_window.tscn (the tabs are %BagTab, %StatsTab, %SkillsTab and %TradeTab; GameWindow moves
+## them into its content with reparent(), which keeps their unique names, so %Name lookups work after _ready).
 ##
-## The tab texts are "Bag · I", "Stats · C" ("Stats · C (1)" while points are unspent) and "Skills · S"; each
-## tab gives its own key and mouse footers. Ctrl+Tab and Ctrl+Shift+Tab switch tabs while the window has the keyboard;
-## the other borrowed keys go to the shown tab.
-##
-## BE phase A3 removed DD's party strip and the guild members' pages (their Gear, Stats, Skills and Orders tabs): the
-## window shows the hero alone. (DD's fourth tab, the Stash, went with the shared stash in BE phase A2.)
+## The tab texts are "BAG · I", "STATS · C" ("STATS · C (2)" while points are unspent and Auto-assign is off), "SKILLS
+## · S" and "TRADE · MARTA" (micro capitals, C1's request); each tab gives its own key and mouse footers. Ctrl+Tab and
+## Ctrl+Shift+Tab switch tabs while the window has the keyboard; the other borrowed keys go to the shown tab. An
+## information panel (review change 3): it opens and closes by offset and fade, never by scale.
 
 ## Proposed: The shown tab changed (WindowManager.TAB_*).
 signal tab_changed(tab: StringName)
 
-## The tabs in tab-bar order.
+## The tabs in tab-bar order (the TRADE tab joins at the end while a trade session is open).
 const TAB_ORDER: Array[StringName] = [&"bag", &"stats", &"skills"]
+## BE phase C4: the Trade tab's id.
+const TAB_TRADE := &"trade"
 ## The window on the Bag, Stats and Skills tabs (UI_DESIGN 3.8).
 const NORMAL_SIZE := Vector2(396, 412)
+## BE phase C4 (GDD §15.4): the window with the TRADE tab (content 470 × 372), grown to the left.
+const TRADE_SIZE := Vector2(490, 412)
 
 var _current: StringName = &"bag"
 var _syncing: bool = false
+var _trading: bool = false
 
 
 func _ready() -> void:
 	super()
 	dock = GameWindow.Dock.RIGHT
-	tabs.clear_tabs()
-	for tab_title: String in ["Bag · I", "Stats · C", "Skills · S"]:
-		tabs.add_tab(tab_title)
-	_refresh_titles()
+	UiMotion.lock_scale(self)
+	_rebuild_tabs()
 	tabs.tab_changed.connect(_on_tab_bar_changed)
 	for tab: CharacterTab in _tab_controls():
 		tab.window = self
+	var trade := trade_tab()
+	if trade != null:
+		trade.window = self
+		trade.visible = false
 	_show(&"bag", false)
 
 
 ## Proposed: Shows [param tab].
 func show_tab(tab: StringName) -> void:
-	if not TAB_ORDER.has(tab):
+	if not tab_order().has(tab):
 		return
 	_show(tab, true)
 
@@ -47,6 +54,14 @@ func show_tab(tab: StringName) -> void:
 ## Proposed: The shown tab.
 func current_tab() -> StringName:
 	return _current
+
+
+## BE phase C4: the tabs shown, in tab-bar order (TRADE last while trading).
+func tab_order() -> Array[StringName]:
+	var out := TAB_ORDER.duplicate()
+	if _trading:
+		out.append(TAB_TRADE)
+	return out
 
 
 ## Proposed: The Bag tab.
@@ -64,10 +79,50 @@ func skills_tab() -> SkillsTab:
 	return get_node_or_null("%SkillsTab") as SkillsTab
 
 
-func bind(context: DungeonContext) -> void:
+## BE phase C4: the Trade tab.
+func trade_tab() -> TradeTab:
+	return get_node_or_null("%TradeTab") as TradeTab
+
+
+## BE phase C4: whether the TRADE tab is in the window.
+func is_trading() -> bool:
+	return _trading
+
+
+## BE phase C4: adds the TRADE tab (a trade session opened) and shows it; [param focus_tab] false only adds it.
+func begin_trade(focus_tab: bool = true) -> void:
+	if not _trading:
+		_trading = true
+		_rebuild_tabs()
+	if focus_tab:
+		_show(TAB_TRADE, true)
+
+
+## BE phase C4: removes the TRADE tab (the session ended: the hero walked away). The window falls back to the Bag tab
+## when it showed the Trade tab.
+func end_trade() -> void:
+	if not _trading:
+		return
+	var was_shown := _current == TAB_TRADE
+	_trading = false
+	var trade := trade_tab()
+	if trade != null:
+		trade.on_hidden()
+		trade.visible = false
+	_rebuild_tabs()
+	if was_shown:
+		_show(&"bag", true)
+	else:
+		_show(_current, false)
+
+
+func bind(context: WorldContext) -> void:
 	super(context)
 	for tab: CharacterTab in _tab_controls():
 		tab.bind(context)
+	var trade := trade_tab()
+	if trade != null:
+		trade.bind(context)
 	_refresh_titles()
 
 
@@ -100,11 +155,12 @@ func handle_input(event: InputEvent) -> bool:
 
 ## Addition: Ctrl+Tab / Ctrl+Shift+Tab: the next or previous tab, wrapping.
 func cycle_tab(backwards: bool = false) -> void:
-	var index := TAB_ORDER.find(_current)
-	index = posmod(index + (-1 if backwards else 1), TAB_ORDER.size())
-	if TAB_ORDER[index] != _current:
+	var order := tab_order()
+	var index := order.find(_current)
+	index = posmod(index + (-1 if backwards else 1), order.size())
+	if order[index] != _current:
 		Audio.play(&"ui_tab")
-	_show(TAB_ORDER[index], true)
+	_show(order[index], true)
 
 
 func save_state() -> Dictionary:
@@ -123,7 +179,7 @@ func restore_state(state: Dictionary) -> void:
 
 func set_keyboard_focused(focused: bool) -> void:
 	super(focused)
-	for tab: CharacterTab in _tab_controls():
+	for tab: CharacterTab in _all_tabs():
 		if tab.visible:
 			tab.on_focus_changed()
 
@@ -131,23 +187,34 @@ func set_keyboard_focused(focused: bool) -> void:
 # --- Internals -----------------------------------------------------------------------------------------------------
 
 
+func _rebuild_tabs() -> void:
+	if tabs == null:
+		return
+	_syncing = true
+	tabs.clear_tabs()
+	for tab: StringName in tab_order():
+		tabs.add_tab(String(tab).to_upper())
+	tabs.current_tab = maxi(0, tab_order().find(_current))
+	_syncing = false
+	_refresh_titles()
+
+
 func _show(tab: StringName, emit: bool) -> void:
 	var previous := _current
+	if not tab_order().has(tab):
+		tab = &"bag"
 	_current = tab
-	for name_key: StringName in TAB_ORDER:
-		var control := _tab_control(name_key)
-		if control == null:
-			continue
-		var shown := name_key == tab
+	for control: CharacterTab in _all_tabs():
+		var shown := control == _tab_control(tab)
 		if control.visible and not shown:
 			control.on_hidden()
 		control.visible = shown
-	window_size = NORMAL_SIZE
-	for control: CharacterTab in _tab_controls():
+	window_size = TRADE_SIZE if _trading else NORMAL_SIZE
+	for control: CharacterTab in _all_tabs():
 		control.position = Vector2.ZERO
 		control.size = content_size()
 	_syncing = true
-	tabs.current_tab = TAB_ORDER.find(tab)
+	tabs.current_tab = tab_order().find(tab)
 	_syncing = false
 	var shown_tab := _tab_control(tab)
 	if shown_tab != null:
@@ -158,17 +225,19 @@ func _show(tab: StringName, emit: bool) -> void:
 	_refresh_titles()
 	# Milestone 20 step 6 (UI_DESIGN 32.6 "Tabs"): a tab switch slides the new page 6 px in from the tab's side.
 	# Milestone 21 step 2 (UI_DESIGN 33.3): its sections replay stage 2 from that side (the window's quicker cap).
-	if shown_tab != null and previous != tab and is_visible_in_tree() and TAB_ORDER.has(previous):
-		UiMotion.stage_page(self, shown_tab.opening_sections(), signi(TAB_ORDER.find(tab) - TAB_ORDER.find(previous)),
+	var order := tab_order()
+	if shown_tab != null and previous != tab and is_visible_in_tree() and order.has(previous):
+		UiMotion.stage_page(self, shown_tab.opening_sections(), signi(order.find(tab) - order.find(previous)),
 				UiOpening.CAP_WINDOW)
 	if emit and previous != tab:
 		tab_changed.emit(tab)
 
 
 func _on_tab_bar_changed(index: int) -> void:
-	if _syncing or index < 0 or index >= TAB_ORDER.size():
+	var order := tab_order()
+	if _syncing or index < 0 or index >= order.size():
 		return
-	var tab: StringName = TAB_ORDER[index]
+	var tab: StringName = order[index]
 	if tab != _current:
 		Audio.play(&"ui_tab")
 	_show(tab, true)
@@ -188,17 +257,37 @@ func refresh_key_texts() -> void:
 			tab.refresh()
 
 
-# "Bag · I", "Stats · C" ("Stats · C (2)" with unspent points), "Skills · S", with the live keys of the window keys.
+## BE phase C4: the tab bar's titles as shown ("BAG · I", "STATS · C (2)", ...), in order (tests, captures).
+func tab_titles() -> PackedStringArray:
+	var out := PackedStringArray()
+	if tabs == null:
+		return out
+	for i in tabs.tab_count:
+		out.append(tabs.get_tab_title(i))
+	return out
+
+
+# "BAG · I", "STATS · C" ("STATS · C (2)" with points to spend by hand), "SKILLS · S", "TRADE · MARTA", with the live
+# keys of the window keys.
 func _refresh_titles() -> void:
-	if tabs == null or tabs.tab_count < TAB_ORDER.size():
+	var order := tab_order()
+	if tabs == null or tabs.tab_count < order.size():
 		return
 	var points := 0
 	if ctx != null and ctx.run != null and ctx.run.points != null:
 		points = ctx.run.points.available()
-	tabs.set_tab_title(TAB_ORDER.find(&"bag"), "Bag · %s" % DungeonWindow.key_text(&"toggle_bag", "I"))
-	var stats := "Stats · %s" % DungeonWindow.key_text(&"toggle_character", "C")
-	tabs.set_tab_title(TAB_ORDER.find(&"stats"), "%s (%d)" % [stats, points] if points > 0 else stats)
-	tabs.set_tab_title(TAB_ORDER.find(&"skills"), "Skills · %s" % DungeonWindow.key_text(&"toggle_skills", "S"))
+	var hunt_run := HuntInfo.session_of(ctx.run if ctx != null else null)
+	if hunt_run != null and hunt_run.hero_state != null and hunt_run.hero_state.auto_allocate:
+		points = 0
+	tabs.set_tab_title(order.find(&"bag"), "BAG · %s" % DungeonWindow.key_text(&"toggle_bag", "I"))
+	var stats := "STATS · %s" % DungeonWindow.key_text(&"toggle_character", "C")
+	tabs.set_tab_title(order.find(&"stats"), "%s (%d)" % [stats, points] if points > 0 else stats)
+	tabs.set_tab_title(order.find(&"skills"), "SKILLS · %s" % DungeonWindow.key_text(&"toggle_skills", "S"))
+	if _trading:
+		var trade := trade_tab()
+		var trader := trade.trader_name() if trade != null else ""
+		tabs.set_tab_title(order.find(TAB_TRADE), ("TRADE · %s" % trader).to_upper() if not trader.is_empty() \
+				else "TRADE")
 
 
 func _tab_control(tab: StringName) -> CharacterTab:
@@ -209,13 +298,25 @@ func _tab_control(tab: StringName) -> CharacterTab:
 			return stats_tab()
 		&"skills":
 			return skills_tab()
+		TAB_TRADE:
+			return trade_tab() if _trading else null
 	return null
 
 
+# The Bag, Stats and Skills tabs.
 func _tab_controls() -> Array[CharacterTab]:
 	var out: Array[CharacterTab] = []
 	for tab: StringName in TAB_ORDER:
 		var control := _tab_control(tab)
 		if control != null:
 			out.append(control)
+	return out
+
+
+# Every tab control, the Trade tab included.
+func _all_tabs() -> Array[CharacterTab]:
+	var out := _tab_controls()
+	var trade := trade_tab()
+	if trade != null:
+		out.append(trade)
 	return out

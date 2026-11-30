@@ -27,6 +27,9 @@ var _rows: Array[ListRowView] = []
 var _skills: Array[SkillDef] = []
 var _selected: int = 0
 var _hovered: SkillDef = null
+# BE phase C4: the kit's known passives and locked abilities (AbilityBook.book entries) and their rows.
+var _book: Array[Dictionary] = []
+var _book_rows: Array[ListRowView] = []
 
 
 func _init() -> void:
@@ -36,7 +39,7 @@ func _init() -> void:
 
 
 ## Proposed: Binds the tab.
-func bind(context: DungeonContext) -> void:
+func bind(context: WorldContext) -> void:
 	ctx = context
 	if ctx.hotbar != null and not ctx.hotbar.changed.is_connected(refresh):
 		ctx.hotbar.changed.connect(refresh)
@@ -75,6 +78,10 @@ func refresh() -> void:
 		row.summary = SkillTooltips.summary_line(skill, run)
 		row.drag_def = skill
 		row.drag_index = i
+		var learned := learned_at(skill)
+		if learned > 1:
+			row.summary += UiFormat.SEPARATOR + "learned at level %d" % learned
+	_refresh_book_rows(run)
 	_selected = clampi(_selected, 0, maxi(0, _skills.size() - 1))
 	_apply_selection(false)
 	# 5.4: a shown tooltip (a readiness line, a cooldown) is rebuilt in place, never left stale.
@@ -82,6 +89,113 @@ func refresh() -> void:
 	for row: ListRowView in _rows:
 		if row.visible:
 			_refresh_row_tooltip(row)
+	for row: ListRowView in _book_rows:
+		if row.visible:
+			_refresh_row_tooltip(row)
+
+
+## BE phase C4 (GDD §15.4 "SKILLS tab", §8.7): the level the hunt's hero learns [param skill] at (0 off a hunt).
+func learned_at(skill: SkillDef) -> int:
+	var session := HuntInfo.session_of(_run())
+	if session == null or session.character == null:
+		return 0
+	return AbilityBook.unlock_level(session.character, skill)
+
+
+## BE phase C4: the kit's other rows below the actives, as shown: the known passives (PASSIVE; Second Wind READY or
+## SPENT), then the locked abilities (dimmed, "LEVEL 9", "Unlocks at level 9 — 2 levels to go"):
+## [code]{title, chip, summary, locked}[/code] (tests, captures).
+func book_rows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in _book.size():
+		var row := _book_rows[i]
+		out.append({"title": row.title, "chip": row.trailing, "summary": row.summary,
+			"locked": not bool(_book[i]["known"])})
+	return out
+
+
+# The known passives and the locked abilities of the hunt's character (AbilityBook.book): known passives first, then
+# every locked ability in unlock order (the member-book pattern of DD's guild pages: dimmed rows with their level).
+func _refresh_book_rows(run: RunSession) -> void:
+	_book.clear()
+	var session := HuntInfo.session_of(run)
+	if session != null and session.character != null and session.hero_state != null:
+		var entries := AbilityBook.book(session.character, session.hero_state.level)
+		for entry: Dictionary in entries:
+			if bool(entry["known"]) and entry["passive"] != null:
+				_book.append(entry)
+		var locked: Array[Dictionary] = []
+		for entry: Dictionary in entries:
+			if not bool(entry["known"]):
+				locked.append(entry)
+		locked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["level"]) < int(b["level"]))
+		_book.append_array(locked)
+	while _book_rows.size() < _book.size():
+		var view := ListRowView.new()
+		view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var index := _book_rows.size()
+		view.tooltip_provider = _book_tooltip.bind(index)
+		view.double_clicked.connect(_on_book_double_clicked.bind(index))
+		view.clicked.connect(func(_shift: bool) -> void: _book_rows[index].show_tooltip(true))
+		_list.add_child(view)
+		_book_rows.append(view)
+	for i in _book_rows.size():
+		var row := _book_rows[i]
+		row.visible = i < _book.size()
+		if i >= _book.size():
+			continue
+		var entry := _book[i]
+		var skill: SkillDef = entry["skill"]
+		var passive: PassiveDef = entry["passive"]
+		var known := bool(entry["known"])
+		var level := int(entry["level"])
+		row.row_icon = skill.icon if skill != null else (passive.icon if passive != null else null)
+		row.title = _name_of(skill) if skill != null else _name_of(passive)
+		row.key_text = ""
+		row.refused = not known
+		if known:
+			row.trailing = _passive_chip(passive, run)
+			row.trailing_variation = &"GoldLabel" if row.trailing == "READY" else (&"DimLabel" if row.trailing == "SPENT" else &"MutedLabel")
+			row.summary = passive.line() if not passive.line().is_empty() else passive.description
+			if level > 1:
+				row.summary += UiFormat.SEPARATOR + "learned at level %d" % level
+		else:
+			row.trailing = "LEVEL %d" % level
+			row.trailing_variation = &"DimLabel"
+			row.summary = locked_line(level, session.hero_state.level)
+
+
+## BE phase C4 (GDD §15.4, §15.6): "Unlocks at level 9 — 2 levels to go".
+static func locked_line(level: int, hero_level: int) -> String:
+	var to_go := maxi(1, level - hero_level)
+	return "Unlocks at level %d — %s to go" % [level, UiFormat.count_noun(to_go, "level")]
+
+
+# PASSIVE, or Second Wind's READY / SPENT (GDD §15.4).
+static func _passive_chip(passive: PassiveDef, run: RunSession) -> String:
+	if passive is DeathWardPassive and run != null and run.player != null:
+		return "SPENT" if DeathWardPassive.spent_count(run.player) > 0 else "READY"
+	return "PASSIVE"
+
+
+func _book_tooltip(index: int) -> TooltipContent:
+	if index >= _book.size() or _run() == null:
+		return null
+	var entry := _book[index]
+	var session := HuntInfo.session_of(_run())
+	var hero_level := session.hero_state.level if session != null and session.hero_state != null else 1
+	var content := SkillTooltips.build_book_entry(entry, _run(), hero_level)
+	return window.placed(content) if window != null else content
+
+
+func _on_book_double_clicked(index: int) -> void:
+	if index >= _book.size() or ctx == null:
+		return
+	var entry := _book[index]
+	if not bool(entry["known"]):
+		ctx.reject(locked_line(int(entry["level"]), HeroProgress.level(_run())) + ".", _book_rows[index])
+	else:
+		ctx.reject(SkillTooltips.PASSIVE_REFUSAL, _book_rows[index])
 
 
 ## Addition: the footer pair (keys, mouse); the key hints name the live bindings ([constant FOOTER_KEYS] with the

@@ -1,6 +1,6 @@
 class_name WindowsFakeContext
-extends DungeonContext
-## A DungeonContext for the windows tests (M14): the real run and the real window manager, with the toasts and
+extends WorldContext
+## A WorldContext for the windows tests (M14): the real run and the real window manager, with the toasts and
 ## rejections recorded instead of shown, so a test can check every refusal text and every report.
 
 ## Every toast, as "tone: text", in order.

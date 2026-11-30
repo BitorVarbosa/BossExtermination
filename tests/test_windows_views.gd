@@ -89,57 +89,6 @@ func test_the_messages_window_shows_every_line_with_turn_separators() -> void:
 	assert_true(window.handle_input(action_key(&"move_n")), "Up scrolls by line")
 
 
-func test_the_map_overlay_fits_the_map_area() -> void:
-	await make_stage(Vector2i(960, 540), false)
-	# BE phase B7b: a 40 × 40 arena, the size of DD's retired dungeon floors these numbers were set on.
-	fixture.open_arena(40, 40, Vector2i(20, 20))
-	manager.toggle_map()
-	var map := manager.map_overlay()
-	assert_not_null(map)
-	assert_eq(Overlay.top_modal(), map, "a modal on the Overlay's stack")
-	assert_eq(map.pitch(), 11, "11 px per cell at 960×540 on the 40×40 floors (milestone 17 step 4, AT26)")
-	assert_eq(map.size, Vector2(40 * 11 + 176, 40 * 11 + 64))
-	assert_eq(map.position, Vector2(floorf((720 - 616) / 2.0), floorf((540 - 504) / 2.0)), "centred in the map area")
-	assert_eq(MapOverlay.pitch_for(Vector2i(28, 28), Vector2(560, 450)), 13, "13 px at 800×450")
-	assert_eq(map.cursor_cell(), hero().cell, "the travel cursor starts on the hero")
-	assert_true(map.handle_input(action_key(&"move_e")))
-	assert_eq(map.cursor_cell(), hero().cell + Vector2i(1, 0))
-	assert_true(map.handle_input(action_key(&"move_e", true)))
-	assert_eq(map.cursor_cell(), hero().cell + Vector2i(6, 0), "Shift moves 5 cells")
-	assert_true(map.handle_input(action_key(&"toggle_map")), "M closes it")
-	await wait_frames(1)
-	assert_false(manager.is_map_open())
-	assert_false(Overlay.has_modal())
-
-
-func test_the_map_overlay_shrinks_to_its_pitch_at_800() -> void:
-	await make_stage(Vector2i(800, 450), false)
-	fixture.open_arena(40, 40, Vector2i(20, 20))
-	manager.toggle_map()
-	var map := manager.map_overlay()
-	assert_eq(map.pitch(), 9, "9 px per cell at 800×450 on the 40×40 floors")
-	assert_eq(map.size, Vector2(40 * 9 + 176, 40 * 9 + 64), "the panel shrinks below its scene size")
-	assert_eq(map.position, Vector2(floorf((560 - 536) / 2.0), floorf((450 - 424) / 2.0)), "centred in the map area")
-	await wait_frames(2)
-	assert_eq(map.size, Vector2(536, 424), "and stays that size once the containers sort")
-	map.close_overlay()
-	await wait_frames(1)
-
-
-func test_the_map_overlay_travels_to_an_explored_cell() -> void:
-	await make_stage()
-	manager.toggle_map()
-	var map := manager.map_overlay()
-	var chosen: Array[Vector2i] = []
-	map.travel_chosen.connect(func(cell: Vector2i) -> void: chosen.append(cell))
-	map.set_cursor(hero().cell + Vector2i(2, 1))
-	assert_false(map.shown_path().is_empty(), "hovering a known cell previews the path")
-	assert_true(map.handle_input(action_key(&"confirm")))
-	assert_eq(chosen, [hero().cell + Vector2i(2, 1)] as Array[Vector2i], "Enter travels there")
-	await wait_frames(1)
-	assert_false(manager.is_map_open(), "and closes the overlay")
-
-
 func test_tab_moves_on_when_inspect_has_no_hostile_to_cycle() -> void:
 	# Review fix (6.1): Inspect claims Tab only when there is another hostile; else the router moves the keyboard on.
 	await make_stage()
@@ -246,21 +195,6 @@ func test_a_merge_keeps_a_scrolled_up_view_and_its_badge() -> void:
 	assert_false(window.is_scrolled_up())
 
 
-func test_the_map_legend_is_swatches_and_words() -> void:
-	# Known item (4.15): the map draws colour squares only; the legend no longer prints the tiny @ = * glyphs.
-	await make_stage(Vector2i(960, 540), false)
-	manager.toggle_map()
-	var map := manager.map_overlay()
-	var texts := map.legend_texts()
-	assert_eq(texts[0], "you")
-	assert_true(texts.has("you") and texts.has("stairs down") and texts.has("item pile (in view)"), str(texts))
-	for glyph: String in ["@", "=", "*", ">", "<"]:
-		assert_false(texts.has(glyph), "no %s symbol" % glyph)
-	assert_eq(MapOverlay.footer_text(), MapOverlay.FOOTER, "the default keys give the 4.15 footer")
-	map.close_overlay()
-	await wait_frames(1)
-
-
 func test_inspect_wraps_at_one_width_whether_its_scrollbar_shows_or_not() -> void:
 	# Integration fix (wave 4, autoplay seed 777 r42): a column that fitted without the 6-px scrollbar but not with it
 	# re-wrapped taller when the bar showed and shorter when it hid, forever, inside one frame (the game froze, then
@@ -317,40 +251,125 @@ func test_inspect_wraps_at_one_width_whether_its_scrollbar_shows_or_not() -> voi
 	window.fit_canvas()
 
 
-func test_a_left_click_on_the_map_overlay_reaches_nothing_under_it() -> void:
-	# Integration fix (wave 4): choosing a cell closed the overlay before the press was accepted, and accept_event does
-	# nothing outside the tree, so the same press went on to the world under the pointer (a bump, a second travel).
+func test_the_world_map_fills_the_map_area() -> void:
+	# BE phase C4 (GDD §14.2): an exclusive window over the map area inset 8 px (the sidebar stays readable), on the
+	# Overlay's modal stack; it opens on the hero at Island zoom; the arrows move its cursor (Shift: 8 cells).
+	await make_stage(Vector2i(960, 540), false)
+	fixture.open_arena(40, 40, Vector2i(20, 20))
+	manager.toggle_map()
+	var map := manager.map_overlay()
+	assert_not_null(map)
+	assert_eq(Overlay.top_modal(), map, "a modal on the Overlay's stack")
+	await wait_frames(2)
+	assert_eq(map.position, Vector2(8, 8), "inset 8 px in the map area")
+	assert_eq(map.size, Vector2(720 - 16, 540 - 16))
+	assert_eq(map.view().zoom_step(), WorldMapView.Zoom.ISLAND, "the first opening is at Island")
+	assert_true(map.view().pitch() >= 2, "a whole pitch of at least 2 px")
+	assert_eq(map.view().cursor(), hero().cell, "the cursor starts on the hero")
+	assert_true(map.handle_input(action_key(&"move_e")))
+	assert_eq(map.view().cursor(), hero().cell + Vector2i(1, 0))
+	assert_true(map.handle_input(action_key(&"move_e", true)))
+	assert_eq(map.view().cursor(), hero().cell + Vector2i(1 + WorldMapView.FAST_STEP, 0), "Shift moves 8 cells")
+	assert_true(map.handle_input(action_key(&"toggle_map")), "M closes it")
+	await wait_frames(1)
+	assert_false(manager.is_map_open())
+	assert_false(Overlay.has_modal())
+
+
+func test_the_world_map_zooms_in_steps_and_remembers_the_last_one() -> void:
+	await make_stage(Vector2i(960, 540), false)
+	fixture.open_arena(40, 40, Vector2i(20, 20))
+	WorldMapWindow.last_zoom = WorldMapView.Zoom.ISLAND
+	manager.toggle_map()
+	var map := manager.map_overlay()
+	await wait_frames(2)
+	var fit := map.view().pitch()
+	map.view().zoom_by(1)
+	assert_eq(map.view().pitch(), fit * 2, "Region is twice the fit pitch")
+	map.view().zoom_by(1)
+	assert_eq(map.view().pitch(), fit * 4, "Local four times")
+	map.view().zoom_by(1)
+	assert_eq(map.view().zoom_step(), WorldMapView.Zoom.LOCAL, "no step past Local")
+	map.close_map()
+	await wait_frames(1)
+	manager.toggle_map()
+	await wait_frames(2)
+	assert_eq(manager.map_overlay().view().zoom_step(), WorldMapView.Zoom.LOCAL, "it reopens at the last step")
+	manager.map_overlay().close_map()
+	WorldMapWindow.last_zoom = WorldMapView.Zoom.ISLAND
+	await wait_frames(1)
+
+
+func test_the_world_map_travels_to_an_explored_cell() -> void:
+	await make_stage()
+	manager.toggle_map()
+	var map := manager.map_overlay()
+	await wait_frames(2)
+	var chosen: Array[Vector2i] = []
+	map.travel_chosen.connect(func(cell: Vector2i) -> void: chosen.append(cell))
+	map.view().set_cursor(hero().cell + Vector2i(2, 1))
+	assert_false(map.view().shown_path().is_empty(), "the cursor's cell previews the path")
+	assert_true(map.handle_input(action_key(&"confirm")))
+	assert_eq(chosen, [hero().cell + Vector2i(2, 1)] as Array[Vector2i], "Enter travels there")
+	await wait_frames(1)
+	assert_false(manager.is_map_open(), "and closes the map")
+
+
+func test_the_world_map_legend_lists_its_six_categories() -> void:
+	await make_stage(Vector2i(960, 540), false)
+	manager.toggle_map()
+	var map := manager.map_overlay()
+	var texts := map.legend_text()
+	assert_eq(texts.size(), 6)
+	assert_true(texts[0].begins_with("The Hunt"), str(texts))
+	assert_true(texts[5].begins_with("Regions"), str(texts))
+	assert_eq(map.title_text(), "WORLD MAP")
+	map.toggle_category(Enums.MapCategory.CHESTS)
+	assert_false(bool(map.view().shown[Enums.MapCategory.CHESTS]), "a legend toggle hides its category")
+	map.toggle_category(Enums.MapCategory.CHESTS)
+	map.close_map()
+	await wait_frames(1)
+
+
+func test_a_left_click_on_the_world_map_reaches_nothing_under_it() -> void:
 	await make_stage()
 	var probe := unhandled_probe()
 	manager.toggle_map()
 	var map := manager.map_overlay()
+	await wait_frames(2)
 	var chosen: Array[Vector2i] = []
 	map.travel_chosen.connect(func(cell: Vector2i) -> void: chosen.append(cell))
 	var target := hero().cell + Vector2i(2, 1)
 	click(_map_cell_position(map, target))
 	await wait_frames(1)
 	assert_eq(chosen, [target] as Array[Vector2i], "the click travels there, once")
-	assert_false(manager.is_map_open(), "and closes the overlay")
-	assert_eq(_presses(probe), 0, "the press never reached what lies under the overlay")
+	assert_false(manager.is_map_open(), "and closes the map")
+	assert_eq(_presses(probe), 0, "the press never reached what lies under the map")
 
 
-func test_the_right_click_that_closes_the_map_overlay_reaches_nothing_under_it() -> void:
-	# Integration fix (wave 4; UI_DESIGN 6.7: a modal consumes the right click): it opened the world's context menu.
+func test_a_right_click_on_the_world_map_opens_its_menu_and_reaches_nothing_under_it() -> void:
+	# GDD §14.2: a right click opens the map's menu (Travel here · Place flag); a modal consumes it.
 	await make_stage()
 	var probe := unhandled_probe()
 	manager.toggle_map()
 	var map := manager.map_overlay()
-	click(_map_cell_position(map, hero().cell), MOUSE_BUTTON_RIGHT)
+	await wait_frames(2)
+	click(_map_cell_position(map, hero().cell + Vector2i(1, 0)), MOUSE_BUTTON_RIGHT)
 	await wait_frames(1)
-	assert_false(manager.is_map_open(), "a right click closes the overlay")
-	assert_eq(_presses(probe), 0, "the press never reached what lies under the overlay")
+	assert_true(map.is_menu_open(), "the map's own menu opens (context menus wait under a modal)")
+	assert_true(map.menu_texts().has("Travel here"), str(map.menu_texts()))
+	assert_true(manager.is_map_open(), "the map stays open")
+	assert_eq(_presses(probe), 0, "the press never reached what lies under the map")
+	map.close_menu()
+	map.close_map()
+	await wait_frames(1)
 
 
-func test_the_map_key_closes_the_overlay_without_a_router() -> void:
-	# Integration fix (wave 4): without the InputRouter (menus, tests) the overlay reads its keys itself; closing popped
-	# it out of the tree before it marked the key handled through its (by then null) viewport.
+func test_the_map_key_closes_the_world_map_without_a_router() -> void:
+	# Without the InputRouter (menus, tests) the map reads its keys itself.
 	await make_stage()
 	manager.toggle_map()
+	await wait_frames(1)
 	var event := action_key(&"toggle_map")
 	tree.root.push_input(event)
 	var release := event.duplicate() as InputEventKey
@@ -362,9 +381,10 @@ func test_the_map_key_closes_the_overlay_without_a_router() -> void:
 
 
 # The canvas position of [param cell]'s centre on [param map].
-func _map_cell_position(map: MapOverlay, cell: Vector2i) -> Vector2:
-	var area := map.get_node("%Map") as Control
-	return area.get_global_rect().position + (Vector2(cell) + Vector2(0.5, 0.5)) * map.pitch()
+func _map_cell_position(map: WorldMapWindow, cell: Vector2i) -> Vector2:
+	var view := map.view()
+	var xform := view.get_global_transform_with_canvas()
+	return xform * view.cell_center(cell)
 
 
 # The mouse presses [param probe] received (what the world under the overlay would have acted on).

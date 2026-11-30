@@ -1,90 +1,81 @@
 class_name RunSummaryScreen
 extends MenuScreen
-## The run summary (UI_DESIGN 4.20; DECISIONS S4, S7): ESCAPED, YOU DIED or RUN ABANDONED with the mode line, THE
-## RUN, KEPT (or NOTHING KEPT), FOUND with up to 12 icons and the DEATH RECAP from the RunResult; Continue, Play this
-## seed again and Copy seed. BE phase A2 removed DD's daily, bout, Abyss, feats, Library, contracts, Market and
-## graveyard lines and buttons with those features (and "saved": nothing is saved any more). The MainMenu shows it
-## first whenever App.last_result holds a result. Scene: scenes/menu/run_summary_screen.tscn.
+## The Run Summary (GDD §2 S12, §3 "Run Summary", §15.9 screen 21, §16.2 S22, §16.12; phase C5, replacing DD's run
+## summary): §3's blocks in order from the RunResult a hunt filled (WorldSession): the headline (the ending's lines; a
+## win's turns to spare as the big number), THE HUNT (boss and character, the mode, RANDOM and HUNTER'S GAMBLE chips),
+## THE CLOCK (turns spent of the maximum, the stage reached, the time played, the miniature corruption bar with its key
+## moments), THE HERO (level, XP earned, abilities learned and the locked ones dimmed, gold earned and spent, the final
+## attributes, Auto-assign), COMBAT (kills by rank, champions, damage dealt and taken, potions and food, Second Wind),
+## THE WORLD (regions, the share explored, chests, fountains, quests, Lair Intel and the turn the lair was found, a
+## thumbnail of the explored island with the lair and the final position), THE BOSS (structures, the boss's own line,
+## the fight), FOUND (up to 12 item icons, rarest first, with tooltips), the DEATH RECAP (the killing blow and the last
+## hits; DIED only) and the SEED (with Copy and the mode); then Hunt Again, New Hunt and Main Menu. A bare arena run's
+## result (no hunt) shows its headline, seed and buttons only. The MainMenu shows it first whenever App.last_result
+## holds a result. Scene: scenes/menu/run_summary_screen.tscn.
 ##
-## Everything comes from the RunResult (M10's additions: start and end level, the leave reward, the floor count, the
-## date, the multiplier, the found items with their definitions, the last hits): the death subtitle is "Killed by " +
-## cause_of_death, and the recap joins the last hits with " · ". Keys: Enter activates the focused button (Continue
-## first), Esc continues, R plays the seed again. It fades in over 0.3 s.
-##
-## Addition (milestone 20 step 6; DECISIONS JU15; ARCHITECTURE §39.7; UI_DESIGN 4.20 as amended by 32.6): the summary
-## plays as a sequence. The headline comes with the screen's fade; then the lines appear one by one, [constant
-## LINE_GAP] s apart (the subtitle, each row of THE RUN, the KEPT lines, FOUND, the recap), each fading in over
-## [constant LINE_FADE] s; THE RUN's numbers (turns, kills, XP) count up from 0 with rising ticks. The buttons are there and working from the
-## first frame, and any key or click ends the sequence at once (every line shown, every number at its value)
-## without being taken from its usual meaning (Enter still continues). The getters read what the lines say once
-## shown, never a number half counted.
+## The sequence (§16.12 S22): the blocks slide in 0.12 s apart, rising 16 px as they fade in (never scaling, review
+## change 3), their numbers counting up; the result stamp (VICTORY, DIED, CORRUPTED, ABANDONED) slams down last (scale
+## 2.0 → 1 on DH's 300 / 10) with a 4-px panel shake; a won hunt rains 60 confetti in the boss's colour and gold. The
+## buttons work from the first frame and any key or click ends the sequence at once (every block shown, every number at
+## its value) without being taken from its meaning. Keys: Enter = Hunt Again, Esc = Main Menu, N = New Hunt; hovering
+## a found item shows its tooltip.
 
-## Proposed: Continue was chosen (the MainMenu clears App.last_result and shows home).
-signal continued
+## Hunt Again was chosen (same boss, character, mode and Auto-assign; new seed).
+signal hunt_again(result: RunResult)
+## New Hunt was chosen (Boss Selection with the last choices).
+signal new_hunt(result: RunResult)
+## Main Menu was chosen.
+signal main_menu_chosen
 
-## The summary's fade-in (UI_DESIGN 4.20).
-const FADE_SECONDS := 0.3
-## Icons FOUND shows (UI_DESIGN 4.20: 12, 8 when compact).
+## Found icons shown (GDD §3: up to 12).
 const MAX_ICONS := 12
-## Icons FOUND shows on a compact canvas.
-const MAX_ICONS_COMPACT := 8
-## Addition (UI_DESIGN 25.6): the encounter lines the SAVED card shows before "+N more".
-const MAX_ENCOUNTER_LINES := 4
-## The content block's width (regular).
-const BLOCK_WIDTH := 832
-## Addition (DECISIONS UL14): a money line's plain text and tone (metadata keys).
-const MONEY_META := &"money_text"
-const MONEY_VARIATION_META := &"money_variation"
-## The content block's width (compact).
-const BLOCK_WIDTH_COMPACT := 752
-## The pitch of THE RUN's rows.
-const ROW_STEP := 15
-## Addition (UI_DESIGN 17.6): the most lines the descent card holds (the recap card's height).
-const RECAP_LINES := 4
-## Addition: THE RUN's row labels.
-const RUN_ROWS: Array[String] = ["Floor reached", "Turns", "Enemies killed", "XP gained", "Level-ups"]
-## Addition (milestone 20 step 6; UI_DESIGN 32.6 "Run summary"): the time between two lines, a line's fade-in, the
-## wait before the first line (into the screen's own fade).
-const LINE_GAP := 0.12
-const LINE_FADE := 0.1
-const FIRST_LINE := 0.12
-## Addition: a stamp's drop (pixels) and its time (QUAD in), then its dust and cue.
-const STAMP_DROP := 2
-const STAMP_SECONDS := 0.08
-const STAMP_CUE := &"ui_stamp"
-const STAMP_BURST := &"dust"
+## S22: the blocks' gap (s) and the first block's delay.
+const BLOCK_GAP := 0.12
+const FIRST_BLOCK := 0.12
+## S22: the stamp starts at this scale and its panel shakes this far (px).
+const STAMP_FROM := 2.0
+const STAMP_SHAKE := 4.0
+## A count-up's length (s).
+const COUNT_SECONDS := 0.6
+## The format of a plain whole count, shown with thousands separators ("9,486").
+const PLAIN_COUNT := "%d"
+## The side margin and the blocks' gap.
+const SIDE := 16
+const GAP := 8
+## The world thumbnail's side (canvas px).
+const THUMB := 72
+## The stamp's words by ending.
+const STAMP_WORDS := {
+	Enums.RunEnd.BOSS_SLAIN: "VICTORY", Enums.RunEnd.DIED: "DIED", Enums.RunEnd.CORRUPTED: "CORRUPTED",
+	Enums.RunEnd.ABANDONED: "ABANDONED",
+}
+## The kills' ranks in their order.
+const RANK_WORDS: Array[String] = ["Minion", "Standard", "Strong"]
 
 ## Addition: copies text to the clipboard ([method DisplayServer.clipboard_set]; tests swap it).
 var clipboard: Callable = Callable(DisplayServer, &"clipboard_set")
 
 var _result: RunResult = null
+var _stamp_panel: PanelContainer
+var _stamp: MenuHeadline
 var _headline: MenuHeadline
-var _subtitle: Label
-var _run_card: Panel
-var _run_title: Label
-var _run_rows: Array[Label] = []
-var _run_values: Array[Label] = []
-var _saved_card: Panel
-var _saved_title: Label
-var _saved_lines: VBoxContainer
-var _found_card: Panel
-var _found_title: Label
-var _found_icons: HBoxContainer
-var _found_names: RichTextLabel
-var _recap_card: Panel
-var _recap_title: Label
-var _recap_lines: VBoxContainer
-var _continue: PixelButton
-var _replay_seed: PixelButton
-var _copy_seed: PixelButton
-# Milestone 20 step 6: the sequence's beats ({nodes: Array, count: Dictionary, stamp: Label}), its tween, the final
-# texts of the counting labels, the stamps' particles, and whether it plays.
-var _beats: Array[Dictionary] = []
+var _subline: Label
+var _closing: Label
+var _spare: MenuHeadline
+var _spare_word: Label
+var _scroll: PixelScroll
+var _rows: VBoxContainer
+var _blocks: Array[Control] = []
+var _counts: Array[Dictionary] = []
+var _found_slots: Array[Control] = []
+var _seed_label: Label
+var _copy: PixelButton
+var _main: PixelButton
+var _new: PixelButton
+var _again: PixelButton
+var _confetti: ConfettiBurst
 var _sequence: Tween = null
-var _final_texts: Dictionary = {}
-var _bursts: PixelBurst = null
 var _playing: bool = false
-var _beats_played: int = 0
 
 
 func _init() -> void:
@@ -96,767 +87,815 @@ func on_shown(data: Dictionary) -> void:
 	var given: Variant = data.get("result")
 	if given is RunResult:
 		show_result(given as RunResult)
-	UiMotion.fade_in(self, FADE_SECONDS)
 	super(data)
-	if given is RunResult:
-		play_sequence()
 
 
 func on_hidden() -> void:
 	finish_sequence()
-	if _bursts != null:
-		_bursts.clear()
+	_confetti.clear()
+	for slot: Control in _found_slots:
+		Overlay.hide_tooltip(slot)
 	super()
 
 
-# --- The sequence (milestone 20 step 6) ------------------------------------------------------------------------------
-
-
-## Addition (milestone 20 step 6; UI_DESIGN 32.6): plays the summary's sequence from its start (the lines hidden, then
-## shown one by one, the counts, the stamps). Returns how many beats it has.
-func play_sequence() -> int:
-	finish_sequence()
-	if _result == null:
-		return 0
-	_beats = _build_beats()
-	for beat: Dictionary in _beats:
-		for node: CanvasItem in beat["nodes"]:
-			UiMotion.stop_fade(node)
-			node.modulate.a = 0.0
-	_beats_played = 0
-	_playing = true
-	_sequence = create_tween()
-	for i in _beats.size():
-		_sequence.tween_interval(FIRST_LINE if i == 0 else LINE_GAP)
-		_sequence.tween_callback(_play_beat.bind(i))
-	_sequence.tween_callback(func() -> void: _playing = false)
-	return _beats.size()
-
-
-## Addition: ends the sequence at once: every line shown, every number at its value, every stamp landed (silently). Safe to
-## call when nothing plays.
-func finish_sequence() -> void:
-	if _sequence != null and _sequence.is_valid():
-		_sequence.kill()
-	_sequence = null
-	for beat: Dictionary in _beats:
-		for node: CanvasItem in beat["nodes"]:
-			if is_instance_valid(node):
-				UiMotion.stop_fade(node)
-				node.modulate.a = 1.0
-		var count: Dictionary = beat.get("count", {})
-		if not count.is_empty() and is_instance_valid(count["label"]):
-			var label: Label = count["label"]
-			UiMotion.stop_count(label)
-			label.text = _final_texts.get(label, label.text)
-		var stamp: Control = beat.get("stamp")
-		if stamp != null and is_instance_valid(stamp):
-			UiMotion.stop_slide(stamp)
-	_beats_played = _beats.size()
-	_playing = false
-
-
-## Addition: whether the sequence is playing.
-func is_playing() -> bool:
-	return _playing
-
-
-## Addition: the sequence's beats played so far, and how many it has: [code][played, total][/code] (tests).
-func sequence_progress() -> Array[int]:
-	return [_beats_played, _beats.size()]
-
-
-## Addition: the particles of the stamps (tests, captures).
-func bursts() -> PixelBurst:
-	return _bursts
-
-
-## Addition (milestone 21 step 5; tests): the controls of the sequence that land as stamps, in order.
-func stamp_targets() -> Array[Control]:
-	var out: Array[Control] = []
-	for beat: Dictionary in _beats:
-		var stamp: Control = beat.get("stamp")
-		if stamp != null:
-			out.append(stamp)
-	return out
-
-
-# Any key or click ends the sequence at once; the event goes on to its usual meaning (Enter continues, R replays).
-func _input(event: InputEvent) -> void:
-	if not _playing or not is_visible_in_tree() or Overlay.has_modal():
-		return
-	var key := event as InputEventKey
-	var press := event as InputEventMouseButton
-	if (key != null and key.pressed and not key.echo) or (press != null and press.pressed):
-		finish_sequence()
-
-
-# The beats in the order the summary reads: the subtitle, THE RUN's rows (with its card on the first), the KEPT
-# lines, FOUND, the recap. A row whose value is a whole number ("214", "+1980") counts. (DD stamped an Abyss record,
-# new feats and a won bout's lines, removed in BE phase A2: no beat stamps now, the stamp itself stays.)
-func _build_beats() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	_final_texts.clear()
-	out.append({"nodes": [_subtitle]})
-	for i: int in _run_rows.size():
-		var nodes: Array = [_run_rows[i], _run_values[i]]
-		if i == 0:
-			nodes = [_run_card, _run_title, _run_rows[i], _run_values[i]]
-		var beat := {"nodes": nodes}
-		var value := _run_values[i]
-		var count := _count_of(value)
-		if not count.is_empty():
-			_final_texts[value] = value.text
-			beat["count"] = count
-		out.append(beat)
-	out.append({"nodes": [_saved_card, _saved_title]})
-	for child: Node in _saved_lines.get_children():
-		if child is Label or child.has_meta(MONEY_META):
-			out.append({"nodes": [child]})
-	out.append({"nodes": [_found_card, _found_title]})
-	if _found_icons.visible:
-		out.append({"nodes": [_found_icons, _found_names]})
-	if _recap_card.visible:
-		out.append({"nodes": [_recap_card, _recap_title]})
-		for child: Node in _recap_lines.get_children():
-			if child is Label:
-				out.append({"nodes": [child]})
-	return out
-
-
-# {label, to, format} when [param value]'s text is a whole number, optionally signed with "+"; {} otherwise.
-func _count_of(value: Label) -> Dictionary:
-	var text := value.text
-	var plus := text.begins_with("+")
-	var digits := text.trim_prefix("+")
-	if digits.is_empty() or not digits.is_valid_int() or int(digits) <= 0:
-		return {}
-	return {"label": value, "to": int(digits), "format": "+%d" if plus else "%d"}
-
-
-func _play_beat(index: int) -> void:
-	if not is_inside_tree() or index >= _beats.size():
-		return
-	_beats_played = index + 1
-	var beat := _beats[index]
-	for node: CanvasItem in beat["nodes"]:
-		if is_instance_valid(node):
-			UiMotion.fade_in(node, LINE_FADE)
-	var count: Dictionary = beat.get("count", {})
-	if not count.is_empty():
-		var to: int = count["to"]
-		UiMotion.count_up(count["label"], 0, to, UiMotion.count_seconds(to), count["format"])
-	var stamp: Control = beat.get("stamp")
-	if stamp != null:
-		UiMotion.slide_in(stamp, Vector2(0, -STAMP_DROP), STAMP_SECONDS, 0.0, false, Tween.TRANS_QUAD, Tween.EASE_IN)
-		var landing := create_tween()
-		landing.tween_interval(STAMP_SECONDS)
-		landing.tween_callback(_land_stamp.bind(stamp))
-
-
-# A stamp landed: its dust along the text's foot and the stamp's cue.
-func _land_stamp(stamp: Control) -> void:
-	if not is_inside_tree() or not is_instance_valid(stamp):
-		return
-	Audio.play(STAMP_CUE)
-	var bursts_node := _ensure_bursts()
-	var span := _stamp_span(stamp)
-	var foot := stamp.get_global_rect().position - get_global_rect().position + Vector2(span.x, stamp.size.y)
-	var def := PixelBurst.burst(STAMP_BURST)
-	var lift := def.offset if def != null else Vector2.ZERO
-	for x: float in [0.0, span.y * 0.5, span.y]:
-		bursts_node.emit(STAMP_BURST, (foot + Vector2(x, -2) - lift).round())
-
-
-# The text of a stamp across its control: [left, width] in its own pixels (a Label's from its left edge, the centred
-# headline's from where its text starts).
-func _stamp_span(stamp: Control) -> Vector2:
-	if stamp is MenuHeadline:
-		var head := stamp as MenuHeadline
-		var width := minf(head.size.x, head.text_width())
-		var left := floorf((head.size.x - width) / 2.0) if head.alignment == HORIZONTAL_ALIGNMENT_CENTER else 0.0
-		return Vector2(left, width)
-	var label := stamp as Label
-	if label == null:
-		return Vector2(0.0, stamp.size.x)
-	var font := label.get_theme_font(&"font")
-	var font_size := label.get_theme_font_size(&"font_size")
-	var text_width := minf(label.size.x, font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			font_size).x) if font != null else label.size.x
-	return Vector2(0.0, text_width)
-
-
-# The particle node on top of the cards (made on first use, Particles setting applied).
-func _ensure_bursts() -> PixelBurst:
-	if _bursts == null:
-		_bursts = PixelBurst.new()
-		_bursts.name = "Bursts"
-		add_child(_bursts)
-	_bursts.set_amount(int(Settings.get_value(Settings.PARTICLES)))
-	return _bursts
-
-
-# The text [param label] says once the sequence is done (a counting label's final value).
-func _text_of(label: Label) -> String:
-	return _final_texts.get(label, label.text)
-
-
 func default_focus() -> Control:
-	return _continue
+	return _again if _again.visible else _main
 
 
 func handle_cancel() -> bool:
-	continue_to_menu()
+	finish_sequence()
+	choose_main_menu()
 	return true
 
 
 func handle_key(event: InputEventKey) -> bool:
-	if MenuScreen.is_letter(event, KEY_R) and _replay_seed.visible:
-		replay_seed()
+	if is_letter(event, KEY_N):
+		choose_new_hunt()
 		return true
 	return false
 
 
-## Proposed: Fills the screen from [param result].
-func show_result(result: RunResult) -> void:
-	# Milestone 20 step 6: a sequence still playing ends first (its final texts are the last result's).
-	finish_sequence()
-	_beats.clear()
-	_final_texts.clear()
-	_result = result
-	if result == null:
+## S22 runs as the screen arrives (MainMenu.show_screen).
+func play_opening() -> UiOpening:
+	play_sequence()
+	return null
+
+
+# Any key or click ends the sequence at once, without being taken from its meaning (Enter still hunts again).
+func _input(event: InputEvent) -> void:
+	if not _playing or not is_visible_in_tree():
 		return
-	_fill_headline()
-	_fill_run()
-	_fill_saved()
-	# UI_DESIGN 25.6: the run's encounters close the KEPT card.
-	for entry: Dictionary in encounter_lines(result):
-		_line(_saved_lines, str(entry["text"]), entry["variation"])
-	_fill_found()
-	_fill_recap()
-	_fill_buttons()
+	var press := (event is InputEventKey and event.is_pressed() and not event.is_echo()) \
+			or (event is InputEventMouseButton and (event as InputEventMouseButton).pressed)
+	if press:
+		finish_sequence()
+
+
+# --- Public API ------------------------------------------------------------------------------------------------------
+
+
+## Shows [param result]: rebuilds every block for it (the sequence plays as the screen arrives).
+func show_result(result: RunResult) -> void:
+	finish_sequence()
+	_result = result
+	for block: Control in _blocks:
+		block.get_parent().remove_child(block)
+		block.queue_free()
+	for row: Node in _rows.get_children():
+		_rows.remove_child(row)
+		row.queue_free()
+	_blocks.clear()
+	_counts.clear()
+	_found_slots.clear()
+	_fill_header()
+	if result != null and result.hunt:
+		_build_blocks()
+		_bind_counts()
+	_seed_label.text = "SEED  %s" % _seed_text()
+	_again.visible = result != null and result.hunt
+	_new.visible = result != null and result.hunt
 	layout()
 
 
-## Addition: the result shown.
+## The result shown (null when none).
 func shown_result() -> RunResult:
 	return _result
 
 
-## Addition: the headline's text and colour variation: {text, color} (tests).
-func headline() -> Dictionary:
-	return {"text": _headline.shown_text(), "color": _headline.segment_color(0)}
+## The headline as shown ("MORVATH FALLS", "YOU DIED", "THE WORLD IS CORRUPTED", "HUNT ABANDONED").
+func headline_text() -> String:
+	return _headline.shown_text()
 
 
-## Addition: the subtitle.
-func subtitle() -> String:
-	return _subtitle.text
+## The subline as shown (the victory line, the cause of death, the loss line; "" for none).
+func subline_text() -> String:
+	return _subline.text
 
 
-## Addition: THE RUN as "label: value" lines (tests).
-func run_lines() -> PackedStringArray:
+## The stamp's word ("VICTORY", "DIED", "CORRUPTED", "ABANDONED").
+func stamp_text() -> String:
+	return _stamp.shown_text()
+
+
+## The blocks in order (tests: each a titled panel; they never scale).
+func blocks() -> Array[Control]:
+	return _blocks.duplicate()
+
+
+## The blocks' titles in order ("THE HUNT", "THE CLOCK"...).
+func block_titles() -> PackedStringArray:
 	var out := PackedStringArray()
-	for i in _run_rows.size():
-		out.append("%s: %s" % [_run_rows[i].text, _text_of(_run_values[i])])
+	for block: Control in _blocks:
+		out.append(str(block.get_meta(&"title", "")))
 	return out
 
 
-## Addition: the SAVED card's title and lines, title first (tests).
-func saved_lines() -> PackedStringArray:
-	var out := PackedStringArray([_saved_title.text])
-	for child: Node in _saved_lines.get_children():
-		if child is Label:
-			out.append((child as Label).text)
-		elif child.has_meta(MONEY_META):
-			out.append(str(child.get_meta(MONEY_META)))
-	return out
-
-
-## Addition: the variation of the SAVED card's line [param index] (tests: success, warning, danger).
-func saved_line_variation(index: int) -> StringName:
-	var labels := _saved_lines.get_children()
-	if index < 0 or index >= labels.size():
-		return &""
-	if labels[index].has_meta(MONEY_VARIATION_META):
-		return labels[index].get_meta(MONEY_VARIATION_META)
-	return (labels[index] as Label).theme_type_variation if labels[index] is Label else &""
-
-
-## Addition (2026-11-14, DECISIONS UL14; tests): the coins the SAVED card's money lines show.
-func saved_coins() -> int:
-	var count := 0
-	for child: Node in _saved_lines.get_children():
-		if child.has_meta(MONEY_META):
-			for part: Node in child.get_children():
-				if part is TextureRect:
-					count += 1
-	return count
-
-
-## Addition: FOUND's names line and how many icons it shows: {names, icons}.
-func found() -> Dictionary:
-	return {"names": _found_names.get_parsed_text(), "icons": _found_icons.get_child_count()}
-
-
-## Addition: the DEATH RECAP's lines (empty when the card is hidden).
-func recap_lines() -> PackedStringArray:
-	var out := PackedStringArray()
-	if not _recap_card.visible:
-		return out
-	for child: Node in _recap_lines.get_children():
-		if child is Label:
-			out.append((child as Label).text)
-	return out
-
-
-## Addition: the button [param id] (&"continue", &"replay_seed", &"copy_seed").
-func button(id: StringName) -> PixelButton:
-	match id:
-		&"continue":
-			return _continue
-		&"replay_seed":
-			return _replay_seed
-		&"copy_seed":
-			return _copy_seed
+## The block titled [param title], or null.
+func block_named(title: String) -> Control:
+	for item: Control in _blocks:
+		if str(item.get_meta(&"title", "")) == title:
+			return item
 	return null
 
 
-## Addition: Continue: back to the main menu (the MainMenu clears the result).
-func continue_to_menu() -> void:
-	continued.emit()
+## Every text of the block titled [param title] once its numbers are at their values (tests).
+func block_lines(title: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var found := block_named(title)
+	if found != null:
+		_collect_text(found, out)
+	return out
 
 
-## Addition: Play this seed again: a new run of the run's seed with the default hero, at once (DD opened its random
-## dungeon dialog, removed in BE phase A2).
-func replay_seed() -> void:
-	if _result == null or main_menu == null:
-		return
-	main_menu.start_run(App.dev_selection(_result.run_seed))
+## The found items' slots shown (tests: their tooltips).
+func found_slots() -> Array[Control]:
+	return _found_slots.duplicate()
 
 
-## Addition: Copy seed: the run's seed to the clipboard, with a system toast.
+## The buttons (tests).
+func hunt_again_button() -> PixelButton:
+	return _again
+
+
+func new_hunt_button() -> PixelButton:
+	return _new
+
+
+func main_menu_button() -> PixelButton:
+	return _main
+
+
+func copy_button() -> PixelButton:
+	return _copy
+
+
+## The confetti (tests).
+func confetti() -> ConfettiBurst:
+	return _confetti
+
+
+## Whether the sequence plays now.
+func is_playing() -> bool:
+	return _playing
+
+
+## Hunt Again (Enter).
+func choose_hunt_again() -> void:
+	finish_sequence()
+	if _result != null and _result.hunt:
+		hunt_again.emit(_result)
+
+
+## New Hunt.
+func choose_new_hunt() -> void:
+	finish_sequence()
+	if _result != null and _result.hunt:
+		new_hunt.emit(_result)
+
+
+## Main Menu (Esc).
+func choose_main_menu() -> void:
+	finish_sequence()
+	main_menu_chosen.emit()
+
+
+## Copies the seed ("7F3A-92C1") and says so.
 func copy_seed() -> void:
-	if _result == null:
-		return
 	if clipboard.is_valid():
-		clipboard.call(str(_result.run_seed))
-	Overlay.toast("Seed copied.", &"system")
+		clipboard.call(_seed_text())
+	Overlay.toast("Seed %s copied." % _seed_text(), &"system")
 
 
-## Addition: the mode line of [param run_result]: "Seed 1834502291 · Basic Ruins · XP ×1" (DD's daily, weekend and
-## Abyss lines were removed in BE phase A2).
-static func mode_line(run_result: RunResult) -> String:
-	var parts := PackedStringArray()
-	parts.append("Seed %d" % run_result.run_seed)
-	parts.append(run_result.dungeon_name)
-	parts.append("XP " + UiFormat.times(run_result.xp_multiplier))
-	return UiFormat.join(parts)
+## S22: plays the sequence from its start (blocks 0.12 s apart with their counts, then the stamp's slam, confetti on a
+## win). Returns how many blocks it stages.
+func play_sequence() -> int:
+	finish_sequence()
+	if _result == null or not is_visible_in_tree():
+		return 0
+	_playing = true
+	_stamp_panel.modulate.a = 0.0
+	for i: int in _blocks.size():
+		UiMotion.block_in(_blocks[i], FIRST_BLOCK + i * UiMotion.stagger(BLOCK_GAP))
+	_sequence = create_tween()
+	for i: int in _blocks.size():
+		_sequence.tween_interval(FIRST_BLOCK if i == 0 else UiMotion.stagger(BLOCK_GAP))
+		_sequence.tween_callback(_count_block.bind(_blocks[i]))
+	_sequence.tween_interval(BLOCK_GAP)
+	_sequence.tween_callback(_slam_stamp)
+	_sequence.tween_callback(func() -> void: _playing = false)
+	return _blocks.size()
+
+
+## Ends the sequence at once: every block shown, every number at its value, the stamp landed (silently).
+func finish_sequence() -> void:
+	if _sequence != null and _sequence.is_valid():
+		_sequence.kill()
+	_sequence = null
+	for item: Control in _blocks:
+		UiMotion.finish(item)
+		var spring := UiSpring.find(item, UiMotion.BLOCK_CHANNEL)
+		if spring != null:
+			spring.settle()
+		UiMotion.stop_fade(item)
+		item.modulate.a = 1.0
+	for entry: Dictionary in _counts:
+		var label := entry["label"] as Label
+		if is_instance_valid(label):
+			UiMotion.stop_count(label)
+			label.text = str(entry["text"])
+	if _stamp_panel != null:
+		_stamp_panel.modulate.a = 1.0
+		var spring := UiSpring.find(_stamp, &"stamp_scale")
+		if spring != null:
+			spring.settle()
+	_playing = false
+
+
+# --- Layout ----------------------------------------------------------------------------------------------------------
 
 
 func layout() -> void:
-	if _headline == null or size.x <= 0.0:
+	if _headline == null:
 		return
 	var compact := is_compact()
-	var block := BLOCK_WIDTH_COMPACT if compact else BLOCK_WIDTH
-	var bx := floori((size.x - block) / 2.0)
-	_headline.font_variation = &"TitleLabel" if compact else &"DisplayLabel"
-	var head := _headline.get_combined_minimum_size()
-	MenuScreen.place(_headline, Vector2(0, row_y(24, 12)), Vector2(size.x, head.y))
-	MenuScreen.place(_subtitle, Vector2(bx, row_y(92, 56)), Vector2(block, 15))
-	var cards_y := row_y(124, 80)
-	var run_width := 368 if compact else 400
-	var saved_x := 384 if compact else 416
-	var saved_width := 368 if compact else 416
-	MenuScreen.place(_run_card, Vector2(bx, cards_y), Vector2(run_width, 116))
-	MenuScreen.place(_saved_card, Vector2(bx + saved_x, cards_y), Vector2(saved_width, 116))
-	var found_height := 56
-	MenuScreen.place(_found_card, Vector2(bx, row_y(252, 204)), Vector2(block, found_height))
-	MenuScreen.place(_recap_card, Vector2(bx, row_y(320, 268) + found_height - 56), Vector2(block, 86))
-	_layout_cards(run_width, saved_width, block)
-	var buttons: Array[PixelButton] = []
-	var total := 0.0
-	for node: PixelButton in [_continue, _replay_seed, _copy_seed]:
-		if node.visible:
-			buttons.append(node)
-			total += node.get_combined_minimum_size().x
-	total += 8 * maxi(0, buttons.size() - 1)
-	var x := floorf((size.x - total) / 2.0)
-	var y := size.y - (40 if compact else 52)
-	for node: PixelButton in buttons:
-		var width := node.get_combined_minimum_size().x
-		MenuScreen.place(node, Vector2(x, y), Vector2(width, 21))
-		x += width + 8
+	var width := size.x - SIDE * 2.0
+	var top := 8.0 if compact else 12.0
+	var stamp := _stamp_panel.get_combined_minimum_size()
+	place(_stamp_panel, Vector2(SIDE + 8.0, top + 6.0), stamp)
+	_stamp.pivot_offset = _stamp.size / 2.0
+	var headline := _headline.get_combined_minimum_size()
+	place(_headline, Vector2(floorf((size.x - headline.x) / 2.0), top), headline)
+	var y := top + headline.y
+	var subline := _subline.get_combined_minimum_size()
+	place(_subline, Vector2(floorf((size.x - subline.x) / 2.0), y), subline)
+	y += subline.y if _subline.visible else 0.0
+	var closing := _closing.get_combined_minimum_size()
+	place(_closing, Vector2(floorf((size.x - closing.x) / 2.0), y), closing)
+	y += closing.y if _closing.visible else 0.0
+	var word := _spare_word.get_combined_minimum_size()
+	var spare := _spare.get_combined_minimum_size()
+	place(_spare_word, Vector2(size.x - SIDE - 8.0 - word.x, top + 14.0), word)
+	place(_spare, Vector2(_spare_word.position.x - 6.0 - spare.x, top + 4.0), spare)
+	var footer := size.y - 21.0 - (8.0 if compact else 12.0)
+	var blocks_top := maxf(y + 8.0, top + stamp.y + 14.0)
+	place(_scroll, Vector2(SIDE, blocks_top), Vector2(width, maxf(40.0, footer - 8.0 - blocks_top)))
+	place(_confetti, Vector2.ZERO, size)
+	var seed_size := _seed_label.get_combined_minimum_size()
+	place(_seed_label, Vector2(SIDE, footer + floorf((21.0 - seed_size.y) / 2.0)), seed_size)
+	var copy := _copy.get_combined_minimum_size()
+	place(_copy, Vector2(SIDE + seed_size.x + 8.0, footer), Vector2(copy.x, 21.0))
+	var x := size.x - SIDE
+	for button: PixelButton in [_again, _new, _main]:
+		if not button.visible:
+			continue
+		var box := button.get_combined_minimum_size()
+		x -= box.x
+		place(button, Vector2(x, footer), Vector2(box.x, 21.0))
+		x -= 8.0
 
 
-## The button row (H − 52, H − 40 compact): toasts stay above it.
 func bottom_row_top() -> float:
-	var row: Array[Control] = [_continue, _replay_seed, _copy_seed]
+	var row: Array[Control] = [_seed_label, _copy, _main, _new, _again]
 	return row_top(row)
 
 
-# --- Building ------------------------------------------------------------------------------------------------------
+# --- Building --------------------------------------------------------------------------------------------------------
 
 
 func _build() -> void:
+	_stamp_panel = PanelContainer.new()
+	_stamp_panel.theme_type_variation = &"CardPanel"
+	_stamp_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stamp_panel)
+	_stamp = MenuHeadline.new()
+	_stamp.font_variation = &"TitleLabel"
+	_stamp_panel.add_child(_stamp)
 	_headline = MenuHeadline.new()
-	_headline.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_headline.font_variation = &"DisplayLabel"
 	add_child(_headline)
-	_subtitle = MenuScreen.make_label("", &"BodyLabel")
-	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_subtitle.clip_text = true
-	_subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	add_child(_subtitle)
-	_run_card = _card()
-	_run_title = _card_title(_run_card, "The run")
-	for label_text: String in RUN_ROWS:
-		var label := MenuScreen.make_label(label_text, &"MutedLabel")
-		_run_card.add_child(label)
-		_run_rows.append(label)
-		var value := MenuScreen.make_label("", &"BodyLabel")
-		_run_card.add_child(value)
-		_run_values.append(value)
-	_saved_card = _card()
-	_saved_title = _card_title(_saved_card, "Kept")
-	_saved_lines = _lines_box(_saved_card)
-	_found_card = _card()
-	_found_title = _card_title(_found_card, "Found")
-	_found_icons = HBoxContainer.new()
-	_found_icons.theme_type_variation = &"StackRow"
-	_found_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_found_card.add_child(_found_icons)
-	# DECISIONS UL21 (the user's third list): the names in their rarity colours, so a rich line.
-	_found_names = StatIcons.rich_label("")
-	_found_names.fit_content = false
-	_found_names.clip_contents = true
-	_found_card.add_child(_found_names)
-	_recap_card = _card()
-	_recap_title = _card_title(_recap_card, "Death recap")
-	_recap_lines = _lines_box(_recap_card)
-	_continue = MenuScreen.make_button("Continue", &"PrimaryButton", "Enter")
-	_continue.confirmed.connect(continue_to_menu)
-	_replay_seed = MenuScreen.make_button("Play this seed again", &"ActionButton", "R")
-	_replay_seed.confirmed.connect(replay_seed)
-	_copy_seed = MenuScreen.make_button("Copy seed", &"ActionButton")
-	_copy_seed.confirmed.connect(copy_seed)
-	for node: PixelButton in [_continue, _replay_seed, _copy_seed]:
-		add_child(node)
+	_subline = MenuScreen.make_label("", &"BodyLabel")
+	add_child(_subline)
+	_closing = MenuScreen.make_label("", &"DangerLabel")
+	_closing.uppercase = true
+	add_child(_closing)
+	_spare = MenuHeadline.new()
+	_spare.font_variation = &"DisplayLabel"
+	add_child(_spare)
+	_spare_word = MenuScreen.make_label("TURNS\nTO SPARE", &"MicroBoldLabel")
+	add_child(_spare_word)
+	_scroll = PixelScroll.new()
+	add_child(_scroll)
+	_rows = VBoxContainer.new()
+	_rows.theme_type_variation = &"GapColumn"
+	_rows.add_theme_constant_override(&"separation", GAP)
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scroll.add_child(_rows)
+	_seed_label = MenuScreen.make_label("SEED", &"MicroBoldLabel")
+	add_child(_seed_label)
+	_copy = MenuScreen.make_button("Copy", &"ActionButton")
+	_copy.confirmed.connect(copy_seed)
+	add_child(_copy)
+	_main = MenuScreen.make_button("Main Menu", &"ActionButton", "Esc")
+	_main.hover_scale = UiSpring.BUTTON_HOVER
+	_main.confirmed.connect(choose_main_menu)
+	add_child(_main)
+	_new = MenuScreen.make_button("New Hunt", &"ActionButton", "N")
+	_new.hover_scale = UiSpring.BUTTON_HOVER
+	_new.confirmed.connect(choose_new_hunt)
+	add_child(_new)
+	_again = MenuScreen.make_button("Hunt Again", &"PrimaryButton", "Enter")
+	_again.hover_scale = UiSpring.BUTTON_HOVER
+	_again.confirmed.connect(choose_hunt_again)
+	add_child(_again)
+	var order: Array[Control] = [_again, _new, _main, _copy]
+	MenuScreen.chain_focus(order, true, true)
+	_confetti = ConfettiBurst.new()
+	add_child(_confetti)
 
 
-func _card() -> Panel:
-	var card := Panel.new()
-	card.theme_type_variation = &"CardPanel"
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(card)
-	return card
+func _fill_header() -> void:
+	var end := _result.end if _result != null else Enums.RunEnd.NONE
+	var boss := _boss()
+	var tint := boss.color if boss != null else UiPalette.hunt()
+	var colour := &"DisplayLabel"
+	_headline.self_modulate = Color.WHITE
+	_stamp.self_modulate = Color.WHITE
+	match end:
+		Enums.RunEnd.BOSS_SLAIN:
+			colour = &"HuntLabel"
+			_headline.self_modulate = tint
+		Enums.RunEnd.CORRUPTED:
+			colour = &"HuntLabel"
+			_headline.self_modulate = tint
+		Enums.RunEnd.DIED:
+			colour = &"DangerLabel"
+		Enums.RunEnd.ABANDONED:
+			colour = &"MutedLabel"
+	var headline := _result.headline if _result != null and not _result.headline.is_empty() \
+			else str(App.RESULT_WORDS.get(end, "THE HUNT IS OVER"))
+	_headline.set_text(headline, colour)
+	var sub := _result.subline if _result != null else ""
+	if end == Enums.RunEnd.DIED and not sub.is_empty() and not sub.ends_with("."):
+		sub += "."
+	_subline.text = sub
+	_subline.visible = not sub.is_empty()
+	_closing.text = _result.closing_line if _result != null else ""
+	_closing.visible = not _closing.text.is_empty()
+	var stamp_word := str(STAMP_WORDS.get(end, "OVER"))
+	var stamp_colour := &"SuccessLabel"
+	match end:
+		Enums.RunEnd.DIED:
+			stamp_colour = &"DangerLabel"
+		Enums.RunEnd.CORRUPTED:
+			stamp_colour = &"HuntLabel"
+			_stamp.self_modulate = tint
+		Enums.RunEnd.ABANDONED:
+			stamp_colour = &"MutedLabel"
+	_stamp.set_text(stamp_word, stamp_colour)
+	var won := end == Enums.RunEnd.BOSS_SLAIN
+	_spare.visible = won
+	_spare_word.visible = won
+	if won:
+		_spare.set_text(MenuText.thousands(_result.turns_to_spare), &"SuccessLabel")
 
 
-func _card_title(card: Panel, text: String) -> Label:
-	var title := MenuScreen.make_label(text, &"CardTitle")
-	card.add_child(title)
-	return title
+func _build_blocks() -> void:
+	var died := _result.end == Enums.RunEnd.DIED
+	var row1 := _row()
+	_add_block(row1, "THE HUNT", _hunt_block(), 1.0)
+	_add_block(row1, "THE CLOCK", _clock_block(), 1.0)
+	var row2 := _row()
+	_add_block(row2, "THE HERO", _hero_block(), 1.0)
+	_add_block(row2, "COMBAT", _combat_block(), 1.0)
+	_add_block(row2, "THE WORLD", _world_block(), 1.15)
+	var row3 := _row()
+	_add_block(row3, "THE BOSS", _boss_block(), 1.0)
+	_add_block(row3, "FOUND", _found_block(), 1.2 if not died else 0.9)
+	if died:
+		_add_block(row3, "DEATH RECAP", _recap_block(), 1.0)
 
 
-func _lines_box(card: Panel) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.theme_type_variation = &"StackColumn"
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(box)
+func _row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", GAP)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rows.add_child(row)
+	return row
+
+
+func _add_block(row: HBoxContainer, title: String, content: Control, ratio: float) -> void:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"CardPanel"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_stretch_ratio = ratio
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.set_meta(&"title", title)
+	UiMotion.lock_scale(panel)
+	var column := VBoxContainer.new()
+	column.theme_type_variation = &"StackColumn"
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(column)
+	column.add_child(MenuScreen.make_label(title, &"SectionHeader"))
+	column.add_child(content)
+	row.add_child(panel)
+	_blocks.append(panel)
+
+
+func _hunt_block() -> Control:
+	var box := _hbox()
+	var boss := _boss()
+	var face: Texture2D = null
+	if boss != null:
+		face = boss.portrait if boss.portrait != null else boss.sprite
+	elif _result.random_boss:
+		face = RandomReveal.CARD_BACK
+	box.add_child(_portrait(face))
+	var left := _vbox()
+	left.add_child(MenuScreen.make_label(_result.boss_name if not _result.boss_name.is_empty()
+			else (boss.full_name() if boss != null else "?"), &"HuntHeadingLabel"))
+	(left.get_child(0) as Label).self_modulate = boss.color if boss != null else UiPalette.hunt()
+	var chips := _hbox()
+	chips.add_child(MenuScreen.make_label("%s HUNT" % MenuText.mode_word(_result.mode).to_upper(), &"Chip"))
+	if _result.random_boss:
+		chips.add_child(MenuScreen.make_label("RANDOM", &"ChipAccent"))
+	if _result.gamble:
+		chips.add_child(MenuScreen.make_label("HUNTER'S GAMBLE", &"ChipGold"))
+	left.add_child(chips)
+	box.add_child(left)
+	box.add_child(MenuScreen.make_label("VS", &"MicroDimLabel"))
+	var character := DB.character(_result.character_id)
+	box.add_child(_portrait(character.sprite if character != null else null))
+	var right := _vbox()
+	right.add_child(MenuScreen.make_label(_result.character_name if not _result.character_name.is_empty()
+			else (character.display_name if character != null else "?"), &"HeadingLabel"))
+	if character != null:
+		right.add_child(MenuScreen.make_label(MenuText.difficulty_text(character.difficulty,
+				character.difficulty_line).to_upper(), &"MicroDimLabel"))
+	box.add_child(right)
 	return box
 
 
-## Addition (2026-11-14, DECISIONS UL14, the user's word: "gold numbers should be yellow and have the proper coin icon
-## next to them, while the profit [...] should be green if positive and red if negative"): a money line of the SAVED
-## card, a row of [param parts] each [code]{"text", "variation"}[/code], a part with [code]"coin": true[/code] drawn
-## behind the gold coin (StatIcons.GOLD). Its plain text and [param variation] (its tone, as the Label it replaces had)
-## are kept as metadata for the tests and the staged opening.
-func _money_line(box: VBoxContainer, parts: Array, variation: StringName = &"BodyLabel") -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 0)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var text := ""
-	for part: Dictionary in parts:
-		if bool(part.get("coin", false)):
-			var coin := StatIcons.rect(StatIcons.GOLD)
-			if coin != null:
-				coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				row.add_child(coin)
-				var gap := Control.new()
-				gap.custom_minimum_size = Vector2(2, 0)
-				gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				row.add_child(gap)
-		var piece := MenuScreen.make_label(str(part["text"]), part.get("variation", &"BodyLabel"))
-		row.add_child(piece)
-		text += str(part["text"])
-	row.set_meta(MONEY_META, text)
-	row.set_meta(MONEY_VARIATION_META, variation)
-	box.add_child(row)
+func _clock_block() -> Control:
+	var box := _vbox()
+	var numbers := _hbox()
+	numbers.add_child(_stat("%s/%s" % [MenuText.thousands(_result.turns_spent), MenuText.thousands(_result.max_turns)],
+			"TURNS SPENT"))
+	numbers.add_child(_stat("%d/6" % _result.stage_reached, "STAGE REACHED"))
+	numbers.add_child(_stat(UiFormat.clock(roundi(_result.seconds_played)), "TIME PLAYED"))
+	box.add_child(numbers)
+	var bar := SummaryClockBar.new()
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var boss := _boss()
+	bar.show_clock(_result.turns_spent, _result.max_turns, boss.color if boss != null else UiPalette.hunt(),
+			_result.clock_marks, boss.stages if boss != null else 6)
+	box.add_child(bar)
+	var legend := MenuScreen.make_label("MARKS: LEVELS · LAIR INTEL · STRUCTURES · FIRST SIGHT · THE END",
+			&"MicroDimLabel")
+	box.add_child(legend)
+	return box
 
 
-func _line(box: VBoxContainer, text: String, variation: StringName = &"BodyLabel") -> void:
-	if text.is_empty():
-		return
-	var label := MenuScreen.make_label(text, variation)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(label)
+func _hero_block() -> Control:
+	var box := _vbox()
+	var head := _hbox()
+	head.add_child(MenuScreen.make_label("Level %d" % _result.end_level, &"HeadingLabel"))
+	var xp := MenuScreen.make_label("", &"XpLabel")
+	_count(xp, _result.xp_gained, "%d XP earned")
+	head.add_child(xp)
+	box.add_child(head)
+	var icons := _hbox()
+	for id: StringName in _result.abilities_total:
+		var def := DB.get_def(id)
+		var icon := TextureRect.new()
+		icon.texture = def.icon if def != null else null
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		icon.custom_minimum_size = Vector2(26, 26)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not _result.abilities_learned.has(id):
+			icon.self_modulate = Color(UiPalette.TEXT_DIM, 0.45)
+		icons.add_child(icon)
+	box.add_child(icons)
+	var gold := MenuScreen.make_label("", &"GoldLabel")
+	_count(gold, _result.gold_earned, "%d gold earned · " + "%d spent" % _result.gold_spent)
+	box.add_child(gold)
+	var attributes := PackedStringArray()
+	for i: int in RosterCardDef.ATTRIBUTE_KEYS.size():
+		var value: Variant = _result.attributes.get(RosterCardDef.ATTRIBUTE_KEYS[i], 0)
+		attributes.append("%s %d" % [RosterCardDef.ATTRIBUTE_NAMES[i], roundi(float(value))])
+	box.add_child(MenuScreen.make_label("  ".join(attributes), &"BodyLabel"))
+	box.add_child(MenuScreen.make_label("AUTO-ASSIGN %s" % ("ON" if _result.auto_assign else "OFF"), &"MicroDimLabel"))
+	return box
 
 
-# Milestone 21 step 5: the last line [param box] holds (the one [method _line] just added), or null.
-func _last_line(box: VBoxContainer) -> Label:
-	var count := box.get_child_count()
-	return box.get_child(count - 1) as Label if count > 0 else null
+func _combat_block() -> Control:
+	var box := _vbox()
+	var total := 0
+	var by_rank := PackedStringArray()
+	for rank: int in [Enums.Rank.MINION, Enums.Rank.STANDARD, Enums.Rank.STRONG]:
+		var kills := int(_result.kills_by_rank.get(rank, 0))
+		total += kills
+		by_rank.append(str(kills))
+	for rank: Variant in _result.kills_by_rank:
+		if int(rank) > Enums.Rank.STRONG:
+			total += int(_result.kills_by_rank[rank])
+	box.add_child(_pair("Kills", total, "%d"))
+	box.add_child(_pair_text("Minion · Standard · Strong", " · ".join(by_rank)))
+	box.add_child(_pair_text("Champions slain", ", ".join(_result.champions_slain) if not _result.champions_slain.is_empty()
+			else "none", &"GoldLabel" if not _result.champions_slain.is_empty() else &"BodyLabel"))
+	box.add_child(_pair("Damage dealt", roundi(_result.damage_dealt), "%d"))
+	box.add_child(_pair("Damage taken", roundi(_result.damage_taken), "%d", &"DangerLabel"))
+	box.add_child(_pair_text("Potions · food used", "%d · %d" % [_result.potions_used, _result.food_used]))
+	var saves := _result.second_wind_saves
+	box.add_child(_pair_text("Second Wind", "never needed" if saves == 0 else ("saved you once" if saves == 1
+			else "saved you %d times" % saves), &"SuccessLabel" if saves > 0 else &"BodyLabel"))
+	return box
 
 
-func _clear(box: Container) -> void:
-	for child: Node in box.get_children():
-		box.remove_child(child)
-		child.queue_free()
+func _world_block() -> Control:
+	var box := _hbox()
+	var lines := _vbox()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.add_child(_pair_text("Regions discovered", "%d/%d" % [_result.regions_discovered, _result.regions_total]))
+	lines.add_child(_pair_text("Island explored", "%d%%" % roundi(_result.explored_share * 100.0)))
+	lines.add_child(_pair("Chests opened", _result.chests_opened, "%d"))
+	lines.add_child(_pair("Fountains used", _result.fountains_used, "%d"))
+	lines.add_child(_pair("Quests completed", _result.quests_completed, "%d"))
+	lines.add_child(_pair_text("Lair Intel", "%d/3" % _result.lair_intel, &"HuntLabel"))
+	lines.add_child(_pair_text("Lair found", "turn %s" % MenuText.thousands(_result.lair_found_round)
+			if _result.lair_found_round >= 0 else "never"))
+	box.add_child(lines)
+	var thumb := _thumbnail()
+	if thumb != null:
+		box.add_child(thumb)
+	return box
 
 
-# --- Filling -------------------------------------------------------------------------------------------------------
+func _boss_block() -> Control:
+	var box := _vbox()
+	var boss := _boss()
+	if _result.structures_total > 0:
+		var structure := boss.structure.display_name if boss != null and boss.structure != null else "Structures"
+		box.add_child(_pair_text("%ss destroyed" % structure, "%d/%d" % [_result.structures_destroyed,
+				_result.structures_total]))
+	if _result.undead_risen > 0 or (boss != null and boss.id == &"boss.morvath"):
+		box.add_child(_pair_text("Undead risen · slain", "%d · %d" % [_result.undead_risen, _result.undead_slain]))
+	if _result.boss_rounds > 0:
+		box.add_child(_pair("Rounds fought", _result.boss_rounds, "%d"))
+		box.add_child(_pair("Damage dealt to %s" % (boss.display_name if boss != null else "the boss"),
+				roundi(_result.boss_damage), "%d"))
+	if _result.end == Enums.RunEnd.BOSS_SLAIN:
+		box.add_child(MenuScreen.make_label("Slain on turn %s" % MenuText.thousands(_result.turns_spent),
+				&"SuccessLabel"))
+	elif not _result.boss_line.is_empty():
+		box.add_child(MenuScreen.make_label(_result.boss_line, &"MutedLabel"))
+	elif _result.boss_hp_max > 0.0:
+		box.add_child(_pair_text("HP left", "%d/%d" % [roundi(_result.boss_hp_left), roundi(_result.boss_hp_max)],
+				&"DangerLabel"))
+	return box
 
 
-func _fill_headline() -> void:
-	match _result.end:
-		Enums.RunEnd.LEFT_SAVED:
-			_headline.set_text("ESCAPED", &"SuccessLabel")
-		Enums.RunEnd.DIED:
-			_headline.set_text("YOU DIED", &"DangerLabel")
-		Enums.RunEnd.ABANDONED:
-			_headline.set_text("RUN ABANDONED", &"MutedLabel")
-		_:
-			_headline.set_text("RUN OVER", &"BodyLabel")
-	if _result.end == Enums.RunEnd.DIED:
-		var where := "on floor %d, turn %d." % [maxi(1, _result.floors_reached), _result.rounds]
-		var cause := _result.cause_of_death
-		_subtitle.text = ("Killed by %s %s" % [cause, where]) if not cause.is_empty() else "You died %s" % where
-	else:
-		_subtitle.text = mode_line(_result)
-
-
-func _fill_run() -> void:
-	_run_title.text = "The run"
-	for i: int in _run_rows.size():
-		_run_rows[i].text = RUN_ROWS[i]
-	_run_values[0].text = "%d of %d" % [maxi(1, _result.floors_reached), maxi(1, _result.floor_count)]
-	_run_values[0].theme_type_variation = &"BodyLabel"
-	_run_values[1].text = str(_result.rounds)
-	_run_values[2].text = str(_result.kills)
-	_run_values[3].text = "+%d" % _result.xp_gained
-	_run_values[3].theme_type_variation = &"XpLabel"
-	if _result.levels_gained > 0:
-		_run_values[4].text = "%d (%d to %d)" % [_result.levels_gained, _result.start_level,
-				_result.start_level + _result.levels_gained]
-	else:
-		_run_values[4].text = "none"
-	_run_values[4].theme_type_variation = &"BodyLabel"
-
-
-# The KEPT card (BE phase A2: nothing is saved; a leave keeps the run's gains for the rest of the session only).
-func _fill_saved() -> void:
-	_clear(_saved_lines)
-	var who := _result.profile_name
-	if _result.saved:
-		_saved_title.text = "Kept"
-		_line(_saved_lines, "You escaped with your finds.", &"SuccessLabel")
-		if _result.end_level > _result.start_level:
-			_line(_saved_lines, "%s is now level %d (was %d)." % [who, _result.end_level, _result.start_level])
-		else:
-			_line(_saved_lines, "%s stays at level %d." % [who, _result.end_level])
-		var found_count := _result.found_items.size()
-		if found_count > 0:
-			_line(_saved_lines, "Kept: %s." % UiFormat.count_noun(found_count, "new item"))
-		if _result.leave_xp > 0:
-			var detail := ""
-			if not is_equal_approx(_result.xp_multiplier, 1.0):
-				detail = " (run %s)" % UiFormat.times(_result.xp_multiplier)
-			_line(_saved_lines, "Leave reward +%d XP%s." % [_result.leave_xp, detail], &"XpLabel")
-		return
-	_saved_title.text = "Nothing kept"
-	match _result.end:
-		Enums.RunEnd.DIED:
-			_line(_saved_lines, "Death ends the run.")
-		Enums.RunEnd.ABANDONED:
-			_line(_saved_lines, "The run was abandoned.")
-		_:
-			_line(_saved_lines, "Nothing from this run was kept.")
-
-
-func _fill_found() -> void:
-	_clear(_found_icons)
-	var limit := MAX_ICONS_COMPACT if is_compact() else MAX_ICONS
-	for entry: Dictionary in found_order(_result):
-		if _found_icons.get_child_count() >= limit:
+func _found_block() -> Control:
+	var box := _vbox()
+	var items := _result.found_items.duplicate()
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return _rarity(a) > _rarity(b))
+	var icons := _hbox()
+	var names := PackedStringArray()
+	var shown := 0
+	for entry: Dictionary in items:
+		if shown >= MAX_ICONS:
 			break
 		var def := entry.get("def") as ItemDef
-		if def == null or def.icon == null:
+		if def == null:
 			continue
-		var icon := TextureRect.new()
-		icon.texture = def.icon
-		icon.custom_minimum_size = Vector2(32, 32)
-		icon.mouse_filter = Control.MOUSE_FILTER_PASS
-		icon.mouse_entered.connect(_show_item_tip.bind(icon, def, int(entry.get("count", 1))))
-		icon.mouse_exited.connect(Overlay.hide_tooltip.bind(icon))
-		_found_icons.add_child(icon)
-	_found_names.text = ""
+		icons.add_child(_found_slot(def, int(entry.get("count", 1))))
+		names.append(ItemText.item_name(def))
+		shown += 1
+	if shown == 0:
+		box.add_child(MenuScreen.make_label("Nothing worth keeping.", &"MutedLabel"))
+		return box
+	box.add_child(icons)
+	var line := MenuScreen.make_label(" · ".join(names), &"MutedLabel")
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size = Vector2(120, 0)
+	box.add_child(line)
+	box.add_child(MenuScreen.make_label("%d ITEMS · RAREST FIRST · HOVER FOR THE TOOLTIP" % items.size(),
+			&"MicroDimLabel"))
+	return box
 
 
-## The names line: as many "Name ×N" as fit, rarest first ([method found_order]), each in its rarity's colour (gold
-## in gold), then "+N more" (fitted once the card's width is known; DECISIONS UL21).
-func _fit_names(width: float) -> void:
-	if _result == null:
-		return
-	var order := found_order(_result)
-	if order.is_empty():
-		_found_names.text = "[color=#%s]Nothing found.[/color]" % UiPalette.TEXT_MUTED.to_html(false)
-		return
-	var font := _found_names.get_theme_font(&"normal_font")
-	var font_size := _found_names.get_theme_font_size(&"normal_font_size")
-	var shown := order.size()
-	while shown > 0:
-		var plain := found_names_text(order, shown, false)
-		if font == null or font.get_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
-			_found_names.text = found_names_text(order, shown, true)
-			return
-		shown -= 1
-	_found_names.text = found_names_text(order, 0, true)
-
-
-## Addition (DECISIONS UL21, the user's third list of 2026-11-14: "the 'found' item list should have the items with
-## their rarity color [...] the most rare items will be displayed first, and gold should be yellow"): the run's found
-## items, rarest first; currency leads its rarity, else the first found first. Each entry is {"def", "count", "text"}
-## ("text" is the summary's "Name ×N"; "def" is null for an entry without one).
-static func found_order(result: RunResult) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if result == null:
-		return out
-	for i: int in result.items_found.size():
-		var entry: Dictionary = result.found_items[i] if i < result.found_items.size() else {}
-		out.append({"def": entry.get("def") as ItemDef, "count": int(entry.get("count", 1)),
-				"text": result.items_found[i], "index": i})
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var rank_a := _found_rank(a["def"] as ItemDef)
-		var rank_b := _found_rank(b["def"] as ItemDef)
-		if rank_a != rank_b:
-			return rank_a > rank_b
-		return int(a["index"]) < int(b["index"]))
-	return out
-
-
-# The sort rank of a found item: its rarity, currency half a step above its own (null: below everything).
-static func _found_rank(def: ItemDef) -> float:
-	if def == null:
-		return -1.0
-	return float(def.rarity) + (0.5 if def.is_currency else 0.0)
-
-
-## Addition (DECISIONS UL21): the first [param shown] entries of [param order] joined with ", ", then "+N more" for
-## the rest; with [param rich], BBCode with each name in its rarity colour ([method ItemText.rarity_color]) and the
-## rest muted.
-static func found_names_text(order: Array[Dictionary], shown: int, rich: bool) -> String:
-	var parts := PackedStringArray()
-	for i: int in mini(shown, order.size()):
-		var text := str(order[i]["text"])
-		if rich:
-			var def := order[i]["def"] as ItemDef
-			var color := ItemText.rarity_color(def, DB.config) if def != null else UiPalette.TEXT
-			text = "[color=#%s]%s[/color]" % [color.to_html(false), UiFormat.escape_bbcode(text)]
-		parts.append(text)
-	var line := ", ".join(parts)
-	var rest := order.size() - mini(shown, order.size())
-	if rest > 0:
-		var more := "+%d more" % rest
-		if rich:
-			more = "[color=#%s]%s[/color]" % [UiPalette.TEXT_MUTED.to_html(false), more]
-		line = more if line.is_empty() else line + " " + more
-	return line
-
-
-func _fill_recap() -> void:
-	_clear(_recap_lines)
-	_recap_card.visible = _result.end == Enums.RunEnd.DIED
-	if not _recap_card.visible:
-		return
-	_recap_title.text = "Death recap"
+func _recap_block() -> Control:
+	var box := _vbox()
 	if not _result.cause_of_death.is_empty():
-		_line(_recap_lines, "Killing blow: %s." % _result.cause_of_death, &"DangerLabel")
-	if not _result.recent_hits.is_empty():
-		_line(_recap_lines, "Last hits, oldest first: " + UiFormat.join(PackedStringArray(_result.recent_hits)))
-	if _recap_lines.get_child_count() == 0:
-		_line(_recap_lines, "You died on floor %d." % maxi(1, _result.floors_reached), &"MutedLabel")
+		var cause := MenuScreen.make_label(_result.cause_of_death, &"DangerLabel")
+		cause.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cause.custom_minimum_size = Vector2(120, 0)
+		box.add_child(cause)
+	var hits := _result.recent_hits.slice(maxi(0, _result.recent_hits.size() - 3))
+	for hit: String in hits:
+		var line := MenuScreen.make_label(hit, &"MutedLabel")
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size = Vector2(120, 0)
+		box.add_child(line)
+	return box
 
 
-func _fill_buttons() -> void:
-	_replay_seed.visible = true
-	_copy_seed.visible = true
-	var chain: Array[Control] = []
-	for node: PixelButton in [_continue, _replay_seed, _copy_seed]:
-		if node.visible:
-			chain.append(node)
-	MenuScreen.chain_focus(chain, true)
+func _found_slot(def: ItemDef, count: int) -> Control:
+	var well := PanelContainer.new()
+	well.theme_type_variation = &"ItemSlot"
+	well.custom_minimum_size = Vector2(30, 30)
+	well.mouse_filter = Control.MOUSE_FILTER_STOP
+	well.self_modulate = ItemText.rarity_color(def, DB.config)
+	var icon := TextureRect.new()
+	icon.texture = def.icon
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_SCALE
+	icon.custom_minimum_size = Vector2(26, 26)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	well.add_child(icon)
+	var show_tip := func() -> void:
+		Overlay.show_tooltip(well, ItemTooltips.build(def, null, count, ItemTooltips.CONTEXT_KIT))
+	well.mouse_entered.connect(show_tip)
+	well.mouse_exited.connect(func() -> void: Overlay.hide_tooltip(well))
+	_found_slots.append(well)
+	return well
 
 
-func _layout_cards(run_width: int, saved_width: int, block: int) -> void:
-	MenuScreen.place(_run_title, Vector2(8, 6), _run_title.get_combined_minimum_size())
-	for i in _run_rows.size():
-		var y := 21 + ROW_STEP * i
-		MenuScreen.place(_run_rows[i], Vector2(8, y), Vector2(150, 15))
-		MenuScreen.place(_run_values[i], Vector2(160, y), Vector2(run_width - 168, 15))
-	MenuScreen.place(_saved_title, Vector2(8, 6), _saved_title.get_combined_minimum_size())
-	for child: Node in _saved_lines.get_children():
-		(child as Control).custom_minimum_size = Vector2(saved_width - 16, 0)
-	MenuScreen.place(_saved_lines, Vector2(8, 21), Vector2(saved_width - 16, 90))
-	MenuScreen.place(_found_title, Vector2(8, 6), _found_title.get_combined_minimum_size())
-	var icons := _found_icons.get_combined_minimum_size()
-	MenuScreen.place(_found_icons, Vector2(8, 19), icons)
-	var names_x := 8.0 + icons.x + (8.0 if icons.x > 0.0 else 0.0)
-	_fit_names(block - names_x - 8)
-	MenuScreen.place(_found_names, Vector2(names_x, 27), Vector2(block - names_x - 8, 15))
-	MenuScreen.place(_recap_title, Vector2(8, 6), _recap_title.get_combined_minimum_size())
-	for child: Node in _recap_lines.get_children():
-		(child as Control).custom_minimum_size = Vector2(block - 16, 0)
-	MenuScreen.place(_recap_lines, Vector2(8, 21), Vector2(block - 16, 60))
+# The explored island (one canvas pixel a cell, scaled to fit), the lair in the boss's colour, the final cell in title.
+func _thumbnail() -> Control:
+	var map := _result.map
+	if map == null or map.width <= 0 or map.height <= 0:
+		return null
+	var image := Image.create(map.width, map.height, false, Image.FORMAT_RGBA8)
+	for y: int in map.height:
+		for x: int in map.width:
+			var cell := Vector2i(x, y)
+			if not map.is_land(cell):
+				continue
+			var biome := map.biome_at(cell)
+			var land := UiPalette.LINE.lerp(UiPalette.BORDER_HI, 0.35)
+			if biome != null:
+				land = land * biome.ambient_tint
+			image.set_pixel(x, y, land if map.is_explored(cell) else Color(UiPalette.LINE_2, 0.8))
+	var boss := _boss()
+	for mark: Array in [[_result.lair_cell, boss.color if boss != null else UiPalette.hunt()],
+			[_result.final_cell, UiPalette.TITLE]]:
+		var at: Vector2i = mark[0]
+		if at.x < 0 or at.y < 0:
+			continue
+		for dy: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				var p := at + Vector2i(dx, dy)
+				if p.x >= 0 and p.y >= 0 and p.x < map.width and p.y < map.height:
+					image.set_pixel(p.x, p.y, mark[1] as Color)
+	var rect := TextureRect.new()
+	rect.texture = ImageTexture.create_from_image(image)
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(THUMB, THUMB)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
 
 
-func _show_item_tip(icon: Control, def: ItemDef, count: int) -> void:
-	var content: TooltipContent = ItemTooltips.build(def, null, count, ItemTooltips.CONTEXT_PILE)
-	if content != null:
-		Overlay.show_tooltip(icon, content)
+# --- The sequence's beats --------------------------------------------------------------------------------------------
 
 
-## Addition: where a part of the screen sits (&"headline", &"subtitle", &"run", &"saved", &"found", &"recap"), in the
-## screen's coordinates (tests: the regular and compact layouts of 4.20).
-func part_rect(part: StringName) -> Rect2:
-	var node: Control = null
-	match part:
-		&"headline":
-			node = _headline
-		&"subtitle":
-			node = _subtitle
-		&"run":
-			node = _run_card
-		&"saved":
-			node = _saved_card
-		&"found":
-			node = _found_card
-		&"recap":
-			node = _recap_card
-	return Rect2(node.position, node.size) if node != null else Rect2()
+func _count_block(item: Control) -> void:
+	for entry: Dictionary in _counts:
+		if entry["block"] != item:
+			continue
+		var label := entry["label"] as Label
+		if not is_instance_valid(label) or not label.is_inside_tree():
+			continue
+		var format := str(entry["format"])
+		if format == PLAIN_COUNT:
+			# Whole counts read with thousands separators ("9,486") while they climb too.
+			UiMotion.count_up(label, 0, int(entry["value"]), COUNT_SECONDS, format,
+					func(value: int) -> void: label.text = MenuText.thousands(value))
+		else:
+			UiMotion.count_up(label, 0, int(entry["value"]), COUNT_SECONDS, format)
 
 
-## Addition (UI_DESIGN 25.6; DECISIONS EN20): the SAVED card's encounter lines of [param result], in the order done,
-## each [code]{text, variation}[/code] by its tone (success, muted, text); at most 4, then "+2 more". Empty without
-## encounters (BE phase A2 removed the champion doors' lines that followed them).
-static func encounter_lines(result: RunResult) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if result == null:
-		return out
-	var variations := {&"success": &"SuccessLabel", &"muted": &"MutedLabel"}
-	var entries: Array[Dictionary] = []
-	entries.append_array(result.encounters)
-	for entry: Dictionary in entries:
-		if out.size() >= MAX_ENCOUNTER_LINES:
-			out.append({"text": "+%d more" % (entries.size() - MAX_ENCOUNTER_LINES), "variation": &"MutedLabel"})
-			break
-		out.append({"text": str(entry.get("text", "")),
-			"variation": variations.get(entry.get("tone", &"text"), &"BodyLabel")})
-	return out
+# S22: the stamp slams down (2.0 → 1 on DH's 300 / 10) with the cue and a 4-px shake of its panel; a win's confetti.
+func _slam_stamp() -> void:
+	_stamp_panel.modulate.a = 1.0
+	var spring := UiSpring.of_dh(_stamp, &"stamp_scale", UiSpring.DH_SLOT.x, UiSpring.DH_SLOT.y)
+	spring.displace(Vector2.ONE * (STAMP_FROM - 1.0))
+	Audio.play(&"ui_stamp")
+	if not UiMotion.motion_off():
+		var shake := _stamp_panel.create_tween()
+		for offset: float in [STAMP_SHAKE, -STAMP_SHAKE, STAMP_SHAKE / 2.0, 0.0]:
+			shake.tween_callback(UiMotion.set_visual_offset.bind(_stamp_panel, Vector2(offset, 0.0)))
+			shake.tween_interval(0.04)
+	if _result != null and _result.end == Enums.RunEnd.BOSS_SLAIN:
+		var boss := _boss()
+		_confetti.rain(boss.color if boss != null else UiPalette.hunt())
+
+
+# --- Helpers ---------------------------------------------------------------------------------------------------------
+
+
+func _boss() -> BossDef:
+	if _result == null or _result.boss_id == &"":
+		return null
+	return DB.hunt_boss(_result.boss_id)
+
+
+func _seed_text() -> String:
+	if _result == null:
+		return ""
+	return _result.seed_text if not _result.seed_text.is_empty() else RunSelection.seed_text(_result.run_seed)
+
+
+static func _rarity(entry: Dictionary) -> int:
+	var def := entry.get("def") as ItemDef
+	return def.rarity if def != null else 0
+
+
+func _count(label: Label, value: int, format: String) -> void:
+	label.text = _shown(value, format)
+	_counts.append({"label": label, "value": value, "format": format, "text": label.text, "block": null})
+
+
+# A count's text: a plain whole count with thousands separators, any other format as given.
+static func _shown(value: int, format: String) -> String:
+	return MenuText.thousands(value) if format == PLAIN_COUNT else format % value
+
+
+func _pair(name_text: String, value: int, format: String, variation: StringName = &"BodyLabel") -> Control:
+	var row := _pair_text(name_text, _shown(value, format), variation)
+	var label := row.get_child(1) as Label
+	_counts.append({"label": label, "value": value, "format": format, "text": label.text, "block": null})
+	return row
+
+
+func _pair_text(name_text: String, value: String, variation: StringName = &"BodyLabel") -> HBoxContainer:
+	var row := _hbox()
+	var key := MenuScreen.make_label(name_text, &"MutedLabel")
+	key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(key)
+	var shown := MenuScreen.make_label(value, variation)
+	if variation == &"HuntLabel":
+		var boss := _boss()
+		shown.self_modulate = boss.color if boss != null else UiPalette.hunt()
+	row.add_child(shown)
+	return row
+
+
+func _stat(value: String, caption: String) -> Control:
+	var box := _vbox()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(MenuScreen.make_label(value, &"HeadingLabel"))
+	box.add_child(MenuScreen.make_label(caption, &"MicroDimLabel"))
+	return box
+
+
+func _portrait(texture: Texture2D) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(64, 64)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+func _hbox() -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.theme_type_variation = &"GapRow"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box
+
+
+func _vbox() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.theme_type_variation = &"StackColumn"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box
+
+
+static func _collect_text(node: Node, out: PackedStringArray) -> void:
+	for child: Node in node.get_children():
+		if child is Label and not (child as Label).text.is_empty():
+			out.append((child as Label).text)
+		elif child is MenuHeadline:
+			out.append((child as MenuHeadline).shown_text())
+		_collect_text(child, out)
+
+
+
+func _bind_counts() -> void:
+	for entry: Dictionary in _counts:
+		var label := entry["label"] as Label
+		if not is_instance_valid(label):
+			continue
+		for item: Control in _blocks:
+			if item.is_ancestor_of(label):
+				entry["block"] = item
+				break

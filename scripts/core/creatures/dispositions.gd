@@ -98,10 +98,10 @@ static func provoke(brain: EnemyBrain, announce: bool) -> void:
 	brain.turns_unseen = 0
 	if announce:
 		if e.disposition == Enums.Disposition.TIMID or e.disposition == Enums.Disposition.SKITTISH:
-			brain.record_alert(PROVOKED_TEXT, "The %s panics and runs!" % e.display_name(), VisualEvent.TONE_INFO,
+			brain.record_alert(PROVOKED_TEXT, "%s panics and runs!" % EnemyBrain.subject_of(e), VisualEvent.TONE_INFO,
 					PANIC_COLOR)
 		else:
-			brain.record_alert(PROVOKED_TEXT, "The %s is provoked!" % e.display_name(), VisualEvent.TONE_DANGER)
+			brain.record_alert(PROVOKED_TEXT, "%s is provoked!" % EnemyBrain.subject_of(e), VisualEvent.TONE_DANGER)
 	alert_group(brain.run, e, brain.last_seen)
 
 

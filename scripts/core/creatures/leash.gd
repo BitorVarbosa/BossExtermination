@@ -61,7 +61,7 @@ static func start_evade(brain: EnemyBrain) -> void:
 	var e := brain.self_entity
 	if e == null or e.evading:
 		return
-	brain.record_alert(EnemyBrain.LOST_TEXT, "The %s gives up the chase." % e.display_name(), VisualEvent.TONE_INFO)
+	brain.record_alert(EnemyBrain.LOST_TEXT, "%s gives up the chase." % EnemyBrain.subject_of(e), VisualEvent.TONE_INFO)
 	brain.forget()
 	e.provoked = false
 	e.evading = true

@@ -246,7 +246,7 @@ func test_plain_movement_refusals_only_log_and_others_toast() -> void:
 
 
 func test_a_ui_line_is_dated_with_the_hud_s_log_round() -> void:
-	# Wave-4 integration (M13's request): DungeonContext.log_ui dates its lines with Hud.log_round, the shown round or
+	# Wave-4 integration (M13's request): WorldContext.log_ui dates its lines with Hud.log_round, the shown round or
 	# the newest line's when the replay already wrote lines of the round it plays, and the log line shows in the views.
 	_stage.open_arena(9, 7, Vector2i(4, 3))
 	# A line the replay wrote under the round it plays, ahead of the round the HUD shows.

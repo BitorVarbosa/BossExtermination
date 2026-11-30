@@ -22,14 +22,17 @@ const HINT_BLOCKED := "BLOCKED"
 const HINT_LOOK := "LOOK"
 ## Addition (milestone 20 step 6): the chip of an adjacent attack that kills (the KILL cursor alternates with it).
 const HINT_KILL := "ATTACK · KILL"
+## BE phase C3 (GDD §4.4, §4.7): the chip of an attack on a non-hostile creature.
+const HINT_PROVOKES := "ATTACK · PROVOKES"
 ## Addition (milestone 20 step 6; UI_DESIGN 32.7): the click ripple's length in seconds, its first and last radius in
-## canvas pixels, and the share of its time after which its ring thins out by the 4×4 Bayer order.
+## overlay pixels (BE phase C3, GDD §16.1: DD's 6 → 19 on its 32-px cells, ×2 on the 64-px overlay cell: 12 → 38)
+## and the share of its time after which its ring thins out by the 4×4 Bayer order.
 const RIPPLE_SECONDS := 0.25
-const RIPPLE_FROM := 6.0
-const RIPPLE_TO := 19.0
+const RIPPLE_FROM := 12.0
+const RIPPLE_TO := 38.0
 const RIPPLE_FADE_FROM := 0.5
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _hovered: Vector2i = WorldView.NO_CELL
 var _dirty: bool = true
 var _shown: bool = false
@@ -48,7 +51,7 @@ var _ripple: ClickRipple = null
 
 
 ## Proposed: Binds the hints and follows the replay, targeting and the Overlay.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx.replay != null:
 		if not ctx.replay.busy_changed.is_connected(_on_busy_changed):
@@ -151,10 +154,6 @@ func hint_for(cell: Vector2i) -> Dictionary:
 		for e: Entity in queries.perceived_at(cell):
 			if e.is_pile():
 				return _hint(result, CellOverlays.HOVER_INTERACT, &"pickup", HINT_PICK_UP)
-			if e.is_feature():
-				if e.interact == Enums.InteractKind.STAIRS_DOWN:
-					return _hint(result, CellOverlays.HOVER_INTERACT, &"descend", HINT_GO_DOWN)
-				return _hint(result, CellOverlays.HOVER_INTERACT, &"exit", HINT_LEAVE)
 		return result
 	var adjacent := Dir8.is_adjacent(hero.cell, cell)
 	if not dfloor.is_walkable(cell):
@@ -164,24 +163,24 @@ func hint_for(cell: Vector2i) -> Dictionary:
 			return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_BLOCKED)
 		return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_PATH)
 	var corner := adjacent and not dfloor.corner_ok(hero.cell, cell)
-	if top != null and top.is_combatant() and hero.is_hostile_to(top):
+	# GDD §4.4, §4.7: any creature is attacked (a non-hostile one is provoked: "ATTACK · PROVOKES").
+	if top != null and top.is_combatant() and top.is_alive() and (hero.is_hostile_to(top) or top.can_move):
+		var provokes := not hero.is_hostile_to(top)
 		if adjacent:
 			if corner or queries.bump_hint(cell) != RunQueries.HINT_ATTACK:
 				return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_DIAGONAL)
-			return _hint(result, CellOverlays.HOVER_ATTACK, &"attack", _attack_text(top))
-		return _travel_hint(result, cell, true, CellOverlays.HOVER_ATTACK, &"attack", "ATTACK")
-	# UI_DESIGN 25.3: an encounter's prop opens its window (the act's first word: FREE, TRADE, DRINK, KNEEL).
-	if top != null and top.is_alive() and top.encounter != null and top.encounter.def != null:
-		var act := top.encounter.def.act_label.get_slice(" ", 0).to_upper()
-		if top.encounter.is_used():
+			return _hint(result, CellOverlays.HOVER_ATTACK, &"attack",
+					HINT_PROVOKES if provokes else _attack_text(top))
+		return _travel_hint(result, cell, true, CellOverlays.HOVER_ATTACK, &"attack",
+				HINT_PROVOKES if provokes else "ATTACK")
+	# BE phase C3 (GDD §4.7 "Hint chip words"): a POI or a chest says what its bump does: TRADE, TALK, DRINK, COOLING
+	# 42, INSPECT, CAMP SUMMARY, OPEN; a landmark is BLOCKED (its line refuses).
+	var usable := PlayActs.usable_at(_ctx.run, cell)
+	if usable != null:
+		var word := PlayActs.hint_word(_ctx.run, usable)
+		if word.is_empty():
 			return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_BLOCKED)
-		if adjacent:
-			if corner:
-				return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_DIAGONAL)
-			return _hint(result, CellOverlays.HOVER_INTERACT, &"interact", act)
-		return _travel_hint(result, cell, true, CellOverlays.HOVER_INTERACT, &"interact", act)
-	if top != null and top.is_alive() and top.interact == Enums.InteractKind.CHEST:
-		var word := "OPEN"
+		result["entity"] = usable.id
 		if adjacent:
 			if corner:
 				return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_DIAGONAL)
@@ -189,10 +188,6 @@ func hint_for(cell: Vector2i) -> Dictionary:
 		return _travel_hint(result, cell, true, CellOverlays.HOVER_INTERACT, &"interact", word)
 	if top != null and top.is_alive() and top.blocks_movement and not top.is_combatant():
 		return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_BLOCKED)
-	if top != null and top.is_feature():
-		var down := top.interact == Enums.InteractKind.STAIRS_DOWN
-		return _travel_hint(result, cell, false, CellOverlays.HOVER_INTERACT, &"descend" if down else &"exit",
-				"GO DOWN" if down else "LEAVE")
 	if top != null and top.is_pile():
 		return _travel_hint(result, cell, false, CellOverlays.HOVER_MOVE, &"pickup", "PICK UP")
 	if adjacent:
@@ -201,7 +196,7 @@ func hint_for(cell: Vector2i) -> Dictionary:
 		if queries.bump_hint(cell) == RunQueries.HINT_MOVE:
 			return _hint(result, CellOverlays.HOVER_MOVE, &"move", "")
 		return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_BLOCKED)
-	var path := queries.travel_path(cell)
+	var path := _path(cell)
 	if path.is_empty():
 		return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_PATH)
 	result["path"] = path
@@ -313,6 +308,14 @@ static func _chip_span(from: float, to: float, extent: float, offset: float, lo:
 	return Vector2(first, last)
 
 
+# BE phase C3 (GDD §4.5): the travel path to [param cell] on the island's AStarGrid2D (Travel.path_to), the same as the
+# travel a click starts; RunQueries.travel_path without a Travel node (tests).
+func _path(cell: Vector2i) -> Array[Vector2i]:
+	if _ctx.travel != null and is_instance_valid(_ctx.travel):
+		return _ctx.travel.path_to(cell)
+	return _ctx.queries.travel_path(cell)
+
+
 func _hint(result: Dictionary, sprite: StringName, cursor: StringName, chip: String) -> Dictionary:
 	result["sprite"] = sprite
 	result["cursor"] = cursor
@@ -323,7 +326,7 @@ func _hint(result: Dictionary, sprite: StringName, cursor: StringName, chip: Str
 # A distant target reached by travel: the path (to the step before a blocker) and "WORD · N STEPS", or NO PATH.
 func _travel_hint(result: Dictionary, cell: Vector2i, beside: bool, sprite: StringName, cursor: StringName,
 		word: String) -> Dictionary:
-	var path := _ctx.queries.travel_path(cell)
+	var path := _path(cell)
 	if path.is_empty():
 		return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_PATH)
 	if beside and path[path.size() - 1] == cell:
@@ -359,12 +362,15 @@ func _apply(hint: Dictionary) -> void:
 		path.assign(given)
 	var path_cell := _hovered
 	if _pinned != WorldView.NO_CELL and _pinned != _hovered:
-		path = _ctx.queries.travel_path(_pinned)
+		path = _path(_pinned)
 		path_cell = _pinned
 	if path.is_empty() or not bool(Settings.get_value(Settings.PATH_PREVIEW)) or path_cell == WorldView.NO_CELL:
 		overlays.clear_path()
 	else:
 		overlays.set_path(path, _ctx.hero_cell(), _danger_cells() if _danger else {})
+	# GDD §15.2 H1: a previewed travel's turns show as the corruption bar's cost ghost.
+	if _ctx.hud != null and is_instance_valid(_ctx.hud):
+		_ctx.hud.set_turn_ghost(path.size() if path_cell != WorldView.NO_CELL else 0)
 	var chip: String = hint.get("chip", "")
 	if _hovered == WorldView.NO_CELL:
 		Overlay.set_world_cursor(&"arrow")

@@ -15,6 +15,11 @@ extends MenuScreen
 ## "Keep this display setting?" and reverts after 10 s unless kept. The UI scale row (Auto's factor, the disabled
 ## factors, the canvas) follows the window whenever it or the factor changes. In a run the screen draws the menu's
 ## void background over the scrim, so the escape menu and the HUD under it never show through its rows.
+##
+## BE phase C5 (GDD §2 S8, §15.8, §16.12, review change 4): BE's rows (Creature plates, Quest tracker, Stop for
+## discoveries, Auto-pickup, Confirm long rests); DD's Dungeon light and Confirm descending retired. The screen is
+## static (UiMotion.make_static): it arrives with the Main Menu's panel swap or rises as a popup over a hunt, and nothing
+## inside springs or slides; tabs switch at once.
 
 ## Proposed: The screen was left (Back, Esc).
 signal closed
@@ -87,6 +92,9 @@ var _scale_refresh_queued: bool = false
 func _init() -> void:
 	super()
 	_build()
+	# BE phase C5 (GDD §16.12, review change 4): Settings is static: only the screen arrives (the panel swap from the
+	# Main Menu, the popup over a hunt); nothing inside springs, tabs switch at once, rows are not staged.
+	UiMotion.make_static(self)
 
 
 func _ready() -> void:
@@ -114,8 +122,8 @@ static func open_modal() -> SettingsScreen:
 	Overlay.push_modal(screen, &"ModalScrimDark", false)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.on_shown({})
-	# Milestone 21 step 2 (UI_DESIGN 33.3): the modal pops whole (its frame), then its rows and bottom row unfold.
-	screen.play_opening()
+	# BE phase C5 (GDD §16.12 S19): the modal rises in as DH's popup (no scale); its contents are static.
+	MenuMotion.popup_rise(screen)
 	return screen
 
 
@@ -185,10 +193,9 @@ func show_tab(tab: StringName) -> void:
 	_link_focus()
 	_scroll.scroll_vertical = 0
 	layout()
-	# Milestone 20 step 6 (UI_DESIGN 32.6 "Tabs"): the new page slides 6 px in from the chosen tab's side. Milestone 21
-	# step 2 (UI_DESIGN 33.3): its rows replay stage 2 from that side (MenuScreen.slide_tab_page).
-	if previous_tab != tab and TABS.has(previous_tab) and is_visible_in_tree():
-		slide_tab_page(_tabs, signi(TABS.find(tab) - TABS.find(previous_tab)))
+	# BE phase C5 (GDD §16.12, review change 4): tabs switch pages instantly (DD slid the page in from the tab's side).
+	if previous_tab != tab:
+		_scroll.scroll_vertical = 0
 
 
 ## Addition: the tab shown.
@@ -284,7 +291,7 @@ func go_back() -> void:
 		return
 	closed.emit()
 	if main_menu != null:
-		main_menu.show_screen(MainMenu.SCREEN_HOME, {"focus": StartScreen.BUTTON_SETTINGS})
+		main_menu.show_screen(MainMenu.SCREEN_HOME, {"focus": HomeScreen.BUTTON_SETTINGS})
 
 
 ## Addition: closes the modal screen (Back, Esc in a run): pops it from the Overlay and emits closed.
@@ -350,20 +357,20 @@ func bottom_row_top() -> float:
 	return row_top(row)
 
 
-## Addition (milestone 21 step 2; UI_DESIGN 33.3): the staged opening's frame: the title and the tab bar (in a run the
-## modal pops whole instead, MenuScreen.play_opening).
+## BE phase C5 (GDD §16.12, review change 4): Settings is static, so it has no staged opening: only the screen arrives
+## (the MainMenu's panel swap, the popup over a hunt).
 func opening_frame() -> Array:
-	return [_title, _tabs, _tab_hint]
+	return []
 
 
-## Addition (UI_DESIGN 33.3): stage 2: the tab's rows in view (the Controls tab: its table).
+## BE phase C5: nothing inside is staged.
 func opening_sections() -> Array:
-	return [_scroll, _controls]
+	return []
 
 
-## Addition: the bottom row: the key hints, Reset this tab and Back.
+## BE phase C5: nothing inside is staged.
 func opening_bottom() -> Array:
-	return [_hints, _reset, _back]
+	return []
 
 
 func _input(event: InputEvent) -> void:
@@ -495,7 +502,7 @@ func _build_audio() -> void:
 	# Milestone 20 step 7 (UI_DESIGN 32.8): the music is its own test (it plays on as the slider moves); letting go of
 	# the Ambience slider lets the ambience be heard a moment, even under this menu (Audio.preview_ambience).
 	_slider(SettingsScript.AUDIO_MUSIC, "Music volume", "the music and the jingles; 0 % plays none")
-	_slider(SettingsScript.AUDIO_AMBIENCE, "Ambience volume", "drips, wind and birds in the dungeon")
+	_slider(SettingsScript.AUDIO_AMBIENCE, "Ambience volume", "wind, birds and water on the island")
 	_toggle(SettingsScript.AUDIO_MUTE_BACKGROUND, "Mute in background", "silent while the game's window is not active")
 
 
@@ -519,6 +526,13 @@ func _build_interface() -> void:
 	_toggle(SettingsScript.DAMAGE_NUMBERS, "Floating combat text",
 			"numbers off; IMMUNE, WARDED, BLOCKED stay")
 	_toggle(SettingsScript.THREAT_PREVIEW, "Threat preview", "threat chips, the HP threat ghost, arrow numbers")
+	# BE phase C5 (GDD §15.8, §17.3, §15.3): the creatures' plates and the objective tracker.
+	_choice(SettingsScript.CREATURE_PLATES, "Creature plates", [
+		{"value": SettingsScript.PLATES_ON, "text": "On"},
+		{"value": SettingsScript.PLATES_THREATS, "text": "Threats only"},
+		{"value": SettingsScript.PLATES_OFF, "text": "Off"},
+	] as Array[Dictionary], "the coloured rings under creatures")
+	_toggle(SettingsScript.QUEST_TRACKER, "Quest tracker", "the Hunt and quest rows at the map's top left")
 	_toggle(SettingsScript.MOVE_HIGHLIGHTS, "Move highlights", "marks the cells around the hero")
 	_toggle(SettingsScript.SHOW_GRID, "Tile grid", "draws the cell grid on the floor")
 	_choice(SettingsScript.SCREEN_SHAKE, "Screen shake", [
@@ -537,12 +551,8 @@ func _build_interface() -> void:
 		{"value": SettingsScript.BLOOD_LIGHT, "text": "Light"},
 		{"value": SettingsScript.BLOOD_FULL, "text": "Full"},
 	] as Array[Dictionary], "spray and stains; Light: a pool per corpse")
-	_choice(SettingsScript.LIGHT, "Dungeon light", [
-		{"value": SettingsScript.LIGHT_OFF, "text": "Off"},
-		{"value": SettingsScript.LIGHT_SOFT, "text": "Soft"},
-		{"value": SettingsScript.LIGHT_FULL, "text": "Full"},
-	] as Array[Dictionary], "torchlight; Soft never darkens what you see")
-	# Milestone 21 step 1 (DECISIONS MJ11; UI_DESIGN 33.9): the UI's motion, after Dungeon light.
+	# Milestone 21 step 1 (DECISIONS MJ11; UI_DESIGN 33.9): the UI's motion. BE phase C5: Dungeon light is retired
+	# (GDD §15.8), so it follows Blood.
 	_choice(SettingsScript.MOTION, "Interface motion", [
 		{"value": SettingsScript.MOTION_OFF, "text": "Off"},
 		{"value": SettingsScript.MOTION_CALM, "text": "Calm"},
@@ -562,12 +572,15 @@ func _build_gameplay() -> void:
 	] as Array[Dictionary], "Instant still shows numbers and log lines")
 	_toggle(SettingsScript.HIT_PAUSE, "Hit pause", "the picture holds a moment when a blow lands")
 	_toggle(SettingsScript.WALK_STOPS, "Stop walking when an enemy appears", "travel always stops")
-	_toggle(SettingsScript.TRAVEL_ITEM_STOP, "Travel stops when an item comes into view")
+	_toggle(SettingsScript.TRAVEL_ITEM_STOP, "Stop for discoveries", "items, places and regions stop travel")
 	_toggle(SettingsScript.TRAVEL_CONFIRM, "Travel needs a second click", "the first click previews the path")
-	_choice(SettingsScript.CONFIRM_DESCEND, "Confirm descending", [
-		{"value": SettingsScript.CONFIRM_DESCEND_LOOT, "text": "When loot remains"},
-		{"value": SettingsScript.CONFIRM_DESCEND_ALWAYS, "text": "Always"},
-	] as Array[Dictionary], "the loot warning can't be switched off")
+	# BE phase C5 (GDD §9.14, §4.6, §15.8): Auto-pickup and Confirm long rests; Confirm descending is retired.
+	_choice(SettingsScript.AUTO_PICKUP, "Auto-pickup", [
+		{"value": SettingsScript.AUTO_PICKUP_ALL, "text": "All"},
+		{"value": SettingsScript.AUTO_PICKUP_SKIP_COMMON, "text": "Skip Common gear"},
+		{"value": SettingsScript.AUTO_PICKUP_OFF, "text": "Off"},
+	] as Array[Dictionary], "what a step onto a pile picks up")
+	_toggle(SettingsScript.CONFIRM_LONG_RESTS, "Confirm long rests", "a rest of more than 30 turns asks first")
 	_toggle(SettingsScript.CONFIRM_DROP_RARE, "Confirm dropping Rare or better items")
 	_toggle(SettingsScript.QUICK_CAST, "Quick cast", "the aimed skill's key again casts it")
 

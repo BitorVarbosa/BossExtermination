@@ -6,8 +6,9 @@ extends Node
 ##
 ## Layout (UI_DESIGN 4.1, integer rects, centring by floor): the title at y = floor(H / 2) - 46, the status line and
 ## its 3-dot spinner at H - 40. BE phase A4 (GDD §2 S1): the title is "BOSS EXTERMINATION" as text in the display font
-## (DisplayLabel) until a logo is supplied, in place of DD's painted wordmark (ui/skin/logo.png), and DD's tagline
-## went. The splash stays at least
+## (DisplayLabel: Doto 900 at display size, GDD §17.6) until a logo is supplied, in place of DD's painted wordmark
+## (ui/skin/logo.png), and DD's tagline went. BE phase C5: App runs the Hunter's Curtain to the Main Menu, its held
+## emblem the same title. The splash stays at least
 ## [constant MIN_SPLASH_SECONDS]; a key or click after loading skips the rest. A content error replaces the status
 ## with a dialog ([Copy details] [Quit], focus on Quit): the game does not start on broken content, except under
 ## BE_AUTOMATED=1, where the errors are printed and the boot goes on.
@@ -27,9 +28,9 @@ const SPINNER_STEP_SECONDS := 0.15
 ## Proposed: seconds after the error dialog opens during which Quit is ignored (UI_DESIGN 4.25 misinput guard).
 const CONFIRM_GRACE_SECONDS := 0.25
 ## Proposed: the status texts, in the order they show (UI_DESIGN 4.1).
-const STATUS_LOADING := "LOADING CONTENT"
+const STATUS_LOADING := "LOADING CONTENT…"
 ## Proposed: the status while the content validator's result is read (DECISIONS T5).
-const STATUS_CHECKING := "CHECKING CONTENT"
+const STATUS_CHECKING := "CHECKING CONTENT…"
 
 ## The smoke check's script and its environment flag (SmokeCheck.ENV_FLAG, repeated so the class is never named here).
 const _SMOKE_CHECK_PATH := "res://scripts/game/smoke_check.gd"

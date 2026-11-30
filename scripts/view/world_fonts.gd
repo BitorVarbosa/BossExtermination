@@ -2,26 +2,27 @@ class_name WorldFonts
 extends RefCounted
 ## The fonts of the texts drawn in world space (UI_DESIGN 8.3, 7.5, 3.7, 9.4, 11.3): floating combat text, the
 ## predicted-damage labels, the KILL chips, step markers and danger-map numbers. They come from the project Theme's
-## label variations, never from font files named here, so the pixel-art skin changes them in one place (U8); the
-## outline sizes are the values measured to draw exactly 1 px (9.4, amended 2026-10-25: 3 for Jersey 19). Internal to
+## label variations, never from font files named here, so the skin changes them in one place (U8); the
+## outline sizes are the values that draw exactly 1 px. BE phase C3 (C1's request): the Kelp & Coral theme's vector
+## fonts (Doto, Handjet) draw 1 px at an outline size of 2 for every token (theme_recipes.OUTLINE_1PX). Internal to
 ## the world view (M11).
 
-## Jersey 19: hits, heals, conditions, alerts, predicted damage.
+## Doto 900 (heading): hits, heals, conditions, alerts, predicted damage.
 const HEADING := &"HeadingLabel"
-## Jersey 37: crits and "Level 4!".
+## Doto 900 (title): crits and "Level 4!".
 const TITLE := &"TitleLabel"
-## Pixeloid Sans 9 (the body token): pickups and XP.
+## Handjet (the body token): pickups and XP.
 const BODY := &"BodyLabel"
-## Silkscreen 8: tags under a number, danger-map numbers.
+## Handjet 600 (micro): tags under a number, danger-map numbers.
 const MICRO := &"MicroLabel"
-## Silkscreen Bold 8: chips (KILL, KILL?, IMMUNE).
+## Handjet 700 (micro bold): chips (KILL, KILL?, IMMUNE).
 const MICRO_BOLD := &"MicroBoldLabel"
-## Silkscreen Bold 16: IMMUNE, WARDED, BLOCKED and the step markers.
+## Doto 900 at 18 (micro bold 2×): IMMUNE, WARDED, BLOCKED and the step markers.
 const MICRO_BOLD_2X := &"MicroBold2xLabel"
 
 ## The outline size that draws exactly 1 px with each variation's font (UI_DESIGN 9.4).
 const OUTLINES := {
-	HEADING: 3, TITLE: 3, BODY: 3, MICRO: 2, MICRO_BOLD: 2, MICRO_BOLD_2X: 2,
+	HEADING: 2, TITLE: 2, BODY: 2, MICRO: 2, MICRO_BOLD: 2, MICRO_BOLD_2X: 2,
 }
 
 static var _theme: Theme = null

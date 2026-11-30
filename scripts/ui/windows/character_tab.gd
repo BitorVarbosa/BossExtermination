@@ -6,7 +6,7 @@ extends Control
 ## FOCUS_NONE and draws its own keyboard cursor (UI_DESIGN 2.4, 6.1).
 
 ## The run's context (null before [method bind]).
-var ctx: DungeonContext = null
+var ctx: WorldContext = null
 ## The window holding the tab (the tooltip frame, whether it has the keyboard).
 var window: DungeonWindow = null
 
@@ -17,7 +17,7 @@ func _init() -> void:
 
 
 ## Binds the tab to the run.
-func bind(context: DungeonContext) -> void:
+func bind(context: WorldContext) -> void:
 	ctx = context
 
 

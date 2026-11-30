@@ -68,7 +68,7 @@ const TIP_GAP := 3.0
 ## Addition: the shortest time a tip a modal hid shows again for when the modal closes.
 const RESUME_MIN := 1.5
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _queue: Array[StringName] = []
 var _next_at: float = 0.0
 # True until the replay has played its first batch (the opening), so the run start's tips follow its lines.
@@ -85,7 +85,7 @@ func _exit_tree() -> void:
 
 ## Proposed: Connects to the signals that trigger tips and queues the run-start tips (shown once the replay has played
 ## the opening batch).
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx == null:
 		return

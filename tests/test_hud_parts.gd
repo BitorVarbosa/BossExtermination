@@ -52,7 +52,8 @@ func _press(world: HudWorld, control: Control, local: Vector2, button: MouseButt
 
 
 func test_the_log_shows_whole_lines_only() -> void:
-	var expected := {450: [7, 4, Vector2i(800, 450)], 540: [13, 8, Vector2i(960, 540)], 720: [25, -1, Vector2i(1280, 720)]}
+	# BE phase C3: the Hunt band moved every row from HP down 16 px (GDD §15.2), so the log holds a line less.
+	var expected := {450: [6, 3, Vector2i(800, 450)], 540: [12, 7, Vector2i(960, 540)], 720: [24, -1, Vector2i(1280, 720)]}
 	for height: int in expected:
 		var spec: Array = expected[height]
 		var world := _make(spec[2])
@@ -306,7 +307,7 @@ func test_a_rebind_mid_run_updates_every_key_label() -> void:
 	world.open_arena(20, 12, Vector2i(10, 6))
 	for cell: Vector2i in [Vector2i(11, 6), Vector2i(9, 6), Vector2i(10, 7), Vector2i(10, 5), Vector2i(11, 7)]:
 		world.spawn(&"enemy.goblin", cell)
-	world.hud.feature_chip().show_feature("Leave the dungeon", &"leave")
+	world.hud.feature_chip().show_feature("Open the chest", &"interact")
 	await wait_frames(1)
 	var bar := world.hud.hotbar()
 	var commands := world.hud.sidebar().commands()
@@ -319,7 +320,7 @@ func test_a_rebind_mid_run_updates_every_key_label() -> void:
 	Settings.set_value(&"controls/hotbar_1", [InputCatalog.make_key(KEY_F2)])
 	Settings.set_value(&"controls/toggle_bag", [InputCatalog.make_key(KEY_F3)])
 	Settings.set_value(&"controls/cycle_target", [InputCatalog.make_key(KEY_F4)])
-	Settings.set_value(&"controls/leave", [InputCatalog.make_key(KEY_F6)])
+	Settings.set_value(&"controls/interact", [InputCatalog.make_key(KEY_F6)])
 	await wait_frames(1)
 	assert_eq(bar.slot_control(0).key_text, "F2", "the hotbar's key label")
 	assert_true(str(bar.caption_for(0)["text"]).begins_with("F2"), "and its caption: %s" % bar.caption_for(0)["text"])
@@ -347,7 +348,7 @@ func test_a_rebind_mid_run_updates_every_key_label() -> void:
 	assert_eq(bar.slot_control(0).key_text, "1", "a reset of the controls (\"controls\") restores them")
 	assert_eq(commands.button(CommandButtons.COMMAND_BAG).key_text(), "I")
 	assert_true(more.more_text().ends_with("Tab"))
-	assert_eq(world.hud.feature_chip().shown()["key"], "<")
+	assert_eq(world.hud.feature_chip().shown()["key"], "E")
 
 
 func test_row_and_arrow_tooltips_say_what_their_clicks_do_and_stay_fresh() -> void:
@@ -402,19 +403,6 @@ func test_the_minimap_floor_is_not_repainted_when_only_the_view_moves() -> void:
 	assert_eq(minimap.floor_draws(), before + 1, "a beat repaints the floor")
 
 
-func test_the_random_seed_is_copied_on_a_click() -> void:
-	var world := _make()
-	world.catch_up()
-	await wait_frames(1)
-	Overlay.clear_toasts()
-	var mode_row := world.hud.sidebar().header().rows()[4]
-	_press(world, mode_row, Vector2(10, 6), MOUSE_BUTTON_LEFT)
-	var toasts := PackedStringArray()
-	for view: ToastView in Overlay.toast_stack().toasts():
-		toasts.append(view.message)
-	assert_true(toasts.has("Seed copied."), "a click on the RANDOM seed copies it: %s" % [toasts])
-
-
 func test_the_look_caption_falls_back_to_shorter_wordings() -> void:
 	var wide := func(text: String) -> float: return 1000.0 if text.contains("DETAILS") else 200.0
 	assert_eq(Hud.look_caption(wide), "Look · Tab next · V info · Enter go · Esc")
@@ -453,7 +441,7 @@ func test_hud_tooltips_say_what_5_6_6_says() -> void:
 	assert_true(_text_of(HudTooltips.build(HudTooltips.ELEMENT_MP, ctx)).contains("You regain 2.75 every 10 turns"),
 			_text_of(HudTooltips.build(HudTooltips.ELEMENT_MP, ctx)))
 	assert_eq(HudTooltips.build(HudTooltips.ELEMENT_COMMAND, ctx, CommandButtons.COMMAND_BAG).title, "Bag (I)")
-	assert_eq(HudTooltips.command_text(CommandButtons.COMMAND_MENU), "Menu (Esc). Help: F1.")
+	assert_eq(HudTooltips.command_text(CommandButtons.COMMAND_MENU), "Pause menu (Esc). Help: F1.")
 	world.open_arena(9, 7, Vector2i(3, 3))
 	var goblin := world.spawn(&"enemy.goblin", Vector2i(4, 3))
 	goblin.brain.noticed = true
@@ -471,11 +459,14 @@ func test_the_minimap_maps_its_pixels_to_cells_and_offers_its_menu() -> void:
 	world.catch_up()
 	await wait_frames(1)
 	var minimap := world.hud.sidebar().minimap()
-	assert_eq(minimap.pitch(), 2, "2 px per cell on the 40×40 floors of a dungeon run (milestone 17 step 4, AT26)")
+	# BE phase C3 (GDD §14.6): a 28 × 28-cell window at 3 px following the hero, 13 cells to its west and north.
+	assert_eq(minimap.pitch(), 3, "3 px per cell")
 	var origin := minimap.map_origin()
-	assert_eq(origin, Vector2(3, 3), "80 px centred in the 84-px area inside the frame")
-	assert_eq(minimap.cell_at(origin + Vector2(2 * 5 + 1, 2 * 7 + 1)), Vector2i(5, 7))
-	assert_eq(minimap.cell_at(Vector2(-4, 3)), Vector2i(-1, -1))
+	assert_eq(origin, Vector2(1, 1), "the 84-px area inside the frame")
+	var window := minimap.window_origin()
+	assert_eq(window, world.run.player.cell - Vector2i(13, 13), "the window follows the hero")
+	assert_eq(minimap.cell_at(origin + Vector2(3 * 5 + 1, 3 * 7 + 1)), window + Vector2i(5, 7))
+	assert_eq(minimap.cell_at(origin + Vector2(3 * 13 + 1, 3 * 13 + 1)), world.run.player.cell, "the hero's cell")
 	var asked: Array[Vector2i] = []
 	minimap.travel_requested.connect(func(cell: Vector2i) -> void: asked.append(cell))
 	var hero := world.run.player.cell
@@ -485,12 +476,12 @@ func test_the_minimap_maps_its_pixels_to_cells_and_offers_its_menu() -> void:
 			target = hero + d
 			break
 	assert_true(target.x >= 0, "a known reachable cell near the hero")
-	var spot := origin + Vector2(target) * 2 + Vector2(1, 1)
+	var spot := origin + Vector2(target - window) * 3 + Vector2(1, 1)
 	_press(world, minimap, spot, MOUSE_BUTTON_LEFT)
 	assert_eq(asked, [target] as Array[Vector2i], "a click travels there")
 	_press(world, minimap, spot, MOUSE_BUTTON_RIGHT)
 	assert_true(Overlay.is_context_menu_open())
-	assert_eq(_menu_texts(), PackedStringArray(["Travel here", "Open map"]))
+	assert_eq(_menu_texts(), PackedStringArray(["Travel here", "Place flag", "Open map"]), "GDD §14.6's menu")
 	Overlay.close_context_menu()
 
 

@@ -41,9 +41,10 @@ const STATE_BLOCKED := &"blocked"
 ## Proposed: The tooltip of [param skill] on [param context]; [param item] is the scroll or wand that casts it (its cost
 ## replaces the skill's, G11). Addition: [param key_text] names the hotbar key ("1 OR CLICK: AIM"). Addition (DECISIONS
 ## MS2): [param caster] is whose numbers and readiness it shows (default: the hero; a guild member in
-## [constant CONTEXT_MEMBER], whose run may be null outside a run: no readiness then).
+## [constant CONTEXT_MEMBER], whose run may be null outside a run: no readiness then). Gate C: [param pool] names the
+## pool outside a run ("Energy" for the menus' kit): the cost line uses it and, as in a hunt, DD's circle is dropped.
 static func build(skill: SkillDef, run: RunSession = null, context: StringName = CONTEXT_HOTBAR, item: ItemDef = null,
-		key_text: String = "", caster: Entity = null) -> TooltipContent:
+		key_text: String = "", caster: Entity = null, pool: String = "") -> TooltipContent:
 	var tip := TooltipContent.new()
 	if skill == null:
 		return tip
@@ -51,7 +52,10 @@ static func build(skill: SkillDef, run: RunSession = null, context: StringName =
 			else null)
 	var damage := first_damage(skill)
 	var color := damage.element.number_color if damage != null and damage.element != null else TooltipContent.DEFAULT_COLOR
-	tip.titled(_name_of(skill), color, _subtitle(skill, run, item, context), skill.icon)
+	# Gate C (GDD §8.1: BE has no circles): a hunt's tooltip, or one naming its pool (the menus' kit), drops DD's circle.
+	var be := not pool.is_empty() or HuntInfo.is_hunt(run)
+	var pool_name := pool if not pool.is_empty() else (HuntInfo.pool_word(run) if HuntInfo.is_hunt(run) else "MP")
+	tip.titled(_name_of(skill), color, _subtitle(skill, run, item, context, "", be), skill.icon)
 	match context:
 		CONTEXT_HOTBAR:
 			tip.placement = TooltipContent.Placement.HOTBAR
@@ -84,7 +88,7 @@ static func build(skill: SkillDef, run: RunSession = null, context: StringName =
 	if not formula.is_empty():
 		tip.row(formula, UiPalette.TEXT_DIM, true)
 	tip.section()
-	tip.row(cost_line(skill, item), UiPalette.TEXT_MUTED)
+	tip.row(cost_line(skill, item, pool_name), UiPalette.TEXT_MUTED)
 	# Milestone 22 step 5 (UI_DESIGN 34.8): "Requires Intellect 15", muted when met, in danger with "(you have 9)".
 	var need := requirement_line(skill, run, context, item)
 	if not need.is_empty():
@@ -150,6 +154,14 @@ static func summary_line(skill: SkillDef, run: RunSession = null) -> String:
 	if skill == null:
 		return ""
 	var parts := PackedStringArray()
+	# BE phase C4 (GDD §15.4 SKILLS line 2): "3 Energy · cooldown 4 · range 1-4" on a hunt (no school, no circle, no
+	# source: the tab adds "learned at level N").
+	if HuntInfo.is_hunt(run):
+		parts.append("%d %s" % [skill.mana_cost, HuntInfo.pool_word(run)] if skill.mana_cost > 0 else "no cost")
+		if skill.cooldown_turns > 0:
+			parts.append("cooldown %d" % skill.cooldown_turns)
+		parts.append(range_text(skill))
+		return UiFormat.join(parts)
 	if not skill.school.is_empty():
 		parts.append(skill.school)
 	# Milestone 22 step 5 (UI_DESIGN 34.8): the circle before the cost ("C2").
@@ -265,7 +277,8 @@ static func state_chip(skill: SkillDef, run: RunSession, caster: Entity = null) 
 	if left > 0:
 		return _chip(STATE_COOLDOWN, "READY IN %d" % left, &"warning", UiPalette.WARNING, &"WarningLabel")
 	if skill.mana_cost > 0 and _mana(hero) < float(skill.mana_cost):
-		return _chip(STATE_NO_MANA, "NO MANA", &"danger", UiPalette.DANGER, &"DangerLabel")
+		return _chip(STATE_NO_MANA, no_pool_text(run), &"danger", UiPalette.DANGER,
+				&"DangerLabel")
 	var reason := blocked_reason(skill, run, caster)
 	if not reason.is_empty():
 		var chip := _chip(STATE_BLOCKED, blocked_word(reason), &"danger", UiPalette.DANGER, &"DangerLabel")
@@ -352,7 +365,7 @@ static func regen_turns(run: RunSession, caster: Entity = null) -> int:
 ## Addition: "5 MP · cooldown 2 turns · range 6" (5.6.2); for a basic attack "No mana · no cooldown · melee"; an item
 ## cast pays the item's cost (G11): "Uses up 1 scroll · no mana · no cooldown · range 6", "5 MP (the wand's cost) · no
 ## cooldown · range 6".
-static func cost_line(skill: SkillDef, item: ItemDef = null) -> String:
+static func cost_line(skill: SkillDef, item: ItemDef = null, pool: String = "MP") -> String:
 	var parts := PackedStringArray()
 	if item != null:
 		var cost := ItemUse.mana_cost_of(item)
@@ -364,7 +377,7 @@ static func cost_line(skill: SkillDef, item: ItemDef = null) -> String:
 			parts.append("no mana")
 		parts.append("no cooldown")
 	else:
-		parts.append("%d MP" % skill.mana_cost if skill.mana_cost > 0 else "No mana")
+		parts.append("%d %s" % [skill.mana_cost, pool] if skill.mana_cost > 0 else ("No mana" if pool == "MP" else "No cost"))
 		parts.append("cooldown %s" % UiFormat.turns(skill.cooldown_turns) if skill.cooldown_turns > 0 else "no cooldown")
 	parts.append(range_text(skill))
 	var text := UiFormat.join(parts)
@@ -559,10 +572,10 @@ static func circle_chip(skill: SkillDef) -> String:
 
 
 static func _subtitle(skill: SkillDef, run: RunSession, item: ItemDef, context: StringName,
-		member_source_text: String = "") -> String:
+		member_source_text: String = "", no_circle: bool = false) -> String:
 	var parts := PackedStringArray()
 	# Milestone 22 step 5 (UI_DESIGN 34.8): "CIRCLE 2 SPELL · FIRE · ...", "CIRCLE 1 TECHNIQUE · ...".
-	var circle := SkillCircles.kind_text(skill)
+	var circle := "" if no_circle else SkillCircles.kind_text(skill)
 	if not circle.is_empty():
 		parts.append(circle)
 	# UI_DESIGN 28.4: the school first, then the element when it is another word ("NECROMANCY · HOLY · ...").
@@ -622,3 +635,52 @@ static func _name_of(def: Definition) -> String:
 	if def == null:
 		return ""
 	return def.display_name if not def.display_name.is_empty() else String(def.id)
+
+
+## BE phase C4 (GDD §15.4 "SKILLS tab"): the refusal of a passive dragged or cast ("Passive abilities work on their
+## own.").
+const PASSIVE_REFUSAL := "Passive abilities work on their own."
+
+
+## BE phase C4 (GDD §15.4): "NO ENERGY" or "NO MANA" by the hunt's pool (DD's "NO MANA" off a hunt).
+static func no_pool_text(run: RunSession) -> String:
+	if not HuntInfo.is_hunt(run):
+		return "NO MANA"
+	return "NO %s" % HuntInfo.pool_word(run).to_upper()
+
+
+## BE phase C4 (GDD §15.6 "Ability", §8.11; the member-book pattern): the tooltip of one AbilityBook.book entry for a
+## hero at [param hero_level]: an active's own tooltip, or a passive's (its name, PASSIVE, its line and description);
+## a locked one dims its header and ends with "Unlocks at level 9 — 2 levels to go." in the accent.
+static func build_book_entry(entry: Dictionary, run: RunSession, hero_level: int) -> TooltipContent:
+	var skill: SkillDef = entry.get("skill")
+	var passive: PassiveDef = entry.get("passive")
+	var known := bool(entry.get("known", true))
+	var level := int(entry.get("level", 1))
+	var tip: TooltipContent
+	if skill != null:
+		tip = build(skill, run, CONTEXT_SKILLS)
+	else:
+		tip = TooltipContent.new()
+		tip.placement = TooltipContent.Placement.RIGHT_DOCK
+		var word := "PASSIVE"
+		if known and passive is DeathWardPassive and run != null and run.player != null:
+			word = "PASSIVE · " + ("SPENT" if DeathWardPassive.spent_count(run.player) > 0 else "READY")
+		tip.titled(_name_of(passive), TooltipContent.DEFAULT_COLOR, word, passive.icon if passive != null else null)
+		if passive != null:
+			tip.section()
+			if not passive.line().is_empty():
+				tip.row(passive.line(), UiPalette.TIP_PASSIVE)
+			if not passive.description.is_empty():
+				tip.described(passive.description)
+		tip.with_footer("WORKS ON ITS OWN")
+	if not known:
+		tip.title_color = UiPalette.TEXT_DIM
+		tip.section()
+		var to_go := maxi(1, level - hero_level)
+		tip.row("Unlocks at level %d — %s to go." % [level, UiFormat.count_noun(to_go, "level")], UiPalette.ACCENT)
+		tip.footer = ""
+	elif level > 1:
+		tip.section()
+		tip.row("Learned at level %d." % level, UiPalette.TEXT_MUTED)
+	return tip

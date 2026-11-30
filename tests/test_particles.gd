@@ -484,7 +484,7 @@ func test_the_gold_row_shows_the_true_value_after_the_coins_land() -> void:
 	assert_eq(header.gold_target(), _stage.run.purse())
 	assert_true(await wait_until(func() -> bool: return header.shown_gold() == _stage.run.purse(), 3.0),
 			"the row counts up to the true value: %d of %d" % [header.shown_gold(), _stage.run.purse()])
-	assert_eq(header.texts()["gold"], "Gold %d" % _stage.run.purse())
+	assert_eq(header.texts()["gold"], "%d" % _stage.run.purse(), "BE phase C3: the number after the coin (GDD §15.2 H5)")
 
 
 func test_xp_orbs_fill_the_bar_when_they_land() -> void:

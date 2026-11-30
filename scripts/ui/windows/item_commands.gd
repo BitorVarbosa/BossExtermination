@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Items are named by their stack uid (never a slot index alone: positions change), and a drop resolves the payload's
 ## uid against the bag again, so a stale drag never acts on another item. Every refusal goes through
-## DungeonContext.reject (log line, toast, shake of the source, UI_DESIGN 6.12); a successful free command refreshes the
+## WorldContext.reject (log line, toast, shake of the source, UI_DESIGN 6.12); a successful free command refreshes the
 ## windows at once (FILE_MANIFEST contract 7).
 
 ## Addition: the target kind of the world drop zone (UI_DESIGN 6.6 "Bag slot → map"), for [method drag_refusal].
@@ -31,7 +31,7 @@ const HINT_FREE := "FREE"
 
 ## Proposed: The double-click / Enter action of 4.9 for the bag stack [param stack_uid]: equip (into the first legal
 ## slot), read, drink, eat or apply; gold and gemstones open the context menu instead.
-static func default_action(ctx: DungeonContext, stack_uid: int, source: Control = null) -> void:
+static func default_action(ctx: WorldContext, stack_uid: int, source: Control = null) -> void:
 	var stack := _bag_stack(ctx, stack_uid)
 	if stack == null:
 		_reject(ctx, ItemUse.GONE_REASON, source)
@@ -47,30 +47,38 @@ static func default_action(ctx: DungeonContext, stack_uid: int, source: Control 
 				at = (source.get_global_transform_with_canvas() * Vector2(source.size.x, 0.0)).round()
 			Overlay.context_menu(at, bag_entries(ctx, slot), source, true)
 		_:
+			# BE phase C4 (GDD §14.2 "Recall mode"): the Scroll of Recall chooses its destination on the World Map.
+			if WindowManager.is_recall_item(stack.def) and ctx.windows != null:
+				var reason := str(ctx.queries.item_check(stack_uid).get("reason", "")) if ctx.queries != null else ""
+				if not reason.is_empty() and reason != RecallEffect.NOT_A_DESTINATION:
+					_reject(ctx, reason, source)
+					return
+				ctx.windows.open_recall(stack_uid)
+				return
 			if ctx.input != null:
 				ctx.input.request_item(stack_uid, source)
 
 
 ## Proposed: Requests an EquipAction (1 turn) into [param slot] (-1: the first legal one).
-static func equip(ctx: DungeonContext, stack_uid: int, slot: int = -1, source: Control = null) -> void:
+static func equip(ctx: WorldContext, stack_uid: int, slot: int = -1, source: Control = null) -> void:
 	_request(ctx, EquipAction.new(stack_uid, slot), source)
 
 
 ## Proposed: Requests an UnequipAction (1 turn); refused with a full bag (G21). Addition: [param to_slot] is the bag
 ## slot a drag dropped it on (UnequipAction's second argument; -1 = the first room).
-static func unequip(ctx: DungeonContext, slot: int, source: Control = null, to_slot: int = -1) -> void:
+static func unequip(ctx: WorldContext, slot: int, source: Control = null, to_slot: int = -1) -> void:
 	_request(ctx, UnequipAction.new(slot, to_slot), source)
 
 
 ## Addition: Requests the move of the item worn in [param from_slot] to the other legal [param to_slot] (the other hand
 ## or ring, swapping with its occupant; EquipAction.move_equipped, 1 turn).
-static func move_equipped(ctx: DungeonContext, from_slot: int, to_slot: int, source: Control = null) -> void:
+static func move_equipped(ctx: WorldContext, from_slot: int, to_slot: int, source: Control = null) -> void:
 	_request(ctx, EquipAction.move_equipped(from_slot, to_slot), source)
 
 
 ## Proposed: Requests a DropAction (1 turn): the quantity picker first when [param ask_count] for a stack, the Rare+
 ## confirmation when the setting is on (4.19).
-static func drop(ctx: DungeonContext, stack_uid: int, ask_count: bool = false, source: Control = null) -> void:
+static func drop(ctx: WorldContext, stack_uid: int, ask_count: bool = false, source: Control = null) -> void:
 	var stack := _bag_stack(ctx, stack_uid)
 	if stack == null:
 		_reject(ctx, ItemUse.GONE_REASON, source)
@@ -86,7 +94,7 @@ static func drop(ctx: DungeonContext, stack_uid: int, ask_count: bool = false, s
 ## Proposed: The quantity picker (default half), then RunSession.bag_split (free). The picker gets the whole stack as
 ## its [code]total[/code] (4.19: a split takes at most count - 1), so it reads "max 2 (1 stays)" and [Max End] under
 ## "Stale Bread ×3", never "of 2" and "All" (wave 5).
-static func split(ctx: DungeonContext, bag_slot: int, to_slot: int = -1, source: Control = null) -> void:
+static func split(ctx: WorldContext, bag_slot: int, to_slot: int = -1, source: Control = null) -> void:
 	var bag := _bag(ctx)
 	var stack := bag.stack_at(bag_slot) if bag != null else null
 	if stack == null:
@@ -103,7 +111,7 @@ static func split(ctx: DungeonContext, bag_slot: int, to_slot: int = -1, source:
 
 
 ## Proposed: Binds [param def] on the HotbarModel (free; refused with a reason for items that are not usable).
-static func put_on_hotbar(ctx: DungeonContext, hotbar_index: int, def: ItemDef) -> void:
+static func put_on_hotbar(ctx: WorldContext, hotbar_index: int, def: ItemDef) -> void:
 	if def == null or not can_put_on_hotbar(def):
 		_reject(ctx, HOTBAR_ONLY_USABLE, null)
 		return
@@ -115,7 +123,7 @@ static func put_on_hotbar(ctx: DungeonContext, hotbar_index: int, def: ItemDef) 
 
 ## Addition: takes [param def]'s binding off the hotbar (free, saved at once; the bag item's "Remove from hotbar",
 ## 4.23, which the keyboard reaches through the item menu, U1).
-static func remove_from_hotbar(ctx: DungeonContext, def: ItemDef) -> void:
+static func remove_from_hotbar(ctx: WorldContext, def: ItemDef) -> void:
 	if ctx == null or ctx.hotbar == null or def == null:
 		return
 	var index := ctx.hotbar.index_of(HotbarModel.KIND_ITEM, String(def.id))
@@ -132,13 +140,13 @@ static func can_put_on_hotbar(def: ItemDef) -> bool:
 
 
 ## Proposed: The default action's verb: "Equip", "Read", "Drink", "Eat", "Apply", or "" (gold, gemstone).
-static func verb_for(ctx: DungeonContext, stack_uid: int) -> String:
+static func verb_for(ctx: WorldContext, stack_uid: int) -> String:
 	var stack := _bag_stack(ctx, stack_uid)
 	return ItemUse.verb(stack.def) if stack != null else ""
 
 
 ## Proposed: The context-menu entries of a bag item (4.23), the default first, with turn hints and disabled reasons.
-static func bag_entries(ctx: DungeonContext, bag_slot: int) -> Array[Dictionary]:
+static func bag_entries(ctx: WorldContext, bag_slot: int) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	var bag := _bag(ctx)
 	var stack := bag.stack_at(bag_slot) if bag != null else null
@@ -182,7 +190,7 @@ static func bag_entries(ctx: DungeonContext, bag_slot: int) -> Array[Dictionary]
 
 
 ## Proposed: The context-menu entries of an equipped item (4.23).
-static func equipped_entries(ctx: DungeonContext, slot: int) -> Array[Dictionary]:
+static func equipped_entries(ctx: WorldContext, slot: int) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	var hero := _hero(ctx)
 	if hero == null or hero.equipment == null:
@@ -212,7 +220,7 @@ static func equipped_entries(ctx: DungeonContext, slot: int) -> Array[Dictionary
 
 ## Addition: the "Put on hotbar ▸" submenu (4.23): slots 1-9 with their current content ("1 · Fireball", "4 · empty");
 ## [param assign] receives the chosen index.
-static func hotbar_submenu(ctx: DungeonContext, assign: Callable) -> Array[Dictionary]:
+static func hotbar_submenu(ctx: WorldContext, assign: Callable) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	for index in HotbarModel.SLOT_COUNT:
 		var label := "%d%s%s" % [index + 1, UiFormat.SEPARATOR, hotbar_entry_name(ctx, index)]
@@ -222,7 +230,7 @@ static func hotbar_submenu(ctx: DungeonContext, assign: Callable) -> Array[Dicti
 
 
 ## Addition: the name of what hotbar slot [param index] holds ("Fireball", "Health Potion"), or "empty".
-static func hotbar_entry_name(ctx: DungeonContext, index: int) -> String:
+static func hotbar_entry_name(ctx: WorldContext, index: int) -> String:
 	if ctx.hotbar == null:
 		return "empty"
 	var entry := ctx.hotbar.entry(index)
@@ -233,7 +241,7 @@ static func hotbar_entry_name(ctx: DungeonContext, index: int) -> String:
 
 
 ## Addition: sorts the bag (RunSession.bag_sort, free) and refreshes the windows.
-static func sort_bag(ctx: DungeonContext) -> void:
+static func sort_bag(ctx: WorldContext) -> void:
 	if ctx.run == null:
 		return
 	ctx.run.bag_sort()
@@ -243,7 +251,7 @@ static func sort_bag(ctx: DungeonContext) -> void:
 ## Proposed: Why [param payload] cannot be dropped on a [param target_kind] surface (SlotPayload.KIND_*, slot [param
 ## slot]), "" when it can: the refusal texts of 6.6 ("A ring goes in a ring slot.", "Take it off first."...).
 ## [param target_kind] is KIND_BAG, KIND_EQUIP, KIND_HOTBAR or [constant TARGET_WORLD].
-static func drag_refusal(ctx: DungeonContext, payload: SlotPayload, target_kind: StringName, slot: int = -1) -> String:
+static func drag_refusal(ctx: WorldContext, payload: SlotPayload, target_kind: StringName, slot: int = -1) -> String:
 	if payload == null:
 		return NOT_THERE
 	var hero := _hero(ctx) if ctx != null else null
@@ -318,7 +326,7 @@ static func drop_turn_cost(payload: SlotPayload, target_kind: StringName) -> int
 ## rows of UI_DESIGN 6.6): bag moves, merges, swaps and Shift splits (free); equips, unequips into that slot, swaps
 ## with a bag item and paperdoll moves (1 turn, through PlayerInput); drops on the map (1 turn; Shift: the picker); hotbar bindings (free). [param source] shakes on a
 ## refusal.
-static func perform_drop(ctx: DungeonContext, payload: SlotPayload, target_kind: StringName, slot: int,
+static func perform_drop(ctx: WorldContext, payload: SlotPayload, target_kind: StringName, slot: int,
 		source: Control = null) -> void:
 	var reason := drag_refusal(ctx, payload, target_kind, slot)
 	if not reason.is_empty():
@@ -390,7 +398,7 @@ static func short_hint(reason: String) -> String:
 # --- Helpers -------------------------------------------------------------------------------------------------------
 
 
-static func _confirm_drop(ctx: DungeonContext, stack_uid: int, def: ItemDef, count: int, source: Control) -> void:
+static func _confirm_drop(ctx: WorldContext, stack_uid: int, def: ItemDef, count: int, source: Control) -> void:
 	if count <= 0:
 		return
 	var rare := def != null and int(def.rarity) >= Enums.Rarity.RARE
@@ -403,7 +411,7 @@ static func _confirm_drop(ctx: DungeonContext, stack_uid: int, def: ItemDef, cou
 	_request(ctx, DropAction.new(stack_uid, count), source)
 
 
-static func _split_now(ctx: DungeonContext, stack_uid: int, count: int, to_slot: int, source: Control) -> void:
+static func _split_now(ctx: WorldContext, stack_uid: int, count: int, to_slot: int, source: Control) -> void:
 	if count <= 0:
 		return
 	var bag := _bag(ctx)
@@ -415,7 +423,7 @@ static func _split_now(ctx: DungeonContext, stack_uid: int, count: int, to_slot:
 
 
 ## The quantity picker for [param stack] (default: all of it); [param chosen] receives a positive count.
-static func _pick(_ctx: DungeonContext, stack: ItemStack, title: String, chosen: Callable) -> void:
+static func _pick(_ctx: WorldContext, stack: ItemStack, title: String, chosen: Callable) -> void:
 	Overlay.quantity_picker(stack.count, func(count: int) -> void: _picked(count, chosen),
 			{"title": title, "icon": stack.def.icon, "label": ItemText.name_with_count(stack.def, stack.count)})
 
@@ -427,18 +435,18 @@ static func _picked(count: int, chosen: Callable) -> void:
 
 ## The hero of [param ctx]'s run (read from the run itself, so the item rules never depend on another module's
 ## helpers), or null.
-static func _hero(ctx: DungeonContext) -> Entity:
+static func _hero(ctx: WorldContext) -> Entity:
 	if ctx == null or ctx.run == null:
 		return null
 	return ctx.run.player
 
 
-static func _request(ctx: DungeonContext, action: Action, source: Control) -> void:
+static func _request(ctx: WorldContext, action: Action, source: Control) -> void:
 	if ctx != null and ctx.input != null:
 		ctx.input.request_action(action, source)
 
 
-static func _free(ctx: DungeonContext, reason: String, source: Control) -> void:
+static func _free(ctx: WorldContext, reason: String, source: Control) -> void:
 	if reason.is_empty():
 		Audio.play(&"ui_drop")
 		_refresh(ctx)
@@ -446,22 +454,22 @@ static func _free(ctx: DungeonContext, reason: String, source: Control) -> void:
 		_reject(ctx, reason, source)
 
 
-static func _reject(ctx: DungeonContext, reason: String, source: Control) -> void:
+static func _reject(ctx: WorldContext, reason: String, source: Control) -> void:
 	if ctx != null:
 		ctx.reject(reason, source)
 
 
-static func _refresh(ctx: DungeonContext) -> void:
+static func _refresh(ctx: WorldContext) -> void:
 	if ctx != null and ctx.windows != null:
 		ctx.windows.refresh_all()
 
 
-static func _bag(ctx: DungeonContext) -> Inventory:
+static func _bag(ctx: WorldContext) -> Inventory:
 	var hero := _hero(ctx) if ctx != null else null
 	return hero.inventory if hero != null else null
 
 
-static func _bag_stack(ctx: DungeonContext, stack_uid: int) -> ItemStack:
+static func _bag_stack(ctx: WorldContext, stack_uid: int) -> ItemStack:
 	var bag := _bag(ctx)
 	if bag == null:
 		return null

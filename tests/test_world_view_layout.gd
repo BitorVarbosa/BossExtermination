@@ -1,7 +1,7 @@
 extends TestCase
 ## The pure rules of the world view (M11): tile variants from a cell hash (DECISIONS P5), the cell <-> world mapping,
 ## the camera framing at 960×540 and 800×450, projectile octants, travel-path sprite directions, overlay edges and the
-## grid, the paperdoll's layer order (DECISIONS P4; the Character window's doll) and the Guard aura's pixels. BE phase C2
+## grid and the Guard aura's pixels (BE phase C4 removed the paperdoll's tests with DollView and PaperDoll). BE phase C2
 ## (GDD §4.11, §17.1): 128-px cells, the camera at zoom 0.5 framing the hero at the free rect's centre, never clamped.
 
 
@@ -152,49 +152,6 @@ func test_grid_covers_explored_cells_only() -> void:
 	var grid := CellOverlays.grid_rects(dfloor)
 	# Two horizontal runs (above and below the pair) and three vertical lines (left, middle, right).
 	assert_eq(grid.size(), 5)
-
-
-func test_doll_layer_order_follows_dcss() -> void:
-	var items: Array[ItemDef] = []
-	for id: StringName in [&"it.helm", &"item.sword", &"it.cloak", &"it.boots", &"it.plate", &"it.gloves",
-			&"it.shield"]:
-		items.append(DB.item(id))
-	var layers := PaperDoll.layers_for_items(items)
-	var expected: Array[Texture2D] = [DB.item(&"it.cloak").doll_texture, DB.item(&"it.boots").doll_texture,
-		DB.item(&"it.plate").doll_texture, DB.item(&"it.gloves").doll_texture, DB.item(&"item.sword").doll_texture,
-		DB.item(&"it.shield").doll_texture, DB.item(&"it.helm").doll_texture]
-	assert_eq(layers, expected, "cloak, boots, armor, gloves, weapon, shield, helmet")
-	var body := DB.body(&"body.human_m").texture
-	var drawn := PaperDoll.draw_order(body, layers)
-	assert_eq(drawn[0], DB.item(&"it.cloak").doll_texture, "the cloak is drawn behind the body")
-	assert_eq(drawn[1], body)
-	assert_eq(drawn[drawn.size() - 1], DB.item(&"it.helm").doll_texture, "the helmet last")
-
-
-func test_either_hand_item_in_the_left_hand_is_mirrored() -> void:
-	var sword := DB.item(&"item.sword")
-	var staff := DB.item(&"item.firestaff")
-	var items: Array[ItemDef] = [sword, staff]
-	var layers := PaperDoll.layers_for_items(items)
-	assert_eq(layers.size(), 2, "the starting kit's sword and staff")
-	assert_eq(layers[0], sword.doll_texture, "the sword in the right hand")
-	assert_true(layers[1] is MirroredTexture, "the staff in the left hand is mirrored")
-	assert_eq(MirroredTexture.unwrap(layers[1]), staff.doll_texture)
-	assert_eq(layers[1].get_width(), staff.doll_texture.get_width())
-	assert_eq(MirroredTexture.of(staff.doll_texture), layers[1], "one mirrored instance per texture")
-	assert_eq(PaperDoll.layer_for(staff, Enums.EquipSlot.RIGHT_HAND), staff.doll_texture, "unmirrored on the right")
-
-
-func test_doll_layers_agree_between_records_and_live_equipment() -> void:
-	var fx := RunFixture.make()
-	var hero := fx.run.player
-	var live := PaperDoll.layers_for_equipment(hero.equipment)
-	assert_true(live.size() >= 2, "the kit's weapons show")
-	var records: Array[Dictionary] = hero.equipment.to_records()
-	assert_eq(PaperDoll.layers_for_records(records, DB.get_def), live)
-	assert_eq(PaperDoll.body_texture_of(hero.body), hero.body.texture)
-	assert_null(PaperDoll.body_texture_of(null))
-	fx.dispose()
 
 
 func test_guard_aura_is_pixel_art() -> void:

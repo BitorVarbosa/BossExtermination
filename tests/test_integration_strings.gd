@@ -109,9 +109,10 @@ func test_the_lint_rejects_a_glyph_a_font_lacks() -> void:
 	assert_true(problems.size() == 1 and problems[0].contains("U+2605"), "and named")
 
 
-## What the menus show (the start screen, every settings tab, help, the escape menu and its abandon confirmation, the
-## run summary; BE phase A2 removed DD's character screens and random-dungeon dialog) and the dungeon (the HUD, every window, the map overlay) is drawn
-## only with glyphs of each control's font.
+## What the menus show (the Main Menu, every settings tab, help, Boss and Character Selection, the Pause and its
+## abandon confirmation, the run summary; BE phase A2 removed DD's character screens and random-dungeon dialog, phase C5
+## replaced the start screen) and the dungeon (the HUD, every window, the map overlay) is drawn only with glyphs of each
+## control's font.
 func test_every_screen_draws_only_glyphs_of_its_fonts() -> void:
 	flow = IntegrationFlow.open(tree)
 	var main := await flow.open_menu()
@@ -129,8 +130,17 @@ func test_every_screen_draws_only_glyphs_of_its_fonts() -> void:
 	await _lint("help")
 	await flow.tap(KEY_ESCAPE)
 	await flow.wait_seconds(0.3)
-	await flow.tap(KEY_N)
-	var scene := await flow.await_dungeon("N starts a run")
+	# BE phase C5: Play (Enter) opens Boss Selection, Enter selects Morvath and Enter again chooses it, Enter on
+	# Character Selection (the Warden) begins the hunt.
+	main.seed_roller.seed = 4242
+	await flow.tap(KEY_ENTER)
+	await _lint("boss selection")
+	await flow.tap(KEY_ENTER)
+	await _lint("boss selection, Morvath chosen")
+	await flow.tap(KEY_ENTER)
+	await _lint("character selection")
+	await flow.tap(KEY_ENTER)
+	var scene := await flow.await_dungeon("Begin Hunt starts the hunt")
 	if not _flow_ok("the run starts"):
 		return
 	flow.instant_replay()
@@ -154,12 +164,15 @@ func test_every_screen_draws_only_glyphs_of_its_fonts() -> void:
 	await _lint("the escape menu")
 	await flow.wait_seconds(0.3)
 	await flow.tap(KEY_A)
-	var confirm := await flow.await_run_dialog(&"abandon", "A opens the abandon confirmation")
-	if not _flow_ok("the abandon confirmation"):
+	# BE phase C5: the Pause opens its abandon confirmation itself (the top modal), confirmed by a 1-s hold.
+	await flow.wait_until(func() -> bool: return _abandon_confirm() != null, IntegrationFlow.STEP_TIMEOUT,
+			"A opens the abandon confirmation")
+	var confirm := _abandon_confirm()
+	if not _flow_ok("the abandon confirmation") or confirm == null:
 		return
 	await _lint("the abandon confirmation")
 	await flow.wait_seconds(0.3)
-	await flow.click_control(confirm.button_node(&"abandon"))
+	await flow.hold_control(confirm.button_node(&"confirm"), PauseMenu.HOLD_SECONDS + 0.3)
 	await flow.await_summary("the abandon ends on the run summary")
 	if not _flow_ok("the summary"):
 		return
@@ -178,13 +191,23 @@ func _lint(where: String) -> void:
 		fail(problem)
 
 
-# The flow is still on track (a harness timeout already recorded its problem).
+# The flow is still on track (a harness timeout already recorded its problem; BE phase C5: a step's timeout goes to
+# the flow's errors, its invariant problems to problems).
 func _flow_ok(step: String) -> bool:
-	if flow.problems.is_empty():
+	if flow.problems.is_empty() and flow.errors.is_empty():
 		return true
-	fail("%s: %s" % [step, " | ".join(flow.problems)])
+	var all := flow.errors.duplicate()
+	all.append_array(flow.problems)
+	fail("%s: %s" % [step, " | ".join(all)])
 	flow.problems.clear()
+	flow.errors.clear()
 	return false
+
+
+# The Pause's abandon confirmation when it is the top modal, else null.
+static func _abandon_confirm() -> GameDialog:
+	var top := Overlay.top_modal() as GameDialog
+	return top if top != null and top.spec != null and top.spec.title == PauseMenu.ABANDON_TITLE else null
 
 
 # Every file with [param extension] under [param roots], recursively, sorted.

@@ -17,6 +17,11 @@
 [ext_resource type="Script" path="res://scripts/ui/hud/sidebar_log.gd" id="15_log"]
 [ext_resource type="Script" path="res://scripts/ui/hud/command_buttons.gd" id="16_commands"]
 [ext_resource type="Script" path="res://scripts/ui/hud/tips.gd" id="17_tips"]
+[ext_resource type="Script" path="res://scripts/ui/hud/corruption_bar.gd" id="18_corruption"]
+[ext_resource type="Script" path="res://scripts/ui/hud/boss_tracker.gd" id="19_tracker"]
+[ext_resource type="Script" path="res://scripts/ui/hud/objective_tracker.gd" id="20_objectives"]
+[ext_resource type="Script" path="res://scripts/ui/hud/boss_bar.gd" id="21_boss_bar"]
+[ext_resource type="Script" path="res://scripts/ui/hud/corruption_fx.gd" id="22_fx"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 10
@@ -43,6 +48,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="CorruptionFx" type="ColorRect" parent="Root/MapArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("22_fx")
+
 [node name="WorldDropZone" type="Control" parent="Root/MapArea"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -64,6 +81,28 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_arrows")
+
+[node name="ObjectiveTracker" type="Control" parent="Root/MapArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 192.0
+offset_bottom = 24.0
+mouse_filter = 2
+script = ExtResource("20_objectives")
+
+[node name="BossBar" type="PanelContainer" parent="Root/MapArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 200.0
+offset_top = 8.0
+offset_right = 520.0
+offset_bottom = 34.0
+theme_type_variation = &"CastPanel"
+script = ExtResource("21_boss_bar")
 
 [node name="FloorBanner" type="PanelContainer" parent="Root/MapArea"]
 unique_name_in_owner = true
@@ -117,13 +156,32 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Header" type="Control" parent="Root/Sidebar/Rows"]
+[node name="Corruption" type="Control" parent="Root/Sidebar/Rows"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 8.0
 offset_top = 8.0
+offset_right = 232.0
+offset_bottom = 23.0
+theme_type_variation = &"CorruptionBar"
+script = ExtResource("18_corruption")
+
+[node name="BossTracker" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 28.0
 offset_right = 140.0
-offset_bottom = 98.0
+offset_bottom = 62.0
+script = ExtResource("19_tracker")
+
+[node name="Header" type="Control" parent="Root/Sidebar/Rows"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 66.0
+offset_right = 140.0
+offset_bottom = 111.0
 mouse_filter = 2
 script = ExtResource("8_header")
 
@@ -131,9 +189,9 @@ script = ExtResource("8_header")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 146.0
-offset_top = 8.0
+offset_top = 28.0
 offset_right = 232.0
-offset_bottom = 94.0
+offset_bottom = 114.0
 theme_type_variation = &"MinimapFrame"
 script = ExtResource("9_minimap")
 
@@ -141,9 +199,9 @@ script = ExtResource("9_minimap")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 8.0
-offset_top = 104.0
+offset_top = 120.0
 offset_right = 232.0
-offset_bottom = 156.0
+offset_bottom = 172.0
 mouse_filter = 2
 script = ExtResource("10_vitals")
 
@@ -151,9 +209,9 @@ script = ExtResource("10_vitals")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 8.0
-offset_top = 161.0
+offset_top = 177.0
 offset_right = 232.0
-offset_bottom = 174.0
+offset_bottom = 190.0
 mouse_filter = 2
 script = ExtResource("11_conditions")
 
@@ -161,9 +219,9 @@ script = ExtResource("11_conditions")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 8.0
-offset_top = 180.0
+offset_top = 196.0
 offset_right = 232.0
-offset_bottom = 266.0
+offset_bottom = 282.0
 mouse_filter = 2
 script = ExtResource("12_hotbar")
 
@@ -171,9 +229,9 @@ script = ExtResource("12_hotbar")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 8.0
-offset_top = 270.0
+offset_top = 286.0
 offset_right = 232.0
-offset_bottom = 285.0
+offset_bottom = 301.0
 theme_type_variation = &"DimLabel"
 clip_text = true
 text_overrun_behavior = 3
@@ -183,9 +241,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 8.0
-offset_top = 270.0
+offset_top = 286.0
 offset_right = 232.0
-offset_bottom = 334.0
+offset_bottom = 350.0
 mouse_filter = 2
 theme_type_variation = &"CastPanel"
 script = ExtResource("13_cast")
@@ -195,9 +253,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 offset_left = 8.0
-offset_top = 289.0
+offset_top = 305.0
 offset_right = 232.0
-offset_bottom = 302.0
+offset_bottom = 318.0
 mouse_filter = 2
 script = ExtResource("14_inview")
 
@@ -205,7 +263,7 @@ script = ExtResource("14_inview")
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 8.0
-offset_top = 289.0
+offset_top = 305.0
 offset_right = 232.0
 offset_bottom = 498.0
 mouse_filter = 2

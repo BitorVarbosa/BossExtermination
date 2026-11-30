@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/boss_card_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/menu/matchup_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/bosses/boss_gleaming_one.tres" id="3"]
+
+[sub_resource type="Resource" id="ranger"]
+script = ExtResource("2")
+roster_id = &"roster.ranger"
+reason = "cuts tendrils from range"
+
+[sub_resource type="Resource" id="pyromancer"]
+script = ExtResource("2")
+roster_id = &"roster.pyromancer"
+reason = "burns Illuminated packs"
+
+[resource]
+script = ExtResource("1")
+boss = ExtResource("3")
+order = 3
+matchups = Array[ExtResource("2")]([SubResource("ranger"), SubResource("pyromancer")])
+expert_line = "Tendrils convert at radius 4 from the start, up to 16; 4 Anchor Eyes"
+locked_line = "The Gleaming One waits for a later build."
+id = &"bosscard.gleaming_one"
+display_name = "The Gleaming One"

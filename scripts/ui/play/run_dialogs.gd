@@ -7,8 +7,8 @@ extends Node
 ## Each dialog states what will happen before the button that does it and focuses the safe answer (Keep playing). BE
 ## phase A2 removed DD's saves (the save point, the first-visit gate, ironman's hold to confirm), dailies, the
 ## Colosseum's yield and win dialogs and the Abyss's leave and payday lines. BE phase B7b retired DD's leave dialog (the
-## exit door), the descend prompt and its descent dialog (the stairs) and the encounter window with DD's dungeon run; C5
-## builds the hunt's Pause (GDD §15).
+## exit door), the descend prompt and its descent dialog (the stairs) and the encounter window with DD's dungeon run; C5's
+## PauseMenu (GDD §2 S7) is the hunt's escape menu and quit dialog; the ones below serve the bare arena runs.
 
 ## Addition: dialog titles (4.16).
 const MENU_TITLE := "Menu"
@@ -20,14 +20,19 @@ const MENU_WIDTH := 280
 ## Addition: called once the player confirms quitting during a run (WorldScene sets it: abandon, then quit).
 var quit_handler: Callable = Callable()
 
-var _ctx: DungeonContext = null
+## BE phase C3 (GDD §2 S7, the seam with C5): what opens the hunt's Pause. Esc with nothing to close, the MENU button
+## and the HUD all reach [method open_escape_menu]; when C5's Pause sets this ([code]func(ctx: WorldContext) ->
+## void[/code]), it opens instead of DD's escape menu below.
+var pause_opener: Callable = Callable()
+
+var _ctx: WorldContext = null
 var _menu: GameDialog = null
 var _abandon: GameDialog = null
 var _quit: GameDialog = null
 
 
 ## Proposed: Binds the dialogs and follows RunSession.run_ended (every dialog closes).
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx.run != null and not ctx.run.run_ended.is_connected(_on_run_ended):
 		ctx.run.run_ended.connect(_on_run_ended)
@@ -38,6 +43,18 @@ func bind(ctx: DungeonContext) -> void:
 ## it stays under them.
 func open_escape_menu() -> void:
 	if _ctx == null or not _ctx.is_active() or _live(_menu):
+		return
+	# GDD §2 S7: the replay first skips to its end, so the frame behind the Pause is the current state.
+	if _ctx.input != null:
+		_ctx.input.skip_replay(false)
+	if pause_opener.is_valid():
+		pause_opener.call(_ctx)
+		return
+	# C5's Pause (PauseMenu.open(run): the boss header, Resume, Settings, Help, Abandon Hunt, Quit to Menu) serves a
+	# hunt; DD's escape menu below stays for the engine tests' bare arena runs.
+	if _ctx.session() != null:
+		_menu = PauseMenu.open(_ctx.run)
+		_watch(_menu, &"menu")
 		return
 	var spec := DialogSpec.new(MENU_TITLE)
 	spec.width = MENU_WIDTH
@@ -76,6 +93,11 @@ func open_abandon() -> void:
 ## Quit calls [member quit_handler].
 func open_quit() -> void:
 	if _ctx == null or not _ctx.is_active() or _live(_quit):
+		return
+	# C5's "Quit Boss Extermination?" (PauseMenu.open_quit_game) in a hunt.
+	if _ctx.session() != null:
+		_quit = PauseMenu.open_quit_game(_do_quit)
+		_watch(_quit, &"quit")
 		return
 	var spec := DialogSpec.new(QUIT_TITLE)
 	spec.line("The run in progress will be lost.")

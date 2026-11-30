@@ -247,10 +247,34 @@ func vi_enabled() -> bool:
 	return true
 
 
+## BE phase C5 (GDD §4.7 "Vi keys preset"): the Quest log's L becomes O when the vi keys come on ([param vi]), and O
+## becomes L again when they go; nothing when the Quest log is not bound (the project does not define it yet) or the
+## key it would take is in use.
+func _move_quest_key(vi: bool) -> void:
+	const QUESTS := &"toggle_quests"
+	if not InputMap.has_action(QUESTS):
+		return
+	var from := InputCatalog.make_key(KEY_L if vi else KEY_O)
+	var to := InputCatalog.make_key(KEY_O if vi else KEY_L)
+	var events := InputCatalog.key_events(QUESTS)
+	for i in events.size():
+		if not InputCatalog.same_key(events[i], from):
+			continue
+		var table := InputCatalog.live_table()
+		table[QUESTS] = []
+		if not InputCatalog.find_conflict(QUESTS, to, table).is_empty():
+			return
+		events[i] = to
+		_write(QUESTS, events)
+		return
+
+
 ## Addition: fills ([param on]) or clears the KEY 3 column of the eight move actions with the vi keys; a vi key another
 ## action uses in a shared context is left out and named on the status line.
 func set_vi_keys(on: bool) -> void:
 	var skipped := PackedStringArray()
+	# BE phase C5 (GDD §4.7): the vi preset moves the Quest log from L to O, so l can move east (and back when it ends).
+	_move_quest_key(on)
 	for action: StringName in InputCatalog.VI_KEYS:
 		var vi := InputCatalog.vi_event(action)
 		var events := InputCatalog.key_events(action)
@@ -394,7 +418,7 @@ func _build() -> void:
 		var header := MenuScreen.make_label(str(group["title"]).to_upper(), &"SectionHeader")
 		_column.add_child(_spacer(6))
 		_column.add_child(header)
-		for action: StringName in group["actions"]:
+		for action: StringName in InputCatalog.group_actions(group):
 			if InputMap.has_action(action):
 				_add_row(action)
 	_column.add_child(_spacer(8))

@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="RosterCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu/roster_card_def.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/menu/roster_ability.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/pyromancer.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/throw_flame.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/kindling.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/fireball.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/blink.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/ember_skin.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/flame_wall.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/icons/abilities/fire_storm.png" id="11"]
+[ext_resource type="Resource" path="res://data/items/gear_magic_staff.tres" id="12"]
+[ext_resource type="Resource" path="res://data/items/gear_robe.tres" id="13"]
+[ext_resource type="Resource" path="res://data/items/gear_wizard_hat.tres" id="14"]
+[ext_resource type="Resource" path="res://data/items/consumable_health_potion.tres" id="15"]
+
+[sub_resource type="Resource" id="throw_flame"]
+script = ExtResource("2")
+level = 1
+ability_name = "Throw Flame"
+line = "6 Fire at one enemy"
+cost = "3 Mana · no cooldown · range 6"
+effect = "Hurl a flame at one enemy in line of sight: 6 Fire, with Spell Power and Intellect, crit 5 %."
+icon = ExtResource("5")
+
+[sub_resource type="Resource" id="kindling"]
+script = ExtResource("2")
+level = 2
+ability_name = "Kindling"
+active = false
+line = "your Fire hits apply Burn ×1"
+effect = "Each hit of your Fire abilities applies Burn ×1. Your Fire treats a Fire resistance above 50 % as 50 %."
+icon = ExtResource("6")
+
+[sub_resource type="Resource" id="fireball"]
+script = ExtResource("2")
+level = 4
+ability_name = "Fireball"
+line = "3×3 blast: 8 Fire + Burn ×2"
+cost = "5 Mana · cooldown 2 · range 6"
+effect = "A 3×3 blast: 8 Fire to each enemy (area ×0.7), then Burn ×2 (×3 with Kindling). Crit 10 %."
+icon = ExtResource("7")
+
+[sub_resource type="Resource" id="blink"]
+script = ExtResource("2")
+level = 6
+ability_name = "Blink"
+line = "teleport onto a cell in view"
+cost = "5 Mana · cooldown 3 · range 6"
+effect = "Teleport onto a free walkable cell in view and in line of sight."
+icon = ExtResource("8")
+
+[sub_resource type="Resource" id="ember_skin"]
+script = ExtResource("2")
+level = 8
+ability_name = "Ember Skin"
+active = false
+line = "melee attackers gain Burn ×2"
+effect = "When an adjacent enemy's basic attack wounds you, the attacker gains Burn ×2, scaled by your Intellect."
+icon = ExtResource("9")
+
+[sub_resource type="Resource" id="flame_wall"]
+script = ExtResource("2")
+level = 10
+ability_name = "Flame Wall"
+line = "3×3 burning ground for 4 turns"
+cost = "7 Mana · cooldown 6 · range 6"
+effect = "3×3 burning ground for 4 turns: every enemy starting its turn on it takes 8 Fire, scaled by Intellect. It never hurts you."
+icon = ExtResource("10")
+
+[sub_resource type="Resource" id="fire_storm"]
+script = ExtResource("2")
+level = 12
+ability_name = "Fire Storm"
+line = "5×5 blast: 16 Fire + Burn ×2"
+cost = "11 Mana · cooldown 5 · range 6"
+effect = "A 5×5 blast: 16 Fire to each enemy (area ×0.7), then Burn ×2 (×3 with Kindling). Crit 5 %."
+icon = ExtResource("11")
+
+[resource]
+script = ExtResource("1")
+order = 2
+unlock_line = "Unlock: the Pyromancer joins the hunt in a later build"
+fantasy = "a glass cannon who sets the world on fire"
+vitals_line = "HP 58 · Mana 28 (+3.25 per 10 turns) · +0.5 HP and +1 Mana a level"
+basic_attack = "Staff bump (weak): Throw Flame is your real attack"
+bonus_line = "INT +3 from the kit"
+sprite = ExtResource("4")
+difficulty = 3
+difficulty_line = "Hard"
+selection_line = "Lowest HP, mana-starved, must position for area spells."
+attributes = PackedInt32Array(5, 5, 8, 6, 6)
+abilities = Array[ExtResource("2")]([SubResource("throw_flame"), SubResource("kindling"), SubResource("fireball"), SubResource("blink"), SubResource("ember_skin"), SubResource("flame_wall"), SubResource("fire_storm")])
+kit = Array[ExtResource("3")]([ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15")])
+kit_counts = PackedInt32Array(1, 1, 1, 1)
+focus_line = "INT 3 : WIL 1"
+id = &"roster.pyromancer"
+display_name = "Pyromancer"
+icon = ExtResource("4")

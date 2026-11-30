@@ -159,12 +159,12 @@ func test_the_level_up_path_waits_for_its_beat() -> void:
 	assert_eq(world.hud.sidebar().commands().points_badge_text(), "", "no badge before the beat")
 	world.catch_up()
 	assert_eq(header.texts()["level"], "Level 2")
-	assert_true(header.is_level_flashing(), "the level line flashes xp")
+	assert_true(header.is_level_flashing(), "the level line flashes (GDD §15.2 H3)")
 	assert_eq(world.hud.sidebar().commands().points_badge_text(), "+2",
 			"the Stats button's badge (two points a level, AT3)")
 	var toasts := _toasts()
 	assert_true(toasts.size() >= 1
-			and toasts[toasts.size() - 1].begins_with("Level 2! You have 2 attribute points: press "),
+			and toasts[toasts.size() - 1].begins_with("Level 2! 2 attribute points to spend ("),
 			"%s" % [toasts])
 	assert_true(_texts(world).has("You reach level 2. (+2 attribute points)"), "%s" % [_texts(world)])
 	var xp := world.hud.sidebar().vitals().xp_bar()

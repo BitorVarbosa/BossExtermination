@@ -1,15 +1,17 @@
 class_name BagTab
 extends CharacterTab
-## The Bag tab (UI_DESIGN 4.9, 5.6.1, 6.6; DECISIONS G20-G23, G25, P4): the ten paperdoll slots around the 3× doll, the
-## 5×5 bag with stable lettered slots, the caption (words before icons), the stat list with the equip preview and the
-## try-on, every drag of 6.6, the context menus and the keyboard cursor over one 7×5 grid. Turn actions go through
-## PlayerInput (ItemCommands); moves, splits and sorts are free RunSession commands.
+## The BAG tab (GDD §15.4 "BAG tab"; UI_DESIGN 4.9, 5.6.1, 6.6; DECISIONS G20-G23, G25, P4): the ten worn slots in two
+## columns around the hero's 64-px sprite (DD's paperdoll doll is gone, BE phase C4), the 30-slot bag as a 6 × 5 grid
+## without slot letters, the header "BAG 22/30" (danger when full) · gold · [Sort], the caption (words before icons),
+## the stat list with "» new" while an equippable is hovered or dragged, every drag of 6.6, the context menus and the
+## keyboard cursor over one 8 × 5 grid. Turn actions go through PlayerInput (ItemCommands); moves, splits and sorts are
+## free RunSession commands. An item above hero level + 2 is refused for free (GDD §6.9).
 ##
-## Layout (content-relative, 376×372; 4.9): "WORN" and the bag header on top, the paperdoll columns at x 0 and 140
-## with the doll between them, the bag grid at (188, 25), the two-line caption at y 221, the stat list at y 257 (one
-## stat a row in two columns, DECISIONS UL21). The grid follows
-## the bag only when the window refreshes (ItemGrid.bind(bag, false)), so a round's pickups appear when the replay
-## shows them (contract 7).
+## Layout (content-relative, 376 × 372; GDD §15.4): the worn columns at x 0 and 108 (slots 36 × 36 at y 25 + 38k), the
+## sprite at (40, 87), the bag header at (148, 0), the bag grid at (148, 25, 228, 190) (pitch 38), the two-line caption
+## at y 221, the stat list at y 257 (one stat a row in two columns, DECISIONS UL21). The grid follows the bag only when
+## the window refreshes (ItemGrid.bind(bag, false)), so a round's pickups appear when the replay shows them
+## (contract 7).
 
 ## The paperdoll's left column, top to bottom (the character's right side: the doll faces the viewer).
 const LEFT_COLUMN: Array[int] = [Enums.EquipSlot.HEAD, Enums.EquipSlot.CAPE, Enums.EquipSlot.RIGHT_HAND,
@@ -18,15 +20,17 @@ const LEFT_COLUMN: Array[int] = [Enums.EquipSlot.HEAD, Enums.EquipSlot.CAPE, Enu
 const RIGHT_COLUMN: Array[int] = [Enums.EquipSlot.NECKLACE, Enums.EquipSlot.CHEST, Enums.EquipSlot.LEFT_HAND,
 	Enums.EquipSlot.BOOTS, Enums.EquipSlot.LEFT_RING]
 ## The x of the two paperdoll columns.
-const COLUMN_X: Array[int] = [0, 140]
+const COLUMN_X: Array[int] = [0, 108]
 ## The slot pitch (36-px slots, 2-px gaps).
 const PITCH := 38
 ## The y of the first paperdoll row and of the bag grid.
 const GRID_Y := 25
 ## The bag grid's origin.
-const BAG_ORIGIN := Vector2(188, 25)
-## The doll (3× the 32-px paperdoll).
-const DOLL_RECT := Rect2(40, 71, 96, 96)
+const BAG_ORIGIN := Vector2(148, 25)
+## BE phase C4 (GDD §15.4): the hero's sprite, 64 px (the 128-px sprite at 1:2).
+const SPRITE_RECT := Rect2(40, 87, 64, 64)
+## BE phase C4 (GDD §15.4): the bag grid's columns (30 slots, 6 × 5, pitch 38).
+const BAG_COLUMNS := 6
 ## The caption's two lines.
 const CAPTION_RECT := Rect2(0, 221, 376, 30)
 ## The stat list: one stat a row, in two columns (DECISIONS UL21, the user's third list of 2026-11-14: "the attributes
@@ -38,12 +42,10 @@ const STRIP_STEP := 15
 const STRIP_ROWS := 4
 ## The x of the stat list's two columns (the second under the bag grid).
 const STRIP_COLUMN_X: Array[int] = [0, 188]
-## The keyboard grid: paperdoll column 0, paperdoll column 1, then bag columns 0-4 (4.9).
-const CURSOR_COLUMNS := 7
+## The keyboard grid: worn column 0, worn column 1, then bag columns 0-5.
+const CURSOR_COLUMNS := 8
 ## The keyboard grid's rows.
 const CURSOR_ROWS := 5
-## The try-on layer's alpha (4.9).
-const TRY_ON_ALPHA := 0.6
 ## The alpha of the paperdoll slots an equippable cannot take while it is dragged (4.9).
 const DIM_ALPHA := 0.4
 ## The footer while the window has the keyboard.
@@ -59,7 +61,7 @@ const SORT_SIZE := Vector2(41, 21)
 
 var _paperdoll: Dictionary = {}
 var _grid: ItemGrid
-var _doll: DollView
+var _sprite: TextureRect
 var _bag_label: Label
 var _gold_label: Label
 var _sort_button: PixelButton
@@ -94,14 +96,15 @@ func _notification(what: int) -> void:
 
 
 ## Proposed: Binds the tab.
-func bind(context: DungeonContext) -> void:
+func bind(context: WorldContext) -> void:
 	ctx = context
 	var hero := _hero()
 	if hero != null:
 		_grid.bind(hero.inventory, false)
 		if ctx.run.game != null and ctx.run.game.rarity != null:
 			_grid.rarity_colors = ctx.run.game.rarity.color_for
-		_doll.set_from_entity(hero)
+		_sprite.texture = HuntInfo.hero_sprite(ctx.run)
+		_grid.set_slot_count(maxi(hero.inventory.capacity, 1))
 	remember_items()
 	refresh()
 
@@ -194,7 +197,7 @@ func cursor() -> Vector2i:
 func cursor_bag_slot() -> int:
 	if _cursor.x < 2:
 		return -1
-	return _cursor.y * 5 + (_cursor.x - 2)
+	return _cursor.y * BAG_COLUMNS + (_cursor.x - 2)
 
 
 ## Addition: the equipment slot under the cursor, or -1 on the bag.
@@ -255,9 +258,9 @@ func equip_slot(slot: int) -> SlotView:
 	return _paperdoll.get(slot)
 
 
-## Addition: the doll.
-func doll() -> DollView:
-	return _doll
+## BE phase C4 (GDD §15.4): the hero's 64-px sprite between the worn slots (DD's paperdoll doll is gone).
+func sprite() -> TextureRect:
+	return _sprite
 
 
 ## Addition: the caption's two lines as plain text (tests, screenshots).
@@ -349,12 +352,12 @@ func _build() -> void:
 	var counts := HBoxContainer.new()
 	counts.theme_type_variation = &"ButtonRow"
 	counts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	counts.position = Vector2(188, 2)
+	counts.position = Vector2(BAG_ORIGIN.x, 2)
 	counts.size = Vector2(140, 15)
 	add_child(counts)
 	_bag_label = Label.new()
 	_bag_label.theme_type_variation = &"MicroBoldLabel"
-	_bag_label.text = "BAG 0/25"
+	_bag_label.text = "BAG 0/30"
 	_bag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bag_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	counts.add_child(_bag_label)
@@ -397,17 +400,20 @@ func _build() -> void:
 			view.drag_ended.connect(_on_drag_ended)
 			add_child(view)
 			_paperdoll[slot] = view
-	_doll = DollView.new()
-	_doll.pixel_scale = 3
-	_doll.position = DOLL_RECT.position
-	_doll.size = DOLL_RECT.size
-	add_child(_doll)
+	# GDD §15.4: the character sprite at 64 px between the worn columns (the 128-px sprite at 1:2).
+	_sprite = TextureRect.new()
+	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_sprite.position = SPRITE_RECT.position
+	_sprite.size = SPRITE_RECT.size
+	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sprite)
 	_grid = ItemGrid.new()
-	_grid.columns = 5
+	_grid.columns = BAG_COLUMNS
 	_grid.drag_kind = SlotPayload.KIND_BAG
-	_grid.show_letters = true
+	_grid.show_letters = false
 	_grid.position = BAG_ORIGIN
-	_grid.set_slot_count(25)
+	_grid.set_slot_count(30)
 	_grid.drop_filter = _bag_filter
 	_grid.tooltip_provider = _bag_tooltip
 	_grid.slot_hovered.connect(_on_bag_hovered)
@@ -469,7 +475,8 @@ func sort_button() -> PixelButton:
 # The table's 41 px are below the buttons' 48-px minimum (9.7), so the button is as wide as its minimum allows.
 func _align_sort() -> void:
 	_sort_button.size = SORT_SIZE
-	_sort_button.position = Vector2(CONTENT_WIDTH - _sort_button.size.x, 0)
+	var grid_end := BAG_ORIGIN.x + PITCH * (BAG_COLUMNS - 1) + 36.0
+	_sort_button.position = Vector2(grid_end - _sort_button.size.x, 0)
 
 
 func _label(text: String, variation: StringName, rect: Rect2) -> Label:
@@ -576,11 +583,6 @@ func _update_feedback() -> void:
 		view.drop_state = SlotView.DropState.VALID if def != null and not dragging and legal.has(equip) \
 				else SlotView.DropState.NONE
 		view.modulate.a = DIM_ALPHA if dragging and not legal.has(equip) and _drag.source != view else 1.0
-	if def != null and def.doll_texture != null:
-		var target := slot if slot >= 0 else hero.equipment.target_slot(def, -1)
-		_doll.set_try_on(def.doll_texture, target, TRY_ON_ALPHA)
-	else:
-		_doll.clear_try_on()
 	_update_strip(hero, def, uid, slot)
 	_update_hud_preview(hero)
 
@@ -617,10 +619,8 @@ func _update_caption(hero: Entity) -> void:
 		SlotPayload.KIND_BAG:
 			var stack := hero.inventory.stack_at(index)
 			if stack == null:
-				_set_caption("Empty slot · %s" % ItemGrid.letter_for(index), "Drag an item here to move it.", false)
+				_set_caption("Empty slot", "Drag an item here to move it.", false)
 				return
-			_caption_cap.text = ItemGrid.letter_for(index)
-			_caption_cap.visible = true
 			var title := _colored(ItemText.item_name(stack.def), ItemText.rarity_color(stack.def, game))
 			if stack.count > 1:
 				title += _colored(" " + UiFormat.times(stack.count), UiPalette.TEXT_MUTED)
@@ -673,7 +673,8 @@ func _update_strip(hero: Entity, def: ItemDef, uid: int, slot: int) -> void:
 	var attack_text := _value_text(game.stat_attack, changes)
 	# DECISIONS UL3 as amended (the user's second list): each stat behind its icon.
 	var texts := PackedStringArray([StatIcons.bbcode("max_health") + "HP " + hp_text,
-			StatIcons.bbcode("max_mana") + "MP " + mp_text, StatIcons.bbcode("attack") + "Attack " + attack_text])
+			StatIcons.bbcode("max_mana") + HuntInfo.pool_word(ctx.run) + " " + mp_text,
+			StatIcons.bbcode("attack") + "Attack " + attack_text])
 	var crit_now := StatTooltips.crit_chance(ctx.run)
 	var crit_text := UiFormat.percent(crit_now)
 	var dex_row: Dictionary = changes.get(game.stat_dexterity, {})
@@ -816,7 +817,7 @@ func _on_equip_hovered(inside: bool, slot: int) -> void:
 
 
 func _on_bag_clicked(index: int, _shift: bool) -> void:
-	set_cursor(Vector2i(2 + index % 5, floori(index / 5.0)))
+	set_cursor(Vector2i(2 + index % BAG_COLUMNS, floori(float(index) / BAG_COLUMNS)))
 	var view := _grid.slot(index)
 	if view != null:
 		view.show_tooltip(true)
@@ -887,7 +888,7 @@ func _carry(direction: Vector2i) -> void:
 	if _hero().inventory.stack_at(from) == null:
 		set_cursor(target)
 		return
-	var to := target.y * 5 + (target.x - 2)
+	var to := target.y * BAG_COLUMNS + (target.x - 2)
 	var reason := ctx.run.bag_move(from, to)
 	if not reason.is_empty():
 		ctx.reject(reason, cursor_control())

@@ -1,7 +1,7 @@
 extends TestCase
 ## The world view (M11) on a real run (RunFixture through WorldViewStage): views created and freed by id, what the
 ## screen shows in a cell (displayed_occupant), the tween API's rest pose, smooth walking with the camera locked on the
-## hero, the fog states, the enemy bars, the Character window's doll (DollView), the void curtain and the
+## hero, the fog states, the enemy bars, the void curtain (BE phase C4 removed DollView's tests with it) and the
 ## reconciliation.
 ## BE phase C2: 128-px cells at zoom 0.5 (a cell is 64 canvas px), the hero drawn from its template (no paperdoll on the
 ## map), the enemy bar 60 × 6 canvas px on the overlays.
@@ -510,32 +510,6 @@ func test_badges_and_auras_follow_conditions() -> void:
 	assert_eq(view.aura_tags().size(), 0)
 
 
-func test_doll_view_shows_profiles_and_try_on() -> void:
-	var fixture := RunFixture.make()
-	var doll := DollView.new()
-	doll.pixel_scale = 3
-	tree.root.add_child(doll)
-	assert_eq(doll.custom_minimum_size, Vector2(96, 96), "an integer scale of 32 px")
-	doll.set_from_profile(fixture.run.profile, DB.config, DB.get_def)
-	assert_eq(doll.shown_body(), (DB.get_def(StringName(fixture.run.profile.body_id)) as BodyDef).texture)
-	var live := PaperDoll.layers_for_equipment(fixture.run.player.equipment)
-	assert_eq(doll.shown_layers(), live, "a saved character looks like its hero on the map")
-	var shield := DB.item(&"it.shield")
-	doll.set_try_on(shield.doll_texture, Enums.EquipSlot.LEFT_HAND)
-	var drawn := doll.drawn_textures()
-	assert_true(drawn.has(shield.doll_texture), "the try-on is drawn")
-	assert_false(drawn.has(PaperDoll.layer_for(DB.item(&"item.firestaff"), Enums.EquipSlot.LEFT_HAND)),
-			"in place of the left hand's layer")
-	doll.clear_try_on()
-	assert_false(doll.drawn_textures().has(shield.doll_texture))
-	doll.set_from_entity(fixture.run.player)
-	var count := doll.shown_layers().size()
-	fixture.run.player.equipment.equip(DB.item(&"it.boots"), Enums.EquipSlot.BOOTS)
-	assert_eq(doll.shown_layers().size(), count + 1, "a live doll follows the equipment")
-	doll.queue_free()
-	fixture.dispose()
-
-
 func test_fade_to_void_and_back() -> void:
 	var stage := _arena()
 	var world := stage.world
@@ -697,35 +671,6 @@ func test_displayed_occupant_drops_a_view_fading_out() -> void:
 	assert_eq(stage.world.displayed_occupant(Vector2i(7, 4)), 0, "a view fading out is not an occupant")
 	view.fade_in(0.05)
 	assert_eq(stage.world.displayed_occupant(Vector2i(7, 4)), goblin.id, "back once it fades in")
-
-
-func test_doll_view_try_on_keeps_the_dcss_order() -> void:
-	var fixture := RunFixture.make()
-	var doll := DollView.new()
-	tree.root.add_child(doll)
-	doll.set_from_entity(fixture.run.player)
-	var equipment := fixture.run.player.equipment
-	var weapon := PaperDoll.layer_for(equipment.item_in(Enums.EquipSlot.RIGHT_HAND), Enums.EquipSlot.RIGHT_HAND)
-	var chest := PaperDoll.layer_for(equipment.item_in(Enums.EquipSlot.CHEST), Enums.EquipSlot.CHEST)
-	assert_not_null(weapon, "the starting kit holds a weapon")
-	assert_not_null(chest, "and wears armor")
-	assert_null(equipment.item_in(Enums.EquipSlot.GLOVES), "but no gloves")
-	var gloves := DB.item(&"it.gloves").doll_texture
-	doll.set_try_on(gloves, Enums.EquipSlot.GLOVES)
-	var drawn := doll.drawn_textures()
-	assert_true(drawn.has(gloves))
-	assert_true(drawn.find(gloves) < drawn.find(weapon), "gloves tried on go under the held weapon")
-	assert_true(drawn.find(gloves) > drawn.find(chest), "and over the armor")
-	var boots := DB.item(&"it.boots").doll_texture
-	doll.set_try_on(boots, Enums.EquipSlot.BOOTS)
-	drawn = doll.drawn_textures()
-	assert_true(drawn.find(boots) < drawn.find(chest), "boots go under the armor's hem")
-	assert_true(drawn.find(boots) > drawn.find(doll.shown_body()), "and over the body")
-	doll.clear_try_on()
-	assert_eq(doll.drawn_textures(), PaperDoll.draw_order(doll.shown_body(), doll.shown_layers()),
-			"without a try-on the map's order")
-	doll.queue_free()
-	fixture.dispose()
 
 
 func test_fog_dims_remembered_cells_once_under_a_tint() -> void:

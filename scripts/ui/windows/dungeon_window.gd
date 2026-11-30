@@ -1,6 +1,6 @@
 class_name DungeonWindow
 extends GameWindow
-## The base of every dungeon window (UI_DESIGN 4.7, 6.1, 6.4, 7.10): a GameWindow (M4) bound to the DungeonContext that
+## The base of every dungeon window (UI_DESIGN 4.7, 6.1, 6.4, 7.10): a GameWindow (M4) bound to the WorldContext that
 ## receives its borrowed keys from the InputRouter while it has the keyboard (every control is FOCUS_NONE: it draws its
 ## own keyboard cursor) and saves and restores its state around targeting. Its slots and rows place their tooltips by
 ## the window's dock (5.3).
@@ -26,11 +26,11 @@ const SHORT_KEY_NAMES := {"BACKSPACE": "BKSP", "PAGE UP": "PGUP", "PAGE DOWN": "
 const TOOLTIP_FRAME_INSET := 8.0
 
 ## The run's context (null before [method bind]).
-var ctx: DungeonContext = null
+var ctx: WorldContext = null
 
 
 ## Proposed: Binds the window to the run.
-func bind(context: DungeonContext) -> void:
+func bind(context: WorldContext) -> void:
 	ctx = context
 
 

@@ -42,9 +42,10 @@ func _init() -> void:
 	mouse_exited.connect(_on_mouse_exited)
 
 
-## Proposed addition: Shows the arrow [param arrow_glyph] for entity [param id], in danger or warning, with the threat
+## Proposed addition: Shows the arrow [param arrow_glyph] for entity [param id], in danger or warning (in the hunt's
+## colour for the boss, [param hunt]), with the threat
 ## [param number] ("" = no chip).
-func show_arrow(id: int, arrow_glyph: StringName, is_danger: bool, number: String) -> void:
+func show_arrow(id: int, arrow_glyph: StringName, is_danger: bool, number: String, hunt: bool = false) -> void:
 	if id != entity_id:
 		Overlay.hide_tooltip(self)
 	entity_id = id
@@ -53,6 +54,9 @@ func show_arrow(id: int, arrow_glyph: StringName, is_danger: bool, number: Strin
 		glyph = arrow_glyph
 		_arrow.texture = UiGlyphs.texture(arrow_glyph)
 	_arrow.self_modulate = get_theme_color(&"danger" if is_danger else &"warning", &"EdgeArrow")
+	# BE phase C3 (GDD §4.11, §15.3): the boss's arrow is drawn in the hunt's colour.
+	if hunt:
+		_arrow.self_modulate = UiPalette.hunt()
 	_chip.visible = not number.is_empty()
 	if _chip.visible:
 		_chip.text = number

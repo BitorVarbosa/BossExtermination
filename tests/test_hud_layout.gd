@@ -1,6 +1,7 @@
 extends TestCase
-## M13 hud: the sidebar's geometry (UI_DESIGN 2.3, 3.1-3.4, 3.10, 9.7; Appendix B #2): rows S1-S16 at their fixed y at
-## 800×450, 960×504, 960×540 and 1280×720; the log's height (119/70 px at 450, 209/128 px at 540: 3.3's check) and the
+## M13 hud: the sidebar's geometry (GDD §15.2; BE phase C3: the Hunt band on top and DD's rows 16 px lower; DD UI_DESIGN
+## 2.3, 3.1-3.4, 3.10, 9.7): rows H3-H15 at their fixed y at
+## 800×450, 960×504, 960×540 and 1280×720; the log's height (103/54 px at 450, 193/112 px at 540) and the
 ## In-view cap by layout class (2, 4, 6 rows, "+N more"); the log's "+" in a column of its own; the In-view list under
 ## the cast panel while aiming (the chip hidden, the previews cleared at the end); the command row on the bottom and its
 ## badges clear of the labels; the map-area elements centred in the free rect, the toast region and the modal region; a
@@ -40,27 +41,27 @@ func test_rows_s1_to_s16_keep_their_y_at_every_canvas_size() -> void:
 		_assert_rect(sidebar, Rect2(x0, 0, 240, canvas.y), label + "sidebar")
 		var rows := sidebar.header().rows()
 		for i in rows.size():
-			_assert_rect(rows[i], Rect2(x0 + 8, 8 + 15 * i, 132, 15), label + "S%d" % (i + 1))
-		_assert_rect(sidebar.minimap(), Rect2(x0 + 146, 8, 86, 86), label + "S7 minimap")
+			_assert_rect(rows[i], Rect2(x0 + 8, 66 + 15 * i, 132, 15), label + "H%d" % (i + 3))
+		_assert_rect(sidebar.minimap(), Rect2(x0 + 146, 28, 86, 86), label + "H6 minimap")
 		var vitals := sidebar.vitals()
-		_assert_rect(vitals.health_bar(), Rect2(x0 + 8, 104, 224, 15), label + "S8 HP")
-		_assert_rect(vitals.mana_bar(), Rect2(x0 + 8, 122, 224, 15), label + "S9 MP")
-		_assert_rect(vitals.regen_strip(), Rect2(x0 + 8, 138, 224, 2), label + "S10 regeneration")
-		_assert_rect(vitals.xp_bar(), Rect2(x0 + 8, 143, 224, 13), label + "S11 XP")
-		_assert_rect(sidebar.conditions(), Rect2(x0 + 8, 161, 224, 13), label + "S12 conditions")
+		_assert_rect(vitals.health_bar(), Rect2(x0 + 8, 120, 224, 15), label + "H7 HP")
+		_assert_rect(vitals.mana_bar(), Rect2(x0 + 8, 138, 224, 15), label + "H8 pool")
+		_assert_rect(vitals.regen_strip(), Rect2(x0 + 8, 154, 224, 2), label + "H9 regeneration")
+		_assert_rect(vitals.xp_bar(), Rect2(x0 + 8, 159, 224, 13), label + "H10 XP")
+		_assert_rect(sidebar.conditions(), Rect2(x0 + 8, 177, 224, 13), label + "H11 conditions")
 		var bar := sidebar.hotbar()
 		for k in 5:
-			_assert_rect(bar.slot_control(k), Rect2(x0 + 8 + 46 * k, 180, 40, 40), label + "S13 slot %d" % (k + 1))
+			_assert_rect(bar.slot_control(k), Rect2(x0 + 8 + 46 * k, 196, 40, 40), label + "H12 slot %d" % (k + 1))
 		for k in 4:
-			_assert_rect(bar.slot_control(5 + k), Rect2(x0 + 8 + 46 * k, 226, 40, 40), label + "S14 slot %d" % (k + 6))
-		_assert_rect(bar.wait_control(), Rect2(x0 + 192, 226, 40, 40), label + "S14 Wait")
+			_assert_rect(bar.slot_control(5 + k), Rect2(x0 + 8 + 46 * k, 242, 40, 40), label + "H13 slot %d" % (k + 6))
+		_assert_rect(bar.wait_control(), Rect2(x0 + 192, 242, 40, 40), label + "H13 Wait")
 		var caption := world.hud.get_node("%Caption") as Control
-		_assert_rect(caption, Rect2(x0 + 8, 270, 224, 15), label + "S15 caption")
+		_assert_rect(caption, Rect2(x0 + 8, 286, 224, 15), label + "H14 caption")
 		var commands := sidebar.commands()
 		for k in CommandButtons.COMMANDS.size():
 			var command: StringName = CommandButtons.COMMANDS[k][0]
-			_assert_rect(commands.button(command), Rect2(x0 + 8 + 46 * k, canvas.y - 36, 40, 28),
-					label + "S18 %s" % command)
+			_assert_rect(commands.button(command), Rect2(x0 + 8 + 38 * k, canvas.y - 36, 34, 28),
+					label + "H17 %s" % command)
 		world.dispose()
 		_worlds.clear()
 
@@ -68,7 +69,7 @@ func test_rows_s1_to_s16_keep_their_y_at_every_canvas_size() -> void:
 func test_the_log_takes_the_rest_of_the_column_and_the_in_view_rows_push_it_down() -> void:
 	# UI_DESIGN 3.3: "at H = 450 with no hostile in view the log is 119 px (7 lines); with two In-view rows 70 px (4
 	# lines); at H = 540, 209 px (13 lines) and 128 px with four rows (8 lines)." 1280×720 shows six rows.
-	var expected := {450: [119, 70, 2], 504: [173, 92, 4], 540: [209, 128, 4], 720: [389, 276, 6]}
+	var expected := {450: [103, 54, 2], 504: [157, 76, 4], 540: [193, 112, 4], 720: [373, 260, 6]}
 	for canvas: Vector2i in SIZES:
 		var world := _make(canvas)
 		world.open_arena(20, 12, Vector2i(10, 6))
@@ -77,7 +78,7 @@ func test_the_log_takes_the_rest_of_the_column_and_the_in_view_rows_push_it_down
 		var spec: Array = expected[canvas.y]
 		var log_view := sidebar.log_view()
 		assert_false(sidebar.in_view().visible, "%d: no hostile, no list" % canvas.y)
-		_assert_rect(log_view, Rect2(world.x0() + 8, 289, 224, spec[0]), "%d: the log without hostiles" % canvas.y)
+		_assert_rect(log_view, Rect2(world.x0() + 8, 305, 224, spec[0]), "%d: the log without hostiles" % canvas.y)
 		var cells: Array[Vector2i] = [Vector2i(11, 6), Vector2i(9, 6), Vector2i(10, 7), Vector2i(10, 5), Vector2i(11, 7),
 				Vector2i(9, 5), Vector2i(12, 6), Vector2i(8, 6)]
 		for cell: Vector2i in cells:
@@ -87,8 +88,8 @@ func test_the_log_takes_the_rest_of_the_column_and_the_in_view_rows_push_it_down
 		var cap: int = spec[2]
 		assert_eq(list.row_count(), cap, "%d: the row cap" % canvas.y)
 		assert_eq(list.list_height(), 13 + 16 * cap)
-		_assert_rect(list, Rect2(world.x0() + 8, 289, 224, 13 + 16 * cap), "%d: S16" % canvas.y)
-		_assert_rect(log_view, Rect2(world.x0() + 8, 289 + 13 + 16 * cap + 4, 224, spec[1]),
+		_assert_rect(list, Rect2(world.x0() + 8, 305, 224, 13 + 16 * cap), "%d: H15" % canvas.y)
+		_assert_rect(log_view, Rect2(world.x0() + 8, 305 + 13 + 16 * cap + 4, 224, spec[1]),
 				"%d: the log under the rows" % canvas.y)
 		var last := list.rows()[cap - 1]
 		assert_eq(last.more_text(), "+%d more · Tab" % (cells.size() - cap + 1), "the last row folds the rest")
@@ -120,9 +121,9 @@ func test_aiming_puts_the_cast_panel_under_the_hotbar_and_moves_the_list_to_338(
 	var x0 := world.x0()
 	assert_true(sidebar.cast_panel().visible, "the cast panel shows while aiming")
 	assert_false((world.hud.get_node("%Caption") as Control).visible, "it replaces the caption")
-	_assert_rect(sidebar.cast_panel(), Rect2(x0 + 8, 270, 224, 64), "S15'")
-	_assert_rect(sidebar.in_view(), Rect2(x0 + 8, 338, 224, 13 + 32), "S16 while aiming")
-	_assert_rect(sidebar.log_view(), Rect2(x0 + 8, 338 + 45 + 4, 224, 540 - 42 - 387), "S17 while aiming")
+	_assert_rect(sidebar.cast_panel(), Rect2(x0 + 8, 286, 224, 64), "H14 cast panel")
+	_assert_rect(sidebar.in_view(), Rect2(x0 + 8, 354, 224, 13 + 32), "H15 while aiming")
+	_assert_rect(sidebar.log_view(), Rect2(x0 + 8, 354 + 45 + 4, 224, 540 - 42 - 403), "H16 while aiming")
 	assert_true(sidebar.hotbar().slot_control(0).active, "the aimed slot is Active")
 	assert_false(world.hud.feature_chip().visible, "the feature chip hides while aiming")
 	assert_eq(preview.aimed_id, 0, "a blast aimed at a cell")
@@ -140,7 +141,7 @@ func test_aiming_puts_the_cast_panel_under_the_hotbar_and_moves_the_list_to_338(
 	assert_eq(sidebar.vitals().mana_bar().cost(), 0.0, "the cost ghost goes with the targeting")
 	assert_eq(sidebar.vitals().health_bar().gain(), 0.0)
 	assert_true(world.hud.feature_chip().visible, "the chip comes back")
-	_assert_rect(sidebar.in_view(), Rect2(x0 + 8, 289, 224, 45), "S16 back under the caption")
+	_assert_rect(sidebar.in_view(), Rect2(x0 + 8, 305, 224, 45), "H15 back under the caption")
 
 
 func test_a_folded_hostile_marks_the_more_row() -> void:
@@ -184,7 +185,7 @@ func test_the_previews_of_a_skills_row_hover() -> void:
 
 func test_the_log_plus_has_a_column_of_its_own_and_the_lines_stay() -> void:
 	# 4.14: the "+" at the well's top-right never covers a line; 3.3's line counts stay.
-	var expected := {450: [7, 4], 504: [11, 5], 540: [13, 8], 720: [25, 18]}
+	var expected := {450: [6, 3], 504: [10, 4], 540: [12, 7], 720: [24, 16]}
 	for canvas: Vector2i in SIZES:
 		var world := _make(canvas)
 		world.open_arena(20, 12, Vector2i(10, 6))
@@ -219,9 +220,9 @@ func test_the_log_lays_out_at_the_scene_size_when_no_hostile_shows_at_the_start(
 	var sidebar := world.hud.sidebar()
 	var log_view := sidebar.log_view()
 	assert_false(sidebar.in_view().visible, "no hostile in view")
-	assert_eq(log_view.size, Vector2(224, 209), "the scene's own rect: no resize happens")
-	assert_eq(log_view.text_window(), Rect2(4, 11, 216 - SidebarLog.PLUS_RESERVE, 13 * SidebarLog.LINE_HEIGHT),
-			"13 whole lines on the well's bottom edge")
+	assert_eq(log_view.size, Vector2(224, 193), "the scene's own rect: no resize happens")
+	assert_eq(log_view.text_window(), Rect2(4, 10, 216 - SidebarLog.PLUS_RESERVE, 12 * SidebarLog.LINE_HEIGHT),
+			"12 whole lines on the well's bottom edge")
 	assert_eq(log_view.plus_button().position, Vector2(224 - SidebarLog.PLUS_SIZE, 0), "the + at the top-right")
 	assert_eq(log_view.text_view().size.x, 216.0 - SidebarLog.PLUS_RESERVE, "the text wraps at 205 px")
 	assert_eq(log_view.rendered_lines(), 1)
@@ -366,8 +367,8 @@ func test_map_area_elements_follow_the_free_rect() -> void:
 	assert_eq(banner.position, Vector2(120, 72), "480 wide, centred in the 720-px map area, at y 72")
 	assert_eq(banner.size.x, 480.0)
 	# Milestone 22 step 2 (UI_DESIGN 34.4): a level-1 hero's random run, floor 1 at its party band (levels 1 to 2).
-	assert_eq(banner.lines()[0], "Floor 1 · Levels 1–2")
-	assert_eq(FloorBanner.rect_for(Rect2(0, 0, 560, 450), Rect2(0, 0, 560, 450), true), Rect2(40, 72, 480, 105))
+	assert_eq(banner.lines()[0], "Floor 1 of 1", "an arena run keeps DD's floor banner (the hunt shows THE HUNT BEGINS)")
+	assert_eq(FloorBanner.rect_for(Rect2(0, 0, 560, 450), Rect2(0, 0, 560, 450), true), Rect2(40, 72, 480, 90))
 	assert_eq(FloorBanner.rect_for(Rect2(400, 0, 148, 450), Rect2(0, 0, 560, 450), false), Rect2(40, 72, 480, 90),
 			"a free rect under 200 px: centred in the map area")
 
@@ -382,8 +383,6 @@ func test_worst_case_texts_stay_inside_their_rows() -> void:
 	var header := world.hud.sidebar().header()
 	var texts := header.texts()
 	assert_eq(texts["name"], "WWWWWWWWWWWWWWWWWWWW")
-	assert_eq(texts["badge"], "RANDOM")
-	assert_eq(texts["mode"], "-2147483648", "the seed fits beside the badge (S7)")
 	for row: Control in header.rows():
 		for child: Node in row.get_children():
 			var part := child as Control

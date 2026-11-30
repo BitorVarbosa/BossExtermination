@@ -1,5 +1,10 @@
 extends SceneTree
-## Writes the default InputMap of UI_DESIGN 6.3 and the engine settings of UI_DESIGN 2.2 into project.godot.
+## Writes the default InputMap of BE (GDD §4.7, on UI_DESIGN 6.3) and the engine settings of UI_DESIGN 2.2 into
+## project.godot. BE phase C5: DD's vi keys are off by default (L is the Quest log; Settings > Controls has the vi
+## preset), `travel_flag` (> = Shift+.) and `toggle_quests` (L) are added, DD's `descend` and `leave` (the floors' keys)
+## and `apply` (no v1 wand) stay defined with no binding until their last readers go, and the fonts keep phase C1's
+## oversampling (`gui/fonts/dynamic_fonts/use_oversampling` true: the vector pixel fonts render at the physical
+## resolution, GDD §17.6).
 ##
 ## The InputMap is long and every binding is a serialized InputEventKey, so it is generated with Godot's own API
 ## instead of being written by hand. Defaults are bound by physical keycode (UI_DESIGN 6.3); Settings → Controls
@@ -12,25 +17,28 @@ const DEADZONE := 0.5
 
 ## Action name → list of bindings; a binding is [keycode, modifier names...] ("shift", "ctrl", "alt").
 var _table: Dictionary = {
-	&"move_n": [[KEY_UP], [KEY_KP_8], [KEY_K]],
-	&"move_ne": [[KEY_PAGEUP], [KEY_KP_9], [KEY_U]],
-	&"move_e": [[KEY_RIGHT], [KEY_KP_6], [KEY_L]],
-	&"move_se": [[KEY_PAGEDOWN], [KEY_KP_3], [KEY_N]],
-	&"move_s": [[KEY_DOWN], [KEY_KP_2], [KEY_J]],
-	&"move_sw": [[KEY_END], [KEY_KP_1], [KEY_B]],
-	&"move_w": [[KEY_LEFT], [KEY_KP_4], [KEY_H]],
-	&"move_nw": [[KEY_HOME], [KEY_KP_7], [KEY_Y]],
+	&"move_n": [[KEY_UP], [KEY_KP_8]],
+	&"move_ne": [[KEY_PAGEUP], [KEY_KP_9]],
+	&"move_e": [[KEY_RIGHT], [KEY_KP_6]],
+	&"move_se": [[KEY_PAGEDOWN], [KEY_KP_3]],
+	&"move_s": [[KEY_DOWN], [KEY_KP_2]],
+	&"move_sw": [[KEY_END], [KEY_KP_1]],
+	&"move_w": [[KEY_LEFT], [KEY_KP_4]],
+	&"move_nw": [[KEY_HOME], [KEY_KP_7]],
 	&"wait": [[KEY_PERIOD], [KEY_KP_5], [KEY_SPACE]],
 	&"rest": [[KEY_R, "shift"]],
 	&"interact": [[KEY_E]],
 	&"pick_up": [[KEY_G], [KEY_COMMA]],
-	&"descend": [[KEY_PERIOD, "shift"]],
-	&"leave": [[KEY_COMMA, "shift"]],
+	&"travel_flag": [[KEY_PERIOD, "shift"]],
+	# BE phase C5: retired (no floors), defined without a binding until their readers go.
+	&"descend": [],
+	&"leave": [],
 	&"look": [[KEY_X]],
 	&"inspect": [[KEY_V]],
 	&"quaff": [[KEY_Q]],
 	&"read": [[KEY_R]],
-	&"apply": [[KEY_A]],
+	# BE phase C5 (GDD §4.7): no v1 item is a wand: defined without a binding.
+	&"apply": [],
 	&"wear": [[KEY_W]],
 	&"take_off": [[KEY_T]],
 	&"drop": [[KEY_D]],
@@ -42,6 +50,7 @@ var _table: Dictionary = {
 	&"toggle_bag": [[KEY_I]],
 	&"toggle_character": [[KEY_C]],
 	&"toggle_skills": [[KEY_S]],
+	&"toggle_quests": [[KEY_L]],
 	&"toggle_map": [[KEY_M]],
 	&"toggle_messages": [[KEY_P]],
 	&"toggle_help": [[KEY_F1], [KEY_SLASH, "shift"]],
@@ -69,7 +78,8 @@ func _initialize() -> void:
 		for binding: Array in _table[action]:
 			events.append(_key_event(binding))
 		ProjectSettings.set_setting("input/" + String(action), {"deadzone": DEADZONE, "events": events})
-	ProjectSettings.set_setting("gui/fonts/dynamic_fonts/use_oversampling", false)
+	# Phase C1 (GDD §17.6): the vector pixel fonts render at the physical resolution, oversampled.
+	ProjectSettings.set_setting("gui/fonts/dynamic_fonts/use_oversampling", true)
 	ProjectSettings.set_setting("rendering/2d/snap/snap_2d_transforms_to_pixel", true)
 	ProjectSettings.set_setting("rendering/2d/snap/snap_2d_vertices_to_pixel", true)
 	var err := ProjectSettings.save()

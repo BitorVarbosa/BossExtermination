@@ -39,7 +39,7 @@ var _rebuilds: int = 0
 func _init() -> void:
 	super()
 	window_id = &"messages"
-	title = "Messages"
+	title = "MESSAGES"
 	key_hint = "P"
 	dock = GameWindow.Dock.LEFT
 	window_size = Vector2(WIDTH, 524)
@@ -75,13 +75,14 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	UiMotion.lock_scale(self)
 	_log.get_v_scroll_bar().theme_type_variation = &"ListScrollBar"
 	_log.get_v_scroll_bar().value_changed.connect(_on_scrolled)
 	fit_canvas()
 	refresh_key_texts()
 
 
-func bind(context: DungeonContext) -> void:
+func bind(context: WorldContext) -> void:
 	super(context)
 	if _model != null and _model.line_added.is_connected(_on_line_added):
 		_model.line_added.disconnect(_on_line_added)

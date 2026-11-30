@@ -14,8 +14,19 @@ extends Control
 
 ## A tooltip that hid less than this many seconds ago makes the next one show at once (the warm sweep).
 const WARM_SECONDS := 0.30
-## The side of the anchor of a CanvasItem owner that is not a Control (an entity view centred on its cell).
-const WORLD_CELL := 32.0
+## The side of the anchor of a CanvasItem owner that is not a Control (an entity view centred on its cell). BE phase
+## C4 (GDD §15.1, C2's request): a 128-px cell drawn at zoom 0.5 is 64 canvas px.
+const WORLD_CELL := 64.0
+## BE phase C4 (GDD §15.5): DH's pop, a +3 /s scale kick on k 150 / c 10 (about ×1.126 at 0.10 s), pivoting on the
+## edge that faces the anchor; refreshes never re-pop; Interface motion Off: none (UiSpring draws at rest).
+const POP_KICK := 3.0
+## BE phase C4: the spring channel of the pop.
+const POP_CHANNEL := &"tooltip_pop"
+## BE phase C4 (GDD §15.1's exclusive windows): the layer the tooltips move to while an exclusive window on the modal
+## stack (the World Map, a POI dialog) is open, so its markers and reward wells keep their tooltips (under the toasts).
+const LIFTED_LAYER := 55
+## The tooltips' own layer (Overlay.LAYER_TOOLTIPS).
+const OWN_LAYER := 30
 
 ## Emitted when a tooltip became visible (after its layout frame).
 signal tooltip_shown(tip_owner: Variant)
@@ -41,6 +52,45 @@ var _anchor: Rect2 = Rect2()
 var _shift: bool = false
 var _last_hide_ms: int = -1000000
 var _blocks: Dictionary = {}
+# BE phase C4: the exclusive windows that lift the tooltip layer over the modals (instance id → true).
+var _lifts: Dictionary = {}
+var _pop: UiSpring = null
+
+
+## BE phase C4: lifts the tooltips' layer over the modal stack while [param window] (an exclusive window: the World
+## Map, a POI dialog) is open ([param on] true), and lowers it back when no such window is left.
+static func lift_over_modal(window: Object, on: bool) -> void:
+	var presenter: TooltipPresenter = Overlay.tooltips()
+	if presenter != null and window != null:
+		presenter.set_lift(window.get_instance_id(), on)
+
+
+## BE phase C4: the lift's bookkeeping ([method lift_over_modal]).
+func set_lift(key: int, on: bool) -> void:
+	if on:
+		_lifts[key] = true
+	else:
+		_lifts.erase(key)
+	var layer := _canvas_layer()
+	if layer != null:
+		layer.layer = LIFTED_LAYER if not _lifts.is_empty() else OWN_LAYER
+
+
+## BE phase C4: whether the tooltips are lifted over the modals now.
+func is_lifted() -> bool:
+	return not _lifts.is_empty()
+
+
+## BE phase C4: the pop's spring of the shown tooltip (tests; null before the first pop).
+func pop_spring() -> UiSpring:
+	return _pop
+
+
+func _canvas_layer() -> CanvasLayer:
+	var node: Node = get_parent()
+	while node != null and not (node is CanvasLayer):
+		node = node.get_parent()
+	return node as CanvasLayer
 
 
 func _init() -> void:
@@ -237,6 +287,7 @@ func _process(delta: float) -> void:
 			_place()
 			_view.modulate = Color.WHITE
 			_compare_view.modulate = Color.WHITE
+			_play_pop()
 			tooltip_shown.emit(_owner)
 		return
 	if _settle_frames > 0:
@@ -309,6 +360,35 @@ func _place_compare() -> void:
 			_bounds_of(_content))
 	_view.position = spots[0]
 	_compare_view.position = spots[1]
+
+
+# BE phase C4 (GDD §15.5): DH's pop as the tooltip appears, pivoting on the edge that faces its anchor; the comparison
+# panel pops with it about the same edge. Refreshes never re-pop (only a new show calls this).
+func _play_pop() -> void:
+	if _pop == null:
+		_pop = UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y, UiSpring.Kind.SCALE, _apply_pop, self)
+	var rect := Rect2(_view.position, _view.size)
+	var pivot := rect.size / 2.0
+	if rect.position.x >= _anchor.end.x - 1.0:
+		pivot = Vector2(0.0, rect.size.y / 2.0)
+	elif rect.end.x <= _anchor.position.x + 1.0:
+		pivot = Vector2(rect.size.x, rect.size.y / 2.0)
+	elif rect.position.y >= _anchor.end.y - 1.0:
+		pivot = Vector2(rect.size.x / 2.0, 0.0)
+	elif rect.end.y <= _anchor.position.y + 1.0:
+		pivot = Vector2(rect.size.x / 2.0, rect.size.y)
+	_view.pivot_offset = pivot.round()
+	if _compare_view.visible:
+		_compare_view.pivot_offset = (rect.position + pivot - _compare_view.position).round()
+	_pop.settle()
+	_pop.kick(Vector2.ONE * POP_KICK)
+
+
+func _apply_pop(drawn: Vector2) -> void:
+	if _view == null:
+		return
+	_view.scale = drawn
+	_compare_view.scale = drawn if _compare_view.visible else Vector2.ONE
 
 
 func _clear_pending() -> void:

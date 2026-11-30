@@ -20,7 +20,7 @@ var tree: SceneTree = null
 ## The dungeon scene.
 var scene: WorldScene = null
 ## Its context.
-var ctx: DungeonContext = null
+var ctx: WorldContext = null
 ## The run.
 var run: RunSession = null
 ## The results the end of the run handed on (WorldScene.end_handler), in order.

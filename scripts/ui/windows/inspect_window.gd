@@ -47,7 +47,7 @@ var _hp_bar: ValueBar = null
 func _init() -> void:
 	super()
 	window_id = &"inspect"
-	title = "Inspect"
+	title = "INSPECT"
 	key_hint = "V"
 	dock = GameWindow.Dock.LEFT
 	window_size = Vector2(WIDTH, MAX_HEIGHT)
@@ -69,6 +69,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	UiMotion.lock_scale(self)
 	fit_canvas()
 	refresh_key_texts()
 
@@ -338,8 +339,10 @@ func _portrait_row(entity: Entity, run: RunSession) -> Control:
 		if not tier.is_empty():
 			lines.add_child(_label(tier, &"MutedLabel"))
 	if entity.is_combatant() and entity.brain != null:
-		var awareness := EntityTooltips.awareness_text(entity, run)
-		lines.add_child(_label(awareness, EntityTooltips.awareness_variation(awareness)))
+		# BE phase C4 (GDD §15.4 Inspect, §11.11): an island creature's state word (HUNTING YOU, PASSIVE, FLEEING, ...).
+		var word := Dispositions.header_word(entity) if EntityTooltips.is_island(entity, run) else ""
+		var awareness := word if not word.is_empty() else EntityTooltips.awareness_text(entity, run)
+		lines.add_child(_label(awareness, state_variation(awareness)))
 		# UI_DESIGN 26.4: "CHAMPION · VAMPIRIC · THORNY" under a champion's name.
 		if EntityTooltips.is_marked(entity):
 			lines.add_child(_label(EntityTooltips.champion_line(entity), &"MicroDangerLabel"))
@@ -387,7 +390,51 @@ func _level_row(entity: Entity, run: RunSession) -> Control:
 	return row
 
 
+## BE phase C4 (GDD §15.4): the label variation of a state word: danger while it hunts, provoked or cornered; warning
+## while it searches or evades; muted otherwise (DD's awareness words keep theirs).
+static func state_variation(word: String) -> StringName:
+	match word:
+		"HUNTING YOU", "PROVOKED", "CORNERED":
+			return &"DangerLabel"
+		"SEARCHING", "EVADING", "FLEEING":
+			return &"WarningLabel"
+		"UNAWARE", "PASSIVE", "TIMID", "SKITTISH":
+			return &"MutedLabel"
+	return EntityTooltips.awareness_variation(word)
+
+
+# BE phase C4 (GDD §11.11): the Disposition*Label variation of [param entity]'s disposition line.
+static func disposition_variation(entity: Entity) -> StringName:
+	match entity.disposition:
+		Enums.Disposition.PASSIVE:
+			return &"DispositionPassiveLabel"
+		Enums.Disposition.TIMID, Enums.Disposition.SKITTISH:
+			return &"DispositionFleeLabel"
+	return &"DispositionHostileLabel"
+
+
 func _enemy_sections(entity: Entity, run: RunSession) -> void:
+	# BE phase C4 (GDD §15.4): the disposition line in its colour, the BOSS section, the structure's lines.
+	if EntityTooltips.is_island(entity, run):
+		_lines.add_child(_wrapped(Dispositions.disposition_line(entity), disposition_variation(entity)))
+		var calm := Dispositions.threat_line(entity)
+		if not calm.is_empty():
+			_lines.add_child(_wrapped(calm, &"MutedLabel"))
+	if EntityTooltips.is_hunt_boss(entity, run):
+		_section("Boss")
+		var boss_line := _wrapped(HuntInfo.gate_chip(run) + UiFormat.SEPARATOR + HuntInfo.objective_line(run), &"HuntLabel")
+		boss_line.self_modulate = HuntInfo.color(run)
+		_lines.add_child(boss_line)
+		for line: String in EntityTooltips.boss_lines(run):
+			var label := _wrapped(line, &"HuntLabel")
+			label.self_modulate = HuntInfo.color(run)
+			_lines.add_child(label)
+	if entity.is_structure():
+		_section("Structure")
+		var def := entity.structure_def
+		for line: String in [def.gate_line.replace("{boss}", HuntInfo.boss_name(run)), def.aura_line]:
+			if not line.is_empty():
+				_lines.add_child(_wrapped(line, &"WarningLabel"))
 	# UI_DESIGN 26.4: a champion's powers come first.
 	# Milestone 22 step 3: a boss's too, when it wears any.
 	var power_lines := EntityTooltips.champion_power_lines(entity, run)
@@ -437,6 +484,17 @@ func _enemy_sections(entity: Entity, run: RunSession) -> void:
 
 
 func _reward_text(entity: Entity, run: RunSession) -> String:
+	# BE phase C4 (GDD §15.4 REWARD): the XP as granted and the drops line; a structure's +Lair Intel.
+	if EntityTooltips.is_island(entity, run) or entity.is_structure():
+		if entity.is_summon:
+			return "%d XP (half: summoned) · drops nothing" % EntityTooltips.reward_xp(entity, run)
+		var out := "%d XP" % EntityTooltips.reward_xp(entity, run)
+		if entity.director_spawn:
+			out += " (half: risen by %s)" % HuntInfo.boss_name(run)
+		if entity.is_structure():
+			out += " · +%d Lair Intel" % (entity.structure_def.intel if entity.structure_def != null else 1)
+		var drops := EntityTooltips.drops_line(entity)
+		return out + (UiFormat.SEPARATOR + drops if not drops.is_empty() else "")
 	if entity.is_summon:
 		return "none: summoned"
 	var template := entity.template

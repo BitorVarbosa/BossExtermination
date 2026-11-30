@@ -14,7 +14,7 @@ const GAP := 4
 ## Proposed addition: The row's width (UI_DESIGN 3.3 S12).
 const ROW_WIDTH := 224
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _chips: Array[UiChip] = []
 var _shown: Array[ConditionInstance] = []
 var _hidden: Array[ConditionInstance] = []
@@ -28,7 +28,7 @@ func _init() -> void:
 
 
 ## Proposed: Binds the row.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 
 

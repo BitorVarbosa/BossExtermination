@@ -2,8 +2,9 @@ extends MenusTestCase
 ## Milestone 21 step 2, the staged openings of the complex menus (DECISIONS MJ7; ARCHITECTURE §40.3; UI_DESIGN 33.3;
 ## juice2.md §14 step 2): the stages start in order within the cap and settle by 0.35 s; a screen is usable on its first
 ## frame (its controls in place, a click lands at once); the first key finishes the opening; the budget of 40 parts;
-## a quick reopen of a window opens with its frame only; Calm opens in one block and Off fades only; a tab switch
-## replays stage 2 from the tab's side; every complex menu screen stages within the cap; ui_unfold plays for them.
+## a quick reopen of a window opens with its frame only; Calm opens in one block and Off fades only. BE phase C5: the
+## menu screens arrive with MenuStage (usable at once, a click or key finishing it, ui_unfold for the selections) and
+## Settings is static (its tabs switch at once).
 ## Openings and springs are stepped by hand (UiOpening.driven, UiSpring.driven off) where frames are counted.
 
 const STEP := 1.0 / 60.0
@@ -220,104 +221,79 @@ func test_calm_opens_in_one_block_and_off_fades_only() -> void:
 	assert_eq(UiOpening.amount_of(stone), 1.0)
 
 
+# --- BE phase C5: the menu screens arrive with MenuStage (GDD §16.12 S17); Settings is static (review change 4) --------
+
+
 func test_a_screen_is_usable_on_its_first_frame_and_a_click_finishes_its_opening() -> void:
 	await open_menu()
-	UiOpening.driven = false
-	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	var settings := menu.screen_node(MainMenu.SCREEN_SETTINGS) as SettingsScreen
-	var back := settings.back_button()
-	var opening := settings.opening()
-	assert_not_null(opening, "Settings opens in stages")
-	assert_eq(UiOpening.amount_of(back), 0.0, "drawn transparent until its stage")
-	assert_eq(back.modulate.a, 1.0, "its own alpha untouched")
+	menu.show_screen(MainMenu.SCREEN_BOSS)
+	var boss := boss_screen()
+	var back := boss.back_button()
+	assert_not_null(MenuStage.of(boss), "Boss Selection arrives in stages")
+	assert_eq(back.modulate.a, 0.0, "drawn transparent until its stage")
 	assert_eq(back.position, back.position.round(), "in place: only its drawing will move")
 	await wait_frames(1)
-	assert_true(settings.has_focus_inside(), "the focus is given at once")
-	assert_true(UiOpening.of(settings) != null, "still opening")
+	assert_true(boss.has_focus_inside(), "the focus is given at once")
 	await click_control(back)
 	assert_eq(menu.current_screen(), MainMenu.SCREEN_HOME, "the click landed on Back at once")
-	assert_null(UiOpening.of(settings), "and finished the opening")
-	assert_eq(UiOpening.amount_of(back), 1.0)
+	assert_null(MenuStage.of(boss), "and finished the arrival")
+	assert_eq(back.modulate.a, 1.0)
 	assert_eq(UiMotion.visual_offset(back), Vector2.ZERO)
 
 
 func test_a_key_finishes_the_opening_then_does_its_work() -> void:
 	await open_menu()
-	UiOpening.driven = false
-	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	var settings := menu.screen_node(MainMenu.SCREEN_SETTINGS) as SettingsScreen
-	var opening := settings.opening()
-	assert_not_null(opening)
-	opening.resolve()
-	var parts: Array[Control] = []
-	for i in opening.part_count():
-		parts.append_array(opening.part_controls(i))
-	assert_true(parts.size() > 5, "the title, the tab bar, the rows and the bottom row")
+	menu.show_screen(MainMenu.SCREEN_CHARACTER, {"boss": &"boss.morvath"})
+	var screen := character_screen()
+	var staged := MenuStage.of(screen)
+	assert_not_null(staged)
+	assert_true(staged.part_count() > 5, "the strip, the title, the tiles, the panels and the bottom row")
 	await press_key(KEY_SHIFT)
-	assert_null(UiOpening.of(settings), "a key finishes it")
-	for control: Control in parts:
-		assert_eq(UiOpening.amount_of(control), 1.0, "every part opaque")
-		assert_eq(UiMotion.visual_offset(control), Vector2.ZERO, "every part in place")
-	UiOpening.driven = true
-	menu.show_screen(MainMenu.SCREEN_HOME)
-	menu.show_screen(MainMenu.SCREEN_SETTINGS)
+	assert_null(MenuStage.of(screen), "a key finishes it")
+	for tile: RosterTileButton in screen.tiles():
+		assert_eq(tile.modulate.a, 1.0, "every part opaque")
+		assert_eq(UiMotion.visual_offset(tile), Vector2.ZERO, "every part in place")
+	menu.show_screen(MainMenu.SCREEN_BOSS)
+	menu.show_screen(MainMenu.SCREEN_CHARACTER, {"boss": &"boss.morvath"})
 	await wait_frames(1)
 	await press_key(KEY_ESCAPE)
-	assert_eq(menu.current_screen(), MainMenu.SCREEN_HOME, "Esc during the opening still goes back")
+	assert_eq(menu.current_screen(), MainMenu.SCREEN_BOSS, "Esc during the arrival still goes back")
 
 
-func test_a_tab_switch_replays_stage_2_from_the_tab_side() -> void:
+func test_a_tab_switch_shows_the_page_at_once() -> void:
 	await open_menu()
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	await wait_seconds(UiOpening.SETTLED_MENU + 0.05)
 	var settings := menu.screen_node(MainMenu.SCREEN_SETTINGS) as SettingsScreen
-	UiOpening.driven = false
+	assert_null(settings.opening(), "Settings is static: no staged opening (review change 4)")
 	settings.show_tab(SettingsScreen.TAB_AUDIO)
-	var opening := settings.opening()
-	assert_not_null(opening, "the new page replays stage 2")
-	await wait_frames(1)
-	opening.resolve()
-	assert_eq(opening.starts()[0], 0.0, "from the switch on")
-	assert_eq(opening.part_offset(0), Vector2(UiMotion.TAB_PIXELS, 0), "from the right: SNAP from 6 px")
-	var first := opening.part_controls(0)
-	assert_true(first.size() == 1 and settings.scroll_area().is_ancestor_of(first[0]), "the tab's rows: %s" % [first])
+	assert_null(settings.opening(), "the new page shows at once")
 	assert_eq(UiMotion.visual_offset(settings.tab_bar()), Vector2.ZERO, "the tab bar stays")
-	settings.show_tab(SettingsScreen.TAB_VIDEO)
-	var back := settings.opening()
-	await wait_frames(1)
-	back.resolve()
-	assert_eq(back.part_offset(0), Vector2(-UiMotion.TAB_PIXELS, 0), "from the left")
 
 
-func test_every_complex_menu_screen_stages_within_the_cap_and_unfolds_with_its_cue() -> void:
+func test_every_selection_screen_stages_and_unfolds_with_its_cue() -> void:
 	await open_menu()
 	var cues: Array[StringName] = []
 	var listener := func(cue: StringName) -> void: cues.append(cue)
 	Audio.cue_played.connect(listener)
-	UiOpening.driven = false
-	# BE phase A2: Settings is the only complex menu screen left (DD's character, Guild, Market, Library, Colosseum,
-	# Abyss and Graveyard screens went).
-	for screen: StringName in [MainMenu.SCREEN_SETTINGS]:
+	for screen: StringName in [MainMenu.SCREEN_BOSS, MainMenu.SCREEN_CHARACTER]:
 		menu.show_screen(MainMenu.SCREEN_HOME)
 		cues.clear()
 		menu.show_screen(screen)
 		var node := menu.screen_node(screen)
-		assert_true(node.is_staged(), "%s is a complex menu" % screen)
 		assert_true(cues.has(MainMenu.UNFOLD_CUE) and not cues.has(MainMenu.SWITCH_CUE), "%s unfolds: %s" % [screen, cues])
-		var opening := node.opening()
-		assert_not_null(opening, "%s opens in stages" % screen)
-		if opening == null:
+		var staged := MenuStage.of(node)
+		assert_not_null(staged, "%s arrives in stages" % screen)
+		if staged == null:
 			continue
-		await wait_frames(1)
-		opening.resolve()
-		assert_true(opening.part_count() >= 3, "%s: the frame, a section and the bottom row (%d parts)" % [screen,
-				opening.part_count()])
-		assert_true(opening.part_count() <= UiOpening.MAX_ITEMS, "%s: within the budget" % screen)
-		for start: float in opening.starts():
-			assert_true(start <= UiOpening.CAP_MENU + 0.0001, "%s: nothing after 0.20 s" % screen)
-		opening.finish()
+		var starts := staged.starts()
+		assert_true(starts[starts.size() - 1] <= 1.2, "%s: the button row starts within 1.2 s" % screen)
+		staged.finish()
+	cues.clear()
+	menu.show_screen(MainMenu.SCREEN_SETTINGS)
+	assert_true(cues.has(MainMenu.SWITCH_CUE), "Settings arrives whole with ui_select")
+	assert_false(menu.screen_node(MainMenu.SCREEN_SETTINGS).is_staged(), "Settings is not staged")
 	cues.clear()
 	menu.show_screen(MainMenu.SCREEN_HOME)
 	Audio.cue_played.disconnect(listener)
 	assert_true(cues.has(MainMenu.SWITCH_CUE), "home keeps ui_select")
-	assert_false(home().is_staged(), "home opens whole")
+	assert_false(home().is_staged(), "home opens with its own arrival (S15)")

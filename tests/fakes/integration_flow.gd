@@ -172,7 +172,7 @@ func dungeon() -> WorldScene:
 
 
 ## The live run's context, or null.
-func ctx() -> DungeonContext:
+func ctx() -> WorldContext:
 	var scene := dungeon()
 	return scene.context if scene != null else null
 
@@ -573,7 +573,7 @@ func instant_replay() -> void:
 
 
 # Whether the turn just requested has replayed: the gate is idle, or the run ended, or the scene is gone.
-func _turn_done(context: DungeonContext, live: RunSession) -> bool:
+func _turn_done(context: WorldContext, live: RunSession) -> bool:
 	if not is_instance_valid(context) or context.run != live or live.ended:
 		return true
 	return context.input.is_idle()

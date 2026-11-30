@@ -28,7 +28,7 @@ const TOOLTIP_OWNER := "look_mode"
 ## before its tooltip is placed again (7.12).
 const SETTLE_FRAMES := 4
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _active: bool = false
 var _cell: Vector2i = WorldView.NO_CELL
 var _entity_id: int = 0
@@ -44,7 +44,7 @@ var _pick: Callable = Callable()
 
 
 ## Proposed: Binds look mode and registers at the router's look priority.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 	if ctx.router != null:
 		ctx.router.register(&"look", InputRouter.PRIORITY_LOOK, handle_input)

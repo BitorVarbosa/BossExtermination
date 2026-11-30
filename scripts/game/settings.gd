@@ -13,6 +13,9 @@ extends Node
 ## dictionaries (never serialized objects, so a hand-edited file cannot instantiate anything), and the project
 ## bindings are snapshotted before the first override is applied, so any action can be restored. A damaged file falls
 ## back to the defaults (the damaged copy is kept as settings.cfg.corrupt).
+##
+## BE phase C5 (GDD §15.8): BE's keys are added (Creature plates, Quest tracker, Auto-pickup, Confirm long rests) and DD's
+## Light and Confirm descending are retired ([constant RETIRED]: no row; their readers still get a value).
 
 ## Emitted after a stored value changed: [method set_value] emits its key (control keys included),
 ## [method set_window_position] [code]&"windows/<key>"[/code], [method mark_tip_shown] [code]&"tips/<id>"[/code];
@@ -60,8 +63,9 @@ const HIT_PAUSE := &"gameplay/hit_pause"
 ## Addition (milestone 20 step 4, DECISIONS JU10): int key, default [constant PARTICLES_FULL]: the world's particles
 ## and the flights to the HUD, Off, Reduced or Full (UI_DESIGN 32.8; PixelBurst.set_amount).
 const PARTICLES := &"interface/particles"
-## Addition (milestone 20 step 5, DECISIONS JU17 as amended): int key, default [constant LIGHT_FULL]: the dungeon's
-## torchlight and the map's edge shade, Off, Soft or Full (UI_DESIGN 32.8; WorldLight.set_level).
+## Addition (milestone 20 step 5, DECISIONS JU17 as amended): int key, the dungeon's torchlight (WorldLight). BE phase C5:
+## retired (GDD §15.8 "Dropped DD keys": no light pass in v1): no row and no default of its own; [method get_value]
+## answers [constant RETIRED]'s [constant LIGHT_FULL] for the code that still reads it (WorldLight, its tests).
 const LIGHT := &"interface/light"
 ## Addition (milestone 21 step 1, DECISIONS MJ11): int key, default [constant MOTION_FULL]: Interface motion, the UI's
 ## motion (windows, dialogs, screens, tabs, toasts, the drag's lift, the springs and the cascades), Off, Calm or Full
@@ -86,8 +90,19 @@ const WALK_STOPS := &"gameplay/walk_stops"
 const TRAVEL_ITEM_STOP := &"gameplay/travel_item_stop"
 ## Proposed: bool key, default false: click-to-travel waits for a confirming click on the previewed path.
 const TRAVEL_CONFIRM := &"gameplay/travel_confirm"
-## Proposed: int key, default [constant CONFIRM_DESCEND_LOOT]: when the descend prompt shows (G6: never off).
+## Proposed: int key: when the descend prompt shows (G6: never off). BE phase C5: retired (GDD §15.8 "Dropped DD keys":
+## no floors): no row; [method get_value] answers [constant RETIRED]'s [constant CONFIRM_DESCEND_LOOT].
 const CONFIRM_DESCEND := &"gameplay/confirm_descend"
+## BE phase C5 (GDD §15.8, §17.3, §20 Q33): int key, default [constant PLATES_ON]: the creatures' plates, On, Threats
+## only or Off (the world view reads it).
+const CREATURE_PLATES := &"interface/creature_plates"
+## BE phase C5 (GDD §15.3, §15.8): bool key, default true: the map area's objective tracker (the HUD reads it).
+const QUEST_TRACKER := &"interface/quest_tracker"
+## BE phase C5 (GDD §9.14, §15.8): int key, default [constant AUTO_PICKUP_ALL]: what a step onto a pile picks up, All,
+## Skip Common gear or Off (the move action reads it, integration §4's open request).
+const AUTO_PICKUP := &"gameplay/auto_pickup"
+## BE phase C5 (GDD §4.6, §15.8): bool key, default true: a rest of more than 30 turns asks first.
+const CONFIRM_LONG_RESTS := &"gameplay/confirm_long_rests"
 ## Proposed: bool key, default true: dropping a Rare or better item asks first.
 const CONFIRM_DROP_RARE := &"gameplay/confirm_drop_rare"
 ## Proposed: bool key, default true: the aimed skill's key again casts (DECISIONS U5).
@@ -176,6 +191,14 @@ const BLOOD_FULL := 2
 const CONFIRM_DESCEND_LOOT := 0
 ## Proposed: [constant CONFIRM_DESCEND] value: the descend prompt always shows.
 const CONFIRM_DESCEND_ALWAYS := 1
+## BE phase C5: [constant CREATURE_PLATES] values: no plates, only the threats' plates, every creature's plate.
+const PLATES_OFF := 0
+const PLATES_THREATS := 1
+const PLATES_ON := 2
+## BE phase C5: [constant AUTO_PICKUP] values: nothing, everything but Common gear, everything.
+const AUTO_PICKUP_OFF := 0
+const AUTO_PICKUP_SKIP_COMMON := 1
+const AUTO_PICKUP_ALL := 2
 
 ## Proposed: the default of every key above ([method get_value] falls back to it).
 const DEFAULTS := {
@@ -200,12 +223,14 @@ const DEFAULTS := {
 	WALK_STOPS: true,
 	TRAVEL_ITEM_STOP: true,
 	TRAVEL_CONFIRM: false,
-	CONFIRM_DESCEND: CONFIRM_DESCEND_LOOT,
 	CONFIRM_DROP_RARE: true,
+	AUTO_PICKUP: AUTO_PICKUP_ALL,
+	CONFIRM_LONG_RESTS: true,
+	CREATURE_PLATES: PLATES_ON,
+	QUEST_TRACKER: true,
 	QUICK_CAST: true,
 	HIT_PAUSE: true,
 	PARTICLES: PARTICLES_FULL,
-	LIGHT: LIGHT_FULL,
 	MOTION: MOTION_FULL,
 	BLOOD: BLOOD_FULL,
 	AUDIO_MASTER: 80,
@@ -214,6 +239,12 @@ const DEFAULTS := {
 	AUDIO_MUSIC: 80,
 	AUDIO_AMBIENCE: 70,
 	AUDIO_MUTE_BACKGROUND: true,
+}
+## BE phase C5 (GDD §15.8 "Dropped DD keys"): the retired keys' values, answered by [method get_value] (stored or not)
+## for the code that still reads them; they have no row and are not in [constant DEFAULTS].
+const RETIRED := {
+	LIGHT: LIGHT_FULL,
+	CONFIRM_DESCEND: CONFIRM_DESCEND_LOOT,
 }
 ## Proposed: the largest UI scale factor the setting accepts.
 const MAX_UI_SCALE := 8
@@ -225,10 +256,10 @@ const LIMITS := {
 	TOOLTIP_DELAY: Vector2(0.0, 5.0),
 	ENEMY_BARS: Vector2(ENEMY_BARS_DAMAGED, ENEMY_BARS_ALWAYS),
 	ANIMATION_SPEED: Vector2(ANIMATION_INSTANT, 4.0),
-	CONFIRM_DESCEND: Vector2(CONFIRM_DESCEND_LOOT, CONFIRM_DESCEND_ALWAYS),
 	SCREEN_SHAKE: Vector2(SCREEN_SHAKE_OFF, SCREEN_SHAKE_FULL),
 	PARTICLES: Vector2(PARTICLES_OFF, PARTICLES_FULL),
-	LIGHT: Vector2(LIGHT_OFF, LIGHT_FULL),
+	CREATURE_PLATES: Vector2(PLATES_OFF, PLATES_ON),
+	AUTO_PICKUP: Vector2(AUTO_PICKUP_OFF, AUTO_PICKUP_ALL),
 	MOTION: Vector2(MOTION_OFF, MOTION_FULL),
 	BLOOD: Vector2(BLOOD_OFF, BLOOD_FULL),
 	AUDIO_MASTER: Vector2(0, 100),
@@ -294,7 +325,7 @@ func get_value(key: StringName) -> Variant:
 		return null
 	if parts[0] == CONTROLS_SECTION:
 		return _override_events(parts[1])
-	var fallback: Variant = DEFAULTS.get(key)
+	var fallback: Variant = DEFAULTS.get(key, RETIRED.get(key))
 	if not _config.has_section_key(parts[0], parts[1]):
 		return fallback
 	var value: Variant = _config.get_value(parts[0], parts[1])
@@ -318,7 +349,7 @@ func set_value(key: StringName, value: Variant) -> void:
 		_set_control(StringName(parts[1]), value)
 		return
 	var stored: Variant = value
-	var fallback: Variant = DEFAULTS.get(key)
+	var fallback: Variant = DEFAULTS.get(key, RETIRED.get(key))
 	if stored != null and fallback != null:
 		stored = _coerce(stored, fallback)
 		if stored == null:

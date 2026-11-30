@@ -16,7 +16,7 @@ const CANVAS := Vector2i(960, 540)
 ## The dungeon scene under test.
 var scene: WorldScene = null
 ## Its context.
-var ctx: DungeonContext = null
+var ctx: WorldContext = null
 ## The run.
 var run: RunSession = null
 ## A RunFixture wrapping the run (arena, spawn, helpers); its own signal recordings stay empty.
@@ -62,6 +62,38 @@ static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool
 		stage.ctx.hud.sidebar().log_view().bind(stage.ui_log)
 	if stage.ctx.windows != null and stage.ctx.windows.messages() != null:
 		stage.ctx.windows.messages().bind(stage.ctx)
+	if not stage.ctx.replay.event_played.is_connected(stage._on_event_played):
+		stage.ctx.replay.event_played.connect(stage._on_event_played)
+	if instant:
+		replay.set_animation_speed(0.0)
+	stage.fx = RunFixture.new()
+	stage.fx.run = stage.run
+	stage.finish_replay()
+	return stage
+
+
+## BE phase C3: a started stage running the dev hunt (HuntFixture.selection: the Warden against Morvath on seed
+## [param run_seed]) instead of an arena run; [param instant] as in [method make].
+static func make_hunt(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool = false) -> PlayStage:
+	var stage := PlayStage.new()
+	stage._tree = tree
+	stage._old_size = tree.root.size
+	_set_root_size(tree, CANVAS)
+	Overlay.reset()
+	stage.scene = SCENE.instantiate() as WorldScene
+	stage.scene.auto_start = false
+	stage.scene.end_handler = stage._on_ended
+	stage.scene.quit_handler = stage._on_quit
+	tree.root.add_child(stage.scene)
+	var replay := stage.scene.get_node("%Replay") as ReplayPlayer
+	replay.manual_clock = not instant
+	stage.scene.start_run(HuntFixture.selection(run_seed))
+	stage.ctx = stage.scene.context
+	stage.run = stage.ctx.run
+	stage.ui_log = PlayRecordingLog.new()
+	stage.ctx.messages = stage.ui_log
+	if stage.ctx.hud != null:
+		stage.ctx.hud.sidebar().log_view().bind(stage.ui_log)
 	if not stage.ctx.replay.event_played.is_connected(stage._on_event_played):
 		stage.ctx.replay.event_played.connect(stage._on_event_played)
 	if instant:

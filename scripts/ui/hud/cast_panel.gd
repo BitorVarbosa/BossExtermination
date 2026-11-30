@@ -19,7 +19,7 @@ const NO_TARGET_TEXT := "No target in range: choose a cell"
 ## Proposed addition: Seconds of each half of the outcome line's flash (2 × 0.10 s, 7.7).
 const FLASH_STEP := 0.10
 
-var _ctx: DungeonContext = null
+var _ctx: WorldContext = null
 var _title: Label
 var _detail: Label
 var _outcome: Label
@@ -45,7 +45,7 @@ func _init() -> void:
 
 
 ## Proposed: Binds the panel.
-func bind(ctx: DungeonContext) -> void:
+func bind(ctx: WorldContext) -> void:
 	_ctx = ctx
 
 

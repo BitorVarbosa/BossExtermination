@@ -11,21 +11,14 @@ const TIP := "Click a cell to walk there, or use the arrow keys. Walk into an en
 const SAVE_ERROR := "Could not save: the disk is full."
 ## The band at a screen's bottom that holds its bottom row (the summary's buttons at H − 52 are the highest).
 const BOTTOM_BAND := 64.0
-## The screens of the menu with a bottom row, in the order the layout test visits them (BE phase A2: the start screen
-## has none).
-const SCREENS: Array[StringName] = [MainMenu.SCREEN_SETTINGS, MainMenu.SCREEN_SUMMARY]
+## The screens of the menu with a bottom row, in the order the layout test visits them (BE phase C5: every screen has
+## one: the Main Menu its key hints and version, the selections and the summary their buttons).
+const SCREENS: Array[StringName] = [MainMenu.SCREEN_HOME, MainMenu.SCREEN_BOSS, MainMenu.SCREEN_CHARACTER,
+		MainMenu.SCREEN_SETTINGS, MainMenu.SCREEN_SUMMARY]
 
 
 func _result() -> RunResult:
-	var result := RunResult.new()
-	result.end = Enums.RunEnd.ABANDONED
-	result.profile_name = "Aria"
-	result.dungeon_name = "Basic Ruins"
-	result.run_seed = 777
-	result.floor_count = 2
-	result.floors_reached = 1
-	result.rounds = 12
-	return result
+	return hunt_result(Enums.RunEnd.ABANDONED)
 
 
 ## The visible controls of [param screen]'s bottom row: its direct children lying in the bottom band.
@@ -94,18 +87,18 @@ func test_a_save_error_carried_over_stays_off_the_summarys_buttons() -> void:
 	assert_eq(menu.current_screen(), MainMenu.SCREEN_SUMMARY)
 	assert_false(Overlay.toast_stack().toasts().is_empty(), "the dungeon's toasts are still on screen")
 	_assert_toasts_clear(summary, "on arrival")
-	var continue_rect := summary.button(&"continue").get_global_rect()
+	var continue_rect := summary.hunt_again_button().get_global_rect()
 	for view: ToastView in Overlay.toast_stack().toasts():
 		# Rounded: a font's line height carries a float error (21.00003).
 		assert_true(roundf(view.get_global_rect().end.y) <= continue_rect.position.y - MenuScreen.TOAST_GAP,
-				"'%s' ends %d px above Continue" % [view.message, MenuScreen.TOAST_GAP])
+				"'%s' ends %d px above Hunt Again" % [view.message, MenuScreen.TOAST_GAP])
 	await wait_seconds(0.5)
 	assert_eq(_messages(), PackedStringArray([SAVE_ERROR]),
 			"the dungeon's tip and note faded on arrival; the save error stays readable (M4 decision 3)")
 	_assert_toasts_clear(summary, "after the fade")
 	summary.copy_seed()
 	await wait_seconds(0.2)
-	assert_eq(_messages(), PackedStringArray([SAVE_ERROR, "Seed copied."]), "the menu's own toast shows")
+	assert_eq(_messages(), PackedStringArray([SAVE_ERROR, "Seed 7F3A-92C1 copied."]), "the menu's own toast shows")
 	_assert_toasts_clear(summary, "after Copy seed")
 
 
@@ -115,24 +108,33 @@ func test_starting_a_run_fades_the_menus_toasts_but_keeps_errors() -> void:
 	Overlay.toast("Aria is ready for the dungeon.", &"success")
 	Overlay.toast(SAVE_ERROR, &"danger")
 	await wait_frames(1)
-	await press_key(KEY_N)
-	assert_eq(started.size(), 1, "Start run started the run")
+	menu.show_screen(MainMenu.SCREEN_CHARACTER, {"boss": &"boss.morvath"})
+	await wait_frames(2)
+	character_screen().begin_hunt()
+	assert_eq(started.size(), 1, "Begin Hunt started the hunt")
 	await wait_seconds(0.5)
 	assert_eq(_messages(), PackedStringArray([SAVE_ERROR]), "the menu's note faded, the error stays")
 
 
 func test_the_toast_region_follows_the_screen_and_is_given_back() -> void:
 	await open_menu(Vector2i(960, 540))
-	assert_eq(Overlay.toast_stack().region, Rect2(),
-			"the start screen has no bottom row: the whole canvas (BE phase A2 replaced DD's home screen)")
+	var home_top := menu.screen_node(MainMenu.SCREEN_HOME).bottom_row_top()
+	assert_true(home_top < 540.0, "the Main Menu's bottom row: its key hints and version")
+	assert_eq(Overlay.toast_stack().region, Rect2(0, 0, 960, home_top - MenuScreen.TOAST_GAP),
+			"the Main Menu: above its key hints (BE phase C5)")
 	menu.show_screen(MainMenu.SCREEN_SUMMARY, {"result": _result()})
 	await wait_frames(1)
-	assert_eq(Overlay.toast_stack().region, Rect2(0, 0, 960, 540 - 52 - MenuScreen.TOAST_GAP),
-			"the summary: above its button row (H − 52)")
+	var summary := menu.screen_node(MainMenu.SCREEN_SUMMARY)
+	var regular_top := summary.bottom_row_top()
+	assert_true(regular_top >= 540.0 - 52.0, "the summary's buttons sit in the bottom band")
+	assert_eq(Overlay.toast_stack().region, Rect2(0, 0, 960, regular_top - MenuScreen.TOAST_GAP),
+			"the summary: above its button row")
 	set_canvas(Vector2i(800, 450))
 	await wait_frames(2)
-	assert_eq(Overlay.toast_stack().region, Rect2(0, 0, 800, 450 - 40 - MenuScreen.TOAST_GAP),
-			"a resize follows the compact row (H − 40)")
+	var compact_top := summary.bottom_row_top()
+	assert_true(compact_top >= 450.0 - 40.0, "the compact row sits lower")
+	assert_eq(Overlay.toast_stack().region, Rect2(0, 0, 800, compact_top - MenuScreen.TOAST_GAP),
+			"a resize follows the compact row")
 	menu.queue_free()
 	menu = null
 	await wait_frames(2)

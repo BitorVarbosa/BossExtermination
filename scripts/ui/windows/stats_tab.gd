@@ -6,31 +6,34 @@ extends CharacterTab
 ## columns with "» new" previews, the seven resistances, the active conditions with their exact effects and the respec
 ## hint. Pending points survive tab switches for the run; a shown tooltip is rebuilt whenever the tab refreshes (5.4).
 ##
-## Layout (content-relative, 376×372; 29.1): the header line, the points row at y 21, five 22-px attribute rows from
-## y 46, DERIVED at y 160 with two columns of seven 14-px rows from y 175, RESISTS at y 278 and its line at y 292,
-## ACTIVE at y 308 with two lines from y 322, the respec hint at y 348. Every number comes from StatTooltips' helpers
-## (the same ones its tooltips use), so a value and its formula always agree.
+## Layout (content-relative, 376×372; GDD §15.4 "STATS tab"): the header line at y 0, the auto row at y 17 ([■]
+## Auto-assign points · "Focus: Bulwark · STR 2 : DEX 1 : VIT 2"), the points row at y 40 (auto on "Points follow your
+## focus · Next level: DEX, STR"; auto off "2 points to spend" with [Reset] [Apply]), five 22-px attribute rows from
+## y 58 with their steppers only while Auto-assign is off, DERIVED at y 172 with two columns of seven 14-px rows from
+## y 187, RESISTS at y 290, ACTIVE at y 319, the respec hint at y 359. Every number comes from StatTooltips' helpers
+## (the same ones its tooltips use), so a value and its formula always agree. Shift+Enter (item_menu) toggles
+## Auto-assign from the keyboard. Everything here is free.
 
 ## The attribute rows' top (row k at 46 + 22k).
-const ATTRIBUTE_Y := 46
+const ATTRIBUTE_Y := 58
 ## The attribute rows' pitch.
 const ATTRIBUTE_PITCH := 22
 ## The DERIVED header's y.
-const DERIVED_Y := 160
+const DERIVED_Y := 168
 ## The first derived row's y.
-const DERIVED_ROW_Y := 175
+const DERIVED_ROW_Y := 183
 ## The derived rows' pitch.
 const DERIVED_PITCH := 14
 ## The RESISTS header's y.
-const RESISTS_Y := 278
+const RESISTS_Y := 282
 ## The resistances line's rect.
-const RESISTS_RECT := Rect2(0, 292, 376, 13)
+const RESISTS_RECT := Rect2(0, 296, 376, 13)
 ## The ACTIVE header's y.
-const ACTIVE_Y := 308
+const ACTIVE_Y := 310
 ## The first ACTIVE line's y.
-const ACTIVE_LINE_Y := 322
+const ACTIVE_LINE_Y := 323
 ## The ACTIVE lines' pitch.
-const ACTIVE_PITCH := 13
+const ACTIVE_PITCH := 12
 ## The ACTIVE lines shown at most (the second says "and N more" when more are active).
 const ACTIVE_LINES := 2
 ## The respec hint's rect.
@@ -66,6 +69,8 @@ var _resist_box: HBoxContainer
 var _resist_values: Array[Label] = []
 var _active_lines: Array[Label] = []
 var _respec_label: Label
+var _auto_check: CheckBox
+var _focus_label: Label
 var _pulse: Tween = null
 ## The controls with a breakdown tooltip and their StatTooltips keys.
 var _tooltip_keys: Dictionary = {}
@@ -93,7 +98,7 @@ func _notification(what: int) -> void:
 
 
 ## Proposed: Binds the tab.
-func bind(context: DungeonContext) -> void:
+func bind(context: WorldContext) -> void:
 	ctx = context
 	refresh()
 
@@ -108,6 +113,9 @@ func refresh() -> void:
 	# BE phase B7b: a hunt's hero reads its HeroState (HeroProgress).
 	var parts := PackedStringArray([HeroProgress.hero_name(run), "Level %d" % HeroProgress.level(run),
 			StatTooltips.hero_title(run)])
+	# BE phase C4 (GDD §15.4): "Warden · Level 7" on a hunt (DD's class title has no place there).
+	if HuntInfo.is_hunt(run):
+		parts = PackedStringArray([HeroProgress.hero_name(run), "Level %d" % HeroProgress.level(run)])
 	_header_name.text = UiFormat.join(parts)
 	if run.experience != null and run.experience.is_max_level():
 		_header_xp.text = "MAX LEVEL"
@@ -118,8 +126,16 @@ func refresh() -> void:
 	_points_label.theme_type_variation = &"AccentLabel" if left > 0 else &"MutedLabel"
 	_reset_button.disabled = not has_pending()
 	_apply_button.disabled = not has_pending()
+	_refresh_auto()
 	for i in _rows.size():
 		_refresh_row(i)
+		var manual := not is_auto()
+		(_rows[i]["minus"] as Control).visible = manual
+		(_rows[i]["plus"] as Control).visible = manual
+	# BE phase C4: the pool's word in the derived names ("Max Energy", "Energy Regen").
+	var pool := HuntInfo.pool_word(run) if HuntInfo.is_hunt(run) else "Mana"
+	for key: StringName in _derived_labels:
+		(_derived_labels[key] as Label).text = StatTooltips.derived_name(key).replace("Mana", pool)
 	for key: StringName in _derived:
 		_refresh_derived(key)
 	_refresh_resists()
@@ -153,11 +169,101 @@ func handle_input(event: InputEvent) -> bool:
 			apply_pending()
 		&"step_back":
 			reset_pending()
+		&"item_menu":
+			set_auto(not is_auto())
 		_:
 			return false
 	# 5.2: the keyboard cursor of a focused window shows its tooltip at once (the attribute's rule and breakdown).
 	show_row_tooltip()
 	return true
+
+
+## BE phase C4 (GDD §6.8, §15.4): whether Auto-assign is on (a hunt's HeroState; false on a bare arena run).
+func is_auto() -> bool:
+	var hero_state := _hero_state()
+	return hero_state != null and hero_state.auto_allocate
+
+
+## BE phase C4: turns Auto-assign on or off (WorldSession.set_auto_assign, free; turning it on spends the unspent
+## points by the focus build and drops the plan).
+func set_auto(on: bool) -> void:
+	var session := HuntInfo.session_of(_run())
+	if session == null:
+		return
+	var reason := session.set_auto_assign(on)
+	if not reason.is_empty():
+		_reject(reason, _auto_check)
+		return
+	if on:
+		for attribute: StringName in _pending:
+			_pending[attribute] = 0
+	Audio.play(&"ui_toggle_on" if on else &"ui_toggle_off")
+	if ctx != null and ctx.windows != null:
+		ctx.windows.refresh_all()
+	else:
+		refresh()
+
+
+## BE phase C4: the auto row's texts ("Auto-assign points", the focus line) and the points row (tests, captures).
+func auto_text() -> PackedStringArray:
+	return PackedStringArray([_auto_check.text, _focus_label.text, _points_label.text])
+
+
+## BE phase C4: the Auto-assign checkbox.
+func auto_check() -> CheckBox:
+	return _auto_check
+
+
+## BE phase C4 (GDD §6.8): "Focus: Bulwark · STR 2 : DEX 1 : VIT 2" ("" without a focus build).
+static func focus_line(focus: FocusBuildDef) -> String:
+	if focus == null:
+		return ""
+	var parts := PackedStringArray()
+	for pair: Array in [["STR", focus.strength], ["DEX", focus.dexterity], ["INT", focus.intellect],
+			["WIL", focus.willpower], ["VIT", focus.vitality]]:
+		if int(pair[1]) > 0:
+			parts.append("%s %d" % [pair[0], int(pair[1])])
+	var title := focus.display_name if not focus.display_name.is_empty() else "Focus"
+	return "Focus: %s · %s" % [title, " : ".join(parts)]
+
+
+## BE phase C4 (GDD §6.8): "DEX, STR", the attributes the next level's points go to under Auto-assign.
+static func next_level_text(hero_state: HeroState) -> String:
+	if hero_state == null:
+		return ""
+	var shorts := {&"strength": "STR", &"dexterity": "DEX", &"intellect": "INT", &"willpower": "WIL",
+		&"vitality": "VIT"}
+	var out := PackedStringArray()
+	for attribute: StringName in hero_state.preview_points():
+		out.append(str(shorts.get(attribute, String(attribute).to_upper())))
+	return ", ".join(out)
+
+
+func _hero_state() -> HeroState:
+	var session := HuntInfo.session_of(_run())
+	return session.hero_state if session != null else null
+
+
+func _refresh_auto() -> void:
+	var hero_state := _hero_state()
+	_auto_check.visible = hero_state != null
+	_focus_label.visible = hero_state != null
+	if hero_state == null:
+		return
+	_auto_check.set_pressed_no_signal(hero_state.auto_allocate)
+	_focus_label.text = focus_line(hero_state.focus)
+	var auto := hero_state.auto_allocate
+	# The points line runs under the hidden [Reset] [Apply] while Auto-assign is on, and stops before them otherwise.
+	var points_rect := Rect2(124, 40, 252 if auto else 150, 15)
+	_rects[_points_label] = points_rect
+	_points_label.custom_minimum_size = points_rect.size
+	_points_label.size = points_rect.size
+	_reset_button.visible = not auto
+	_apply_button.visible = not auto
+	if auto:
+		var next := next_level_text(hero_state)
+		_points_label.text = "Points follow your focus" + (" · Next level: %s" % next if not next.is_empty() else "")
+		_points_label.theme_type_variation = &"MutedLabel"
 
 
 ## Proposed: Whether planned points wait for Apply.
@@ -329,9 +435,9 @@ func opening_sections() -> Array:
 
 
 func footers() -> PackedStringArray:
-	var keys := "%s PICK · %s PLAN · %s APPLY · %s RESET" % [DungeonWindow.pair_text(&"move_n", &"move_s"),
+	var keys := "%s PICK · %s PLAN · %s APPLY · %s RESET · %s AUTO" % [DungeonWindow.pair_text(&"move_n", &"move_s"),
 			DungeonWindow.pair_text(&"move_w", &"move_e"), DungeonWindow.key_text(&"confirm", "ENTER"),
-			DungeonWindow.key_text(&"step_back", "BKSP")]
+			DungeonWindow.key_text(&"step_back", "BKSP"), DungeonWindow.key_text(&"item_menu", "SHIFT+ENTER")]
 	return PackedStringArray([keys, FOOTER_MOUSE])
 
 
@@ -391,14 +497,24 @@ func _build() -> void:
 	_header_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_header_xp = _label("", &"MutedLabel", Rect2(256, 0, 120, 15))
 	_header_xp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var attributes := _label("ATTRIBUTES", &"SectionHeader", Rect2(0, 25, 120, 13))
+	# BE phase C4 (GDD §15.4): the auto row at y 17: [■] Auto-assign points · the focus line.
+	_auto_check = CheckBox.new()
+	_auto_check.theme_type_variation = &"PixelCheckBox"
+	_auto_check.text = "Auto-assign points"
+	_auto_check.focus_mode = Control.FOCUS_NONE
+	_auto_check.toggled.connect(set_auto)
+	_place(_auto_check, Rect2(0, 16, 140, 20))
+	_focus_label = _label("", &"MutedLabel", Rect2(146, 18, 230, 15))
+	_focus_label.clip_text = true
+	_focus_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var attributes := _label("ATTRIBUTES", &"SectionHeader", Rect2(0, 41, 120, 13))
 	attributes.uppercase = true
-	_points_label = _label("", &"AccentLabel", Rect2(124, 24, 150, 15))
+	_points_label = _label("", &"AccentLabel", Rect2(124, 40, 150, 15))
 	_reset_button = PixelButton.new("Reset", &"ActionButton")
-	_place(_reset_button, Rect2(279, 21, 49, 21))
+	_place(_reset_button, Rect2(279, 37, 49, 21))
 	_reset_button.confirmed.connect(reset_pending)
 	_apply_button = PixelButton.new("Apply", &"PrimaryButton")
-	_place(_apply_button, Rect2(332, 21, 44, 21))
+	_place(_apply_button, Rect2(332, 37, 44, 21))
 	_apply_button.confirmed.connect(apply_pending)
 	_row_highlight = Button.new()
 	_row_highlight.theme_type_variation = &"ListRow"

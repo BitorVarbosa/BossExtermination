@@ -27,6 +27,10 @@ const CONTEXT_PILE := &"pile"
 
 ## Addition: the comparison panel itself (no IF EQUIPPED, no footer, no comparison of its own).
 const CONTEXT_COMPARE := &"compare"
+## BE phase C4 (GDD §15.4): a trader's ware, supply or buyback (IF EQUIPPED from the def, Shift compares).
+const CONTEXT_WARE := &"ware"
+## BE phase C4 (GDD §15.4): a quest reward's well (IF EQUIPPED from the def, Shift compares).
+const CONTEXT_REWARD := &"reward"
 ## Addition (milestone 22 step 5, UI_DESIGN 34.8): a book's, a manual's or a wand's unmet circle, in danger in place of
 ## its learn line: "Requires Intellect 15. (you have 9)".
 const REFUSED_LINE := "%s. (you have %d)"
@@ -49,7 +53,9 @@ static func build(def: ItemDef, run: RunSession = null, count: int = 1, context:
 	var game: GameConfig = run.game if run != null else null
 	tip.titled(ItemText.item_name(def), ItemText.rarity_color(def, game), subtitle(def, count), def.icon)
 	# Milestone 22 step 4 (UI_DESIGN 34.7): the quality's numeral boxed at the right of the title (none for Basic).
-	tip.with_quality_pip(def.quality())
+	# BE phase C4 (GDD §15.6): a leveled item shows its item level in the subtitle and no quality pip.
+	if not ItemLevel.is_leveled(def):
+		tip.with_quality_pip(def.quality())
 	if count > 1:
 		tip.with_title_suffix(" " + UiFormat.times(count))
 	tip.placement = placement_for(context)
@@ -61,12 +67,19 @@ static func build(def: ItemDef, run: RunSession = null, count: int = 1, context:
 	_effects(tip, def, run, hero, stack, who)
 	# Milestone 22 step 4 (UI_DESIGN 34.7): an item its wearer can't meet replaces IF EQUIPPED with CAN'T EQUIP.
 	var refused := cant_equip(def, run, who)
-	if not refused.is_empty() and not (context in [CONTEXT_EQUIPPED, CONTEXT_COMPARE]) \
-			and (context != CONTEXT_KIT or not wearer.is_empty()):
+	# BE phase C4 (GDD §15.6): a level the hero lacks is said once, by its requirement row ("Requires level 9 (you
+	# are 7)" in danger): no CAN'T EQUIP line repeats it, and no IF EQUIPPED section shows an equip that cannot happen.
+	var level_only := refused.begins_with("Requires level")
+	var says_cant := not refused.is_empty() and not level_only and not (context in [CONTEXT_EQUIPPED, CONTEXT_COMPARE]) \
+			and (context != CONTEXT_KIT or not wearer.is_empty())
+	if says_cant:
 		tip.section()
 		tip.row("CAN'T EQUIP: " + refused, UiPalette.DANGER)
-	elif def.equippable() != null and stack != null and context in [CONTEXT_BAG, CONTEXT_HOTBAR]:
+	elif refused.is_empty() and def.equippable() != null and stack != null and context in [CONTEXT_BAG, CONTEXT_HOTBAR]:
 		_if_equipped(tip, def, run, hero, stack)
+	elif refused.is_empty() and def.equippable() != null and hero != null \
+			and context in [CONTEXT_WARE, CONTEXT_REWARD, CONTEXT_PILE]:
+		_if_equipped_def(tip, def, run, hero)
 	if not def.description.is_empty():
 		tip.described(def.description)
 	var compared := false
@@ -74,6 +87,46 @@ static func build(def: ItemDef, run: RunSession = null, count: int = 1, context:
 		compared = _compare(tip, def, run, hero)
 	tip.with_footer(footer(def, context, compared, key_text, not refused.is_empty()))
 	return tip
+
+
+## BE phase C4 (GDD §15.4 the Trade tab's details, §15.6): what equipping [param def] (not in the bag: a ware, a quest
+## reward, a pile's item) would change for the hero of [param run], one row per stat:
+## [code]{text: "Max Health 108 » 120 +12", label, before, after, delta, stat}[/code]; empty when nothing changes.
+static func preview_rows(def: ItemDef, run: RunSession) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var hero: Entity = run.player if run != null else null
+	if def == null or def.equippable() == null or hero == null or hero.equipment == null:
+		return rows
+	var preview := hero.equipment.preview(def, -1)
+	for value: Variant in preview.get("stats", []):
+		var entry: Dictionary = value
+		var stat_def: StatDef = entry["stat"]
+		var before: float = entry["before"]
+		var after: float = entry["after"]
+		var delta := after - before
+		var label := CombatText.def_name(stat_def)
+		var before_text := EquippableFacet.stat_value_text(stat_def, before)
+		var after_text := EquippableFacet.stat_value_text(stat_def, after)
+		rows.append({"text": "%s %s %s" % [label, UiFormat.becomes(before_text, after_text),
+				EquippableFacet.stat_value_text(stat_def, delta, true)], "label": label, "before": before_text,
+				"after": after_text, "delta": delta, "stat": stat_def, "kind": &"stat", "before_value": before,
+				"after_value": after})
+	return rows
+
+
+# BE phase C4: the IF EQUIPPED section of an item outside the bag (a ware, a reward, a pile's best item), from the
+# equipment's preview of the def.
+static func _if_equipped_def(tip: TooltipContent, def: ItemDef, run: RunSession, hero: Entity) -> void:
+	var header := if_equipped_header(def, hero)
+	if header.is_empty():
+		return
+	var rows := preview_rows(def, run)
+	tip.section(header)
+	if rows.is_empty():
+		tip.row("No change.", UiPalette.TEXT_MUTED)
+		return
+	for entry: Dictionary in rows:
+		_preview_row(tip, entry)
 
 
 ## Addition (milestone 22 step 4, DECISIONS LV17; UI_DESIGN 34.7, 34.11): who an item's requirement lines measure:
@@ -133,6 +186,9 @@ static func subtitle(def: ItemDef, count: int = 1) -> String:
 	var equip := def.equippable()
 	if equip != null:
 		parts.append(equip.slot_rule())
+		# BE phase C4 (GDD §15.6): "RARE SHORT BOW · RIGHT HAND · ITEM LEVEL 7".
+		if ItemLevel.is_leveled(def):
+			parts.append("item level %d" % ItemLevel.of(def))
 	elif def.max_stack() > 1:
 		parts.append("stack %d/%d" % [maxi(count, 1), def.max_stack()])
 	return UiFormat.join(parts).to_upper()
@@ -163,6 +219,14 @@ static func footer(def: ItemDef, context: StringName, compared: bool = false, ke
 			if not verb.is_empty():
 				parts.append("%s: %s (1 TURN)" % [key, verb])
 			parts.append("DRAG OFF THE BAR: REMOVE")
+			if compared:
+				parts.append("SHIFT: COMPARE")
+		CONTEXT_WARE:
+			parts.append("DOUBLE-CLICK/%s: BUY (FREE)" % enter)
+			if compared:
+				parts.append("SHIFT: COMPARE")
+		CONTEXT_REWARD:
+			parts.append("CLICK: CHOOSE THIS REWARD")
 			if compared:
 				parts.append("SHIFT: COMPARE")
 		_:
@@ -688,6 +752,9 @@ static func _requirement_row(tip: TooltipContent, line: Dictionary, wearer_name:
 		return
 	var have := int(line["have"])
 	var note := "  (you have %d)" % have if wearer_name.is_empty() else "  (%s has %d)" % [wearer_name, have]
+	# BE phase C4 (GDD §15.6): a level is "(you are 4)".
+	if str(line["text"]).begins_with("Requires level") and wearer_name.is_empty():
+		note = " (you are %d)" % have
 	tip.row(str(line["text"]) + note, UiPalette.DANGER, false, icon)
 
 

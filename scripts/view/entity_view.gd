@@ -141,6 +141,9 @@ const _DISSOLVE_SHADER := preload("res://scripts/view/fx/dither_dissolve.gdshade
 static var reduce_flashing: bool = false
 ## Interface motion Off (applied by WorldView): no hover springs and no idle bob.
 static var motion_off: bool = false
+## Gate C (GDD §15.8 Interface "Creature plates", §17.3; applied by WorldView): a Settings.PLATES_* value. Off hides
+## every creature's plate (the hero keeps its rim); Threats only keeps the boss's, the structures' and the red ones.
+static var plates_mode: int = Settings.PLATES_ON
 ## The hero's world position (WorldView sets it each frame): keyboard aim leans away from it.
 static var hero_position: Vector2 = Vector2.ZERO
 
@@ -1775,6 +1778,11 @@ func _refresh_under(entity: Entity) -> void:
 	_shadow_tex = EntityLook.shadow_texture(size, _shadow_floats) if alive or not has_stats else null
 	plate_style = EntityLook.plate_style(entity, is_hero)
 	plate_color = EntityLook.plate_color(entity, is_hero, hunt_color)
+	if not is_hero and plate_style != EntityLook.PLATE_NONE and plates_mode != Settings.PLATES_ON:
+		var threat := plate_style == EntityLook.PLATE_BOSS or plate_color == EntityLook.PLATE_HOSTILE \
+				or (entity != null and entity.is_structure())
+		if plates_mode == Settings.PLATES_OFF or not threat:
+			plate_style = EntityLook.PLATE_NONE
 	plate_dashed = EntityLook.plate_dashed(entity)
 	_plate_tex = EntityLook.plate_texture(plate_style, plate_color, plate_dashed) if alive else null
 	if _under != null:
