@@ -132,11 +132,6 @@ func payload(kind: StringName, index: int, split: bool = false) -> SlotPayload:
 			made.uid = stack.uid if stack != null else 0
 			made.def = stack.def if stack != null else null
 			made.count = stack.count if stack != null else 0
-		SlotPayload.KIND_STASH:
-			var stack := fixture.run.stash.stack_at(index)
-			made.uid = stack.uid if stack != null else 0
-			made.def = stack.def if stack != null else null
-			made.count = stack.count if stack != null else 0
 		SlotPayload.KIND_EQUIP:
 			made.def = hero().equipment.item_in(hero().equipment.holder_slot(index))
 	made.split = split

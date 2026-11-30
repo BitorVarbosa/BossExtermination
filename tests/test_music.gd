@@ -6,7 +6,7 @@ extends TestCase
 ## under a pause and comes back (a loop stopped meanwhile does not swell back), the preview lifts the pause a moment; a
 ## volume of 0 plays no stream at all and the track resumes when the volume comes back; the Music and Ambience settings
 ## drive their buses. On the real dungeon scene (PlayStage): the floor's biome picks the sound and a descent into
-## another family crossfades to it, a bout plays the arena and its crowd, windows and modals pause the ambience, the
+## another family crossfades to it, windows and modals pause the ambience, the
 ## run's end fades both out. Tests that change the mixer use their own Audio instance with its own Settings file and a
 ## fake clock, then put the autoload's volumes back.
 
@@ -19,8 +19,6 @@ const TRACKS: Array[StringName] = [&"arena", &"halls", &"menu", &"summary", &"un
 const LOOPS: Array[StringName] = [&"crowd", &"crypt", &"drips", &"forest", &"lava", &"marsh", &"nest", &"void", &"wind"]
 ## The folder of the biomes.
 const BIOME_ROOT := "res://data/dungeon"
-## The day of the bout (as test_colosseum_hud).
-const BOUT_DAY := 20261119
 
 var custom: SettingsScript = null
 var audio: AudioScript = null
@@ -320,7 +318,8 @@ func test_the_music_and_ambience_settings_drive_their_buses() -> void:
 
 
 func test_a_run_plays_its_floor_and_a_descent_follows_the_biome() -> void:
-	_stage = PlayStage.make_abyss(tree, 81723)
+	# BE phase A2: DD descended into the Abyss here; the default run's floors each draw their biome (LV9).
+	_stage = PlayStage.make(tree, 81723)
 	await wait_frames(1)
 	var first := _stage.scene.floor_biome_id()
 	assert_ne(first, &"", "the floor has a biome")
@@ -328,7 +327,7 @@ func test_a_run_plays_its_floor_and_a_descent_follows_the_biome() -> void:
 	assert_eq(Audio.ambience_loop(), Audio.ambience_for_biome(first), "and its loop")
 	var start_track := Audio.music_track()
 	var changed := false
-	for i in 20:
+	for i in _stage.run.floor_count() - 1:
 		_stage.run.recorder.begin_round()
 		_stage.run.descend()
 		_stage.ctx.replay.play(_stage.run.recorder.take_batch())
@@ -342,16 +341,6 @@ func test_a_run_plays_its_floor_and_a_descent_follows_the_biome() -> void:
 			assert_eq(Audio.playing_music().size(), 2, "the old track and the new one crossfade")
 			break
 	assert_true(changed, "a descent into another family changed the track")
-
-
-func test_a_bout_plays_the_arena_and_its_crowd() -> void:
-	var profile := RunFixture.kit_profile()
-	profile.level = 6
-	_stage = PlayStage.make_bout(tree, ColosseumBoard.roll(DB.config.colosseum, BOUT_DAY, DB.config).bout(1), profile)
-	await wait_frames(1)
-	assert_eq(_stage.scene.floor_biome_id(), &"biome.arena")
-	assert_eq(Audio.music_track(), &"arena")
-	assert_eq(Audio.ambience_loop(), &"crowd")
 
 
 func test_windows_and_menus_pause_the_ambience() -> void:

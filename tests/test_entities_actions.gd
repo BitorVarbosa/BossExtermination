@@ -1,8 +1,9 @@
 extends TestCase
 ## The basic turn actions of M5 entities_world (ARCHITECTURE §7.2; DECISIONS G4, G5, G6, G13, G17, G20-G22, G24, G30;
-## UI_DESIGN 6.12, 8.5; entities spec §8.2 items 20-25): Wait, Move with auto-pickup, Pickup, Interact (chests and
-## the stash), Drop and Descend. Every refusal text and log template is pinned, since the UI shows them verbatim;
-## content names come from DB, so a renamed item or prop does not break the wording checks. Runs on EntitiesWorldRun:
+## UI_DESIGN 6.12, 8.5; entities spec §8.2 items 20-25): Wait, Move with auto-pickup, Pickup, Interact (chests; BE
+## phase A2 removed the stash), Drop and Descend. Every refusal text and log template is pinned, since the UI shows
+## them verbatim; content names come from DB, so a renamed item or prop does not break the wording checks. Runs on
+## EntitiesWorldRun:
 ## shipped content with the real Experience (M6), Inventory (M8) and RunTracker (M10), so XP, level-ups, the bag and
 ## the summary's found items are the real ones.
 
@@ -269,20 +270,6 @@ func test_stepping_onto_a_feature_names_it() -> void:
 	assert_eq(_lines(_run.take_events()), expected, "the hero is told, the goblin is not")
 
 
-func test_walking_away_from_the_stash_closes_it() -> void:
-	_make(OPEN)
-	var hero := _run.spawn_player(Vector2i(3, 2))
-	_run.spawn_id(&"prop.stash", Vector2i(3, 1))
-	_run.open_stash()
-	MoveAction.new(Vector2i(4, 2)).execute(_run, hero)
-	assert_true(_run.stash_open, "still beside the chest (diagonally)")
-	MoveAction.new(Vector2i(5, 2)).execute(_run, hero)
-	assert_false(_run.stash_open, "out of reach: the session ends (G24)")
-	assert_eq(_run.fake_stash_events, [true, false] as Array[bool])
-	MoveAction.new(Vector2i(5, 3)).execute(_run, hero)
-	assert_eq(_run.fake_stash_closes, 1, "a closed stash is not closed again")
-
-
 # --- Pickup -------------------------------------------------------------------------------------------------------
 
 func test_pickup_action() -> void:
@@ -433,28 +420,6 @@ func test_a_chest_opened_by_a_bagless_actor_drops_everything() -> void:
 	assert_not_null(_run.current_floor.occupancy.pile_at(Vector2i(3, 2)))
 	assert_eq(_run.profile.xp, 0, "only the player gains XP")
 	assert_eq(_run.tracker.xp_gained, 0)
-
-
-func test_bumping_the_stash_chest_opens_the_stash() -> void:
-	_make(OPEN)
-	var hero := _run.spawn_player(Vector2i(2, 2))
-	var stash := _run.spawn_id(&"prop.stash", Vector2i(3, 1))
-	_run.take_events()
-	var interact := InteractAction.new(stash.id)
-	assert_eq(interact.validate(_run, hero), "")
-	interact.execute(_run, hero)
-	var events := _run.take_events()
-	assert_eq(_kinds(events), "LUNGE")
-	assert_eq(events[0].tag, VisualEvent.BUMP_TAG)
-	assert_eq(events[0].target_id, stash.id)
-	assert_true(_run.stash_open)
-	assert_eq(_run.fake_stash_events, [true] as Array[bool])
-	assert_true(stash.is_alive(), "the stash chest stays")
-	assert_eq(interact.validate(_run, hero), "", "an open stash can be bumped again")
-	interact.execute(_run, hero)
-	assert_eq(_run.fake_stash_opens, 2, "every bump asks the run, so the window re-opens on the Stash tab (UI_DESIGN 4.12)")
-	var goblin := _run.spawn_id(&"enemy.goblin", Vector2i(4, 1))
-	assert_eq(interact.validate(_run, goblin), "Only you can open the stash.")
 
 
 func test_interaction_refusals() -> void:
@@ -707,13 +672,12 @@ func test_validation_never_changes_anything() -> void:
 	var hero := _run.spawn_player(Vector2i(2, 2))
 	hero.inventory.add(_item(&"item.healthpotion"), 2)
 	var chest := _run.spawn_id(&"prop.chest", Vector2i(3, 2), {"loot": _stacks([[&"item.gold", 4]])})
-	var stash := _run.spawn_id(&"prop.stash", Vector2i(1, 1))
 	_world_pile(Vector2i(2, 2), [[&"it.dagger", 1]])
 	_run.spawn_id(&"prop.stairs", Vector2i(2, 2))
 	_run.take_events()
 	var uid := hero.inventory.stack_at(0).uid
 	var actions: Array[Action] = [
-		WaitAction.new(), MoveAction.new(Vector2i(2, 3)), InteractAction.new(chest.id), InteractAction.new(stash.id),
+		WaitAction.new(), MoveAction.new(Vector2i(2, 3)), InteractAction.new(chest.id),
 		PickupAction.new(), DropAction.new(uid, 1), DescendAction.new(),
 	]
 	for action: Action in actions:
@@ -726,7 +690,6 @@ func test_validation_never_changes_anything() -> void:
 	assert_eq(chest.loot.size(), 1)
 	assert_true(chest.is_alive())
 	assert_eq(_run.current_floor.occupancy.pile_at(Vector2i(2, 2)).pile.size(), 1)
-	assert_false(_run.stash_open)
 	assert_false(_run.pending_descend)
 	assert_eq(_run.profile.xp, 0)
 

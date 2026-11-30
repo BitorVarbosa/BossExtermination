@@ -26,14 +26,12 @@ func test_every_drag_row_of_6_6_refuses_with_its_text() -> void:
 	bag().add(DB.item(&"it.gem"), 1)  # a stack with no use (gold never sits in the bag since GU2)
 	bag().add(DB.item(&"it.ringhp"), 1)
 	bag().add(DB.item(&"it.shield"), 1)
-	fixture.run.stash.add(DB.item(&"it.gem"), 1)
 	var empty := _empty_bag_slot()
 	var potion := _bag_payload(&"item.healthpotion")
 	var ring := _bag_payload(&"it.ringhp")
 	var shield := _bag_payload(&"it.shield")
 	var gem := _bag_payload(&"it.gem")
 	var worn_sword := payload(SlotPayload.KIND_EQUIP, Enums.EquipSlot.RIGHT_HAND)
-	var stash_gem := payload(SlotPayload.KIND_STASH, 0)
 	var skill := SlotPayload.new(SlotPayload.KIND_SKILL, 0, 0, DB.skill(&"skill.fireball"))
 	var bound := SlotPayload.new(SlotPayload.KIND_HOTBAR, 0, 0, DB.skill(&"skill.fireball"))
 	var refusal := func(p: SlotPayload, kind: StringName, slot: int) -> String:
@@ -50,10 +48,9 @@ func test_every_drag_row_of_6_6_refuses_with_its_text() -> void:
 	assert_eq(refusal.call(potion, SlotPayload.KIND_HOTBAR, 3), "")
 	assert_eq(refusal.call(gem, SlotPayload.KIND_HOTBAR, 3), "Only skills and usable items go on the hotbar.")
 	assert_eq(refusal.call(ring, SlotPayload.KIND_HOTBAR, 3), "Only skills and usable items go on the hotbar.")
-	# Bag -> stash, bag -> map.
-	assert_eq(refusal.call(potion, SlotPayload.KIND_STASH, 4), "")
+	# Bag -> map.
 	assert_eq(refusal.call(potion, ItemCommands.TARGET_WORLD, -1), "")
-	# Paperdoll -> bag, other paperdoll slot, map, stash, hotbar.
+	# Paperdoll -> bag, other paperdoll slot, map, hotbar.
 	assert_eq(refusal.call(worn_sword, SlotPayload.KIND_BAG, empty), "")
 	assert_eq(refusal.call(worn_sword, SlotPayload.KIND_BAG, bag_slot_of(&"item.healthpotion")),
 			"Drop it on an empty bag slot to take it off.")
@@ -65,14 +62,7 @@ func test_every_drag_row_of_6_6_refuses_with_its_text() -> void:
 	assert_ne(refusal.call(worn_sword, SlotPayload.KIND_EQUIP, Enums.EquipSlot.LEFT_HAND), "",
 			"the sword cannot move to the left hand")
 	assert_eq(refusal.call(worn_sword, ItemCommands.TARGET_WORLD, -1), "Take it off first.")
-	assert_eq(refusal.call(worn_sword, SlotPayload.KIND_STASH, 0), "Take it off first.")
 	assert_eq(refusal.call(worn_sword, SlotPayload.KIND_HOTBAR, 0), "Take it off first.")
-	# Stash -> bag, stash, paperdoll, hotbar, map.
-	assert_eq(refusal.call(stash_gem, SlotPayload.KIND_BAG, empty), "")
-	assert_eq(refusal.call(stash_gem, SlotPayload.KIND_STASH, 7), "")
-	assert_eq(refusal.call(stash_gem, SlotPayload.KIND_EQUIP, Enums.EquipSlot.HEAD), "Take it into your bag first.")
-	assert_eq(refusal.call(stash_gem, SlotPayload.KIND_HOTBAR, 0), "Take it into your bag first.")
-	assert_eq(refusal.call(stash_gem, ItemCommands.TARGET_WORLD, -1), "Take it into your bag first.")
 	# Skills and hotbar bindings.
 	assert_eq(refusal.call(skill, SlotPayload.KIND_HOTBAR, 2), "")
 	assert_eq(refusal.call(bound, SlotPayload.KIND_HOTBAR, 2), "")
@@ -90,9 +80,6 @@ func test_turn_costs_of_the_drag_rows() -> void:
 	assert_eq(cost.call(SlotPayload.KIND_EQUIP, SlotPayload.KIND_BAG), 1, "unequipping takes a turn")
 	assert_eq(cost.call(SlotPayload.KIND_EQUIP, SlotPayload.KIND_EQUIP), 1, "moving between hands takes a turn")
 	assert_eq(cost.call(SlotPayload.KIND_BAG, ItemCommands.TARGET_WORLD), 1, "dropping takes a turn")
-	assert_eq(cost.call(SlotPayload.KIND_BAG, SlotPayload.KIND_STASH), 0, "stash transfers are free")
-	assert_eq(cost.call(SlotPayload.KIND_STASH, SlotPayload.KIND_BAG), 0)
-	assert_eq(cost.call(SlotPayload.KIND_STASH, SlotPayload.KIND_STASH), 0)
 	assert_eq(cost.call(SlotPayload.KIND_BAG, SlotPayload.KIND_HOTBAR), 0, "hotbar edits are free")
 
 
@@ -165,8 +152,8 @@ func test_shift_drag_on_an_empty_slot_splits_with_the_picker() -> void:
 func test_the_split_picker_says_how_many_stay() -> void:
 	# Wave 5 (UI_DESIGN 4.19: a split takes at most count - 1; appendix_play P4): the split picker of a stack of 3 read
 	# "[1] of 2" and [All End] under "Health Potion ×3". ItemCommands.split now gives the picker the whole stack as its
-	# total, so it reads "max 2 (1 stays)" and [Max End]; the drop, deposit and take pickers can take it all and keep
-	# "of 3" and [All End].
+	# total, so it reads "max 2 (1 stays)" and [Max End]; the drop picker can take it all and keeps "of 3" and
+	# [All End] (BE phase A2 removed the stash's deposit and take pickers).
 	await make_stage()
 	var potion := fixture.bag_stack(&"item.healthpotion")
 	bag().add(potion.def, 2)
@@ -196,13 +183,6 @@ func test_the_split_picker_says_how_many_stay() -> void:
 		picker.cancel()
 		await wait_frames(1)
 	var others: Array[Callable] = [func() -> void: ItemCommands.drop(ctx, potion.uid, true)]
-	fixture.run.open_stash()
-	var tab := manager.character().stash_tab()
-	others.append(func() -> void: tab.move_some(SlotPayload.KIND_BAG, slot))
-	for entry: Dictionary in ItemCommands.bag_in_stash_entries(ctx, slot):
-		if str(entry.get("text", "")) == "Deposit some…":
-			others.append(entry["callback"])
-	assert_eq(others.size(), 3, "drop, Shift+click deposit, Deposit some…")
 	for open_picker: Callable in others:
 		open_picker.call()
 		picker = Overlay.top_modal() as QuantityPicker

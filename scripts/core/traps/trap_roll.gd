@@ -41,9 +41,9 @@ class Scan extends RefCounted:
 	var room: PackedInt32Array = PackedInt32Array()
 
 
-## The run's trap rules (GameConfig.traps), or null without them, in a bout or without a run (FR7).
+## The run's trap rules (GameConfig.traps), or null without them or without a run (FR7).
 static func rules_of(run: RunSession) -> TrapRules:
-	if run == null or run.game == null or run.is_bout():
+	if run == null or run.game == null:
 		return null
 	return run.game.traps
 

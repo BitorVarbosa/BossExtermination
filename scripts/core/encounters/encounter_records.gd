@@ -62,7 +62,7 @@ static func add_grateful(profile: PlayerProfile, record: CompanionRecord,
 static func where_text(run: RunSession, floor_index: int) -> String:
 	if run == null:
 		return ""
-	var place := "the Abyss" if run.is_abyss() else (run.config.display_name if run.config != null else "")
+	var place := run.config.display_name if run.config != null else ""
 	return "%s, floor %d" % [place, floor_index + 1]
 
 

@@ -30,7 +30,8 @@ func _rules() -> BossRules:
 
 
 func _daily(day_seed: int, game: GameConfig = null) -> RunFixture:
-	_fx = RunFixture.make(day_seed, null, [], Enums.DungeonKind.DAILY, true, true, game)
+	# BE phase A2: DD's weekend dailies had nine floors; the ladder game keeps that size for their seeds.
+	_fx = RunFixture.make(day_seed, null, true, RunFixture.ladder_game(game, RunFixture.daily_floors(day_seed)))
 	return _fx
 
 
@@ -112,7 +113,7 @@ func test_only_a_weekend_daily_s_ninth_floor_holds_a_boss() -> void:
 	assert_eq(Bosses.level_of(_fx.run, 8), 50)
 	assert_eq(Bosses.level_of(_fx.run, 7), 0)
 	_fx.dispose()
-	_fx = RunFixture.make(SATURDAY, null, [], Enums.DungeonKind.RANDOM)
+	_fx = RunFixture.make(SATURDAY, null)
 	assert_eq(Bosses.boss_floor(_fx.run), 0, "a random run follows the party: no boss")
 
 
@@ -212,7 +213,6 @@ func test_floor_nine_is_the_boss_s_lair_with_the_boss_alone() -> void:
 		for e: Entity in dfloor.occupancy.entities():
 			assert_true(e == boss or e.template == run.config.exit_template, "%s: only the boss and the exit door (%s)"
 					% [at, e.display_name()])
-		assert_null(dfloor.champion, "%s: no champion room" % at)
 		assert_null(dfloor.encounter, "%s: no encounter" % at)
 		assert_eq(dfloor.exit, dfloor.spawn + Vector2i.RIGHT, "%s: the exit door beside the spawn" % at)
 		assert_true(BossLair.ENTRY.has_point(dfloor.spawn), "%s: the spawn in the safe room" % at)
@@ -295,7 +295,6 @@ func test_each_boss_has_a_theme_and_a_related_summon() -> void:
 	assert_eq(rules.theme_for(DB.get_def(&"enemy.seraph") as EntityTemplate).summon.id, &"skill.e.call_angels")
 	var kinds: Array[EntityTemplate] = []
 	kinds.append_array(rules.kinds)
-	kinds.append_array(rules.abyss_kinds)
 	for kind: EntityTemplate in kinds:
 		var theme := rules.theme_for(kind)
 		assert_not_null(theme, "%s has a theme" % kind.id)
@@ -317,7 +316,7 @@ func test_a_hero_above_level_fifty_meets_a_boss_with_two_powers() -> void:
 	for level: int in [50, 51]:
 		var profile := RunFixture.kit_profile()
 		profile.level = level
-		_fx = RunFixture.make(SATURDAY, profile, [], Enums.DungeonKind.DAILY, true)
+		_fx = RunFixture.make(SATURDAY, profile, true, RunFixture.ladder_game(null, 9))
 		var run := _fx.run
 		assert_eq(MonsterLevels.hero_level(run), level)
 		var dfloor := _floor_nine(run)
@@ -341,7 +340,7 @@ func test_a_hero_above_level_fifty_meets_a_boss_with_two_powers() -> void:
 	for level: int in [1, 60]:
 		var profile := RunFixture.kit_profile()
 		profile.level = level
-		_fx = RunFixture.make(SUNDAY, profile, [], Enums.DungeonKind.DAILY, true)
+		_fx = RunFixture.make(SUNDAY, profile, true, RunFixture.ladder_game(null, 9))
 		var dfloor := _floor_nine(_fx.run)
 		var room := dfloor.boss
 		var kit := PackedStringArray()

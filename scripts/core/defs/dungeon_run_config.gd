@@ -22,8 +22,6 @@ extends Definition
 @export var stairs_template: EntityTemplate
 ## The exit door beside the arrival point of every floor (DECISIONS G30).
 @export var exit_template: EntityTemplate
-## The stash chest on floor 0 (DECISIONS G24).
-@export var stash_template: EntityTemplate
 ## The hoard chest in the final floor's farthest room (DECISIONS G30).
 @export var hoard_template: EntityTemplate
 ## The item pile left by drops and loot (DECISIONS G22).

@@ -175,20 +175,9 @@ func test_the_threat_caps_filter_the_pick() -> void:
 		var entry := SpawnEntry.new()
 		entry.template = DB.get_def(id) as EntityTemplate
 		entries.append(entry)
-	assert_eq(Spawner.fitting(null, -1, entries), entries, "no cap: the table itself")
-	assert_eq(_ids(Spawner.fitting(null, 40, entries)), [&"enemy.rat2", &"enemy.ogre2", &"enemy.trollzerk"])
-	assert_eq(_ids(Spawner.fitting(null, 70, entries)).size(), 5)
-	var rules := AbyssRules.new()
-	assert_eq(rules.depth(10).min_threat, 0, "no floor by default")
-	rules.threat_floor_percent = 20
-	rules.threat_floor_from = 6
-	assert_eq(rules.depth(5).min_threat, 0, "before its first depth")
-	var deep := rules.depth(20)
-	assert_eq(deep.max_threat, 130)
-	assert_eq(deep.min_threat, 26, "a fifth of the cap")
-	assert_eq(_ids(Spawner.fitting(deep, 40, entries)), [&"enemy.trollzerk", &"enemy.lich", &"enemy.icedragon"],
-			"the depth decides on the Abyss")
-	assert_eq(rules.depth(6).min_threat, 10, "46 x 20 % rounds up")
+	assert_eq(Spawner.fitting(-1, entries), entries, "no cap: the table itself")
+	assert_eq(_ids(Spawner.fitting(40, entries)), [&"enemy.rat2", &"enemy.ogre2", &"enemy.trollzerk"])
+	assert_eq(_ids(Spawner.fitting(70, entries)).size(), 5)
 
 
 func test_a_capped_dungeon_spawns_only_what_fits() -> void:
@@ -203,7 +192,7 @@ func test_a_capped_dungeon_spawns_only_what_fits() -> void:
 		configs.append(dungeon if config != null and config.id == dungeon.id else config)
 	game.run_configs = configs
 	for run_seed: int in [11, 12, 13, 14]:
-		_fx = RunFixture.make(run_seed, null, [], Enums.DungeonKind.RANDOM, false, true, game)
+		_fx = RunFixture.make(run_seed, null, true, game)
 		var found := 0
 		for e: Entity in _fx.run.registry.live():
 			if e.brain != null and e.template != null:
@@ -238,12 +227,6 @@ func test_the_tier_and_passive_lines() -> void:
 	# UI_DESIGN 34.2 (milestone 22 step 1): a leveled enemy shows its level badge, not its tier (28.4 amended).
 	assert_false(tip.subtitle.contains("TIER"), tip.subtitle)
 	assert_eq(tip.title_level, goblin.level)
-	assert_eq(LibraryText.beast_subline(4, false, 2), "TIER 2 · KILLED 4")
-	assert_eq(LibraryText.beast_subline(0, false, 3), "TIER 3 · NOT MET")
-	assert_eq(LibraryText.beast_subline(12, true), "KILLED 12 · MASTERED", "no tier, no prefix")
-	assert_eq(LibraryText.beast_behaviour(_lurker_template()), "Lurker: waits unseen until you come close, then strikes.")
-	var supporter := _goblin_with({"behavior": SupporterBehavior.new()})
-	assert_eq(LibraryText.beast_behaviour(supporter), "Supporter: strengthens its allies, then fights.")
 
 
 # A copy of the Goblin's template (its kind too, so its tier stays the Goblin's) with [param overrides]: "passives",

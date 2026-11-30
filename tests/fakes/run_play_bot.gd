@@ -6,7 +6,7 @@ extends RefCounted
 ## from the run seed, a stream the run never draws from, so its choices change no gameplay draw) and uses every door the
 ## presentation has into the core: bump attacks; Fireball and Frost Bolt; Guard and Heal; potions, food, scrolls and
 ## wands (aimed item casts); books and the respec potion; equipping, moving, taking off, dropping and picking up gear;
-## opening chests; the stash session with its free transfers; the bag commands; attribute points; the stairs; and the
+## opening chests; the bag commands; attribute points; the stairs; and the
 ## leave dialog's request, cancellation and confirmation.
 ##
 ## It reads the run only through RunQueries and the state the presentation sees, and [method next_action] returns only
@@ -24,7 +24,7 @@ const GUARD := &"skill.guard"
 ## The self heal the bot learns from the Book of Heal.
 const HEAL := &"skill.heal"
 
-## True: never heals, guards, opens the stash or does chores; walks into every fight (the death runs).
+## True: never heals, guards or does chores; walks into every fight (the death runs).
 var reckless: bool = false
 ## The floor (0-based) the bot leaves from through the exit door, -1 = never.
 var leave_floor: int = -1
@@ -32,15 +32,12 @@ var leave_floor: int = -1
 var leave_after: int = 0
 ## Rounds the bot explores a floor before it heads for the stairs (sooner once nothing is left to explore).
 var descend_after: int = 80
-## True: on floor 0 the bot opens the stash and moves items between the bag and the stash.
-var use_stash: bool = true
-## What the bot did, by kind ("melee", "cast", "stash_deposit"...), for coverage assertions.
+## What the bot did, by kind ("melee", "cast", "bag_sort"...), for coverage assertions.
 var tally: Dictionary[StringName, int] = {}
 
 var _rng: SeededRng
 var _floor_index: int = -1
 var _floor_round: int = 0
-var _stash_visits: int = 0
 var _equips_on_floor: int = 0
 var _dropped: bool = false
 var _cancelled_leave: bool = false
@@ -75,8 +72,8 @@ func leave(run: RunSession) -> LeaveResult:
 
 
 ## Plays the free commands of this moment (DECISIONS G20: they cost no turn), through RunSession's public API only:
-## spends an attribute point, moves items between the bag and an open stash, sorts, moves and splits bag stacks. Returns
-## the reasons of the refused commands: a full stash or bag is a normal answer, never an error.
+## spends an attribute point, sorts, moves and splits bag stacks. Returns the reasons of the refused commands: a full
+## bag is a normal answer, never an error.
 func free_commands(run: RunSession) -> PackedStringArray:
 	var refusals := PackedStringArray()
 	if run.ended or run.player == null or not run.player.is_alive():
@@ -84,8 +81,6 @@ func free_commands(run: RunSession) -> PackedStringArray:
 	if run.profile.skill_points > 0:
 		var attribute: StringName = SkillPoints.ATTRIBUTES[_rng.next_int(0, SkillPoints.ATTRIBUTES.size())]
 		_free(run.allocate_points({attribute: 1}), &"allocate", refusals)
-	if run.stash_open and not reckless:
-		_stash_commands(run, refusals)
 	if _rng.chance(0.06):
 		run.bag_sort()
 		_count(&"bag_sort")
@@ -267,7 +262,7 @@ func _item_at(run: RunSession, target: Entity) -> Action:
 	return null
 
 
-# A bump into an adjacent chest (never the stash chest: that is a trip of its own).
+# A bump into an adjacent chest.
 func _adjacent_chest(run: RunSession) -> Action:
 	for d: Vector2i in Dir8.ALL8:
 		var c := run.player.cell + d
@@ -347,22 +342,10 @@ func _move_worn(run: RunSession) -> Action:
 	return null
 
 
-# The trips: to the stash chest and into it on floor 0, to the exit door when leaving is due, to the stairs and down
+# The trips: to the exit door when leaving is due, to the stairs and down
 # when the floor's time is up or nothing is left to explore.
 func _trip(run: RunSession) -> Action:
 	var hero := run.player
-	if use_stash and not reckless and run.floor_index == 0 and _stash_visits < 2:
-		var chest := _known(run, Enums.InteractKind.STASH)
-		if chest != null:
-			if Dir8.is_adjacent(hero.cell, chest.cell):
-				var bump := InteractAction.new(chest.id)
-				if _valid(run, bump):
-					_stash_visits += 1
-					return _done(bump, &"stash_rebump" if run.stash_open else &"stash_bump")
-			else:
-				var to_stash := _step_toward(run, chest.cell)
-				if to_stash != null:
-					return _done(to_stash, &"to_stash")
 	if leave_floor == run.floor_index and run.turns.round_index >= leave_after:
 		var door := _known(run, Enums.InteractKind.EXIT)
 		if door != null and door.cell != hero.cell:
@@ -398,34 +381,6 @@ func _step_toward(run: RunSession, goal: Vector2i) -> Action:
 
 
 # --- free commands ----------------------------------------------------------------------------------------------
-
-# Deposits, withdrawals, stash moves and now and then a deposit of everything (taken back at once) while the stash is
-# open.
-func _stash_commands(run: RunSession, refusals: PackedStringArray) -> void:
-	var bag := run.player.inventory
-	var stash := run.stash
-	if _rng.chance(0.7):
-		var from_slot := _random_stack_slot(bag)
-		if from_slot >= 0:
-			var count := _rng.next_int(1, bag.stack_at(from_slot).count + 1)
-			var to_slot := -1 if _rng.chance(0.6) else _rng.next_int(0, stash.capacity)
-			_free(run.stash_deposit(from_slot, count, to_slot), &"stash_deposit", refusals)
-	if _rng.chance(0.6):
-		var from_slot := _random_stack_slot(stash)
-		if from_slot >= 0:
-			var count := _rng.next_int(1, stash.stack_at(from_slot).count + 1)
-			_free(run.stash_withdraw(from_slot, count), &"stash_withdraw", refusals)
-	if _rng.chance(0.3):
-		var from_slot := _random_stack_slot(stash)
-		if from_slot >= 0:
-			_free(run.stash_move(from_slot, _rng.next_int(0, stash.capacity)), &"stash_move", refusals)
-	if _rng.chance(0.15):
-		_free(run.stash_deposit_all(), &"stash_deposit_all", refusals)
-		for i in stash.slots.size():
-			var stack := stash.stack_at(i)
-			if stack != null:
-				_free(run.stash_withdraw(i, stack.count), &"stash_withdraw", refusals)
-
 
 # Counts a free command that went through, or keeps its refusal.
 func _free(reason: String, kind: StringName, refusals: PackedStringArray) -> void:

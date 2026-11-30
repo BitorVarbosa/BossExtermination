@@ -241,10 +241,6 @@ func test_stacks_footers_and_the_kit_without_a_run() -> void:
 	var tip := ItemTooltips.build(potion, run, 3, ItemTooltips.CONTEXT_BAG)
 	assert_eq(tip.title_suffix, " ×3")
 	assert_eq(tip.subtitle, "COMMON POTION · STACK 3/3")
-	assert_eq(ItemTooltips.build(potion, run, 1, ItemTooltips.CONTEXT_STASH).footer,
-			"CLICK: TAKE (FREE)\nSHIFT+CLICK: SOME")
-	assert_eq(ItemTooltips.build(potion, run, 1, ItemTooltips.CONTEXT_BAG_IN_STASH).footer,
-			"CLICK: DEPOSIT (FREE)\nSHIFT+CLICK: SOME")
 	var hotbar := ItemTooltips.build(potion, run, 1, ItemTooltips.CONTEXT_HOTBAR, 0, "9")
 	assert_eq(hotbar.footer, "9: DRINK (1 TURN)\nDRAG OFF THE BAR: REMOVE")
 	assert_eq(hotbar.placement, TooltipContent.Placement.HOTBAR)

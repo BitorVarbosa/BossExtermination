@@ -6,8 +6,7 @@ extends Action
 ## Unity allowed diagonal steps between wall corners (turns_run spec Q28) and never picked anything up on a step
 ## (entities spec §3.10, Q25).
 ##
-## The player's step also tells it about the feature it arrives on (UI_DESIGN 8.5 "Floors") and ends the stash
-## session when it walks out of reach of the stash chest (DECISIONS G24; UI_DESIGN 4.12).
+## The player's step also tells it about the feature it arrives on (UI_DESIGN 8.5 "Floors").
 
 ## The refusal of a diagonal step between two wall corners (UI_DESIGN 6.12).
 const CORNER_REASON := "You can't squeeze between the walls."
@@ -53,8 +52,8 @@ func validate(run: RunSession, actor: Entity) -> String:
 
 
 ## Moves the actor (Occupancy.move) and records MOVE. For the run's player it then picks up the pile on
-## [member to] (ItemPiles.pick_up: PICKUP, LOG, DESPAWN of an emptied pile), logs the stairs or the exit door it
-## stands on, and closes the stash when no stash chest is within reach any more. Addition (DECISIONS FR10): then a
+## [member to] (ItemPiles.pick_up: PICKUP, LOG, DESPAWN of an emptied pile) and logs the stairs or the exit door it
+## stands on. Addition (DECISIONS FR10): then a
 ## trap on [member to] fires on the actor, unless it is of the party and the trap is found (Traps.step_on).
 func execute(run: RunSession, actor: Entity) -> void:
 	var dfloor := run.current_floor
@@ -68,7 +67,7 @@ func execute(run: RunSession, actor: Entity) -> void:
 
 ## Proposed addition (DECISIONS GU22): what the run's player's arrival on [param cell] does after the step was made
 ## and recorded (a move, or a swap with a guild member, SwapAction): the pile there is picked up, the stairs or the exit
-## door are logged, the stash closes out of reach. Nothing for any other actor.
+## door are logged. Nothing for any other actor.
 static func arrive(run: RunSession, actor: Entity, cell: Vector2i) -> void:
 	if actor != run.player:
 		return
@@ -80,5 +79,3 @@ static func arrive(run: RunSession, actor: Entity, cell: Vector2i) -> void:
 	if feature != null:
 		var line := STAIRS_LINE if feature.interact == Enums.InteractKind.STAIRS_DOWN else EXIT_LINE
 		run.recorder.emit(VisualEvent.log_line(line, VisualEvent.TONE_INFO))
-	if run.stash_open and dfloor.find_near(cell, Enums.InteractKind.STASH) == null:
-		run.close_stash()

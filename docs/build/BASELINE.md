@@ -68,3 +68,82 @@ copied: DD's `docs/`, `reference/`, `builds/`, `.godot/`, `.git/`, `.claude/`, `
 - The inherited code still uses DD's names and texts (`DD_AUTOMATED`, `DD_SMOKE`, `stat.armour`, the project
   description "a new seeded dungeon every day", DD's logo and menus, "Daily Dungeon" in three tool files); A4 renames
   them.
+
+# Phase A2: DD's meta features pruned (2026-11-30)
+
+Subtractive, in rounds: everything that belonged only to DD's saves and profiles, the daily dungeon and its ladder
+card, the weekend dailies, the Guild hall, the Library (bestiary, codex), the Graveyard, the feats, the Abyss, the
+Colosseum (bouts), the Market's screens and state, marriage, the Smith's screens and state, champion rooms and their
+runed doors, the home screen, the profile cards and previews, the gear screen, the random-dungeon dialog, the menu
+clock and the weekend texts went, with their core, game, view and UI scripts, scenes, data, tools and tests. The game
+still boots, opens a simple main menu and plays a run with the default hero.
+
+## Results
+
+| Check | Result |
+|---|---|
+| `tools/check_scripts.gd` | **CHECK OK 732 scripts, 20 scenes** (A1: 911 scripts, 31 scenes) |
+| Whole suite, `tests/test_runner.tscn` | **TESTS: 2443 passed, 0 failed** (184 files) |
+| Whole suite wall time | **778 s** (13 min; the runner's `TIME` line: 772.3 s; A1: 2,786 s). Slowest files: `test_encounters_core` 150.7 s, `test_dungeon_floor` 80.6 s, `test_play_targeting` 29.9 s. The editor binary crashed at exit after the result line, as in A1 (the wrapper took the exit code from `TESTS:`) |
+
+No test fails. A1's one failure (`test_integration::test_the_shared_stash_carries_an_item_from_one_character_to_another`, environmental) went with the shared stash. The suite went from 3,350 tests in 260 files to 2,443 in 184: the deleted files' tests and the removed cases (each removal is marked "BE phase A2" where a kept file lost or changed a case).
+
+## What was removed
+
+| Kind | Removed |
+|---|---|
+| Scripts (`scripts/`, `.gd`) | **89** (plus `scripts/core/save/glyph_rule.gd` moved to `scripts/core/util/`) |
+| Tool scripts (`tools/`, `.gd`) | **13** (the screenshot states of the removed screens and `shot_clock.gd`) |
+| Test files | **76** `tests/test_*.gd` (plus `test_save_glyphs.gd` moved to `test_glyphs.gd`) and 2 fakes (`fake_save_sink.gd`, `menus_fake_clock.gd`) |
+| Data | **40** `.tres` (`data/feats` 21, `hall` 5, `colosseum` 5, `abyss` 1, `library` 1, `weekend` 1, `config/dungeon_abyss.tres` and `dungeon_colosseum.tres`, `entities/prop_stash.tres`, `kind_stash.tres`, `prop_champion_door.tres`, `kind_champion_door.tres`) |
+| Scenes | **12** (home, gear, character create and select, menu hall; the Abyss, Colosseum, Graveyard, Guild, party select, Library and Market screens) |
+| Other | 1 shader (`menu_hall_light.gdshader`), 1 asset (`assets/icons/library/mastery_medal.png`), the matching `.uid`/`.import` files (184) |
+| Autoloads | `SaveManager`, `TimeService` |
+
+In all 420 paths (`git status`). Added: `scripts/ui/menu/start_screen.gd` and `scenes/menu/start_screen.tscn`, the
+simple main menu (title, Start run N, Settings S, Quit Q).
+
+## What stays, and why
+
+- **The hero record**: `PlayerProfile` (in memory now: `App.dev_profile()`) and `StartingKit` (it grants into it);
+  `test_save_kit.gd` keeps its content fixtures (`tests/test_save_fixtures.gd`, its save-service parts removed).
+- **The guild, party and pets core** (rosters, members, payroll, pets) for A3; their save-backed screens went. The
+  guild's `RosterOps` still takes the shared stash's records and `InventoryLimits.stash_slots`: A3 decides.
+- **The Market's goods core** (`price_book`, `supply_def`, `market_good`, `market_stock` with `MarketRules`,
+  `MarketNewsDef`, `MarketCalendar`) and its data and tests; the Smith's `SmithRules` (affix data), `PropertyDef` and
+  the affix data.
+- **Champions' powers, names and XP**: `ChampionPowerDef`, `ChampionNameDef`, `ChampionRules` (without the room's
+  chance, sizes and door), `ChampionRoll.draw_powers` (the bosses draw them), `Champions.make_champion`,
+  `grant_powers`, `xp_of` and the champion's record (`ChampionRoom`, its door fields gone); no floor rolls a champion
+  room any more. The bosses, their lairs and floor 9 stay (a ladder run of nine floors).
+- **The floor bands' ladder** stays a dungeon type's property (`bands_by_party = false`): a run with a selection
+  follows the party, a built floor without one climbs the ladder (as DD's dailies did; `FloorBands.follows_party`
+  asks the selection again). `RunFixture.ladder_game(game, floors)` and `daily_floors(day)` give the tests DD's
+  weekday (6) and weekend (9) ladders.
+- **Content kept as data**: the deep biomes (the boss themes draw their tiles), the arena biome and its music, the
+  Abyss's boss-only kinds, the theme's variations of the removed screens.
+
+## What changed
+
+- `RunSession`: no save sink, commits, stash, dailies, weekend, bouts, Abyss, codex, feats, contracts or champion log;
+  a leave syncs the hero, banks the purse and grants its XP; `RunResult` and `RunSelection` lost their daily, bout,
+  ironman and save fields; `Enums` lost `DungeonKind`, `BoutTier`, `FeatKind`, `RunEnd.LEFT_UNSAVED`, `WON`,
+  `YIELDED`, `InteractKind.STASH` (2) and `CHAMPION_DOOR` (6), `VisualKind.TERRAIN`.
+- `App`, `boot.gd`, `MainMenu` (Home = the start screen, Settings, Summary), the run summary (KEPT card, Replay seed
+  starts the same seed at once), the HUD, windows, dialogs and tooltips lost every removed feature's part.
+- Tools: the balance sweep plays random runs only (no `--scenarios`: `tests/test_levels_scenarios.gd` went with the
+  Colosseum and the daily ladder); the tables' builder joins no Abyss list, Colosseum pool or bestiary (biomes.tsv
+  lost its `abyss`, `abyss_rooms` and `min_floor` columns; `tables_spawns.gd` freezes the port's kinds' order); the
+  autoplay drivers and the screenshot registry lost their stash, daily and removed-screen parts.
+- Re-pinned with their reason in the files: `test_golden_sim.gd` (all three checksums: no stash chest on floor 0, no
+  champion rooms) and `test_dungeon_floor.gd`'s three floor 0 prints (the stash chest); `test_content_coverage.gd`
+  lowers its per-folder floors by the 22 DCSS drawings only the removed features wore (`A2_RETIRED_BY_FOLDER`);
+  `test_core_integration.gd` plays seed 5151 for 5150 (its explorer, DD's offline daily, now a random run, ran out of
+  rounds) and starts 10 XP short of level 2 (DD's explorers levelled on the online daily's ×10).
+
+## Notes for the next steps
+
+- A3 prunes the guild, party and pets (and the stash parameters `RosterOps` still carries); A4 renames DD's names and
+  texts (the GDD lifts the run summary's and the bout fanfare's victory pieces from DD later).
+- The inherited docs and DECISIONS ids in comments still describe DD's features where a kept system names them;
+  "BE phase A2" marks each place where a removal changed a rule or a test.

@@ -54,15 +54,16 @@ func test_bump_toward_a_hostile_attacks_it() -> void:
 	assert_true(_fx.submit(action).accepted)
 
 
-func test_bump_toward_a_chest_or_the_stash_interacts() -> void:
+func test_bump_toward_a_chest_or_the_hoard_interacts() -> void:
 	_fx.arena(SPLIT, HERO)
 	var chest := _fx.spawn(&"prop.chest", Vector2i(1, 2))
-	var stash := _fx.spawn(&"prop.stash", Vector2i(3, 2))
+	# BE phase A2: the hoard chest stands in for DD's stash chest, the other chest a bump opens.
+	var hoard := _fx.spawn(&"prop.hoard", Vector2i(3, 2))
 	var action := _q.bump_action(chest.cell)
 	assert_true(action is InteractAction)
 	assert_eq((action as InteractAction).target_id, chest.id)
 	assert_eq(_q.bump_hint(chest.cell), RunQueries.HINT_INTERACT)
-	assert_eq((_q.bump_action(stash.cell) as InteractAction).target_id, stash.id)
+	assert_eq((_q.bump_action(hoard.cell) as InteractAction).target_id, hoard.id)
 
 
 func test_bump_onto_a_pile_a_corpse_or_a_feature_steps() -> void:
@@ -346,7 +347,7 @@ func test_known_interactables_are_only_what_the_player_has_seen() -> void:
 	everything.fill(1)
 	dfloor.apply_view(everything)
 	assert_eq(_q.known_interactable(Enums.InteractKind.STAIRS_DOWN), stairs, "seen once, known for good")
-	assert_null(_q.known_interactable(Enums.InteractKind.STASH))
+	assert_null(_q.known_interactable(Enums.InteractKind.CHEST), "no chest on this floor")
 
 
 func test_threat_kinds() -> void:
@@ -504,7 +505,6 @@ func test_loot_left_counts_only_what_was_seen() -> void:
 	ItemPiles.drop(_fx.run, Vector2i(8, 1), [ItemStack.new(DB.item(&"it.dagger"), 1)] as Array[ItemStack])
 	_fx.spawn(&"prop.chest", Vector2i(4, 5))
 	_fx.spawn(&"prop.chest", Vector2i(8, 5))
-	_fx.spawn(&"prop.stash", Vector2i(1, 4))
 	assert_eq(_q.loot_left(), {"piles": 0, "chests": 0, "items": 0}, "nothing is seen before a view update")
 	_fx.run.update_fov()
 	assert_eq(_q.loot_left(), {"piles": 1, "chests": 1, "items": 3}, "the hidden pile and chest do not count")

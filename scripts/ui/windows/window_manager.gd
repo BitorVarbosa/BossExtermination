@@ -3,11 +3,12 @@ extends CanvasLayer
 ## The dungeon's windows on CanvasLayer 20 (UI_DESIGN 2.4, 3.8, 4.7, 4.8, 7.1, 7.10; DECISIONS U7, G24): the Character
 ## window in the RIGHT dock, Inspect and Messages in the LEFT dock (one window per dock; both only while the free rect
 ## stays at least 80 px wide), and the map overlay and the verb prompts on the Overlay's modal stack. It owns the free
-## rect the camera and the HUD follow, the targeting hide and restore and the stash session's tab; the InputRouter (M15)
+## rect the camera and the HUD follow and the targeting hide and restore (DD's stash session went with the shared stash
+## in BE phase A2); the InputRouter (M15)
 ## owns which window has the keyboard. Root of scenes/ui/windows/windows.tscn, instanced by dungeon.tscn as Windows.
 ##
 ## Windows show the simulation's state at idle (FILE_MANIFEST contract 7): a change the round causes (a pickup, a
-## drink, a stash session that opens or ends) waits for the replay to catch up (ReplayPlayer.caught_up), while the
+## drink) waits for the replay to catch up (ReplayPlayer.caught_up), while the
 ## windows' own free commands refresh at once. A window dragged out of its dock keeps its place and never changes the
 ## free rect.
 
@@ -24,11 +25,9 @@ const TAB_STATS := &"stats"
 ## Proposed: The Skills tab.
 const TAB_SKILLS := &"skills"
 
-## Proposed: The Stash tab (only during a stash session).
+## Proposed: The fourth tab key: a guild member's Orders page (DD's Stash tab went with the shared stash in BE phase A2).
 const TAB_STASH := &"stash"
 
-## The toast when a stash session ends (4.12).
-const STASH_CLOSED_TEXT := "Stash closed: you walked away."
 
 var _ctx: DungeonContext = null
 var _free_rect: Rect2 = Rect2()
@@ -39,9 +38,6 @@ var _map_overlay: MapOverlay = null
 var _verb_prompt: VerbPrompt = null
 var _dirty: bool = false
 var _refresh_queued: bool = false
-var _stash_events: Array[bool] = []
-var _stash_opened_window: bool = false
-var _tab_before_stash: StringName = TAB_BAG
 # The use cue of the action being submitted (use_cue, read before it ran), played once the core accepts it.
 var _submitting_cue: StringName = &""
 
@@ -60,14 +56,13 @@ func _ready() -> void:
 	_on_canvas_resized()
 
 
-## Proposed: Binds every window and follows RunSession.stash_changed (the Stash tab, 4.12).
+## Proposed: Binds every window and follows the hero's models.
 func bind(ctx: DungeonContext) -> void:
 	_ctx = ctx
 	for window: DungeonWindow in _windows():
 		window.bind(ctx)
 	var run := ctx.run
 	if run != null:
-		run.stash_changed.connect(_on_stash_changed)
 		run.profile_changed.connect(_on_model_changed)
 		run.round_resolved.connect(_on_round_resolved)
 		var hero := run.player
@@ -83,9 +78,6 @@ func bind(ctx: DungeonContext) -> void:
 				hero.conditions.changed.connect(_on_model_changed)
 			if hero.stats != null:
 				hero.stats.changed.connect(_on_model_changed)
-		if run.stash != null:
-			run.stash.changed.connect(_on_model_changed)
-		character().set_stash_available(run.stash_open)
 	if ctx.replay != null:
 		if ctx.replay.has_signal(&"caught_up"):
 			ctx.replay.caught_up.connect(_on_caught_up)
@@ -107,7 +99,7 @@ func bind(ctx: DungeonContext) -> void:
 func toggle_character(tab: StringName, by_key: bool) -> void:
 	leave_targeting()
 	var window := character()
-	if tab == TAB_STASH and not window.is_stash_available():
+	if tab == TAB_STASH and window.shown_member() == 0:
 		tab = TAB_BAG
 	if not window.is_open():
 		open_character(tab, by_key)
@@ -128,14 +120,10 @@ func toggle_character(tab: StringName, by_key: bool) -> void:
 		window.show_tab(tab)
 
 
-## Proposed: Opens the Character window on [param tab], giving it the keyboard when [param focus]. During a stash
-## session a closed window opened on the Stash tab (a bump, the free show of the open stash chest, the HUD chip) counts
-## as opened by the stash: it closes when the session ends (4.12).
+## Proposed: Opens the Character window on [param tab], giving it the keyboard when [param focus].
 func open_character(tab: StringName, focus: bool) -> void:
 	leave_targeting()
 	var window := character()
-	if tab == TAB_STASH:
-		window.show_member(0)
 	window.show_tab(tab)
 	_open(window, focus)
 
@@ -427,11 +415,6 @@ func _on_setting_changed(key: StringName) -> void:
 
 func _on_window_opened(window: DungeonWindow) -> void:
 	Audio.play(&"ui_open")
-	# 4.12: a window that opens on the Stash tab was opened by the stash, whoever asked (the bump at caught-up,
-	# WorldInput.show_open_stash, the HUD chip, a toggle onto the Stash tab): the session's end closes it.
-	var shown := character()
-	if window == shown and shown.current_tab() == TAB_STASH and shown.is_stash_available():
-		_stash_opened_window = true
 	window.refresh()
 	_update_free_rect()
 
@@ -444,9 +427,7 @@ func _on_window_closed(window: DungeonWindow) -> void:
 		var bag := character().bag_tab()
 		if bag != null:
 			bag.remember_items()
-		_stash_opened_window = false
-		for tab: CharacterTab in [character().bag_tab(), character().stats_tab(), character().skills_tab(),
-				character().stash_tab()]:
+		for tab: CharacterTab in [character().bag_tab(), character().stats_tab(), character().skills_tab()]:
 			if tab != null:
 				tab.on_hidden()
 	_update_free_rect()
@@ -515,10 +496,6 @@ func _on_docked_changed(_docked: bool) -> void:
 
 
 func _on_character_tab_changed(tab: StringName) -> void:
-	# The tab a session's end returns to (4.12) is the one shown just before the Stash tab, however the window reached
-	# the Stash tab (a bump, a free show, Ctrl+Tab, a click on the tab bar): every other tab shown is remembered.
-	if tab != TAB_STASH:
-		_tab_before_stash = tab
 	_apply_dock_rules(character())
 	_update_free_rect()
 
@@ -573,7 +550,6 @@ func _round_in_flight() -> bool:
 # once the round has been shown, as a model change would be ([method _round_dependent_shown]).
 func _on_round_resolved(_batch: VisualBatch) -> void:
 	if _ctx == null or _ctx.replay == null:
-		_apply_stash_events()
 		refresh_all()
 		return
 	if _round_dependent_shown():
@@ -590,7 +566,6 @@ func _round_dependent_shown() -> bool:
 
 
 func _on_caught_up() -> void:
-	_apply_stash_events()
 	if _dirty:
 		refresh_all()
 	inspect().on_caught_up()
@@ -607,55 +582,6 @@ func _on_event_played(ev: VisualEvent) -> void:
 func _on_look_moved(_cell: Vector2i, entity_id: int) -> void:
 	if entity_id != 0 and inspect().is_open() and inspect().visible:
 		inspect().inspect(entity_id)
-
-
-# --- The stash session (4.12, G24) ---------------------------------------------------------------------------------
-
-
-func _on_stash_changed(open: bool) -> void:
-	_stash_events.append(open)
-	if not _round_in_flight():
-		_apply_stash_events()
-
-
-func _apply_stash_events() -> void:
-	if _stash_events.is_empty() or _ctx == null or _ctx.run == null:
-		return
-	_stash_events.clear()
-	var open := _ctx.run.stash_open
-	var window := character()
-	if open:
-		# Every bump shows the stash again (RunSession.open_stash emits on each one): the window opens on the Stash tab,
-		# or switches to it.
-		var first := not window.is_stash_available()
-		window.set_stash_available(true)
-		var by_key := _ctx.input != null and _ctx.input.last_request_by_key()
-		# The tab to return to is tracked by _on_character_tab_changed, and a window opened here on the Stash tab is
-		# marked as the stash's by _on_window_opened.
-		if window.is_open():
-			window.show_tab(TAB_STASH)
-			if by_key:
-				_give_keyboard(window)
-		else:
-			open_character(TAB_STASH, by_key)
-		if first and _ctx.tips != null:
-			_ctx.tips.show_tip(Tips.TIP_FIRST_STASH)
-		return
-	if not window.is_stash_available():
-		return
-	var showing := window.is_open() and window.current_tab() == TAB_STASH
-	# set_stash_available(false) moves a window off the Stash tab to Bag, which _on_character_tab_changed records:
-	# read the tab to return to first.
-	var back := _tab_before_stash
-	window.set_stash_available(false)
-	if showing:
-		if _stash_opened_window:
-			window.close()
-		else:
-			window.show_tab(back)
-	_stash_opened_window = false
-	if _ctx.run.player != null and _ctx.run.player.is_alive():
-		_ctx.toast(STASH_CLOSED_TEXT, &"info")
 
 
 func _on_map_closed() -> void:

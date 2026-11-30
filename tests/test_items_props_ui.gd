@@ -76,11 +76,3 @@ func test_a_slot_shows_the_smith_level_where_a_count_would_be() -> void:
 	assert_eq(slot.level, 0)
 	assert_eq(slot.count_chip_text(), "")
 	slot.free()
-
-
-func test_the_sell_row_subline_names_the_properties_and_the_level() -> void:
-	assert_eq(MarketText.props_subline(_item(&"it.longsword")), "")
-	assert_eq(MarketText.props_subline(_forged(&"it.longsword", [[&"prop.vampiric", 2]])), " · 1 PROPERTY")
-	assert_eq(MarketText.props_subline(_forged(&"it.axe", [[&"prop.sharp", 3], [&"prop.bear", 3]], 2)),
-		" · 2 PROPERTIES · +2")
-	assert_eq(MarketText.props_subline(_forged(&"it.plate", [], 1)), " · +1")

@@ -2,7 +2,7 @@ class_name EntityTooltips
 extends RefCounted
 ## Tooltips of things on the map (UI_DESIGN 5.6.4, 5.6.7; DECISIONS G26, G28, G30, G6, S3): enemies (awareness and
 ## distance, HP, the threat next turn, attacks predicted against the hero, resistances, condition chips, the click
-## hint), item piles, stairs, the exit door, chests, the stash chest, corpses and pillars, plus the awareness and
+## hint), item piles, stairs, the exit door, chests, corpses and pillars, plus the awareness and
 ## behaviour sentences Inspect reuses. The caller anchors a world tooltip to the cell (placement WORLD,
 ## TooltipContent.anchor_rect). Never instantiated.
 ##
@@ -18,24 +18,12 @@ const AWARE_SEARCHING := "Searching"
 const AWARE_UNAWARE := "Unaware"
 ## Addition (UI_DESIGN 22.4): the awareness word of an unaware enemy that glimpsed a sneaking party member.
 const AWARE_SUSPICIOUS := "Suspicious"
-## Addition: the stash chest's hint outside a stash session (5.6.7): a bump opens it, and the bump is a turn (G20).
-const STASH_BUMP_HINT := "Bump it to open (1 turn)."
 ## Addition (milestone 22 step 2; DECISIONS LV11; UI_DESIGN 34.5): the exit door tooltip's line, every time.
 const EXIT_LINE := "Leave here, on any floor, to end the run and keep your loot and XP."
-## Addition: the stash chest's hint during its session (G24): using it shows the Stash tab for free
-## (WorldInput.show_open_stash, the HUD chip's "Show the stash"; wave 5).
-const STASH_SHOW_HINT := "Use it to show the stash (free)."
 ## Addition (UI_DESIGN 25.3): the subtitle of an encounter's tooltip.
 const ENCOUNTER_SUBTITLE := "ENCOUNTER"
 ## Addition (UI_DESIGN 25.3): the footer of an unused encounter's tooltip.
 const ENCOUNTER_FOOTER := "[E] BESIDE IT OPENS THE WINDOW"
-## Addition (UI_DESIGN 26.3): the subtitle of a champion door's tooltip.
-const CHAMPION_SUBTITLE := "CHAMPION ROOM"
-## Addition (UI_DESIGN 26.3): the footer of an unopened champion door's tooltip.
-const CHAMPION_FOOTER := "[E] IN FRONT OF IT OPENS THE WINDOW"
-## Addition (DECISIONS CH24): an open champion door's title and line.
-const OPEN_DOOR_TITLE := "An open door"
-const OPEN_DOOR_LINE := "The champion's room lies beyond."
 ## Addition (UI_DESIGN 30.2): the subtitle of a found trap's tooltip.
 const TRAP_SUBTITLE := "TRAP"
 ## Addition (UI_DESIGN 30.2, DECISIONS FR10): who sets a found trap off, the last line of its tooltip and Inspect.
@@ -87,8 +75,6 @@ static func build(entity: Entity, run: RunSession) -> TooltipContent:
 		_pile(tip, entity, run)
 	elif entity.encounter != null:
 		_encounter(tip, entity, run)
-	elif entity.champion != null and entity.champion.door_id == entity.id:
-		_champion_door(tip, entity, run)
 	elif Traps.is_trap(entity):
 		_trap(tip, entity)
 	elif entity.is_corpse():
@@ -285,16 +271,6 @@ static func condition_chips(entity: Entity) -> Array[Dictionary]:
 	return chips
 
 
-## Addition: how to use the stash chest [param entity] now: [constant STASH_SHOW_HINT] while the stash session is
-## open (run.stash_open; the session's chest is the floor's living stash chest, as WorldInput finds it), else
-## [constant STASH_BUMP_HINT].
-static func stash_hint(entity: Entity, run: RunSession) -> String:
-	if run != null and run.stash_open and entity != null and entity.is_alive() \
-			and entity.interact == Enums.InteractKind.STASH:
-		return STASH_SHOW_HINT
-	return STASH_BUMP_HINT
-
-
 ## Addition (UI_DESIGN 25.3): the one line of an encounter's offer, "" for any other entity: "Free them: they join
 ## your applicants.", "Wares: Long Sword, Ring Mail, Ring of Wizardry.", "Heals in full, then curses.", "Offers
 ## Amulet of Vigour for 30 % of your health."; a used one's used line.
@@ -421,23 +397,6 @@ static func champion_power_lines(entity: Entity, run: RunSession) -> PackedStrin
 	return out
 
 
-## Addition (UI_DESIGN 26.3): the lines of a champion door, "" for any other entity: "Ogre Champion · Vampiric,
-## Thorny" and "Guards a Rare piece of gear and 70 gold.", one per line; an open door's "The champion's room lies
-## beyond." (CH24).
-static func champion_door_text(entity: Entity, run: RunSession) -> String:
-	if entity == null or entity.champion == null or entity.champion.door_id != entity.id:
-		return ""
-	var room := entity.champion
-	if room.opened:
-		return OPEN_DOOR_LINE
-	var view := Champions.view(run, entity)
-	var who := room.champion_name()
-	if not room.powers.is_empty():
-		who += " · " + ", ".join(room.power_names())
-	var hoard := ChampionDoorWindow.hoard_text(view)
-	return "%s\nGuards %s and %d gold." % [who, hoard.left(1).to_lower() + hoard.substr(1), room.gold]
-
-
 ## Addition: the consequence-first sentence of a feature, pile or chest (4.13, 5.6.7), "" for anything else.
 static func feature_text(entity: Entity, run: RunSession) -> String:
 	if entity == null:
@@ -445,11 +404,6 @@ static func feature_text(entity: Entity, run: RunSession) -> String:
 	# UI_DESIGN 30.2: a found trap's effect (the Inspect window adds who sets it off).
 	if Traps.is_trap(entity):
 		return trap_text(entity)
-	# UI_DESIGN 26.3: a champion door's line and its hint (the Inspect window).
-	if entity.champion != null and entity.champion.door_id == entity.id:
-		if entity.champion.opened:
-			return OPEN_DOOR_LINE
-		return "%s %s" % [Champions.DOOR_LINE, champion_door_text(entity, run).replace("\n", ". ")]
 	if entity.is_pile():
 		var names := PackedStringArray()
 		for stack: ItemStack in entity.pile:
@@ -467,9 +421,7 @@ static func feature_text(entity: Entity, run: RunSession) -> String:
 			return down + " Going down ends your turn at once: enemies here do not act. Health and mana do not " \
 					+ "refill. Items left on this floor are lost."
 		Enums.InteractKind.EXIT:
-			return "Leave the dungeon. First visit: your progress is saved. Revisit: nothing is kept."
-		Enums.InteractKind.STASH:
-			return "Shared stash %s. %s" % [_stash_fill(run), stash_hint(entity, run)]
+			return "Leave the dungeon: the run ends with your finds."
 		Enums.InteractKind.CHEST:
 			if _is_hoard(entity, run):
 				return "Hoard chest: the final floor's treasure, %s. Opening it takes 1 turn." % _loot_words(entity)
@@ -608,22 +560,6 @@ static func _encounter(tip: TooltipContent, entity: Entity, run: RunSession) -> 
 		tip.with_footer(ENCOUNTER_FOOTER)
 
 
-# UI_DESIGN 26.3: a champion door (closed: the champion, its powers and its hoard, the footer; open: CH24's line).
-static func _champion_door(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
-	if entity.champion.opened:
-		tip.titled(OPEN_DOOR_TITLE)
-		tip.section()
-		tip.row(OPEN_DOOR_LINE, UiPalette.TEXT_MUTED)
-		return
-	tip.titled(Champions.DOOR_TITLE, TooltipContent.DEFAULT_COLOR, CHAMPION_SUBTITLE)
-	tip.section()
-	var lines := champion_door_text(entity, run).split("\n")
-	tip.row(lines[0])
-	if lines.size() > 1:
-		tip.row(lines[1], UiPalette.TEXT_MUTED)
-	tip.with_footer(CHAMPION_FOOTER)
-
-
 # UI_DESIGN 30.2: a found trap (a hidden one is never perceived, so it never gets here): its name, TRAP, its effect in
 # one line, then who sets it off, dim.
 static func _trap(tip: TooltipContent, entity: Entity) -> void:
@@ -649,13 +585,7 @@ static func _prop(tip: TooltipContent, entity: Entity, run: RunSession) -> void:
 			line = "Down to floor %d. You can't come back up. Items left on this floor are lost." \
 					% (_floor_number(run) + 1)
 		Enums.InteractKind.EXIT:
-			var info: LeaveInfo = run.leave_info() if run != null else null
-			if info != null and not info.first_visit:
-				line = "Leave the dungeon here. This dungeon was already completed: nothing from this run is kept."
-			else:
-				line = "Leave the dungeon here. First visit: your progress is saved."
-		Enums.InteractKind.STASH:
-			line = "Shared by all your characters (%s). %s" % [_stash_fill(run), stash_hint(entity, run)]
+			line = "Leave the dungeon here: the run ends with your finds."
 		Enums.InteractKind.CHEST:
 			if _is_hoard(entity, run):
 				line = "The final floor's treasure: %s. Opening it takes 1 turn." % _loot_words(entity)
@@ -688,12 +618,6 @@ static func _threat_kind(entity: Entity, run: RunSession) -> StringName:
 
 static func _floor_number(run: RunSession) -> int:
 	return (run.floor_index + 1) if run != null else 1
-
-
-static func _stash_fill(run: RunSession) -> String:
-	if run == null or run.stash == null:
-		return ""
-	return "%d/%d" % [run.stash.used_slots(), run.stash.capacity]
 
 
 static func _is_hoard(entity: Entity, run: RunSession) -> bool:

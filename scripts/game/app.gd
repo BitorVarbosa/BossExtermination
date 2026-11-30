@@ -4,19 +4,19 @@ extends Node
 ## replacing Unity's DontDestroyOnLoad AppFlow (port spec saving_menus §2.15). While a change is in flight a second
 ## [method start_run] is ignored (Unity could load twice, Q13), but a return to the menu ([method go_to_menu],
 ## [method end_run]) is kept and runs once the change finished, so a run that ends (or a dungeon scene that cannot
-## start) during the fade-in never strands the player. [method dev_selection] lets dungeon.tscn run alone (F6)
-## without saving.
+## start) during the fade-in never strands the player. [method dev_selection] and
+## [method dev_profile] give the default run and hero: the menu's start and dungeon.tscn run alone (F6) both use them.
 ##
-## It also holds the notices the menu shows once on entry (a recovered save, an ironman profile lost to an unclean
-## exit: DECISIONS S1, S5), and counts every finished run in the profile's play record. A target scene that does not
-## exist is reported with push_warning and the current scene stays.
+## It also holds the notices the menu shows once on entry. A target scene that does not exist is reported with
+## push_warning and the current scene stays. BE phase A2 removed DD's saves and profiles (the payroll, the play record,
+## the run marker), the Colosseum's bouts and the F12 editor's debug visits.
 ##
 ## Changed (milestone 20 step 5; DECISIONS JU13; ARCHITECTURE §39.6): the fades are a dithered wipe from the middle of
 ## the screen (scripts/view/fx/screen_wipe.gdshader: the overlay's alpha is the wipe's amount), same durations and
 ## tweens; the shader is presentation the scene flow only wears.
 ##
-## Addition (milestone 21 step 6; DECISIONS MJ9; UI_DESIGN 33.7 "Enter"): a held change. Party select pays the run at the
-## press and asks [method hold_change] in the same frame, so the wipe waits a quarter of a second while the party nods
+## Addition (milestone 21 step 6; DECISIONS MJ9; UI_DESIGN 33.7 "Enter"): a held change. A screen that starts the run
+## may ask [method hold_change] in the same frame, so the wipe waits a quarter of a second while the party nods
 ## (the run is already started: [method is_changing_scene] is true); [method hurry_change] (a second press) ends the
 ## wait at once. A hold no change took in its frame is dropped, so it never delays a later change.
 
@@ -29,8 +29,8 @@ const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 const DUNGEON_SCENE := "res://scenes/dungeon/dungeon.tscn"
 ## Proposed: the seed of a dev run (Unity's fallback seed, port spec saving_menus §4.5).
 const DEV_SEED := 12345
-## Proposed: the scratch profile's name: longer than any stored name can be (DECISIONS S2), so it never matches one.
-const DEV_PROFILE_NAME := "Developer (not saved)"
+## Proposed: the default hero's name (BE phase A2: no stored profiles; B2 builds the hero from its CharacterDef).
+const DEV_PROFILE_NAME := "Hero"
 ## Proposed: seconds of the fade to the void colour before a scene change.
 const FADE_OUT_SECONDS := 0.2
 ## Proposed: seconds of the fade back in after a scene change.
@@ -38,8 +38,7 @@ const FADE_IN_SECONDS := 0.2
 ## Addition (milestone 20 step 5): the wipe the fades draw through (UI_DESIGN 32.6 "Floor and scene changes").
 const WIPE_SHADER_PATH := "res://scripts/view/fx/screen_wipe.gdshader"
 
-## The selection of the current or last run (set by [method start_run]; kept after the run so the menu can reselect
-## its profile); null when dungeon.tscn runs alone.
+## The selection of the current or last run (set by [method start_run]); null when dungeon.tscn runs alone.
 var selection: RunSelection = null
 ## The result of the last finished run, for the menu's run summary (DECISIONS S4); the menu clears it once shown.
 var last_result: RunResult = null
@@ -50,11 +49,8 @@ var dungeon_scene_path: String = DUNGEON_SCENE
 
 var _notices: Array[Dictionary] = []
 var _changing: bool = false
-# Roadmap milestone 24 (DECISIONS TB5): the debug visit waiting for the dungeon scene: [RunSelection, PlayerProfile].
-var _dev_visit: Array = []
 # The menu path requested while a change was in flight ("" = none), opened once that change finished.
 var _pending_path: String = ""
-var _recorded: RunResult = null
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 var _fade_tween: Tween
@@ -87,89 +83,25 @@ func _ready() -> void:
 	add_child(_fade_layer)
 
 
-## Pays the run's payroll (SaveManager.pay_payroll: wages of [member RunSelection.party], everyone else's bench pay;
-## DECISIONS GU12), then stores [param run_selection] in [member selection] and fades into the dungeon scene, where the
-## run-in-progress marker is written: the payroll is in the save before the marker. Returns "" or the refusal (the
-## payroll cannot be paid or written: the run does not start). The members owed for the limit leave at this payday
-## (GU13); their names go into the payroll's "left", and the training yard's plan into its "trained" (DECISIONS HL15).
-## **Changed** (ARCHITECTURE §20.7): it returned nothing. Addition (DECISIONS PE8, PE22; ARCHITECTURE §31.5): the pet
-## of [member RunSelection.pet] eats its meal at the same payday (the selection's pet is cleared without pet rules),
-## and [member RunSelection.meal] records where the meal came from.
+## Stores [param run_selection] in [member selection] and fades into the dungeon scene, which builds the hero
+## ([method dev_profile]) and starts the run. Returns "" or the refusal (no selection). BE phase A2 removed DD's
+## payday (the payroll, the pet's meal, the training yard) with the saves it was written to.
 func start_run(run_selection: RunSelection) -> String:
 	if run_selection == null:
 		push_warning("App.start_run: no selection.")
 		return "No run was chosen."
 	if _changing:
 		return ""
-	var profile := SaveManager.get_profile(run_selection.profile_name)
-	var guild := DB.config.guild if DB.config != null else null
-	var quote := Payroll.quote(profile, run_selection.party, guild) \
-			if profile != null and guild != null and not profile.companions.is_empty() else null
-	var leavers := SaveManager.debt_leavers(run_selection.profile_name)
-	# DECISIONS HL15: the yard's plan is a pure function of the profile and this quote, so the preview is what the
-	# payday applies.
-	var game := DB.config
-	var trained: Array[Dictionary] = []
-	if quote != null and game != null and game.progression != null:
-		trained = GuildHall.yard_plan(profile, quote, game.hall, game.progression.level_curve, guild)
-	# DECISIONS PE8, PE22: the meal's source is read before the payday takes it, for the run's line.
-	var pets := SaveManager.pets_rules()
-	var meal := PetOps.meal_source(profile, pets, game.hall if game != null else null) \
-			if profile != null and pets != null and not run_selection.pet.is_empty() else &""
-	if pets == null:
-		run_selection.pet = ""
-	var refusal := SaveManager.pay_payroll(run_selection.profile_name, run_selection.party, run_selection.pet)
-	if not refusal.is_empty():
-		return refusal
-	run_selection.meal = meal
-	if quote != null:
-		run_selection.payroll = {"wages": quote.wages, "bench": maxi(0, quote.paid - quote.wages)}
-		if not leavers.is_empty():
-			run_selection.payroll["left"] = Array(leavers)
-		if not trained.is_empty():
-			run_selection.payroll["trained"] = trained
 	selection = run_selection
 	_change_scene(dungeon_scene_path)
 	return ""
 
 
-## Addition (DECISIONS CO6; ARCHITECTURE §22.5): starts the bout of [param tier] on [param profile_name]'s Colosseum
-## date for the trusted [param today_key] with the fighters [param party_uids]: pays the fee and the bout pay and
-## writes them (SaveManager.colosseum_enter), then stores the bout's selection (RunSelection.make_bout, its party and
-## what was paid) in [member selection] and fades into the dungeon scene, where the run marker is written after the
-## payment. Returns "" or the refusal (nothing paid, the bout does not start).
-func start_bout(profile_name: String, tier: int, party_uids: PackedStringArray, today_key: int) -> String:
-	if _changing:
-		return ""
-	var game := _content()
-	if game == null or game.colosseum == null:
-		return SaveService.COLOSSEUM_CLOSED_REASON
-	var paid := SaveManager.colosseum_enter(profile_name, today_key, tier, party_uids)
-	var refusal := str(paid.get("reason", ""))
-	if not refusal.is_empty():
-		return refusal
-	var card: BoutCard = paid.get("card")
-	var bout := RunSelection.make_bout(profile_name, card, game.colosseum)
-	bout.party = party_uids.duplicate()
-	bout.bout_paid = {"fee": int(paid.get("fee", 0)), "pay": int(paid.get("pay", 0)),
-		"lines": (paid.get("lines", []) as Array).duplicate(true)}
-	selection = bout
-	_change_scene(dungeon_scene_path)
-	return ""
-
-
-## Called by the dungeon scene once its run ended (marker cleared, session disposed): keeps [param result] in
-## [member last_result], counts the run in the profile's play record (once; not for dev runs), makes sure the
-## run-in-progress marker is gone, and fades to the menu, which shows the run summary.
+## Called by the dungeon scene once its run ended (session disposed): keeps [param result] in [member last_result] and
+## fades to the menu, which shows the run summary. Nothing is saved (BE phase A2).
 func end_run(result: RunResult) -> void:
-	SaveManager.end_run_marker()
 	if result != null:
 		last_result = result
-		if selection != null and result != _recorded:
-			_recorded = result
-			var error := SaveManager.record_run(result, selection.date_text)
-			if not error.is_empty():
-				push_warning("App: the run could not be counted in the play record: %s" % error)
 	go_to_menu()
 
 
@@ -182,9 +114,9 @@ func go_to_menu() -> void:
 	_change_scene(menu_scene_path)
 
 
-## The selection of a dev run (dungeon.tscn played alone): the default run config, seed [constant DEV_SEED], a
-## random run, offline, for the scratch profile of [method dev_profile]. Loads the content if nothing did yet.
-func dev_selection() -> RunSelection:
+## The selection of the default run: the default run config with [param run_seed] (default [constant DEV_SEED], the
+## seed of dungeon.tscn played alone), for the hero of [method dev_profile]. Loads the content if nothing did yet.
+func dev_selection(run_seed: int = DEV_SEED) -> RunSelection:
 	var config_id := &""
 	var game := _content()
 	if game != null:
@@ -192,31 +124,11 @@ func dev_selection() -> RunSelection:
 			config_id = game.default_run.id
 		elif not game.run_configs.is_empty() and game.run_configs[0] != null:
 			config_id = game.run_configs[0].id
-	return RunSelection.make(DEV_PROFILE_NAME, config_id, DEV_SEED, Enums.DungeonKind.RANDOM, false, "")
+	return RunSelection.make(DEV_PROFILE_NAME, config_id, run_seed)
 
 
-## Addition (roadmap milestone 24; DECISIONS TB5; ARCHITECTURE §43): the F12 editor's boss cheat: fades into the
-## dungeon scene for a dev run of [param visit_selection] (its debug floor and boss) with [param profile]'s hero (a copy
-## the caller made: a dev run writes nothing). [member selection] is cleared, so the run counts nowhere. Ignored while
-## a scene change is in flight.
-func start_dev_visit(visit_selection: RunSelection, profile: PlayerProfile) -> void:
-	if _changing or visit_selection == null or profile == null:
-		return
-	selection = null
-	_dev_visit = [visit_selection, profile]
-	_change_scene(dungeon_scene_path)
-
-
-## Addition (TB5): the debug visit waiting for the dungeon scene ([selection, profile]), cleared as it is taken; empty
-## when none waits.
-func take_dev_visit() -> Array:
-	var visit := _dev_visit
-	_dev_visit = []
-	return visit
-
-
-## Proposed: the scratch profile of a dev run: a fresh level-1 profile with the starting kit and the first body,
-## never stored in save.json (a dev run gets no SaveManager.run_sink()).
+## Proposed: the default hero of a run: a fresh level-1 profile with the starting kit and the first body, built in
+## memory and dropped with the run (BE phase A2: no saves; B2 builds the hero from its CharacterDef).
 func dev_profile() -> PlayerProfile:
 	var game := _content()
 	var body_id := ""
@@ -233,9 +145,9 @@ func is_changing_scene() -> bool:
 	return _changing
 
 
-## Addition (milestone 21 step 6; UI_DESIGN 33.7): the scene change asked for in this same frame ([method start_run],
-## [method start_bout]) waits [param seconds] before its wipe; 0 takes the hold back. A hold no change takes in the frame
-## it was asked in is dropped.
+## Addition (milestone 21 step 6; UI_DESIGN 33.7): the scene change asked for in this same frame ([method start_run])
+## waits [param seconds] before its wipe; 0 takes the hold back. A hold no change takes in the frame it was asked in
+## is dropped.
 func hold_change(seconds: float) -> void:
 	_hold_seconds = maxf(seconds, 0.0)
 	_hold_frame = Engine.get_process_frames()

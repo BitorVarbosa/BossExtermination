@@ -84,8 +84,6 @@ func preview(attacker: Entity, skill: SkillDef, victim: Entity) -> Vector2:
 		# DECISIONS CU19: a hit of a share of the victim's health (Agony) is that share of its HP now, unscaled.
 		if deal.percent_of_health > 0.0 and victim.stats.hp != null:
 			base = victim.stats.hp.current * deal.percent_of_health
-		if _run != null and _run.codex != null:
-			base *= _run.codex.damage_factor(attacker, victim)
 		# DECISIONS CH8, CH9: a champion's damage factors (its own and Mighty's) apply to every hit it deals.
 		base *= DamageFactorPassive.total_factor(attacker)
 		# DECISIONS LV4: the level gap, after the attacker's factors (its level's among them).
@@ -148,8 +146,8 @@ static func guard_reduction(victim: Entity) -> float:
 
 
 ## Addition (DECISIONS AT9; ARCHITECTURE §36.4): [param victim] dodged [param skill] cast by [param attacker]: the
-## POPUP "Dodged" over it ([constant DODGE_TAG], muted), the log line "The Goblin's Bite misses Aria." (TONE_INFO), the
-## feats' note of an attack (a dodged attack still counts, like a blocked one) and the victim's alert, as for a hit.
+## POPUP "Dodged" over it ([constant DODGE_TAG], muted), the log line "The Goblin's Bite misses Aria." (TONE_INFO) and
+## the victim's alert, as for a hit.
 func note_dodge(victim: Entity, attacker: Entity, skill: SkillDef) -> void:
 	if victim == null:
 		return
@@ -160,8 +158,6 @@ func note_dodge(victim: Entity, attacker: Entity, skill: SkillDef) -> void:
 	var req := DamageRequest.make(attacker.id if attacker != null else 0, victim.id, 0.0, null)
 	req.source_skill = skill
 	req.is_basic = basic
-	if _run != null and _run.feats != null:
-		_run.feats.note_hit(_run, req, attacker, victim)
 	_alert_victim(victim, attacker, req)
 
 
@@ -218,14 +214,7 @@ func _resolve(req: DamageRequest) -> void:
 	ctx.attacker = source if source != null and source.is_alive() and not req.is_dot else null
 	ctx.amount = req.amount
 	ctx.run = _run
-	# DECISIONS AC2: an attack of the hero marks its floor (Gentle, Hands Off), even when the hit is cancelled below.
-	if _run != null and _run.feats != null:
-		_run.feats.note_hit(_run, req, source, victim)
-	# DECISIONS BC4: a mastered enemy takes 10 % more from the hero's side, before the crit, the hooks and the resistance.
-	if _run != null and _run.codex != null:
-		ctx.amount *= _run.codex.damage_factor(source, victim)
-	# DECISIONS ST8: a sneak attack (an attack's hit on an enemy that has not noticed the party) is doubled beside the
-	# mastery; the hit's alert below makes the next hit a plain one.
+	# DECISIONS ST8: a sneak attack (an attack's hit on an enemy that has not noticed the party) is doubled; the hit's alert below makes the next hit a plain one.
 	if _run != null and _run.stealth != null and _run.stealth.is_sneak_attack(_run, req, source, victim):
 		# DECISIONS AT12: the attacker's Sneak Damage adds to the factor.
 		ctx.amount *= Stealth.sneak_factor(_run.stealth.rules(), source)
@@ -237,7 +226,7 @@ func _resolve(req: DamageRequest) -> void:
 			_record_cancel(ctx)
 			return
 	# DECISIONS LV4 (as built, step 1): the level gap between the attributed attacker and the victim, after the
-	# attacker's factors (the mastery, the sneak attack, the crit, its WILL_DEAL hooks: its level's and a champion's
+	# attacker's factors (the sneak attack, the crit, its WILL_DEAL hooks: its level's and a champion's
 	# damage factors) and before the victim's hooks, Armour and resistance; damage over time and reactions too.
 	ctx.amount *= level_gap(source, victim)
 	if victim.hooks != null:

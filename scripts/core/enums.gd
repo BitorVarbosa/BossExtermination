@@ -125,29 +125,14 @@ enum InteractKind {
 	NONE,
 	## A chest: opens, drops its loot and grants XP.
 	CHEST,
-	## The stash chest: opens the shared stash (DECISIONS G24).
-	STASH,
-	## The stairs down: descend (DECISIONS G6).
-	STAIRS_DOWN,
+	## The stairs down: descend (DECISIONS G6). The values from here on are DD's (2 was the shared stash's chest,
+	## removed in BE phase A2): the content stores them.
+	STAIRS_DOWN = 3,
 	## The exit door: leave the dungeon (DECISIONS S3).
-	EXIT,
+	EXIT = 4,
 	## Addition (DECISIONS EN7; ARCHITECTURE §32.2): an encounter's prop, whose window opens on a bump.
-	ENCOUNTER,
-	## Addition (DECISIONS CH10, CH11; ARCHITECTURE §33.2): a champion room's closed door, whose window opens on a bump
-	## from its outside cell.
-	CHAMPION_DOOR,
-}
-
-## The kind of dungeon a run plays (DECISIONS S6, S7).
-enum DungeonKind {
-	## A random-seed run; its seed is shown and can be replayed.
-	RANDOM,
-	## The daily dungeon, the same for every player.
-	DAILY,
-	## Addition (DECISIONS CO, ARCHITECTURE §22.2): a Colosseum bout, one arena of the day's board.
-	BOUT,
-	## Addition (DECISIONS AB, ARCHITECTURE §24.2): an Abyss descent, endless floors from a rolled seed.
-	ABYSS,
+	ENCOUNTER = 5,
+	# 6 was DD's champion room door, removed in BE phase A2.
 }
 
 ## What using an item would do (ARCHITECTURE §7.7, ItemUse.classify).
@@ -184,18 +169,12 @@ enum TurnPhase {
 enum RunEnd {
 	## The run is still going.
 	NONE,
-	## Left by the exit door on a first visit; the run was committed.
+	## Left by the exit door: the leave XP was granted and the purse banked (nothing is saved since BE phase A2).
 	LEFT_SAVED,
-	## Left by the exit door without saving (a revisit): nothing from the run is kept.
-	LEFT_UNSAVED,
-	## The player died (an ironman profile is deleted).
+	## The player died.
 	DIED,
-	## Abandoned from the escape menu: discarded; counts as a death for ironman.
+	## Abandoned from the escape menu.
 	ABANDONED,
-	## Addition (DECISIONS CO8): a bout won; its prize and the run were committed.
-	WON,
-	## Addition (DECISIONS CO9, CO20): a bout yielded: nothing kept, and never a deletion, ironman included.
-	YIELDED,
 }
 
 ## Kinds of recorded visual events; the replay plays them in simulation order (ARCHITECTURE §6.2).
@@ -244,9 +223,6 @@ enum VisualKind {
 	## (entity_id = caster, from = its cell, to = the aim of step 0, target_id = the picked entity or 0, tag = skill id,
 	## color = cast colour, int_value 1 = an item cast): the cast pulse, self cast and blast burst beats of UI_DESIGN 8.2.
 	CAST,
-	## Addition (DECISIONS CH11; ARCHITECTURE §33.2): the floor's terrain changed: a champion room was carved when its
-	## door opened (entity_id = the door, to = its cell); the view redraws the terrain and the fog of the current floor.
-	TERRAIN,
 	## Addition (DECISIONS CU19; ARCHITECTURE §35.2): a skill's area was hit: its impact sprite plays on each cell for one
 	## beat (entity_id = caster, tag = skill id, cells = the area's cells without the caster's), recorded after the cast's
 	## damage events.
@@ -382,78 +358,6 @@ static func category_name(category: int) -> String:
 		return ""
 	return _CATEGORY_NAMES[category]
 
-
-## Addition (DECISIONS CO2, ARCHITECTURE §22.2): the Colosseum's three tiers, one bout each a day, in board order.
-## Saves store the key ([method tier_key]); the UI reads [method tier_name].
-enum BoutTier {
-	NOVICE,
-	VETERAN,
-	CHAMPION,
-}
-
-## The keys of [enum BoutTier], indexed by its values.
-const _TIER_KEYS: Array[StringName] = [&"novice", &"veteran", &"champion"]
-## The display names of [enum BoutTier], indexed by its values.
-const _TIER_NAMES: Array[String] = ["Novice", "Veteran", "Champion"]
-
-
-## Addition: the save key of a [enum BoutTier] value ([code]&"novice"[/code]...), [code]&""[/code] for anything else.
-static func tier_key(tier: int) -> StringName:
-	if tier < 0 or tier >= _TIER_KEYS.size():
-		return &""
-	return _TIER_KEYS[tier]
-
-
-## Addition: the [enum BoutTier] value of [param key]; -1 for an unknown key.
-static func tier_from_key(key: StringName) -> int:
-	return _TIER_KEYS.find(key)
-
-
-## Addition: the display name of a [enum BoutTier] value ("Novice"); "" for anything else.
-static func tier_name(tier: int) -> String:
-	if tier < 0 or tier >= _TIER_NAMES.size():
-		return ""
-	return _TIER_NAMES[tier]
-
-
-## Addition (DECISIONS AC4, ARCHITECTURE §28.2): what a feat checks, one value per kind of check (FeatDef.kind). Saved
-## content stores the value, so new kinds are only ever appended.
-enum FeatKind {
-	## An escape (AC2).
-	ESCAPE,
-	## An escape with the hero's HP above 0 and at most FeatDef.amount.
-	ESCAPE_AT_HP,
-	## An escape after a run in which the hero took no damage.
-	ESCAPE_UNHURT,
-	## An escape within FeatDef.amount rounds a floor reached.
-	ESCAPE_WITHIN,
-	## An escape with at least FeatDef.amount gold in the purse.
-	ESCAPE_WITH_PURSE,
-	## An escape with at least FeatDef.amount guild members, none fallen or dead.
-	ESCAPE_WITH_PARTY,
-	## An escape with every floor the run reached cleared.
-	CLEAR_EVERY_FLOOR,
-	## Leaving a floor on which the hero has not attacked.
-	LEAVE_FLOOR_UNARMED,
-	## Clearing a floor on which the hero has not attacked.
-	CLEAR_FLOOR_UNARMED,
-	## At least FeatDef.amount killing blows of the hero in one round.
-	KILLS_IN_ROUND,
-	## A kill of FeatDef.enemy.
-	KILL,
-	## A bout won at tier FeatDef.amount or higher (clean when FeatDef.clean_only).
-	BOUT_WON,
-	## A bout won that makes FeatDef.amount tiers won on its Colosseum date.
-	BOUTS_IN_A_DAY,
-	## Reaching floor FeatDef.amount of the Abyss.
-	ABYSS_DEPTH,
-	## Finding an item of rarity FeatDef.amount or rarer.
-	FIND_RARITY,
-	## Keeping level FeatDef.amount (an ironman profile when FeatDef.ironman_only).
-	LEVEL,
-	## FeatDef.amount dailies completed.
-	DAILIES,
-}
 
 ## Addition (DECISIONS EN3; ARCHITECTURE §32.2): the four encounters a floor can roll (append only).
 enum EncounterKind {

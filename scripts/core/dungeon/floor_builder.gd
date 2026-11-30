@@ -18,34 +18,21 @@ extends RefCounted
 ## 5. The goal room ([method goal_cell]): the room other than room 0 whose centre is the most steps from the spawn.
 ##    Its centre holds the stairs on every floor but the last (G29) and the hoard chest on the last (G30).
 ## 6. [method Spawner.populate] on spawn:<f>, with chest loot on loot:<f> and its gear's properties on props:<f> (SM5).
-## 7. The stairs, the exit door beside the spawn on every floor (G30), the hoard chest (its loot continues the
-##    loot:<f> and props:<f> streams after the spawner's chests) and, on floor 0, the stash chest ([method
-##    stash_cell], B14).
-## Registration (and SPAWN) order is therefore: structures, enemies, loose chests, stairs, exit, hoard, stash.
-##
-## Addition (DECISIONS AB4, AB5, AB16): on an Abyss floor (RunSession.abyss_depth) no floor is the last, so every floor
-## has stairs and none a hoard; the depth goes to [method Spawner.populate] (the count and the threat cap), and every
-## hostile combatant the populate step spawned is scaled (AbyssOps.scale) before the stairs, exit and stash: the
-## scaling draws nothing, so the streams are the same as without it.
-##
-## Addition (DECISIONS WE3 to WE5, WE11): the floor count is the run's (RunSession.floor_count: a weekend daily's 3 or
-## 4, the dungeon type's otherwise), so on a weekend the stairs move to every floor but the new last one; the weekend's
-## size goes to [method Spawner.populate] (the enemy range and the extra chests) and its extra rolls to the hoard. Off
-## a weekend daily every count and every draw is the dungeon type's, as before.
+## 7. The stairs, the exit door beside the spawn on every floor (G30) and the hoard chest (its loot continues the
+##    loot:<f> and props:<f> streams after the spawner's chests). DD's stash chest on floor 0 was removed with the
+##    saves (BE phase A2).
+## Registration (and SPAWN) order is therefore: structures, enemies, loose chests, stairs, exit, hoard.
 ##
 ## Addition (DECISIONS EN5, EN6, EN16): step 8, last of all, rolls the floor's encounter on its own encounter:<f> stream
-## (EncounterRoll) and places its prop, so every stream and entity above is exactly as without encounters. A bout's
-## arena is not built here, so it never has one.
+## (EncounterRoll) and places its prop, so every stream and entity above is exactly as without encounters.
 ##
-## Addition (DECISIONS CH4 to CH6, CH15): step 9, after the encounter, rolls the floor's champion room on its own
-## champion:<f> stream (ChampionRoll) and spawns its door on a wall cell; the room stays rock until the door opens, so
-## the terrain and every entity above are exactly as without champion rooms.
+## (BE phase A2 removed DD's step 9, the champion room on its champion:<f> stream: no stream above draws for it.)
 ##
 ## Addition (DECISIONS CU26, CU31, CU69): step 10, last of all, places the floor's decoration props on its own
 ## dressing:<f> stream (Dressing), so every stream, entity and id above is exactly as without them.
 ##
 ## Addition (DECISIONS FR6 to FR8): step 11, after the dressing, places the floor's hidden traps on lanes on its own
-## trap:<f> stream (TrapRoll), only with GameConfig.traps and never in a bout, so every stream, entity and id above is
+## trap:<f> stream (TrapRoll), only with GameConfig.traps, so every stream, entity and id above is
 ## exactly as without them.
 ##
 ## Addition (DECISIONS CU30): steps 3 and 4 draw over the entries that fit the floor ([method BiomeEntry.fitting]:
@@ -58,22 +45,13 @@ extends RefCounted
 ## covering: no override); AT25's health bonus retires with the band. Without a band, steps 3 and 4 are as before.
 ##
 ## Addition (milestone 22 step 3, DECISIONS LV13, LV15, LV33; amended 2026-11-14, DECISIONS BL1, BL2): a boss's floor
-## (Bosses.level_of: a weekend's floor 9, an Abyss boss floor) is no generated floor but the boss's lair
+## (Bosses.level_of) is no generated floor but the boss's lair
 ## ([method build_lair]: BossLair's safe room and corridor under a 17 x 13 arena), holding only the boss: no
-## structure, enemy, chest, hoard chest (the boss's hoard is the floor's), encounter, champion room, decoration or
+## structure, enemy, chest, hoard chest (the boss's hoard is the floor's), encounter, decoration or
 ## trap. Every other floor is as before.
-##
-## Addition (milestone 22 step 6, DECISIONS LV26, LV27, AB5 as amended): an Abyss floor has a band (FloorBands.
-## abyss_band), so it draws its own default biome as a daily's floor does (steps 3 and 4 above, on generation:<f>: a
-## stretch's biome stream retires with the band) and its enemies are no longer scaled by the depth (the band does it);
-## its count still grows with the depth. Its boss floors (Bosses.is_boss_floor: 9, then the floor before each landing)
-## are lairs as floor 9 is (BL2), and keep their stairs, behind the boss: the descent goes on.
-##
-## Addition (DECISIONS CU72): on an Abyss floor, step 3 draws on its stretch's stream ([method _biome_stream]): the
-## first stretch's floors on "biome" as before, every later stretch on its own "biome.s<n>", so a descent takes a new
-## default biome a stretch (abyss.md's "deeper biomes"); a dungeon run keeps one biome on every floor.
 
-## Proposed: "no cell" for [method goal_cell] and [method stash_cell].
+
+## Proposed: "no cell" for [method goal_cell].
 const NO_CELL := Vector2i(-1, -1)
 
 
@@ -107,8 +85,7 @@ static func build(run: RunSession, floor_index: int) -> DungeonFloor:
 	_stamp_room_biomes(dfloor, config, run.seeds, floor_band)
 
 	var goal := goal_cell(dfloor)
-	var depth := run.abyss_depth(floor_index + 1)
-	var last := depth == null and floor_index >= floor_count - 1
+	var last := floor_index >= floor_count - 1
 	dfloor.has_stairs = not last and config.stairs_template != null and goal != NO_CELL
 	if dfloor.has_stairs:
 		dfloor.stairs = goal
@@ -120,43 +97,23 @@ static func build(run: RunSession, floor_index: int) -> DungeonFloor:
 	var props_rng := run.seeds.floor_stream(SeedService.PROPS, floor_index)
 	var default_table: SpawnTable = default_biome.spawn_table if default_biome != null else null
 	var spawn_rng := run.seeds.floor_stream(SeedService.SPAWN, floor_index)
-	Spawner.populate(run, dfloor, default_table, spawn_rng, loot_rng, depth, props_rng, run.weekend)
-	if depth != null and floor_band == FloorBands.NONE:
-		# Milestone 22 step 6 (DECISIONS LV26, AB5 as amended): with a band the depth's scaling retires.
-		_scale_enemies(run, dfloor, depth)
-	elif depth == null and floor_index > 0 and config.hp_percent_per_floor > 0 and floor_band == FloorBands.NONE:
-		# DECISIONS AT25: a dungeon run's deeper floors scale their enemies' health as the Abyss's do (AB5).
-		var deeper := AbyssDepth.new()
-		deeper.floor_number = floor_index + 1
-		deeper.hp_percent = config.hp_percent_per_floor * floor_index
-		_scale_enemies(run, dfloor, deeper)
+	Spawner.populate(run, dfloor, default_table, spawn_rng, loot_rng, props_rng)
+	if floor_index > 0 and config.hp_percent_per_floor > 0 and floor_band == FloorBands.NONE:
+		# DECISIONS AT25: a dungeon run's deeper floors scale their enemies' health.
+		_scale_enemies(dfloor, config.hp_percent_per_floor * floor_index)
 
 	if dfloor.has_stairs:
 		Spawner.spawn_on(run, dfloor, config.stairs_template, dfloor.stairs, loot_rng)
 	if config.exit_template != null:
 		Spawner.spawn_on(run, dfloor, config.exit_template, dfloor.exit, loot_rng)
 	if dfloor.has_hoard:
-		Spawner.spawn_on(run, dfloor, config.hoard_template, dfloor.hoard_cell, loot_rng, props_rng,
-				run.weekend.hoard_rolls if run.weekend != null else 0)
-	if floor_index == 0 and config.stash_template != null:
-		var stash := stash_cell(dfloor)
-		if stash == NO_CELL:
-			push_warning("FloorBuilder.build: no free cell near the spawn for the stash chest")
-		else:
-			Spawner.spawn_on(run, dfloor, config.stash_template, stash, loot_rng)
+		Spawner.spawn_on(run, dfloor, config.hoard_template, dfloor.hoard_cell, loot_rng, props_rng)
 	# DECISIONS EN5, EN6: the floor's encounter comes last, from its own stream, so nothing above moves.
 	var encounter_rules := EncounterRoll.rules_of(run)
 	if encounter_rules != null:
 		var encounter := EncounterRoll.roll(run, dfloor, run.seeds.floor_stream(SeedService.ENCOUNTER, floor_index))
 		if encounter != null:
 			EncounterRoll.place(run, dfloor, encounter)
-	# DECISIONS CH4 to CH6: the floor's champion room comes after the encounter, from its own stream; its interior and
-	# door cell stay rock, and only its door is spawned, so nothing above moves.
-	if ChampionRoll.rules_of(run) != null:
-		var room := ChampionRoll.roll(run, dfloor, run.seeds.floor_stream(SeedService.CHAMPION, floor_index),
-				default_table)
-		if room != null:
-			ChampionRoll.place(run, dfloor, room)
 	# DECISIONS CU26, CU31: the decoration props come last of all, from their own stream, so nothing above moves.
 	Dressing.place(run, dfloor, run.seeds.floor_stream(SeedService.DRESSING, floor_index))
 	# DECISIONS FR6, FR7: the traps come after the dressing, from their own stream, so nothing above moves; none without
@@ -171,16 +128,15 @@ static func build(run: RunSession, floor_index: int) -> DungeonFloor:
 ## opened as the boss's room (Bosses.open_room), the floor's default biome (as [method build] draws it, on a fresh
 ## generation:<f>: the lair draws no layout) set first, then Bosses.populate on spawn:<f> (from its start), loot:<f> and
 ## props:<f>; the boss's theme's biome then lays the whole lair (the default stays without a theme or a biome). Last,
-## the stairs (an Abyss boss floor: on the arena's north end, BossLair.STAIRS) and the exit door. Nothing else: no
-## structure, enemy, chest, hoard chest, stash, encounter, champion room, decoration or trap. No depth scaling: a boss
+## the stairs and the exit door. Nothing else: no
+## structure, enemy, chest, hoard chest, encounter, decoration or trap. No depth scaling: a boss
 ## floor has a band.
 static func build_lair(run: RunSession, floor_index: int, boss_level: int) -> DungeonFloor:
 	var config := run.config
 	var dfloor := BossLair.make_floor(floor_index)
 	var generation := run.seeds.floor_stream(SeedService.GENERATION, floor_index)
 	dfloor.biomes.append(_default_biome(run, floor_index, generation))
-	var depth := run.abyss_depth(floor_index + 1)
-	var last := depth == null and floor_index >= run.floor_count() - 1
+	var last := floor_index >= run.floor_count() - 1
 	dfloor.has_stairs = not last and config.stairs_template != null
 	if dfloor.has_stairs:
 		dfloor.stairs = BossLair.STAIRS
@@ -197,27 +153,6 @@ static func build_lair(run: RunSession, floor_index: int, boss_level: int) -> Du
 	if config.exit_template != null:
 		Spawner.spawn_on(run, dfloor, config.exit_template, dfloor.exit, loot_rng)
 	return dfloor
-
-
-## Addition (step 2, DECISIONS LV9): the default biome of floor 1 of [param game]'s daily of [param day_seed], as
-## [method build] draws it without building the floor: on a ladder (the daily type's floor_bands, under level rules)
-## the layout on generation:0 (BspGenerator, the day's floor count), then one pick over the biomes covering floor 1's
-## band on the same stream; without one, step 3's pick on a fresh "biome" stream. Null without a config.
-static func daily_biome(game: GameConfig, day_seed: int) -> BiomeDef:
-	if game == null or game.default_run == null:
-		return null
-	var config := game.default_run
-	var seeds := SeedService.new(day_seed)
-	var candidates := BiomeEntry.fitting(config.biomes, 1)
-	var rng := seeds.stream(SeedService.BIOME)
-	if game.levels != null and not config.floor_bands.is_empty() and config.generator != null:
-		var size := WeekendSize.of_daily(game, day_seed)
-		var floors := size.floor_count if size != null else maxi(1, config.floor_count)
-		rng = seeds.floor_stream(SeedService.GENERATION, 0)
-		BspGenerator.generate(config.generator, rng, 0, floors)
-		candidates = FloorBands.covering(candidates, config.floor_bands[0])
-	var entry := Weighted.pick_entry(rng, candidates) as BiomeEntry
-	return entry.biome if entry != null else null
 
 
 ## Proposed: the cell of the floor's goal, before any entity is placed: the centre of the room (never room 0) whose
@@ -250,21 +185,6 @@ static func goal_cell(dfloor: DungeonFloor) -> Vector2i:
 				best_steps = d
 				best = c
 	return best
-
-
-## Proposed: where the stash chest goes on floor 0 (DECISIONS G24, README B14: Unity silently had no stash when the
-## spawn's 8 neighbours were taken): the first cell of the widening Chebyshev rings around the spawn that is free for
-## standing (G17), holds no feature, is neither a corridor cell nor a chokepoint (it blocks: G29,
-## [method Spawner.is_choke]), and is neither the spawn, the exit, the stairs nor the hoard cell. Each ring lists the
-## 8 cells straight out from the spawn in Dir8.ALL8 order first (the
-## whole first ring, so in practice the cell north-east of the spawn, as Unity), then its other cells row-major.
-## [constant NO_CELL] when no cell qualifies.
-static func stash_cell(dfloor: DungeonFloor) -> Vector2i:
-	for r in range(1, maxi(dfloor.width, dfloor.height) + 1):
-		for c: Vector2i in _ring(dfloor.spawn, r):
-			if _stash_ok(dfloor, c):
-				return c
-	return NO_CELL
 
 
 # The DungeonFloor of [param raw]: index, size, terrain (pipeline step 2), rooms, spawn and exit.
@@ -304,11 +224,8 @@ static func _default_biome(run: RunSession, floor_index: int, generation: Seeded
 	return entry.biome if entry != null else null
 
 
-# Pipeline step 3's stream (DECISIONS CU72): "biome", or on an Abyss floor its stretch's (SeedService.
-# stretch_biome_stream: the first stretch's is "biome").
-static func _biome_stream(run: RunSession, floor_index: int) -> SeededRng:
-	if run.is_abyss():
-		return run.seeds.stretch_biome_stream(run.game.abyss.stretch_of(floor_index + 1))
+# Pipeline step 3's stream: "biome".
+static func _biome_stream(run: RunSession, _floor_index: int) -> SeededRng:
 	return run.seeds.stream(SeedService.BIOME)
 
 
@@ -376,37 +293,15 @@ static func _steps_at(dfloor: DungeonFloor, steps: PackedInt32Array, c: Vector2i
 	return steps[index] if index >= 0 else -1
 
 
-# The cells at Chebyshev distance [param r] from [param centre]: the 8 straight-out cells in Dir8.ALL8 order, then the
-# others in row-major order.
-static func _ring(centre: Vector2i, r: int) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for d: Vector2i in Dir8.ALL8:
-		cells.append(centre + d * r)
-	for y in range(centre.y - r, centre.y + r + 1):
-		for x in range(centre.x - r, centre.x + r + 1):
-			var c := Vector2i(x, y)
-			if Dir8.chebyshev(c, centre) == r and not cells.has(c):
-				cells.append(c)
-	return cells
-
-
-static func _stash_ok(dfloor: DungeonFloor, c: Vector2i) -> bool:
-	if not dfloor.is_free(c) or dfloor.is_corridor(c) or Spawner.is_choke(dfloor, c) \
-			or dfloor.occupancy.feature_at(c) != null:
-		return false
-	if c == dfloor.spawn or c == dfloor.exit:
-		return false
-	if dfloor.has_stairs and c == dfloor.stairs:
-		return false
-	return not (dfloor.has_hoard and c == dfloor.hoard_cell)
-
-
-# The Abyss's scaling (DECISIONS AB5, AB17): every living hostile combatant on [param dfloor] that is not a summon
-# (the populate step's enemies: the travellers of a descent are the party) gets the depth's health and attack bonus.
-static func _scale_enemies(run: RunSession, dfloor: DungeonFloor, depth: AbyssDepth) -> void:
-	if depth.hp_percent <= 0 and depth.attack_percent <= 0:
+# DECISIONS AT25: every living hostile combatant on [param dfloor] that is not a summon (the populate step's enemies)
+# gets [param hp_percent] more Max Health (a percent-add modifier), refilled.
+static func _scale_enemies(dfloor: DungeonFloor, hp_percent: int) -> void:
+	if hp_percent <= 0:
 		return
 	for e: Entity in dfloor.occupancy.entities():
 		if e != null and e.stats != null and e.is_alive() and not e.is_summon \
 				and e.faction == Enums.Faction.MONSTER:
-			AbyssOps.scale(e, depth, run.game)
+			if e.stats.hp.max_stat != null:
+				e.stats.hp.max_stat.add_modifier(StatModifier.new(hp_percent / 100.0, Enums.StatModType.PERCENT_ADD,
+						null))
+				e.stats.hp.refill()

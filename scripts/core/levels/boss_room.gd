@@ -4,8 +4,7 @@ extends RefCounted
 ## and named form), what it guards (its hoard) and what has happened to it. Bosses fills it while the floor is built
 ## (the room before the spawns, the draws after them); the boss points at it through Entity.boss and the floor through
 ## DungeonFloor.boss. Run state only: nothing of it is saved. Why a record of its own: the boss is no champion (no door,
-## no CH8 factors, its own hoard), but it wears the champion's powers and named forms (M36's defs), and the Abyss's
-## bosses and boss bouts (step 6) fill the same record.
+## no CH8 factors, its own hoard), but it wears the champion's powers and named forms (M36's defs).
 
 ## Addition (milestone 22 step 6): no cell (the room's centre stands for it).
 const NO_CELL := Vector2i(-1, -1)
@@ -44,8 +43,6 @@ var slain: bool = false
 var seen: bool = false
 ## Addition (milestone 22 step 6): the boss's cell when it is not the room's centre ([constant NO_CELL]: the centre).
 var cell: Vector2i = NO_CELL
-## Addition (step 6): a boss bout's boss (its room the bout's first enemy cell; no hoard, LV25).
-var bout: bool = false
 ## Addition (the user's request of 2026-11-14; DECISIONS BL3, BL4): the boss's theme (BossRules.theme_for its kind):
 ## its lair's biome, its aura's colour and its summon; null without themes.
 var theme: BossTheme = null

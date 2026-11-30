@@ -93,26 +93,11 @@ func test_the_wait_menu_row_toggles() -> void:
 	assert_false(_stage.run.is_sneaking())
 
 
-func test_in_a_bout_the_toggle_is_refused_and_the_row_disabled() -> void:
-	var rules := DB.config.colosseum
-	var card := ColosseumBoard.roll(rules, 20261119, DB.config).bout(Enums.BoutTier.NOVICE)
-	_stage = PlayStage.make_bout(tree, card)
-	await wait_frames(2)
-	var entry := _stage.ctx.hud.sidebar().hotbar().sneak_entry()
-	assert_true(bool(entry["disabled"]))
-	assert_eq(entry["hint"], Stealth.BOUT_REASON)
-	_stage.tap(KEY_S, true)
-	await wait_frames(2)
-	assert_false(_stage.run.is_sneaking())
-	assert_true(PlayStage.toast_texts().has(Stealth.BOUT_REASON), "the refusal is toasted: %s" % [
-			PlayStage.toast_texts()])
-
-
 func test_members_fade_with_the_hero() -> void:
 	var profile := RunFixture.kit_profile()
 	profile.companions.append(CompanionKit.new_record(DB.config.guild.archetype("archetype.guardian"), null, null,
 			"body.human_m", "Brannoc", 3, "m1"))
-	_stage = PlayStage.make(tree, RunFixture.SEED, false, false, false, profile, PackedStringArray(["m1"]))
+	_stage = PlayStage.make(tree, RunFixture.SEED, false, profile, PackedStringArray(["m1"]))
 	await wait_frames(2)
 	var member := _stage.run.party.members[0]
 	_stage.run.set_sneaking(true)

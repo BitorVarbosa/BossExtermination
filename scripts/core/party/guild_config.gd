@@ -58,14 +58,6 @@ extends Resource
 @export var follow_radius: int = 2
 ## Under Follow a member never chases more than this many cells from the hero (GU25).
 @export var leash: int = 6
-## The runs a member must have come on before it can marry the hero (DECISIONS MA2).
-@export var marriage_runs: int = 10
-## The spouse's wage as a percent of its wage (MA4); its bench pay and bout pay follow.
-@export var spouse_wage_percent: int = 50
-## The first wedding's fee (MA3).
-@export var wedding_fee: int = 100
-## Each of the hero's divorces multiplies the next wedding's fee by this percent (MA3, MA11).
-@export var wedding_growth_percent: int = 200
 ## Addition (DECISIONS AT20; amends GU7): the attribute points a member gets a level, spent by its focus
 ## (PointAllocator); a record whose points differ from (level − 1) × this at load is re-spread.
 @export var points_per_level: int = 2

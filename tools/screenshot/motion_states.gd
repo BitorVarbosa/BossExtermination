@@ -12,16 +12,12 @@ extends "res://tools/screenshot/light_states.gd"
 ##   refused bump: the danger ring), frame by frame.
 ## - motion_window: the Character window opening (the 4-px rise and the fade) and closing (the fade and the 2-px
 ##   sink), frame by frame round its top edge.
-## - motion_summary: a won daily's summary with new feats: the lines one by one, the counts, the stamp, the confetti,
-##   every 0.15 s of the whole canvas; then a key ends it.
-## - motion_boot: the home screen's first-boot slide of the column's buttons, every 2 frames.
-## - motion_crossfade: the main menu's cross-fade from home to Characters, every frame, at half size.
+## - motion_summary: an escaped run's summary: the lines one by one, the counts, every 0.15 s of the whole canvas; then
+##   a key ends it. (BE phase A2 removed DD's won daily's confetti and stamp, the home screen's first-boot slide and the
+##   cross-fade to character select.)
 ## - motion_banner: the floor banner's letters revealing, every 3 frames.
 
-const ShotClock := preload("res://tools/screenshot/shot_clock.gd")
 const ShotFixture := preload("res://tools/screenshot/shot_fixture.gd")
-## The crop of the menu's states: the button column, and the whole canvas at half size.
-const COLUMN := Rect2i(32, 96, 320, 380)
 ## The summary's particles' seed (the confetti and the stamp's dust repeat).
 const SUMMARY_SEED := 20261107
 
@@ -34,12 +30,8 @@ func registry() -> Array[Dictionary]:
 				"method": "s_motion_ripple"},
 		{"id": "motion_window", "about": "Motion: the Character window opening and closing (strip)",
 				"method": "s_motion_window"},
-		{"id": "motion_summary", "about": "Motion: a won daily's summary sequence with a stamp and confetti (strip)",
+		{"id": "motion_summary", "about": "Motion: an escaped run's summary sequence (strip)",
 				"method": "s_motion_summary"},
-		{"id": "motion_boot", "about": "Motion: the home screen's first-boot slide of its buttons (strip)",
-				"method": "s_motion_boot"},
-		{"id": "motion_crossfade", "about": "Motion: the main menu's cross-fade from home to Characters (strip)",
-				"method": "s_motion_crossfade"},
 		{"id": "motion_banner", "about": "Motion: the floor banner's letters revealing (strip)",
 				"method": "s_motion_banner"},
 	]
@@ -233,7 +225,7 @@ func _check_ghost(s: ShotSession, control: Control, hide: Callable) -> String:
 
 func s_motion_summary(s: ShotSession) -> String:
 	s.set_setting(Settings.PARTICLES, Settings.PARTICLES_FULL)
-	var result := _won_daily()
+	var result := _escaped_run()
 	App.last_result = result
 	var menu := await _open_menu_now(s)
 	var screen := menu.screen_node(MainMenu.SCREEN_SUMMARY) as RunSummaryScreen
@@ -245,7 +237,7 @@ func s_motion_summary(s: ShotSession) -> String:
 		screen.bursts().set_seed(SUMMARY_SEED)
 	screen.play_sequence()
 	var frames := await _record_region(s, 16, 9, Rect2i(Vector2i.ZERO, s.canvas), [3, 8, 15])
-	s.note("16 frames 0.15 s apart from the sequence's start; the stamp lands on the New feats row")
+	s.note("16 frames 0.15 s apart from the sequence's start")
 	var saved := _save_grid(s, frames, 4, "strip", 0.5)
 	# A key ends a second play at once.
 	screen.play_sequence()
@@ -255,31 +247,6 @@ func s_motion_summary(s: ShotSession) -> String:
 	if screen.is_playing():
 		return "a key did not end the sequence"
 	return saved
-
-
-func s_motion_boot(s: ShotSession) -> String:
-	var menu := await s.open_menu()
-	var home := menu.screen_node(MainMenu.SCREEN_HOME) as HomeScreen
-	if home == null:
-		return "no home screen"
-	home.slide_in_buttons()
-	var frames := await _record_region(s, 12, 2, COLUMN)
-	s.note("the column's buttons from 6 px left, 0.03 s apart (the session's first boot)")
-	return _save_grid(s, frames, 6, "strip")
-
-
-func s_motion_crossfade(s: ShotSession) -> String:
-	var menu := await s.open_menu()
-	menu.show_screen(MainMenu.SCREEN_CHARACTERS)
-	var frames := await _record_region(s, 9, 1, Rect2i(Vector2i.ZERO, s.canvas))
-	await ShotUtil.seconds(s.tree, 0.2)
-	# fix/window-close-hitch: the old screen's picture holds its last frame.
-	var characters := menu.screen_node(MainMenu.SCREEN_CHARACTERS)
-	var problem := await _check_ghost(s, characters,
-			func() -> void: menu.show_screen(MainMenu.SCREEN_HOME))
-	if not problem.is_empty():
-		return problem
-	return _save_grid(s, frames, 3, "strip", 0.5)
 
 
 func s_motion_banner(s: ShotSession) -> String:
@@ -302,8 +269,6 @@ func s_motion_banner(s: ShotSession) -> String:
 func _open_menu_now(s: ShotSession) -> MainMenu:
 	var packed := load(ShotSession.MENU_PATH) as PackedScene
 	var menu := packed.instantiate() as MainMenu
-	s.clock = ShotClock.new()
-	menu.clock = s.clock
 	menu.run_starter = func(selection: RunSelection) -> void: s.started.append(selection)
 	menu.quit_handler = func() -> void: pass
 	menu.folder_opener = func(_folder: String) -> void: pass
@@ -312,14 +277,13 @@ func _open_menu_now(s: ShotSession) -> MainMenu:
 	return menu
 
 
-# A first visit's leave of the fixture's daily with two new feats (a won daily: confetti, a stamp).
-func _won_daily() -> RunResult:
+# A leave of the fixture's run by the exit door.
+func _escaped_run() -> RunResult:
 	var result := RunResult.new()
 	result.end = Enums.RunEnd.LEFT_SAVED
 	result.saved = true
 	result.profile_name = ShotFixture.HERO
 	result.dungeon_name = "Basic Ruins"
-	result.kind = Enums.DungeonKind.DAILY
 	result.floor_count = 2
 	result.floors_reached = 2
 	result.rounds = 214
@@ -330,10 +294,7 @@ func _won_daily() -> RunResult:
 	result.end_level = 5
 	result.leave_xp = 500
 	result.run_seed = 20261023
-	result.date_text = "2026-10-23"
-	result.from_network = true
-	result.xp_multiplier = 10.0
-	result.feats = PackedStringArray(["feat.survivor", "feat.swift"])
+	result.xp_multiplier = 1.0
 	var sword := DB.item(&"it.longsword")
 	var gold := DB.item(&"item.gold")
 	result.found_items.append({"def": sword, "count": 1})

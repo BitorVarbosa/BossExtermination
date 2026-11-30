@@ -20,13 +20,13 @@ const IRONMAN_ALL := 2
 ## The headless canvases besides the default 960×540 (UI_DESIGN 2.1: the smallest and a tall one).
 const SMALL_CANVAS := Vector2i(800, 450)
 const TALL_CANVAS := Vector2i(1280, 720)
-## The quick gate's tours: their seed (offset from the base seed: a dungeon where the explorer finds the stash, fights,
+## The quick gate's tours: their seed (offset from the base seed: a dungeon where the explorer explores, fights,
 ## goes down and leaves within the cap) and round cap.
 const TOUR_SEED_OFFSET := 8655
 const TOUR_CAP := 300
 ## The soak's groups, each played once per mode (api, keys, mouse), dailies and random runs alternating: [style, kit,
 ## ironman rule, round cap, replay speed, and an optional headless canvas]. Deep descents to the last floor with a
-## leave there (twice, the second at 800×450); the stash and a leave from floor 0; reckless death runs; chores (gear,
+## leave there (twice, the second at 800×450); a leave from floor 0; reckless death runs; chores (gear,
 ## drops, books); careful wanderers that never leave and reach the cap (the escape menu's abandon, the held button for
 ## ironman); the Normal replay speed (at 1280×720).
 const SOAK_GROUPS: Array = [
@@ -96,7 +96,7 @@ static func soak(base_seed: int) -> Array[AutoplaySpec]:
 			var index := plan.size()
 			var spec: AutoplaySpec = null
 			if index % 2 == 1:
-				spec = AutoplaySpec.daily_run(DATES[index % DATES.size()], index % 4 == 1, mode, group[0])
+				spec = AutoplaySpec.dated_run(DATES[index % DATES.size()], mode, group[0])
 			else:
 				spec = AutoplaySpec.random_run(base_seed + 101 * index, mode, group[0])
 			var ironman: bool = group[2] == IRONMAN_ALL or (group[2] == IRONMAN_SOME and index % 2 == 0)
@@ -121,7 +121,7 @@ static func quick(base_seed: int) -> Array[AutoplaySpec]:
 	var plan: Array[AutoplaySpec] = []
 	plan.append(_with(AutoplaySpec.random_run(base_seed, AutoplaySpec.MODE_API, AutoplaySpec.STYLE_EXPLORER), 0,
 			AutoplaySpec.KIT_FULL, false, 160))
-	plan.append(_with(AutoplaySpec.daily_run(DATES[0], true, AutoplaySpec.MODE_KEYS, AutoplaySpec.STYLE_LEAVER), 1,
+	plan.append(_with(AutoplaySpec.dated_run(DATES[0], AutoplaySpec.MODE_KEYS, AutoplaySpec.STYLE_LEAVER), 1,
 			AutoplaySpec.KIT_VETERAN, false, 120))
 	plan.append(_with(AutoplaySpec.random_run(base_seed + 303, AutoplaySpec.MODE_MOUSE, AutoplaySpec.STYLE_RECKLESS),
 			2, AutoplaySpec.KIT_LIGHT, true, 120))
@@ -129,7 +129,7 @@ static func quick(base_seed: int) -> Array[AutoplaySpec]:
 			AutoplaySpec.KIT_FULL, false, 20)
 	normal.speed = AutoplaySpec.SPEED_NORMAL
 	plan.append(normal)
-	plan.append(_with(AutoplaySpec.daily_run(DATES[1], false, AutoplaySpec.MODE_MOUSE, AutoplaySpec.STYLE_WANDERER), 4,
+	plan.append(_with(AutoplaySpec.dated_run(DATES[1], AutoplaySpec.MODE_MOUSE, AutoplaySpec.STYLE_WANDERER), 4,
 			AutoplaySpec.KIT_FULL, true, 25))
 	for mode: StringName in [AutoplaySpec.MODE_KEYS, AutoplaySpec.MODE_MOUSE]:
 		var tour := _with(AutoplaySpec.random_run(base_seed + TOUR_SEED_OFFSET, mode, AutoplaySpec.STYLE_EXPLORER),

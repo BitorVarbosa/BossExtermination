@@ -1,9 +1,8 @@
 extends RefCounted
 ## One dungeon capture stage of the screenshot tool (tools/screenshot.tscn, M17): the real scenes/dungeon/dungeon.tscn
-## started on the fixture's daily (ShotFixture) with the hero's stored profile, the stash and SaveManager's own sink
-## (writing into the fixture's memory save), plus the few harness doors a capture needs.
+## started on the fixture's run (ShotFixture) with its hero, plus the few harness doors a capture needs.
 ##
-## Why it exists: every dungeon state starts from the same run (seed 20261023, the online daily of 2026-10-23), so the
+## Why it exists: every dungeon state starts from the same run (seed 20261023), so the
 ## pictures are comparable. States act through the game's real doors: key events for commands, the windows' open
 ## methods, PlayerInput through the keys. Only setup goes around the rules, and only through the core's own services:
 ## [method spawn] places an enemy with EntityFactory (its SPAWN is replayed like any other), [method set_hp] sets a
@@ -30,7 +29,7 @@ var results: Array[RunResult] = []
 var quits: int = 0
 
 
-## Starts the hero's daily under [param parent] at the replay speed [param speed] (0 = Instant) and plays the opening
+## Starts the hero's run under [param parent] at the replay speed [param speed] (0 = Instant) and plays the opening
 ## batch at once. Returns "" or what went wrong. Addition (the Colosseum, slice 4): [param selection] starts another
 ## run instead (a bout).
 func start(parent: Node, speed: float = 0.0, selection: RunSelection = null) -> String:
@@ -44,11 +43,8 @@ func start(parent: Node, speed: float = 0.0, selection: RunSelection = null) -> 
 	scene.end_handler = _on_ended
 	scene.quit_handler = _on_quit
 	parent.add_child(scene)
-	var profile := SaveManager.get_profile(ShotFixture.HERO)
-	if profile == null:
-		return "the hero %s is not stored" % ShotFixture.HERO
-	var chosen := selection if selection != null else ShotFixture.daily_selection()
-	scene.start_run(chosen, profile, SaveManager.stash_records(), SaveManager.run_sink(), false)
+	var chosen := selection if selection != null else ShotFixture.run_selection()
+	scene.start_run(chosen, ShotFixture.hero_profile())
 	ctx = scene.context
 	if ctx == null or ctx.run == null:
 		return "the run did not start"

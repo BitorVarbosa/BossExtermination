@@ -118,7 +118,7 @@ func _leave() -> void:
 # Every floor's encounter of the online daily of [param day_seed], one line each: kind, cell, room, the prisoner, the
 # wares and their prices, the altar's offer and its percent ("-" for a floor without one).
 static func _encounters_print(day_seed: int) -> String:
-	var fx := RunFixture.make(day_seed, null, [], Enums.DungeonKind.DAILY, true, true)
+	var fx := RunFixture.make(day_seed, null, true, RunFixture.ladder_game())
 	var lines := PackedStringArray([_floor_encounter(fx.run.current_floor)])
 	while fx.run.can_descend():
 		fx.run.descend()
@@ -174,58 +174,6 @@ func test_freeing_the_prisoner_takes_a_turn_and_removes_the_prop() -> void:
 	assert_eq(_fx.run.freed.size(), 1)
 	assert_true(Array(RunFixture.log_lines(_fx.last_batch())).has(
 			"You break Garrick's chain. 'I will not forget this. Look for me at the Guild.'"))
-
-
-func test_a_freed_prisoner_waits_as_a_grateful_applicant_after_a_saved_leave() -> void:
-	_arena_run()
-	var prop := _place(Enums.EncounterKind.PRISONER)
-	assert_true(_fx.submit(EncounterAction.new(prop.id)).accepted)
-	_leave()
-	var committed := _fx.sink.last_committed_profile()
-	assert_eq(committed.grateful.size(), 1)
-	var record := committed.grateful[0]
-	assert_eq(record.name, "Garrick")
-	assert_eq(record.archetype_id, "archetype.ranger")
-	assert_eq(record.trait_id, "trait.grateful", "EN10")
-	assert_eq(record.level, committed.level, "the hero's level as the commit writes it (EN19)")
-	assert_eq(record.uid, "grateful-%d-0" % RunFixture.SEED)
-	assert_eq(EncounterRecords.freed_in(record), "%s, floor 1" % _fx.run.config.display_name)
-	assert_true(committed.companions.is_empty(), "not signed yet (EN9)")
-	assert_eq(_fx.run.profile.grateful.size(), 1, "the working copy follows the commit")
-	var lines := _fx.results[0].encounters
-	assert_eq(lines.size(), 1)
-	assert_eq(str(lines[0]["text"]), "Freed: Garrick the Ranger waits among your applicants.")
-	assert_eq(lines[0]["tone"], &"success")
-
-
-func test_a_freed_prisoner_is_lost_without_a_saved_leave() -> void:
-	_arena_run()
-	var prop := _place(Enums.EncounterKind.PRISONER)
-	assert_true(_fx.submit(EncounterAction.new(prop.id)).accepted)
-	_fx.run.abandon()
-	var committed := _fx.sink.last_committed_profile()
-	assert_true(committed == null or committed.grateful.is_empty(), "EN8: an abandon keeps none")
-	var lines := _fx.results[0].encounters
-	assert_eq(str(lines[0]["text"]), "Garrick could not follow: the run was not saved.")
-	assert_eq(lines[0]["tone"], &"muted")
-
-
-func test_a_fourth_grateful_applicant_pushes_out_the_one_waiting_longest() -> void:
-	var guild := DB.config.guild
-	var profile := RunFixture.kit_profile()
-	for name_text: String in ["Hobb", "Edwin", "Rowan"]:
-		profile.grateful.append(CompanionKit.new_record(guild.archetype("archetype.guardian"), null,
-				_rules().prisoner_trait, "body.human_m", name_text, 3, "g-" + name_text))
-	_arena_run(profile)
-	var prop := _place(Enums.EncounterKind.PRISONER)
-	assert_true(_fx.submit(EncounterAction.new(prop.id)).accepted)
-	_leave()
-	var committed := _fx.sink.last_committed_profile()
-	assert_eq(committed.grateful.size(), 3, "grateful_max (EN8)")
-	assert_eq(committed.grateful[0].name, "Edwin")
-	assert_eq(committed.grateful[2].name, "Garrick")
-	var lines := _fx.results[0].encounters
-	assert_eq(str(lines[lines.size() - 1]["text"]), "Hobb could wait no longer.")
 
 
 # --- the merchant --------------------------------------------------------------------------------------------------
@@ -378,13 +326,3 @@ func test_an_act_makes_a_chest_s_noise() -> void:
 	_fx.run.stealth.begin_round()
 	_fx.run.stealth.note_action(_fx.run, _fx.run.player, action)
 	assert_eq(_fx.run.stealth.action_noise(_fx.run.player), DB.config.stealth.noise_open, "ST3: noise_open (EN7)")
-
-
-func test_bouts_have_no_encounter_rules() -> void:
-	_arena_run()
-	assert_not_null(EncounterRoll.rules_of(_fx.run))
-	_fx.run.selection.kind = Enums.DungeonKind.BOUT
-	_fx.run.selection.bout = BoutCard.new()
-	assert_null(EncounterRoll.rules_of(_fx.run), "never a bout (EN4)")
-	_fx.run.selection.kind = Enums.DungeonKind.RANDOM
-	_fx.run.selection.bout = null

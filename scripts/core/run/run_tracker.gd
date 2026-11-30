@@ -35,9 +35,6 @@ var cause_of_death: String = ""
 ## The last [constant RECENT_HITS] damage lines on the hero, oldest first (ARCHITECTURE §16: the death recap of the
 ## run summary, UI_DESIGN 4.20).
 var recent_hits: Array[String] = []
-## Addition (DECISIONS CO8, ARCHITECTURE §22.4): every item the party used up in a bout, oldest first, as the line the
-## clean check gives ("Sylla drank a Health Potion."). RunSession.note_used_up records them.
-var used_up: Array[String] = []
 
 # The items found and their summed counts, index-aligned with items_found and found_items.
 var _found_defs: Array[ItemDef] = []
@@ -105,31 +102,8 @@ func record_death(cause: String) -> void:
 	cause_of_death = cause
 
 
-## Addition (CO8): notes an item used up in a bout, as [param line] ("You drank a Health Potion.").
-func record_use(line: String) -> void:
-	used_up.append(line)
-
-
-## Addition (CO8): true while a bout is clean: no item used up and no member of [param party] fell or died.
-func is_clean(party: Party) -> bool:
-	return used_up.is_empty() and (party == null or (party.fallen.is_empty() and party.dead.is_empty()))
-
-
-## Addition (CO8): why the bout is not clean: the first item used up, else the first member of [param party] that
-## fell or died ("Brannoc fell."); "" while clean.
-func clean_note(party: Party) -> String:
-	if not used_up.is_empty():
-		return used_up[0]
-	if party == null:
-		return ""
-	for member: Entity in party.members:
-		if party.fallen.has(member.member_uid) or party.dead.has(member.member_uid):
-			return "%s fell." % member.display_name()
-	return ""
-
-
 ## Proposed: copies the totals into [param result]: kills, rounds, the items found (names and entries), the floors
-## reached, XP, levels, the cause of death, the recent hits and the damage taken (the contracts, GU14).
+## reached, XP, levels, the cause of death, the recent hits and the damage taken.
 func fill_result(result: RunResult) -> void:
 	result.kills = kills
 	result.rounds = rounds

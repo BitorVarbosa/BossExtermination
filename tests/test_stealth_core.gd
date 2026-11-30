@@ -28,7 +28,7 @@ func after_each() -> void:
 
 # A started fixture on [param rows] with the hero on [param hero_cell]; [param game] replaces DB.config.
 func _walled(hero_cell: Vector2i, game: GameConfig = null) -> RunFixture:
-	_fx = RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, true, game)
+	_fx = RunFixture.make(RunFixture.SEED, null, true, game)
 	_fx.arena(WALLED, hero_cell)
 	return _fx
 
@@ -146,7 +146,7 @@ func test_a_hidden_member_is_never_heard() -> void:
 	var profile := RunFixture.kit_profile()
 	profile.companions.append(CompanionKit.new_record(DB.config.guild.archetype("archetype.guardian"), null, null,
 			"body.human_m", "Brannoc", 3, "m1"))
-	_fx = RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	_fx = RunFixture.make(RunFixture.SEED, profile, false)
 	_fx.run.selection.party = PackedStringArray(["m1"])
 	_fx.opening = _fx.run.start()
 	var member := _fx.run.party.members[0]

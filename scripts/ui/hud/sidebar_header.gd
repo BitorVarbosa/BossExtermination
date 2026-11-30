@@ -1,8 +1,8 @@
 class_name SidebarHeader
 extends Control
-## Sidebar rows S1-S6 (UI_DESIGN 3.3, 5.6.6; DECISIONS S2, S6, S7, G31): the name, the level and IRONMAN badge, the
-## dungeon (with " · practice" on a revisit), floor and biome, the mode badge (daily date and multiplier, offline, or
-## the random seed, which a click copies) and gold and turn. Plain labels: names are never BBCode.
+## Sidebar rows S1-S6 (UI_DESIGN 3.3, 5.6.6; DECISIONS S7, G31): the name, the level, the dungeon, floor and biome, the
+## mode badge (the run's seed, which a click copies) and gold and turn. BE phase A2 removed DD's IRONMAN badge, the
+## practice mark of a revisit and the daily, Abyss and bout badges. Plain labels: names are never BBCode.
 ##
 ## The header is the 132×90 block at sidebar-local (8, 8); each row is a 132×15 strip at a fixed y (0, 15, 30, 45, 60,
 ## 75), so the rows keep their place at every canvas height. The level, floor and turn are the replayed picture's
@@ -30,9 +30,7 @@ var _ctx: DungeonContext = null
 var _rows: Array[Control] = []
 var _name: Label
 var _level: Label
-var _ironman: UiChip
 var _dungeon: Label
-var _practice: Label
 var _floor: Label
 # Milestone 22 step 2 (UI_DESIGN 34.4): the floor's band after its count, micro text in its top level's tone.
 var _band: Label
@@ -63,13 +61,7 @@ func _init() -> void:
 		_rows.append(row)
 	_name = _label(_rows[0], &"BodyLabel", true)
 	_level = _label(_rows[1], &"BodyLabel")
-	_ironman = UiChip.new("IRONMAN", &"BadgeIronman")
-	_ironman.visible = false
-	_rows[1].add_child(_ironman)
 	_dungeon = _label(_rows[2], &"BodyLabel", true)
-	_practice = _label(_rows[2], &"WarningLabel")
-	_practice.text = UiFormat.SEPARATOR + "practice"
-	_practice.visible = false
 	_floor = _label(_rows[3], &"BodyLabel", true)
 	_band = _label(_rows[3], &"GapLabelEven")
 	_band.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -106,21 +98,17 @@ func refresh() -> void:
 	var profile := run.profile
 	_name.text = profile.name if profile != null else ""
 	_level.text = "Level %d" % int(state["level"])
-	_ironman.visible = profile != null and profile.ironman
 	var dungeon := run.config.display_name if run.config != null and not run.config.display_name.is_empty() \
 			else "Dungeon"
 	_dungeon.text = dungeon
-	_practice.visible = HudTooltips.is_practice(run)
 	var biome := ""
 	if run.current_floor != null and not run.current_floor.biomes.is_empty() and run.current_floor.biomes[0] != null:
 		biome = run.current_floor.biomes[0].display_name
-	# UI_DESIGN 17.5: the Abyss has no last floor, so "Floor 7", never "of n".
-	var floor_text := "Floor %d" % (int(state["floor"]) + 1) if run.is_endless() \
-			else "Floor %d/%d" % [int(state["floor"]) + 1, run.floor_count()]
+	var floor_text := "Floor %d/%d" % [int(state["floor"]) + 1, run.floor_count()]
 	_floor.text = floor_text + (UiFormat.SEPARATOR + biome if not biome.is_empty() else "")
 	# DECISIONS LV11 (step 2; UI_DESIGN 34.4): "Floor 4/6 · Lv 26–30", the band in its top level's tone against the
 	# hero (the biome moves to the tooltip's title).
-	var shown_band := run.band(int(state["floor"])) if not run.is_bout() else FloorBands.NONE
+	var shown_band := run.band(int(state["floor"]))
 	_band.visible = shown_band != FloorBands.NONE
 	if _band.visible:
 		_floor.text = floor_text + UiFormat.SEPARATOR
@@ -130,15 +118,6 @@ func refresh() -> void:
 	# Milestone 20 step 4: a count-up running ends on the purse less what still flies (it reads it as it ends).
 	if not UiMotion.is_counting(_gold):
 		_set_gold(gold_target())
-	if run.is_bout():
-		# UI_DESIGN 15.5: "Colosseum" · "Veteran bout · The Pillars" · BOUT and the date · "Purse 60 · Turn 14".
-		var card := run.selection.bout
-		var rules := run.game.colosseum if run.game != null else null
-		_dungeon.text = "Colosseum"
-		_practice.visible = false
-		_floor.text = ColosseumText.bout_title(card)
-		_band.visible = false
-		_gold.text = "Purse %d" % (rules.purse_for(card) if rules != null else 0)
 	_turn.text = UiFormat.SEPARATOR + "Turn %d" % int(state["turn"])
 	_layout()
 	for row: Control in _rows:
@@ -149,7 +128,7 @@ func refresh() -> void:
 ## the purse without it.
 func hold_gold(amount: int) -> void:
 	_gold_held += maxi(amount, 0)
-	if not UiMotion.is_counting(_gold) and _ctx != null and _ctx.run != null and not _ctx.run.is_bout():
+	if not UiMotion.is_counting(_gold) and _ctx != null and _ctx.run != null:
 		_set_gold(gold_target())
 		_layout()
 
@@ -158,7 +137,7 @@ func hold_gold(amount: int) -> void:
 ## 0.8 s, QUAD out, rising ticks); a lower or equal number is shown at once.
 func land_gold(amount: int) -> void:
 	_gold_held = maxi(0, _gold_held - maxi(amount, 0))
-	if _ctx == null or _ctx.run == null or _ctx.run.is_bout():
+	if _ctx == null or _ctx.run == null:
 		return
 	var target := gold_target()
 	var from := _gold_value
@@ -210,7 +189,7 @@ func _on_gold_step(value: int) -> void:
 
 # The count ended: the row settles on the purse less what still flies (a pickup during the count included).
 func _on_gold_counted() -> void:
-	if _ctx == null or _ctx.run == null or _ctx.run.is_bout():
+	if _ctx == null or _ctx.run == null:
 		return
 	_set_gold(gold_target())
 	_layout()
@@ -262,8 +241,7 @@ func is_level_flashing() -> bool:
 
 ## Proposed addition: The label texts by row, for tests and captures: name, level, dungeon, floor, mode, gold_turn.
 func texts() -> Dictionary:
-	return {"name": _name.text, "level": _level.text, "ironman": _ironman.visible, "dungeon": _dungeon.text,
-			"practice": _practice.visible, "floor": _floor.text, "band": _band.text if _band.visible else "",
+	return {"name": _name.text, "level": _level.text, "dungeon": _dungeon.text, "floor": _floor.text, "band": _band.text if _band.visible else "",
 			"badge": _mode_badge.text, "mode": _mode_text.text,
 			"gold": _gold.text, "turn": _turn.text.trim_prefix(UiFormat.SEPARATOR)}
 
@@ -276,38 +254,10 @@ func rows() -> Array[Control]:
 func _refresh_mode(run: RunSession) -> void:
 	var selection := run.selection
 	_mode_text.theme_type_variation = &"BodyLabel"
-	if run.is_abyss():
-		# UI_DESIGN 17.5: the ABYSS chip and the record ("record 13 · new" once the descent beats it); a click copies
-		# the seed, as for a random run.
-		_mode_badge.text = "ABYSS"
-		_mode_badge.theme_type_variation = AbyssText.CHIP
-		var shown_floor := int(_shown()["floor"]) + 1
-		_mode_text.text = AbyssText.hud_record(run, shown_floor)
-		if run.record_before > 0 and shown_floor > run.record_before:
-			_mode_text.theme_type_variation = &"SuccessLabel"
-		_rows[4].mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		return
-	if run.is_bout():
-		_mode_badge.text = "BOUT"
-		_mode_badge.theme_type_variation = &"BadgeBout"
-		_mode_text.text = MarketCalendar.short_text(selection.bout.date_key)
-		_rows[4].mouse_default_cursor_shape = Control.CURSOR_ARROW
-		return
-	if selection != null and selection.kind == Enums.DungeonKind.DAILY:
-		var day := HudTooltips.date_text(selection, false)
-		if selection.from_network:
-			_mode_badge.text = "DAILY"
-			_mode_badge.theme_type_variation = &"BadgeDaily"
-		else:
-			_mode_badge.text = "OFFLINE"
-			_mode_badge.theme_type_variation = &"BadgeOffline"
-		_mode_text.text = ("%s %s" % [day, HudTooltips.multiplier_text(run)]).strip_edges()
-		_rows[4].mouse_default_cursor_shape = Control.CURSOR_ARROW
-	else:
-		_mode_badge.text = "RANDOM"
-		_mode_badge.theme_type_variation = &"BadgeRandom"
-		_mode_text.text = str(selection.run_seed) if selection != null else ""
-		_rows[4].mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_mode_badge.text = "RANDOM"
+	_mode_badge.theme_type_variation = &"BadgeRandom"
+	_mode_text.text = str(selection.run_seed) if selection != null else ""
+	_rows[4].mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 
 # Positions the parts of each row from their content sizes (whole pixels).
@@ -315,12 +265,7 @@ func _layout() -> void:
 	_fit(_name, 0, ROW_WIDTH)
 	var level_width := _text_width(_level)
 	_fit(_level, 0, level_width)
-	_ironman.size = _ironman.get_combined_minimum_size()
-	_ironman.position = Vector2(level_width + BADGE_GAP, 1)
-	var practice_width := _text_width(_practice) if _practice.visible else 0
-	_fit(_dungeon, 0, ROW_WIDTH - practice_width)
-	var dungeon_width := mini(_text_width(_dungeon), ROW_WIDTH - practice_width)
-	_fit(_practice, dungeon_width, practice_width)
+	_fit(_dungeon, 0, ROW_WIDTH)
 	if _band.visible:
 		var floor_width := mini(_text_width(_floor), ROW_WIDTH)
 		_fit(_floor, 0, floor_width)
@@ -386,8 +331,6 @@ func _on_mode_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT or _ctx == null \
 			or _ctx.run == null or _ctx.run.selection == null:
-		return
-	if _ctx.run.selection.kind == Enums.DungeonKind.DAILY:
 		return
 	DisplayServer.clipboard_set(str(_ctx.run.selection.run_seed))
 	Overlay.toast("Seed copied.", &"system")

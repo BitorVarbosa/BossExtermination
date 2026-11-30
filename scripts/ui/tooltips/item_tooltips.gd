@@ -15,11 +15,6 @@ const CONTEXT_BAG := &"bag"
 ## Proposed: A paperdoll slot (footer: take off, drag).
 const CONTEXT_EQUIPPED := &"equipped"
 
-## Proposed: A stash slot (footer: take, some).
-const CONTEXT_STASH := &"stash"
-
-## Proposed: A bag slot in the Stash tab (footer: deposit, some).
-const CONTEXT_BAG_IN_STASH := &"bag_in_stash"
 
 ## Proposed: A hotbar slot (footer: its key, drag off to remove).
 const CONTEXT_HOTBAR := &"hotbar"
@@ -60,7 +55,7 @@ static func build(def: ItemDef, run: RunSession = null, count: int = 1, context:
 	tip.placement = placement_for(context)
 	var hero: Entity = compare_with if compare_with != null else (run.player if run != null else null)
 	var stack: ItemStack = null
-	if run != null and compare_with == null and context in [CONTEXT_BAG, CONTEXT_BAG_IN_STASH, CONTEXT_HOTBAR]:
+	if run != null and compare_with == null and context in [CONTEXT_BAG, CONTEXT_HOTBAR]:
 		stack = ItemText.bag_stack(run, def, stack_uid)
 	var who := wearer_of(run, wearer)
 	_effects(tip, def, run, hero, stack, who)
@@ -70,7 +65,7 @@ static func build(def: ItemDef, run: RunSession = null, count: int = 1, context:
 			and (context != CONTEXT_KIT or not wearer.is_empty()):
 		tip.section()
 		tip.row("CAN'T EQUIP: " + refused, UiPalette.DANGER)
-	elif def.equippable() != null and stack != null and context in [CONTEXT_BAG, CONTEXT_BAG_IN_STASH, CONTEXT_HOTBAR]:
+	elif def.equippable() != null and stack != null and context in [CONTEXT_BAG, CONTEXT_HOTBAR]:
 		_if_equipped(tip, def, run, hero, stack)
 	if not def.description.is_empty():
 		tip.described(def.description)
@@ -136,8 +131,7 @@ static func subtitle(def: ItemDef, count: int = 1) -> String:
 
 ## Addition: the footer of [param context] (UI_DESIGN 5.6.1): the bag's "DOUBLE-CLICK/ENTER: EQUIP (1 TURN) ·
 ## RIGHT-CLICK: MORE · SHIFT: COMPARE" (the verb follows the default action; COMPARE only when [param compared]), the
-## paperdoll's "DOUBLE-CLICK/ENTER: TAKE OFF (1 TURN) · DRAG: MOVE", the stash's "CLICK: TAKE (FREE) · SHIFT+CLICK:
-## SOME", the bag in the Stash tab's "CLICK: DEPOSIT (FREE) · SHIFT+CLICK: SOME", the hotbar's "9: DRINK (1 TURN) ·
+## paperdoll's "DOUBLE-CLICK/ENTER: TAKE OFF (1 TURN) · DRAG: MOVE", the hotbar's "9: DRINK (1 TURN) ·
 ## DRAG OFF THE BAR: REMOVE"; none for the kit, a pile line and the comparison panel.
 static func footer(def: ItemDef, context: StringName, compared: bool = false, key_text: String = "",
 		refused: bool = false) -> String:
@@ -155,12 +149,6 @@ static func footer(def: ItemDef, context: StringName, compared: bool = false, ke
 		CONTEXT_EQUIPPED:
 			parts.append("DOUBLE-CLICK/%s: TAKE OFF (1 TURN)" % enter)
 			parts.append("DRAG: MOVE")
-		CONTEXT_STASH:
-			parts.append("CLICK: TAKE (FREE)")
-			parts.append("SHIFT+CLICK: SOME")
-		CONTEXT_BAG_IN_STASH:
-			parts.append("CLICK: DEPOSIT (FREE)")
-			parts.append("SHIFT+CLICK: SOME")
 		CONTEXT_HOTBAR:
 			var key := key_text.to_upper() if not key_text.is_empty() else "CLICK"
 			if not verb.is_empty():

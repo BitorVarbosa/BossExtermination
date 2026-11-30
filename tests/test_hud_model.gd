@@ -83,7 +83,7 @@ func test_the_prefs_survive_a_json_round_trip_and_unknown_bindings_are_dropped()
 	model.load_from(fx.run.profile, fx.run)
 	model.swap(0, 4)
 	model.assign(6, HotbarModel.KIND_ITEM, "item.scrollfireball")
-	assert_eq(model.save(fx.run.profile, false), "", "a dev run saves into the profile only")
+	model.save(fx.run.profile)
 	var list: Array = fx.run.profile.prefs[HotbarModel.PREFS_KEY]
 	assert_eq(list.size(), HotbarModel.SLOT_COUNT)
 	assert_null(list[0], "an empty slot is null")
@@ -103,27 +103,15 @@ func test_the_prefs_survive_a_json_round_trip_and_unknown_bindings_are_dropped()
 	assert_eq(typeof(again.entry(4)["kind"]), TYPE_STRING_NAME, "kinds come back as StringNames")
 
 
-func test_every_change_is_saved_at_once_to_a_stored_profile_and_never_in_a_dev_run() -> void:
+func test_every_change_is_saved_at_once_into_the_bound_profile() -> void:
 	var fx := _run()
-	var name := "HudPrefs%d" % Time.get_ticks_usec()
-	assert_eq(SaveManager.create_profile(name, "body.human_m", false), "")
-	var stored := SaveManager.get_profile(name)
 	var model := HotbarModel.new()
-	model.load_from(stored, fx.run)
-	model.bind_profile(stored, true)
+	model.load_from(fx.run.profile, fx.run)
+	model.bind_profile(fx.run.profile)
 	model.assign(3, HotbarModel.KIND_SKILL, "skill.heal")
-	var saved: Array = SaveManager.get_profile(name).prefs.get(HotbarModel.PREFS_KEY, [])
-	assert_eq(saved.size(), HotbarModel.SLOT_COUNT, "the bar reached the save file at once (S8)")
+	var saved: Array = fx.run.profile.prefs.get(HotbarModel.PREFS_KEY, [])
+	assert_eq(saved.size(), HotbarModel.SLOT_COUNT, "the bar reached the profile at once (S8; BE phase A2: no save file)")
 	assert_eq(str((saved[3] as Dictionary)["id"]), "skill.heal")
-	var dev := HotbarModel.new()
-	dev.load_from(SaveManager.get_profile(name), fx.run)
-	var working := SaveManager.get_profile(name).duplicate_deep()
-	dev.bind_profile(working, false)
-	dev.clear_slot(3)
-	assert_null((working.prefs[HotbarModel.PREFS_KEY] as Array)[3], "the working profile changes")
-	var still: Array = SaveManager.get_profile(name).prefs[HotbarModel.PREFS_KEY]
-	assert_eq(str((still[3] as Dictionary)["id"]), "skill.heal", "a dev run never writes the save")
-	assert_eq(SaveManager.delete_profile(name), "")
 
 
 func test_items_bind_by_id_count_every_stack_and_use_the_lowest_bag_slot() -> void:

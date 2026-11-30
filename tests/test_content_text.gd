@@ -58,7 +58,7 @@ const TYPE_WORDS := {
 }
 ## UI_DESIGN 5.6.7 and 8.5: what the tooltips and the log call each prop (its template's and its kind's name).
 const PROP_NAMES := {
-	&"prop.chest": "Chest", &"prop.hoard": "Hoard chest", &"prop.stash": "Stash chest", &"prop.pillar": "Pillar",
+	&"prop.chest": "Chest", &"prop.hoard": "Hoard chest", &"prop.pillar": "Pillar",
 	&"prop.stairs": "Stairs down", &"prop.exit": "Exit door", &"prop.pile": "Item pile",
 }
 
@@ -164,9 +164,7 @@ func test_descriptions_are_flavour_for_the_tooltip_templates() -> void:
 			var first := text.unicode_at(0)
 			assert_true(first >= 0x41 and first <= 0x5A, label + ": starts with a capital")
 			assert_true(text.ends_with(".") or text.ends_with("!") or text.ends_with("?"), label + ": full sentences")
-			# A feat's description is its rule ("Escape with 1 HP."), shown on the Feats tab, not tooltip flavour (AC3).
-			if not def is FeatDef:
-				assert_null(digits.search(text), label + ": no digits, the tooltips print the numbers")
+			assert_null(digits.search(text), label + ": no digits, the tooltips print the numbers")
 	assert_true(written > 150, "descriptions and lore checked: %d" % written)
 
 

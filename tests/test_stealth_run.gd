@@ -24,7 +24,7 @@ func after_each() -> void:
 
 
 func _open(width: int, height: int, hero_cell: Vector2i, game: GameConfig = null) -> RunFixture:
-	_fx = RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, true, game)
+	_fx = RunFixture.make(RunFixture.SEED, null, true, game)
 	_fx.open_arena(width, height, hero_cell)
 	_fx.run.sneak_changed.connect(func(on: bool) -> void: _sneak_events.append(on))
 	return _fx
@@ -36,7 +36,7 @@ func _party(width: int, height: int, hero_cell: Vector2i, member_cell: Vector2i)
 	var profile := RunFixture.kit_profile()
 	profile.companions.append(CompanionKit.new_record(DB.config.guild.archetype("archetype.guardian"), null, null,
 			"body.human_m", "Brannoc", 3, GUARDIAN))
-	_fx = RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	_fx = RunFixture.make(RunFixture.SEED, profile, false)
 	_fx.run.selection.party = PackedStringArray([GUARDIAN])
 	_fx.opening = _fx.run.start()
 	var run := _fx.run
@@ -49,7 +49,6 @@ func _party(width: int, height: int, hero_cell: Vector2i, member_cell: Vector2i)
 	run.registry.clear_except_all(travellers)
 	for e: Entity in travellers:
 		run.current_floor.occupancy.remove(e)
-	run.close_stash()
 	var rows: Array[String] = []
 	for y in height:
 		var row := ""
@@ -121,22 +120,6 @@ func test_sneaking_is_refused_without_the_rules() -> void:
 	assert_false(_fx.run.is_sneaking())
 	assert_eq(_fx.messages.size(), 0)
 	assert_eq(_fx.run.set_sneaking(false), "", "stopping is never refused")
-
-
-func test_sneaking_is_refused_in_a_bout() -> void:
-	var rules := DB.config.colosseum
-	var stored := RunFixture.kit_profile()
-	var selection := RunSelection.make_bout(stored.name,
-			ColosseumBoard.roll(rules, 20261119, DB.config).bout(Enums.BoutTier.NOVICE), rules)
-	selection.bout_paid = {"fee": rules.fee_of(Enums.BoutTier.NOVICE), "pay": 0, "lines": []}
-	var run := RunSession.create(DB.config, selection, stored, [])
-	run.save_sink = FakeSaveSink.new()
-	run.def_resolver = DB.get_def
-	run.start()
-	assert_true(run.is_bout())
-	assert_eq(run.set_sneaking(true), Stealth.BOUT_REASON, "ST12: nowhere to hide in the arena")
-	assert_false(run.is_sneaking())
-	run.dispose()
 
 
 func test_sneaking_lasts_across_floors() -> void:

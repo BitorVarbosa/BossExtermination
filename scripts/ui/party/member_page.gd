@@ -338,5 +338,21 @@ func _resists(e: Entity) -> void:
 		var element := entry["element"] as ElementDef
 		if value > 0.0 and element != null:
 			label.add_theme_color_override(&"font_color", UiPalette.element_text(element.id))
-		flow.add_child(MarketScreen.with_icon(label, StatIcons.of_element(element.id) if element != null else ""))
+		flow.add_child(_with_icon(label, StatIcons.of_element(element.id) if element != null else ""))
 	_column.add_child(flow)
+
+
+# [param label] behind the stat icon [param icon_name] in a GapRow (the label alone without the icon). DD's Market
+# screen held this helper (MarketScreen.with_icon) until BE phase A2 removed the Market.
+static func _with_icon(label: Label, icon_name: String) -> Control:
+	var picture := StatIcons.rect(icon_name)
+	if picture == null:
+		return label
+	var row := HBoxContainer.new()
+	row.theme_type_variation = &"GapRow"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(picture)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row

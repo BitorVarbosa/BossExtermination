@@ -1,8 +1,8 @@
 class_name PlayStage
 extends RefCounted
 ## Test helper of the play module (M15): the real scenes/dungeon/dungeon.tscn (auto_start off) under the root of a
-## 960×540 canvas (the headless root window is 64×64), started with DungeonScene.start_run on the shipped content: a
-## kit profile, a FakeSaveSink, a dev run (no run marker, no saved prefs). The run's MessageLog is a PlayRecordingLog
+## 960×540 canvas (the headless root window is 64×64), started with DungeonScene.start_run on the shipped content and a
+## kit profile (nothing is saved since BE phase A2). The run's MessageLog is a PlayRecordingLog
 ## ([member ui_log]) that the sidebar log and the Messages window show. The end of the run and quitting are recorded
 ## instead of changing scenes. [method arena] swaps the generated floor for a small one drawn as text (RunFixture.arena)
 ## and redraws the world; [method spawn] adds an entity and its view. The replay runs on a manual clock by default, so a
@@ -21,8 +21,6 @@ var ctx: DungeonContext = null
 var run: RunSession = null
 ## A RunFixture wrapping the run (arena, spawn, helpers); its own signal recordings stay empty.
 var fx: RunFixture = null
-## The save sink injected.
-var sink: FakeSaveSink = null
 ## The results the end of the run handed on, in order.
 var ended: Array[RunResult] = []
 ## How many times quitting was asked for.
@@ -34,12 +32,10 @@ var _tree: SceneTree = null
 var _old_size: Vector2i = Vector2i.ZERO
 
 
-## A started stage on [param tree]: a [param run_seed] run of the default dungeon (a daily when [param daily]) for a
-## kit profile ([param ironman]); [param instant] plays the replay at the Instant speed on the real clock. Proposed
+## A started stage on [param tree]: a [param run_seed] run of the default dungeon for a kit profile; [param instant] plays the replay at the Instant speed on the real clock. Proposed
 ## addition (slice 5): [param source] replaces the kit profile and [param party] is the run's guild party (uids).
-static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool = false, ironman: bool = false,
-		daily: bool = false, source: PlayerProfile = null, party: PackedStringArray = PackedStringArray(),
-		pet: String = "") -> PlayStage:
+static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool = false,
+		source: PlayerProfile = null, party: PackedStringArray = PackedStringArray(), pet: String = "") -> PlayStage:
 	var stage := PlayStage.new()
 	stage._tree = tree
 	stage._old_size = tree.root.size
@@ -52,14 +48,11 @@ static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool
 	tree.root.add_child(stage.scene)
 	var replay := stage.scene.get_node("%Replay") as ReplayPlayer
 	replay.manual_clock = not instant
-	var profile := source if source != null else RunFixture.kit_profile(ironman)
-	var kind := Enums.DungeonKind.DAILY if daily else Enums.DungeonKind.RANDOM
-	var selection := RunSelection.make(profile.name, DB.config.default_run.id, run_seed, kind, daily,
-			"2026-10-23" if daily else "")
+	var profile := source if source != null else RunFixture.kit_profile()
+	var selection := RunSelection.make(profile.name, DB.config.default_run.id, run_seed)
 	selection.party = party
 	selection.pet = pet
-	stage.sink = FakeSaveSink.new()
-	stage.scene.start_run(selection, profile, [], stage.sink, true)
+	stage.scene.start_run(selection, profile)
 	stage.ctx = stage.scene.context
 	stage.run = stage.ctx.run
 	stage.ui_log = PlayRecordingLog.new()
@@ -76,88 +69,6 @@ static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool
 		replay.set_animation_speed(0.0)
 	stage.fx = RunFixture.new()
 	stage.fx.run = stage.run
-	stage.fx.sink = stage.sink
-	stage.finish_replay()
-	return stage
-
-
-## Addition (the Colosseum, slice 4): a started stage on [param tree] for the bout [param card] (RunSelection.make_bout)
-## of [param source] (default: a kit profile) with the fighters [param party]; the replay as in [method make].
-static func make_bout(tree: SceneTree, card: BoutCard, source: PlayerProfile = null,
-		party: PackedStringArray = PackedStringArray(), instant: bool = false) -> PlayStage:
-	var stage := PlayStage.new()
-	stage._tree = tree
-	stage._old_size = tree.root.size
-	_set_root_size(tree, CANVAS)
-	Overlay.reset()
-	stage.scene = SCENE.instantiate() as DungeonScene
-	stage.scene.auto_start = false
-	stage.scene.end_handler = stage._on_ended
-	stage.scene.quit_handler = stage._on_quit
-	tree.root.add_child(stage.scene)
-	var replay := stage.scene.get_node("%Replay") as ReplayPlayer
-	replay.manual_clock = not instant
-	var profile := source if source != null else RunFixture.kit_profile()
-	var selection := RunSelection.make_bout(profile.name, card, DB.config.colosseum)
-	selection.party = party
-	selection.bout_paid = {"fee": DB.config.colosseum.fee_of(card.tier), "pay": 0, "lines": []}
-	stage.sink = FakeSaveSink.new()
-	stage.scene.start_run(selection, profile, [], stage.sink, true)
-	stage.ctx = stage.scene.context
-	stage.run = stage.ctx.run
-	stage.ui_log = PlayRecordingLog.new()
-	stage.ctx.messages = stage.ui_log
-	if stage.ctx.hud != null:
-		stage.ctx.hud.sidebar().log_view().bind(stage.ui_log)
-	if stage.ctx.windows != null and stage.ctx.windows.messages() != null:
-		stage.ctx.windows.messages().bind(stage.ctx)
-	if not stage.ctx.replay.event_played.is_connected(stage._on_event_played):
-		stage.ctx.replay.event_played.connect(stage._on_event_played)
-	if instant:
-		replay.set_animation_speed(0.0)
-	stage.fx = RunFixture.new()
-	stage.fx.run = stage.run
-	stage.fx.sink = stage.sink
-	stage.finish_replay()
-	return stage
-
-
-## Addition (the Abyss, slice 2): a started stage on [param tree] for an Abyss descent (RunSelection.make_abyss) with
-## [param run_seed] of [param source] (default: a kit profile) and [param party]; the replay as in [method make].
-static func make_abyss(tree: SceneTree, run_seed: int = RunFixture.SEED, source: PlayerProfile = null,
-		party: PackedStringArray = PackedStringArray(), instant: bool = false) -> PlayStage:
-	var stage := PlayStage.new()
-	stage._tree = tree
-	stage._old_size = tree.root.size
-	_set_root_size(tree, CANVAS)
-	Overlay.reset()
-	stage.scene = SCENE.instantiate() as DungeonScene
-	stage.scene.auto_start = false
-	stage.scene.end_handler = stage._on_ended
-	stage.scene.quit_handler = stage._on_quit
-	tree.root.add_child(stage.scene)
-	var replay := stage.scene.get_node("%Replay") as ReplayPlayer
-	replay.manual_clock = not instant
-	var profile := source if source != null else RunFixture.kit_profile()
-	var selection := RunSelection.make_abyss(profile.name, run_seed, DB.config.abyss, "2026-10-23")
-	selection.party = party
-	stage.sink = FakeSaveSink.new()
-	stage.scene.start_run(selection, profile, [], stage.sink, true)
-	stage.ctx = stage.scene.context
-	stage.run = stage.ctx.run
-	stage.ui_log = PlayRecordingLog.new()
-	stage.ctx.messages = stage.ui_log
-	if stage.ctx.hud != null:
-		stage.ctx.hud.sidebar().log_view().bind(stage.ui_log)
-	if stage.ctx.windows != null and stage.ctx.windows.messages() != null:
-		stage.ctx.windows.messages().bind(stage.ctx)
-	if not stage.ctx.replay.event_played.is_connected(stage._on_event_played):
-		stage.ctx.replay.event_played.connect(stage._on_event_played)
-	if instant:
-		replay.set_animation_speed(0.0)
-	stage.fx = RunFixture.new()
-	stage.fx.run = stage.run
-	stage.fx.sink = stage.sink
 	stage.finish_replay()
 	return stage
 

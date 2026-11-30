@@ -31,7 +31,7 @@ func _profile() -> PlayerProfile:
 
 
 func _party_stage() -> PlayStage:
-	return PlayStage.make(tree, RunFixture.SEED, false, false, false, _profile(),
+	return PlayStage.make(tree, RunFixture.SEED, false, _profile(),
 			PackedStringArray([GUARDIAN, RANGER]))
 
 

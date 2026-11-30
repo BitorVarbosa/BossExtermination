@@ -5,7 +5,7 @@ extends AutoplayDriver
 ## sent through Input.parse_input_event (press, a frame, release), exactly as a keyboard-only player would: move keys
 ## for steps and bump attacks, `e` with its direction prompt, `g`, `.`, `>` with the descend prompt, the digits with
 ## Tab and Enter targeting (or the Skills tab's Enter), the verb prompts (q r a w t d) with their item letters, the
-## quantity picker, the Bag, Stats and Stash tabs with their cursors and borrowed keys, the context menus by
+## quantity picker, the Bag, Stats and Skills tabs with their cursors and borrowed keys, the context menus by
 ## Shift+Enter, `<` and the leave dialog, Esc and the escape menu's abandon; and the other actions of 6.2 (rest, run,
 ## look, inspect, the map with its travel cursor, the messages, help, the danger map).
 ##
@@ -160,8 +160,6 @@ func act(intent: Dictionary) -> StringName:
 		return DONE
 	await to_world()
 	_detail = ""
-	if rebumps_open_stash(intent):
-		return await _show_open_stash(intent)
 	var kind: StringName = intent["kind"]
 	var outcome := NOTHING
 	match kind:
@@ -248,59 +246,6 @@ func _interact(cell: Vector2i) -> StringName:
 		await tap(move_action(cell - run.player.cell))
 	report.count(&"keys:e")
 	return await finish(before)
-
-
-# The bot's re-bump of the open stash chest (rebumps_open_stash): with the windows closed first (Esc), e (and the
-# direction prompt's key when a chest is in reach too) or the move key into the chest shows the Stash tab for free with
-# the keyboard (WorldInput.show_open_stash; G20, 6.1); the intent's "way" picks e (even) or the move key (odd), else a
-# seeded one. Counted "keys:stash_show" when the round stayed and the focused tab showed; a key that bumped the chest
-# instead (a turn) or showed nothing is a gap. Then the keyboard goes back to the world and the bot's turn, the bump,
-# is played by the api door (the core accepts it), so the run plays the same rounds as through the api.
-func _show_open_stash(intent: Dictionary) -> StringName:
-	var cell: Vector2i = intent["cell"]
-	var by_e := _rng.chance(0.5)
-	var way := int(intent.get("way", -1))
-	if way >= 0:
-		by_e = way % 2 == 0
-	await close_windows()
-	var before := round_index()
-	begin_watch()
-	var used := "e"
-	if by_e:
-		await tap(&"interact")
-		if alive() and ctx.world_input.is_prompting_direction():
-			report.count(&"keys:direction_prompt")
-			used = "e and the prompt's direction"
-			await tap(move_action(cell - run.player.cell))
-		report.count(&"keys:e")
-	else:
-		used = "the move key"
-		await tap(move_action(cell - run.player.cell), _rng.next_int(0, 3))
-	await until(func() -> bool: return run_over() or round_index() > before or stash_shown(before, true), 1.0)
-	end_watch()
-	if run_over():
-		return DONE
-	if round_index() > before:
-		report.gap("keys: stash_show", "%s bumped the open stash chest again (a turn) instead of showing its tab (%s)"
-				% [used, intent_text(intent)])
-		trace("GAP stash_show: %s bumped the open stash" % used)
-		return DONE
-	if stash_shown(before, true):
-		report.count(&"keys:stash_show")
-		trace("stash_show by %s %s" % [used, intent_text(intent)])
-	else:
-		var why := "%s showed no focused Stash tab (%s%s)" % [used, character_text(),
-			", refused: %s" % _refusal if not _refusal.is_empty() else ""]
-		report.gap("keys: stash_show", "%s (%s)" % [why, intent_text(intent)])
-		trace("GAP stash_show: %s" % why)
-	await to_world()
-	await clean_up()
-	if run_over():
-		return DONE
-	report.count(&"api:stash_rebump")
-	var outcome := await api_act(intent)
-	trace("%s %s -> %s (the bump, by the api door)" % [intent["kind"], intent_text(intent), outcome])
-	return outcome
 
 
 func _world_key(action: StringName) -> StringName:
@@ -722,52 +667,6 @@ func bag_move(from_slot: int, _to_slot: int) -> bool:
 	return false
 
 
-## The Stash tab: the cursor on the bag stack, Enter moves it across.
-func stash_deposit(slot: int) -> bool:
-	return await _stash_enter(SlotPayload.KIND_BAG, slot, &"stash_deposit")
-
-
-## The Stash tab: the cursor on the stash stack, Enter moves it across.
-func stash_withdraw(slot: int) -> bool:
-	return await _stash_enter(SlotPayload.KIND_STASH, slot, &"stash_withdraw")
-
-
-## The Stash tab: Shift+Enter on a bag stack, then the context menu's Deposit all (6.2 gives it no key of its own).
-func stash_deposit_all() -> bool:
-	var bag := run.player.inventory
-	var slot := -1
-	for i in bag.slots.size():
-		if bag.stack_at(i) != null:
-			slot = i
-			break
-	if slot < 0 or not await _open_tab(&"stash") or not await _stash_cursor_to(SlotPayload.KIND_BAG, slot):
-		await clean_up()
-		return false
-	var before := run.stash.stacks().size()
-	await tap(&"item_menu")
-	var ok := await _menu_choose(ItemCommands.bag_in_stash_entries(ctx, slot), "Deposit all")
-	await to_world()
-	if ok and run.stash.stacks().size() >= before:
-		report.count(&"keys:deposit_all")
-		return true
-	report.gap("keys: stash_deposit_all", "the Stash tab's context menu did not deposit all")
-	return false
-
-
-func _stash_enter(grid: StringName, slot: int, kind: StringName) -> bool:
-	var before := str(run.stash.to_records())
-	if not await _open_tab(&"stash") or not await _stash_cursor_to(grid, slot):
-		report.gap("keys: %s" % kind, "the Stash cursor did not reach the slot")
-		await clean_up()
-		return false
-	await tap(&"confirm")
-	await to_world()
-	if str(run.stash.to_records()) != before:
-		report.count(StringName("keys:%s" % kind))
-		return true
-	return false
-
-
 # --- the other actions of 6.2 -------------------------------------------------------------------------------------
 
 
@@ -1054,35 +953,23 @@ func escape_menu() -> bool:
 # --- windows ------------------------------------------------------------------------------------------------------
 
 
-# Gives the Character window's [param tab] the keyboard: its window key (I, C, S); the Stash tab by Ctrl+Tab.
+# Gives the Character window's [param tab] the keyboard: its window key (I, C, S).
 func _open_tab(tab: StringName) -> bool:
 	var window := ctx.windows.character()
-	var cycle := &"prev_tab" if _rng.chance(0.5) else &"next_tab"
 	for _i in 8:
 		if not alive():
 			return false
 		var focused := window.is_open() and ctx.router.keyboard_owner() == window
 		if focused and window.current_tab() == tab:
 			return true
-		if tab == &"stash":
-			if not window.is_stash_available():
-				trace("the Stash tab is not available (stash open %s)" % run.stash_open)
-				return false
-			if focused:
-				await tap(cycle)
-			else:
-				# From the world Tab looks at a hostile (6.2); I gives the window the keyboard (on its Bag tab).
-				await tap(&"toggle_bag")
-		else:
-			await tap(TAB_KEYS[tab])
-			if alive() and window.is_open() and ctx.router.keyboard_owner() == window and window.current_tab() == tab:
-				# 6.2 "Bag / Stats / Skills": I, C or S opened its tab with the keyboard.
-				report.count(StringName("keys:window_%s" % tab))
+		await tap(TAB_KEYS[tab])
+		if alive() and window.is_open() and ctx.router.keyboard_owner() == window and window.current_tab() == tab:
+			# 6.2 "Bag / Stats / Skills": I, C or S opened its tab with the keyboard.
+			report.count(StringName("keys:window_%s" % tab))
 	var ok := window.is_open() and ctx.router.keyboard_owner() == window and window.current_tab() == tab
 	if not ok:
-		trace("the %s tab did not take the keyboard: open %s, focused %s, tab %s, stash available %s, stash open %s"
-				% [tab, window.is_open(), ctx.router.keyboard_owner() == window, window.current_tab(),
-				window.is_stash_available(), run.stash_open])
+		trace("the %s tab did not take the keyboard: open %s, focused %s, tab %s" % [tab, window.is_open(),
+				ctx.router.keyboard_owner() == window, window.current_tab()])
 	return ok
 
 
@@ -1113,30 +1000,6 @@ func _bag_cursor_to(cell: Vector2i) -> bool:
 		var delta := cell - at
 		await tap(move_action(Vector2i(delta.x, 0) if delta.x != 0 else Vector2i(0, delta.y)))
 	return tab.cursor() == cell
-
-
-# Moves the Stash tab's cursor to [param slot] of [param grid] (KIND_STASH, KIND_BAG) with the arrow keys.
-func _stash_cursor_to(grid: StringName, slot: int) -> bool:
-	var tab := ctx.windows.character().stash_tab()
-	for _i in MAX_PRESSES:
-		var at := tab.cursor()
-		if at["grid"] == grid and int(at["index"]) == slot:
-			return true
-		var columns := StashTab.STASH_COLUMNS if grid == SlotPayload.KIND_STASH else StashTab.BAG_COLUMNS
-		var target := Vector2i(slot % columns, floori(float(slot) / columns))
-		var here_columns := StashTab.STASH_COLUMNS if at["grid"] == SlotPayload.KIND_STASH else StashTab.BAG_COLUMNS
-		var here := Vector2i(int(at["index"]) % here_columns, floori(float(at["index"]) / here_columns))
-		var direction := Vector2i.ZERO
-		if at["grid"] != grid:
-			direction = Vector2i(1, 0) if grid == SlotPayload.KIND_BAG else Vector2i(-1, 0)
-		elif here.x != target.x:
-			direction = Vector2i(signi(target.x - here.x), 0)
-		else:
-			direction = Vector2i(0, signi(target.y - here.y))
-		await tap(move_action(direction))
-	var final := tab.cursor()
-	trace("the Stash cursor stopped at %s, wanted %s %d" % [final, grid, slot])
-	return final["grid"] == grid and int(final["index"]) == slot
 
 
 # Chooses the entry of the open context menu whose text is [param text] (entries as built for it) with Up/Down and
@@ -1179,5 +1042,3 @@ static func _paperdoll_cell(slot: int) -> Vector2i:
 	if left >= 0:
 		return Vector2i(0, left)
 	return Vector2i(1, maxi(BagTab.RIGHT_COLUMN.find(slot), 0))
-
-

@@ -181,12 +181,8 @@ func test_a_grant_notifies_and_feeds_the_tracker() -> void:
 
 func test_the_multiplier_follows_the_selection() -> void:
 	var run := _fx.run
-	run.selection = RunSelection.make("Tester", &"dungeon.basicruins", 20261023, Enums.DungeonKind.DAILY, true)
-	assert_near(Experience.new(run).multiplier, 10.0, 0.0001, "an online daily (DECISIONS S6)")
-	run.selection = RunSelection.make("Tester", &"dungeon.basicruins", 20261023, Enums.DungeonKind.DAILY, false)
-	assert_near(Experience.new(run).multiplier, 1.0, 0.0001, "an offline daily")
-	run.selection = RunSelection.make("Tester", &"dungeon.basicruins", 77, Enums.DungeonKind.RANDOM, true)
-	assert_near(Experience.new(run).multiplier, 1.0, 0.0001, "a random run")
+	run.selection = RunSelection.make("Tester", &"dungeon.basicruins", 77)
+	assert_near(Experience.new(run).multiplier, 1.0, 0.0001, "a run: x1 (BE phase A2 removed DD's daily x10)")
 	run.selection = null
 
 

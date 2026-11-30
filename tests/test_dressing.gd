@@ -78,19 +78,13 @@ func test_the_run_configs_list_the_step_s_biomes() -> void:
 	var problems := PackedStringArray()
 	var rows := Reader.read("biomes.tsv", problems)
 	var dungeon := DB.config.default_run
-	var abyss := DB.config.abyss.run_config
 	for row: Dictionary in rows:
 		var id := StringName(Reader.cell(row, "id"))
 		_assert_listed(dungeon.biomes, id, Reader.cell(row, "dungeon"), 0, "the dungeon's biomes")
 		_assert_listed(dungeon.room_biomes, id, Reader.cell(row, "rooms"), 0, "the dungeon's rooms")
-		var from := int(Reader.cell(row, "min_floor")) if not Reader.cell(row, "min_floor").is_empty() else 0
-		_assert_listed(abyss.biomes, id, Reader.cell(row, "abyss"), from, "the Abyss's biomes")
-		_assert_listed(abyss.room_biomes, id, Reader.cell(row, "abyss_rooms"), from, "the Abyss's rooms")
 	assert_eq(dungeon.biomes[0].biome.id, &"biome.ruins", "the port's entries stay first (CU17)")
 	assert_eq(dungeon.biomes.size(), 3 + 14)
 	assert_eq(dungeon.room_biomes.size(), 2 + 7)
-	assert_eq(abyss.biomes.size(), 3 + 19)
-	assert_eq(abyss.room_biomes.size(), 2 + 2)
 
 
 func test_every_biome_has_its_tier_s_clutter_and_layout() -> void:
@@ -339,27 +333,6 @@ func test_clumps_grow_beside_their_seed_and_colonnades_stand_in_rows() -> void:
 	assert_true(clump_props > 0 and clumped * 10 >= clump_props * 7, ("props stand in clumps (%d of %d beside one of"
 		+ " their kind)") % [clumped, clump_props])
 	assert_true(colonnades > 0 and colonnades < 12, "about one room in two is a colonnade (%d of 12)" % colonnades)
-
-
-func test_the_abyss_s_depth_table_reads_the_biomes_of_each_floor() -> void:
-	var rules := DB.config.abyss
-	var problems := PackedStringArray()
-	var demon: EntityTemplate = null
-	for row: Dictionary in Reader.read("enemies.tsv", problems):
-		var template := DB.get_def(StringName(Reader.cell(row, "id"))) as EntityTemplate
-		if template.kind.family == &"demons":
-			demon = template
-			break
-	assert_not_null(demon)
-	assert_false(rules.kinds_at(10).has(demon), "%s lives only in the deep biomes" % demon.id)
-	assert_true(rules.kinds_at(11).has(demon), "the Hells start on floor 11")
-	assert_true(rules.kinds_at(1).has(DB.get_def(&"enemy.rat2") as EntityTemplate), "the Ruins from floor 1")
-	var kinds: Array[EntityTemplate] = []
-	for template: EntityTemplate in rules.kinds_at(400):
-		kinds.append(template)
-	kinds.sort_custom(func(a: EntityTemplate, b: EntityTemplate) -> bool: return a.xp_reward < b.xp_reward)
-	var row_before := AbyssText.depth_row(rules, 10, 7, kinds)
-	assert_false(row_before[2].contains(demon.display_name), "no deep demon joins before its biomes")
 
 
 func test_gold_piles_grow_with_their_amount() -> void:

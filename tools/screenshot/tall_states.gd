@@ -3,14 +3,12 @@ extends RefCounted
 ## UI_DESIGN 35, 36; tools/screenshot.tscn, M17): two tall bosses beside the fixture's hero, the hero standing behind a
 ## Seraph's upper half, Asmodeus as a level-50 boss in its room with its aura and glow, and the two mightiest bosses'
 ## floors under their backdrops (the Unspeakable's vortex, Ereshkigal's sky). The fixture's floor is the Ruins' (a
-## daily's floor 1): the bosses are set down by hand (Bosses.make_boss), as boss_states.gd does. Amended 2026-11-14
-## (DECISIONS BL): the mightiest two are shown in their real lairs (the Abyss's floor 39 visited as the F12 cheat
-## does: the Unspeakable's arena in Gehenna's hell tiles, Ereshkigal's in Zot's crystal), alone in their auras.
+## daily's floor 1): the bosses are set down by hand (Bosses.make_boss), as boss_states.gd does. BE phase A2
+## removed DD's lair captures of the mightiest two (the Abyss's floor 39, visited with the F12 cheat).
 
 const ShotUtil := preload("res://tools/screenshot/shot_util.gd")
 const ShotSession := preload("res://tools/screenshot/shot_session.gd")
 const ShotDungeon := preload("res://tools/screenshot/shot_dungeon.gd")
-const BossStates := preload("res://tools/screenshot/boss_states.gd")
 
 
 ## The states of this file, in capture order: [code]{id, about, method}[/code].
@@ -22,10 +20,6 @@ func registry() -> Array[Dictionary]:
 				+ "hero's legs (35.1's layers)", "method": "s_tall_behind"},
 		{"id": "tall_boss", "about": "Asmodeus as a level-50 boss in its room: the aura, the glow and the head (TB1)",
 				"method": "s_tall_boss"},
-		{"id": "tall_giygas", "about": "The Unspeakable's lair: Gehenna's tiles, the crimson vortex behind the map and "
-				+ "faintly over the floor (36.2), its aura (BL)", "method": "s_tall_giygas"},
-		{"id": "tall_cosmos", "about": "Ereshkigal's lair: Zot's crystal tiles, the starry sky behind the map and "
-				+ "faintly over the floor (36.2), its violet aura (BL)", "method": "s_tall_cosmos"},
 	]
 
 
@@ -61,16 +55,6 @@ func s_tall_behind(s: ShotSession) -> String:
 ## Asmodeus as the floor's boss, seen already (no banner).
 func s_tall_boss(s: ShotSession) -> String:
 	return await _boss_state(s, &"enemy.asmodeus")
-
-
-## The Unspeakable's lair (the Abyss's floor 39): its backdrop and Gehenna's tiles.
-func s_tall_giygas(s: ShotSession) -> String:
-	return await BossStates.lair_state(s, &"enemy.unspeakable", 39)
-
-
-## Ereshkigal's lair (the Abyss's floor 39): her backdrop and Zot's tiles.
-func s_tall_cosmos(s: ShotSession) -> String:
-	return await BossStates.lair_state(s, &"enemy.ereshkigal", 39)
 
 
 # Sets down [param kind_id] as a level-50 boss in a 5 × 5 room 3 to 4 cells from the hero, seen already, and lets the

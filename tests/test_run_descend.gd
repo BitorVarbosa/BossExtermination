@@ -118,17 +118,6 @@ func test_the_players_tick_runs_on_the_new_floor() -> void:
 	assert_true(ticked, "its number is in the tick turn on the new floor")
 
 
-func test_a_descend_closes_the_stash() -> void:
-	var run := _fx.run
-	var chest := _fx.interactable(Enums.InteractKind.STASH)
-	assert_true(_fx.submit(InteractAction.new(chest.id)).accepted, "the stash chest is beside the spawn")
-	assert_true(run.stash_open)
-	_stand_on_stairs()
-	assert_true(_fx.submit(DescendAction.new()).accepted)
-	assert_false(run.stash_open)
-	assert_eq(_fx.stash_events, [true, false] as Array[bool])
-
-
 func test_descend_is_refused_off_the_stairs_and_on_the_last_floor() -> void:
 	var refused := _fx.submit(DescendAction.new())
 	assert_false(refused.accepted)

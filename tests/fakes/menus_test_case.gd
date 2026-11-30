@@ -1,22 +1,18 @@
 class_name MenusTestCase
 extends UiTestCase
-## Shared setup of the menu tests (tests/test_menus_*.gd, M16): a memory save behind the SaveManager autoload (restored
-## to the user save afterwards), App's run state saved and restored (no scene ever changes: the menu's run starter,
-## quit handler and folder opener are recorders), queued notices cleared, a fake clock, and helpers that make stored
-## characters, open the real menu scene (App.MENU_SCENE) at a chosen canvas size and drive it as a player would (keys,
-## Alt+keys, typed text, held keys, clicks and held clicks). This file has no tests.
+## Shared setup of the menu tests (tests/test_menus_*.gd, M16): App's run state saved and restored (no scene ever
+## changes: the menu's run starter, quit handler and folder opener are recorders), queued notices cleared, and helpers
+## that open the real menu scene (App.MENU_SCENE) at a chosen canvas size and drive it as a player would (keys,
+## Alt+keys, typed text, held keys, clicks and held clicks). This file has no tests. BE phase A2 removed
+## DD's memory save, fake clock and stored characters with the saves and the dailies.
 
 ## The menu scene under test.
 const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 ## A scene path that does not exist (App never leaves the test runner).
 const MISSING_SCENE := "res://tests/__missing_scene__.tscn"
 
-## The memory save behind SaveManager during a test.
-var store: MemoryFileStore = null
 ## The menu opened by [method open_menu] (freed after each test).
 var menu: MainMenu = null
-## The fake clock the menu reads.
-var clock: MenusFakeClock = null
 ## The selections the menu asked to start, in order.
 var started: Array[RunSelection] = []
 ## How many times the menu asked to quit.
@@ -47,9 +43,6 @@ func before_each() -> void:
 	App.selection = null
 	App.last_result = null
 	App.take_notices()
-	store = MemoryFileStore.new()
-	SaveManager.use_store(store)
-	clock = MenusFakeClock.new()
 	started.clear()
 	quits = 0
 	opened_folders = PackedStringArray()
@@ -64,7 +57,6 @@ func after_each() -> void:
 	App.dungeon_scene_path = _saved_dungeon
 	App.menu_scene_path = _saved_menu_path
 	App.take_notices()
-	SaveManager.use_store(UserFileStore.new(SaveManager.SAVE_DIR))
 	await super()
 	if _saved_window != Vector2i.ZERO:
 		tree.root.size = _saved_window
@@ -72,7 +64,7 @@ func after_each() -> void:
 	tree.root.content_scale_size = _saved_canvas
 
 
-## Opens the real menu scene on a canvas of [param canvas] (the root window's size at factor 1) with the fake clock.
+## Opens the real menu scene on a canvas of [param canvas] (the root window's size at factor 1).
 ## A menu this test opened before is freed first: only [member menu] is freed after the test, and a second menu left
 ## in the tree kept taking Esc from every later test file (docs/status/test_gate.md).
 func open_menu(canvas: Vector2i = Vector2i(960, 540)) -> MainMenu:
@@ -82,7 +74,6 @@ func open_menu(canvas: Vector2i = Vector2i(960, 540)) -> MainMenu:
 	set_canvas(canvas)
 	await wait_frames(1)
 	menu = (load(MENU_SCENE) as PackedScene).instantiate() as MainMenu
-	menu.clock = clock
 	menu.run_starter = func(selection: RunSelection) -> void: started.append(selection)
 	menu.quit_handler = func() -> void: quits += 1
 	menu.folder_opener = func(folder: String) -> void: opened_folders.append(folder)
@@ -91,38 +82,9 @@ func open_menu(canvas: Vector2i = Vector2i(960, 540)) -> MainMenu:
 	return menu
 
 
-## Stores a character made by SaveManager.create_profile (the kit granted), then gives it [param level], the dungeon
-## ids in [param visited], [param dailies] completed dailies (the last on [param last_daily]) and the UTC unix time
-## [param last_played] of its last run (0 = never played).
-func make_profile(profile_name: String, body_id: StringName = &"body.human_f", ironman: bool = false,
-		level: int = 1, visited: Array[String] = [], dailies: int = 0, last_daily: String = "",
-		last_played: int = 0) -> PlayerProfile:
-	assert_eq(SaveManager.create_profile(profile_name, body_id, ironman), "", "created " + profile_name)
-	var profile := SaveManager.get_profile(profile_name)
-	profile.level = level
-	for id: String in visited:
-		profile.visited.append(id)
-	assert_eq(SaveManager.commit_run(profile, SaveManager.stash_records()), "")
-	if dailies > 0 or last_played > 0:
-		var record := PlayerProfile.default_record()
-		record["dailies_completed"] = dailies
-		record["last_daily"] = last_daily
-		record["last_played"] = last_played
-		var service := SaveService.new(store)
-		service.reload()
-		assert_eq(service.save_record(profile_name, record), "")
-		SaveManager.reload()
-	return SaveManager.get_profile(profile_name)
-
-
-## The daily id of the fake clock's date ("dungeon.basicruins#20261023", "@offline" when [param online] is false).
-func daily_id(online: bool = true) -> String:
-	return MenuText.daily_id(DB.config.default_run.id, clock.current_date(), online)
-
-
-## The home screen of the open menu.
-func home() -> HomeScreen:
-	return menu.screen_node(MainMenu.SCREEN_HOME) as HomeScreen
+## The home screen of the open menu (StartScreen since BE phase A2).
+func home() -> StartScreen:
+	return menu.screen_node(MainMenu.SCREEN_HOME) as StartScreen
 
 
 ## The focus owner of the root viewport.

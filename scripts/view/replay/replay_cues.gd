@@ -39,8 +39,6 @@ const CONDITION_SHIELD := &"shield"
 
 ## A party loss of at least this fraction of the maximum in one hit plays the hurt voice (UI_DESIGN 32.2).
 const HURT_FRACTION := 0.10
-## In a Colosseum bout the crowd gasps when the hero falls under this fraction of their health.
-const NEAR_DEATH_FRACTION := 0.25
 
 ## The cue of the landing of a blink (the TELEPORT's second half).
 const BLINK_IN := &"blink_in"
@@ -48,8 +46,6 @@ const BLINK_IN := &"blink_in"
 const ARROW_HIT := &"arrow_hit"
 ## The cue of a descent (the floor change's fade to void).
 const STAIRS_DOWN := &"stairs_down"
-## The cue of a landing in the Abyss (every 5th floor).
-const ABYSS_WHISPER := &"abyss_whisper"
 ## The jingle of the stairs or the exit coming into view for the first time on a floor.
 const FLOOR_CLEAR := &"jingle_floor_clear"
 ## The jingle of the hero's level-up (it stands in for the interface's level_up, silent by the user's pick).
@@ -141,10 +137,6 @@ class Facts:
 	var interact: int = Enums.InteractKind.NONE
 	## HP: the fraction of its maximum the subject lost in this event (negative for a heal).
 	var hp_loss: float = 0.0
-	## The run is a Colosseum bout.
-	var bout: bool = false
-	## HP: the hero just fell under [constant NEAR_DEATH_FRACTION] of their health.
-	var near_death: bool = false
 
 
 ## The cues [param ev] plays, in order (a crit layers [code]hit_crit[/code] on the hit), given [param facts]; empty
@@ -159,10 +151,7 @@ static func cues_for(ev: VisualEvent, facts: Facts) -> Array[StringName]:
 			if f.hero and not BeatCompiler.is_forced_move(ev):
 				out.append(STEPS.get(f.floor_family, STEPS[FLOOR_STONE]))
 		Enums.VisualKind.LUNGE:
-			if ev.tag == VisualEvent.BUMP_TAG:
-				if f.interact == Enums.InteractKind.STASH:
-					out.append(&"stash_open")
-			else:
+			if ev.tag != VisualEvent.BUMP_TAG:
 				out.append(SWINGS.get(ev.weapon_class, SWINGS[&""]))
 		Enums.VisualKind.PROJECTILE:
 			match ev.weapon_class:
@@ -198,13 +187,9 @@ static func cues_for(ev: VisualEvent, facts: Facts) -> Array[StringName]:
 		Enums.VisualKind.HP:
 			if f.party and f.hp_loss >= HURT_FRACTION:
 				out.append(&"hurt_hero" if f.hero else &"hurt_ally")
-			if f.bout and f.near_death:
-				out.append(&"crowd_gasp")
 		Enums.VisualKind.DEATH:
 			# Milestone 22 step 3 (DECISIONS LV15): a boss dies with its own sound.
 			out.append(BOSS_DEATH if ev.boss else DEATHS.get(ev.body, DEATHS[&""]))
-			if f.bout and not f.party:
-				out.append(&"crowd_cheer")
 		Enums.VisualKind.POPUP:
 			var cue := _popup_cue(ev, f)
 			if cue != &"":
@@ -213,16 +198,10 @@ static func cues_for(ev: VisualEvent, facts: Facts) -> Array[StringName]:
 			match f.interact:
 				Enums.InteractKind.CHEST:
 					out.append(&"chest_open")
-				Enums.InteractKind.STASH:
-					out.append(&"stash_open")
-				Enums.InteractKind.CHAMPION_DOOR:
-					out.append(&"door_open")
 		Enums.VisualKind.LOG:
 			# Milestone 22 step 3 (UI_DESIGN 34.4): the boss's first sight roars as a champion's room does.
 			if ev.boss:
 				out.append(&"champion_roar")
-		Enums.VisualKind.TERRAIN:
-			out.append(&"champion_roar")
 		Enums.VisualKind.PICKUP:
 			if f.item_kind == ITEM_GOLD:
 				out.append(&"pickup_gold_big" if f.gold >= BIG_GOLD else &"pickup_gold_small")

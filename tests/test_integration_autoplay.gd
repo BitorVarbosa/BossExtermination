@@ -12,9 +12,8 @@ extends TestCase
 ## slot and its menus, travel by a click or the minimap, the In-view row's look, or the arrow keys' aim, so Appendix
 ## B 11's gate could not catch a regression there): each door's ways to wait and to travel, its look at the nearest
 ## enemy and the keyboard's first aim are played here by real events, a tour plays every duty, and the quick gate's
-## coverage check (AutoplayCoverage) names every row of 6.2 a door never played. Wave 5, round 3: the bot's re-bump of
-## the open stash is the game's free show of its tab in the keys and mouse doors (it used to be a false "interact: no
-## round resolved" gap that failed the quick gate), and the mouse's look at the nearest enemy never leaves look mode by
+## coverage check (AutoplayCoverage) names every row of 6.2 a door never played. Wave 5, round 3 (BE phase A2 removed the
+## open stash's free show): the mouse's look at the nearest enemy never leaves look mode by
 ## a click that acts (the hero on the exit door opened the leave dialog, and the next click hit its scrim).
 
 var _stage: PlayStage = null
@@ -235,63 +234,6 @@ func test_each_door_looks_at_the_nearest_enemy() -> void:
 		_driver = null
 
 
-## The bot's second use of the open stash chest (RunPlayBot's "stash_rebump", an InteractAction while the session is
-## open): the keys (e with the direction prompt, as a chest is in reach too; the move key) and the mouse (a click) show
-## the Stash tab for free (WorldInput.show_open_stash: no round, the window focused only for a key), counted as
-## "<door>:stash_show", and the bot's turn, the bump, is then played by the api door: exactly one round each, no gap.
-## Before the fix each door waited for a round the free show never resolves and recorded "interact: no round resolved".
-func test_each_door_shows_the_open_stash_for_free_then_bumps_through_the_api() -> void:
-	_stage.open_arena(9, 7, Vector2i(4, 3))
-	var stash := _stage.spawn(&"prop.stash", Vector2i(5, 3))
-	var chest := _stage.spawn(&"prop.chest", Vector2i(3, 3))
-	var opener := AutoplayDriver.new()
-	_bind(opener, AutoplaySpec.MODE_API)
-	var bump := opener.intent_of(InteractAction.new(stash.id))
-	assert_false(_stage.run.stash_open, "no session yet")
-	assert_false(opener.rebumps_open_stash(bump), "the first bump opens the session: a turn in every door")
-	var opened: StringName = await opener.act(bump)
-	assert_eq(opened, AutoplayDriver.DONE, "the first bump resolved")
-	assert_true(await opener.settle(5.0), "at rest")
-	if not is_instance_valid(_stage.scene):
-		return
-	assert_true(_stage.run.stash_open, "the session is open (G24)")
-	assert_true(opener.rebumps_open_stash(opener.intent_of(InteractAction.new(stash.id))), "a second bump re-bumps it")
-	assert_false(opener.rebumps_open_stash(opener.intent_of(InteractAction.new(chest.id))), "a chest is no re-bump")
-	opener.teardown()
-	_driver = null
-	var plays: Array[Array] = [[AutoplaySpec.MODE_KEYS, 0], [AutoplaySpec.MODE_KEYS, 1], [AutoplaySpec.MODE_MOUSE, -1]]
-	for play: Array in plays:
-		var mode: StringName = play[0]
-		var way: int = play[1]
-		var label := "%s way %d" % [mode, way]
-		var driver := _door(mode)
-		var report := _bind(driver, mode)
-		var intent := driver.intent_of(InteractAction.new(stash.id))
-		intent["way"] = way
-		assert_true(driver.rebumps_open_stash(intent), "%s: a re-bump of the open stash" % label)
-		var rounds := _stage.round_index()
-		var outcome: StringName = await driver.act(intent)
-		if not is_instance_valid(_stage.scene):
-			return
-		assert_eq(outcome, AutoplayDriver.DONE, "%s: the bot's turn resolved" % label)
-		assert_eq(_stage.round_index(), rounds + 1, "%s: one round, the api's bump; the free show took none" % label)
-		assert_true(report.gaps.is_empty(), "%s: no gap (gaps %s)" % [label, report.gaps])
-		var shown := StringName("%s:stash_show" % mode)
-		assert_eq(int(report.tally.get(shown, 0)), 1, "%s: %s counted (tally %s)" % [label, shown, report.tally_text()])
-		assert_eq(int(report.tally.get(&"api:stash_rebump", 0)), 1, "%s: the bump went through the api door" % label)
-		assert_eq(int(report.tally.get(StringName("%s:interact" % mode), 0)), 0,
-				"%s: not played as an interact that must resolve a round" % label)
-		if mode == AutoplaySpec.MODE_KEYS and way == 0:
-			assert_eq(int(report.tally.get(&"keys:direction_prompt", 0)), 1, "e asked for a direction (the chest)")
-		assert_true(_stage.run.stash_open, "%s: the session goes on" % label)
-		assert_true(chest.is_alive() and _stage.run.registry.get_entity(chest.id) != null, "%s: the chest stays shut"
-				% label)
-		assert_true(await driver.settle(5.0), "%s: at rest" % label)
-		assert_true(driver.issues.is_empty(), "%s: no problem seen: %s" % [label, driver.issues])
-		driver.teardown()
-		_driver = null
-
-
 ## The mouse's look at the nearest enemy (6.2: a click on its In-view row) ends look mode with a click on the hero's own
 ## cell, which acts when a pile, the stairs or the exit door lies there (6.5: pick up, go down, the leave dialog). On
 ## such a cell the extra waits (no click, no look mode, nothing used up) and is played once the hero is on plain floor.
@@ -486,7 +428,6 @@ func _bind(driver: AutoplayDriver, mode: StringName) -> AutoplayReport:
 	stage.scene = _stage.scene
 	stage.ctx = _stage.ctx
 	stage.run = _stage.run
-	stage.sink = _stage.sink
 	driver.setup(spec, stage, report, tree)
 	_driver = driver
 	return report

@@ -29,14 +29,8 @@
 [ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="27_xmowr"]
 [ext_resource type="Resource" path="res://data/guild/guild_config.tres" id="28_guild"]
 [ext_resource type="Resource" path="res://data/market/market_rules.tres" id="29_market"]
-[ext_resource type="Resource" path="res://data/colosseum/colosseum_rules.tres" id="30_colosseum"]
-[ext_resource type="Resource" path="res://data/abyss/abyss_rules.tres" id="31_abyss"]
-[ext_resource type="Resource" path="res://data/hall/hall_rules.tres" id="32_hall"]
 [ext_resource type="Resource" path="res://data/smith/smith_rules.tres" id="33_smith"]
-[ext_resource type="Resource" path="res://data/library/library_rules.tres" id="34_library"]
-[ext_resource type="Resource" path="res://data/feats/feats_rules.tres" id="35_feats"]
 [ext_resource type="Resource" path="res://data/stealth/stealth_rules.tres" id="36_stealth"]
-[ext_resource type="Resource" path="res://data/weekend/weekend_rules.tres" id="37_weekend"]
 [ext_resource type="Resource" path="res://data/pets/pets_rules.tres" id="38_pets"]
 [ext_resource type="Resource" path="res://data/encounters/encounters_rules.tres" id="39_encounters"]
 [ext_resource type="Resource" path="res://data/champions/champions_rules.tres" id="40_champions"]
@@ -104,14 +98,8 @@ stat_gold_find = ExtResource("51_gold")
 element_physical = ExtResource("13_ogo5g")
 guild = ExtResource("28_guild")
 market = ExtResource("29_market")
-colosseum = ExtResource("30_colosseum")
-abyss = ExtResource("31_abyss")
-hall = ExtResource("32_hall")
 smith = ExtResource("33_smith")
-library = ExtResource("34_library")
-feats = ExtResource("35_feats")
 stealth = ExtResource("36_stealth")
-weekend = ExtResource("37_weekend")
 pets = ExtResource("38_pets")
 encounters = ExtResource("39_encounters")
 champions = ExtResource("40_champions")

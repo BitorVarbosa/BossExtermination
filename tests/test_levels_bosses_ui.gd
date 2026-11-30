@@ -29,7 +29,8 @@ func after_each() -> void:
 
 
 func _daily(day_seed: int) -> RunFixture:
-	_fx = RunFixture.make(day_seed, null, [], Enums.DungeonKind.DAILY, true)
+	# BE phase A2: DD's weekend dailies had nine floors; the ladder game keeps that size for their seeds.
+	_fx = RunFixture.make(day_seed, null, true, RunFixture.ladder_game(null, RunFixture.daily_floors(day_seed)))
 	return _fx
 
 
@@ -71,29 +72,6 @@ func test_the_descent_dialog_names_the_boss() -> void:
 	var plain := {"floor": 4, "band": Vector2i(26, 30), "recommended": Vector2i(26, 30), "party": []}
 	assert_eq(RunDialogs.descent_title(plain), "Floor 4 · Levels 26 to 30")
 	assert_eq(str(RunDialogs.descent_lines(plain, 0, 0, false)[0]["text"]), "Recommended for a party of levels 26 to 30.")
-
-
-func test_the_daily_card_s_ninth_cell_and_the_weekend_line() -> void:
-	var size := WeekendSize.of_daily(DB.config, SATURDAY)
-	var model := DailyLadder.model(DB.config, null, size)
-	assert_eq(int(model["boss_floor"]), 9)
-	assert_eq(int(model["boss_level"]), 50)
-	var tones: Array[int] = model["tones"]
-	assert_eq(tones[8], Levels.tone(50 - 1, DB.config.levels), "the cell's tone is the boss's level's")
-	var ladder := DailyLadder.new()
-	_nodes.append(ladder)
-	Engine.get_main_loop().root.add_child(ladder)
-	ladder.show_ladder(model["bands"], model["tones"], 1, 9, 50)
-	assert_eq(ladder.texts()[8], "9 · 50 BOSS")
-	assert_eq(ladder.texts()[7], "8 · 42–46")
-	var weekday := DailyLadder.model(DB.config, null, null)
-	assert_eq(int(weekday["boss_floor"]), 0, "a weekday has no boss")
-	var extra := WeekendText.extra_floor_lines(size, DB.config.default_run)
-	assert_eq(str(extra[2]["text"]), "Floor 9: Boss level 50")
-	var without := DB.config.duplicate() as GameConfig
-	without.bosses = null
-	extra = WeekendText.extra_floor_lines(size, DB.config.default_run, without)
-	assert_eq(str(extra[2]["text"]), "Floor 9: Level 45–48", "no boss rules: its band")
 
 
 func test_the_floor_banner_on_floor_nine_and_the_boss_s_banner() -> void:

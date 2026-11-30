@@ -66,8 +66,6 @@ var messages: MessageLog = null
 ## Proposed: The one-time tips (the HUD's node).
 var tips: Tips = null
 
-## Proposed: A dev run (dungeon.tscn played alone): nothing is saved, no run marker, hotbar edits are not persisted.
-var dev_run: bool = false
 
 ## Addition (milestone 20 step 6): how many refusals [method reject] has shown, so a click can tell whether what it
 ## asked for was refused at once (its ripple turns danger red, UI_DESIGN 32.7).

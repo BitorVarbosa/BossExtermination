@@ -246,15 +246,6 @@ static func open(id: int) -> VisualEvent:
 	return _make(Enums.VisualKind.OPEN, id)
 
 
-## Addition (DECISIONS CH11; ARCHITECTURE §33.5): TERRAIN: the champion room behind the door [param id], on
-## [param door_cell], was carved; the view redraws the current floor's terrain and fog (the whole floor: the floor
-## itself holds the new terrain).
-static func terrain(id: int, door_cell: Vector2i) -> VisualEvent:
-	var ev := _make(Enums.VisualKind.TERRAIN, id)
-	ev.to = door_cell
-	return ev
-
-
 ## PICKUP: entity [param id] picked up [param pickup_count] items shown with [param icon] and [param label]
 ## (fly-to-bag feedback; the label is "Scroll of Frost", "Health Potion ×2" or "+3 Gold", UI_DESIGN 8.3). Proposed
 ## optional parameters: [param source_id] is the pile or chest they came from ([member target_id]), [param item_id]

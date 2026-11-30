@@ -27,7 +27,8 @@ func _rules() -> LevelRules:
 
 
 func _daily(day_seed: int, source: PlayerProfile = null) -> RunFixture:
-	_fx = RunFixture.make(day_seed, source, [], Enums.DungeonKind.DAILY, true)
+	# BE phase A2: DD's weekend dailies had nine floors; the ladder game keeps that size for their seeds.
+	_fx = RunFixture.make(day_seed, source, true, RunFixture.ladder_game(null, RunFixture.daily_floors(day_seed)))
 	return _fx
 
 
@@ -67,23 +68,6 @@ func test_the_shipped_ladder_holds_lv7_s_bands_and_the_retired_caps() -> void:
 	assert_true(config.bands_by_party, "its random runs follow the party (LV12)")
 	assert_eq(config.threat_cap(1), -1, "the threat caps retired (CU5 as amended)")
 	assert_eq(config.hp_percent_per_floor, 0, "the floors' health bonus retired (AT25 as amended)")
-
-
-func test_weekends_have_nine_floors_and_no_extras() -> void:
-	var rules := DB.config.weekend
-	assert_eq(rules.saturday_floors, 9)
-	assert_eq(rules.sunday_floors, 9)
-	for day: int in [SATURDAY, SUNDAY]:
-		var size := WeekendSize.of_daily(DB.config, day)
-		assert_not_null(size, "%d is a weekend" % day)
-		assert_eq(size.floor_count, 9)
-		assert_eq(size.base_floors, 6)
-		assert_eq(size.extra_enemies, 0, "the extra enemies retired (LV8)")
-		assert_eq(size.extra_chests, 0, "the extra chests retired")
-		assert_eq(size.hoard_rolls, 0, "the hoard's extra rolls retired")
-		assert_eq(size.leave_bonus(9), 0, "the per-floor leave bonus retired into the bands (LV13)")
-		assert_near(size.factor(), 1.5, 0.0001, "the contracts' factor stays: 9 ÷ 6 (WE7 as amended)")
-	assert_null(WeekendSize.of_daily(DB.config, WEEKDAY))
 
 
 func test_a_weekday_daily_climbs_six_bands_and_a_weekend_nine() -> void:
@@ -217,14 +201,6 @@ func test_each_floor_draws_its_own_biome_among_those_covering_its_band() -> void
 	assert_true(distinct.size() > 3, "the floors draw their own biomes (LV9): %d" % distinct.size())
 
 
-func test_the_menu_s_daily_biome_is_floor_one_s() -> void:
-	for day: int in [WEEKDAY, SATURDAY]:
-		_daily(day)
-		assert_eq(FloorBuilder.daily_biome(DB.config, day), _fx.run.current_floor.biomes[0], "day %d" % day)
-		_fx.dispose()
-		_fx = null
-
-
 func test_every_band_has_a_covering_biome_and_every_listed_biome_covers_a_band() -> void:
 	var config := DB.config.default_run
 	for band: Vector2i in config.floor_bands:
@@ -338,26 +314,6 @@ func test_leave_and_descent_xp_follow_the_deepest_band() -> void:
 	assert_eq(_fx.run.descent_xp_of(0), 15, "floor 1's band: today's 15")
 	assert_eq(_fx.run.descent_xp_of(1), roundi(15.0 * pow(1.06, 6)))
 	assert_eq(_fx.run.descent_xp_of(5), roundi(15.0 * pow(1.06, 36)))
-	assert_near(_fx.run.contract_factor(), 1.0, 0.0001, "floor 1 pays the contracts' own rewards")
-
-
-func test_contracts_pay_at_any_leave_by_the_deepest_band() -> void:
-	var contract := ContractDef.new()
-	contract.goal = &"kills"
-	contract.amount = 5
-	contract.reward = 30
-	var result := RunResult.new()
-	result.kills = 6
-	result.floors_reached = 1
-	result.floor_count = 6
-	assert_true(ContractBoard.met(contract, result), "the last floor is no longer needed (GU14 as amended)")
-	result.kills = 4
-	assert_false(ContractBoard.met(contract, result), "the count still holds")
-	assert_eq(ContractBoard.reward_of(contract), 30)
-	assert_eq(ContractBoard.reward_of(contract, null, 1.0), 30)
-	assert_eq(ContractBoard.reward_of(contract, null, 2.5), 75, "the band's factor")
-	var weekend := WeekendSize.of_daily(DB.config, SATURDAY)
-	assert_eq(ContractBoard.reward_of(contract, weekend, 2.5), ceili(75 * 1.5), "then the weekend's factor")
 
 
 # --- champions -----------------------------------------------------------------------------------------------------
@@ -381,22 +337,19 @@ func test_champions_stand_twelve_levels_above_their_band() -> void:
 	# (40 at the first pass's 2.5).
 	assert_eq(champions.gold_at(17, rules), 121, "floor 1's champion: 8 level-17 kills of gold")
 	assert_true(champions.gold_at(53, rules) > champions.gold_at(33, rules), "the hoard grows with the level")
-	var rooms := 0
-	for dfloor: DungeonFloor in _all_floors(run):
-		var room := dfloor.champion
-		if room == null:
-			continue
-		rooms += 1
-		assert_eq(room.level, run.band(dfloor.index).y + 12)
-		assert_eq(Champions.level_of(run, room), room.level)
-		assert_eq(room.gold, champions.gold_at(room.level, rules))
-		assert_eq(room.powers.size(), champions.power_count(dfloor.index))
-		dfloor.carve(room.cells())
-		var champion := Champions.make_champion(run, dfloor, room)
-		assert_not_null(champion)
-		assert_eq(champion.level, room.level, "it spawns at its room's level")
+	# BE phase A2 removed the floors' champion rooms: a champion record of floor 3 spawns at its level.
+	var dfloor := FloorBuilder.build(run, 2)
+	var room := ChampionRoom.new()
+	room.floor_index = 2
+	room.level = ChampionRoll.level_for(run, 2)
+	room.template = DB.get_def(&"enemy.ogre2") as EntityTemplate
+	room.interior = Rect2i(dfloor.spawn - Vector2i(1, 1), Vector2i(3, 3))
+	assert_eq(Champions.level_of(run, room), room.level)
+	var champion := Champions.make_champion(run, dfloor, room)
+	assert_not_null(champion)
+	if champion != null:
+		assert_eq(champion.level, room.level, "it spawns at its record's level")
 		assert_eq(champion.rank, room.template.rank, "with its kind's rank")
-	assert_true(rooms > 0, "nine floors roll at least one champion room")
 
 
 func test_the_champion_pool_reads_levels_and_raises_kinds_past_their_range() -> void:
@@ -417,7 +370,7 @@ func test_the_champion_pool_reads_levels_and_raises_kinds_past_their_range() -> 
 
 
 func test_without_level_rules_nothing_has_a_band() -> void:
-	_fx = RunFixture.make(WEEKDAY, null, [], Enums.DungeonKind.DAILY, true, true, RunFixture.level_free())
+	_fx = RunFixture.make(WEEKDAY, null, true, RunFixture.ladder_game(RunFixture.level_free()))
 	assert_eq(_fx.run.band(), FloorBands.NONE)
 	assert_eq(ChampionRoll.level_for(_fx.run, 0), 0)
 	assert_true(_fx.run.descent_info().is_empty())
@@ -438,17 +391,3 @@ func test_the_level_curve_is_base_1000() -> void:
 		total += curve.xp_for_next(level)
 		if to_level.has(level + 1):
 			assert_near(float(total), float(to_level[level + 1]), 2.0, "XP to reach level %d (LV5)" % (level + 1))
-
-
-func test_a_hero_s_first_daily_marks_the_exit_hint_once() -> void:
-	_daily(WEEKDAY)
-	assert_true(_fx.run.exit_hint_due, "a hero's first daily")
-	assert_true(bool(_fx.run.profile.prefs.get(SaveDocument.EXIT_HINT_PREF, false)), "the working copy's pref")
-	var seen := RunFixture.kit_profile()
-	seen.prefs[SaveDocument.EXIT_HINT_PREF] = true
-	_fx.dispose()
-	_daily(WEEKDAY, seen)
-	assert_false(_fx.run.exit_hint_due, "never again for that hero")
-	_fx.dispose()
-	_fx = RunFixture.make(55)
-	assert_false(_fx.run.exit_hint_due, "a random run shows none")

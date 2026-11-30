@@ -2,8 +2,9 @@ extends Node
 ## The screenshot tool (ARCHITECTURE §13, M17; root of tools/screenshot.tscn): deterministic windowed captures of the
 ## game's screens and states for visual review and for the wave-5 audit. Every state builds its picture from the real
 ## scenes (the boot, the main menu, the dungeon) through their public APIs and real input events, on a fixed world
-## (tools/screenshot/shot_fixture.gd: a memory save, the online daily of 2026-10-23, a fixed menu clock), then the
-## frame is saved as <out>/<state>_<W>x<H>.png, W×H being the canvas size (the image itself has the window's pixels;
+## (tools/screenshot/shot_fixture.gd: a fixed hero and seed; BE phase A2 removed DD's save fixture, menu clock and
+## the menu, Guild, Market, Colosseum, Abyss, Library, graveyard, ladder, gear, modes, tuning and milestone-21
+## states), then the frame is saved as <out>/<state>_<W>x<H>.png, W×H being the canvas size (the image itself has the window's pixels;
 ## --native saves the canvas pixels).
 ##
 ## Usage (windowed only: rendering is needed; through tools/dev/godot_locked.sh from Git Bash):
@@ -20,7 +21,7 @@ extends Node
 ##
 ## Determinism: a scratch settings file (user://screenshot_settings.cfg: defaults, project key bindings, tips off,
 ## screen shake off, particles off; the torch flicker, the glints and the logo's shine held still through
-## UiMotion.motion_held, milestone 20 step 5), the fixture's save and clock, fixed seeds, the Instant replay speed
+## UiMotion.motion_held, milestone 20 step 5), the fixture's hero, fixed seeds, the Instant replay speed
 ## except where motion is the subject, carets that do not blink, and captures taken at the same phase of the UI's
 ## blink cycle. Motion states
 ## (floating texts, the level-up beat, the death darkening) are timed from the replay's events, so they can differ by
@@ -28,17 +29,7 @@ extends Node
 
 const ShotUtil := preload("res://tools/screenshot/shot_util.gd")
 const ShotSession := preload("res://tools/screenshot/shot_session.gd")
-const MenuStates := preload("res://tools/screenshot/menu_states.gd")
 const DungeonStates := preload("res://tools/screenshot/dungeon_states.gd")
-const GuildStates := preload("res://tools/screenshot/guild_states.gd")
-const MarketStates := preload("res://tools/screenshot/market_states.gd")
-## The Colosseum's states (added with its slice 3).
-const ColosseumStates := preload("res://tools/screenshot/colosseum_states.gd")
-## The Abyss's states (added with its slice 2).
-const AbyssStates := preload("res://tools/screenshot/abyss_states.gd")
-const LibraryStates := preload("res://tools/screenshot/library_states.gd")
-## The graveyard's states (added with milestone 15's slice 2).
-const GraveyardStates := preload("res://tools/screenshot/graveyard_states.gd")
 ## The hit feel's motion strips (milestone 20 step 3); run them with --fixed-fps 60.
 const FeelStates := preload("res://tools/screenshot/feel_states.gd")
 ## The particles' motion strips and the budget's performance check (milestone 20 step 4).
@@ -47,23 +38,12 @@ const BurstStates := preload("res://tools/screenshot/burst_states.gd")
 const LightStates := preload("res://tools/screenshot/light_states.gd")
 ## The cursor's and the UI motion's strips (milestone 20 step 6); run them with --fixed-fps 60.
 const MotionStates := preload("res://tools/screenshot/motion_states.gd")
-## The tuning's scenes at real speed, recorded with Movie Maker (milestone 20 step 8), and the busy scene's
-## performance check.
-const TuneStates := preload("res://tools/screenshot/tune_states.gd")
-## Milestone 21's strips (step 1: the springs, `springs_*`); run them with --fixed-fps 60.
-const Juice2States := preload("res://tools/screenshot/juice2_states.gd")
 ## Milestone 22's states (step 1, levels: UI_DESIGN 34.12).
 const LevelsStates := preload("res://tools/screenshot/levels_states.gd")
-## Milestone 22 step 2's ladder states (UI_DESIGN 34.12).
-const LadderStates := preload("res://tools/screenshot/ladder_states.gd")
 ## Milestone 22 step 3's boss states (UI_DESIGN 34.12).
 const BossStates := preload("res://tools/screenshot/boss_states.gd")
-## Milestone 22 step 4's gear states (UI_DESIGN 34.12).
-const GearStates := preload("res://tools/screenshot/gear_states.gd")
 ## Milestone 22 step 5's spell states (UI_DESIGN 34.12).
 const SpellStates := preload("res://tools/screenshot/spell_states.gd")
-## Milestone 22 step 6's states (the Colosseum's difficulty and boss bouts, the Abyss's ladder).
-const ModesStates := preload("res://tools/screenshot/modes_states.gd")
 ## Milestone 23's states (tall monsters, UI_DESIGN 35).
 const TallStates := preload("res://tools/screenshot/tall_states.gd")
 ## The scratch settings file the tool runs on (deleted at the end).
@@ -133,11 +113,8 @@ func _ready() -> void:
 ## The registry of every state: [code]{id, about, owner, method}[/code], menus first, in capture order.
 static func registry() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for holder: Object in [MenuStates.new(), GuildStates.new(), MarketStates.new(), ColosseumStates.new(),
-			AbyssStates.new(), LibraryStates.new(), GraveyardStates.new(), DungeonStates.new(), FeelStates.new(),
-			BurstStates.new(), LightStates.new(), MotionStates.new(), TuneStates.new(), Juice2States.new(),
-			LevelsStates.new(), LadderStates.new(), BossStates.new(), GearStates.new(), SpellStates.new(),
-			ModesStates.new(), TallStates.new()]:
+	for holder: Object in [DungeonStates.new(), FeelStates.new(), BurstStates.new(), LightStates.new(),
+			MotionStates.new(), LevelsStates.new(), BossStates.new(), SpellStates.new(), TallStates.new()]:
 		for entry: Dictionary in holder.call(&"registry"):
 			var item := entry.duplicate()
 			item["owner"] = holder
@@ -371,7 +348,6 @@ func _setup_window(options: Dictionary) -> void:
 
 func _teardown_world() -> void:
 	UiMotion.motion_held = false
-	SaveManager.use_store(UserFileStore.new(SaveManager.SAVE_DIR))
 	App.menu_scene_path = _old_menu_path
 	App.dungeon_scene_path = _old_dungeon_path
 	if FileAccess.file_exists(SETTINGS_FILE):

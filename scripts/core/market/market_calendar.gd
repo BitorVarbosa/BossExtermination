@@ -1,7 +1,7 @@
 class_name MarketCalendar
 extends RefCounted
-## The Market's calendar (DECISIONS MK4, MK5, MK11; ARCHITECTURE §21.4): dates are yyyymmdd ints, DailySeed's form,
-## so a market date is also the daily seed of its day. Pure arithmetic on the proleptic Gregorian calendar (the
+## The Market's calendar (DECISIONS MK4, MK5, MK11; ARCHITECTURE §21.4): dates are yyyymmdd ints (DD's daily
+## seed form; the dailies were removed in BE phase A2). Pure arithmetic on the proleptic Gregorian calendar (the
 ## days-from-civil algorithm), because the core never reads a clock: reservations count market days, the alchemist
 ## keeps weekdays and the screens print "Thu 19 Nov". Never instantiated.
 
@@ -46,7 +46,7 @@ static func from_day_number(n: int) -> int:
 	var m := mp + (3 if mp < 10 else -9)
 	if m <= 2:
 		y += 1
-	return DailySeed.from_date(y, m, d)
+	return y * 10000 + m * 100 + d
 
 
 ## [param date_key] moved by [param days] (negative goes back).

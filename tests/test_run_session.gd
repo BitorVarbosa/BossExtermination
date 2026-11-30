@@ -1,7 +1,6 @@
 extends TestCase
 ## RunSession creation and start (M10 run; ARCHITECTURE §7.1, §16): the services, the working copy, the opening batch,
-## the player built from the profile by PlayerBuilder (DECISIONS S2, C5, C6 of README), the stash built from the
-## shared records, the central HP, MANA and CONDITIONS feedback, and dispose().
+## the player built from the profile by PlayerBuilder (DECISIONS S2, C5, C6 of README), the central HP, MANA and CONDITIONS feedback, and dispose().
 
 var _fx: RunFixture
 
@@ -58,9 +57,9 @@ func test_the_field_of_view_is_computed_at_start() -> void:
 	assert_true(run.current_floor.is_visible(run.player.cell), "the player sees its own cell")
 	assert_true(run.current_floor.is_explored(run.player.cell))
 	assert_true(run.player.seen, "Entity.seen is set by apply_view")
-	var stash_chest := _fx.interactable(Enums.InteractKind.STASH)
-	assert_not_null(stash_chest, "floor 0 has the stash chest")
-	assert_true(stash_chest.seen, "the stash chest beside the spawn is seen at once")
+	var exit_door := _fx.interactable(Enums.InteractKind.EXIT)
+	assert_not_null(exit_door, "floor 0 has the exit door")
+	assert_true(exit_door.seen, "the exit door beside the spawn is seen at once (BE phase A2: no stash chest)")
 	var visible_count := 0
 	for y in run.current_floor.height:
 		for x in run.current_floor.width:
@@ -121,13 +120,12 @@ func test_unknown_ids_are_kept_in_the_profile() -> void:
 	assert_true(_fx.run.profile.known_skills.has("skill.guard"))
 	assert_true(_fx.stored.unknown.is_empty() and _fx.stored.known_skills.has("skill.removed"),
 		"the stored profile is untouched")
-	# A first-visit leave writes them back unchanged.
+	# A leave keeps them on the hero unchanged.
 	_fx.teleport_player(_fx.run.current_floor.exit)
 	assert_eq(_fx.run.request_leave(), "")
 	assert_true(_fx.run.confirm_leave().ok)
-	var committed := _fx.sink.last_committed_profile()
-	assert_eq(committed.unknown.size(), 3, "the commit keeps the unknown records")
-	assert_false(committed.known_skills.has("skill.removed"))
+	assert_eq(_fx.run.profile.unknown.size(), 3, "the hero keeps the unknown records")
+	assert_false(_fx.run.profile.known_skills.has("skill.removed"))
 
 
 func test_equipment_is_restored_without_a_bag_round_trip() -> void:
@@ -161,49 +159,25 @@ func test_gear_that_cannot_be_worn_goes_to_the_bag_or_is_kept() -> void:
 		"the record is kept, never destroyed (G21)")
 
 
-func test_the_stash_is_built_from_the_records() -> void:
-	var records := [{"slot": 0, "item": "item.gold", "count": 12}, {"slot": 3, "item": "it.removed", "count": 1},
-		{"slot": 7, "item": "it.dagger", "count": 1}]
-	_fx = RunFixture.make(RunFixture.SEED, null, records)
-	var stash := _fx.run.stash
-	assert_eq(stash.capacity, DB.config.limits.stash_slots)
-	assert_eq(stash.stack_at(0).def.id, &"item.gold")
-	assert_eq(stash.stack_at(0).count, 12)
-	assert_eq(stash.stack_at(7).def.id, &"it.dagger")
-	assert_null(stash.stack_at(3), "an unknown id is not placed")
-	var commit := _fx.run.stash_commit_records()
-	assert_true(commit.has({"slot": 3, "item": "it.removed", "count": 1}), "but written back with a commit (S1)")
-	assert_eq(commit.size(), 3)
-
-
 func test_create_resolves_the_selection() -> void:
-	_fx = RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, false)
-	assert_eq(_fx.run.dungeon_id, "dungeon.basicruins#12345")
+	_fx = RunFixture.make(RunFixture.SEED, null, false)
 	assert_near(_fx.run.experience.multiplier, 1.0)
 	assert_eq(_fx.run.config, DB.config.default_run)
 	assert_eq(_fx.run.stored_profile_name, RunFixture.PROFILE_NAME)
 	_fx.run.profile.level = 9
 	assert_eq(_fx.stored.level, 1, "the run plays a deep copy")
-	_fx.dispose()
-	_fx = RunFixture.make(20261023, null, [], Enums.DungeonKind.DAILY, true, false)
-	assert_eq(_fx.run.dungeon_id, "dungeon.basicruins#20261023")
-	assert_near(_fx.run.experience.multiplier, 10.0, 0.0001, "online daily x10")
-	_fx.dispose()
-	_fx = RunFixture.make(20261023, null, [], Enums.DungeonKind.DAILY, false, false)
-	assert_eq(_fx.run.dungeon_id, "dungeon.basicruins#20261023@offline", "an offline daily has its own id (S6)")
-	assert_near(_fx.run.experience.multiplier, 1.0, 0.0001, "offline daily x1")
 
 
 func test_an_unknown_dungeon_plays_the_default_run() -> void:
-	var selection := RunSelection.make("Tester", &"dungeon.nowhere", 7, Enums.DungeonKind.RANDOM)
-	var run := RunSession.create(DB.config, selection, RunFixture.kit_profile(), [])
+	var selection := RunSelection.make("Tester", &"dungeon.nowhere", 7)
+	var run := RunSession.create(DB.config, selection, RunFixture.kit_profile())
 	assert_eq(run.config, DB.config.default_run)
 	run.dispose()
 
 
 func test_create_without_content_is_refused() -> void:
 	expect_errors(1)
-	assert_null(RunSession.create(null, RunSelection.new(), PlayerProfile.new(), []))
+	assert_null(RunSession.create(null, RunSelection.new(), PlayerProfile.new()))
 
 
 func test_start_twice_is_refused() -> void:
@@ -215,7 +189,7 @@ func test_start_twice_is_refused() -> void:
 
 
 func test_submit_before_start_is_rejected() -> void:
-	_fx = RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, false)
+	_fx = RunFixture.make(RunFixture.SEED, null, false)
 	var result := _fx.run.submit(WaitAction.new())
 	assert_false(result.accepted)
 	assert_eq(result.reason, TurnSystem.UNABLE_REASON)

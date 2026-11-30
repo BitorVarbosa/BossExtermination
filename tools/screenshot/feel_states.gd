@@ -40,7 +40,6 @@ func registry() -> Array[Dictionary]:
 		{"id": "feel_low_hp", "about": "Hit feel: the hero under a quarter of its health (the vignette breathing with "
 				+ "the heartbeat)", "method": "s_feel_low_hp"},
 		{"id": "feel_chest", "about": "Hit feel: the hero bumps a chest open (the lid's pop)", "method": "s_feel_chest"},
-		{"id": "feel_door", "about": "Hit feel: a champion's door opens (1-px shake)", "method": "s_feel_door"},
 		{"id": "feel_stairs", "about": "Hit feel: going down the stairs (the hero sinks and dissolves, then the curtain)",
 				"method": "s_feel_stairs"},
 		{"id": "feel_reduce_flashing", "about": "Hit feel with Reduce flashing: the kill's danger outline, a static band "
@@ -125,21 +124,6 @@ func s_feel_chest(s: ShotSession) -> String:
 	var action := d.move_action_toward(chest.cell)
 	await ShotUtil.press_action(s.tree, action)
 	var frames := await _record(s, 24, chest.cell)
-	return _save_strip(s, frames)
-
-
-func s_feel_door(s: ShotSession) -> String:
-	var d := await _start(s)
-	if d == null:
-		return s.failure
-	var cells := d.free_cells(1, 1)
-	if cells.is_empty():
-		return "no free cell beside the hero"
-	var door := await d.spawn(&"prop.champion_door", cells[0])
-	if door == null:
-		return "no champion door"
-	d.ctx.replay.play(_batch(d.hero().id, [VisualEvent.open(door.id)]))
-	var frames := await _record(s, 12, door.cell)
 	return _save_strip(s, frames)
 
 

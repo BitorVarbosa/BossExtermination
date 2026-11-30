@@ -7,7 +7,7 @@ extends RefCounted
 ## (AutoplayChecker after every round and whenever the replay caught up; engine messages; soft-locks: input must
 ## return after every command; a bot that keeps repeating a command nothing accepts). The run ends by death, by the
 ## exit door's leave dialog, or by the escape menu's abandon at the round cap; then the end transition must hand on a
-## RunResult whose numbers agree with the run, and the save sink must show exactly that ending.
+## RunResult whose numbers agree with the run (BE phase A2: nothing is saved, so DD's save sink checks went).
 
 ## Commands in a row that resolve nothing before the run is stopped as stuck.
 const STUCK_LIMIT := 6
@@ -56,7 +56,7 @@ func play() -> AutoplayReport:
 	driver.setup(_spec, stage, _report, _tree)
 	var bot := configure_bot(_spec, stage.run)
 	var chores := AutoplayChores.new(_spec)
-	stage.run.run_ended.connect(_on_run_ended.bind(stage.run, stage.sink))
+	stage.run.run_ended.connect(_on_run_ended.bind(stage.run))
 	var settle_limit := SETTLE_INSTANT if _spec.speed == AutoplaySpec.SPEED_INSTANT else SETTLE_NORMAL
 	var orphans_start := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	var floor_seen := stage.run.floor_index
@@ -93,7 +93,7 @@ func play() -> AutoplayReport:
 				checker.add("%d orphan nodes on floor %d (%d at the start)" % [orphans, floor_seen + 1, orphans_start])
 		if driver.round_index() >= _spec.max_rounds:
 			_report.count(&"cap_abandon")
-			_snapshot(stage.run, stage.sink)
+			_snapshot(stage.run)
 			if not await driver.abandon():
 				checker.add("the escape menu's abandon did not end the run")
 			break
@@ -113,7 +113,7 @@ func play() -> AutoplayReport:
 		if bot.wants_to_leave(stage.run):
 			var stay_first := not stayed and _spec.run_seed % 2 == 0
 			stayed = true
-			_snapshot(stage.run, stage.sink)
+			_snapshot(stage.run)
 			if not await driver.leave(stay_first):
 				checker.add("the leave dialog did not end the run on the exit door")
 				break
@@ -173,7 +173,6 @@ static func configure_bot(spec: AutoplaySpec, run: RunSession) -> RunPlayBot:
 			bot.leave_after = 40
 		AutoplaySpec.STYLE_RECKLESS:
 			bot.reckless = true
-			bot.use_stash = false
 			bot.descend_after = 30
 		AutoplaySpec.STYLE_CHORES:
 			bot.leave_floor = last
@@ -258,7 +257,7 @@ func _far_action(driver: AutoplayDriver, bot: RunPlayBot, tally_before: Dictiona
 		_report.count(&"far_descend" if outcome == AutoplayDriver.DONE else &"far_descend_none")
 		return _played(driver, before, outcome)
 	if _grew(bot, tally_before, &"to_exit") and rng.chance(0.3):
-		_snapshot(run, stage.sink)
+		_snapshot(run)
 		var left := await driver.leave_far()
 		_report.count(&"far_leave" if left else &"far_leave_none")
 		return _played(driver, before, AutoplayDriver.DONE if left else AutoplayDriver.NOTHING)
@@ -341,7 +340,7 @@ func _finish(stage: AutoplayStage, checker: AutoplayChecker, driver: AutoplayDri
 	_end_result = null
 
 
-# The RunResult handed on must be the run's own, with numbers that agree with the run; the sink must show the ending.
+# The RunResult handed on must be the run's own, with numbers that agree with the run and the ending's facts.
 func _check_result(stage: AutoplayStage, checker: AutoplayChecker) -> void:
 	if _end_result == null:
 		return
@@ -370,47 +369,35 @@ func _check_result(stage: AutoplayStage, checker: AutoplayChecker) -> void:
 	if result.end_level - result.start_level != result.levels_gained:
 		mismatches.append("levels %d -> %d but %d gained" % [result.start_level, result.end_level,
 			result.levels_gained])
-	if result.run_seed != _spec.run_seed or result.date_text != (_spec.date if _spec.daily else ""):
-		mismatches.append("seed %d date '%s'" % [result.run_seed, result.date_text])
+	if result.run_seed != _spec.run_seed:
+		mismatches.append("seed %d" % result.run_seed)
 	if not mismatches.is_empty():
 		checker.add("the result disagrees with the run: %s" % ", ".join(mismatches))
-	var sink := stage.sink
-	var commits := int(_end_facts.get("commits", sink.commit_count()))
-	var deletes := int(_end_facts.get("deletes", sink.deletes.size()))
 	match result.end:
 		Enums.RunEnd.LEFT_SAVED:
-			if commits != 1 or not result.saved or result.leave_xp <= 0:
-				checker.add("a saved leave with %d commits, saved %s, leave XP %d" % [commits, result.saved,
-					result.leave_xp])
-		Enums.RunEnd.DIED, Enums.RunEnd.ABANDONED:
-			if result.end == Enums.RunEnd.DIED and result.cause_of_death.is_empty():
+			if not result.saved or result.leave_xp <= 0:
+				checker.add("a leave with saved %s, leave XP %d" % [result.saved, result.leave_xp])
+		Enums.RunEnd.DIED:
+			if result.cause_of_death.is_empty():
 				checker.add("a death without its cause")
-			if commits != 0:
-				checker.add("a %s committed the save" % _report.outcome)
-			if _spec.ironman != (deletes == 1) or _spec.ironman != result.profile_deleted:
-				checker.add("an %s %s: %d deletions, profile_deleted %s" % ["ironman" if _spec.ironman else "normal",
-					_report.outcome, deletes, result.profile_deleted])
 	if stage.quits != 0:
 		checker.add("quitting was asked %d times" % stage.quits)
 
 
 # The run as it ended. DungeonScene finishes an abandon or an unsaved leave inside run_ended itself (it disposes the
 # run before this later listener runs: reported to M15), so those keep the snapshot taken right before the command.
-func _on_run_ended(result: RunResult, run: RunSession, sink: FakeSaveSink) -> void:
+func _on_run_ended(result: RunResult, run: RunSession) -> void:
 	_end_result = result
 	if run.turns != null and run.registry != null:
-		_snapshot(run, sink)
+		_snapshot(run)
 	_end_facts["end"] = run.end_kind
-	_end_facts["commits"] = sink.commit_count()
-	_end_facts["deletes"] = sink.deletes.size()
 
 
 # The facts the end is checked against and the state hashed into the checksum (RunFixture.state_text).
-func _snapshot(run: RunSession, sink: FakeSaveSink) -> void:
+func _snapshot(run: RunSession) -> void:
 	_end_state = RunFixture.state_text(run)
 	_end_facts = {"end": run.end_kind, "rounds": run.turns.round_index, "floors": run.floor_index + 1,
-		"kills": run.tracker.kills, "floor_count": run.floor_count(), "commits": sink.commit_count(),
-		"deletes": sink.deletes.size()}
+		"kills": run.tracker.kills, "floor_count": run.floor_count()}
 
 
 # --- helpers ------------------------------------------------------------------------------------------------------

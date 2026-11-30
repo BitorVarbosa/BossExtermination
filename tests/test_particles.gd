@@ -491,7 +491,7 @@ func test_the_gold_row_shows_the_true_value_after_the_coins_land() -> void:
 	assert_eq(header.texts()["gold"], "Gold %d" % _stage.run.purse())
 
 
-func test_a_save_mid_flight_writes_the_true_value() -> void:
+func test_a_leave_mid_flight_banks_the_true_value() -> void:
 	Settings.set_value(Settings.PARTICLES, Settings.PARTICLES_FULL)
 	var gold := DB.item(&"item.gold")
 	_pile_stage([ItemStack.new(gold, 30)] as Array[ItemStack], true)
@@ -506,11 +506,9 @@ func test_a_save_mid_flight_writes_the_true_value() -> void:
 	assert_eq(_stage.run.request_leave(), "")
 	var outcome := _stage.run.confirm_leave()
 	assert_true(outcome.ok, outcome.error)
-	assert_false(_stage.sink.commits.is_empty(), "the leave saved")
-	if _stage.sink.commits.is_empty():
-		return
-	var saved: PlayerProfile = _stage.sink.commits[_stage.sink.commits.size() - 1]["profile"]
-	assert_true(saved.gold >= treasury + before + 30, "the save holds the purse with the flying gold (%d)" % saved.gold)
+	# BE phase A2: nothing is saved; the leave banks the purse into the hero's treasury.
+	var saved := _stage.run.profile
+	assert_true(saved.gold >= treasury + before + 30, "the treasury holds the purse with the flying gold (%d)" % saved.gold)
 
 
 func test_xp_orbs_fill_the_bar_when_they_land() -> void:

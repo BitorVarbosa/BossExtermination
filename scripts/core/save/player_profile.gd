@@ -1,10 +1,13 @@
 class_name PlayerProfile
 extends RefCounted
-## One saved character, mirroring a profile object of save.json (ARCHITECTURE §12; saving_menus spec §2.1): identity,
-## progression, bag and equipment records, learned skills, visited dungeons, preferences and the play record, every
-## definition stored by its id. A run plays a duplicate_deep() copy; the stored profile changes only through a commit
-## (DECISIONS S3), a prefs save (S8) or a play-record update. Records whose ids no longer resolve stay in
-## [member unknown] (S1).
+## The hero a run is built from (ARCHITECTURE §12; saving_menus spec §2.1): identity, progression, bag and equipment
+## records, learned skills, preferences and the play record, every definition stored by its id. A run plays a
+## duplicate_deep() copy. Records whose ids no longer resolve stay in [member unknown] (S1).
+##
+## BE phase A2: nothing is saved any more (DD's SaveService, SaveDocument and profiles are gone): a profile is built in
+## memory (App.dev_profile) and dropped with the run. Its dictionary form (to_dict, from_dict) remains for
+## duplicate_deep. The visited dungeons and the Market, Colosseum, Abyss, guild hall, smith and feats records were
+## removed with their features; B2 replaces this class with HeroState.
 ##
 ## [method from_dict] never fails: a missing or mistyped key takes its default, JSON numbers (floats in Godot) become
 ## ints, counters are clamped to their valid range, and free-form values ([member prefs], [member unknown], extra
@@ -44,16 +47,12 @@ var bag: Array[Dictionary] = []
 var equipment: Array[Dictionary] = []
 ## Ids of the learned skills in learn order (skills granted by gear are not stored).
 var known_skills: Array[String] = []
-## Dungeon ids this profile committed (DungeonId.make): the first-visit gate (DECISIONS S3).
-var visited: Array[String] = []
 ## Preferences saved outside the run commit (DECISIONS S8), e.g.
-## [code]{"hotbar": [{"kind": "skill", "id": "skill.fireball"}, null, ...]}[/code]; empty = defaults. Only
-## SaveManager.save_prefs changes the stored copy; a run commit keeps it.
+## [code]{"hotbar": [{"kind": "skill", "id": "skill.fireball"}, null, ...]}[/code]; empty = defaults.
 var prefs: Dictionary = {}
 ## Play record: [code]{"runs": int, "deaths": int, "dailies_completed": int, "last_daily": String,
 ## "last_played": int}[/code] ([code]last_played[/code]: UTC unix seconds of the last finished run, 0 = never played;
-## the character list is sorted by it, UI_DESIGN 4.4). Only the play-record update at the end of a run
-## (SaveManager.record_run) changes the stored copy; a run commit keeps it.
+## the character list is sorted by it, UI_DESIGN 4.4).
 var record: Dictionary = default_record()
 ## Proposed addition (schema version 2, DECISIONS GU2): the treasury, the profile's gold as a counter (never a bag
 ## item). A saved leave banks the run's purse into it; the payday and the Guild's fees spend it.
@@ -69,30 +68,6 @@ var party_last: Array[String] = []
 var guild: Dictionary = {}
 ## Proposed addition (schema version 2, GU18, phase 2): ledger entries, the newest last (the last 20 kept).
 var ledger: Array[Dictionary] = []
-## Addition (DECISIONS MK14, ARCHITECTURE §21.6): the profile's Market (MarketState's keys: the last market date,
-## today's purchases, sales and buyback list, the reservations, the ledger's running totals); empty until the first
-## Market visit. Absent from older saves, which read it as empty, so the schema version stays 2.
-var market: Dictionary = {}
-## Addition (DECISIONS CO15, ARCHITECTURE §22.6): the profile's Colosseum record (ColosseumState's keys: the last
-## Colosseum date, the bouts won and lost on it, its net, the ledger's running totals); empty until the first bout.
-## Absent from older saves, which read it as empty, so the schema version stays 2.
-var colosseum: Dictionary = {}
-## Addition (DECISIONS AB13, ARCHITECTURE §24.6): the profile's Abyss record (AbyssState's keys: the deepest floor reached,
-## the date it was set, the deepest landing whose bounty was paid); empty until the first descent, and written only
-## then, so an older profile's JSON is unchanged and the schema version stays 2.
-var abyss: Dictionary = {}
-## Addition (DECISIONS HL10, ARCHITECTURE §25.6): the guild hall's rooms this profile built, [code]{room id:
-## "YYYY-MM-DD"}[/code] (GuildHall); empty until the first room, and written only then, so an older profile's JSON is
-## unchanged and the schema version stays 2. The shared vault lives in the save document, not here.
-var hall: Dictionary = {}
-## Addition (DECISIONS SM13, ARCHITECTURE §26.4): the smith's record, [code]{"scrap": int, "tries": int}[/code]
-## (SmithState: the scrap held and the upgrade attempts so far); empty until the first scrap or attempt, and written only
-## then. An ironman profile's scrap goes with it.
-var smith: Dictionary = {}
-## Addition (DECISIONS AC7, AC8, AC11; ARCHITECTURE §28.6): the hero's feats, [code]{"earned": {feat id: "YYYY-MM-DD"},
-## "title": feat id}[/code] (Feats); empty until its first feat, and written only then (schema version 5). Only the
-## run-end write and wearing a title change the stored copy; a run commit keeps it. An ironman's feats go with it.
-var feats: Dictionary = {}
 ## Addition (DECISIONS PE7, PE14; ARCHITECTURE §31.3): the pets the hero keeps, in tamed order (at most PetRules.keep);
 ## written only when not empty (schema version 6). An ironman's pets go with it.
 var pets: Array[PetRecord] = []
@@ -121,14 +96,7 @@ static func create(p_name: String, p_body_id: String, p_ironman: bool, p_created
 	return profile
 
 
-## Proposed: true when this profile already committed [param dungeon_id] (DECISIONS S3).
-func has_visited(dungeon_id: String) -> bool:
-	return visited.has(dungeon_id)
-
-
-## The JSON object of ARCHITECTURE §12, keys in schema order; every value is a fresh copy. "abyss" (§24.6) comes
-## before "unknown", only once the profile has descended, then "hall" (§25.6) once it built a room, then "smith" (§26.7)
-## once it has scrap or tried an upgrade, then "feats" (§28.8) once it earned a feat.
+## The JSON object of ARCHITECTURE §12, keys in schema order; every value is a fresh copy.
 func to_dict() -> Dictionary:
 	var out := {
 		"name": name,
@@ -147,7 +115,6 @@ func to_dict() -> Dictionary:
 		"bag": bag.duplicate(true),
 		"equipment": equipment.duplicate(true),
 		"known_skills": known_skills.duplicate(),
-		"visited": visited.duplicate(),
 		"prefs": prefs.duplicate(true),
 		"record": record.duplicate(true),
 		"gold": gold,
@@ -155,17 +122,7 @@ func to_dict() -> Dictionary:
 		"party_last": party_last.duplicate(),
 		"guild": guild.duplicate(true),
 		"ledger": ledger.duplicate(true),
-		"market": market.duplicate(true),
-		"colosseum": colosseum.duplicate(true),
 	}
-	if not abyss.is_empty():
-		out["abyss"] = abyss.duplicate(true)
-	if not hall.is_empty():
-		out["hall"] = hall.duplicate(true)
-	if not smith.is_empty():
-		out["smith"] = smith.duplicate(true)
-	if not feats.is_empty():
-		out["feats"] = feats.duplicate(true)
 	if not pets.is_empty():
 		var pet_dicts: Array = []
 		for kept_pet: PetRecord in pets:
@@ -185,7 +142,7 @@ func to_dict() -> Dictionary:
 
 
 ## A profile read from a §12 JSON object: missing or mistyped keys take their defaults, JSON numbers become ints,
-## the level is at least 1 and the counters at least 0, duplicate skill and visited ids and bag or equipment records
+## the level is at least 1 and the counters at least 0, duplicate skill ids and bag or equipment records
 ## without an item id (nothing to keep) are dropped, and unknown keys are ignored.
 static func from_dict(data: Dictionary) -> PlayerProfile:
 	var profile := PlayerProfile.new()
@@ -213,7 +170,6 @@ static func from_dict(data: Dictionary) -> PlayerProfile:
 			if not str(entry["item"]).is_empty():
 				profile.equipment.append(entry)
 	profile.known_skills = _unique_texts(_list(data, "known_skills"))
-	profile.visited = _unique_texts(_list(data, "visited"))
 	profile.prefs = clean_value(_object(data, "prefs"))
 	profile.record = normalized_record(_object(data, "record"))
 	profile.gold = maxi(0, _number(data, "gold", 0))
@@ -224,18 +180,11 @@ static func from_dict(data: Dictionary) -> PlayerProfile:
 			if not uids.has(member.uid):
 				uids[member.uid] = true
 				profile.companions.append(member)
-	Marriage.keep_one(profile)
 	profile.party_last = _unique_texts(_list(data, "party_last"))
 	profile.guild = normalized_guild(_object(data, "guild"))
 	for value: Variant in _list(data, "ledger"):
 		if value is Dictionary:
 			profile.ledger.append(clean_value(value))
-	profile.market = MarketState.normalized(_object(data, "market"))
-	profile.colosseum = ColosseumState.normalized(_object(data, "colosseum"))
-	profile.abyss = AbyssState.normalized(_object(data, "abyss"))
-	profile.hall = GuildHall.normalized(_object(data, "hall"))
-	profile.smith = SmithState.normalized(_object(data, "smith"))
-	profile.feats = Feats.normalized(_object(data, "feats"))
 	var pet_uids := {}
 	for value: Variant in _list(data, "pets"):
 		if value is Dictionary:
@@ -290,9 +239,7 @@ func grateful_record(uid: String) -> CompanionRecord:
 
 ## Proposed addition: [param source] as a valid guild day: empty when it names no day and took nothing, else
 ## [code]{"date": String, "applicants_taken": Array[int]}[/code] (non-negative whole numbers, first occurrences only),
-## then "contracts_paid" (a non-empty String) and "fees" (above 0) when they are set (phase 2), and "divorces" (above
-## 0: the hero's divorces, DECISIONS MA9) and "rewards" (above 0: the Library's claimed gold waiting for the next ledger
-## entry, DECISIONS BC19).
+## then "contracts_paid" (a non-empty String) and "fees" (above 0) when they are set (phase 2).
 static func normalized_guild(source: Dictionary) -> Dictionary:
 	if source.is_empty():
 		return {}
@@ -309,12 +256,6 @@ static func normalized_guild(source: Dictionary) -> Dictionary:
 	var fees := _number(source, "fees", 0)
 	if fees > 0:
 		out["fees"] = fees
-	var divorces := _number(source, "divorces", 0)
-	if divorces > 0:
-		out["divorces"] = divorces
-	var rewards := _number(source, "rewards", 0)
-	if rewards > 0:
-		out["rewards"] = rewards
 	return out
 
 
@@ -336,7 +277,7 @@ static func normalized_record(source: Dictionary) -> Dictionary:
 
 
 ## Proposed: a normalized copy of a bag or stash record: [code]"slot"[/code] and [code]"count"[/code] as ints,
-## [code]"item"[/code] as a String, other keys kept (SaveDocument reads stash records with it).
+## [code]"item"[/code] as a String, other keys kept.
 static func item_record(source: Dictionary) -> Dictionary:
 	var entry: Dictionary = clean_value(source)
 	entry["slot"] = _number(source, "slot", -1)
@@ -419,7 +360,7 @@ static func _number(data: Dictionary, key: String, fallback: int) -> int:
 
 
 ## The String and StringName entries of [param values] as Strings, first occurrences only, in order. A set keeps it
-## linear: the visited list grows by one id per daily, and every write copies the whole document through here.
+## linear.
 static func _unique_texts(values: Array) -> Array[String]:
 	var result: Array[String] = []
 	var seen := {}

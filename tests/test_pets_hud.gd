@@ -33,7 +33,7 @@ func _profile() -> PlayerProfile:
 
 
 func _pet_stage(members: bool = true) -> PlayStage:
-	return PlayStage.make(tree, RunFixture.SEED, false, false, false, _profile(),
+	return PlayStage.make(tree, RunFixture.SEED, false, _profile(),
 			PackedStringArray([GUARDIAN]) if members else PackedStringArray(), NIBBLES)
 
 

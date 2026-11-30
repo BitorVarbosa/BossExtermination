@@ -195,22 +195,17 @@ func test_a_hunting_enemy_sets_off_a_found_trap_it_chases_across() -> void:
 
 func test_a_trap_s_kill_is_the_hero_s_and_no_attack() -> void:
 	var dfloor := _arena(CORRIDOR, Vector2i(1, 1))
-	_fx.run.feats.setup({}, DB.config.feats)
 	var goblin := _goblin(Vector2i(5, 1))
 	goblin.brain.notice_silently(_fx.run.player.cell)
 	_trap(TrapDef.Effect.BLADE, Vector2i(4, 1))
 	goblin.stats.hp.set_current(1.0)
 	var kills := _fx.run.tracker.kills
 	var xp := _fx.run.tracker.xp_gained
-	var pages := _fx.run.codex.kills("enemy.goblin") if _fx.run.codex != null else -1
 	_fx.wait_rounds(1)
 	assert_false(goblin.is_alive(), "FR12: the cut killed it")
 	assert_eq(_fx.run.tracker.kills, kills + 1, "the run's kills")
 	assert_true(_fx.run.tracker.xp_gained > xp, "its XP")
-	if pages >= 0:
-		assert_eq(_fx.run.codex.kills("enemy.goblin"), pages + 1, "the bestiary's count")
 	assert_true(_lines(_fx.last_batch()).contains("XP"), _lines(_fx.last_batch()))
-	assert_false(_fx.run.feats.attacked_here(), "not an attack: Hands Off holds")
 	assert_true(dfloor.traps.is_empty())
 
 
@@ -297,7 +292,7 @@ func test_a_member_steps_over_a_found_trap_and_sets_off_a_hidden_one() -> void:
 	var profile := RunFixture.kit_profile()
 	profile.companions.append(CompanionKit.new_record(DB.config.guild.archetype("archetype.guardian"), null, null,
 			"body.human_m", "Brannoc", 3, GUARDIAN))
-	_fx = RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	_fx = RunFixture.make(RunFixture.SEED, profile, false)
 	_fx.run.selection.party = PackedStringArray([GUARDIAN])
 	_fx.opening = _fx.run.start()
 	var run := _fx.run

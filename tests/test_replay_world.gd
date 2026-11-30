@@ -45,7 +45,7 @@ func after_each() -> void:
 
 
 func test_after_200_bot_rounds_every_real_view_sits_on_its_cell() -> void:
-	_setup(RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, true, RunFixture.port_game()), true)
+	_setup(RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game()), true)
 	# Milestone 16's deeper tables (DECISIONS CU67) can kill the bot early: a sturdy hero plays its 200 rounds.
 	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(1000.0))
 	_fx.run.player.stats.hp.refill()

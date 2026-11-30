@@ -111,26 +111,6 @@ const ID := &"levels.rules"
 ## step 7 (LV7), the data's 6 % at 30, 8 % at 33, 10 % at 41 and 12 % from 46.
 @export var elite_share: PackedVector2Array = PackedVector2Array([Vector2(11, 0.0), Vector2(21, 0.03),
 		Vector2(30, 0.08), Vector2(33, 0.12), Vector2(41, 0.17), Vector2(46, 0.21)])
-## Addition (step 6, DECISIONS LV24): the fighters of the full party a bout's difficulty is measured against (the hero
-## and three members; BoutDifficulty).
-@export var bout_party: int = 4
-## Addition (step 6, LV24): what each fighter beyond the hero counts of the reference hero (the proposal's §13 model:
-## 0.85). *First pass*.
-@export var bout_member_share: float = 0.85
-## Addition (step 6, LV24): the strength ratio, party over roster, at which the party wins half the time (1: even
-## strengths). Step 7 fits it against LV31's Champion bout scenario. *First pass*; as tuned in step 7, the data's 0.7.
-@export var bout_balance: float = 1.0
-## Addition (step 6, LV24): the highest difficulty a bout can show (a roster no party up to it beats shows it).
-@export var bout_max_level: int = 120
-## Addition (step 6, DECISIONS LV26): the levels each Abyss floor below floor 9 adds to floor 8's band (floor 10:
-## 46 to 50, floor 20: 66 to 70). *First pass*.
-@export var abyss_per_floor: int = 2
-## Addition (step 6, LV26): an Abyss boss's level above its floor band's top (floor 14's: 58 + 4 = 62); floor 9's is
-## BossRules.level, as the weekend's. *First pass*.
-@export var abyss_boss_offset: int = 4
-## Addition (step 6, LV26): an Abyss boss guards every this-many floors from the ladder's boss floor (9, 14, 19, ...:
-## the floor before each landing).
-@export var abyss_boss_every: int = 5
 
 
 ## Addition (step 2, LV3): the shrine guardian's kind for a floor of [param band] ([member guardians] by

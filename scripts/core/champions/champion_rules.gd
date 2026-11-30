@@ -1,18 +1,14 @@
 class_name ChampionRules
 extends Definition
-## The numbers and lists of champion rooms (DECISIONS CH3 to CH9, CH13, CH22; ARCHITECTURE §33.3),
-## data/champions/champions_rules.tres, referenced by GameConfig.champions: how often a floor rolls one, the room
-## sizes, which monsters can be a floor's champion, how much stronger a champion is, its powers and how many, and its
-## hoard. Content: shared and never changed at run time; a floor's rolled room lives in its ChampionRoom.
+## The numbers and lists of champions (DECISIONS CH7 to CH9, CH13, CH22; ARCHITECTURE §33.3),
+## data/champions/champions_rules.tres, referenced by GameConfig.champions: which monsters can be a floor's champion,
+## how much stronger a champion is, its powers and how many (M42's bosses draw them too), and its hoard. BE phase A2
+## removed DD's champion rooms (the chance a floor rolls one, the room sizes, the door). Content: shared and never
+## changed at run time.
 
 ## The rules' stable id.
 const ID := &"champions.rules"
 
-## The chance a floor of a dungeon run rolls a champion room (CH3).
-@export var chance: float = 0.33
-## The interior sizes, tried in this order: the first with a site is used (CH5).
-@export var room_sizes: Array[Vector2i] = [Vector2i(5, 5), Vector2i(5, 4), Vector2i(4, 5), Vector2i(4, 4),
-		Vector2i(4, 3), Vector2i(3, 4), Vector2i(3, 3)]
 ## The threat cap on the first floor (CH7).
 @export var threat_base: int = 3
 ## The threat cap's growth per floor index (CH7).
@@ -40,8 +36,6 @@ const ID := &"champions.rules"
 @export var reward_gold_base: int = 25
 ## The hoard's gold per floor number (CH13: floor 1 gives 25 + 15).
 @export var reward_gold_per_floor: int = 15
-## The room's door (CH2): a NEUTRAL prop that blocks movement and sight and interacts as CHAMPION_DOOR.
-@export var door_template: EntityTemplate
 ## Addition (DECISIONS CU10, CU66; ARCHITECTURE §35.3): the named forms a champion may wear, in draw order (named.tsv's
 ## rows, appended by the tables' generator); a champion draws one of its kind's family's (ChampionRoll).
 @export var named: Array[ChampionNameDef] = []

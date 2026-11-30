@@ -47,7 +47,7 @@ const FOOTER := "ARROWS MOVE · > STAIRS · < DOOR · ENTER TRAVEL · ESC CLOSE"
 ## font's "@", "=" and "*" read as specks at this size, and nothing on the map wears them).
 const LEGEND := [
 	["@", "you", &"mm_player"], [">", "stairs down", &"mm_stairs"], ["<", "exit door", &"mm_exit"],
-	["=", "chest, hoard chest", &"mm_chest"], ["s", "stash chest", &"mm_stash"], ["*", "item pile (in view)", &"mm_item"],
+	["=", "chest, hoard chest", &"mm_chest"], ["*", "item pile (in view)", &"mm_item"],
 	["g", "enemy (in view)", &"mm_enemy"],
 	["^", "trap (found)", &"warning"],
 ]
@@ -189,8 +189,7 @@ func bind(ctx: DungeonContext) -> void:
 	var title := _title_label()
 	if title != null and run != null:
 		var biome := floor_biome_name(run.current_floor)
-		var floor_text := "Floor %d" % (run.floor_index + 1) if run.is_endless() \
-				else "Floor %d/%d" % [run.floor_index + 1, run.floor_count()]
+		var floor_text := "Floor %d/%d" % [run.floor_index + 1, run.floor_count()]
 		var parts := PackedStringArray(["Map", floor_text])
 		if not biome.is_empty():
 			parts.append(biome)

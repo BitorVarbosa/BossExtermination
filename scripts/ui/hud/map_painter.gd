@@ -5,7 +5,7 @@ extends RefCounted
 ## pitch, so the two maps never disagree. Static helpers called from a CanvasItem's _draw. Never instantiated.
 ##
 ## What is drawn: explored floor and walls (brighter in view); the stairs and the exit door once the player has seen
-## them (remembered); hostiles, item piles, chests (the hoard included) and the stash chest only on visible cells; the
+## them (remembered); hostiles, item piles and chests (the hoard included) only on visible cells; the
 ## hero always, last. Markers fill their cell; at a pitch of 4 px or more they are inset by a quarter so the terrain
 ## around them stays readable.
 
@@ -94,16 +94,11 @@ static func marker_color(run: RunSession, entity: Entity) -> Color:
 			return UiPalette.MM_EXIT if entity.seen else none
 		Enums.InteractKind.CHEST:
 			return UiPalette.MM_CHEST if in_view else none
-		Enums.InteractKind.STASH:
-			return UiPalette.MM_STASH if in_view else none
 		Enums.InteractKind.ENCOUNTER:
 			# UI_DESIGN 25.3: a seen prop keeps its mark; a used one is dim.
 			if not entity.seen or entity.encounter == null:
 				return none
 			return UiPalette.TEXT_DIM if entity.encounter.is_used() else UiPalette.MM_ENCOUNTER
-		Enums.InteractKind.CHAMPION_DOOR:
-			# UI_DESIGN 26.3: a seen closed door keeps its mark (an opened one has no interaction: no mark).
-			return UiPalette.MM_CHAMPION if entity.seen else none
 	# UI_DESIGN 30.2: a found trap keeps its warning dot once seen, in view or in the fog; a hidden one is never marked.
 	if Traps.is_trap(entity):
 		return UiPalette.WARNING if entity.seen and not entity.lurking else none
@@ -123,8 +118,7 @@ static func _layer_of(run: RunSession, e: Entity) -> int:
 		return 3
 	if e.is_feature() or Traps.is_trap(e):
 		return 0
-	if e.interact == Enums.InteractKind.CHEST or e.interact == Enums.InteractKind.STASH \
-			or e.interact == Enums.InteractKind.ENCOUNTER:
+	if e.interact == Enums.InteractKind.CHEST or e.interact == Enums.InteractKind.ENCOUNTER:
 		return 1
 	if e.is_pile():
 		return 2

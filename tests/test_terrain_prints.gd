@@ -53,7 +53,7 @@ func test_the_golden_floors_terrain_holds() -> void:
 func test_the_weekday_dailies_terrain_holds() -> void:
 	var problems := PackedStringArray()
 	for day: int in WEEKDAY_TERRAIN:
-		var fx := RunFixture.make(day, null, [], Enums.DungeonKind.DAILY, true)
+		var fx := RunFixture.make(day, null, true, RunFixture.ladder_game())
 		var floor_texts := PackedStringArray([_terrain_text(fx.run.current_floor)])
 		while fx.run.can_descend():
 			fx.run.descend()

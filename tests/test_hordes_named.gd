@@ -2,7 +2,7 @@ extends TestCase
 ## Named champions and the new pets (roadmap milestone 16, step 6 slice 2; DECISIONS CU10, CU11, CU66): every row of
 ## named.tsv is a ChampionNameDef of a family of families.tsv wearing a drawing of its own; a champion whose family has
 ## forms draws one with a single next_int after its other draws (so nothing else it draws moves), and wears its name,
-## its look and its lore line on the map, in the door's window and in Inspect, its kind, powers and hoard unchanged;
+## its look and its lore line on the map and in Inspect, its kind, powers and hoard unchanged;
 ## every row of pets.tsv is a species whose pet form copies its animal (PE3), and the twelve species tame as the
 ## port's three do.
 
@@ -64,47 +64,7 @@ func test_a_champion_of_a_family_with_forms_wears_one_and_keeps_the_rest() -> vo
 	room.named = forms[0]
 	assert_eq(room.champion_name(), "Ijyb the Twisted")
 	assert_eq(room.look(), forms[0].texture, "the form's drawing")
-	assert_eq(room.door_name(), "Ijyb the Twisted · a goblin champion")
 	assert_eq(room.template, goblin, "its kind stays")
-
-
-func test_the_form_is_drawn_after_everything_else_on_the_champion_stream() -> void:
-	var rules := DB.config.champions.duplicate() as ChampionRules
-	var forms: Array[ChampionNameDef] = []
-	for def: Definition in DB.all(&"ChampionNameDef"):
-		forms.append(def as ChampionNameDef)
-	rules.named = forms
-	var bare := DB.config.champions.duplicate() as ChampionRules
-	var no_forms: Array[ChampionNameDef] = []
-	bare.named = no_forms
-	var plain := DB.config.duplicate() as GameConfig
-	plain.champions = bare
-	var named := DB.config.duplicate() as GameConfig
-	named.champions = rules
-	var drawn := 0
-	for s: int in 60:
-		var a := DungeonAiWorld.make_build_run(7000 + s)
-		a.game = plain
-		var fa := FloorBuilder.build(a, 1)
-		var b := DungeonAiWorld.make_build_run(7000 + s)
-		b.game = named
-		var fb := FloorBuilder.build(b, 1)
-		assert_eq(fa.champion == null, fb.champion == null)
-		if fa.champion != null and fb.champion != null:
-			assert_eq(fa.champion.template, fb.champion.template, "the same champion")
-			assert_eq(fa.champion.power_names(), fb.champion.power_names(), "the same powers")
-			assert_eq(fa.champion.hoard.def.display_name, fb.champion.hoard.def.display_name, "the same hoard")
-			assert_null(fa.champion.named, "no forms in the rules: none drawn")
-			var family := fb.champion.template.kind.family
-			if rules.named_for(family).is_empty():
-				assert_null(fb.champion.named, "a family without forms keeps its kind's name")
-			else:
-				assert_not_null(fb.champion.named, "a %s champion wears a form" % family)
-				assert_eq(fb.champion.named.family, family)
-				drawn += 1
-		DungeonAiWorld.teardown(a)
-		DungeonAiWorld.teardown(b)
-	assert_true(drawn > 0, "some champions wore a form (%d)" % drawn)
 
 
 func test_a_named_champion_shows_its_name_look_and_lore() -> void:

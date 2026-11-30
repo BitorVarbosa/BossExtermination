@@ -1,8 +1,9 @@
 class_name RunFixture
 extends RefCounted
-## A real run for the run and turn tests (M10): RunSession.create over the shipped content of DB.config, a stored
-## profile holding the starting kit (StartingKit.grant, as SaveManager.create_profile does), a FakeSaveSink and
-## DB.get_def as the def resolver, then RunSession.start. It records every signal the run emits, and can swap the
+## A real run for the run and turn tests (M10): RunSession.create over the shipped content of DB.config, a profile
+## holding the starting kit (StartingKit.grant, as App.dev_profile does) and DB.get_def as the def resolver, then
+## RunSession.start. BE phase A2 removed DD's save sink, the shared stash and the daily run kind: a ladder run (the
+## fixed floor bands DD's dailies climbed) is a run of [method ladder_game]'s content. It records every signal the run emits, and can swap the
 ## generated floor for a small one drawn as text ([method arena]) so a test controls exactly who stands where while
 ## every service stays the real one. Call [method dispose] at the end of every test.
 
@@ -13,9 +14,7 @@ const PROFILE_NAME := "Tester"
 
 ## The run under test.
 var run: RunSession
-## The save sink injected into the run.
-var sink: FakeSaveSink
-## The stored profile the run was created from (the run plays a deep copy of it).
+## The profile the run was created from (the run plays a deep copy of it).
 var stored: PlayerProfile
 ## The batch start() returned (null when the fixture was made without starting).
 var opening: VisualBatch
@@ -23,8 +22,6 @@ var opening: VisualBatch
 var batches: Array[VisualBatch] = []
 ## Every result run_ended emitted, in order.
 var results: Array[RunResult] = []
-## Every stash_changed(open) emitted, in order.
-var stash_events: Array[bool] = []
 ## Every LeaveInfo leave_requested emitted, in order.
 var leave_infos: Array[LeaveInfo] = []
 ## Every message_logged line, in order.
@@ -60,6 +57,33 @@ static func level_free(game: GameConfig = null) -> GameConfig:
 	return copy
 
 
+## BE phase A2: a copy of [param game] (default DB.config) whose dungeon type climbs its own ladder of floor bands
+## (DungeonRunConfig.floor_bands, the bands DD's dailies climbed) instead of following the party, over [param floors]
+## floors (0: the type's own count; 9 reaches the ladder's boss floor, as DD's weekend dailies did). New resources,
+## never the shared ones.
+static func ladder_game(game: GameConfig = null, floors: int = 0) -> GameConfig:
+	var copy := (game if game != null else DB.config).duplicate() as GameConfig
+	var ladder := copy.default_run.duplicate() as DungeonRunConfig
+	ladder.bands_by_party = false
+	if floors > 0:
+		ladder.floor_count = floors
+	var configs: Array[DungeonRunConfig] = []
+	for run_config: DungeonRunConfig in copy.run_configs:
+		configs.append(ladder if run_config == copy.default_run else run_config)
+	copy.default_run = ladder
+	copy.run_configs = configs
+	return copy
+
+
+## BE phase A2: the floors [method ladder_game] gives the run of [param day_seed], a date as yyyymmdd: 9 for a Saturday
+## or a Sunday (DD's weekend dailies climbed nine floors), else 0 (the type's own count).
+static func daily_floors(day_seed: int) -> int:
+	@warning_ignore("integer_division")
+	var date := {"year": day_seed / 10000, "month": (day_seed / 100) % 100, "day": day_seed % 100}
+	var weekday := int(Time.get_datetime_dict_from_unix_time(Time.get_unix_time_from_datetime_dict(date))["weekday"])
+	return 9 if weekday == Time.WEEKDAY_SATURDAY or weekday == Time.WEEKDAY_SUNDAY else 0
+
+
 ## A fresh stored profile named [constant PROFILE_NAME] holding the starting kit of the shipped loadout.
 static func kit_profile(ironman: bool = false) -> PlayerProfile:
 	var profile := PlayerProfile.create(PROFILE_NAME, "body.human_m", ironman, "2026-10-23")
@@ -68,24 +92,18 @@ static func kit_profile(ironman: bool = false) -> PlayerProfile:
 
 
 ## A run of the shipped default dungeon with [param run_seed], created from [param source] (default:
-## [method kit_profile]) and the shared [param stash_records], as a [param kind] run ([param from_network] for a
-## daily's date); started unless [param start] is false. [param game] replaces DB.config (a copy with a part switched
-## off, such as the item properties' rules; never a changed shared resource).
-static func make(run_seed: int = SEED, source: PlayerProfile = null, stash_records: Array = [],
-		kind: Enums.DungeonKind = Enums.DungeonKind.RANDOM, from_network: bool = false,
-		start: bool = true, game: GameConfig = null) -> RunFixture:
+## [method kit_profile]); started unless [param start] is false. [param game] replaces DB.config (a copy with a part
+## switched off, such as the item properties' rules; never a changed shared resource).
+static func make(run_seed: int = SEED, source: PlayerProfile = null, start: bool = true,
+		game: GameConfig = null) -> RunFixture:
 	var fx := RunFixture.new()
 	var config := game if game != null else DB.config
 	fx.stored = source if source != null else kit_profile()
-	var date := "2026-10-23" if kind == Enums.DungeonKind.DAILY else ""
-	var selection := RunSelection.make(fx.stored.name, config.default_run.id, run_seed, kind, from_network, date)
-	fx.run = RunSession.create(config, selection, fx.stored, stash_records)
-	fx.sink = FakeSaveSink.new()
-	fx.run.save_sink = fx.sink
+	var selection := RunSelection.make(fx.stored.name, config.default_run.id, run_seed)
+	fx.run = RunSession.create(config, selection, fx.stored)
 	fx.run.def_resolver = DB.get_def
 	fx.run.round_resolved.connect(fx._on_round_resolved)
 	fx.run.run_ended.connect(fx._on_run_ended)
-	fx.run.stash_changed.connect(fx._on_stash_changed)
 	fx.run.leave_requested.connect(fx._on_leave_requested)
 	fx.run.message_logged.connect(fx._on_message_logged)
 	fx.run.profile_changed.connect(fx._on_profile_changed)
@@ -96,7 +114,7 @@ static func make(run_seed: int = SEED, source: PlayerProfile = null, stash_recor
 
 ## Replaces the current floor by one drawn as text (DungeonFloor.from_text: "#" walls, any other character floor)
 ## with the player on [param hero_cell]: every other entity is despawned silently, the registry keeps only the
-## player, the stash closes, the recorder starts empty and the field of view is recomputed. Spawn what the test needs
+## player, the recorder starts empty and the field of view is recomputed. Spawn what the test needs
 ## with [method spawn] afterwards.
 func arena(rows: Array[String], hero_cell: Vector2i) -> DungeonFloor:
 	for e: Entity in run.registry.live():
@@ -105,7 +123,6 @@ func arena(rows: Array[String], hero_cell: Vector2i) -> DungeonFloor:
 	run.turns.scheduler.clear()
 	run.registry.clear_except(run.player)
 	run.current_floor.occupancy.remove(run.player)
-	run.close_stash()
 	var dfloor := DungeonFloor.from_text(rows)
 	dfloor.spawn = hero_cell
 	run.current_floor = dfloor
@@ -254,7 +271,7 @@ func dispose() -> void:
 	if run == null:
 		return
 	for pair: Array in [[run.round_resolved, _on_round_resolved], [run.run_ended, _on_run_ended],
-			[run.stash_changed, _on_stash_changed], [run.leave_requested, _on_leave_requested],
+			[run.leave_requested, _on_leave_requested],
 			[run.message_logged, _on_message_logged], [run.profile_changed, _on_profile_changed]]:
 		var sig: Signal = pair[0]
 		var handler: Callable = pair[1]
@@ -270,10 +287,6 @@ func _on_round_resolved(batch: VisualBatch) -> void:
 
 func _on_run_ended(result: RunResult) -> void:
 	results.append(result)
-
-
-func _on_stash_changed(open: bool) -> void:
-	stash_events.append(open)
 
 
 func _on_leave_requested(info: LeaveInfo) -> void:

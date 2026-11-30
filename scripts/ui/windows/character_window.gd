@@ -1,12 +1,12 @@
 class_name CharacterWindow
 extends DungeonWindow
-## The Character window (UI_DESIGN 4.8-4.12; DECISIONS U7, G24): one RIGHT-docked window whose tab bar is its title bar,
-## with the Bag (paperdoll and bag), Stats (attributes and derived stats), Skills (the skill book) and, only during a
-## stash session, Stash tabs; 396×412, 484×412 on Stash (it grows to the left). Scene:
-## scenes/ui/windows/character_window.tscn (the tabs are %BagTab, %StatsTab, %SkillsTab and %StashTab; GameWindow moves
+## The Character window (UI_DESIGN 4.8-4.12; DECISIONS U7): one RIGHT-docked window whose tab bar is its title bar, with
+## the Bag (paperdoll and bag), Stats (attributes and derived stats) and Skills (the skill book) tabs; 396×412. Its
+## fourth tab key (&"stash") is a guild member's Orders page only: DD's Stash tab went with the shared stash in BE
+## phase A2. Scene: scenes/ui/windows/character_window.tscn (the tabs are %BagTab, %StatsTab and %SkillsTab; GameWindow moves
 ## them into its content with reparent(), which keeps their unique names, so %Name lookups work after _ready).
 ##
-## The tab texts are "Bag · I", "Stats · C" ("Stats · C (1)" while points are unspent), "Skills · S" and "Stash"; each
+## The tab texts are "Bag · I", "Stats · C" ("Stats · C (1)" while points are unspent) and "Skills · S"; each
 ## tab gives its own key and mouse footers. Ctrl+Tab and Ctrl+Shift+Tab switch tabs while the window has the keyboard;
 ## the other borrowed keys go to the shown tab.
 ##
@@ -21,12 +21,9 @@ signal tab_changed(tab: StringName)
 const TAB_ORDER: Array[StringName] = [&"bag", &"stats", &"skills", &"stash"]
 ## The window on the Bag, Stats and Skills tabs (UI_DESIGN 3.8).
 const NORMAL_SIZE := Vector2(396, 412)
-## The window on the Stash tab (it grows to the left).
-const STASH_SIZE := Vector2(484, 412)
 
 var _current: StringName = &"bag"
 var _syncing: bool = false
-var _stash_available: bool = false
 var _member_id: int = 0
 var _strip: PartyStrip = null
 var _member_page: MemberPage = null
@@ -36,7 +33,7 @@ func _ready() -> void:
 	super()
 	dock = GameWindow.Dock.RIGHT
 	tabs.clear_tabs()
-	for tab_title: String in ["Bag · I", "Stats · C", "Skills · S", "Stash"]:
+	for tab_title: String in ["Bag · I", "Stats · C", "Skills · S", "Orders"]:
 		tabs.add_tab(tab_title)
 	_refresh_titles()
 	tabs.set_tab_hidden(TAB_ORDER.find(&"stash"), true)
@@ -56,10 +53,10 @@ func _ready() -> void:
 	_show(&"bag", false)
 
 
-## Proposed: Shows [param tab] (the window grows to 484 px on Stash). With a member shown, the tab keys name its pages
+## Proposed: Shows [param tab]. With a member shown, the tab keys name its pages
 ## (bag: Gear, stats, skills, stash: Orders).
 func show_tab(tab: StringName) -> void:
-	if not TAB_ORDER.has(tab) or (tab == &"stash" and not _stash_available and _member_id == 0):
+	if not TAB_ORDER.has(tab) or (tab == &"stash" and _member_id == 0):
 		return
 	_show(tab, true)
 
@@ -69,9 +66,9 @@ func show_member(member_id: int) -> void:
 	var member := ctx.run.party.member_by_id(member_id) if ctx != null and ctx.run != null and ctx.run.party != null \
 			else null
 	_member_id = member.id if member != null else 0
-	tabs.set_tab_hidden(TAB_ORDER.find(&"stash"), not (_stash_available or _member_id != 0))
+	tabs.set_tab_hidden(TAB_ORDER.find(&"stash"), _member_id == 0)
 	var tab := _current
-	if tab == &"stash" and _member_id == 0 and not _stash_available:
+	if tab == &"stash" and _member_id == 0:
 		tab = &"bag"
 	_show(tab, true)
 
@@ -105,19 +102,6 @@ func current_tab() -> StringName:
 	return _current
 
 
-## Proposed: Shows or hides the Stash tab (TabBar.set_tab_hidden) as the stash session starts or ends.
-func set_stash_available(available: bool) -> void:
-	_stash_available = available
-	tabs.set_tab_hidden(TAB_ORDER.find(&"stash"), not (available or _member_id != 0))
-	if not available and _current == &"stash" and _member_id == 0:
-		_show(&"bag", true)
-
-
-## Addition: whether the Stash tab is present (a stash session).
-func is_stash_available() -> bool:
-	return _stash_available
-
-
 ## Proposed: The Bag tab.
 func bag_tab() -> BagTab:
 	return get_node_or_null("%BagTab") as BagTab
@@ -131,11 +115,6 @@ func stats_tab() -> StatsTab:
 ## Proposed: The Skills tab.
 func skills_tab() -> SkillsTab:
 	return get_node_or_null("%SkillsTab") as SkillsTab
-
-
-## Proposed: The Stash tab.
-func stash_tab() -> StashTab:
-	return get_node_or_null("%StashTab") as StashTab
 
 
 func bind(context: DungeonContext) -> void:
@@ -192,7 +171,7 @@ func handle_input(event: InputEvent) -> bool:
 func cycle_tab(backwards: bool = false) -> void:
 	var visible_tabs: Array[StringName] = []
 	for tab: StringName in TAB_ORDER:
-		if tab != &"stash" or _stash_available or _member_id != 0:
+		if tab != &"stash" or _member_id != 0:
 			visible_tabs.append(tab)
 	var index := visible_tabs.find(_current)
 	index = posmod(index + (-1 if backwards else 1), visible_tabs.size())
@@ -241,7 +220,7 @@ func _show(tab: StringName, emit: bool) -> void:
 			control.on_hidden()
 		control.visible = shown
 	var strip_height := PartyStrip.HEIGHT + PartyStrip.GAP if _strip != null and _strip.has_party() else 0.0
-	window_size = (STASH_SIZE if tab == &"stash" and not member_shown else NORMAL_SIZE) + Vector2(0, strip_height)
+	window_size = NORMAL_SIZE + Vector2(0, strip_height)
 	var pages: Array[CharacterTab] = _tab_controls()
 	if _member_page != null:
 		pages.append(_member_page)
@@ -280,7 +259,7 @@ func _on_tab_bar_changed(index: int) -> void:
 	if _syncing or index < 0 or index >= TAB_ORDER.size():
 		return
 	var tab: StringName = TAB_ORDER[index]
-	if tab == &"stash" and not _stash_available and _member_id == 0:
+	if tab == &"stash" and _member_id == 0:
 		return
 	if tab != _current:
 		Audio.play(&"ui_tab")
@@ -295,7 +274,7 @@ func refresh_key_texts() -> void:
 	if shown_tab != null:
 		var pair := shown_tab.footers()
 		set_footer(pair[0], pair[1])
-	# The tabs' own key texts (the Skills tab's hotbar key caps, the Bag tab's stash-mode strip) are read on refresh.
+	# The tabs' own key texts (the Skills tab's hotbar key caps) are read on refresh.
 	if ctx != null:
 		for tab: CharacterTab in _tab_controls():
 			tab.refresh()
@@ -311,7 +290,6 @@ func _refresh_titles() -> void:
 		tabs.set_tab_title(TAB_ORDER.find(&"skills"), "Skills · %s" % DungeonWindow.key_text(&"toggle_skills", "S"))
 		tabs.set_tab_title(TAB_ORDER.find(&"stash"), "Orders")
 		return
-	tabs.set_tab_title(TAB_ORDER.find(&"stash"), "Stash")
 	var points := 0
 	if ctx != null and ctx.run != null and ctx.run.points != null:
 		points = ctx.run.points.available()
@@ -329,8 +307,6 @@ func _tab_control(tab: StringName) -> CharacterTab:
 			return stats_tab()
 		&"skills":
 			return skills_tab()
-		&"stash":
-			return stash_tab()
 	return null
 
 

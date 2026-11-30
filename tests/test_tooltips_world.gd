@@ -82,7 +82,6 @@ func test_features_piles_and_props_say_what_they_do() -> void:
 	var run := fixture.run
 	var stairs := fixture.spawn(&"prop.stairs", Vector2i(2, 2))
 	var chest := fixture.spawn(&"prop.chest", Vector2i(3, 2))
-	var stash := fixture.spawn(&"prop.stash", Vector2i(4, 2))
 	var pillar := fixture.spawn(&"prop.pillar", Vector2i(2, 6))
 	var exit := fixture.spawn(&"prop.exit", Vector2i(3, 6))
 	var pile := fixture.spawn(&"prop.pile", Vector2i(6, 6),
@@ -94,12 +93,10 @@ func test_features_piles_and_props_say_what_they_do() -> void:
 	assert_eq(_texts(EntityTooltips.build(chest, run)),
 			PackedStringArray(["Opening it takes 1 turn and grants %d XP." % run.experience.gain_for(
 					chest.template.interact_xp)]))
-	assert_eq(_texts(EntityTooltips.build(stash, run)),
-			PackedStringArray(["Shared by all your characters (0/50). Bump it to open (1 turn)."]))
 	assert_eq(_texts(EntityTooltips.build(pillar, run)), PackedStringArray(["Blocks movement and sight."]))
 	assert_eq(EntityTooltips.build(exit, run).title, "Exit door")
 	assert_eq(_texts(EntityTooltips.build(exit, run)),
-			PackedStringArray(["Leave the dungeon here. First visit: your progress is saved.", EntityTooltips.EXIT_LINE]),
+			PackedStringArray(["Leave the dungeon here: the run ends with your finds.", EntityTooltips.EXIT_LINE]),
 			"and, since milestone 22 step 2, that it ends the run on any floor (UI_DESIGN 34.5)")
 	# DECISIONS UL17 (the user's second list, 2026-11-14): a pile with an item reads as its best item's full tooltip,
 	# then ALSO HERE with the rest, and the pile's click footer.
@@ -123,28 +120,6 @@ func test_features_piles_and_props_say_what_they_do() -> void:
 	assert_eq(EntityTooltips.feature_text(goblin, run), "", "a corpse never blocks (Entity.blocks_cell)")
 	assert_eq(EntityTooltips.for_cell(Vector2i(1, 1), run), null, "an empty cell has no tooltip")
 	assert_eq(EntityTooltips.for_cell(Vector2i(6, 6), run).title, "Long Sword")
-
-
-func test_the_stash_chest_says_its_use_is_free_during_its_session() -> void:
-	# Wave 5 (round 3; play.md round-2 request): during a stash session (G24) using the stash chest shows its tab for
-	# free (WorldInput.show_open_stash, the HUD chip's "Show the stash"), so its tooltip and its Inspect line no longer
-	# say "Bump it to open (1 turn)." then (5.6 accuracy); outside a session they still do (5.6.7).
-	await make_stage()
-	var run := fixture.run
-	var stash := fixture.spawn(&"prop.stash", Vector2i(6, 4))
-	run.update_fov()
-	assert_eq(_texts(EntityTooltips.build(stash, run)),
-			PackedStringArray(["Shared by all your characters (0/50). Bump it to open (1 turn)."]))
-	assert_eq(EntityTooltips.feature_text(stash, run), "Shared stash 0/50. Bump it to open (1 turn).")
-	run.open_stash()
-	assert_eq(_texts(EntityTooltips.build(stash, run)),
-			PackedStringArray(["Shared by all your characters (0/50). Use it to show the stash (free)."]))
-	assert_eq(EntityTooltips.feature_text(stash, run), "Shared stash 0/50. Use it to show the stash (free).")
-	assert_eq(EntityTooltips.for_cell(stash.cell, run).sections[0]["rows"][0]["text"],
-			"Shared by all your characters (0/50). Use it to show the stash (free).", "the hover and Look path")
-	run.close_stash()
-	assert_eq(EntityTooltips.feature_text(stash, run), "Shared stash 0/50. Bump it to open (1 turn).",
-			"the session ended: a bump again")
 
 
 func test_every_enemy_behaviour_has_its_sentence() -> void:

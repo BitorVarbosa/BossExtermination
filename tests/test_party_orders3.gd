@@ -18,7 +18,7 @@ func _run_with_member() -> Entity:
 	profile.level = 6
 	profile.companions.append(CompanionKit.new_record(DB.config.guild.archetype("archetype.ranger"), null, null,
 			"body.halfling_m", "Pip", 3, "m1"))
-	_fx = RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	_fx = RunFixture.make(RunFixture.SEED, profile, false)
 	_fx.run.selection.party = PackedStringArray(["m1"])
 	_fx.opening = _fx.run.start()
 	return _fx.run.party.members[0]
@@ -35,7 +35,6 @@ func _arena(rows: Array[String], hero_cell: Vector2i, member_cell: Vector2i) -> 
 	run.registry.clear_except_all([run.player, member] as Array[Entity])
 	run.current_floor.occupancy.remove(run.player)
 	run.current_floor.occupancy.remove(member)
-	run.close_stash()
 	var dfloor := DungeonFloor.from_text(rows)
 	dfloor.spawn = hero_cell
 	run.current_floor = dfloor

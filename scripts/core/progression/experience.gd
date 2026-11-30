@@ -1,7 +1,7 @@
 class_name Experience
 extends RefCounted
 ## Grants XP to the run's working profile (ARCHITECTURE §7.3, §7.10; combat_stats spec §2.36, §3.12): base x the run
-## multiplier (ProgressionConfig.multiplier_for, DECISIONS S6) rounded half to even, then the LevelCurve's level-up
+## multiplier (ProgressionConfig.random_multiplier) rounded half to even, then the LevelCurve's level-up
 ## loop with skill points per level. Every source (kills, chests, descending, leaving) goes through [method grant];
 ## each level gained records LEVEL_UP (the view draws "Level N!" from it, UI_DESIGN 4.22) and a progress log line, and
 ## a grant emits [signal changed] and RunSession.profile_changed.
@@ -17,18 +17,18 @@ signal changed
 ## Proposed: the log tone of XP and level-up lines (UI_DESIGN 8.5 rule 7; ARCHITECTURE §16): VisualEvent's.
 const TONE_PROGRESS := VisualEvent.TONE_PROGRESS
 
-## Proposed: XP multiplier of this run (online daily x10, offline daily x1, random x1), set once at run creation.
+## Proposed: XP multiplier of this run, set once at run creation.
 var multiplier: float = 1.0
 
 var _run: RunSession
 
 
-## Proposed: creates the XP service of [param run]. When the run already knows its content and selection, the
-## multiplier is taken from ProgressionConfig.multiplier_for(kind, from_network) at once; the run may still set it.
+## Proposed: creates the XP service of [param run]. When the run already knows its content, the multiplier is
+## taken from ProgressionConfig.random_multiplier at once; the run may still set it.
 func _init(run: RunSession = null) -> void:
 	_run = run
-	if run != null and run.selection != null and run.game != null and run.game.progression != null:
-		multiplier = run.game.progression.multiplier_for(run.selection.kind, run.selection.from_network)
+	if run != null and run.game != null and run.game.progression != null:
+		multiplier = run.game.progression.random_multiplier
 
 
 ## Proposed parameters: grants [param amount] base XP (x [member multiplier]) and returns the XP actually added (0

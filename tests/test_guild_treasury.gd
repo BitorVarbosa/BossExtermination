@@ -1,9 +1,9 @@
 extends TestCase
 ## The treasury (roadmap milestone 1, slice 1; DECISIONS GU2, GU3, GU30; ARCHITECTURE §20.4, §20.9): gold is a
-## per-profile counter; in a run the hero's pickups, chest loot and stash withdrawals of gold go into the purse
-## instead of the bag; the Gold Fire Ward spends the purse; a saved leave banks the purse into the treasury and any
-## other end keeps nothing; the starting kit's gold goes to the treasury; save schema version 2 migrates the bag's
-## gold of a version-1 profile into its treasury and keeps everything else.
+## per-profile counter; in a run the hero's pickups and chest loot of gold go into the purse instead of the
+## bag; the Gold Fire Ward spends the purse; a saved leave banks the purse into the treasury and any
+## other end keeps nothing; the starting kit's gold goes to the treasury (BE phase A2 removed DD's save
+## migrations and commits: the treasury is the in-memory hero's).
 
 var _fx: RunFixture
 
@@ -69,30 +69,6 @@ func test_profile_reading_normalises_the_guild_keys() -> void:
 	assert_eq(profile.ledger, [{"found": 70}] as Array[Dictionary])
 
 
-func test_version_1_saves_move_the_bag_gold_into_the_treasury() -> void:
-	var data := {"version": 1, "profiles": [
-		{"name": "Ana", "bag": [{"slot": 0, "item": "item.gold", "count": 30}, {"slot": 1, "item": "it.dagger",
-			"count": 1}, {"slot": 4, "item": "item.gold", "count": 12}]},
-		{"name": "Bo"}],
-		"stash": [{"slot": 0, "item": "item.gold", "count": 7}]}
-	var migrated := SaveDocument.migrate(data)
-	assert_eq(migrated["version"], SaveDocument.CURRENT_VERSION, "upgraded through version 2 (and 3, SM13)")
-	var ana: Dictionary = migrated["profiles"][0]
-	assert_eq(ana["gold"], 42, "both bag stacks are banked")
-	assert_eq(ana["bag"], [{"slot": 1, "item": "it.dagger", "count": 1}], "the other stacks keep their slots")
-	assert_eq(ana["companions"], [])
-	assert_eq(ana["party_last"], [])
-	assert_eq(ana["guild"], {})
-	assert_eq(ana["ledger"], [])
-	assert_eq(migrated["profiles"][1]["gold"], 0)
-	assert_eq(migrated["stash"], data["stash"], "gold in the shared stash stays an item")
-	assert_eq(data["profiles"][0]["bag"].size(), 3, "migrate works on a copy")
-	var doc := SaveDocument.from_dict(data)
-	assert_eq(doc.version, SaveDocument.CURRENT_VERSION)
-	assert_eq(doc.find_profile("Ana").gold, 42)
-	assert_eq(doc.to_dict()["version"], SaveDocument.CURRENT_VERSION)
-
-
 # --- The purse -----------------------------------------------------------------------------------------------------
 
 
@@ -134,21 +110,6 @@ func test_chest_gold_goes_into_the_purse() -> void:
 	assert_eq(_fx.run.player.inventory.count_of(_gold()), 0)
 
 
-func test_a_stash_withdrawal_of_gold_goes_into_the_purse() -> void:
-	_fx = RunFixture.make(RunFixture.SEED, null, [{"slot": 2, "item": "item.gold", "count": 14}])
-	_fx.open_arena(8, 6, Vector2i(2, 2))
-	var chest := _fx.spawn(&"prop.stash", Vector2i(3, 2))
-	assert_true(_fx.submit(InteractAction.new(chest.id)).accepted)
-	assert_eq(_fx.run.stash_withdraw(2, 5), "")
-	assert_eq(_fx.run.player.purse, 5)
-	assert_eq(_fx.run.stash.stack_at(2).count, 9, "the rest stays in the stash")
-	assert_eq(_fx.messages[_fx.messages.size() - 1], "You take from the stash: Gold ×5.")
-	assert_eq(_fx.run.stash_withdraw(2, 99), "")
-	assert_eq(_fx.run.player.purse, 14)
-	assert_null(_fx.run.stash.stack_at(2))
-	assert_eq(_fx.run.player.inventory.count_of(_gold()), 0, "never in the bag")
-
-
 func test_add_gold_ignores_nothing_and_counts() -> void:
 	_fx = RunFixture.make()
 	assert_eq(_fx.run.add_gold(0), 0)
@@ -185,7 +146,7 @@ func _burn(hero: Entity, fire: ElementDef) -> void:
 	_fx.run.damage.apply(req)
 
 
-# --- The commit ----------------------------------------------------------------------------------------------------
+# --- The leave -----------------------------------------------------------------------------------------------------
 
 
 func test_a_saved_leave_banks_the_purse() -> void:
@@ -197,27 +158,10 @@ func test_a_saved_leave_banks_the_purse() -> void:
 	assert_eq(_fx.run.request_leave(), "")
 	var outcome := _fx.run.confirm_leave()
 	assert_true(outcome.ok)
-	assert_eq(_fx.sink.last_committed_profile().gold, 73, "the committed treasury holds the purse")
-	assert_eq(_fx.run.profile.gold, 73, "and so does the working copy")
+	assert_eq(_fx.run.profile.gold, 73, "the treasury holds the purse")
 	assert_eq(outcome.result.purse, 23)
 	assert_eq(outcome.result.treasury_before, 50)
 	assert_eq(outcome.result.treasury_after, 73)
-
-
-func test_a_failed_commit_banks_nothing() -> void:
-	var stored := RunFixture.kit_profile()
-	stored.gold = 50
-	_fx = RunFixture.make(RunFixture.SEED, stored)
-	_fx.run.player.purse = 23
-	_fx.sink.commit_error = "disk full"
-	_fx.teleport_player(_fx.interactable(Enums.InteractKind.EXIT).cell)
-	_fx.run.request_leave()
-	assert_false(_fx.run.confirm_leave().ok)
-	assert_eq(_fx.run.profile.gold, 50, "the working copy is unchanged")
-	_fx.sink.commit_error = ""
-	assert_true(_fx.run.confirm_leave().ok, "the retry banks once")
-	assert_eq(_fx.sink.last_committed_profile().gold, 73)
-	assert_eq(_fx.run.profile.gold, 73)
 
 
 func test_an_abandon_keeps_nothing_of_the_purse() -> void:
@@ -226,24 +170,6 @@ func test_an_abandon_keeps_nothing_of_the_purse() -> void:
 	_fx = RunFixture.make(RunFixture.SEED, stored)
 	_fx.run.player.purse = 23
 	var result := _fx.run.abandon()
-	assert_eq(_fx.sink.commit_count(), 0)
 	assert_eq(result.purse, 23)
 	assert_eq(result.treasury_before, 50)
 	assert_eq(result.treasury_after, 50, "the purse is lost with the run")
-
-
-func test_a_revisit_leave_keeps_nothing_of_the_purse() -> void:
-	var stored := RunFixture.kit_profile()
-	stored.gold = 50
-	_fx = RunFixture.make(RunFixture.SEED, stored, [], Enums.DungeonKind.RANDOM, false, false)
-	stored.visited.append(_fx.run.dungeon_id)
-	_fx.dispose()
-	_fx = RunFixture.make(RunFixture.SEED, stored)
-	_fx.run.player.purse = 23
-	_fx.teleport_player(_fx.interactable(Enums.InteractKind.EXIT).cell)
-	_fx.run.request_leave()
-	var outcome := _fx.run.confirm_leave()
-	assert_true(outcome.ok)
-	assert_false(outcome.result.saved)
-	assert_eq(_fx.sink.commit_count(), 0)
-	assert_eq(outcome.result.treasury_after, 50)

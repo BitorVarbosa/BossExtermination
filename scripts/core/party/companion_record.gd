@@ -64,15 +64,11 @@ var state: StringName = STATE_READY
 var record: Dictionary = default_record()
 ## Records whose ids did not resolve, written back unchanged (S1); the same shape as PlayerProfile.unknown.
 var unknown: Array = []
-## The date (YYYY-MM-DD) the member married the hero (DECISIONS MA3, MA9); "" = not married. Written only when set,
-## so an unmarried member's JSON is unchanged.
-var married_on: String = ""
 
 const _MAX_NUMBER := 1 << 53
 
 
-## The JSON object of ARCHITECTURE §20.9, keys in schema order; every value is a fresh copy. "married_on" follows only
-## for the hero's spouse (§23.6).
+## The JSON object of ARCHITECTURE §20.9, keys in schema order; every value is a fresh copy.
 func to_dict() -> Dictionary:
 	var out := {
 		"uid": uid,
@@ -98,8 +94,6 @@ func to_dict() -> Dictionary:
 		"record": record.duplicate(true),
 		"unknown": unknown.duplicate(true),
 	}
-	if not married_on.is_empty():
-		out["married_on"] = married_on
 	return out
 
 
@@ -140,7 +134,6 @@ static func from_dict(data: Dictionary) -> CompanionRecord:
 	member.state = STATE_WOUNDED if state_text == String(STATE_WOUNDED) else STATE_READY
 	member.record = normalized_record(_object(data, "record"))
 	member.unknown = PlayerProfile.clean_value(_list(data, "unknown"))
-	member.married_on = _text(data, "married_on")
 	return member
 
 
@@ -152,11 +145,6 @@ func duplicate_deep() -> CompanionRecord:
 ## True when the member fell on its last run and sits it out (GU28).
 func is_wounded() -> bool:
 	return state == STATE_WOUNDED
-
-
-## True when it is the hero's spouse (DECISIONS MA): paid half (MA4).
-func is_spouse() -> bool:
-	return not married_on.is_empty()
 
 
 ## True when it earns XP (GU10).

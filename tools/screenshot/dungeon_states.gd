@@ -18,7 +18,7 @@ const GOBLIN := &"enemy.goblin"
 func registry() -> Array[Dictionary]:
 	return [
 		{"id": "run_banner", "about": "Dungeon start: the floor banner over the map (0.5 s in)", "method": "s_run_banner"},
-		{"id": "run_idle", "about": "Dungeon idle at spawn: HUD, sidebar, the exit door and the stash beside the hero",
+		{"id": "run_idle", "about": "Dungeon idle at spawn: HUD, sidebar and the exit door beside the hero",
 				"method": "s_run_idle"},
 		{"id": "run_hover_enemy", "about": "A Goblin hovered: its world tooltip, HP bar, outline and threat zone",
 				"method": "s_run_hover_enemy"},
@@ -46,7 +46,6 @@ func registry() -> Array[Dictionary]:
 				"method": "s_run_item_compare"},
 		{"id": "run_stats", "about": "The Character window, Stats tab (c) with 2 unspent points", "method": "s_run_stats"},
 		{"id": "run_skills", "about": "The Character window, Skills tab (s)", "method": "s_run_skills"},
-		{"id": "run_stash", "about": "The Stash tab after bumping the stash chest", "method": "s_run_stash"},
 		{"id": "run_inspect", "about": "The Inspect window (v) on a Goblin", "method": "s_run_inspect"},
 		{"id": "run_windows_docked", "about": "Bag (right dock) and Inspect (left dock) open together",
 				"method": "s_run_windows_docked"},
@@ -95,10 +94,6 @@ func registry() -> Array[Dictionary]:
 				"method": "s_run_death"},
 		{"id": "hud_encounter", "about": "A wandering merchant beside the hero: the encounter window (25.2)",
 				"method": "s_hud_encounter"},
-		{"id": "hud_champion_door", "about": "The hero in front of a runed door: the door's window (26.2)",
-				"method": "s_hud_champion_door"},
-		{"id": "hud_champion", "about": "The door opened: the Ogre Champion over its halo, its row and lines (26.4)",
-				"method": "s_hud_champion"},
 		{"id": "run_biome_lair", "about": "The daily's floor drawn as the Lair: its tiles, tint and stairs (CU30)",
 				"method": "s_run_biome_lair"},
 		{"id": "run_biome_abyss", "about": "The same floor as the Abyss: its colour-shifting walls (CU68)",
@@ -366,27 +361,6 @@ func s_run_skills(s: ShotSession) -> String:
 	return await _open_tab(s, &"toggle_skills", WindowManager.TAB_SKILLS)
 
 
-## The move key toward the stash chest beside the hero: the bump opens the Stash tab.
-func s_run_stash(s: ShotSession) -> String:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return s.failure
-	var stash := d.run.queries.known_interactable(Enums.InteractKind.STASH)
-	if stash == null:
-		return "no known stash chest"
-	var action := d.move_action_toward(stash.cell)
-	if action == &"":
-		return "the stash chest is not beside the hero"
-	await ShotUtil.press_action(s.tree, action)
-	await d.wait_idle()
-	var window := d.ctx.windows.character()
-	if not await ShotUtil.until(s.tree, func() -> bool:
-			return window.visible and window.current_tab() == WindowManager.TAB_STASH, 2.0):
-		return "bumping the stash chest did not show the Stash tab"
-	await ShotUtil.seconds(s.tree, 0.3)
-	return ""
-
-
 ## A Goblin in view, then v.
 func s_run_inspect(s: ShotSession) -> String:
 	var d := await _ready_dungeon(s)
@@ -531,38 +505,6 @@ func s_hud_encounter(s: ShotSession) -> String:
 	var window := d.ctx.dialogs.open_encounter(prop.id)
 	await ShotUtil.frames(s.tree, 3)
 	return "" if window != null and window.is_open() else "the encounter window did not open"
-
-
-## UI_DESIGN 26.2: the hero in front of a champion room's door (_sealed_room), and the door's window open.
-func s_hud_champion_door(s: ShotSession) -> String:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return s.failure
-	var room := _sealed_room(d)
-	if room == null:
-		return "no rock for a champion room on this floor"
-	await d.teleport(room.outside)
-	var window := d.ctx.dialogs.open_champion_door(room.door_id)
-	await ShotUtil.frames(s.tree, 3)
-	return "" if window != null and window.is_open() else "the door's window did not open"
-
-
-## UI_DESIGN 26.4: the same door opened: the room carved, the champion over its halo, its In-view row and the lines.
-func s_hud_champion(s: ShotSession) -> String:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return s.failure
-	var room := _sealed_room(d)
-	if room == null:
-		return "no rock for a champion room on this floor"
-	await d.teleport(room.outside)
-	var result := d.run.submit(ChampionDoorAction.new(room.door_id))
-	if not result.accepted:
-		return "the door did not open: %s" % result.reason
-	await ShotUtil.frames(s.tree, 3)
-	d.ctx.replay.skip_to_end()
-	await ShotUtil.frames(s.tree, 3)
-	return "" if room.opened and room.champion_id != 0 else "no champion stands in the room"
 
 
 ## DECISIONS CU30 (milestone 16, step 7): the daily's floor drawn as the Lair, the hero beside the stairs: the Lair's
@@ -732,7 +674,7 @@ func _spot_trap(s: ShotSession) -> Dictionary:
 # hero (setup outside the rules) to the free cell nearest the centre of the room of that biome holding the most
 # decorations (never room 0), so the room shows whole around the hero.
 func _fullest_room(s: ShotSession, run_seed: int, biome_id: StringName) -> String:
-	var selection := RunSelection.make(ShotFixture.HERO, DB.config.default_run.id, run_seed, Enums.DungeonKind.RANDOM)
+	var selection := RunSelection.make(ShotFixture.HERO, DB.config.default_run.id, run_seed)
 	var d := await s.dungeon(0.0, selection)
 	if d == null:
 		return s.failure
@@ -796,35 +738,6 @@ func _in_biome(s: ShotSession, biome_id: StringName) -> String:
 				break
 	await ShotUtil.frames(s.tree, 3)
 	return ""
-
-
-# The floor's own champion room, else an Ogre Champion's (Vampiric, Thorny) sealed in the rock nearest the hero (a 4×4
-# room, else a 3×3); null when the floor has no rock for one.
-func _sealed_room(d: ShotDungeon) -> ChampionRoom:
-	var dfloor := d.run.current_floor
-	if dfloor.champion != null:
-		return dfloor.champion
-	var sites := ChampionRoll.sites(dfloor, Vector2i(4, 4))
-	if sites.is_empty():
-		sites = ChampionRoll.sites(dfloor, Vector2i(3, 3))
-	if sites.is_empty():
-		return null
-	var best: Dictionary = sites[0]
-	for site: Dictionary in sites:
-		if Dir8.chebyshev(site["outside"], d.hero().cell) < Dir8.chebyshev(best["outside"], d.hero().cell):
-			best = site
-	var room := ChampionRoom.new()
-	room.floor_index = dfloor.index
-	room.interior = best["interior"]
-	room.door = best["door"]
-	room.outside = best["outside"]
-	room.template = DB.get_def(&"enemy.ogre2") as EntityTemplate
-	room.powers.append(DB.get_def(&"power.vampiric") as ChampionPowerDef)
-	room.powers.append(DB.get_def(&"power.thorny") as ChampionPowerDef)
-	room.hoard = ItemStack.new(DB.item(&"it.amuletvig"), 1)
-	room.gold = DB.config.champions.gold_for(dfloor.index)
-	ChampionRoll.place(d.run, dfloor, room)
-	return room
 
 
 ## The leave key: the hero walks onto the exit door beside it and the leave dialog opens.

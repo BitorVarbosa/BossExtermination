@@ -277,34 +277,10 @@ func test_a_floor_without_traps_is_the_floor_with_them_left_out() -> void:
 	assert_true(compared > 0, "some floors had traps")
 
 
-func test_no_traps_without_rules_or_in_a_bout() -> void:
+func test_no_traps_without_rules() -> void:
 	var run := DungeonAiWorld.make_build_run(9400)
 	run.game = _trapless()
 	assert_null(TrapRoll.rules_of(run), "GameConfig.traps null: no traps (FR7)")
-	DungeonAiWorld.teardown(run)
-	var rules := DB.config.colosseum
-	var stored := RunFixture.kit_profile()
-	var selection := RunSelection.make_bout(stored.name,
-			ColosseumBoard.roll(rules, 20261119, DB.config).bout(Enums.BoutTier.NOVICE), rules)
-	selection.bout_paid = {"fee": rules.fee_of(Enums.BoutTier.NOVICE), "pay": 0, "lines": []}
-	var bout := RunSession.create(DB.config, selection, stored, [])
-	bout.save_sink = FakeSaveSink.new()
-	bout.def_resolver = DB.get_def
-	bout.start()
-	assert_true(bout.is_bout())
-	assert_null(TrapRoll.rules_of(bout), "none in a Colosseum bout (FR7)")
-	assert_true(bout.current_floor.traps.is_empty(), "the arena has no traps")
-	bout.dispose()
-
-
-func test_the_abyss_s_floors_take_half_rounded_up() -> void:
-	var abyss := DB.config.abyss.run_config
-	var run := DungeonAiWorld.make_build_run(9500, abyss)
-	var dfloor := FloorBuilder.build(run, 0)
-	var expected := _rules().count_for(dfloor.biomes[0].traps, dfloor.width * dfloor.height)
-	assert_eq(dfloor.width * dfloor.height, 28 * 28, "the Abyss's floors are 28 x 28")
-	assert_true(expected <= 2, "half of 2, 3 or 4, rounded up")
-	assert_true(dfloor.traps.size() <= expected)
 	DungeonAiWorld.teardown(run)
 
 

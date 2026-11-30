@@ -1,18 +1,14 @@
 class_name ChampionRoom
 extends RefCounted
-## One floor's rolled champion room (DECISIONS CH2, CH4 to CH9, CH13; ARCHITECTURE §33.4): where its sealed interior
-## and its door are, who waits inside with which powers, what it guards, and what has happened to it. ChampionRoll
-## fills it from the floor's champion:<f> stream; the door prop and, once opened, the champion point at it through
-## Entity.champion. Run state only: nothing of it is saved (CH14).
+## A champion's record (DECISIONS CH2, CH7 to CH9, CH13; ARCHITECTURE §33.4): where it stands, its kind, its powers,
+## what it guards and what has happened to it; the champion points at it through Entity.champion. BE phase A2
+## removed DD's champion rooms and their runed doors (the roll, the door, its opening): Champions.make_champion
+## still spawns a champion from a record. Run state only: nothing of it is saved (CH14).
 
 ## The floor's index.
 var floor_index: int = 0
-## The interior: rock until the door opens (CH6).
+## The room the champion stands in (its centre, CH5).
 var interior: Rect2i = Rect2i()
-## The door's cell, on the interior's ring: a wall cell until the door opens.
-var door: Vector2i = Vector2i.ZERO
-## The walkable cell straight out from the door, where the hero stands to open it (CH5, CH20).
-var outside: Vector2i = Vector2i.ZERO
 ## The champion's kind (one of the floor's spawn table's enemies, CH7).
 var template: EntityTemplate = null
 ## Its powers, in draw order (CH9).
@@ -21,16 +17,10 @@ var powers: Array[ChampionPowerDef] = []
 var hoard: ItemStack = null
 ## The hoard's gold (CH13; step 2, DECISIONS LV14: by the champion's level, ChampionRules.gold_at).
 var gold: int = 0
-## The door prop's entity id (0 until placed).
-var door_id: int = 0
-## True once the door has been opened (CH11).
-var opened: bool = false
-## The champion's entity id (0 until the door opens).
+## The champion's entity id (0 until spawned).
 var champion_id: int = 0
 ## True once the champion has died (CH13).
 var slain: bool = false
-## True once the door's first-sight line was logged (CH17).
-var seen: bool = false
 
 
 ## Addition (DECISIONS CU10, CU66): the named form the champion wears (its name, look and lore line), or null.
@@ -55,13 +45,6 @@ func look() -> Texture2D:
 	return template.texture if template != null else null
 
 
-## Addition (DECISIONS CU10, UI_DESIGN 28.4): the name the door's window shows: "Ijyb the Twisted · a goblin
-## champion" for a named form, else [method champion_name].
-func door_name() -> String:
-	if named == null:
-		return champion_name()
-	return "%s · %s champion" % [champion_name(), PetRules.article(_kind_name().to_lower())]
-
 
 ## Addition (DECISIONS CU10): the champion's kind as its chip reads it: "Goblin Champion" when named, "Champion"
 ## otherwise.
@@ -77,16 +60,6 @@ func _kind_name() -> String:
 		if not template.display_name.is_empty():
 			return template.display_name
 	return "Monster"
-
-
-## The cells opening the door carves (CH11): the interior, row-major, then the door's cell.
-func cells() -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	for y in range(interior.position.y, interior.end.y):
-		for x in range(interior.position.x, interior.end.x):
-			out.append(Vector2i(x, y))
-	out.append(door)
-	return out
 
 
 ## The champion's cell: the interior's centre (CH5).

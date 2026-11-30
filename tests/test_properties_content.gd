@@ -178,13 +178,3 @@ func test_a_forged_weapon_brands_through_the_real_pipeline() -> void:
 	hero = null
 	goblin = null
 	fx.dispose()
-
-
-func test_the_properties_book_has_two_chapters_of_28_and_26() -> void:
-	var library := DB.config.library
-	var chapters := library.prop_chapters(_rules())
-	assert_eq(chapters.size(), 2)
-	assert_eq((chapters[0]["pages"] as Array).size(), 28)
-	assert_eq((chapters[1]["pages"] as Array).size(), 26)
-	assert_eq(int(chapters[0]["scrap"]), 56, "2 scrap a page")
-	assert_eq(int(chapters[1]["scrap"]), 52)

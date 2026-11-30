@@ -37,7 +37,7 @@ signal slot_drag_ended(index: int, payload: SlotPayload, successful: bool)
 @export var slot_size: int = 36
 ## The gap between slots.
 @export var gap: int = 2
-## The payload kind of drags from this grid (SlotPayload.KIND_BAG, KIND_STASH).
+## The payload kind of drags from this grid (SlotPayload.KIND_BAG).
 @export var drag_kind: StringName = SlotPayload.KIND_BAG
 ## Whether occupied slots show their letter chip (a + index; the bag's keyboard letters).
 @export var show_letters: bool = false

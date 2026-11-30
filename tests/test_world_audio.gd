@@ -230,10 +230,6 @@ func test_the_table_maps_popups_pickups_and_the_party() -> void:
 	assert_eq(ReplayCues.cues_for(move, ReplayCues.Facts.new()).size(), 0, "other walkers are silent (J4)")
 	hero_facts.floor_family = ReplayCues.FLOOR_SOFT
 	assert_eq(ReplayCues.cue_for(move, hero_facts), &"step_soft")
-	var bout := ReplayCues.Facts.new()
-	bout.bout = true
-	assert_eq(ReplayCues.cues_for(VisualEvent.death(2, true), bout), [&"die_beast", &"crowd_cheer"] as Array[StringName],
-			"a bout's kill cheers")
 
 
 func test_the_footsteps_follow_the_biome_s_floor_family() -> void:
@@ -264,8 +260,7 @@ func test_the_footsteps_follow_the_biome_s_floor_family() -> void:
 
 func test_every_cue_the_table_names_exists() -> void:
 	var names: Array[StringName] = [ReplayCues.BLINK_IN, ReplayCues.ARROW_HIT, ReplayCues.STAIRS_DOWN,
-			ReplayCues.ABYSS_WHISPER, ReplayCues.FLOOR_CLEAR, ReplayCues.LEVEL_UP, HeartbeatLoop.CUE,
-			GraveyardScreen.TOLL_CUE, &"crowd_gasp", &"crowd_cheer", &"heal", &"blink_out", &"champion_roar",
+			ReplayCues.FLOOR_CLEAR, ReplayCues.LEVEL_UP, HeartbeatLoop.CUE, &"crowd_gasp", &"crowd_cheer", &"heal", &"blink_out", &"champion_roar",
 			&"chest_open", &"stash_open", &"door_open", &"miss_whoosh", &"block", &"alert", &"query", &"trap_found",
 			&"hurt_hero", &"hurt_ally", &"bow_release", &"throw", &"arrow_fly", &"bolt_fly", &"hit_crit"]
 	for table: Dictionary in [ReplayCues.STEPS, ReplayCues.SWINGS, ReplayCues.HITS, ReplayCues.DEATHS,
@@ -457,17 +452,12 @@ func test_the_run_s_end_plays_its_jingles() -> void:
 	result.end = Enums.RunEnd.DIED
 	DungeonScene.play_end_cues(result)
 	result.end = Enums.RunEnd.LEFT_SAVED
-	result.kind = Enums.DungeonKind.DAILY
-	DungeonScene.play_end_cues(result)
-	result.kind = Enums.DungeonKind.RANDOM
-	DungeonScene.play_end_cues(result)
-	result.end = Enums.RunEnd.LEFT_UNSAVED
 	DungeonScene.play_end_cues(result)
 	result.end = Enums.RunEnd.ABANDONED
 	DungeonScene.play_end_cues(result)
 	Audio.cue_played.disconnect(listener)
-	assert_eq(asked, [&"jingle_death", &"exit_door", &"jingle_daily", &"exit_door", &"jingle_victory", &"exit_door"]
-			as Array[StringName])
+	assert_eq(asked, [&"jingle_death", &"exit_door", &"jingle_victory"] as Array[StringName],
+			"BE phase A2: no daily jingle, no revisit, an abandon plays nothing")
 
 
 func test_using_and_equipping_items_pick_their_cues() -> void:
@@ -542,7 +532,7 @@ func _bot_cues(speed: float) -> Array[StringName]:
 		_fx.dispose()
 	_sounds = []
 	_xs = []
-	_setup(RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, true, RunFixture.port_game()))
+	_setup(RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game()))
 	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(1000.0))
 	_fx.run.player.stats.hp.refill()
 	_player.set_animation_speed(speed)

@@ -6,7 +6,7 @@ extends RefCounted
 ## fresh stream at the start of its sequence. The names below define the daily dungeon: never rename them.
 ##
 ## The names in use: "generation:<f>", "spawn:<f>", "loot:<f>", "props:<f>" (SM5), "encounter:<f>" (EN5),
-## "champion:<f>" (CH4) and "dressing:<f>" (CU26) per floor ([method floor_stream]), "biome" (the same stream on every floor, so every floor gets the same default biome; an Abyss descent's later stretches draw on "biome.s<n>", CU72),
+## and "dressing:<f>" (CU26) per floor (BE phase A2 removed "champion:<f>", CH4) ([method floor_stream]), "biome" (the same stream on every floor, so every floor gets the same default biome; an Abyss descent's later stretches draw on "biome.s<n>", CU72),
 ## "biome.f<f>.r<room>" per non-entrance
 ## room ([method room_biome_stream]: Unity's interpolated name, not the ":" form), "dodge" (AT9) and "combat" (one
 ## stream each for the whole run, across floors). The hash keeps Unity's quirks on purpose (Q-RNG-3: the low k bits of
@@ -32,9 +32,6 @@ const QUALITY := "quality"
 ## Addition (DECISIONS EN5): the floor's encounter, one stream per floor ("encounter:<f>"), drawn after the floor is
 ## furnished.
 const ENCOUNTER := "encounter"
-## Addition (DECISIONS CH4): the floor's champion room, one stream per floor ("champion:<f>"), drawn after the
-## encounter.
-const CHAMPION := "champion"
 ## Addition (DECISIONS CU26, CU31): the floor's decoration props, one stream per floor ("dressing:<f>"), drawn last.
 const DRESSING := "dressing"
 ## Addition (DECISIONS FR6, FR7; ARCHITECTURE §37.3): the floor's traps, one stream per floor ("trap:<f>"), drawn after

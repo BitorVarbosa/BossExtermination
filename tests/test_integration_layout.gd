@@ -4,10 +4,9 @@ extends TestCase
 ## window opened in turn): no overlap, no clipping, nothing over the sidebar, the hero visible in the free rect").
 ##
 ## The real dungeon scene (PlayStage) for an ironman named with 20 "W" in a random run of seed -2147483648, on an open
-## arena with the stash chest beside the hero (bumped: a stash session), the four hostiles with the longest names in
-## view, the five conditions on the hero, 30 long log lines and a refusal toast; then idle, each window alone (Bag,
-## Stats, Skills, Stash, Inspect, Messages), the pairs (Bag + Inspect, Stash + Inspect, Bag + Messages, Inspect +
-## Messages), the map overlay, aiming and the escape menu, at each canvas. In every state: the sidebar where 3.1 puts it;
+## arena (BE phase A2 removed the stash chest and its tab), the four hostiles with the longest names in view, the
+## five conditions on the hero, 30 long log lines and a refusal toast; then idle, each window alone (Bag, Stats, Skills,
+## Inspect, Messages), the pairs (Bag + Inspect, Bag + Messages, Inspect + Messages), the map overlay, aiming and the escape menu, at each canvas. In every state: the sidebar where 3.1 puts it;
 ## every open window inside the canvas, off the sidebar, apart from every other window, and every visible control of it
 ## inside it with no two absolutely placed buttons (or a button and a label) overlapping (the 4.10 rects: the Stats
 ## steppers); every toast inside the canvas, off the sidebar and off every open window (3.4); the hero's cell inside the
@@ -30,8 +29,8 @@ const LOG_LINES := 30
 const TOAST := "You can't rest with enemies in view."
 ## The window sets opened in turn: the Character tabs alone, Inspect and Messages alone, the pairs.
 const STATES: Array = [
-	[], [&"bag"], [&"stats"], [&"skills"], [&"stash"], [&"inspect"], [&"messages"], [&"bag", &"inspect"],
-	[&"stash", &"inspect"], [&"bag", &"messages"], [&"inspect", &"messages"],
+	[], [&"bag"], [&"stats"], [&"skills"], [&"inspect"], [&"messages"], [&"bag", &"inspect"],
+	[&"bag", &"messages"], [&"inspect", &"messages"],
 ]
 ## The arena (columns, rows) and the hero's cell in it.
 const ARENA := Vector2i(30, 18)
@@ -116,7 +115,7 @@ func test_the_audit_reports_each_kind_of_overlap() -> void:
 
 # Builds the worst case on [param canvas] and audits every state.
 func _check(canvas: Vector2i) -> void:
-	_stage = PlayStage.make(tree, WORST_SEED, false, true)
+	_stage = PlayStage.make(tree, WORST_SEED, false)
 	_stage.run.profile.name = HERO_NAME
 	# The window of that canvas at ×1: DisplayScale applies it as the logical canvas (headless, setting the root's
 	# size alone leaves the canvas PlayStage made, 960×540).
@@ -126,13 +125,6 @@ func _check(canvas: Vector2i) -> void:
 	assert_eq(tree.root.get_visible_rect().size, Vector2(canvas), "the logical canvas is %s" % canvas)
 	_stage.open_arena(ARENA.x, ARENA.y, HERO_CELL)
 	var ctx := _stage.ctx
-	# A stash session: the chest beside the hero, bumped (the Stash tab is offered while it lasts, G24).
-	var stash := _stage.spawn(&"prop.stash", HERO_CELL + Vector2i(1, 0))
-	_stage.ctx.input.request_action(InteractAction.new(stash.id))
-	_stage.finish_replay()
-	assert_true(_stage.run.stash_open, "the stash session is open")
-	for window: DungeonWindow in ctx.windows.open_windows():
-		window.close()
 	_hostile_ids.clear()
 	for i in HOSTILES.size():
 		var e := _stage.spawn(HOSTILES[i], HERO_CELL + HOSTILE_OFFSETS[i])

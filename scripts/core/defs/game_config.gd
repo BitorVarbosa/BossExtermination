@@ -73,30 +73,12 @@ extends Resource
 ## Addition (DECISIONS MK, ARCHITECTURE §21.3): the Market's rules, supplies and news; null = no Market (the menus
 ## hide it).
 @export var market: MarketRules
-## Addition (DECISIONS CO, ARCHITECTURE §22.3): the Colosseum's rules, tiers and arenas; null = no Colosseum (the
-## menu's button is disabled).
-@export var colosseum: ColosseumRules
-## Addition (DECISIONS AB, ARCHITECTURE §24.3): the Abyss's rules and dungeon type; null = no Abyss (the menu's button
-## is disabled).
-@export var abyss: AbyssRules
-## Addition (DECISIONS HL, ARCHITECTURE §25.2): the guild hall's rooms; null = no hall (the Hall tab says so and every
-## room's effect is off).
-@export var hall: HallRules
 ## Addition (DECISIONS SM20, ARCHITECTURE §26.2): the item properties' and the smith's rules; null = no property rolls
 ## and no smith (saved properties still load through the id resolver).
 @export var smith: SmithRules
-## Addition (DECISIONS BC, ARCHITECTURE §27.2): the Library's rules (the bestiary's enemies, the items book's chests, the
-## steps, the mastered bonus and the rewards); null = no Library (the button disabled, no bonus, nothing recorded).
-@export var library: LibraryRules
-## Addition (DECISIONS AC, ARCHITECTURE §28.3): the feats and their titles; null = no feats (nothing checked or
-## recorded, the Feats tab hidden, titles shown nowhere; saved feats still load and are written back).
-@export var feats: FeatRules
 ## Addition (DECISIONS ST, ARCHITECTURE §29.2): stealth's numbers (noise, the sneaking sight range, suspicion, the
 ## sneak attack); null = no stealth (G26 as before: hearing for everyone, no sneaking, no sneak attack, ST21).
 @export var stealth: StealthRules
-## Addition (DECISIONS WE, ARCHITECTURE §30.2): the weekend dailies' numbers (Saturday's and Sunday's floors, what each
-## extra floor adds); null = no weekend dailies (every daily a weekday's, WE12).
-@export var weekend: WeekendRules
 ## Addition (DECISIONS PE, ARCHITECTURE §31.2): the pets' kinds and numbers (who can be tamed, how many are kept, the
 ## XP share and the level cap, the foods, the names); null = no pets (PE16).
 @export var pets: PetRules
@@ -126,18 +108,13 @@ extends Resource
 
 
 ## Proposed: the dungeon type whose id is [param config_id], searched in [member run_configs], then
-## [member default_run], then the Colosseum's bout type (ARCHITECTURE §22.3), then the Abyss's (§24.3), or null
-## (resolves [code]RunSelection.config_id[/code] without the DB autoload).
+## [member default_run], or null (resolves [code]RunSelection.config_id[/code] without the DB autoload).
 func find_run_config(config_id: StringName) -> DungeonRunConfig:
 	for run_config: DungeonRunConfig in run_configs:
 		if run_config != null and run_config.id == config_id:
 			return run_config
 	if default_run != null and default_run.id == config_id:
 		return default_run
-	if colosseum != null and colosseum.run_config != null and colosseum.run_config.id == config_id:
-		return colosseum.run_config
-	if abyss != null and abyss.run_config != null and abyss.run_config.id == config_id:
-		return abyss.run_config
 	return null
 
 

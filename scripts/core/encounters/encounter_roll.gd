@@ -59,9 +59,9 @@ static func place(run: RunSession, dfloor: DungeonFloor, encounter: Encounter) -
 	return prop
 
 
-## The run's encounter rules (GameConfig.encounters), or null without them, in a bout or without a run.
+## The run's encounter rules (GameConfig.encounters), or null without them or without a run.
 static func rules_of(run: RunSession) -> EncounterRules:
-	if run == null or run.game == null or run.is_bout():
+	if run == null or run.game == null:
 		return null
 	return run.game.encounters
 

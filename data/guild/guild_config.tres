@@ -57,7 +57,3 @@ level_offsets = PackedInt32Array(-1, 0, 2)
 taunt_condition = ExtResource("18_m70lq")
 hidden_condition = ExtResource("42_hidden")
 member_template = ExtResource("5_5a1dp")
-marriage_runs = 10
-spouse_wage_percent = 50
-wedding_fee = 100
-wedding_growth_percent = 200

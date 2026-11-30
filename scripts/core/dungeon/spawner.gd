@@ -62,20 +62,15 @@ extends RefCounted
 ## it sets the enemy budget and the chests; null spawns nothing. The spawn, exit, stairs and hoard cells must already
 ## be set on [param dfloor] (they are kept clear). [param loot_rng] is the floor's loot:<f> stream, shared with the
 ## hoard chest that FloorBuilder spawns afterwards (Proposed addition; null = a fresh loot:<f> stream from
-## run.seeds). Addition (DECISIONS AB5, AB16): on an Abyss floor [param depth] widens the enemy count by its extra
-## enemies and lets each pick choose only among the kinds under its threat cap (same draws, same order); null keeps
-## every other floor exactly as before. Addition (SM5): [param props_rng] is the floor's props:<f> stream, shared with
-## the hoard the same way (null = a fresh props:<f> stream from run.seeds). Addition (DECISIONS WE4, WE5, WE15): on a
-## weekend daily [param weekend] raises both ends of the enemy count by its extra enemies and runs the chest loop for
-## its extra chests too (the same draws per pick, so only counts move); null keeps every other floor exactly as before.
-## Addition (DECISIONS CU5): off the Abyss and outside a bout, the run config's threat cap of the floor
+## run.seeds). Addition (SM5): [param props_rng] is the floor's props:<f> stream, shared with
+## the hoard the same way (null = a fresh props:<f> stream from run.seeds).
+## Addition (DECISIONS CU5): the run config's threat cap of the floor
 ## (DungeonRunConfig.threat_cap of dfloor.index + 1) filters each pick's entries the same way ([method fitting]); a
-## config without a cap changes nothing. Addition (DECISIONS AT26): there too, both ends of the enemy count (a
-## weekend's extras included) and the loose chests are multiplied by the run config's spawn_scale (the same draws per
-## pick, so only counts move); a scale of 1 changes nothing.
+## config without a cap changes nothing. Addition (DECISIONS AT26): there too, both ends of the enemy count and the
+## loose chests are multiplied by the run config's spawn_scale (the same draws per pick, so only counts move); a
+## scale of 1 changes nothing.
 static func populate(run: RunSession, dfloor: DungeonFloor, default_table: SpawnTable, rng: SeededRng,
-		loot_rng: SeededRng = null, depth: AbyssDepth = null, props_rng: SeededRng = null,
-		weekend: WeekendSize = null) -> void:
+		loot_rng: SeededRng = null, props_rng: SeededRng = null) -> void:
 	if run == null or dfloor == null or rng == null:
 		push_error("Spawner.populate: a run, a floor and a random stream are required")
 		return
@@ -86,18 +81,14 @@ static func populate(run: RunSession, dfloor: DungeonFloor, default_table: Spawn
 	job.dfloor = dfloor
 	job.rng = rng
 	job.loot_rng = loot_rng
-	job.depth = depth
-	job.weekend = weekend
-	if run.config != null and not run.is_bout():
+	if run.config != null:
 		# DECISIONS LV7, LV12: a floor with a band picks by it; the threat cap retires with it (CU5 as amended).
-		# Milestone 22 step 6 (DECISIONS LV26, AB5 as amended): an Abyss floor too, its count still widened by its depth.
 		job.band = run.band(dfloor.index)
 		job.levels = MonsterLevels.rules_of(run.game)
-		if depth == null:
-			if job.band == FloorBands.NONE:
-				job.threat_cap = run.config.threat_cap(dfloor.index + 1)
-			# DECISIONS AT26: a dungeon run's floor of twice the rooms keeps today's density.
-			job.scale = maxi(1, run.config.spawn_scale)
+		if job.band == FloorBands.NONE:
+			job.threat_cap = run.config.threat_cap(dfloor.index + 1)
+		# DECISIONS AT26: a dungeon run's floor of twice the rooms keeps today's density.
+		job.scale = maxi(1, run.config.spawn_scale)
 	if job.loot_rng == null and run.seeds != null:
 		job.loot_rng = run.seeds.floor_stream(SeedService.LOOT, dfloor.index)
 	job.props_rng = props_rng
@@ -108,17 +99,14 @@ static func populate(run: RunSession, dfloor: DungeonFloor, default_table: Spawn
 
 
 ## Addition (DECISIONS AB16, CU5, CU6; ARCHITECTURE §35.4): the entries of [param entries] a floor's pick chooses
-## among, in their order: on an Abyss floor those [param depth] fits (its cap and, from its depth, its floor); on a
-## dungeon run's floor with a cap ([param threat_cap] >= 0) those whose template's threat (its XP value) is at most
-## the cap; otherwise [param entries] itself, so a floor without a cap draws exactly as before.
-static func fitting(depth: AbyssDepth, threat_cap: int, entries: Array[SpawnEntry]) -> Array[SpawnEntry]:
-	if depth != null:
-		return depth.fitting(entries)
+## among, in their order: on a dungeon run's floor with a cap ([param threat_cap] >= 0) those whose template's threat
+## (its XP value) is at most the cap; otherwise [param entries] itself, so a floor without a cap draws exactly as before.
+static func fitting(threat_cap: int, entries: Array[SpawnEntry]) -> Array[SpawnEntry]:
 	if threat_cap < 0:
 		return entries
 	var out: Array[SpawnEntry] = []
 	for entry: SpawnEntry in entries:
-		if entry != null and entry.template != null and AbyssDepth.threat_of(entry.template) <= threat_cap:
+		if entry != null and entry.template != null and entry.template.xp_reward <= threat_cap:
 			out.append(entry)
 	return out
 
@@ -274,10 +262,6 @@ class _Job extends RefCounted:
 	var rng: SeededRng
 	var loot_rng: SeededRng
 	var props_rng: SeededRng
-	# The Abyss floor's rules (null off the Abyss).
-	var depth: AbyssDepth
-	# The weekend daily's size (null off a weekend daily).
-	var weekend: WeekendSize
 	# DECISIONS AT26: the run config's spawn_scale on a dungeon run's floor (1 in the Abyss and a bout).
 	var scale: int = 1
 	# DECISIONS CU5: a dungeon run floor's threat cap (DungeonRunConfig.threat_cap); -1 for none (the Abyss, a bout,
@@ -379,12 +363,6 @@ static func _place_enemies_and_chests(job: _Job, default_table: SpawnTable) -> v
 				chest_cells.append(c)
 	var fewest := maxi(0, default_table.min_enemies)
 	var most := maxi(fewest, default_table.max_enemies)
-	if job.depth != null:
-		fewest = job.depth.fewest(default_table)
-		most = job.depth.most(default_table)
-	if job.weekend != null:
-		fewest += job.weekend.extra_enemies
-		most += job.weekend.extra_enemies
 	fewest *= job.scale
 	most *= job.scale
 	var enemy_count := job.rng.next_int(fewest, most + 1)
@@ -410,8 +388,6 @@ static func _place_enemies_and_chests(job: _Job, default_table: SpawnTable) -> v
 	if default_table.chest_template == null:
 		return
 	var chests := maxi(0, default_table.chests_per_floor)
-	if job.weekend != null:
-		chests += job.weekend.extra_chests
 	chests *= job.scale
 	for _chest in chests:
 		if chest_cells.is_empty():
@@ -427,9 +403,9 @@ static func _place_enemies_and_chests(job: _Job, default_table: SpawnTable) -> v
 # lowered by FloorBands.raise_of, and its kinds are raised back to the band (_level_opts).
 static func _choices(job: _Job, table: SpawnTable) -> Array[SpawnEntry]:
 	if job.band == FloorBands.NONE:
-		return fitting(job.depth, job.threat_cap, table.enemies)
+		return fitting(job.threat_cap, table.enemies)
 	if not job.picks.has(table):
-		var raise := FloorBands.raise_of(table, job.band) if job.depth != null else 0
+		var raise := 0
 		job.raises[table] = raise
 		job.picks[table] = FloorBands.weighted(table.enemies, job.band - Vector2i(raise, raise), job.levels)
 	var out: Array[SpawnEntry] = []

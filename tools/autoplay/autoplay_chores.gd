@@ -1,7 +1,7 @@
 class_name AutoplayChores
 extends RefCounted
 ## The moments of an autoplay run that are not the bot's turn action (M17 integration; UI_DESIGN 6.2, Appendix B 11):
-## in the keys and mouse modes, the free commands (attribute points, bag sort, split and move, stash transfers and
+## in the keys and mouse modes, the free commands (attribute points, bag sort, split and move and
 ## Deposit all), chosen here and played through the driver's keys or clicks (in the api mode RunPlayBot.free_commands
 ## plays them through RunSession's command methods); and in every mode, now and then in a quiet moment, the other
 ## actions of 6.2 a whole play-through should use once: wait, rest, look, inspect, look at the nearest enemy, the map,
@@ -34,8 +34,7 @@ const EXTRAS: Array[StringName] = [&"rest", &"look", &"inspect", &"map", &"messa
 const TOUR: Array[StringName] = [&"wait", &"travel", &"look", &"map", &"messages", &"help", &"danger", &"menu",
 	&"hotbar", &"walk", &"run", &"gear", &"drop", &"rest"]
 ## The free commands a tour plays at its first chance (keys and mouse modes).
-const TOUR_FREE: Array[StringName] = [&"bag_sort", &"bag_split", &"bag_move", &"stash_deposit", &"stash_withdraw",
-	&"stash_deposit_all"]
+const TOUR_FREE: Array[StringName] = [&"bag_sort", &"bag_split", &"bag_move"]
 ## How many times a tour retries a duty that played but failed (a hostile came into view mid-travel...).
 const DUTY_RETRIES := 2
 
@@ -44,7 +43,6 @@ var _spec: AutoplaySpec
 var _extras_done: Dictionary[StringName, int] = {}
 var _duty_failures: Dictionary[StringName, int] = {}
 var _free_done: Dictionary[StringName, bool] = {}
-var _deposit_all_done: bool = false
 
 
 ## Chores whose choices follow [param spec]'s seed.
@@ -53,9 +51,9 @@ func _init(spec: AutoplaySpec) -> void:
 	_rng = SeedService.new(spec.run_seed).stream("autoplay.chores")
 
 
-## The free commands of this moment through [param driver] (keys or mouse): spends an attribute point, moves items in
-## and out of an open stash, sorts, splits and moves bag stacks now and then (a tour: each at its first chance).
-## Refusals of free commands are normal (a full stash, nothing to split): only a command the driver could not play is a
+## The free commands of this moment through [param driver] (keys or mouse): spends an attribute point, sorts, splits and
+## moves bag stacks now and then (a tour: each at its first chance). Refusals of free commands are normal (nothing to
+## split): only a command the driver could not play is a
 ## gap (the driver records it).
 func free_commands(driver: AutoplayDriver, bot: RunPlayBot) -> void:
 	var run := driver.run
@@ -69,26 +67,6 @@ func free_commands(driver: AutoplayDriver, bot: RunPlayBot) -> void:
 			report.count(&"allocate")
 	if driver.run_over():
 		return
-	if run.stash_open and not bot.reckless:
-		var bag := run.player.inventory
-		if _free_roll(&"stash_deposit", 0.6):
-			var slot := _random_slot(bag)
-			driver.trace("free: stash_deposit %d" % slot)
-			_free_done[&"stash_deposit"] = slot >= 0 or _free_done.get(&"stash_deposit", false)
-			if slot >= 0 and await driver.stash_deposit(slot):
-				report.count(&"stash_deposit")
-		if _free_roll(&"stash_withdraw", 0.5) and run.stash_open:
-			var slot := _random_slot(run.stash)
-			driver.trace("free: stash_withdraw %d" % slot)
-			_free_done[&"stash_withdraw"] = slot >= 0 or _free_done.get(&"stash_withdraw", false)
-			if slot >= 0 and await driver.stash_withdraw(slot):
-				report.count(&"stash_withdraw")
-		if not _deposit_all_done and _free_roll(&"stash_deposit_all", 0.25) and run.stash_open:
-			_deposit_all_done = true
-			_free_done[&"stash_deposit_all"] = true
-			driver.trace("free: stash_deposit_all")
-			if await driver.stash_deposit_all():
-				report.count(&"stash_deposit_all")
 	if driver.run_over():
 		return
 	var inventory := run.player.inventory

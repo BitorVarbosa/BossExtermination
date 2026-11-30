@@ -3,12 +3,12 @@ extends RefCounted
 ## The hotbar's bindings, a profile preference (DECISIONS U4, S8, G25; UI_DESIGN 3.5): nine entries, each a skill id or
 ## an item id (items bind by id and use the stack in the lowest bag slot), swaps and replacements, the seeding of a
 ## profile without a bar (the kit's non-basic skills in order, the first healing potion in 9) and the auto-placement of
-## new skills. Every change is saved to the profile at once through SaveManager.save_prefs, so a death never loses it.
+## new skills. Every change is written into the run's profile prefs at once.
 ## Shared by the HUD (M13), the windows (M14) and play (M15) through DungeonContext.hotbar.
 ##
-## Saving: [method bind_profile] (the HUD calls it in its bind, with "persist" false for a dev run) makes every change
-## write the list into the profile's prefs and, when persisting, into the save file at once. Without a bound profile
-## the model only changes in memory (tests, tools). Basic attacks are never bound (they are bump and click actions).
+## Saving: [method bind_profile] (the HUD calls it in its bind) makes every change write the list into the profile's
+## prefs (nothing reaches a file since BE phase A2 removed the saves). Without a bound profile the model only changes in
+## memory (tests, tools). Basic attacks are never bound (they are bump and click actions).
 
 ## Proposed: A binding changed (the hotbar and the Skills tab's key caps refresh).
 signal changed
@@ -33,7 +33,6 @@ const NOT_BINDABLE_REASON := "Only skills and usable items go on the hotbar."
 
 var _slots: Array[Dictionary] = []
 var _profile: PlayerProfile = null
-var _persist: bool = false
 
 
 func _init() -> void:
@@ -60,11 +59,10 @@ func load_from(profile: PlayerProfile, run: RunSession) -> void:
 	changed.emit()
 
 
-## Proposed addition: Every later change writes the list into [param profile]'s prefs and, when [param persist], saves
-## it with SaveManager.save_prefs (DECISIONS S8); a dev run passes false. The HUD calls it in its bind.
-func bind_profile(profile: PlayerProfile, persist: bool) -> void:
+## Proposed addition: Every later change writes the list into [param profile]'s prefs (DECISIONS S8). The HUD calls
+## it in its bind.
+func bind_profile(profile: PlayerProfile) -> void:
 	_profile = profile
-	_persist = persist
 
 
 ## Proposed: {kind, id} of slot [param index], or {} when it is empty or out of range.
@@ -196,18 +194,10 @@ func to_prefs() -> Array:
 	return list
 
 
-## Proposed: Writes the list into profile.prefs and, when [param persist], saves it with SaveManager.save_prefs (a dev
-## run passes false). Returns the error, or "".
-func save(profile: PlayerProfile, persist: bool = true) -> String:
-	if profile == null:
-		return ""
-	profile.prefs[PREFS_KEY] = to_prefs()
-	if not persist:
-		return ""
-	var error := SaveManager.save_prefs(profile.name, profile.prefs)
-	if not error.is_empty():
-		push_warning("HotbarModel: the hotbar layout could not be saved: %s" % error)
-	return error
+## Proposed: Writes the list into profile.prefs.
+func save(profile: PlayerProfile) -> void:
+	if profile != null:
+		profile.prefs[PREFS_KEY] = to_prefs()
 
 
 ## Proposed addition: Whether [param def] can be bound (UI_DESIGN 3.5, 6.6): a usable item (a potion, a scroll, a wand,
@@ -245,7 +235,7 @@ static func is_healing_potion(def: ItemDef) -> bool:
 
 func _commit() -> void:
 	if _profile != null:
-		save(_profile, _persist)
+		save(_profile)
 	changed.emit()
 
 

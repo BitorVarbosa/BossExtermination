@@ -4,16 +4,16 @@ extends RefCounted
 ## rules resources, the bodies, the starting loadout and the root GameConfig (content spec §4.15-4.25,
 ## prefabs_assets spec §4.4.6-4.4.11).
 ##
-## Decisions applied: a distinct stash chest and a hoard chest that rolls two loot items on the final floor
-## (DECISIONS G24, G30); chest loot pools taken from the catalog (Unity: all 33 items in catalog order; the hoard:
-## its Uncommon and better items); several DCSS variants per biome tile (P5); the offline daily multiplier lowered
-## to 1 (S6); the three Unity bodies with their intended sprites plus seven more DCSS bases (C2); explicit
+## Decisions applied: a hoard chest that rolls two loot items on the final floor (DECISIONS G30; BE phase A2 removed
+## the stash chest of G24 with the saves); chest loot pools taken from the catalog (Unity: all 33 items in catalog
+## order; the hoard: its Uncommon and better items); several DCSS variants per biome tile (P5); (BE phase A2 removed DD's daily
+## multipliers of S6); the three Unity bodies with their intended sprites plus seven more DCSS bases (C2); explicit
 ## references instead of Unity's builder fallbacks (README K9). The shrine keeps Unity's numeric offsets (T2: no y
 ## flip), so its guard now stands just north of the chest on screen.
 ##
 ## Prop names are the words UI_DESIGN uses for them everywhere (5.6.7, 8.5: "Item pile", "Stairs down", "Exit door",
-## "Stash chest", "Hoard chest"), because tooltips and the log print the entity's display name. Descriptions hold no
-## digit: counts such as the floors or the stash capacity are data, and the UI prints them from the data.
+## "Hoard chest"), because tooltips and the log print the entity's display name. Descriptions hold no
+## digit: counts such as the floors are data, and the UI prints them from the data.
 
 ## The generator's shared state (definitions by id, texture loader, saver).
 const Ctx := preload("res://tools/content/content_context.gd")
@@ -128,12 +128,6 @@ static func _props(ctx: Ctx) -> void:
 	hoard.loot_rolls = 2
 	hoard.interact_xp = HOARD_XP
 	ctx.save_def(hoard, "entities")
-
-	# DECISIONS G24 and S3: bumping the chest opens the stash, and its changes are saved only by a first-visit leave.
-	ctx.save_def(_prop(ctx, &"prop.stash", "Stash chest", _kind(ctx, &"kind.stash", "Stash chest", &"prop",
-		"dungeon/large_box.png", false, "Your stash, shared by all your characters. Bump it to open it; its "
-		+ "changes are kept only when you leave by the exit door on a first visit."),
-		"dungeon/large_box.png", true, Enums.InteractKind.STASH), "entities")
 
 	var pillar := _prop(ctx, &"prop.pillar", "Pillar", _kind(ctx, &"kind.pillar", "Pillar", &"prop",
 		"dungeon/statues/crumbled_column.png", false, "A crumbling stone column. It blocks the way and the view."),
@@ -278,7 +272,6 @@ static func _run_config(ctx: Ctx) -> void:
 	run.floor_count = 2
 	run.stairs_template = ctx.template(&"prop.stairs")
 	run.exit_template = ctx.template(&"prop.exit")
-	run.stash_template = ctx.template(&"prop.stash")
 	run.hoard_template = ctx.template(&"prop.hoard")
 	run.pile_template = ctx.template(&"prop.pile")
 	ctx.save_def(run, "config")
@@ -292,8 +285,6 @@ static func _progression(ctx: Ctx) -> void:
 	ctx.save_extra(curve, "curve", "config/curve.tres")
 	var progression := ProgressionConfig.new()
 	progression.level_curve = curve
-	progression.online_daily_multiplier = 10.0
-	progression.offline_daily_multiplier = 1.0
 	progression.random_multiplier = 1.0
 	progression.leave_xp = 50
 	progression.descend_xp = 15

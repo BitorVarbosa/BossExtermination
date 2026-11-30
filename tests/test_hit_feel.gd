@@ -519,10 +519,9 @@ func test_the_kill_flash_then_the_dissolve() -> void:
 	assert_eq(view.modulate.a, 0.0)
 
 
-func test_a_chest_pops_and_a_door_shakes() -> void:
+func test_a_chest_pops() -> void:
 	var world := _real_world()
 	var chest := _world.fixture.spawn(&"prop.chest", Vector2i(3, 3))
-	var door := _world.fixture.spawn(&"prop.champion_door", Vector2i(8, 3))
 	_world.spawn_all()
 	var chest_view := world.view_of(chest.id)
 	var body := chest_view.get_node(^"%Body") as Sprite2D
@@ -541,18 +540,6 @@ func test_a_chest_pops_and_a_door_shakes() -> void:
 			assert_eq(body.texture, chest.template.open_texture, "and stays open")
 	else:
 		fail("the chest has an open drawing")
-	var door_view := world.view_of(door.id)
-	assert_not_null(door_view)
-	if door_view == null:
-		return
-	door_view.play_open(-1.0, 0.08)
-	var shake := _held_tween(door_view, &"_shake_tween")
-	assert_not_null(shake, "the door shakes")
-	if shake != null:
-		shake.custom_step(0.01)
-		assert_eq(door_view.model_offset(), Vector2(1.0, 0.0), "1 px")
-		shake.custom_step(1.0)
-		assert_eq(door_view.model_offset(), Vector2.ZERO)
 
 
 func test_the_hero_sinks_into_the_stairs() -> void:

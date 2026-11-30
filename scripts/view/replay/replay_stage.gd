@@ -176,8 +176,8 @@ func rebuild(_dfloor: DungeonFloor) -> void:
 	pass
 
 
-## Addition (DECISIONS CH11; ARCHITECTURE §33.7): redraws the terrain of [param _dfloor] (a champion room was
-## carved), keeping every view, the fog and the camera.
+## Addition (DECISIONS CH11; ARCHITECTURE §33.7): redraws the terrain of [param _dfloor], keeping every view, the fog
+## and the camera (DD's champion room carving asked it, which BE phase A2 removed).
 func redraw_terrain(_dfloor: DungeonFloor) -> void:
 	pass
 

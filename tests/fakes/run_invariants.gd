@@ -20,7 +20,7 @@ const EPSILON := 0.0001
 ##   (G22); pile and bag stacks hold 1..max items (bag) or at least 1 (pile) of a real item, with unique bag uids;
 ## - living combatants have 0 < HP <= max and 0 <= mana <= max; corpses have no HP left;
 ## - the scheduler holds exactly the floor's living turn takers;
-## - an open stash has its chest within reach (G24); the profile's level, XP and points are coherent; the phase
+## - the profile's level, XP and points are coherent; the phase
 ##   matches the run's end; the tracker counts the rounds; the field of view lies inside the explored memory and holds
 ##   the player's cell; no cast scope is left open.
 static func check_state(run: RunSession, problems: PackedStringArray, where: String) -> void:
@@ -39,9 +39,6 @@ static func check_state(run: RunSession, problems: PackedStringArray, where: Str
 	_check_scheduler(run, dfloor, problems, where)
 	_check_items(run, problems, where)
 	_check_progress(run, problems, where)
-	if run.stash_open and (run.ended or not hero.is_alive()
-			or dfloor.find_near(hero.cell, Enums.InteractKind.STASH) == null):
-		problems.append("%s: the stash is open away from its chest (G24)" % where)
 	var expected_phase := Enums.TurnPhase.ENDED if run.ended else Enums.TurnPhase.AWAITING_PLAYER
 	if run.turns.phase != expected_phase:
 		problems.append("%s: the turn phase is %d, expected %d" % [where, run.turns.phase, expected_phase])
@@ -119,9 +116,7 @@ static func _check_occupancy(run: RunSession, dfloor: DungeonFloor, problems: Pa
 			problems.append("%s: #%d %s stands on the floor unregistered" % [where, e.id, e.display_name()])
 		if not dfloor.occupancy.at(e.cell).has(e):
 			problems.append("%s: #%d is not listed on its own cell %s" % [where, e.id, e.cell])
-		# DECISIONS CH6: an unopened champion door stands in its wall until it opens.
-		var sealed_door := e.champion != null and e.champion.door_id == e.id and not e.champion.opened
-		if not dfloor.is_walkable(e.cell) and not sealed_door:
+		if not dfloor.is_walkable(e.cell):
 			problems.append("%s: #%d %s stands in a wall at %s" % [where, e.id, e.display_name(), e.cell])
 		if e.blocks_cell():
 			blockers[e.cell] = blockers.get(e.cell, 0) + 1
@@ -204,10 +199,6 @@ static func _check_items(run: RunSession, problems: PackedStringArray, where: St
 	if hero.inventory.slots.size() != hero.inventory.capacity:
 		problems.append("%s: the bag has %d slots for a capacity of %d" % [where, hero.inventory.slots.size(),
 			hero.inventory.capacity])
-	if run.stash != null:
-		for stack: ItemStack in run.stash.stacks():
-			if stack.def == null or stack.count < 1 or stack.count > stack.def.max_stack():
-				problems.append("%s: a stash stack holds %d of %s" % [where, stack.count, stack.def])
 	for slot: int in hero.equipment.equipped_slots():
 		if hero.equipment.item_in(slot) == null:
 			problems.append("%s: the equipped slot %d holds nothing" % [where, slot])

@@ -327,7 +327,6 @@ func test_reset_all_restores_the_defaults() -> void:
 
 
 func test_a_capture_takes_its_keys_before_the_menu() -> void:
-	make_profile("Aria")
 	await open_menu()
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
 	var screen := menu.screen_node(MainMenu.SCREEN_SETTINGS) as SettingsScreen

@@ -245,7 +245,8 @@ func rebuild(dfloor: DungeonFloor) -> void:
 		world.rebuild(dfloor)
 
 
-## Addition (DECISIONS CH11): DungeonView.redraw_terrain (a champion room was carved; views and fog kept).
+## Addition (DECISIONS CH11): DungeonView.redraw_terrain (views and fog kept; DD's champion room carving asked it,
+## which BE phase A2 removed).
 func redraw_terrain(dfloor: DungeonFloor) -> void:
 	if _has_world() and dfloor != null:
 		world.redraw_terrain(dfloor)

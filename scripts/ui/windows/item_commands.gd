@@ -18,8 +18,6 @@ const TARGET_WORLD := &"world"
 const NOT_THERE := "That doesn't go there."
 ## Addition: the refusal of an equipped item dragged anywhere but the bag or another legal paperdoll slot.
 const TAKE_OFF_FIRST := "Take it off first."
-## Addition: the refusal of a stash item dragged to the paperdoll, the hotbar or the map.
-const BAG_FIRST := "Take it into your bag first."
 ## Addition: the refusal of an item that is not usable on the hotbar.
 const HOTBAR_ONLY_USABLE := "Only skills and usable items go on the hotbar."
 ## Addition: the refusal of a paperdoll item dropped on a bag slot holding something it cannot swap with.
@@ -244,7 +242,7 @@ static func sort_bag(ctx: DungeonContext) -> void:
 
 ## Proposed: Why [param payload] cannot be dropped on a [param target_kind] surface (SlotPayload.KIND_*, slot [param
 ## slot]), "" when it can: the refusal texts of 6.6 ("A ring goes in a ring slot.", "Take it off first."...).
-## [param target_kind] is KIND_BAG, KIND_EQUIP, KIND_STASH, KIND_HOTBAR or [constant TARGET_WORLD].
+## [param target_kind] is KIND_BAG, KIND_EQUIP, KIND_HOTBAR or [constant TARGET_WORLD].
 static func drag_refusal(ctx: DungeonContext, payload: SlotPayload, target_kind: StringName, slot: int = -1) -> String:
 	if payload == null:
 		return NOT_THERE
@@ -252,7 +250,7 @@ static func drag_refusal(ctx: DungeonContext, payload: SlotPayload, target_kind:
 	match target_kind:
 		SlotPayload.KIND_BAG:
 			match payload.kind:
-				SlotPayload.KIND_BAG, SlotPayload.KIND_STASH:
+				SlotPayload.KIND_BAG:
 					return ""
 				SlotPayload.KIND_EQUIP:
 					var bag := _bag(ctx)
@@ -281,15 +279,6 @@ static func drag_refusal(ctx: DungeonContext, payload: SlotPayload, target_kind:
 					if from == slot or from == hero.equipment.holder_slot(slot):
 						return ""
 					return hero.equipment.can_move(from, slot)
-				SlotPayload.KIND_STASH:
-					return BAG_FIRST
-			return NOT_THERE
-		SlotPayload.KIND_STASH:
-			match payload.kind:
-				SlotPayload.KIND_BAG, SlotPayload.KIND_STASH:
-					return ""
-				SlotPayload.KIND_EQUIP:
-					return TAKE_OFF_FIRST
 			return NOT_THERE
 		SlotPayload.KIND_HOTBAR:
 			match payload.kind:
@@ -299,8 +288,6 @@ static func drag_refusal(ctx: DungeonContext, payload: SlotPayload, target_kind:
 					return ""
 				SlotPayload.KIND_EQUIP:
 					return TAKE_OFF_FIRST
-				SlotPayload.KIND_STASH:
-					return BAG_FIRST
 			return NOT_THERE
 		TARGET_WORLD:
 			match payload.kind:
@@ -308,15 +295,13 @@ static func drag_refusal(ctx: DungeonContext, payload: SlotPayload, target_kind:
 					return ""
 				SlotPayload.KIND_EQUIP:
 					return TAKE_OFF_FIRST
-				SlotPayload.KIND_STASH:
-					return BAG_FIRST
 			return NOT_THERE
 	return NOT_THERE
 
 
 ## Addition: the turns an accepted drop of [param payload] on [param target_kind] costs (UI_DESIGN 6.6, G20): 1 for an
 ## equip, an unequip, a move between paperdoll slots and a drop on the map; 0 for moves, merges, splits, swaps inside
-## the bag or the stash, stash transfers and hotbar bindings.
+## the bag and hotbar bindings.
 static func drop_turn_cost(payload: SlotPayload, target_kind: StringName) -> int:
 	if payload == null:
 		return 0
@@ -331,8 +316,7 @@ static func drop_turn_cost(payload: SlotPayload, target_kind: StringName) -> int
 
 ## Addition: performs an accepted drop of [param payload] on slot [param slot] of a [param target_kind] surface (the
 ## rows of UI_DESIGN 6.6): bag moves, merges, swaps and Shift splits (free); equips, unequips into that slot, swaps
-## with a bag item and paperdoll moves (1 turn, through PlayerInput); stash deposits, takes and moves (free; Shift: the
-## quantity picker); drops on the map (1 turn; Shift: the picker); hotbar bindings (free). [param source] shakes on a
+## with a bag item and paperdoll moves (1 turn, through PlayerInput); drops on the map (1 turn; Shift: the picker); hotbar bindings (free). [param source] shakes on a
 ## refusal.
 static func perform_drop(ctx: DungeonContext, payload: SlotPayload, target_kind: StringName, slot: int,
 		source: Control = null) -> void:
@@ -363,8 +347,6 @@ static func perform_drop(ctx: DungeonContext, payload: SlotPayload, target_kind:
 						unequip(ctx, paperdoll, source, slot)
 					else:
 						equip(ctx, occupant.uid, paperdoll, source)
-				SlotPayload.KIND_STASH:
-					_stash_take_drop(ctx, payload, slot, source)
 		SlotPayload.KIND_EQUIP:
 			match payload.kind:
 				SlotPayload.KIND_BAG:
@@ -373,23 +355,6 @@ static func perform_drop(ctx: DungeonContext, payload: SlotPayload, target_kind:
 					var from := _hero(ctx).equipment.holder_slot(payload.index)
 					if from != slot and from != _hero(ctx).equipment.holder_slot(slot):
 						move_equipped(ctx, from, slot, source)
-		SlotPayload.KIND_STASH:
-			match payload.kind:
-				SlotPayload.KIND_BAG:
-					var from := bag.find_uid(payload.uid) if bag != null else -1
-					if from < 0:
-						_reject(ctx, ItemUse.GONE_REASON, source)
-						return
-					var stack := bag.stack_at(from)
-					if payload.split and stack.count > 1:
-						_pick(ctx, stack, "Deposit how many?",
-								func(count: int) -> void: deposit(ctx, from, count, slot, source))
-					else:
-						deposit(ctx, from, stack.count, slot, source)
-				SlotPayload.KIND_STASH:
-					var stash_from := _stash_index(ctx, payload)
-					if stash_from >= 0 and stash_from != slot:
-						_free(ctx, ctx.run.stash_move(stash_from, slot), source)
 		SlotPayload.KIND_HOTBAR:
 			if payload.kind == SlotPayload.KIND_BAG:
 				put_on_hotbar(ctx, slot, payload.def as ItemDef)
@@ -398,123 +363,12 @@ static func perform_drop(ctx: DungeonContext, payload: SlotPayload, target_kind:
 				drop(ctx, payload.uid, payload.split, source)
 
 
-# --- Stash transfers (UI_DESIGN 4.12; G21, G24) ----------------------------------------------------------------------
-
-
-## Addition: moves [param count] items of bag slot [param bag_slot] into the stash ([param to_slot] -1: a merge, then
-## the first empty slot); free and transactional (RunSession.stash_deposit). Refusals ("The stash is full (50/50).")
-## go through DungeonContext.reject; [param source] shakes. A move that only partly fits toasts what stayed (the
-## core's RunSession.last_transfer_note, "The stash is full (50/50): Gold ×492 stays in your bag.", a warning; 4.12,
-## 4.21; wave 5), as [method deposit_all] toasts its report.
-static func deposit(ctx: DungeonContext, bag_slot: int, count: int, to_slot: int = -1, source: Control = null) -> String:
-	var reason := ctx.run.stash_deposit(bag_slot, count, to_slot)
-	_free(ctx, reason, source)
-	_toast_transfer_note(ctx, reason)
-	return reason
-
-
-## Addition: moves [param count] items of stash slot [param stash_slot] into the bag (RunSession.stash_withdraw). A
-## move that only partly fits toasts what stayed ("Your bag is full: Gold ×491 stays in the stash.", a warning; wave 5).
-static func take(ctx: DungeonContext, stash_slot: int, count: int, to_slot: int = -1, source: Control = null) -> String:
-	var reason := ctx.run.stash_withdraw(stash_slot, count, to_slot)
-	_free(ctx, reason, source)
-	_toast_transfer_note(ctx, reason)
-	return reason
-
-
-## Addition: [Deposit all] (RunSession.stash_deposit_all, free) and its report: "Moved 5 items. 1 did not fit (stash
-## full)." (a toast; success when everything moved, warning otherwise). Items are counted as stacks. Returns the
-## report, or the refusal.
-static func deposit_all(ctx: DungeonContext, source: Control = null) -> String:
-	var bag := _bag(ctx)
-	if bag == null:
-		return ""
-	var before: Dictionary[int, int] = {}
-	for stack: ItemStack in bag.stacks():
-		before[stack.uid] = stack.count
-	var reason := ctx.run.stash_deposit_all()
-	if not reason.is_empty():
-		_reject(ctx, reason, source)
-		return reason
-	_refresh(ctx)
-	# A stack counts as moved when any of it moved (a partial top-up included), as kept when any of it stayed.
-	var kept := 0
-	var moved := 0
-	for uid: int in before:
-		var index := bag.find_uid(uid)
-		var now := bag.stack_at(index).count if index >= 0 else 0
-		if now < before[uid]:
-			moved += 1
-		if now > 0:
-			kept += 1
-	var report := deposit_all_report(moved, kept)
-	ctx.toast(report, &"success" if kept == 0 else &"warning")
-	return report
-
-
-## Addition: "Moved 5 items. 1 did not fit (stash full)." / "Moved 6 items." (UI_DESIGN 4.12).
-static func deposit_all_report(moved: int, kept: int) -> String:
-	var text := "Moved %s." % UiFormat.count_noun(moved, "item")
-	if kept > 0:
-		text += " %d did not fit (stash full)." % kept
-	return text
-
-
-## Addition: the context-menu entries of a stash item (4.23): Take, Take some…, Sort stash.
-static func stash_entries(ctx: DungeonContext, stash_slot: int) -> Array[Dictionary]:
-	var entries: Array[Dictionary] = []
-	var stack := ctx.run.stash.stack_at(stash_slot) if ctx.run != null and ctx.run.stash != null else null
-	if stack == null:
-		return entries
-	entries.append({"text": "Take", "hint": HINT_FREE, "default": true,
-			"callback": func() -> void: take(ctx, stash_slot, stack.count, -1, null)})
-	if stack.count > 1:
-		entries.append({"text": "Take some…", "hint": HINT_FREE,
-				"callback": func() -> void: _pick(ctx, stack, "Take how many?",
-						func(count: int) -> void: take(ctx, stash_slot, count, -1, null))})
-	entries.append({"separator": true})
-	entries.append({"text": "Sort stash", "hint": HINT_FREE, "callback": func() -> void: sort_stash(ctx)})
-	return entries
-
-
-## Addition: the context-menu entries of a bag item in the Stash tab (4.23): Deposit, Deposit some…, Deposit all.
-static func bag_in_stash_entries(ctx: DungeonContext, bag_slot: int) -> Array[Dictionary]:
-	var entries: Array[Dictionary] = []
-	var bag := _bag(ctx)
-	var stack := bag.stack_at(bag_slot) if bag != null else null
-	if stack == null:
-		return entries
-	entries.append({"text": "Deposit", "hint": HINT_FREE, "default": true,
-			"callback": func() -> void: deposit(ctx, bag_slot, stack.count, -1, null)})
-	if stack.count > 1:
-		entries.append({"text": "Deposit some…", "hint": HINT_FREE,
-				"callback": func() -> void: _pick(ctx, stack, "Deposit how many?",
-						func(count: int) -> void: deposit(ctx, bag_slot, count, -1, null))})
-	entries.append({"text": "Deposit all", "hint": HINT_FREE, "callback": func() -> void: deposit_all(ctx, null)})
-	return entries
-
-
-## Addition: sorts the stash (RunSession.stash_sort: the bag sort's order; free; 4.12, 4.23, 6.2). Returns "" or the
-## refusal (the stash closed, the run ended), which is shown (6.12).
-static func sort_stash(ctx: DungeonContext, source: Control = null) -> String:
-	if ctx == null or ctx.run == null:
-		return RunSession.STASH_CLOSED_REASON
-	var reason := ctx.run.stash_sort()
-	if not reason.is_empty():
-		_reject(ctx, reason, source)
-		return reason
-	_refresh(ctx)
-	return ""
-
-
 ## Addition: a short context-menu hint for a refusal ("BAG FULL", "FULL HEALTH", "KNOWN", "NO MANA", "NOTHING",
 ## "UNAVAILABLE"...).
 static func short_hint(reason: String) -> String:
 	var lower := reason.to_lower()
 	if lower.contains("bag is full"):
 		return "BAG FULL"
-	if lower.contains("stash is full"):
-		return "STASH FULL"
 	if lower.contains("full health"):
 		return "FULL HEALTH"
 	if lower.contains("already know"):
@@ -558,39 +412,6 @@ static func _split_now(ctx: DungeonContext, stack_uid: int, count: int, to_slot:
 		_reject(ctx, ItemUse.GONE_REASON, source)
 		return
 	_free(ctx, ctx.run.bag_split(from, count, to_slot), source)
-
-
-# The toast of a stash transfer that moved only part of what was asked (UI_DESIGN 4.12 "Partial moves ... say so",
-# 4.21 "bag and stash results"): the core already logged RunSession.last_transfer_note, so only the toast is added. A
-# refusal (already shown by reject) or a whole move leaves no note.
-static func _toast_transfer_note(ctx: DungeonContext, reason: String) -> void:
-	if not reason.is_empty() or ctx == null or ctx.run == null:
-		return
-	var note := ctx.run.last_transfer_note
-	if not note.is_empty():
-		ctx.toast(note, &"warning")
-
-
-static func _stash_take_drop(ctx: DungeonContext, payload: SlotPayload, slot: int, source: Control) -> void:
-	var from := _stash_index(ctx, payload)
-	if from < 0:
-		_reject(ctx, ItemUse.GONE_REASON, source)
-		return
-	var stack := ctx.run.stash.stack_at(from)
-	if payload.split and stack.count > 1:
-		_pick(ctx, stack, "Take how many?", func(count: int) -> void: take(ctx, from, count, slot, source))
-	else:
-		take(ctx, from, stack.count, slot, source)
-
-
-# The stash slot of the payload's stack (by uid; its index when the uid is unknown).
-static func _stash_index(ctx: DungeonContext, payload: SlotPayload) -> int:
-	if ctx.run == null or ctx.run.stash == null:
-		return -1
-	var found := ctx.run.stash.find_uid(payload.uid) if payload.uid != 0 else -1
-	if found >= 0:
-		return found
-	return payload.index if ctx.run.stash.stack_at(payload.index) != null else -1
 
 
 ## The quantity picker for [param stack] (default: all of it); [param chosen] receives a positive count.

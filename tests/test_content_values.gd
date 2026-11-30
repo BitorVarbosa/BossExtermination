@@ -424,10 +424,8 @@ func test_chests_and_hoard() -> void:
 	assert_eq(hoard.loot_weights, PackedFloat64Array([45, 35, 17, 3, 1]), "its own weights: Legendary 1 (CU60)")
 	assert_true(chest.loot_weights.is_empty(), "a loose chest rolls the run's weights: Legendary 0")
 	assert_true(hoard.texture != chest.texture, "the hoard looks different")
-	var stash := DB.get_def(&"prop.stash") as EntityTemplate
-	assert_eq(stash.interact, Enums.InteractKind.STASH)
-	assert_true(stash.texture != chest.texture and stash.texture != hoard.texture, "a distinct stash chest")
-	for prop: EntityTemplate in [chest, hoard, stash]:
+	assert_null(DB.get_def(&"prop.stash"), "BE phase A2 removed the stash chest with the saves")
+	for prop: EntityTemplate in [chest, hoard]:
 		assert_true(prop.blocks_movement and not prop.can_move and not prop.pushable, prop.id)
 		assert_eq(prop.faction, Enums.Faction.NEUTRAL, prop.id)
 
@@ -506,21 +504,15 @@ func test_biomes_and_run_config() -> void:
 	assert_eq(run.floor_bands.size(), 9, "the ladder's nine bands (LV7, LV8)")
 	assert_eq(run.stairs_template.id, &"prop.stairs")
 	assert_eq(run.exit_template.id, &"prop.exit")
-	assert_eq(run.stash_template.id, &"prop.stash")
 	assert_eq(run.hoard_template.id, &"prop.hoard")
 	assert_eq(run.pile_template.id, &"prop.pile")
 
 
 func test_progression_and_rules() -> void:
 	var progression := DB.config.progression
-	assert_near(progression.online_daily_multiplier, 10.0)
-	assert_near(progression.offline_daily_multiplier, 1.0, 0.0001, "S6: offline daily x1 (Unity content had x2)")
 	assert_near(progression.random_multiplier, 1.0)
 	assert_eq([progression.leave_xp, progression.descend_xp, progression.skill_points_per_level], [50, 15, 2],
 			"two attribute points a level (DECISIONS AT3)")
-	assert_near(progression.multiplier_for(Enums.DungeonKind.DAILY, true), 10.0)
-	assert_near(progression.multiplier_for(Enums.DungeonKind.DAILY, false), 1.0)
-	assert_near(progression.multiplier_for(Enums.DungeonKind.RANDOM, true), 1.0)
 	var shipped := progression.level_curve
 	# Milestone 17 step 4 (DECISIONS AT27, the user's request): the shipped curve was base 800, x1.07, the cap 99; base
 	# 1,000 since milestone 22 step 2 (DECISIONS LV5, the user's answer to Q4: AT27 as amended); a bare

@@ -85,8 +85,8 @@ var pet_species: StringName = &""
 ## Addition (DECISIONS EN2; ARCHITECTURE §32.5): the rolled encounter of an encounter's prop; null for every other
 ## entity.
 var encounter: Encounter = null
-## Addition (DECISIONS CH2; ARCHITECTURE §33.5): the champion room of a room's door and of its champion; null for every
-## other entity.
+## Addition (DECISIONS CH2; ARCHITECTURE §33.5): a champion's record (BE phase A2 removed its room's door); null for
+## every other entity.
 var champion: ChampionRoom = null
 ## Addition (milestone 22 step 3, DECISIONS LV15; ARCHITECTURE §41.4): the boss record of a floor's boss (its room,
 ## powers, named form and hoard); null for every other entity, its guards included.
@@ -134,9 +134,9 @@ func is_encounter() -> bool:
 	return encounter != null
 
 
-## Addition (DECISIONS CH2): true for a champion room's champion (not its door).
+## Addition (DECISIONS CH2): true for a champion.
 func is_champion() -> bool:
-	return champion != null and id != champion.door_id
+	return champion != null
 
 
 ## Addition (milestone 22 step 3, DECISIONS LV15): true for a floor's boss (Entity.boss, set by Bosses.make_boss).

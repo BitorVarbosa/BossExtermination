@@ -21,9 +21,6 @@ extends CanvasLayer
 ## them; when they land (flight_landed) the gold row counts up, the XP bar fills and its numbers count, an item's
 ## landing bumps the Bag button. The run already holds the true values (a save or a quit never waits), shown_state()
 ## keeps the replay's picture, and every value still in the air is shown at the latest when the next batch starts.
-##
-## Addition (milestone 21 step 5; DECISIONS MJ8; UI_DESIGN 33.6): a won bout's banner opens in stages
-## ([method open_victory]) for the victory sequence; [method show_victory] keeps the short form (the Instant speed).
 
 ## Proposed addition: The sidebar's width (UI_DESIGN 2.3).
 const SIDEBAR_WIDTH := 240
@@ -42,10 +39,6 @@ const TOAST_BOTTOM_LOW := 4
 ## Addition: The room the map-area fallback keeps under the lowest docked window when the canvas allows it: a 4-px gap
 ## and three one-line toasts (21 px each) with their two 4-px gaps.
 const TOAST_ROOM := 75
-## Addition: The feature chip during a stash session while the Stash tab is not showing: its click shows the tab, free.
-const STASH_SHOW_TEXT := "Show the stash"
-## Addition: The key of [method feature_for]'s result that marks the open stash session's feature.
-const FEATURE_STASH_OPEN := "stash_open"
 ## Proposed addition: The look-mode caption (7.12), built from the live keys.
 const LOOK_CAPTION := "Look%s%s next%s%s details%s%s go%sEsc done"
 ## Proposed addition: The look-mode caption that fits the 224-px caption row with the default keys ("LOOK · TAB NEXT
@@ -69,7 +62,6 @@ var _hovered_slot: int = -1
 var _known_skills: Dictionary[String, bool] = {}
 var _view_cells: Rect2 = Rect2()
 var _feature: Dictionary = {}
-var _stash_tab_shown: bool = false
 
 @onready var _root: Control = %Root
 @onready var _map_area: Control = %MapArea
@@ -80,8 +72,6 @@ var _stash_tab_shown: bool = false
 @onready var _chip: FeatureChip = %FeatureChip
 @onready var _sidebar: Sidebar = %Sidebar
 @onready var _tips: Tips = %Tips
-# Addition (UI_DESIGN 15.5): the bout strip over the map, made in bind for a bout (null otherwise).
-var _bout_strip: BoutStrip = null
 # Addition (DECISIONS JU9): the low-health heartbeat, made on first use.
 var _heartbeat: HeartbeatLoop = null
 # Addition (DECISIONS JU11): the flights to the HUD still in the air, by flight id ({"kind", "amount", "held"}), and
@@ -110,14 +100,10 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	_update_view_rect()
-	var stash_tab := _stash_tab_showing()
-	if stash_tab != _stash_tab_shown:
-		_stash_tab_shown = stash_tab
-		_apply_feature()
 
 
 ## Proposed: Binds every part and connects to what the HUD follows: ReplayPlayer (event_played, batch_finished,
-## busy_changed, floor_entered), RunSession (message_logged, profile_changed, stash_changed), Targeting, LookMode,
+## busy_changed, floor_entered), RunSession (message_logged, profile_changed), Targeting, LookMode,
 ## PlayerInput (buffer_changed) and Travel (status_changed). DungeonScene calls it after RunSession.start().
 func bind(ctx: DungeonContext) -> void:
 	_ctx = ctx
@@ -130,7 +116,7 @@ func bind(ctx: DungeonContext) -> void:
 	if ctx.hotbar == null:
 		ctx.hotbar = HotbarModel.new()
 		ctx.hotbar.load_from(ctx.run.profile, ctx.run)
-	ctx.hotbar.bind_profile(ctx.run.profile, not ctx.dev_run)
+	ctx.hotbar.bind_profile(ctx.run.profile)
 	_sync_shown_from_run()
 	var run := ctx.run
 	_link(run.message_logged, _on_message_logged)
@@ -186,10 +172,6 @@ func bind(ctx: DungeonContext) -> void:
 	_link(_sidebar.commands().command_pressed, _on_command)
 	_remember_skills(false)
 	_tips.bind(ctx)
-	if run.is_bout() and _bout_strip == null and _map_area != null:
-		_bout_strip = BoutStrip.new()
-		_bout_strip.name = "BoutStrip"
-		_map_area.add_child(_bout_strip)
 	if _free_is_map:
 		_free_rect = map_area_rect()
 	set_free_rect(_free_rect)
@@ -214,56 +196,6 @@ func free_rect() -> Rect2:
 ## Proposed: The full-height Control left of the sidebar (offset_right -240) that map-area elements anchor to.
 func map_area() -> Control:
 	return _map_area
-
-
-## Addition (UI_DESIGN 15.5): the bout strip (null off a bout).
-func bout_strip() -> BoutStrip:
-	return _bout_strip
-
-
-## Addition (DECISIONS CO8, UI_DESIGN 15.5): the VICTORY banner for [param info] (RunSession.bout_victory), with the
-## "Victory! The crowd pays 60 (+15 clean)." line in the log and a toast. DungeonScene writes the win once it held.
-func show_victory(info: Dictionary) -> void:
-	var text := ColosseumText.victory(int(info.get("prize", 0)), int(info.get("clean_bonus", 0)))
-	if _ctx != null:
-		_ctx.log_ui(text, &"success")
-		_ctx.toast(text, &"success")
-	_banner.place(_free_rect, map_area_rect())
-	_banner.show_victory(text)
-	_refresh_bout_strip()
-
-
-## Addition (milestone 21 step 5; DECISIONS MJ8; ARCHITECTURE §40.6; UI_DESIGN 33.6): a won bout's banner in stages
-## for [param info] (RunSession.bout_victory): the same log line and toast as [method show_victory], then the banner
-## opened by FloorBanner.open_victory with the purse (the prize less the clean bonus) and the bonus. Returns the
-## banner, which BoutFanfare's timeline stamps, shines, counts and fades.
-func open_victory(info: Dictionary) -> FloorBanner:
-	var prize := int(info.get("prize", 0))
-	var bonus := int(info.get("clean_bonus", 0))
-	var text := ColosseumText.victory(prize, bonus)
-	if _ctx != null:
-		_ctx.log_ui(text, &"success")
-		_ctx.toast(text, &"success")
-	_banner.place(_free_rect, map_area_rect())
-	_banner.open_victory(prize - bonus, bonus)
-	_refresh_bout_strip()
-	return _banner
-
-
-# The bout strip from the run as it stands (after a replayed batch or a refresh).
-func _refresh_bout_strip() -> void:
-	if _bout_strip == null or _ctx == null or _ctx.run == null:
-		return
-	_bout_strip.refresh(_ctx.run)
-	_place_bout_strip()
-
-
-# The strip across the top of the map area: 4 px from its top, MapW - 16 wide, centred (UI_DESIGN 15.5).
-func _place_bout_strip() -> void:
-	if _bout_strip == null or _map_area == null:
-		return
-	_bout_strip.position = Vector2(8, 4)
-	_bout_strip.size = Vector2(maxf(0.0, _map_area.size.x - 16.0), BoutStrip.HEIGHT)
 
 
 ## Proposed: The map area in canvas coordinates.
@@ -399,7 +331,6 @@ func refresh() -> void:
 	_update_feature()
 	_edge_arrows.refresh(_free_rect)
 	_tips.check_state(_sidebar.in_view().entity_ids().size())
-	_refresh_bout_strip()
 	_update_caption()
 
 
@@ -509,7 +440,6 @@ func _on_batch_finished() -> void:
 	_sidebar.hotbar().set_round(_shown_round)
 	_sidebar.hotbar().refresh()
 	_refresh_regen()
-	_refresh_bout_strip()
 	if _ctx.replay != null and _ctx.replay.pending_batches() > 0:
 		_refresh_threat_parts()
 
@@ -922,12 +852,6 @@ func _on_command(command: StringName) -> void:
 func _on_feature_activated(action: StringName) -> void:
 	if _ctx == null:
 		return
-	# During a stash session the chip shows the Stash tab, free (G20: opening a window costs nothing), without the
-	# keyboard (a click, 6.1); a bump would cost a turn for nothing (4.12).
-	if bool(_feature.get(FEATURE_STASH_OPEN, false)) and _ctx.run != null and _ctx.run.stash_open \
-			and _ctx.windows != null:
-		_ctx.windows.open_character(WindowManager.TAB_STASH, false)
-		return
 	if _ctx.world_input != null:
 		_ctx.world_input.perform(action)
 
@@ -941,8 +865,6 @@ func _world_drop_filter(payload: SlotPayload) -> String:
 			return ""
 		SlotPayload.KIND_EQUIP:
 			return "Take it off first."
-		SlotPayload.KIND_STASH:
-			return "Take it into your bag first."
 	return "That doesn't go there."
 
 
@@ -1028,32 +950,19 @@ func _update_feature() -> void:
 	_apply_feature()
 
 
-# Shows the feature computed last; during a stash session nothing is offered while the Stash tab shows (the chip
-# would offer what is already in front of the player), and "Show the stash" while it does not.
+# Shows the feature computed last.
 func _apply_feature() -> void:
 	if _chip == null:
 		return
-	var stash_session := bool(_feature.get(FEATURE_STASH_OPEN, false))
-	if _feature.is_empty() or (stash_session and (_stash_tab_showing() or _ctx == null or _ctx.run == null \
-			or not _ctx.run.stash_open)):
+	if _feature.is_empty():
 		_chip.clear_feature()
 	else:
 		_chip.show_feature(_feature["text"], _feature["action"])
 
 
-# Whether the Character window is open on the Stash tab.
-func _stash_tab_showing() -> bool:
-	if _ctx == null or _ctx.windows == null or not is_instance_valid(_ctx.windows):
-		return false
-	var window := _ctx.windows.character()
-	return window != null and window.is_open() and window.current_tab() == WindowManager.TAB_STASH
-
-
 ## Proposed addition: The feature chip's content for the hero's cell (3.4): {text, action} or {}: the stairs ("Go down
 ## to floor 2", descend), the exit door ("Leave the dungeon", leave), a pile left by a full bag ("Pick up: Plate
-## Armour (bag full)", pick_up), an adjacent chest or stash chest ("Open the chest", "Open the stash", interact).
-## During a stash session the stash chest gives "Show the stash" with [constant FEATURE_STASH_OPEN] true: the HUD
-## hides it while the Stash tab shows, and its click opens the tab for free.
+## Armour (bag full)", pick_up), an adjacent chest ("Open the chest", interact).
 static func feature_for(run: RunSession) -> Dictionary:
 	if run == null or run.player == null or run.current_floor == null or not run.player.is_alive() or run.ended:
 		return {}
@@ -1082,11 +991,7 @@ static func feature_for(run: RunSession) -> Dictionary:
 				continue
 			if e.interact == Enums.InteractKind.CHEST:
 				return {"text": "Open the chest", "action": &"interact"}
-			if e.interact == Enums.InteractKind.STASH:
-				if run.stash_open:
-					return {"text": STASH_SHOW_TEXT, "action": &"interact", FEATURE_STASH_OPEN: true}
-				return {"text": "Open the stash", "action": &"interact"}
-	# UI_DESIGN 25.3: after a chest and the stash, an unused encounter's prop in reach ("Free the prisoner").
+	# UI_DESIGN 25.3: after a chest, an unused encounter's prop in reach ("Free the prisoner").
 	for d: Vector2i in Dir8.ALL8:
 		var c := hero.cell + d
 		if not dfloor.in_bounds(c) or not dfloor.corner_ok(hero.cell, c):
@@ -1094,9 +999,6 @@ static func feature_for(run: RunSession) -> Dictionary:
 		for e: Entity in dfloor.occupancy.at(c):
 			if e.is_alive() and e.encounter != null and not e.encounter.is_used() and e.encounter.def != null:
 				return {"text": e.encounter.def.act_label, "action": &"interact"}
-	# UI_DESIGN 26.3: last, the unopened champion door the hero stands in front of.
-	if Champions.near(run) != null:
-		return {"text": RunDialogs.CHAMPION_ACT, "action": &"interact"}
 	return {}
 
 
@@ -1117,7 +1019,6 @@ func _place_map_elements() -> void:
 	Overlay.set_toast_region(toast_region_for(area, map_rect, canvas.y, _chip.visible, _docked_windows_bottom()))
 	_banner.place(area, map_rect)
 	_target_card.set_bounds(area)
-	_place_bout_strip()
 	var avoid: Array[Rect2] = []
 	if _chip.visible:
 		avoid.append(_chip.get_global_rect().grow(2.0))

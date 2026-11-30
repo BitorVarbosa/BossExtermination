@@ -840,9 +840,8 @@ func sink_away(depth: float = -1.0, duration: float = -1.0) -> void:
 
 ## Addition (DECISIONS JU9; UI_DESIGN 32.4): the motion of an opening, after [method set_open]: a chest's lid pops (the
 ## open and closed drawings alternate once over [param chest_seconds], default VisualTimings.chest_pop, ending open);
-## a champion's door shakes VisualTimings.door_shake px sideways over [param door_seconds] (default door_shake_time);
-## anything else only swaps.
-func play_open(chest_seconds: float = -1.0, door_seconds: float = -1.0) -> void:
+## anything else only swaps. ([param _door_seconds] timed DD's champion door shake, removed in BE phase A2.)
+func play_open(chest_seconds: float = -1.0, _door_seconds: float = -1.0) -> void:
 	var t := _timings()
 	if not is_inside_tree():
 		return
@@ -859,19 +858,6 @@ func play_open(chest_seconds: float = -1.0, door_seconds: float = -1.0) -> void:
 		_open_tween.tween_callback(_show_lid.bind(true))
 		_open_tween.tween_interval(seconds / 3.0)
 		_open_tween.tween_callback(_on_open_done)
-	elif interact == Enums.InteractKind.CHAMPION_DOOR:
-		var seconds := door_seconds if door_seconds >= 0.0 else t.door_shake_time
-		var px := t.door_shake
-		_kill(_shake_tween)
-		_shake_tween = null
-		if seconds <= 0.0 or px <= 0.0:
-			_set_shake(Vector2.ZERO)
-			return
-		_shake_tween = create_tween()
-		for value: float in [px, -px, px, 0.0]:
-			_shake_tween.tween_callback(_set_shake.bind(Vector2(value, 0.0)))
-			_shake_tween.tween_interval(seconds / 4.0)
-		_shake_tween.tween_callback(_set_shake.bind(Vector2.ZERO))
 
 
 ## Addition (tests): whether the view dissolves now, or has dissolved.

@@ -95,7 +95,6 @@ func test_the_gear_rules_hold_lv16_to_lv20_s_numbers() -> void:
 	assert_eq(gear.attribute_affix_every, 2)
 	assert_eq(Array(_smith().rarity_counts), [0, 1, 2, 3, 3], "SM3 as amended: Rare two, Epic and Legendary three")
 	assert_near(_smith().level_percent, 4.0, 0.0001, "the smith's +4 % a level")
-	assert_eq(SaveDocument.CURRENT_VERSION, 11, "LV32: schema 11")
 
 
 func test_qualities_have_their_levels_names_and_attack() -> void:
@@ -378,11 +377,6 @@ func test_the_smith_gives_four_percent_of_the_base_a_level() -> void:
 	assert_eq((bonus[0] as StatDef).id, &"stat.attack")
 	assert_near(float(bonus[1]), 11.0, 0.0001, "+20 % of 55 at +5")
 	assert_eq(_flat(sword, &"stat.attack"), 55.0 + 11.0)
-	var offer := SmithOps.quote(_forged(&"it.longsword", 5, [], 3), _smith())
-	assert_near(float(offer["stat_before"]), 55.0 + 6.6, 0.0001, "+3: 12 %")
-	assert_near(float(offer["stat_after"]), 55.0 + 8.8, 0.0001, "+4: 16 %")
-	var plain := SmithOps.quote(_item(&"it.longsword"), _smith())
-	assert_true(int(offer["gold"]) > int(plain["gold"]), "a Mythic's level costs by its quality's value")
 
 
 # --- loot by band (LV20, LV33) -------------------------------------------------------------------------------------
@@ -405,10 +399,10 @@ func test_a_drop_steps_down_one_in_six_and_up_one_in_twenty() -> void:
 
 
 func test_a_floor_s_gear_drops_at_its_band_on_its_own_stream() -> void:
-	_fx = RunFixture.make(WEEKDAY, null, [], Enums.DungeonKind.DAILY, true)
+	_fx = RunFixture.make(WEEKDAY, null, true, RunFixture.ladder_game())
 	var with_gear := _chest_loot(FloorBuilder.build(_fx.run, 2))
 	_fx.dispose()
-	_fx = RunFixture.make(WEEKDAY, null, [], Enums.DungeonKind.DAILY, true, true, _gearless())
+	_fx = RunFixture.make(WEEKDAY, null, true, RunFixture.ladder_game(_gearless()))
 	var without := _chest_loot(FloorBuilder.build(_fx.run, 2))
 	assert_true(with_gear.size() > 0, "floor 3 has chest loot")
 	assert_eq(with_gear.size(), without.size(), "the same loot")
@@ -443,32 +437,6 @@ func _chest_loot(dfloor: DungeonFloor) -> Array:
 	return out
 
 
-func test_the_hoards_take_their_own_level() -> void:
-	var champion_seen := false
-	for offset: int in 10:
-		var day := MarketCalendar.add_days(WEEKDAY, offset)
-		_fx = RunFixture.make(day, null, [], Enums.DungeonKind.DAILY, true)
-		for index: int in [1, 2, 3, 4, 5]:
-			var dfloor := FloorBuilder.build(_fx.run, index)
-			var room := dfloor.champion
-			if room == null or room.hoard == null or not SmithRules.is_gear(room.hoard.def):
-				continue
-			champion_seen = true
-			var base := ItemQuality.for_level(room.level, _gear())
-			assert_true(absi(room.hoard.def.quality() - base) <= 1, "a champion's hoard at its level's quality (%d)"
-				% room.level)
-		_fx.dispose()
-		_fx = null
-	assert_true(champion_seen, "a champion with a gear hoard")
-	_fx = RunFixture.make(SATURDAY, null, [], Enums.DungeonKind.DAILY, true)
-	var nine := FloorBuilder.build(_fx.run, 8)
-	assert_not_null(nine.boss, "floor 9's boss")
-	for stack: ItemStack in nine.boss.hoard:
-		if SmithRules.is_gear(stack.def):
-			assert_eq(stack.def.quality(), DB.config.bosses.hoard_quality, "the boss's hoard is Mythic")
-			assert_eq(stack.def.quality(), Enums.Quality.MYTHIC)
-
-
 # --- the Market (LV20) ---------------------------------------------------------------------------------------------
 
 
@@ -499,38 +467,6 @@ func test_the_market_draws_a_quality_per_good_on_its_own_stream() -> void:
 		for j: int in stock.goods.size():
 			assert_eq(again.goods[j].quality, stock.goods[j].quality, "the same for everyone")
 	assert_true(low > high * 5, "weighted toward the lower qualities (%d low, %d high)" % [low, high])
-
-
-func test_the_market_says_what_a_hero_can_t_wear_and_keeps_a_reservation_s_quality() -> void:
-	var profile := PlayerProfile.create("Bo", "body.human_m", false, "")
-	profile.hero_class = "class.warrior"
-	profile.level = 1
-	profile.gold = 100000
-	profile.bag.clear()
-	var fine := ItemForge.with_quality(_item(&"it.longsword"), 1, _smith())
-	assert_eq(MarketOps.can_wear(profile, fine, DB.config), "Requires level 10.")
-	assert_eq(MarketOps.can_wear(profile, _item(&"it.shortsword"), DB.config), "")
-	assert_eq(MarketOps.can_wear(profile, _item(&"it.heal"), DB.config), "", "not worn: nothing to say")
-	profile.level = 10
-	var strength := float(Requirements.hero_attributes(profile, DB.config)[Enums.Scaling.STRENGTH])
-	profile.strength = maxi(0, 15 - int(strength))
-	assert_eq(MarketOps.can_wear(profile, fine, DB.config), "", "the class, race and points count")
-	var stock := MarketStock.roll(DB.config.market, DB.config.rules.rarity_weights, MARKET_DAY, _smith())
-	var chosen: MarketGood = null
-	for good: MarketGood in stock.goods:
-		if good.quality > 0:
-			chosen = good
-			break
-	if chosen == null:
-		return
-	var outcome := MarketOps.reserve(profile, stock, chosen.slot, DB.config.market)
-	assert_eq(outcome["reason"], "")
-	var held: Dictionary = (profile.market[MarketState.KEY_RESERVED] as Array)[0]
-	assert_eq(int(held[ItemMods.KEY_QUALITY]), chosen.quality, "LV32: the reservation keeps its quality")
-	var bought := MarketOps.buy_reserved(profile, [], chosen.item.id, DB.get_def, DB.config.limits)
-	assert_eq(bought["reason"], "")
-	var record: Dictionary = profile.bag[profile.bag.size() - 1]
-	assert_eq(int(record.get(ItemMods.KEY_QUALITY, 0)), chosen.quality, "bought at its quality")
 
 
 ## A ring that only grants Strength, for the gear-never-counts check.

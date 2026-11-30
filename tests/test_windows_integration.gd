@@ -1,8 +1,8 @@
 extends TestCase
 ## The windows against their real neighbours (M14 review; FILE_MANIFEST contract 7; UI_DESIGN 3.8, 3.9, 4.12, 4.13,
 ## 5.4, 7.10, 7.11): the real dungeon scene (PlayStage: the router, the replay on a manual clock, Targeting, the HUD),
-## so a round's changes reach the windows only when the replay catches up, a stash bump opens the Stash tab then and
-## walking away closes it, Inspect says "Out of sight" and "Slain" at the right beat, a Skills-row hover previews the
+## so a round's changes reach the windows only when the replay catches up (BE phase A2 removed the Stash tab),
+## Inspect says "Out of sight" and "Slain" at the right beat, a Skills-row hover previews the
 ## range, a shown tooltip follows a round, a window command while aiming cancels the aim, and a canvas shrink applies
 ## the dock rules again.
 
@@ -49,73 +49,6 @@ func test_a_pickup_reaches_the_bag_when_the_replay_catches_up() -> void:
 	_stage.finish_replay()
 	await wait_frames(1)
 	assert_eq(grid.slot(index).item_def, sword, "caught up: the bag shows it")
-
-
-func test_a_stash_bump_opens_the_tab_at_caught_up_and_walking_away_closes_it() -> void:
-	_stage.open_arena(9, 7, Vector2i(4, 3))
-	_stage.spawn(&"prop.stash", Vector2i(5, 3))
-	var character := _windows().character()
-	_stage.tap(KEY_E)
-	assert_true(_stage.run.stash_open, "the core opened the session")
-	assert_false(character.is_open(), "the window waits for the replay (contract 7)")
-	_stage.finish_replay()
-	await wait_frames(1)
-	assert_true(character.is_open())
-	assert_eq(character.current_tab(), WindowManager.TAB_STASH)
-	assert_eq(_stage.ctx.router.keyboard_owner(), character, "a key bump gives it the keyboard")
-	_stage.ctx.router.set_keyboard_owner(null)
-	_stage.tap(KEY_LEFT)
-	assert_true(character.is_open(), "still open while the step replays")
-	_stage.finish_replay()
-	await wait_frames(1)
-	assert_false(character.is_open(), "opened by the bump: closed with the session")
-	assert_true(PlayStage.toast_texts().has(WindowManager.STASH_CLOSED_TEXT), str(PlayStage.toast_texts()))
-
-
-func test_a_free_stash_show_follows_the_session_rules_when_walking_away() -> void:
-	# Wave 5 (round 3; play.md round-2 request to M14): e beside the open stash chest and the HUD chip show the Stash
-	# tab for free (WorldInput.show_open_stash, WindowManager.open_character(TAB_STASH)). Walking away then closes a
-	# window they opened, and returns a window the player had open to the tab it showed just before (4.12). The free
-	# show used to leave the window open on the Bag tab, and to return to a tab an earlier bump had replaced.
-	_stage.open_arena(9, 7, Vector2i(4, 3))
-	var stash := _stage.spawn(&"prop.stash", Vector2i(5, 3))
-	var character := _windows().character()
-	var router := _stage.ctx.router
-	_stage.tap(KEY_E)
-	_stage.finish_replay()
-	await wait_frames(1)
-	assert_true(character.is_open() and character.current_tab() == WindowManager.TAB_STASH, "the bump shows it")
-	character.close()
-	var rounds := _stage.round_index()
-	_stage.tap(KEY_E)
-	_stage.finish_replay()
-	await wait_frames(1)
-	assert_eq(_stage.round_index(), rounds, "the free show costs no turn")
-	assert_true(character.is_open() and character.current_tab() == WindowManager.TAB_STASH, "e shows the Stash tab")
-	router.set_keyboard_owner(null)
-	_stage.tap(KEY_LEFT)
-	_stage.finish_replay()
-	await wait_frames(1)
-	assert_false(_stage.run.stash_open, "the step away ended the session")
-	assert_false(character.is_open(), "shown by the stash on a closed window: it closes with the session")
-	_stage.tap(KEY_RIGHT)
-	_stage.finish_replay()
-	_windows().toggle_character(WindowManager.TAB_STATS, false)
-	_stage.tap(KEY_E)
-	_stage.finish_replay()
-	await wait_frames(1)
-	assert_true(_stage.run.stash_open and character.current_tab() == WindowManager.TAB_STASH, "the bump replaced Stats")
-	character.close()
-	router.set_keyboard_owner(null)
-	_windows().toggle_character(WindowManager.TAB_BAG, false)
-	assert_true(_stage.ctx.world_input.show_open_stash(stash.id, false), "the chip's free show")
-	assert_eq(character.current_tab(), WindowManager.TAB_STASH)
-	_stage.tap(KEY_LEFT)
-	_stage.finish_replay()
-	await wait_frames(1)
-	assert_false(_stage.run.stash_open)
-	assert_true(character.is_open(), "opened by the player: it stays open")
-	assert_eq(character.current_tab(), WindowManager.TAB_BAG, "back to the Bag tab the free show replaced, not Stats")
 
 
 func test_inspect_says_out_of_sight_at_caught_up() -> void:

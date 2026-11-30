@@ -27,7 +27,7 @@ func _run_with(specs: Array) -> Array[Entity]:
 		profile.companions.append(CompanionKit.new_record(archetype, null, null, "body.human_m", "Member %s" % spec[2],
 				int(spec[1]), str(spec[2])))
 		uids.append(str(spec[2]))
-	_fx = RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	_fx = RunFixture.make(RunFixture.SEED, profile, false)
 	_fx.run.selection.party = uids
 	_fx.opening = _fx.run.start()
 	return _fx.run.party.members.duplicate()
@@ -45,7 +45,6 @@ func _arena(width: int, height: int, hero_cell: Vector2i, member_cells: Array[Ve
 	run.registry.clear_except_all(keep)
 	for e: Entity in keep:
 		run.current_floor.occupancy.remove(e)
-	run.close_stash()
 	var rows: Array[String] = []
 	for y in height:
 		var row := ""

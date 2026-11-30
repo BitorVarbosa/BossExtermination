@@ -1,7 +1,7 @@
 extends MenusTestCase
-## The run summary (M16; UI_DESIGN 4.20; DECISIONS S4, S5, S7): each way a run ends (a first-visit leave, a revisit, a
-## death of a normal and of an ironman character, an abandon) with its headline, subtitle, THE RUN, SAVED, FOUND and the
-## death recap; the buttons each case offers and what they do; results of real runs (RunFixture); the regular and
+## The run summary (M16; UI_DESIGN 4.20; DECISIONS S4, S7): each way a run ends (a leave, a death, an abandon) with its
+## headline, subtitle, THE RUN, KEPT, FOUND and the death recap (BE phase A2 removed DD's revisits, daily retries and
+## ironman deletions); the buttons each case offers and what they do; results of real runs (RunFixture); the regular and
 ## compact layouts.
 
 
@@ -16,12 +16,11 @@ func _show(result: RunResult, canvas: Vector2i = Vector2i(960, 540)) -> RunSumma
 	return _summary()
 
 
-func _result(end: Enums.RunEnd, kind: Enums.DungeonKind = Enums.DungeonKind.DAILY) -> RunResult:
+func _result(end: Enums.RunEnd) -> RunResult:
 	var result := RunResult.new()
 	result.end = end
 	result.profile_name = "Aria"
 	result.dungeon_name = "Basic Ruins"
-	result.kind = kind
 	result.floor_count = 2
 	result.floors_reached = 2
 	result.rounds = 214
@@ -30,14 +29,8 @@ func _result(end: Enums.RunEnd, kind: Enums.DungeonKind = Enums.DungeonKind.DAIL
 	result.levels_gained = 2
 	result.start_level = 3
 	result.end_level = 5
-	if kind == Enums.DungeonKind.DAILY:
-		result.run_seed = 20261023
-		result.date_text = "2026-10-23"
-		result.from_network = true
-		result.xp_multiplier = 10.0
-	else:
-		result.run_seed = -42
-		result.xp_multiplier = 1.0
+	result.run_seed = -42
+	result.xp_multiplier = 1.0
 	var sword := DB.item(&"it.longsword")
 	var gold := DB.item(&"item.gold")
 	result.found_items.append({"def": sword, "count": 1})
@@ -47,109 +40,63 @@ func _result(end: Enums.RunEnd, kind: Enums.DungeonKind = Enums.DungeonKind.DAIL
 
 
 func test_a_first_visit_leave() -> void:
-	make_profile("Aria")
 	var result := _result(Enums.RunEnd.LEFT_SAVED)
 	result.saved = true
 	result.leave_xp = 500
 	var screen := await _show(result)
 	assert_eq(screen.headline(), {"text": "ESCAPED", "color": &"SuccessLabel"})
-	assert_eq(screen.subtitle(), "Daily · Fri 23 Oct 2026 · Basic Ruins · online, XP ×10")
+	assert_eq(screen.subtitle(), "Seed -42 · Basic Ruins · XP ×1")
 	assert_eq(screen.run_lines(), PackedStringArray(["Floor reached: 2 of 2", "Turns: 214", "Enemies killed: 11",
-			"XP gained: +1980", "Level-ups: 2 (3 to 5)", "New feats: none"]))
-	assert_eq(screen.saved_lines(), PackedStringArray(["Saved", "Progress saved.", "Aria is now level 5 (was 3).",
-			"Kept: 2 new items, equipment, skills and stash changes.", "Leave reward +500 XP (online daily ×10)."]))
+			"XP gained: +1980", "Level-ups: 2 (3 to 5)"]))
+	assert_eq(screen.saved_lines(), PackedStringArray(["Kept", "You escaped with your finds.",
+			"Aria is now level 5 (was 3).", "Kept: 2 new items.", "Leave reward +500 XP."]))
 	assert_eq(screen.saved_line_variation(0), &"SuccessLabel")
 	assert_eq(screen.found(), {"names": DB.item(&"it.longsword").display_name + ", Gold ×84", "icons": 2})
 	assert_true(screen.recap_lines().is_empty(), "no recap without a death")
 	assert_true(screen.button(&"continue").visible)
-	assert_false(screen.button(&"retry_daily").visible)
-	assert_false(screen.button(&"replay_seed").visible)
-	assert_false(screen.button(&"copy_seed").visible)
+	assert_true(screen.button(&"replay_seed").visible, "every run's seed can be played again")
+	assert_true(screen.button(&"copy_seed").visible)
 	assert_eq(focus_owner(), screen.button(&"continue"), "focus on Continue")
 
 
-func test_a_revisit_leave_is_a_practice_run() -> void:
-	make_profile("Aria")
-	var result := _result(Enums.RunEnd.LEFT_UNSAVED, Enums.DungeonKind.RANDOM)
-	var screen := await _show(result)
-	assert_eq(screen.headline(), {"text": "ESCAPED", "color": &"BodyLabel"})
-	assert_eq(screen.subtitle(), "Random · seed -42 · Basic Ruins · XP ×1 · practice run")
-	assert_eq(screen.saved_lines(), PackedStringArray(["Nothing saved",
-			"This dungeon was already completed: nothing from this run was kept."]))
-	assert_eq(screen.saved_line_variation(0), &"WarningLabel")
-	assert_true(screen.button(&"replay_seed").visible, "random runs can be played again")
-	assert_true(screen.button(&"copy_seed").visible)
-
-
-func test_a_death_of_a_normal_character_on_the_daily() -> void:
-	make_profile("Aria")
+func test_a_death_offers_the_seed_again() -> void:
 	var result := _result(Enums.RunEnd.DIED)
 	result.cause_of_death = "the Goblin's Claw"
 	result.recent_hits.assign(["Goblin's Claw 5", "Burn 2", "Giant Rat's Bite 3"])
 	var screen := await _show(result)
 	assert_eq(screen.headline(), {"text": "YOU DIED", "color": &"DangerLabel"})
 	assert_eq(screen.subtitle(), "Killed by the Goblin's Claw on floor 2, turn 214.")
-	assert_eq(screen.saved_lines(), PackedStringArray(["Nothing saved", "Death discards the run.",
-			"Your saved character is unchanged, and today's daily can be tried again."]))
+	assert_eq(screen.saved_lines(), PackedStringArray(["Nothing kept", "Death ends the run."]))
 	assert_eq(screen.recap_lines(), PackedStringArray(["Killing blow: the Goblin's Claw.",
 			"Last hits, oldest first: Goblin's Claw 5 · Burn 2 · Giant Rat's Bite 3"]))
-	var retry := screen.button(&"retry_daily")
-	assert_true(retry.visible, "S5: a normal character may try the daily again")
-	retry.confirmed.emit()
+	var replay := screen.button(&"replay_seed")
+	assert_true(replay.visible, "the seed can be played again")
+	replay.confirmed.emit()
 	assert_eq(started.size(), 1)
-	assert_eq(started[0].kind, Enums.DungeonKind.DAILY)
-	assert_eq(started[0].run_seed, 20261023)
-	assert_true(started[0].from_network)
-	assert_eq(started[0].date_text, "2026-10-23")
+	assert_eq(started[0].run_seed, -42, "the same seed")
+	assert_eq(started[0].profile_name, App.DEV_PROFILE_NAME, "with the default hero")
 	assert_null(App.last_result, "starting a run clears the summary")
 
 
-func test_the_daily_retry_is_only_offered_on_its_day() -> void:
-	make_profile("Aria")
-	clock.date = {"year": 2026, "month": 10, "day": 24, "hour": 0, "minute": 5, "second": 0}
-	var screen := await _show(_result(Enums.RunEnd.DIED))
-	assert_false(screen.button(&"retry_daily").visible, "after midnight it is another daily")
-
-
-func test_an_ironman_death_deletes_the_character() -> void:
-	var result := _result(Enums.RunEnd.DIED)
-	result.cause_of_death = "poison from the Adder"
-	result.profile_deleted = true
-	var screen := await _show(result)
-	assert_eq(screen.saved_lines(), PackedStringArray(["Nothing saved", "Death discards the run.",
-			"Aria was an ironman character and has been deleted.", "Aria now rests in the graveyard."]))
-	assert_eq(screen.saved_line_variation(1), &"DangerLabel")
-	assert_eq(screen.saved_line_variation(2), &"MutedLabel", "the graveyard's line (GY10)")
-	assert_eq(screen.subtitle(), "Killed by poison from the Adder on floor 2, turn 214.")
-	assert_false(screen.button(&"retry_daily").visible)
-	assert_false(screen.button(&"replay_seed").visible)
-
-
 func test_an_abandon_offers_the_seed_again() -> void:
-	make_profile("Aria", &"body.human_f", false, 1, ["dungeon.basicruins#-42"])
-	var result := _result(Enums.RunEnd.ABANDONED, Enums.DungeonKind.RANDOM)
+	var result := _result(Enums.RunEnd.ABANDONED)
 	result.found_items.clear()
 	result.items_found.clear()
 	var screen := await _show(result)
 	assert_eq(screen.headline(), {"text": "RUN ABANDONED", "color": &"MutedLabel"})
-	assert_eq(screen.subtitle(), "Random · seed -42 · Basic Ruins · XP ×1")
-	assert_eq(screen.saved_lines(), PackedStringArray(["Nothing saved", "Abandoning discards the run.",
-			"Your saved character is unchanged."]))
+	assert_eq(screen.subtitle(), "Seed -42 · Basic Ruins · XP ×1")
+	assert_eq(screen.saved_lines(), PackedStringArray(["Nothing kept", "The run was abandoned."]))
 	assert_eq(screen.found(), {"names": "Nothing found.", "icons": 0})
 	var copied: Array[String] = []
 	screen.clipboard = func(text: String) -> void: copied.append(text)
 	screen.button(&"copy_seed").confirmed.emit()
 	assert_eq(copied, ["-42"] as Array[String], "Copy seed")
 	await press_key(KEY_R)
-	var dialog := Overlay.top_modal() as RandomDungeonDialog
-	assert_not_null(dialog, "R plays the seed again through the random dialog")
-	assert_eq(dialog.seed_field().text, "-42")
-	assert_eq(dialog.warning_text(), "Aria already completed this seed: a replay saves nothing.")
-	dialog.cancel()
+	assert_eq(started.size(), 1, "R plays the seed again at once")
+	assert_eq(started[0].run_seed, -42)
 
 
 func test_found_shows_twelve_icons_and_the_names_that_fit() -> void:
-	make_profile("Aria")
 	var result := _result(Enums.RunEnd.LEFT_SAVED)
 	result.found_items.clear()
 	var names: Array[String] = []
@@ -200,7 +147,6 @@ func test_found_lists_the_rarest_first_in_their_colours() -> void:
 
 
 func test_continue_and_its_keys() -> void:
-	make_profile("Aria")
 	var screen := await _show(_result(Enums.RunEnd.ABANDONED))
 	var continued := [0]
 	screen.continued.connect(func() -> void: continued[0] += 1)
@@ -237,11 +183,10 @@ func test_results_of_real_runs() -> void:
 	quit.dispose()
 	screen.show_result(abandoned)
 	assert_eq(screen.headline()["text"], "RUN ABANDONED")
-	assert_eq(screen.subtitle(), "Random · seed %d · %s · XP ×1" % [RunFixture.SEED, abandoned.dungeon_name])
+	assert_eq(screen.subtitle(), "Seed %d · %s · XP ×1" % [RunFixture.SEED, abandoned.dungeon_name])
 
 
 func test_the_summary_layout_regular_and_compact() -> void:
-	make_profile("Aria")
 	var result := _result(Enums.RunEnd.DIED)
 	result.cause_of_death = "the Goblin's Claw"
 	var screen := await _show(result)
@@ -261,5 +206,5 @@ func test_the_summary_layout_regular_and_compact() -> void:
 	assert_eq(screen.part_rect(&"found"), Rect2(24, 204, 752, 56))
 	assert_eq(screen.part_rect(&"recap"), Rect2(24, 268, 752, 86))
 	assert_eq(screen.button(&"continue").position.y, 450.0 - 40)
-	var buttons := screen.button(&"continue").get_rect().merge(screen.button(&"retry_daily").get_rect())
+	var buttons := screen.button(&"continue").get_rect().merge(screen.button(&"copy_seed").get_rect())
 	assert_eq(floorf((800 - buttons.size.x) / 2.0), buttons.position.x, "the button row is centred")

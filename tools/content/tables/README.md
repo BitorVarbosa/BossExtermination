@@ -384,18 +384,14 @@ hand-owned: their words are not rows here.
 | `floor_marks`, `wall_marks` | empty, or transparent overlays drawn over 5 % of the biome's floor (wall) cells, picked by a hash (`BiomeTiles.floor_marks`, `wall_marks`, DECISIONS CU75): the sigils, a torch, a banner, glowing mould; the same path syntax, and no drawing is two biomes' |
 | `tint` | the ambient tint while it is the floor's default biome (three numbers 0..1), empty = white |
 | `stairs`, `exit` | the drawing the stairs down and the exit door wear on a floor of this biome (the view's only), empty = the templates' |
-| `dungeon`, `rooms` | the weight in the dungeon run's default biomes and room biomes (`dungeon.basicruins`: dailies and random runs), empty = not there |
-| `abyss`, `abyss_rooms` | the weight in the Abyss's default biomes and room biomes (`dungeon.abyss`), empty = not there |
-| `min_floor` | the first floor of its Abyss entries (`BiomeEntry.min_floor`), empty = every floor |
+| `dungeon`, `rooms` | the weight in the dungeon run's default biomes and room biomes (`dungeon.basicruins`), empty = not there (BE phase A2 removed the `abyss`, `abyss_rooms` and `min_floor` columns with the Abyss) |
 | `clutter` | the share of a room's cells that hold a decoration (`BiomeDef.clutter`, DECISIONS FR2: Bare 0.02, Sparse 0.06, Furnished 0.10, Dense 0.15, Overgrown 0.22), empty = none |
 | `layout` | how a room's decorations stand (`BiomeDef.layout`, FR3): `scatter` (empty), `clumps` or `colonnade` (needs a decoration that blocks sight) |
 | `traps` | how many traps a 40 × 40 floor whose default biome it is takes (`BiomeDef.traps`, DECISIONS FR7: 2 in the natural biomes, 3 in the other built ones, 4 in the Vaults, the Tomb, the Labyrinth, Dis and Zot; a smaller floor scales it by its area, rounded up), empty = none |
 | `description` | flavour |
 
-A row must join at least one list. The window check (CU6) covers a word's table where its rows are drawn: the
-dungeon's four floors when a row is in a dungeon list, the Abyss's depths from the earliest `min_floor` of its Abyss
-rows until the Abyss's floor stops rising (`tables_spawns.gd` `windows_for`, `appearances`): a biome whose families
-have no tier 6 kind can be the dungeon's, never the Abyss's.
+A row may join no list (a boss theme's biome). The window check (CU6) covers a word's table where its rows are
+drawn: the dungeon's four floors when a row is in a dungeon list (`tables_spawns.gd` `windows_for`, `appearances`).
 
 ### decorations.tsv
 
@@ -441,13 +437,11 @@ The pools of `enemies.tsv`, `named.tsv` and `pets.tsv` (step 6, DECISIONS CU7, C
 |---|---|---|
 | a biome's spawn table | `data/dungeon/spawns_<biome>.tres` (`tables_spawns.gd`'s `BIOME_TABLES`: ruins, catacombs, mire appended to; step 7's words written whole, `biomes.tsv`) | every kind whose family lists the biome in `families.tsv` |
 | the spawn table's weights | the same files | every entry, the port's included: its tier's share (T1 35, T2 45, T3 13, T4 5, T5 1.5, T6 0.5) over the table's kinds of its tier |
-| the Colosseum's pools | `data/colosseum/colosseum_rules.tres` | milestone 22 step 6: each tier's pool the minion, standard and strong kinds whose level range meets its `enemy_levels` (Novice 16–22, Veteran 26–34, Champion 38–46); the Champion bout's champions its elite kinds there (CU12's threat ranges retired; the pools were emptied once for it) |
-| the bestiary | `data/library/library_rules.tres` | every kind |
 | the champions' named forms | `data/champions/champions_rules.tres` | every row of `named.tsv` |
 | the pets' species | `data/pets/pets_rules.tres` | every row of `pets.tsv` |
 
 The generator refuses a biome table that leaves a window of the caps empty (CU6): each dungeon floor's (0 to its
-cap, four floors) and each Abyss depth's (its floor to its cap, until the floor stops at 81).
+cap, four floors).
 
 The pools of `biomes.tsv` and `decorations.tsv` (step 7, DECISIONS CU17, CU68, CU69; `tables_biomes.gd`,
 `tables_decorations.gd`), joined by the rows' columns:
@@ -455,5 +449,4 @@ The pools of `biomes.tsv` and `decorations.tsv` (step 7, DECISIONS CU17, CU68, C
 | Pool | File | Which rows |
 |---|---|---|
 | the dungeon run's default and room biomes | `data/config/dungeon_basicruins.tres` (`biomes`, `room_biomes`) | a row with a `dungeon` or `rooms` weight (min_floor 0) |
-| the Abyss's default and room biomes | `data/config/dungeon_abyss.tres` (`biomes`, `room_biomes`) | a row with an `abyss` or `abyss_rooms` weight, from its `min_floor` |
 | a port biome's decorations | `data/dungeon/biome_ruins.tres`, `biome_catacombs.tres`, `biome_mire.tres` (`decorations`) | a decoration whose `biomes` name it (the generated biomes take theirs directly) |

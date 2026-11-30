@@ -11,15 +11,14 @@ const TIP := "Click a cell to walk there, or use the arrow keys. Walk into an en
 const SAVE_ERROR := "Could not save: the disk is full."
 ## The band at a screen's bottom that holds its bottom row (the summary's buttons at H − 52 are the highest).
 const BOTTOM_BAND := 64.0
-## The screens of the menu, in the order the layout test visits them.
-const SCREENS: Array[StringName] = [MainMenu.SCREEN_HOME, MainMenu.SCREEN_CHARACTERS, MainMenu.SCREEN_CREATE,
-		MainMenu.SCREEN_SETTINGS, MainMenu.SCREEN_SUMMARY]
+## The screens of the menu with a bottom row, in the order the layout test visits them (BE phase A2: the start screen
+## has none).
+const SCREENS: Array[StringName] = [MainMenu.SCREEN_SETTINGS, MainMenu.SCREEN_SUMMARY]
 
 
 func _result() -> RunResult:
 	var result := RunResult.new()
 	result.end = Enums.RunEnd.ABANDONED
-	result.kind = Enums.DungeonKind.RANDOM
 	result.profile_name = "Aria"
 	result.dungeon_name = "Basic Ruins"
 	result.run_seed = 777
@@ -65,7 +64,6 @@ func _messages() -> PackedStringArray:
 
 
 func test_toasts_stay_above_every_screens_bottom_row() -> void:
-	make_profile("Aria")
 	await open_menu(Vector2i(960, 540))
 	for canvas: Vector2i in [Vector2i(960, 540), Vector2i(800, 450), Vector2i(1280, 720)]:
 		set_canvas(canvas)
@@ -86,7 +84,6 @@ func test_toasts_stay_above_every_screens_bottom_row() -> void:
 func test_a_save_error_carried_over_stays_off_the_summarys_buttons() -> void:
 	# The e2e report: a run ended within seconds of a tip and a hotbar note; on the 960×540 summary the toasts sat on
 	# the Continue row (H − 52) because the stack's bottom edge was at H − 16.
-	make_profile("Aria")
 	Overlay.toast(TIP, &"tip")
 	Overlay.toast("Heal added to slot 3.", &"info")
 	Overlay.toast(SAVE_ERROR, &"danger")
@@ -114,23 +111,20 @@ func test_a_save_error_carried_over_stays_off_the_summarys_buttons() -> void:
 
 func test_starting_a_run_fades_the_menus_toasts_but_keeps_errors() -> void:
 	# The reverse of the report: "Tess is ready for the dungeon." showed over the dungeon's start.
-	make_profile("Aria")
 	await open_menu()
 	Overlay.toast("Aria is ready for the dungeon.", &"success")
 	Overlay.toast(SAVE_ERROR, &"danger")
 	await wait_frames(1)
-	await press_key(KEY_D)
-	assert_eq(started.size(), 1, "Daily started the run")
+	await press_key(KEY_N)
+	assert_eq(started.size(), 1, "Start run started the run")
 	await wait_seconds(0.5)
 	assert_eq(_messages(), PackedStringArray([SAVE_ERROR]), "the menu's note faded, the error stays")
 
 
 func test_the_toast_region_follows_the_screen_and_is_given_back() -> void:
-	make_profile("Aria")
 	await open_menu(Vector2i(960, 540))
-	var home_region := Overlay.toast_stack().region
-	assert_eq(home_region, Rect2(0, 0, 960, home().bottom_row_top() - MenuScreen.TOAST_GAP),
-			"home: the canvas above the key hints row")
+	assert_eq(Overlay.toast_stack().region, Rect2(),
+			"the start screen has no bottom row: the whole canvas (BE phase A2 replaced DD's home screen)")
 	menu.show_screen(MainMenu.SCREEN_SUMMARY, {"result": _result()})
 	await wait_frames(1)
 	assert_eq(Overlay.toast_stack().region, Rect2(0, 0, 960, 540 - 52 - MenuScreen.TOAST_GAP),
@@ -146,7 +140,6 @@ func test_the_toast_region_follows_the_screen_and_is_given_back() -> void:
 
 
 func test_leaving_the_menu_keeps_a_region_the_next_scene_set() -> void:
-	make_profile("Aria")
 	await open_menu()
 	var dungeon_region := Rect2(240, 0, 720, 503)
 	Overlay.set_toast_region(dungeon_region)

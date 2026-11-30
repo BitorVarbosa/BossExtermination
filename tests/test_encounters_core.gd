@@ -328,16 +328,6 @@ func test_a_rolled_altar_offers_a_rare_or_an_epic_piece() -> void:
 # --- saves ---------------------------------------------------------------------------------------------------------
 
 
-func test_a_version_6_save_migrates_to_the_current_version_unchanged() -> void:
-	var data := {"version": 6, "profiles": [{"name": "Aria", "level": 3}], "stash": []}
-	var doc := SaveDocument.from_dict(data)
-	assert_eq(doc.version, SaveDocument.CURRENT_VERSION)
-	assert_true(SaveDocument.CURRENT_VERSION >= 7, "version 7 added the grateful applicants (EN15)")
-	assert_eq(doc.profiles.size(), 1)
-	assert_true(doc.profiles[0].grateful.is_empty(), "no prisoner waits for a version-6 profile")
-	assert_false(doc.profiles[0].to_dict().has("grateful"), "written only when not empty")
-
-
 func test_the_grateful_list_round_trips() -> void:
 	var profile := RunFixture.kit_profile()
 	var guild := DB.config.guild

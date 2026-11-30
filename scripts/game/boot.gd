@@ -1,10 +1,8 @@
 extends Node
 ## Root script of scenes/boot/boot.tscn, the main scene (ARCHITECTURE §11, UI_DESIGN 4.1): a splash that loads the
-## content (DB) and checks it (DECISIONS T5), turns what the save load recovered (SaveManager.load_notices(), S1) and
-## a run left unfinished by an earlier session (SaveManager.resolve_unclean_run(): an ironman profile is deleted, S5)
-## into notices the menu shows, starts the daily date lookup (TimeService, S6; the splash never waits for it), then
-## hands over with App.go_to_menu(). Keeping this one-time startup work in its own scene keeps the menu scene
-## re-entrant after every run.
+## content (DB) and checks it (DECISIONS T5), then hands over with App.go_to_menu(). BE phase A2 removed DD's save
+## notices (the save recovery, an interrupted ironman run) and the daily date lookup (TimeService).
+## Keeping this one-time startup work in its own scene keeps the menu scene re-entrant after every run.
 ##
 ## Layout (UI_DESIGN 4.1, integer rects, centring by floor): the logo's box at y = floor(H / 2) - 46 (since milestone 18
 ## step 3 the painted wordmark ui/skin/logo.png, UI_DESIGN 31.5, in place of the DisplayLabel text), the tagline at
@@ -31,14 +29,12 @@ const CONFIRM_GRACE_SECONDS := 0.25
 const STATUS_LOADING := "LOADING CONTENT"
 ## Proposed: the status while the content validator's result is read (DECISIONS T5).
 const STATUS_CHECKING := "CHECKING CONTENT"
-## Proposed: the status while the save notices are prepared (DECISIONS S1).
-const STATUS_SAVE := "READING YOUR SAVE"
-## Proposed: the status while the splash finishes; the date request (S6) continues in the menu.
-const STATUS_DATE := "CHECKING TODAY'S DATE"
 
 ## The smoke check's script and its environment flag (SmokeCheck.ENV_FLAG, repeated so the class is never named here).
 const _SMOKE_CHECK_PATH := "res://scripts/game/smoke_check.gd"
 const _SMOKE_ENV_FLAG := "DD_SMOKE"
+## The automation flag the wrapper tools/dev/godot_locked.sh sets (DD's TimeService.AUTOMATION_ENV before BE phase A2).
+const AUTOMATION_ENV := "DD_AUTOMATED"
 
 ## The logo's box (UI_DESIGN 4.1: the old DisplayLabel's 285×60) and the border its texture adds all round (milestone
 ## 18 step 3, UI_DESIGN 31.5: ui/skin/logo.png is the box with a 1-px border, so the letters keep their pixels).
@@ -117,11 +113,6 @@ func _run() -> void:
 	if not is_inside_tree():
 		return
 	_errors = DB.errors()
-	await _show_status(STATUS_SAVE)
-	if not is_inside_tree():
-		return
-	_queue_save_notices()
-	TimeService.fetch_today()
 	if not _errors.is_empty():
 		await _report_content_errors()
 		if not is_inside_tree():
@@ -129,9 +120,6 @@ func _run() -> void:
 		if _decision == &"quit":
 			get_tree().quit()
 			return
-	await _show_status(STATUS_DATE)
-	if not is_inside_tree():
-		return
 	_loaded = true
 	_skip_requested = false
 	while not _skip_requested and Time.get_ticks_msec() - started < MIN_SPLASH_SECONDS * 1000.0:
@@ -157,41 +145,6 @@ func _show_status(text: String) -> void:
 	await get_tree().process_frame
 
 
-## Queues the save notices for the menu (DECISIONS S1, S5; UI_DESIGN 4.1), in the order the menu shows them.
-func _queue_save_notices() -> void:
-	for notice: Dictionary in SaveManager.load_notices():
-		var kind := StringName(notice.get("kind", SaveService.NOTICE_RECOVERED))
-		var files: PackedStringArray = notice.get("files", PackedStringArray())
-		var folder := SaveManager.save_folder() if kind == SaveService.NOTICE_RESET and not files.is_empty() else ""
-		App.push_notice(kind, str(notice.get("title", "")), str(notice.get("text", "")),
-				StringName(notice.get("tone", &"warning")), folder)
-	var unclean := SaveManager.resolve_unclean_run()
-	if unclean.is_empty():
-		return
-	var profile_name := str(unclean.get("name", ""))
-	var error := str(unclean.get("error", ""))
-	if bool(unclean.get("profile_deleted", false)):
-		var place := "the arena" if unclean.has("bout") else "a dungeon"
-		App.push_notice(&"ironman_lost", "Ironman lost",
-				("%s (ironman) was in %s when the game closed. Ironman rules count this as a death: the " +
-				"character was deleted. A stone in the graveyard keeps their name.") % [profile_name, place],
-				&"danger")
-	elif unclean.has("bout") and error.is_empty():
-		# DECISIONS CO20: a normal profile's interrupted bout counts as a yield.
-		App.push_notice(&"run_interrupted", "Bout interrupted",
-				"Your bout with %s was interrupted. It counts as a yield: the fee is lost." % profile_name, &"info")
-	elif not error.is_empty():
-		App.push_notice(&"run_interrupted", "Run interrupted",
-				("The game closed during %s's ironman run, but the save could not be updated (%s). It will be " +
-				"tried again at the next launch.") % [profile_name, error], &"warning")
-	elif profile_name.is_empty():
-		App.push_notice(&"run_interrupted", "Run interrupted",
-				"Your last run was interrupted. Nothing from it was kept.", &"info")
-	else:
-		App.push_notice(&"run_interrupted", "Run interrupted",
-				"Your last run with %s was interrupted. Nothing from it was kept." % profile_name, &"info")
-
-
 ## Replaces the status with the content-error dialog (the first validator message and "(and N more)") and waits for
 ## Quit (not under automation, where the errors are printed and the boot goes on).
 func _report_content_errors() -> void:
@@ -203,7 +156,7 @@ func _report_content_errors() -> void:
 	_spinner.hide()
 	_error_panel.show()
 	_layout.call_deferred()
-	if OS.get_environment(TimeService.AUTOMATION_ENV) == "1":
+	if OS.get_environment(AUTOMATION_ENV) == "1":
 		print("Boot: content errors:\n%s" % "\n".join(_errors))
 		_decision = &"continue"
 		return

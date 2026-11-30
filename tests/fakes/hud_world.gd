@@ -48,7 +48,6 @@ static func make(tree: SceneTree, canvas: Vector2i = Vector2i(960, 540), with_re
 	world.ctx = context
 	context.run = world.run
 	context.queries = world.run.queries
-	context.dev_run = true
 	context.hotbar = HotbarModel.new()
 	context.hotbar.load_from(world.run.profile, world.run)
 	context.messages = MessageLog.new()

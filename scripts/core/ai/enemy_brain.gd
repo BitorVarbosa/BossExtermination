@@ -121,12 +121,9 @@ func _init(host: Entity = null, session: RunSession = null) -> void:
 ## into view [...] then from there it can try to detect the player as normal"): true for a floor boss no member of the
 ## party has seen yet (its [member Entity.seen], set as the round's field of view reaches its cell; BossRoom's first
 ## sight follows). A dormant boss perceives nothing and waits, whatever it could see or hear, so it never walks to its
-## lair's gate before the party reaches it; from the round after the party first sees it, it notices as any enemy. A
-## bout's boss is never dormant (the arena is lit, CO21).
+## lair's gate before the party reaches it; from the round after the party first sees it, it notices as any enemy.
 func is_dormant() -> bool:
-	if self_entity == null or self_entity.boss == null or self_entity.seen:
-		return false
-	return run == null or not run.is_bout()
+	return self_entity != null and self_entity.boss != null and not self_entity.seen
 
 
 ## Proposed: true when it takes turns: alive, with a behaviour whose acts_each_turn is set (ARCHITECTURE §6.1 step 5).

@@ -174,7 +174,7 @@ func _party_run() -> void:
 		var record := CompanionKit.new_record(guild.archetype(spec[0]), null, null, spec[1], spec[2], 1, spec[3])
 		record.equipment.clear()
 		profile.companions.append(record)
-	_fx = RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	_fx = RunFixture.make(RunFixture.SEED, profile, false)
 	_fx.run.selection.party = PackedStringArray(["m1", "m2"])
 	_fx.opening = _fx.run.start()
 

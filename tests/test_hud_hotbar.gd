@@ -173,7 +173,6 @@ func test_drags_bind_swap_and_remove_only_when_released_over_nothing() -> void:
 	assert_true(model.is_empty(5), "released over nothing: removed")
 	var zone := world.hud.drop_zone()
 	assert_eq(zone.drop_reason(SlotPayload.new(SlotPayload.KIND_HOTBAR, 4)), "", "the world zone takes bindings")
-	assert_eq(zone.drop_reason(SlotPayload.new(SlotPayload.KIND_STASH, 0)), "Take it into your bag first.")
 	zone.dropped.emit(SlotPayload.new(SlotPayload.KIND_HOTBAR, 4, 0, DB.skill(&"skill.fireball")), Vector2.ZERO)
 	assert_true(model.is_empty(4), "dropped on the map: removed")
 

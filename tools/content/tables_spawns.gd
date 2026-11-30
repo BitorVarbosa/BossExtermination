@@ -3,11 +3,9 @@ extends RefCounted
 ## CU12, CU17, CU67; ARCHITECTURE §35.7): every kind of `enemies.tsv` joins the spawn table of each biome its family
 ## lives in (`families.tsv`'s biomes), after the entries there and in table order, and every entry of a biome's table
 ## then weighs its tier's share divided by the table's kinds of that tier (CU7: T1 35, T2 45, T3 13, T4 5, T5 1.5,
-## T6 0.5); the Colosseum's tier pools take the kinds by level (milestone 22 step 6: those meeting each tier's enemy
-## levels, the elites the Champion bout's champions; CU12's threat ranges retired); the bestiary lists every kind;
-## the champion rules list every named form of `named.tsv`. It refuses a biome table that leaves a cap's window empty
-## (CU6): a dungeon floor's (up to the cap of its last floor) or an Abyss depth's (its floor to its cap, up to the
-## depth where the floor stops rising).
+## T6 0.5); the champion rules list every named form of `named.tsv`. It refuses a biome table that leaves a cap's
+## window empty (CU6): a dungeon floor's (up to the cap of its last floor). BE phase A2 removed the Colosseum's tier
+## pools, the bestiary's list (the Library) and the Abyss depths' windows.
 
 ## The generator's shared state.
 const TablesContext := preload("res://tools/content/tables_context.gd")
@@ -54,19 +52,28 @@ const PORT_WORDS: Array[String] = ["ruins", "catacombs", "mire"]
 const BIOMES := "biomes.tsv"
 ## CU7: a tier's share of a table's weight, T1 to T6.
 const TIER_SHARES: Array[float] = [35.0, 45.0, 13.0, 5.0, 1.5, 0.5]
-## The Colosseum's rules (its pools by level since milestone 22 step 6; CU12's threat ranges retired).
-const COLOSSEUM := "res://data/colosseum/colosseum_rules.tres"
-## The Library's rules (the bestiary's list) and the champion rules (the named forms).
-const LIBRARY := "res://data/library/library_rules.tres"
+## The champion rules (the named forms).
 const CHAMPIONS := "res://data/champions/champions_rules.tres"
-## The dungeon run's config and the Abyss's rules, whose caps the windows check reads.
+## The dungeon run's config, whose caps the windows check reads.
 const DUNGEON := "res://data/config/dungeon_basicruins.tres"
-const ABYSS := "res://data/abyss/abyss_rules.tres"
-## The dungeon floors the check covers (a weekend daily's four; with the bands, step 2, the dungeon run asks no window:
+## The dungeon floors the check covers (four; with the bands, step 2, the dungeon run asks no window:
 ## its threat caps retired, and _check_bands reads its floor_bands instead).
 const DUNGEON_FLOORS := 4
-## The Abyss depths the check covers past the floor's first: until the floor reaches its top, then one more.
-const ABYSS_DEPTH_LIMIT := 400
+## The port's enemy kinds (hand-owned: not rows of enemies.tsv) in the bestiary's order: the list a biome table's
+## kinds start with. BE phase A2 removed the Library, whose bestiary gave the order; it is frozen here.
+const PORT_KINDS: Array[String] = [
+	"res://data/entities/enemy_bat.tres", "res://data/entities/enemy_rat2.tres", "res://data/entities/enemy_adder.tres",
+	"res://data/entities/enemy_goblin.tres", "res://data/entities/enemy_corpse.tres",
+	"res://data/entities/enemy_kobold.tres", "res://data/entities/enemy_gnoll.tres",
+	"res://data/entities/enemy_mushroom.tres", "res://data/entities/enemy_ooze.tres",
+	"res://data/entities/enemy_mage2.tres", "res://data/entities/enemy_ghoul.tres", "res://data/entities/enemy_oklob.tres",
+	"res://data/entities/enemy_wraith.tres", "res://data/entities/enemy_imp.tres", "res://data/entities/enemy_ogre2.tres",
+	"res://data/entities/enemy_conjurer.tres", "res://data/entities/enemy_priest.tres",
+	"res://data/entities/enemy_cyclops.tres", "res://data/entities/enemy_firedrake.tres",
+	"res://data/entities/enemy_trollzerk.tres", "res://data/entities/enemy_cacodemon.tres",
+	"res://data/entities/enemy_necro.tres", "res://data/entities/enemy_lich.tres",
+	"res://data/entities/enemy_icedragon.tres",
+]
 
 
 ## Registers every append and weight of the pools into [param ctx]; the kinds and forms are this run's builds.
@@ -77,18 +84,13 @@ static func build(ctx: TablesContext) -> void:
 		var template := ctx.index.get(StringName(Reader.cell(row, "id"))) as EntityTemplate
 		if template != null:
 			kinds.append(template)
-	# Roadmap milestone 24 (DECISIONS TB1): a boss-only kind (the Abyss's unique bosses) joins no spawn table, so no
-	# champion pool either, and no Colosseum pool; it stays in the bestiary.
+	# Roadmap milestone 24 (DECISIONS TB1): a boss-only kind (DD's Abyss's unique bosses) joins no spawn table, so no
+	# champion pool either.
 	var spawning: Array[EntityTemplate] = []
 	for template: EntityTemplate in kinds:
 		if not template.boss_only:
 			spawning.append(template)
 	_spawn_tables(ctx, families, spawning)
-	_colosseum(ctx, spawning)
-	for template: EntityTemplate in kinds:
-		ctx.pool(LIBRARY, "the bestiary lists %s" % template.id,
-			func(res: Resource) -> bool: return _has_id((res as LibraryRules).beasts, template.id),
-			func(res: Resource) -> void: (res as LibraryRules).beasts.append(template))
 	for row: Dictionary in Reader.read(Named.TABLE, ctx.errors):
 		var form := ctx.index.get(StringName(Reader.cell(row, "id"))) as ChampionNameDef
 		if form == null:
@@ -118,59 +120,39 @@ static func tier_counts(entries: Array[SpawnEntry]) -> Array[int]:
 
 
 ## The windows of threat [code]Vector2i(low, high)[/code] the caps can ask a biome table for (CU5, CU6): each dungeon
-## floor's (0 to its cap) and each Abyss depth's (its floor to its cap) until the floor stops rising.
-static func windows(dungeon: DungeonRunConfig, abyss: AbyssRules) -> Array[Vector2i]:
-	return windows_for(dungeon, abyss, true, 1)
+## floor's (0 to its cap).
+static func windows(dungeon: DungeonRunConfig) -> Array[Vector2i]:
+	return windows_for(dungeon, true)
 
 
 ## Addition (step 7, DECISIONS CU68): the windows a table is asked for where its biome is drawn: the dungeon floors'
-## when [param in_dungeon], and the Abyss depths' from [param abyss_from] (a biome entry's min_floor; 0 = not in the
-## Abyss) until the floor stops rising, the depth where it stops included.
-static func windows_for(dungeon: DungeonRunConfig, abyss: AbyssRules, in_dungeon: bool,
-		abyss_from: int) -> Array[Vector2i]:
+## when [param in_dungeon].
+static func windows_for(dungeon: DungeonRunConfig, in_dungeon: bool) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if in_dungeon:
 		for d: int in range(1, DUNGEON_FLOORS + 1):
 			var cap := dungeon.threat_cap(d) if dungeon != null else -1
 			if cap >= 0:
 				out.append(Vector2i(0, cap))
-	if abyss == null or abyss_from <= 0:
-		return out
-	var last := -1
-	for n: int in range(1, ABYSS_DEPTH_LIMIT + 1):
-		var depth := abyss.depth(n)
-		var stopped := depth.min_threat > 0 and depth.min_threat == last
-		if n >= abyss_from or (stopped and out.is_empty()):
-			out.append(Vector2i(depth.min_threat, depth.max_threat))
-		if stopped and n >= abyss_from:
-			break
-		last = depth.min_threat
 	return out
 
 
 ## Addition (step 7, DECISIONS CU68): where each word of biomes.tsv is drawn, from its rows: word ->
-## [code]{"dungeon": bool, "abyss_from": int}[/code] (in the dungeon run's default or room lists; the first Abyss floor
-## of its Abyss entries, 1 at least, 0 = none). Rows sharing a word merge.
+## [code]{"dungeon": bool}[/code] (in the dungeon run's default or room lists). Rows sharing a word merge.
 static func appearances(errors: PackedStringArray) -> Dictionary:
 	var out := {}
 	for row: Dictionary in Reader.read(BIOMES, errors):
 		var word := Reader.cell(row, "word")
-		var seen: Dictionary = out.get(word, {"dungeon": false, "abyss_from": 0})
+		var seen: Dictionary = out.get(word, {"dungeon": false})
 		if not Reader.cell(row, "dungeon").is_empty() or not Reader.cell(row, "rooms").is_empty():
 			seen["dungeon"] = true
-		if not Reader.cell(row, "abyss").is_empty() or not Reader.cell(row, "abyss_rooms").is_empty():
-			var text := Reader.cell(row, "min_floor")
-			var from := maxi(1, int(text) if text.is_valid_int() else 0)
-			var known := int(seen["abyss_from"])
-			seen["abyss_from"] = from if known <= 0 else mini(known, from)
 		out[word] = seen
 	return out
 
 
 static func _spawn_tables(ctx: TablesContext, families: Dictionary, kinds: Array[EntityTemplate]) -> void:
 	var dungeon := ResourceLoader.load(DUNGEON) as DungeonRunConfig
-	var abyss := ResourceLoader.load(ABYSS) as AbyssRules
-	var asked := windows(dungeon, abyss)
+	var asked := windows(dungeon)
 	var drawn := appearances(ctx.errors)
 	var candidates := _port_kinds(kinds)
 	candidates.append_array(kinds)
@@ -178,7 +160,7 @@ static func _spawn_tables(ctx: TablesContext, families: Dictionary, kinds: Array
 		var path := String(BIOME_TABLES[biome])
 		var built := ctx.shared_resource(path) as SpawnTable
 		if built != null:
-			_fill(ctx, biome, built, families, candidates, dungeon, abyss, drawn.get(biome, {}))
+			_fill(ctx, biome, built, families, candidates, dungeon, drawn.get(biome, {}))
 			continue
 		if not biome in PORT_WORDS:
 			ctx.errors.append("the %s table is built by no row of %s" % [biome, BIOMES])
@@ -233,9 +215,9 @@ static func _check_windows(ctx: TablesContext, biome: String, path: String, join
 	if table != null:
 		for entry: SpawnEntry in table.enemies:
 			if entry != null and entry.template != null:
-				threats.append(AbyssDepth.threat_of(entry.template))
+				threats.append(_threat_of(entry.template))
 	for template: EntityTemplate in joined:
-		threats.append(AbyssDepth.threat_of(template))
+		threats.append(_threat_of(template))
 	_check_threats(ctx, biome, threats, asked)
 
 
@@ -243,33 +225,31 @@ static func _check_windows(ctx: TablesContext, biome: String, path: String, join
 # of [param candidates] (the port's first) whose family lives in the word, weighs it by the tier shares and checks the
 # windows of the lists its rows join ([param seen], from [method appearances]).
 static func _fill(ctx: TablesContext, biome: String, table: SpawnTable, families: Dictionary,
-		candidates: Array[EntityTemplate], dungeon: DungeonRunConfig, abyss: AbyssRules, seen: Dictionary) -> void:
+		candidates: Array[EntityTemplate], dungeon: DungeonRunConfig, seen: Dictionary) -> void:
 	table.enemies.clear()
 	var threats: Array[int] = []
 	for template: EntityTemplate in candidates:
 		var family: Dictionary = families.get(String(template.kind.family), {})
 		if biome in _biomes_of(family):
 			table.enemies.append(_entry(template))
-			threats.append(AbyssDepth.threat_of(template))
+			threats.append(_threat_of(template))
 	if table.enemies.is_empty():
 		ctx.errors.append("no family of %s lives in the %s biome" % [Enemies.FAMILIES, biome])
 		return
 	_weigh(table)
-	var asked := windows_for(dungeon, abyss, bool(seen.get("dungeon", false)), int(seen.get("abyss_from", 0)))
+	var asked := windows_for(dungeon, bool(seen.get("dungeon", false)))
 	_check_threats(ctx, biome, threats, asked)
 
 
-# The port's enemy kinds (hand-owned: not rows of enemies.tsv) in the bestiary's order, the list they lead.
+# The port's enemy kinds ([constant PORT_KINDS]) in the bestiary's order, the list they lead.
 static func _port_kinds(kinds: Array[EntityTemplate]) -> Array[EntityTemplate]:
 	var out: Array[EntityTemplate] = []
-	var library := ResourceLoader.load(LIBRARY) as LibraryRules
-	if library == null:
-		return out
 	var rows := {}
 	for template: EntityTemplate in kinds:
 		rows[template.id] = true
-	for template: EntityTemplate in library.beasts:
-		# Roadmap milestone 24 (DECISIONS TB1): the bestiary's boss-only kinds are rows too, and spawn nowhere.
+	for path: String in PORT_KINDS:
+		var template := ResourceLoader.load(path) as EntityTemplate
+		# Roadmap milestone 24 (DECISIONS TB1): boss-only kinds spawn nowhere.
 		if template != null and template.kind != null and not rows.has(template.id) and not template.boss_only:
 			out.append(template)
 	return out
@@ -286,40 +266,9 @@ static func _check_threats(ctx: TablesContext, biome: String, threats: Array[int
 			return
 
 
-# Milestone 22 step 6 (DECISIONS LV24, CO2 as amended, CU12's pools read by level): each tier's pool holds the minion,
-# standard and strong kinds whose level range meets its BoutTierDef.enemy_levels, the Champion tier's champions the
-# elite kinds meeting its levels; the threat ranges retire. The pools were emptied once for it (2026-11-09), so the
-# appends rebuild them by level; they still only grow.
-static func _colosseum(ctx: TablesContext, kinds: Array[EntityTemplate]) -> void:
-	var rules := ResourceLoader.load(COLOSSEUM) as ColosseumRules
-	if rules == null:
-		ctx.errors.append("cannot load %s" % COLOSSEUM)
-		return
-	for template: EntityTemplate in kinds:
-		if template.level_max <= 0:
-			continue
-		for def: BoutTierDef in rules.tiers:
-			if def == null or not Levels.fits(template, def.enemy_levels):
-				continue
-			if template.rank <= Enums.Rank.STRONG:
-				_bout_pool(ctx, template, def.tier, false)
-			elif template.rank == Enums.Rank.ELITE and def.tier == Enums.BoutTier.CHAMPION:
-				_bout_pool(ctx, template, def.tier, true)
-
-
-static func _bout_pool(ctx: TablesContext, template: EntityTemplate, tier: Enums.BoutTier, champions: bool) -> void:
-	var label := "the %s bout's %s hold %s" % [Enums.tier_key(tier), "champions" if champions else "pool", template.id]
-	ctx.pool(COLOSSEUM, label,
-		func(res: Resource) -> bool: return _has_id(_bout_list(res as ColosseumRules, tier, champions), template.id),
-		func(res: Resource) -> void: _bout_list(res as ColosseumRules, tier, champions).append(template))
-
-
-static func _bout_list(rules: ColosseumRules, tier: Enums.BoutTier, champions: bool) -> Array[EntityTemplate]:
-	var def := rules.tier_def(tier)
-	if def == null:
-		var none: Array[EntityTemplate] = []
-		return none
-	return def.champions if champions else def.pool
+# A kind's threat: its XP reward (DD's AbyssDepth.threat_of, which BE phase A2 removed with the Abyss).
+static func _threat_of(template: EntityTemplate) -> int:
+	return template.xp_reward if template != null else 0
 
 
 # The biome words of a families.tsv row ("ruins, catacombs, mire").

@@ -45,7 +45,7 @@ static var tracing: bool = false
 
 ## The run's spec.
 var spec: AutoplaySpec = null
-## The stage (scene, context, run, sink).
+## The stage (scene, context, run).
 var stage: AutoplayStage = null
 ## The context (its fields are dropped when the run ends: check [method alive]).
 var ctx: DungeonContext = null
@@ -288,31 +288,7 @@ func intent_of(action: Action) -> Dictionary:
 	return intent
 
 
-## Whether [param intent] uses the stash chest of the open stash session again (DECISIONS G24; RunPlayBot's second
-## visit, "stash_rebump"): an InteractAction on the living stash chest while [member RunSession.stash_open]. The keys
-## and the mouse show the Stash tab there for free instead of bumping the chest again (WorldInput.show_open_stash; G20:
-## opening a window is free; the feature chip's "[E] Show the stash"), so no round resolves through them; the api door
-## still submits the bump, which the core accepts (a turn: the session shows again).
-func rebumps_open_stash(intent: Dictionary) -> bool:
-	if StringName(intent.get("kind", &"")) != INTERACT or run_over() or not run.stash_open or run.registry == null:
-		return false
-	var target := run.registry.get_entity(int(intent.get("target_id", 0)))
-	return target != null and target.is_alive() and target.interact == Enums.InteractKind.STASH
-
-
-## Whether the free show of the open stash happened: the round is still [param before] and the Character window is
-## open on its Stash tab, with the keyboard when [param by_key] and without it otherwise (6.1: a key's window takes the
-## keyboard, a click's does not).
-func stash_shown(before: int, by_key: bool) -> bool:
-	if not alive() or round_index() != before or ctx.windows == null:
-		return false
-	var window := ctx.windows.character()
-	if window == null or not window.is_open() or window.current_tab() != WindowManager.TAB_STASH:
-		return false
-	return (ctx.router.keyboard_owner() == window) == by_key
-
-
-## The Character window's state as a short text for gap lines ("open on stash, keyboard: world").
+## The Character window's state as a short text for gap lines ("open on bag, keyboard: world").
 func character_text() -> String:
 	if not alive() or ctx.windows == null or ctx.windows.character() == null:
 		return "no Character window"
@@ -343,9 +319,7 @@ func wait_intent(way: int) -> Dictionary:
 
 
 ## Plays [param intent] through this mode's door; returns DONE, REFUSED or NOTHING. The base class plays every intent
-## through the UI's own entry points (the api mode). The keys and the mouse play a re-bump of the open stash
-## ([method rebumps_open_stash]) as its free show, checked, and then the bump through [method api_act], so a run plays
-## the same rounds in every door.
+## through the UI's own entry points (the api mode). The keys and the mouse play it through their own doors.
 func act(intent: Dictionary) -> StringName:
 	report.count(StringName("api:%s" % intent["kind"]))
 	var outcome := await api_act(intent)
@@ -458,25 +432,6 @@ func bag_move(from_slot: int, to_slot: int) -> bool:
 	await frame()
 	return run.bag_move(from_slot, to_slot).is_empty()
 
-
-## Moves the whole stack of bag slot [param slot] into the open stash (free).
-func stash_deposit(slot: int) -> bool:
-	await frame()
-	var stack := run.player.inventory.stack_at(slot)
-	return stack != null and run.stash_deposit(slot, stack.count, -1).is_empty()
-
-
-## Moves the whole stack of stash slot [param slot] into the bag (free).
-func stash_withdraw(slot: int) -> bool:
-	await frame()
-	var stack := run.stash.stack_at(slot)
-	return stack != null and run.stash_withdraw(slot, stack.count).is_empty()
-
-
-## Deposits everything the stash takes (free).
-func stash_deposit_all() -> bool:
-	await frame()
-	return run.stash_deposit_all().is_empty()
 
 
 ## Starts resting (Shift+R; UI_DESIGN 6.9) and waits until it stops. DONE when at least one round rested.

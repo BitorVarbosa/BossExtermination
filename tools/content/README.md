@@ -102,6 +102,12 @@ syntax: `tables/README.md`.
 
 ## The balance sweep (roadmap milestone 16, step 8)
 
+**BE phase A2:** the sweep plays random runs only: DD's dailies and Abyss descents went (and with them `--kinds`,
+`--abyss-floors`, the pacing's daily groups, now every group's), and LV31's scenario table went with the Colosseum and
+the daily ladder (`--scenarios`, `--seeds`, `--floors`, `--offsets`, `tests/test_levels_scenarios.gd`);
+`levels_scenario.gd` keeps the on-level heroes, gear and members of `--onlevel` and `--full`. The text and commands
+below are DD's.
+
 `balance_sweep.tscn` (`balance_sweep.gd`; a scene, since it needs the DB autoload) plays many whole runs headless
 through `RunSession` alone, with `RunPlayBot` (the core integration test's loop: no scene, no view, a second or two a
 run): online dailies of consecutive dates, random runs and Abyss descents, for heroes of several levels (the starting

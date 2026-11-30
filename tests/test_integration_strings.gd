@@ -12,8 +12,6 @@ extends TestCase
 const SCRIPT_ROOTS: Array[String] = ["res://scripts", "res://ui"]
 ## The folders whose scenes the static lint reads.
 const SCENE_ROOTS: Array[String] = ["res://scenes", "res://ui"]
-## The name of the character the runtime lint plays.
-const HERO_NAME := "Lint Tester"
 
 ## The App flow of the runtime lint (closed after each test).
 var flow: IntegrationFlow = null
@@ -68,7 +66,8 @@ func test_every_scene_text_uses_only_glyphs_every_font_draws() -> void:
 					fail("%s: %s.%s \"%s\" uses %s, which a UI font lacks (UI_DESIGN 9.5)" % [path,
 						state.get_node_path(node_index), state.get_node_property_name(node_index, property),
 						str(value).left(80), IntegrationUiLint.code_points(lacking)])
-	assert_true(files.size() >= 20, "every scene: %d files" % files.size())
+	# BE phase A2 removed DD's meta screens: 19 scenes are left.
+	assert_true(files.size() >= 19, "every scene: %d files" % files.size())
 	assert_true(checked > 30, "every String property: %d" % checked)
 
 
@@ -110,22 +109,15 @@ func test_the_lint_rejects_a_glyph_a_font_lacks() -> void:
 	assert_true(problems.size() == 1 and problems[0].contains("U+2605"), "and named")
 
 
-## What the menus show (home, characters, creation, every settings tab, help, the random-dungeon dialog, the escape
-## menu and its abandon confirmation, the run summary) and the dungeon (the HUD, every window, the map overlay) is drawn
+## What the menus show (the start screen, every settings tab, help, the escape menu and its abandon confirmation, the
+## run summary; BE phase A2 removed DD's character screens and random-dungeon dialog) and the dungeon (the HUD, every window, the map overlay) is drawn
 ## only with glyphs of each control's font.
 func test_every_screen_draws_only_glyphs_of_its_fonts() -> void:
 	flow = IntegrationFlow.open(tree)
-	assert_eq(SaveManager.create_profile(HERO_NAME, &"body.elf", false), "", "the character is created")
 	var main := await flow.open_menu()
 	if not _flow_ok("the menu"):
 		return
-	var home := main.screen_node(MainMenu.SCREEN_HOME) as HomeScreen
-	await flow.wait_until(func() -> bool: return not bool(home.daily_state()["checking"]), IntegrationFlow.STEP_TIMEOUT,
-			"the daily date")
 	await _lint("home")
-	for screen: StringName in [MainMenu.SCREEN_CHARACTERS, MainMenu.SCREEN_CREATE]:
-		main.show_screen(screen)
-		await _lint(String(screen))
 	main.show_screen(MainMenu.SCREEN_SETTINGS)
 	var settings := main.screen_node(MainMenu.SCREEN_SETTINGS) as SettingsScreen
 	for tab: StringName in SettingsScreen.TABS:
@@ -137,13 +129,9 @@ func test_every_screen_draws_only_glyphs_of_its_fonts() -> void:
 	await _lint("help")
 	await flow.tap(KEY_ESCAPE)
 	await flow.wait_seconds(0.3)
-	main.open_random_dialog(SaveManager.get_profile(HERO_NAME))
-	await _lint("the random-dungeon dialog")
-	await flow.tap(KEY_ESCAPE)
-	await flow.wait_seconds(0.3)
-	await flow.tap(KEY_D)
-	var scene := await flow.await_dungeon("D starts the daily")
-	if not _flow_ok("the daily starts"):
+	await flow.tap(KEY_N)
+	var scene := await flow.await_dungeon("N starts a run")
+	if not _flow_ok("the run starts"):
 		return
 	flow.instant_replay()
 	await _lint("the dungeon")

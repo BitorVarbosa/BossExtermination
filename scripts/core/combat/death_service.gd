@@ -60,8 +60,6 @@ func on_lethal(victim: Entity, req: DamageRequest) -> void:
 		victim.life = Enums.LifeState.CORPSE
 	else:
 		_vanish(victim)
-	if not is_player and not victim.is_summon:
-		_note_feats(victim, req)
 
 
 # A guild member at 0 HP (DECISIONS GU28; ARCHITECTURE §20.6), no rewards either way. On a normal profile it falls:
@@ -84,11 +82,9 @@ func _member_down(victim: Entity) -> void:
 	if not died:
 		_emit(VisualEvent.log_line(("%s runs home, hurt." if is_pet else "%s falls and is carried out.") % who,
 				VisualEvent.TONE_DANGER))
-		_run.note_unclean()
 		_vanish(victim)
 		return
 	_emit(VisualEvent.log_line("%s dies." % who, VisualEvent.TONE_DANGER))
-	_run.note_unclean()
 	var stacks: Array[ItemStack] = []
 	if victim.equipment != null:
 		for item: ItemDef in victim.equipment.clear():
@@ -102,19 +98,7 @@ func _member_down(victim: Entity) -> void:
 		ItemPiles.drop(_run, victim.cell, stacks, true)
 
 
-# DECISIONS AC4, AC12 to AC14: a kill's feats (Storm, a KILL feat, the floor's clearing for Hands Off), checked once the
-# victim is down, their lines after the kill's.
-func _note_feats(victim: Entity, req: DamageRequest) -> void:
-	if _run == null or _run.feats == null or not _run.feats.is_active():
-		return
-	var killer: Entity = null
-	if req != null and _run.registry != null:
-		killer = _run.registry.find_any(req.attacker_id)
-	_run.log_feats(_run.feats.note_kill(_run, victim, killer))
-
-
-# XP (logged with the kill, then granted, so its level-ups follow the kill line), the kill count, the bestiary's count
-# (its page's line after the kill line, DECISIONS BC5) and the drop pile.
+# XP (logged with the kill, then granted, so its level-ups follow the kill line), the kill count and the drop pile.
 # The line and the popup show the XP that counts (Experience.added_for): at the level cap the rest is dropped.
 func _reward(victim: Entity) -> void:
 	# DECISIONS CH8: a champion gives its kind's XP ×3.
@@ -128,10 +112,6 @@ func _reward(victim: Entity) -> void:
 		_emit(popup)
 	if _run != null and _run.tracker != null:
 		_run.tracker.record_kill(victim)
-	if _run != null and _run.codex != null:
-		var page := _run.codex.note_kill(victim)
-		if not page.is_empty():
-			_emit(VisualEvent.log_line(page, VisualEvent.TONE_LOOT))
 	if experience != null:
 		experience.grant(base_xp)
 	_drop_loot(victim)
@@ -141,13 +121,10 @@ func _reward(victim: Entity) -> void:
 	Bosses.on_slain(_run, victim)
 
 
-# The template's drop (Gold for the bestiary) through ItemPiles.drop: one landing and merge rule for every drop. A
-# bout drops nothing (DECISIONS CO7: the arena pays its purse instead).
+# The template's drop (Gold for the bestiary) through ItemPiles.drop: one landing and merge rule for every drop.
 func _drop_loot(victim: Entity) -> void:
 	var template := victim.template
 	if template == null or template.drop_item == null or template.drop_count <= 0 or _run == null:
-		return
-	if _run.is_bout():
 		return
 	if _run.current_floor == null or _run.factory == null:
 		push_warning("DeathService: no floor or factory; the drop of %s is lost" % victim.display_name())

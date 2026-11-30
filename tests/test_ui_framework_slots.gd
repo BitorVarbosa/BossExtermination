@@ -100,10 +100,10 @@ func test_the_drop_filter_decides_and_the_source_does_nothing() -> void:
 	assert_true(source._can_drop_data(Vector2.ZERO, payload), "the source accepts its own payload...")
 	source._drop_data(Vector2.ZERO, payload)
 	assert_eq(dropped.size(), 1, "...and does nothing with it")
-	var stash := SlotPayload.new(SlotPayload.KIND_STASH, 0, 7)
-	assert_false(target._can_drop_data(Vector2.ZERO, stash))
+	var worn := SlotPayload.new(SlotPayload.KIND_EQUIP, 0, 7)
+	assert_false(target._can_drop_data(Vector2.ZERO, worn))
 	assert_eq(target.effective_drop_state(), SlotView.DropState.INVALID, "drop_invalid while hovered")
-	assert_eq(target.drop_reason(stash), "A ring goes in a ring slot.")
+	assert_eq(target.drop_reason(worn), "A ring goes in a ring slot.")
 	assert_false(_slot(Vector2(110, 10))._can_drop_data(Vector2.ZERO, payload), "a slot without drops takes none")
 	assert_false(target._can_drop_data(Vector2.ZERO, {"not": "a payload"}), "only SlotPayloads")
 	source.notification(Node.NOTIFICATION_DRAG_END)
@@ -252,24 +252,24 @@ func test_the_grid_binds_an_inventory() -> void:
 func test_the_grid_forwards_gestures_with_their_index() -> void:
 	var grid := ItemGrid.new()
 	grid.columns = 7
-	grid.drag_kind = SlotPayload.KIND_STASH
+	grid.drag_kind = SlotPayload.KIND_BAG
 	stage.add_child(grid)
 	grid.bind(Inventory.new(50))
-	assert_eq(grid.custom_minimum_size, Vector2(264, 302), "the stash: 7 × 8 rows")
+	assert_eq(grid.custom_minimum_size, Vector2(264, 302), "7 columns × 8 rows")
 	var seen: Array[String] = []
 	grid.slot_clicked.connect(func(index: int, shift_held: bool) -> void: seen.append("click %d %s" % [index,
 			shift_held]))
 	grid.slot_dropped.connect(func(index: int, landed: SlotPayload) -> void: seen.append("drop %d %d" % [index,
 			landed.uid]))
 	grid.drop_filter = func(_asked: SlotPayload, index: int) -> String:
-		return "" if index != 49 else "The stash is full (50/50)."
+		return "" if index != 49 else "The bag is full."
 	grid.slot(12).clicked.emit(true)
 	var payload := SlotPayload.new(SlotPayload.KIND_BAG, 2, 77)
 	assert_true(grid.slot(20)._can_drop_data(Vector2.ZERO, payload))
 	grid.slot(20)._drop_data(Vector2.ZERO, payload)
 	assert_false(grid.slot(49)._can_drop_data(Vector2.ZERO, payload), "the grid's filter sees the index")
 	assert_eq(seen, ["click 12 true", "drop 20 77"])
-	assert_eq(grid.slot(5).drag_kind, SlotPayload.KIND_STASH)
+	assert_eq(grid.slot(5).drag_kind, SlotPayload.KIND_BAG)
 	grid.set_cursor(4, false)
 	assert_eq(grid.cursor_index(), 4)
 	assert_true(grid.slot(4).selected)

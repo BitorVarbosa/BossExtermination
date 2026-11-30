@@ -313,54 +313,10 @@ func test_a_player_death_ends_the_round_and_the_run() -> void:
 	assert_false(result.cause_of_death.is_empty(), "the cause is named")
 	assert_eq(result.cause_of_death, _fx.run.tracker.cause_of_death)
 	assert_eq(result.rounds, 1)
-	assert_eq(_fx.sink.commit_count(), 0, "a death writes nothing")
-	assert_eq(_fx.sink.deletes.size(), 0, "a normal profile survives")
 	var again := _fx.submit(WaitAction.new())
 	assert_false(again.accepted)
 	assert_eq(again.reason, TurnSystem.ENDED_REASON)
 	assert_eq(_fx.results.size(), 1, "the run ends once")
-
-
-func test_an_ironman_death_deletes_the_profile() -> void:
-	_fx.dispose()
-	_fx = RunFixture.make(RunFixture.SEED, RunFixture.kit_profile(true))
-	_fx.open_arena(OPEN_7, OPEN_7, Vector2i(3, 3))
-	_fx.spawn(&"enemy.goblin", Vector2i(4, 3))
-	_fx.run.update_fov()
-	_fx.run.player.stats.hp.set_current(1.0)
-	assert_true(_fx.submit(WaitAction.new()).accepted)
-	assert_true(_fx.run.ended)
-	assert_eq(_fx.sink.deletes, PackedStringArray([RunFixture.PROFILE_NAME]), "deleted through the sink (S5)")
-	assert_true(_fx.results[0].profile_deleted)
-	assert_eq(_fx.sink.commit_count(), 0)
-
-
-func test_a_failed_ironman_deletion_is_reported_but_ends_the_run() -> void:
-	_fx.dispose()
-	_fx = RunFixture.make(RunFixture.SEED, RunFixture.kit_profile(true))
-	_fx.sink.delete_error = "disk full"
-	_fx.open_arena(OPEN_7, OPEN_7, Vector2i(3, 3))
-	_fx.spawn(&"enemy.goblin", Vector2i(4, 3))
-	_fx.run.update_fov()
-	_fx.run.player.stats.hp.set_current(1.0)
-	assert_true(_fx.submit(WaitAction.new()).accepted)
-	assert_true(_fx.run.ended)
-	assert_false(_fx.results[0].profile_deleted, "the marker deletes it at the next launch instead")
-
-
-func test_the_stash_closes_when_its_chest_is_out_of_reach() -> void:
-	_fx.open_arena(OPEN_7, OPEN_7, Vector2i(3, 3))
-	var chest := _fx.spawn(&"prop.stash", Vector2i(4, 3))
-	_fx.run.update_fov()
-	assert_true(_fx.submit(InteractAction.new(chest.id)).accepted)
-	assert_true(_fx.run.stash_open)
-	assert_true(_fx.wait_rounds(1) == 1)
-	assert_true(_fx.run.stash_open, "standing beside it keeps it open")
-	# A blink, push or swap would move the player without MoveAction: the round's end closes it.
-	_fx.run.current_floor.occupancy.move(_fx.run.player, Vector2i(1, 1))
-	_fx.wait_rounds(1)
-	assert_false(_fx.run.stash_open, "closed at the end of the round (G24)")
-	assert_eq(_fx.stash_events, [true, false] as Array[bool])
 
 
 func _spawn_with(behavior: EnemyBehavior, cell: Vector2i) -> Entity:

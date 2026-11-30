@@ -183,8 +183,8 @@ func is_idle() -> bool:
 	return _ctx.run.turns != null and _ctx.run.turns.is_awaiting_player()
 
 
-## Proposed: Tells the gate that the next request comes from a key (WorldInput), so a stash bump opens the Stash tab
-## focused (4.12).
+## Proposed: Tells the gate that the next request comes from a key (WorldInput), so a window it opens takes the
+## keyboard (4.12, 6.1).
 func mark_key_request() -> void:
 	_next_by_key = true
 

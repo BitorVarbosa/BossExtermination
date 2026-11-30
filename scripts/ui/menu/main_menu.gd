@@ -2,12 +2,14 @@ class_name MainMenu
 extends Control
 ## The menu scene's root (ARCHITECTURE §11; UI_DESIGN 4.1-4.6, 4.20, 4.24; DECISIONS S4): it shows the queued startup
 ## notices (App.take_notices) as dialogs, the run summary first whenever App.last_result holds one, then the home
-## screen, and switches between home, character select, character creation, settings and the summary. Menu screens use
+## screen (StartScreen), and switches between home, settings and the summary. Menu screens use
 ## Godot focus with the accent ring (2.4). Scene: scenes/menu/main_menu.tscn (App.MENU_SCENE).
 ##
-## It owns the menu's state: the selected character (the last run's, else the most recently played; "none" after an
-## ironman deletion), the date source shared by the screens (a MenuClock), and the doors out (App.start_run, quitting,
-## opening the save folder), each a Callable a test can replace. Input: Esc goes to the shown screen
+## It owns the menu's doors out (App.start_run, quitting, opening a folder), each a Callable a test can replace. BE
+## phase A2 removed DD's character select and creation, the Guild, party select, the Market, the Colosseum, the Abyss,
+## the Library, the Graveyard and the gear screen with the saves and profiles they served.
+##
+## Input: Esc goes to the shown screen
 ## ([method MenuScreen.handle_cancel]), F1 or ? opens Help, the `fullscreen` action (F11, Alt+Enter) toggles
 ## fullscreen as it does in the dungeon (UI_DESIGN 6.3: "everywhere"), and the keys the GUI leaves unhandled go to the
 ## screen ([method MenuScreen.handle_key]); nothing reaches a screen while a modal (a notice, a dialog, Help) is open,
@@ -16,14 +18,9 @@ extends Control
 ## The Settings script (its WINDOW_* values).
 const SettingsScript := preload("res://scripts/game/settings.gd")
 
-## Proposed: The main menu's home (4.2).
+## Proposed: The main menu's home (4.2; BE phase A2: StartScreen).
 const SCREEN_HOME := &"home"
 
-## Proposed: Character select (4.4).
-const SCREEN_CHARACTERS := &"characters"
-
-## Proposed: Character creation (4.5).
-const SCREEN_CREATE := &"create"
 
 ## Proposed: Settings (4.6).
 const SCREEN_SETTINGS := &"settings"
@@ -31,29 +28,6 @@ const SCREEN_SETTINGS := &"settings"
 ## Proposed: The run summary (4.20).
 const SCREEN_SUMMARY := &"summary"
 
-## Addition: The Guild (UI_DESIGN 13.3; DECISIONS GU).
-const SCREEN_GUILD := &"guild"
-
-## Addition: Choose your party (UI_DESIGN 13.8; DECISIONS GU19).
-const SCREEN_PARTY := &"party"
-
-## Addition: The Market (UI_DESIGN 14.3; DECISIONS MK).
-const SCREEN_MARKET := &"market"
-
-## Addition: The Colosseum (UI_DESIGN 15.3; DECISIONS CO).
-const SCREEN_COLOSSEUM := &"colosseum"
-
-## Addition: The Abyss (UI_DESIGN 17.3; DECISIONS AB).
-const SCREEN_ABYSS := &"abyss"
-
-## Addition: The Library (UI_DESIGN 20.3; DECISIONS BC).
-const SCREEN_LIBRARY := &"library"
-
-## Addition: The Graveyard (UI_DESIGN 27.3; DECISIONS GY).
-const SCREEN_GRAVEYARD := &"graveyard"
-
-## Addition (DECISIONS BG1; UI_DESIGN 37.2): the hero's gear between runs.
-const SCREEN_GEAR := &"gear"
 
 ## Addition (milestone 20 step 6; UI_DESIGN 32.6): the cue of a screen switch (it stands for the button's click).
 const SWITCH_CUE := &"ui_select"
@@ -68,24 +42,9 @@ const MENU_TRACK := &"menu"
 ## Addition (milestone 20 step 7; UI_DESIGN 32.9): the run summary's own quiet track, after the run's last jingle.
 const SUMMARY_TRACK := &"summary"
 
-## Addition (fix/library-first-show; ARCHITECTURE §40.10; UI_DESIGN 33.10): the screens that build their rows while
-## still hidden after the menu opens (MenuScreen.warm_up), in this order, one a frame: the Library, whose ~500 page tiles
-## would otherwise be built on its first show.
-const WARM_SCREENS: Array[StringName] = [SCREEN_LIBRARY]
 
-## Addition (fix/library-first-show): about how long a frame gives to a hidden screen's warm-up, in microseconds.
-const WARM_BUDGET_USEC := 3000
-
-## Addition (fix/library-first-show): the frames the menu draws before the warm-up starts (its own first frames).
-const WARM_AFTER_FRAMES := 2
-
-## Addition: where the screens read the date (TimeService through a MenuClock; tests give a fake one).
-var clock: MenuClock = null
 ## Addition: starts a run with a RunSelection (App.start_run; tests record the selection instead).
 var run_starter: Callable = Callable(App, &"start_run")
-## Addition (DECISIONS CO6): starts a bout (App.start_bout(profile_name, tier, party_uids, today_key) -> String; tests
-## record the call instead).
-var bout_starter: Callable = Callable(App, &"start_bout")
 ## Addition: quits the game (Quit; tests replace it).
 var quit_handler: Callable = Callable()
 ## Addition: opens a folder in the OS file manager (a notice's [Open folder]; tests replace it).
@@ -98,13 +57,7 @@ var last_shown_usec: int = 0
 ## Addition (fix/menu-open-stall): how long the last [method show_screen]'s staged opening took to start
 ## ([method MenuScreen.play_opening]), in microseconds (0 without one).
 var last_opening_usec: int = 0
-## Addition (fix/library-first-show): whether the hidden screens of [constant WARM_SCREENS] build their rows on the
-## frames after the menu opens (tests and the tools' timings turn it off to measure a first show built at once).
-var warm_up_enabled: bool = true
 
-var _selected: String = ""
-# fix/library-first-show: the process frame from which the hidden screens warm up.
-var _warm_from_frame: int = 0
 var _current: StringName = &""
 var _screens: Dictionary = {}
 var _notices: Array[Dictionary] = []
@@ -116,22 +69,15 @@ var _region_queued: bool = false
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(true)
-	if clock == null:
-		clock = MenuClock.new()
 	_screens = {
-		SCREEN_HOME: %Home, SCREEN_CHARACTERS: %Characters, SCREEN_CREATE: %Create, SCREEN_SETTINGS: %Settings,
-		SCREEN_SUMMARY: %Summary, SCREEN_GUILD: %Guild, SCREEN_PARTY: %Party, SCREEN_MARKET: %Market,
-		SCREEN_COLOSSEUM: %Colosseum, SCREEN_ABYSS: %Abyss, SCREEN_LIBRARY: %Library, SCREEN_GRAVEYARD: %Graveyard,
-		SCREEN_GEAR: %Gear,
+		SCREEN_HOME: %Home, SCREEN_SETTINGS: %Settings, SCREEN_SUMMARY: %Summary,
 	}
 	for id: StringName in _screens:
 		var screen := _screens[id] as MenuScreen
 		screen.bind(self)
 		screen.visible = false
 		screen.resized.connect(_on_screen_resized.bind(id))
-	(%Home as HomeScreen).set_clock(clock)
 	(%Summary as RunSummaryScreen).continued.connect(_on_summary_continued)
-	_selected = _initial_profile()
 	# The dungeon's tips and notes do not belong to the menu (a save error stays readable, M4 decision 3).
 	fade_scene_toasts()
 	# Milestone 20 step 7 (UI_DESIGN 32.9): the menu has music but no ambience; a dungeon's loop fades out here.
@@ -141,32 +87,14 @@ func _ready() -> void:
 		show_screen(SCREEN_SUMMARY, {"result": App.last_result})
 	else:
 		show_screen(SCREEN_HOME)
-	# The App's notices first, then any a screen queued while it was shown (the Market's ended reservations).
+	# The App's notices first, then any a screen queued while it was shown.
 	var queued := _notices.duplicate()
 	_notices = App.take_notices()
 	_notices.append_array(queued)
 	_schedule_notice()
-	_warm_from_frame = Engine.get_process_frames() + WARM_AFTER_FRAMES
-
-
-# fix/library-first-show (ARCHITECTURE §40.10): on each frame after the first few, the first hidden screen of
-# WARM_SCREENS with rows still to build builds some (about WARM_BUDGET_USEC), so its first show only shows them.
-func _process(_delta: float) -> void:
-	if not warm_up_enabled or Engine.get_process_frames() < _warm_from_frame:
-		return
-	for id: StringName in WARM_SCREENS:
-		var screen := screen_node(id)
-		if screen == null or screen.visible:
-			continue
-		if not screen.warm_up(WARM_BUDGET_USEC):
-			return
-	# Everything built: nothing more to do until another menu opens.
-	set_process(false)
 
 
 func _exit_tree() -> void:
-	if clock != null:
-		clock.dispose()
 	# Give the canvas back, unless the next scene (the HUD) set its own region already.
 	var stack := Overlay.toast_stack() if is_instance_valid(Overlay) else null
 	if stack != null and stack.region == _toast_region:
@@ -174,8 +102,8 @@ func _exit_tree() -> void:
 	_toast_region = Rect2()
 
 
-## Proposed: Shows [param screen] (SCREEN_*) with optional [param data] (where creation returns to, the result to
-## summarise, the button to focus).
+## Proposed: Shows [param screen] (SCREEN_*) with optional [param data] (the result to summarise, the button to
+## focus).
 func show_screen(screen: StringName, data: Dictionary = {}) -> void:
 	var target := screen_node(screen)
 	if target == null:
@@ -223,50 +151,17 @@ func current_screen() -> StringName:
 	return _current
 
 
-## Proposed: The character the menu plays with ("" for none), as stored (its letter case); a deleted one reads as none.
-func selected_profile_name() -> String:
-	if _selected.is_empty():
-		return ""
-	# fix/menu-open-stall: the stored name without a deep copy of the profile (the screens ask on every refresh).
-	var stored := SaveManager.stored_name(_selected)
-	if stored.is_empty():
-		_selected = ""
-	return stored
-
-
-## Proposed: Selects the character [param profile_name] ("" for none).
-func select_profile(profile_name: String) -> void:
-	_selected = profile_name
-	var home := screen_node(SCREEN_HOME) as HomeScreen
-	if home != null and home.is_visible_in_tree():
-		home.refresh()
-
-
 ## Addition: the screen node of [param screen] (SCREEN_*), or null.
 func screen_node(screen: StringName) -> MenuScreen:
 	return _screens.get(screen) as MenuScreen
 
 
-## Addition: uses [param new_clock] for the date everywhere in the menu (tests: a fake clock).
-func set_clock(new_clock: MenuClock) -> void:
-	clock = new_clock
-	var home := screen_node(SCREEN_HOME) as HomeScreen
-	if home != null:
-		home.set_clock(new_clock)
-
-
-## Addition: starts a run (Daily, the random dialog's Start, Try the daily again): the summary's result is cleared,
+## Addition: starts a run (the home's Start, the summary's Play again): the summary's result is cleared,
 ## the menu's toasts fade ([method fade_scene_toasts]), then [member run_starter] (App.start_run) takes the selection.
 ## A refusal it returns (the payroll cannot be paid, DECISIONS GU12) is toasted in danger and the menu stays. Returns
-## "" or that refusal. Addition (UI_DESIGN 13.8; DECISIONS GU19): when the profile has a roster and the content a
-## guild, a selection without a party first opens Choose your party (SCREEN_PARTY), which calls back with
-## [param party_chosen] (a solo run included).
-func start_run(selection: RunSelection, party_chosen: bool = false) -> String:
+## "" or that refusal.
+func start_run(selection: RunSelection) -> String:
 	if selection == null:
-		return ""
-	if not party_chosen and selection.party.is_empty() and (_has_roster(selection.profile_name)
-			or _has_pets(selection.profile_name)):
-		show_screen(SCREEN_PARTY, {"selection": selection})
 		return ""
 	App.last_result = null
 	fade_scene_toasts()
@@ -287,20 +182,6 @@ static func fade_scene_toasts() -> void:
 	for view: ToastView in Overlay.toast_stack().toasts():
 		if view.tone != MenuText.TONE_DANGER and not view.leaving:
 			view.remaining = minf(view.remaining, 0.0)
-
-
-## Addition: opens the random dungeon dialog for [param profile] on the default run config; its Start starts the run.
-func open_random_dialog(profile: PlayerProfile) -> RandomDungeonDialog:
-	if profile == null or Overlay.has_modal():
-		return null
-	var config_id := _config_id()
-	var dialog := RandomDungeonDialog.open_modal(profile, config_id)
-	var player := profile.name
-	var start := func(run_seed: int) -> void:
-		start_run(RunSelection.make(player, config_id, run_seed, Enums.DungeonKind.RANDOM, false, ""))
-	dialog.start_requested.connect(start)
-	dialog.cancelled.connect(_refocus_later)
-	return dialog
 
 
 ## Addition: opens the help overlay (F1, ?).
@@ -391,34 +272,6 @@ func _is_fullscreen_key(key_event: InputEventKey) -> bool:
 	return not (types_text and _typing())
 
 
-func _initial_profile() -> String:
-	if App.selection != null and SaveManager.get_profile(App.selection.profile_name) != null:
-		return App.selection.profile_name
-	var sorted := MenuText.sorted_profiles(SaveManager.profiles())
-	return sorted[0].name if not sorted.is_empty() else ""
-
-
-func _config_id() -> StringName:
-	var game := DB.config
-	return game.default_run.id if game != null and game.default_run != null else &""
-
-
-# True when [param profile_name]'s roster is not empty and the content has a guild (party select opens, GU19).
-func _has_roster(profile_name: String) -> bool:
-	if DB.config == null or DB.config.guild == null:
-		return false
-	var profile := SaveManager.get_profile(profile_name)
-	return profile != null and not profile.companions.is_empty()
-
-
-# DECISIONS PE6: a hero with pets opens party select too (to choose the pet).
-func _has_pets(profile_name: String) -> bool:
-	if SaveManager.pets_rules() == null:
-		return false
-	var profile := SaveManager.get_profile(profile_name)
-	return profile != null and not profile.pets.is_empty()
-
-
 # --- Notices (UI_DESIGN 4.1) ---------------------------------------------------------------------------------------
 
 
@@ -496,12 +349,12 @@ func _apply_queued_region() -> void:
 
 
 func _on_summary_continued() -> void:
-	_leave_summary()
+	App.last_result = null
 	show_screen(SCREEN_HOME)
 
 
 ## Addition (UI_DESIGN 14.2, step 2): queues a notice ({title, text}) after the ones waiting, shown at once when none
-## is open (the Market's ended reservations).
+## is open.
 func queue_notice(notice: Dictionary) -> void:
 	_notices.append(notice)
 	if _notice_dialog == null and is_node_ready():
@@ -514,56 +367,3 @@ func _schedule_notice() -> void:
 		return
 	_notice_scheduled = true
 	_show_next_notice.call_deferred()
-
-
-## Addition (UI_DESIGN 14.8): leaves the run summary for the Market, whose back returns to the main menu.
-func open_market_after_summary() -> void:
-	_leave_summary()
-	if selected_profile_name().is_empty():
-		show_screen(SCREEN_HOME)
-		return
-	show_screen(SCREEN_MARKET, {"from": SCREEN_HOME})
-
-
-## Addition (UI_DESIGN 15.6): leaves the run summary for the Colosseum, whose back returns to the main menu.
-func open_colosseum_after_summary() -> void:
-	_leave_summary()
-	if selected_profile_name().is_empty():
-		show_screen(SCREEN_HOME)
-		return
-	show_screen(SCREEN_COLOSSEUM, {"from": SCREEN_HOME})
-
-
-## Addition (UI_DESIGN 17.6): leaves the run summary for the Abyss, whose back returns to the main menu.
-func open_abyss_after_summary() -> void:
-	_leave_summary()
-	if selected_profile_name().is_empty():
-		show_screen(SCREEN_HOME)
-		return
-	show_screen(SCREEN_ABYSS, {"from": SCREEN_HOME})
-
-
-## Addition (DECISIONS CO6): starts the bout of [param tier] for the selected character with the fighters
-## [param party_uids] on the trusted [param today_key]: the summary's result is cleared, the menu's toasts fade, then
-## [member bout_starter] (App.start_bout) pays and starts it. A refusal it returns is toasted in danger and the menu
-## stays. Returns "" or that refusal.
-func start_bout(tier: int, party_uids: PackedStringArray, today_key: int) -> String:
-	var profile_name := selected_profile_name()
-	if profile_name.is_empty() or not bout_starter.is_valid():
-		return ""
-	App.last_result = null
-	fade_scene_toasts()
-	var refusal: Variant = bout_starter.call(profile_name, tier, party_uids, today_key)
-	if refusal is String and not (refusal as String).is_empty():
-		Overlay.toast(refusal as String, MenuText.TONE_DANGER)
-		return refusal as String
-	return ""
-
-
-# The summary's run is over: its character (when it still exists) becomes the selected one.
-func _leave_summary() -> void:
-	var finished := App.last_result
-	App.last_result = null
-	if finished != null:
-		_selected = finished.profile_name if not finished.profile_deleted \
-				and SaveManager.get_profile(finished.profile_name) != null else ""

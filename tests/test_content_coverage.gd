@@ -10,6 +10,10 @@ extends TestCase
 ## "retired skill icons" group of sprite_exclusions.txt, which also takes them out of the usable count). Amended
 ## (DECISIONS MS10, 2026-11-13): three more joined them when the guild members' borrowed enemy skills took plates
 ## (Shadow Bolt, Venom Sting, Blink; Mend Ally's drawing stays in use, on the infirmary).
+## Amended (BE phase A2, 2026-11-30): the second lowering on purpose. DD's meta features left the game, and with them
+## the drawings only they wore ([constant A2_RETIRED_BY_FOLDER]): the stash chest's and the champion room door's
+## (dungeon), and the Graveyard's, the Abyss's, the Colosseum's, the Library's, the Guild hall's and the home screen's
+## icons (gui).
 
 const Census := preload("res://tools/content/sprite_census.gd")
 ## The sprites in use at the end of milestone 16.
@@ -28,6 +32,8 @@ const FOLDERS := {"dungeon": 953, "effect": 216, "gui": 366, "item": 755, "misc"
 const RETIRED_BY_FOLDER := {"gui": 105, "item": 3}
 ## Their total.
 const RETIRED := 108
+## The DCSS drawings only BE phase A2's removed features wore, per top folder (the census of 2026-11-30).
+const A2_RETIRED_BY_FOLDER := {"dungeon": 8, "gui": 14}
 ## The milestone's goal (DECISIONS CU3): at least 55 % of the usable sprites.
 const GOAL_PERCENT := 55.0
 
@@ -57,7 +63,8 @@ func test_the_coverage_never_drops_below_the_update_s_result() -> void:
 func test_every_folder_keeps_its_uses() -> void:
 	for folder: String in FOLDERS:
 		var used := int((_gathered().counts(folder) as Dictionary)["used"])
-		var least := int(FOLDERS[folder]) - int(RETIRED_BY_FOLDER.get(folder, 0))
+		var least := int(FOLDERS[folder]) - int(RETIRED_BY_FOLDER.get(folder, 0)) \
+				- int(A2_RETIRED_BY_FOLDER.get(folder, 0))
 		assert_true(used >= least, "%s: %d in use, at least %d" % [folder, used, least])
 
 

@@ -151,7 +151,6 @@ static func release(profile: PlayerProfile, stash_records: Array, uid: String, r
 	if not str(plan["reason"]).is_empty():
 		return plan
 	profile.bag.assign(plan["bag"])
-	Marriage.on_leaving(profile, uid)
 	for i: int in range(profile.companions.size() - 1, -1, -1):
 		if profile.companions[i] != null and profile.companions[i].uid == uid:
 			profile.companions.remove_at(i)

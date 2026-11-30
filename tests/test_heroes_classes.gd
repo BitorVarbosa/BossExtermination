@@ -4,21 +4,15 @@ extends TestCase
 ## gained at once at a level-up, the Adventurer for the heroes made before the milestone, creation by class, and the
 ## members' focus builds over five attributes.
 
-const SaveManagerScript := preload("res://scripts/game/save_manager.gd")
-
 const OFFERED := [&"class.warrior", &"class.archer", &"class.rogue", &"class.mage", &"class.cleric", &"class.warlock"]
 
 var _fx: RunFixture
-var _manager: SaveManagerScript
 
 
 func after_each() -> void:
 	if _fx != null:
 		_fx.dispose()
 		_fx = null
-	if _manager != null:
-		_manager.free()
-		_manager = null
 
 
 func _game() -> GameConfig:
@@ -255,26 +249,6 @@ func test_heroes_made_before_the_milestone_are_adventurers() -> void:
 	assert_null(HeroRules.find_class(game, "class.nope"))
 
 
-func test_create_profile_takes_the_class_and_its_kit() -> void:
-	_manager = SaveManagerScript.new()
-	_manager.use_store(MemoryFileStore.new())
-	assert_eq(_manager.create_profile("Mira", &"body.elf_f", false, "class.mage"), "")
-	var mira := _manager.get_profile("Mira")
-	assert_eq(mira.hero_class, "class.mage")
-	var slots := {}
-	for record: Dictionary in mira.equipment:
-		slots[record["slot"]] = record["item"]
-	assert_eq(slots, {"right_hand": "item.firestaff", "head": "it.pointed_hat", "chest": "it.cloth_robe"})
-	assert_eq(mira.known_skills, ["skill.throw_flame", "skill.frostbolt"] as Array[String])
-	assert_eq(mira.gold, 1)
-	assert_eq(_manager.create_profile("Brom", &"body.dwarf_m", false), "")
-	assert_eq(_manager.get_profile("Brom").hero_class, "class.warrior", "no class named: the first offered")
-	assert_eq(_manager.create_profile("Old", &"body.human_m", false, "class.adventurer"), "")
-	assert_eq(_manager.get_profile("Old").hero_class, "class.adventurer", "the Adventurer can still be named")
-	assert_eq(_manager.create_profile("Odd", &"body.human_m", false, "class.nope"), "")
-	assert_eq(_manager.get_profile("Odd").hero_class, "class.warrior", "an unknown class: the first offered")
-
-
 # --- Members' focus builds -----------------------------------------------------------------------------------------
 
 
@@ -326,17 +300,7 @@ func test_the_stats_tab_names_the_race_and_the_class_and_splits_the_base() -> vo
 
 
 func test_the_applicant_card_reads_the_race_and_five_attributes() -> void:
-	var game := _game()
-	var guardian := game.guild.archetype("archetype.guardian")
-	var record := CompanionKit.new_record(guardian, null, null, "body.dwarf_m", "Borin", 1, "g1")
-	assert_eq(GuildText.race_name(record, game), "Dwarf")
-	var block := {}
-	for entry: StatEntry in guardian.base_stats.stats:
-		block[entry.stat.id] = entry.value
-	var line := "STR %d · DEX %d · INT %d · WIL %d · VIT %d" % [int(block[&"stat.str"]) + 2, int(block[&"stat.dex"]) - 1,
-			int(block[&"stat.int"]), int(block[&"stat.wil"]) + 1, int(block[&"stat.vit"]) + 3]
-	assert_eq(GuildText.attributes_line(record, game.guild, game), line, "UI_DESIGN 29.4, with the Dwarf's bonuses")
-	assert_eq(GuildText.attributes_line(record, game.guild, game, 3).count("\n"), 1, "two lines on the card")
+	# BE phase A2 removed the Guild's card (GuildText): the focus builds' ratios stay.
 	var bulwark := DB.get_def(&"focus.bulwark") as FocusBuildDef
 	assert_eq(bulwark.ratio_text(), "STR 2 : VIT 2 : DEX 1", "the shares' order (29.4)")
 	assert_eq((DB.get_def(&"focus.healer") as FocusBuildDef).ratio_text(), "WIL 2 : VIT 1")

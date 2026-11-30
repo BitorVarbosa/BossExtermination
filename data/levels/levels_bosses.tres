@@ -46,18 +46,6 @@
 [ext_resource type="Resource" path="res://data/entities/enemy_ice_fiend.tres" id="37_ice_fiend"]
 [ext_resource type="Resource" path="res://data/entities/enemy_balrug.tres" id="38_balrug"]
 [ext_resource type="Resource" path="res://data/entities/enemy_pit_fiend.tres" id="39_pit_fiend"]
-[ext_resource type="Resource" path="res://data/entities/enemy_royal_jelly.tres" id="40_royal_jelly"]
-[ext_resource type="Resource" path="res://data/entities/enemy_lernaean_hydra.tres" id="41_lernaean_hydra"]
-[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_cocytus.tres" id="42_serpent_of_cocytus"]
-[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_dis.tres" id="43_serpent_of_dis"]
-[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_gehenna.tres" id="44_serpent_of_gehenna"]
-[ext_resource type="Resource" path="res://data/entities/enemy_serpent_of_tartarus.tres" id="45_serpent_of_tartarus"]
-[ext_resource type="Resource" path="res://data/entities/enemy_seraph.tres" id="46_seraph"]
-[ext_resource type="Resource" path="res://data/entities/enemy_mnoleg.tres" id="47_mnoleg"]
-[ext_resource type="Resource" path="res://data/entities/enemy_gloorx_vloq.tres" id="48_gloorx_vloq"]
-[ext_resource type="Resource" path="res://data/entities/enemy_cerebov.tres" id="49_cerebov"]
-[ext_resource type="Resource" path="res://data/entities/enemy_dispater.tres" id="50_dispater"]
-[ext_resource type="Resource" path="res://data/entities/enemy_asmodeus.tres" id="51_asmodeus"]
 [ext_resource type="Resource" path="res://data/entities/enemy_ereshkigal.tres" id="52_ereshkigal"]
 [ext_resource type="Resource" path="res://data/entities/enemy_unspeakable.tres" id="53_unspeakable"]
 [ext_resource type="Script" path="res://scripts/core/levels/boss_theme.gd" id="59_theme"]
@@ -86,15 +74,7 @@ hoard_rolls = 2
 hoard_weights = PackedFloat64Array(0, 0, 0, 70, 30)
 hoard_quality = 5
 hoard_gold_kills = 16.0
-bout_chance = 0.1
-bout_levels = Vector2i(45, 50)
-bout_powers = Vector2i(1, 2)
-bout_purse_factor = 3.0
-bout_difficulty = Vector2i(46, 50)
-abyss_powers_from = 14
 kinds = Array[ExtResource("2_template")]([ExtResource("3_lich"), ExtResource("4_three_headed_hydra"), ExtResource("5_four_headed_hydra"), ExtResource("6_spectral_hydra"), ExtResource("7_simulacrum_hydra"), ExtResource("8_five_headed_hydra"), ExtResource("9_hydra_skeleton"), ExtResource("10_hydrataur"), ExtResource("11_swamp_dragon"), ExtResource("12_steam_dragon"), ExtResource("13_mottled_dragon"), ExtResource("14_simulacrum_dragon"), ExtResource("15_spectral_dragon"), ExtResource("16_dragon_skeleton"), ExtResource("17_fire_dragon"), ExtResource("18_icedragon"), ExtResource("19_storm_dragon"), ExtResource("20_shadow_dragon"), ExtResource("21_quicksilver_dragon"), ExtResource("22_bone_dragon"), ExtResource("23_iron_dragon"), ExtResource("24_celestial_dragon"), ExtResource("25_holy_dragon"), ExtResource("26_golden_dragon"), ExtResource("27_stone_giant"), ExtResource("28_fire_giant"), ExtResource("29_frost_giant"), ExtResource("30_juggernaut"), ExtResource("31_titan"), ExtResource("32_dread_lich"), ExtResource("33_ancient_lich"), ExtResource("34_hellbinder"), ExtResource("35_shadow_fiend"), ExtResource("36_fiend"), ExtResource("37_ice_fiend"), ExtResource("38_balrug"), ExtResource("39_pit_fiend")])
-abyss_kinds = Array[ExtResource("2_template")]([ExtResource("40_royal_jelly"), ExtResource("41_lernaean_hydra"), ExtResource("42_serpent_of_cocytus"), ExtResource("43_serpent_of_dis"), ExtResource("44_serpent_of_gehenna"), ExtResource("45_serpent_of_tartarus"), ExtResource("46_seraph"), ExtResource("47_mnoleg"), ExtResource("48_gloorx_vloq"), ExtResource("49_cerebov"), ExtResource("50_dispater"), ExtResource("51_asmodeus"), ExtResource("52_ereshkigal"), ExtResource("53_unspeakable")])
-abyss_from = PackedInt32Array(9, 9, 14, 14, 14, 14, 19, 19, 24, 24, 29, 29, 39, 39)
 themes = Array[ExtResource("59_theme")]([ExtResource("60_demon"), ExtResource("60_gehenna"), ExtResource("60_cocytus"), ExtResource("60_dis"), ExtResource("60_tartarus"), ExtResource("60_cosmos"), ExtResource("60_hydra"), ExtResource("60_dragon"), ExtResource("60_undead"), ExtResource("60_giant"), ExtResource("60_holy"), ExtResource("60_slime")])
 mighty_kinds = Array[ExtResource("2_template")]([ExtResource("52_ereshkigal"), ExtResource("53_unspeakable")])
 id = &"levels.bosses"

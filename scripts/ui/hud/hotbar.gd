@@ -483,8 +483,6 @@ func _drop_filter(payload: SlotPayload, _target: SlotView) -> String:
 			return HotbarModel.NOT_BINDABLE_REASON
 		SlotPayload.KIND_EQUIP:
 			return "Take it off first."
-		SlotPayload.KIND_STASH:
-			return "Take it into your bag first."
 	return "That doesn't go there."
 
 

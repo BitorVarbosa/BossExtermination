@@ -386,33 +386,3 @@ func test_the_level_line_hops_3_px() -> void:
 		hopped.append(int(UiMotion.visual_offset(line).y))
 	assert_eq(hopped, [0, -3, -2, -1, 1, 1, 0], "KNOCK up 3 px")
 	assert_eq(line.position, at, "the label never moves")
-
-
-func test_a_goods_well_icon_lifts_while_its_row_is_hovered() -> void:
-	var row := GuildRow.new(&"GoodsTile", Vector2(72, 106))
-	stage.add_child(row)
-	var well := GoodsTile.well(DB.item(ITEM) as ItemDef, DB.config, Vector2(40, 40))
-	row.put(well, Vector2(16, 4), Vector2(40, 40))
-	var icon: TextureRect = well.get_meta(UiMotion.HOVER_ICON_META)
-	await wait_frames(1)
-	row.mouse_entered.emit()
-	var lifted: Array = [int(UiMotion.visual_offset(icon).y)]
-	for _i in 5:
-		UiSpring.advance_all(FRAME)
-		lifted.append(int(UiMotion.visual_offset(icon).y))
-	assert_eq(lifted, [0, -1, -2, -2, -1, -1], "HOP, held at 1 px")
-	assert_true(UiMotion.is_icon_lifted(icon))
-	var shadow := icon.get_node(^"Shadow") as TextureRect
-	assert_not_null(shadow)
-	if shadow != null:
-		assert_true(shadow.visible, "over its shadow")
-		assert_true(shadow.show_behind_parent, "drawn behind the icon")
-		assert_eq(shadow.position, Vector2(1, 1), "1 px down and right")
-		assert_true(shadow.self_modulate.is_equal_approx(Color(UiPalette.BORDER_LO, UiMotion.ICON_SHADOW_ALPHA)))
-	assert_true(icon.material is ShaderMaterial, "one glint sweep as the hover starts")
-	row.mouse_exited.emit()
-	for _i in 20:
-		UiSpring.advance_all(FRAME)
-	assert_eq(UiMotion.visual_offset(icon), Vector2.ZERO, "back on leaving")
-	if shadow != null:
-		assert_false(shadow.visible)

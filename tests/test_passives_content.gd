@@ -199,9 +199,6 @@ func test_the_least_rarity_filters_the_allowed_set() -> void:
 		var expected := ["prop.test.common"] if rarity < Enums.Rarity.RARE else ["prop.test.common", "prop.test.rare"]
 		assert_eq(ids, PackedStringArray(expected), "rarity %d" % rarity)
 	assert_true(rare.allows_rarity(Enums.Rarity.RARE) and not rare.allows_rarity(Enums.Rarity.UNCOMMON))
-	assert_eq(LibraryText.prop_locked_line(rare), "A prefix that rolls on Rare weapons and better.")
-	assert_eq(LibraryText.prop_rarity_line(rare), "Only on Rare items and better.")
-	assert_eq(LibraryText.prop_rarity_line(common), "", "a Common property says nothing")
 
 
 func test_a_two_stat_property_grants_both_stats() -> void:

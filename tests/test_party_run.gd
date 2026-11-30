@@ -32,8 +32,7 @@ func _profile(ironman: bool = false) -> PlayerProfile:
 
 # A started run of [param profile] with the party [param uids].
 func _party_run(uids: PackedStringArray, profile: PlayerProfile = null) -> RunFixture:
-	var fx := RunFixture.make(RunFixture.SEED, profile if profile != null else _profile(), [], Enums.DungeonKind.RANDOM,
-			false, false)
+	var fx := RunFixture.make(RunFixture.SEED, profile if profile != null else _profile(), false)
 	fx.run.selection.party = uids
 	fx.opening = fx.run.start()
 	return fx
@@ -53,7 +52,6 @@ func _arena(width: int, height: int, hero_cell: Vector2i, member_cells: Array[Ve
 	run.registry.clear_except_all(travellers)
 	for e: Entity in travellers:
 		run.current_floor.occupancy.remove(e)
-	run.close_stash()
 	var rows: Array[String] = []
 	for y in height:
 		var row := ""
@@ -294,10 +292,6 @@ func test_a_member_falls_on_a_normal_profile_and_is_wounded_at_the_end() -> void
 	assert_false(_fx.run.ended, "only the hero's death ends the run")
 	assert_eq(_fx.run.party.record_of(brannoc).equipment.size(), 3, "it keeps its gear")
 	_fx.run.abandon()
-	assert_eq(_fx.sink.party_records.size(), 1, "the fall is written at the run's end, whatever the outcome")
-	var outcome: Dictionary = _fx.sink.party_records[0]["outcome"]
-	assert_eq(PackedStringArray(outcome["fallen"]), PackedStringArray([GUARDIAN]))
-	assert_eq(PackedStringArray(outcome["party"]), PackedStringArray([GUARDIAN, RANGER]))
 	var members := _fx.results[0].members
 	assert_eq(members.size(), 2)
 	assert_true(bool(members[0]["fell"]))
@@ -349,7 +343,7 @@ func test_members_gain_xp_and_level_up_by_their_focus() -> void:
 	assert_true(found)
 
 
-func test_a_saved_leave_commits_the_members_progress() -> void:
+func test_a_leave_grants_the_members_progress() -> void:
 	_fx = _party_run(PackedStringArray([GUARDIAN]))
 	var brannoc := _member(GUARDIAN)
 	var xp_before := _fx.run.party.record_of(brannoc).xp
@@ -358,16 +352,13 @@ func test_a_saved_leave_commits_the_members_progress() -> void:
 	assert_eq(_fx.run.request_leave(), "")
 	var outcome := _fx.run.confirm_leave()
 	assert_true(outcome.ok)
-	var committed := _fx.sink.last_committed_profile()
 	# Milestone 22 step 2 (DECISIONS LV12, LV13): the leave XP of the random run's band (the party's level), then the
 	# Human member's 1.1.
 	var base := FloorBands.leave_xp(_fx.run.band(0), DB.config.levels, DB.config.progression.leave_xp)
 	var gained := MemberProgress.race_gain(MemberProgress.gain_for(base, _fx.run.experience.multiplier),
-			committed.companion(GUARDIAN), DB.config)
-	assert_eq(committed.companion(GUARDIAN).xp, xp_before + gained, "the leave XP (a Human member's 1.1), in the commit")
-	assert_eq(_fx.run.party.record_of(brannoc).xp, xp_before + gained, "and in the run after it")
-	assert_eq(committed.companion(GUARDIAN).equipment.size(), 3)
-	assert_eq(_fx.sink.party_records.size(), 1, "the run counts for the member")
+			_fx.run.party.record_of(brannoc), DB.config)
+	assert_eq(_fx.run.party.record_of(brannoc).xp, xp_before + gained, "the leave XP (a Human member's 1.1)")
+	assert_eq(_fx.run.party.record_of(brannoc).equipment.size(), 3)
 
 
 func test_descending_takes_the_whole_living_party() -> void:
@@ -391,7 +382,7 @@ func test_a_party_run_keeps_every_round_consistent() -> void:
 	for run_seed: int in [RunFixture.SEED, 777]:
 		# Milestone 22 step 1 played this on the level-free rules (RunFixture.level_free); step 2's bands (floor 1 at
 		# levels 1 to 5, DECISIONS LV7) give it back the shipped ones.
-		_fx = RunFixture.make(run_seed, _profile(), [], Enums.DungeonKind.RANDOM, false, false)
+		_fx = RunFixture.make(run_seed, _profile(), false)
 		_fx.run.selection.party = PackedStringArray([GUARDIAN, RANGER])
 		_fx.opening = _fx.run.start()
 		var run := _fx.run
@@ -429,23 +420,3 @@ func test_a_party_run_keeps_every_round_consistent() -> void:
 
 
 # --- saves ---------------------------------------------------------------------------------------------------------
-
-
-func test_the_save_records_falls_runs_and_deaths() -> void:
-	var store := MemoryFileStore.new()
-	var service := SaveService.new(store)
-	service.reload()
-	assert_eq(service.create_profile(_profile()), "")
-	var outcome := {"party": PackedStringArray([GUARDIAN, RANGER]), "fallen": PackedStringArray([GUARDIAN]),
-			"dead": PackedStringArray()}
-	assert_eq(service.record_party(RunFixture.PROFILE_NAME, outcome), "")
-	var stored := service.get_profile(RunFixture.PROFILE_NAME)
-	assert_true(stored.companion(GUARDIAN).is_wounded())
-	assert_eq(int(stored.companion(GUARDIAN).record["falls"]), 1)
-	assert_eq(int(stored.companion(RANGER).record["runs"]), 1)
-	assert_false(stored.companion(RANGER).is_wounded())
-	var deaths := {"party": PackedStringArray([RANGER]), "fallen": PackedStringArray(),
-			"dead": PackedStringArray([RANGER])}
-	assert_eq(service.record_party(RunFixture.PROFILE_NAME, deaths), "")
-	assert_null(service.get_profile(RunFixture.PROFILE_NAME).companion(RANGER), "an ironman death leaves the roster")
-	assert_ne(service.record_party("nobody", outcome), "")

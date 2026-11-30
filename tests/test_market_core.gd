@@ -230,45 +230,6 @@ func test_no_buy_and_sell_loop_pays() -> void:
 		assert_true(PriceBook.sell_price(row.item, MarketStock.new(), _market) < row.price, String(row.item.id))
 
 
-func test_the_date_never_goes_back() -> void:
-	var profile := PlayerProfile.create("Ana", "body.human_f", false, "2026-11-19")
-	assert_eq(MarketState.market_date(profile, 20261119), 20261119)
-	assert_eq(MarketState.settle(profile, 20261119), [] as Array[Dictionary])
-	assert_eq(MarketState.last_date(profile), 20261119)
-	assert_eq(MarketState.market_date(profile, 20261117), 20261119, "a clock set back shows the last stock again")
-	MarketState.settle(profile, 20261117)
-	assert_eq(MarketState.last_date(profile), 20261119)
-	(profile.market[MarketState.KEY_GOODS] as Array).append(3)
-	MarketState.add_sold(profile, &"it.axe", 1, 42)
-	MarketState.add_sale(profile, 42)
-	MarketState.settle(profile, 20261125)
-	assert_eq(MarketState.last_date(profile), 20261125, "a jump forward skips days")
-	assert_eq(MarketState.goods_bought(profile), [] as Array[int])
-	assert_eq(MarketState.sold_today(profile), [] as Array[Dictionary])
-	assert_eq(int(profile.market[MarketState.KEY_SALES]), 42, "the ledger's totals stay")
-
-
-func test_the_market_state_reads_back() -> void:
-	var raw := {"date": "20261119", "goods_bought": [5, 2, 2, -1, "x"], "supplies_bought": {"it.heal": 2, "": 3,
-		"it.bread": 0}, "sold_today": [{"item": "it.axe", "count": 1, "price": 42}, {"item": "", "count": 1},
-		{"item": "it.boots", "count": 0, "price": 5}], "reserved": [{"item": "it.ringint", "price": 96, "fee": 10,
-		"since": "20261118", "until": "20261120"}], "sales": 42, "purchases": -5, "junk": 1}
-	var clean := MarketState.normalized(raw)
-	assert_eq(clean["date"], "20261119")
-	assert_eq(clean["goods_bought"], [2, 5])
-	assert_eq(clean["supplies_bought"], {"it.heal": 2})
-	assert_eq(clean["sold_today"], [{"item": "it.axe", "count": 1, "price": 42}])
-	assert_eq(clean["reserved"], [{"item": "it.ringint", "price": 96, "fee": 10, "since": "20261118",
-		"until": "20261120"}])
-	assert_eq(clean["sales"], 42)
-	assert_eq(clean["purchases"], 0)
-	assert_false(clean.has("junk"))
-	assert_eq(MarketState.normalized({}), {})
-	var profile := PlayerProfile.from_dict({"name": "Ana", "market": raw})
-	assert_eq(profile.market, clean)
-	assert_eq(PlayerProfile.from_dict(profile.to_dict()).market, clean, "a round trip")
-
-
 # --- Ten Markets a day by level (DECISIONS UL7, the user's item 7 of 2026-11-14) -------------------------------------
 
 
@@ -327,26 +288,3 @@ func test_a_band_leans_to_its_top_quality() -> void:
 	assert_false(counts.has(cap + 1), "never above")
 	assert_true(int(counts.get(cap, 0)) > int(counts.get(cap - 1, 0)), "the top quality most often: %s" % str(counts))
 	assert_true(int(counts.get(cap - 1, 0)) > int(counts.get(0, 0)), "then down from it")
-
-
-func test_a_hero_keeps_the_shelf_it_traded_on_for_the_day() -> void:
-	var profile := PlayerProfile.new()
-	profile.name = "Aria"
-	profile.level = 10
-	var day := 20261119
-	MarketState.settle(profile, day)
-	assert_eq(MarketState.shelf_band(profile, _market, day), 0, "a level-10 hero: the first band")
-	profile.level = 11
-	assert_eq(MarketState.shelf_band(profile, _market, day), 1, "nothing bought yet: it follows the level")
-	profile.level = 10
-	var stock := MarketStock.roll(_market, _weights, day, DB.config.smith, 0)
-	profile.gold = 100000
-	var outcome := MarketOps.buy_good(profile, [], stock, stock.goods[0].slot, DB.get_def, SaveManager.limits())
-	assert_eq(str(outcome["reason"]), "")
-	profile.level = 11
-	assert_eq(MarketState.shelf_band(profile, _market, day), 0, "bought from band 0: its shelf stays the hero's today")
-	var read := MarketState.normalized(profile.market)
-	assert_eq(int(read[MarketState.KEY_BAND]), 0, "the band is saved")
-	MarketState.settle(profile, day + 1)
-	assert_false(profile.market.has(MarketState.KEY_BAND), "a new day forgets it")
-	assert_eq(MarketState.shelf_band(profile, _market, day + 1), 1, "and the hero's level picks the shelf again")

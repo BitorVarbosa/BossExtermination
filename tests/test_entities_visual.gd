@@ -41,7 +41,6 @@ func test_every_kind_has_a_constructor() -> void:
 		VisualEvent.log_line("You hit the Goblin for 8.", VisualEvent.TONE_COMBAT),
 		VisualEvent.level_up(4, 1),
 		VisualEvent.cast(1, Vector2i(1, 1), Vector2i(5, 1), &"skill.fireball", Color.ORANGE, 2, true),
-		VisualEvent.terrain(4, Vector2i(6, 4)),
 		VisualEvent.impact(1, &"skill.fireball", [Vector2i(5, 1), Vector2i(6, 1)] as Array[Vector2i]),
 	]
 	var kinds: Array[int] = []

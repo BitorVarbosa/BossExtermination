@@ -70,7 +70,6 @@ func registry() -> Array[Dictionary]:
 				"method": "s_shader_pile_glint"},
 		{"id": "shader_bag_glint", "about": "Shaders: the bag's Rare and Legendary icons glinting (strip)",
 				"method": "s_shader_bag_glint"},
-		{"id": "shader_logo", "about": "Shaders: the logo's shine on the main menu (strip)", "method": "s_shader_logo"},
 		{"id": "perf_light", "about": "Light: frame times with the light on and off over a busy scene (run without "
 				+ "--fixed-fps)", "method": "s_perf_light"},
 	])
@@ -365,24 +364,6 @@ func s_shader_bag_glint(s: ShotSession) -> String:
 	var centre := ShotUtil.centre_of(grid)
 	var frames := await _record_every_at(s, 32, 6, centre)
 	UiMotion.motion_held = true
-	return _save_big(s, frames)
-
-
-func s_shader_logo(s: ShotSession) -> String:
-	s.hall_moving = true
-	var menu := await s.open_menu()
-	var home := menu.screen_node(MainMenu.SCREEN_HOME) as HomeScreen
-	if home == null:
-		return "no home screen"
-	UiMotion.motion_held = false
-	home.hall().set_still(false)
-	var logo := home.part_rect(&"logo")
-	var frames: Array[Image] = []
-	# Wait for the start of a shine (every 8 s), then record it.
-	await ShotUtil.until(s.tree, func() -> bool: return home.logo_shine() >= 0.0 and home.logo_shine() < 0.2, 9.0)
-	frames = await _record_every_at(s, 18, 3, home.get_global_rect().position + logo.get_center())
-	UiMotion.motion_held = true
-	home.hall().set_still(true)
 	return _save_big(s, frames)
 
 

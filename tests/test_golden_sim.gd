@@ -144,7 +144,10 @@ const ROUNDS := 200
 ## round 181, with the same three finds (the Bronze Ring, the Potion of Heal Wounds and the gold); the entity ids after
 ## the first opened chest shift by its pile. With develop before the change (f30a4cc8, a scratch export) the three
 ## pinned runs printed their old pins.
-const GOLDEN_CHECKSUM := "0a2c80ecd897e804b9339084016e8ba4"
+## Re-pinned for BE phase A2 (2026-11-30): DD's stash chest left floor 0 (every later entity id shifts down by one
+## and its cell beside the spawn is free) and the champion rooms left the floors (no door, no champion:<f> draw), so
+## the bot walks otherwise: the same eleven kills (122 XP, Gold ×80) and three finds, death on floor 2 in round 173.
+const GOLDEN_CHECKSUM := "fe9cc80fd0bc5ff54ba2bc609b068ebe"
 ## Addition (DECISIONS FR7, FR6): the checksum of the same run without the trap rules (GameConfig.traps null): the pin
 ## of milestone 19's step 1, before the traps, so a test proves that the traps moved nothing but what they set off.
 ## Re-pinned for milestone 22's levels (step 1): the same death to the shrine's Ogre in round 12, the trap props left
@@ -156,7 +159,9 @@ const GOLDEN_CHECKSUM := "0a2c80ecd897e804b9339084016e8ba4"
 ## Re-pinned for the guardian at its band's top (after step 7): death on floor 2 in round 183, the trap props left out.
 ## Re-pinned for the chests' piles (DECISIONS UL1): the same three finds, death on floor 2 in round 177, the trap props
 ## left out.
-const TRAPLESS_CHECKSUM := "cc3893fc04cf616cf2ff2241849019ea"
+## Re-pinned for BE phase A2 (no stash chest, no champion rooms): ten kills (115 XP), the same three finds, death on
+## floor 2 in round 172, the trap props left out.
+const TRAPLESS_CHECKSUM := "c1f3abb73327358331567b3699e8667a"
 ## The checksum of the same run without the stealth rules (GameConfig.stealth null, DECISIONS ST21): the pin before
 ## milestone 10. Re-pinned with GOLDEN_CHECKSUM for the 43 properties (milestone 16 step 2): the same two rings roll
 ## other properties; and for the pools (milestone 16 step 4): the same three finds. And for the tables (milestone 16 step
@@ -189,7 +194,9 @@ const TRAPLESS_CHECKSUM := "cc3893fc04cf616cf2ff2241849019ea"
 ## floor 1 in round 135.
 ## And for the chests' piles (DECISIONS UL1, 2026-11-14): RunBot steps onto them, so it walks otherwise: eleven kills
 ## (122 XP, Gold ×88), the same three finds, death on floor 2 in round 182.
-const PLAIN_CHECKSUM := "057161e0df7672df435c821351763228"
+## And for BE phase A2 (2026-11-30: no stash chest on floor 0, no champion rooms): the same eleven kills (122 XP, Gold
+## ×88) and three finds, death on floor 2 in round 175.
+const PLAIN_CHECKSUM := "81a95dfef850a5788ba3afa7eb6be55d"
 ## How many problems the soak prints.
 const MAX_SHOWN := 20
 ## The timing guard's budget for three chasers' steps and the field of view, as a multiple of a fixed reference work
@@ -365,7 +372,7 @@ static func _reference_work(rows: Array[String]) -> int:
 # "ended", "problems"}. [param check] verifies every batch and the state after it (RunInvariants), and reports any
 # refusal of the bot's action (RunBot only proposes accepted actions). [param game] replaces DB.config (RunFixture.make).
 func _play(run_seed: int, rounds: int, check: bool = false, game: GameConfig = null) -> Dictionary:
-	var fx := RunFixture.make(run_seed, null, [], Enums.DungeonKind.RANDOM, false, true, game)
+	var fx := RunFixture.make(run_seed, null, true, game)
 	var run := fx.run
 	var log_text := PackedStringArray([RunFixture.batch_text(fx.opening)])
 	var problems := PackedStringArray()

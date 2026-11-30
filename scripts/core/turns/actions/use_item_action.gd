@@ -54,20 +54,14 @@ func validate(run: RunSession, actor: Entity) -> String:
 
 
 # DECISIONS UL20: opens one box of the bag's slot [param bag_index]: the box leaves the bag, its items are rolled on
-# the run's box stream (BoxFacet.roll) and taken into the bag (a PICKUP each, counted as found: the tracker, the books,
-# the feats), the log says what it held; what would not fit (never, the room was checked) falls at the opener's feet.
+# the run's box stream (BoxFacet.roll) and taken into the bag (a PICKUP each, counted as found by the tracker), the log says what it held; what would not fit (never, the room was checked) falls at the opener's feet.
 static func _open_box(run: RunSession, actor: Entity, bag_index: int, def: ItemDef) -> void:
 	actor.inventory.remove_from(bag_index, 1)
-	run.note_used_up(actor, def)
 	var loot := BoxFacet.roll(run, def, run.box_rng)
 	var contents := ItemPiles.stack_entries(loot)
 	var what := ItemPiles.list_text(contents) if not contents.is_empty() else "it is empty"
 	EquipAction.record_log(run, "You open the %s: %s." % [_name_of(def), what], ItemUse.TONE_PROGRESS)
 	var result := ItemPiles.take_into_bag(run, actor, loot, actor.id, actor.cell)
-	for line: String in result.get("codex", PackedStringArray()):
-		EquipAction.record_log(run, line, VisualEvent.TONE_LOOT)
-	for line: String in result.get("feats", PackedStringArray()):
-		EquipAction.record_log(run, line, VisualEvent.TONE_PROGRESS)
 	var left: Array[ItemStack] = []
 	left.assign(result["left"])
 	if not left.is_empty():
@@ -89,7 +83,6 @@ func execute(run: RunSession, actor: Entity) -> void:
 		Enums.ItemUseKind.LEARN:
 			bag.remove_from(bag_index, 1)
 			EquipAction.record_log(run, "You read the %s." % _name_of(def))
-			run.note_used_up(actor, def)
 			actor.skills.learn(skill)
 			EquipAction.record_log(run, "You learn %s." % _name_of(skill), ItemUse.TONE_PROGRESS)
 		Enums.ItemUseKind.OPEN:
@@ -100,7 +93,6 @@ func execute(run: RunSession, actor: Entity) -> void:
 			var points_text := "%d attribute point%s" % [refund, "" if refund == 1 else "s"]
 			EquipAction.record_log(run, "You drink the %s. (+%s)" % [_name_of(def), points_text],
 					ItemUse.TONE_PROGRESS)
-			run.note_used_up(actor, def)
 		Enums.ItemUseKind.CAST_SELF, Enums.ItemUseKind.EAT, Enums.ItemUseKind.CAST_AIMED:
 			var cast_plan := _cast_plan(actor, skill, kind)
 			if actor == run.player:
@@ -113,7 +105,6 @@ func execute(run: RunSession, actor: Entity) -> void:
 				actor.stats.mana.try_spend(cost)
 			if ItemUse.consumes(def):
 				bag.remove_from(bag_index, 1)
-				run.note_used_up(actor, def)
 			CastExecutor.execute(run, actor, cast_plan, true)
 
 

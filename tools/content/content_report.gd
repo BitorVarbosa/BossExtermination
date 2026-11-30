@@ -1,7 +1,7 @@
 extends Node
 ## The content reports (the user's request of 2026-11-11): three HTML pages for reading the game's content outside the
 ## game. **Enemies**: every enemy kind with its rank, tier, level range, stats at both ends of the range, attacks,
-## passives, rewards and where it appears (biomes, the Colosseum, bosses, guardians, summons, pets), plus the named
+## passives, rewards and where it appears (biomes, bosses, guardians, summons, pets), plus the named
 ## champion forms, the champion powers and the boss and rank rules. **Sprites**: every DCSS drawing under
 ## res://assets/dcss with whether the game uses it (sprite_census.gd's rules, so the counts match the coverage
 ## report), why an unused one is excluded, and which definitions, properties or script lines name it. **Skills**:
@@ -209,10 +209,6 @@ func _index_biomes() -> void:
 
 func _run_name(run: DungeonRunConfig) -> String:
 	var id := String(run.id)
-	if id.contains("abyss"):
-		return "Abyss"
-	if id.contains("colosseum"):
-		return "Colosseum"
 	if id.contains("basicruins"):
 		return "Dungeon"
 	return run.display_name if not run.display_name.is_empty() else id
@@ -267,8 +263,8 @@ func _enemies_data() -> Dictionary:
 
 func _enemy(template: EntityTemplate, game: GameConfig, summoners: Dictionary) -> Dictionary:
 	var kind := template.kind
-	var lo := LibraryText.beast_level(template, false)
-	var hi := LibraryText.beast_level(template, true)
+	var lo := _beast_level(template, false)
+	var hi := _beast_level(template, true)
 	var rules: LevelRules = game.levels
 	var d := {
 		"id": String(template.id), "name": template.display_name, "sprite": _rel(template.texture),
@@ -278,9 +274,9 @@ func _enemy(template: EntityTemplate, game: GameConfig, summoners: Dictionary) -
 		"tier": MonsterLevels.tier_of(template), "rank": String(Enums.rank_key(template.rank)),
 		"rank_name": Enums.rank_name(template.rank), "level_min": template.level_min,
 		"level_max": template.level_max, "role": _roles.get(String(template.id), ""),
-		"behaviour": LibraryText.beast_behaviour(template), "behaviour_class": _class_of(template.behavior)
+		"behaviour": _beast_behaviour(template), "behaviour_class": _class_of(template.behavior)
 				if template.behavior != null else "",
-		"hp_base": LibraryText.beast_health(template), "initiative": template.initiative,
+		"hp_base": _beast_health(template), "initiative": template.initiative,
 		"aggro": template.aggro_range, "moves": template.can_move, "pushable": template.pushable,
 		"blocks_sight": template.blocks_sight, "corpse": kind.leaves_corpse if kind != null else false,
 		"description": template.description, "lore": kind.lore if kind != null else "",
@@ -365,25 +361,14 @@ func _enemy_use(ref: Dictionary) -> Array:
 			share = holder.weight / total
 		var where: Array = names if not names.is_empty() else [table.resource_path.get_file().get_basename()]
 		return ["biome", where, share]
-	if source is ColosseumRules:
-		var rules := source as ColosseumRules
-		var index := path.get_slice("[", 1).get_slice("]", 0).to_int()
-		var tier_name := Enums.tier_name(rules.tiers[index].tier) if index < rules.tiers.size() else "?"
-		if path.contains(".champions"):
-			return ["colosseum", "Colosseum %s tier: the champion of a Champion bout" % tier_name]
-		return ["colosseum", "Colosseum %s tier bouts" % tier_name]
 	if source is StructureDef:
 		return ["guardian", "Structure: %s" % _name_of(source)]
-	if source is FeatDef:
-		return ["other", "Feat: %s" % _name_of(source)]
 	if source is EncounterDef:
 		return ["other", "Encounter: %s" % _name_of(source)]
 	if source is BossRules:
-		return ["boss", "Boss: may be drawn as a boss (floor 9, the Abyss, boss bouts)"]
+		return ["boss", "Boss: may be drawn as a boss (floor 9)"]
 	if source is LevelRules:
 		return ["guardian", "Shrine guardian"]
-	if source is LibraryRules:
-		return [] if path.begins_with("beasts") else ["other", "Library: %s" % path]
 	if source is PetSpeciesDef:
 		if path == "tamed_from":
 			return ["pet", "Tameable as a pet: %s" % (source as PetSpeciesDef).display_name]
@@ -474,17 +459,48 @@ func _rules_data(game: GameConfig) -> Dictionary:
 		out["boss"] = {
 			"level": bosses.level, "powers": bosses.powers, "powers_above_level": bosses.powers_above_level,
 			"kit": kit, "kinds": kinds, "themes": themes,
-			"skill_counts": _anchors(bosses.skill_counts), "bout_chance": bosses.bout_chance,
-			"bout_levels": [bosses.bout_levels.x, bosses.bout_levels.y], "abyss_powers_from": bosses.abyss_powers_from,
+			"skill_counts": _anchors(bosses.skill_counts),
 		}
 	var champions: ChampionRules = game.champions
 	if champions != null:
 		out["champion"] = {
-			"chance": champions.chance, "hp_percent": champions.hp_percent,
+			"hp_percent": champions.hp_percent,
 			"damage_percent": champions.damage_percent, "xp_percent": champions.xp_percent,
 			"powers_by_floor": Array(champions.powers_by_floor),
 		}
 	return out
+
+
+# The lowest ([param highest] false) or highest level of [param template]'s range (0 without a range or level rules):
+# DD's LibraryText.beast_level, which BE phase A2 removed with the Library.
+static func _beast_level(template: EntityTemplate, highest: bool) -> int:
+	if template == null or template.level_max <= 0 or DB.config.levels == null:
+		return 0
+	return template.level_max if highest else template.level_min
+
+
+# [param template]'s block's Max Health (0 without one): DD's LibraryText.beast_health.
+static func _beast_health(template: EntityTemplate) -> float:
+	var block := template.stat_block if template != null else null
+	if block == null or block.max_health_stat == null:
+		return 0.0
+	for entry: StatEntry in block.stats:
+		if entry != null and entry.stat == block.max_health_stat:
+			return entry.value
+	return 0.0
+
+
+# The behaviour line of [param template]'s AI ("" without one): DD's LibraryText.beast_behaviour.
+static func _beast_behaviour(template: EntityTemplate) -> String:
+	if template == null or template.behavior == null:
+		return ""
+	var script := template.behavior.get_script() as Script
+	while script != null:
+		var global_name := script.get_global_name()
+		if EntityTooltips.BEHAVIOURS.has(global_name):
+			return str(EntityTooltips.BEHAVIOURS[global_name])
+		script = script.get_base_script()
+	return ""
 
 
 func _anchors(points: PackedVector2Array) -> Array:

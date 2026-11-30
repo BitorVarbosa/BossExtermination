@@ -139,8 +139,7 @@ func test_alert_lines_of_enemies_the_replay_does_not_show_are_dropped() -> void:
 
 func test_the_level_up_path_waits_for_its_beat() -> void:
 	# Milestone 17 step 4 (DECISIONS AT26): the arena test opens on the port's 28 x 28 floor, not the 40 x 40 run's.
-	var world := HudWorld.make(tree, Vector2i(960, 540), true, RunFixture.make(RunFixture.SEED, null, [],
-			Enums.DungeonKind.RANDOM, false, true, RunFixture.port_game()))
+	var world := HudWorld.make(tree, Vector2i(960, 540), true, RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game()))
 	_world = world
 	world.catch_up()
 	world.open_arena(9, 7, Vector2i(3, 3))

@@ -1,29 +1,23 @@
 class_name RunSummaryScreen
 extends MenuScreen
-## The run summary (UI_DESIGN 4.20; DECISIONS S4, S5, S7): ESCAPED, YOU DIED or RUN ABANDONED with the mode line, THE
-## RUN, SAVED (or NOTHING SAVED and the ironman deletion), FOUND with up to 12 icons and the DEATH RECAP from the
-## RunResult; Continue, Try the daily again, Play this seed again and Copy seed. The MainMenu shows it first whenever
-## App.last_result holds a result. Scene: scenes/menu/run_summary_screen.tscn.
+## The run summary (UI_DESIGN 4.20; DECISIONS S4, S7): ESCAPED, YOU DIED or RUN ABANDONED with the mode line, THE
+## RUN, KEPT (or NOTHING KEPT), FOUND with up to 12 icons and the DEATH RECAP from the RunResult; Continue, Play this
+## seed again and Copy seed. BE phase A2 removed DD's daily, bout, Abyss, feats, Library, contracts, Market and
+## graveyard lines and buttons with those features (and "saved": nothing is saved any more). The MainMenu shows it
+## first whenever App.last_result holds a result. Scene: scenes/menu/run_summary_screen.tscn.
 ##
 ## Everything comes from the RunResult (M10's additions: start and end level, the leave reward, the floor count, the
 ## date, the multiplier, the found items with their definitions, the last hits): the death subtitle is "Killed by " +
 ## cause_of_death, and the recap joins the last hits with " · ". Keys: Enter activates the focused button (Continue
-## first), Esc continues, R plays a random seed again. It fades in over 0.3 s.
+## first), Esc continues, R plays the seed again. It fades in over 0.3 s.
 ##
 ## Addition (milestone 20 step 6; DECISIONS JU15; ARCHITECTURE §39.7; UI_DESIGN 4.20 as amended by 32.6): the summary
 ## plays as a sequence. The headline comes with the screen's fade; then the lines appear one by one, [constant
-## LINE_GAP] s apart (the subtitle, each row of THE RUN, the SAVED lines, FOUND, the recap), each fading in over
-## [constant LINE_FADE] s; THE RUN's numbers (turns, kills, XP) count up from 0 with rising ticks; a record (the
-## Abyss's new deepest floor) and the run's new feats land as a stamp: a 2-px drop, dust and ui_stamp; a won daily
-## rains confetti, popped up across the screen under the headline ([constant CONFETTI_WAVES] waves). The buttons are
-## there and working from
-## the first frame, and any key or click ends the sequence at once (every line shown, every number at its value)
+## LINE_GAP] s apart (the subtitle, each row of THE RUN, the KEPT lines, FOUND, the recap), each fading in over
+## [constant LINE_FADE] s; THE RUN's numbers (turns, kills, XP) count up from 0 with rising ticks. The buttons are there and working from the
+## first frame, and any key or click ends the sequence at once (every line shown, every number at its value)
 ## without being taken from its usual meaning (Enter still continues). The getters read what the lines say once
 ## shown, never a number half counted.
-##
-## Addition (milestone 21 step 5; DECISIONS MJ8; ARCHITECTURE §40.6; UI_DESIGN 33.6, amending 15.6): a won bout's
-## summary stamps its VICTORY headline (the sequence's first beat), rains confetti as a won daily does, and stamps its
-## Purse and Clean bonus lines.
 
 ## Proposed: Continue was chosen (the MainMenu clears App.last_result and shows home).
 signal continued
@@ -47,11 +41,8 @@ const BLOCK_WIDTH_COMPACT := 752
 const ROW_STEP := 15
 ## Addition (UI_DESIGN 17.6): the most lines the descent card holds (the recap card's height).
 const RECAP_LINES := 4
-## Addition: THE RUN's row labels (a bout's summary renames them, UI_DESIGN 15.6); the sixth, the run's new feats
-## (UI_DESIGN 21.5).
-const RUN_ROWS: Array[String] = ["Floor reached", "Turns", "Enemies killed", "XP gained", "Level-ups", "New feats"]
-## Addition: a bout's row labels.
-const BOUT_ROWS: Array[String] = ["Enemies beaten", "Turns", "Kills", "Clean fight", "XP gained", "New feats"]
+## Addition: THE RUN's row labels.
+const RUN_ROWS: Array[String] = ["Floor reached", "Turns", "Enemies killed", "XP gained", "Level-ups"]
 ## Addition (milestone 20 step 6; UI_DESIGN 32.6 "Run summary"): the time between two lines, a line's fade-in, the
 ## wait before the first line (into the screen's own fade).
 const LINE_GAP := 0.12
@@ -62,14 +53,6 @@ const STAMP_DROP := 2
 const STAMP_SECONDS := 0.08
 const STAMP_CUE := &"ui_stamp"
 const STAMP_BURST := &"dust"
-## Addition: a won daily's confetti: the burst, how many points along the top throw it, how many waves and how far
-## apart.
-const CONFETTI := &"confetti"
-const CONFETTI_POINTS := 4
-const CONFETTI_WAVES := 2
-const CONFETTI_GAP := 0.35
-## Addition: the height the confetti pops up from (the burst throws it upward, then it rains down over the cards).
-const CONFETTI_Y := 96.0
 
 ## Addition: copies text to the clipboard ([method DisplayServer.clipboard_set]; tests swap it).
 var clipboard: Callable = Callable(DisplayServer, &"clipboard_set")
@@ -81,8 +64,6 @@ var _run_card: Panel
 var _run_title: Label
 var _run_rows: Array[Label] = []
 var _run_values: Array[Label] = []
-# Addition (UI_DESIGN 21.5): the run's new feats by name, fitted into the New feats row by the layout.
-var _feat_names: PackedStringArray = PackedStringArray()
 var _saved_card: Panel
 var _saved_title: Label
 var _saved_lines: VBoxContainer
@@ -90,30 +71,21 @@ var _found_card: Panel
 var _found_title: Label
 var _found_icons: HBoxContainer
 var _found_names: RichTextLabel
-var _library_line: Label
 var _recap_card: Panel
 var _recap_title: Label
 var _recap_lines: VBoxContainer
 var _party_lines: VBoxContainer
 var _continue: PixelButton
-var _market: PixelButton
-# Addition (UI_DESIGN 15.6): opens the Colosseum (A).
-var _colosseum: PixelButton
-# Addition (UI_DESIGN 17.6): opens the Abyss (B).
-var _abyss: PixelButton
-var _retry_daily: PixelButton
 var _replay_seed: PixelButton
 var _copy_seed: PixelButton
 # Milestone 20 step 6: the sequence's beats ({nodes: Array, count: Dictionary, stamp: Label}), its tween, the final
-# texts of the counting labels, the confetti's and the stamps' particles, and whether it plays.
+# texts of the counting labels, the stamps' particles, and whether it plays.
 var _beats: Array[Dictionary] = []
 var _sequence: Tween = null
 var _final_texts: Dictionary = {}
 var _bursts: PixelBurst = null
 var _playing: bool = false
 var _beats_played: int = 0
-# Milestone 21 step 5: a won bout's Purse and Clean bonus lines (they land as stamps).
-var _bout_stamps: Array[Label] = []
 
 
 func _init() -> void:
@@ -125,9 +97,6 @@ func on_shown(data: Dictionary) -> void:
 	var given: Variant = data.get("result")
 	if given is RunResult:
 		show_result(given as RunResult)
-		# DECISIONS JU6: a new record on the summary plays its jingle (the Abyss's deepest floor, UI_DESIGN 17.6).
-		if (given as RunResult).abyss_new_record:
-			Audio.play(&"jingle_record")
 	UiMotion.fade_in(self, FADE_SECONDS)
 	super(data)
 	if given is RunResult:
@@ -145,7 +114,7 @@ func on_hidden() -> void:
 
 
 ## Addition (milestone 20 step 6; UI_DESIGN 32.6): plays the summary's sequence from its start (the lines hidden, then
-## shown one by one, the counts, the stamps, a won daily's confetti). Returns how many beats it has.
+## shown one by one, the counts, the stamps). Returns how many beats it has.
 func play_sequence() -> int:
 	finish_sequence()
 	if _result == null:
@@ -162,14 +131,11 @@ func play_sequence() -> int:
 		_sequence.tween_interval(FIRST_LINE if i == 0 else LINE_GAP)
 		_sequence.tween_callback(_play_beat.bind(i))
 	_sequence.tween_callback(func() -> void: _playing = false)
-	# Milestone 21 step 5 (UI_DESIGN 33.6): a won bout rains confetti too.
-	if is_won_daily(_result) or is_won_bout(_result):
-		_rain_confetti()
 	return _beats.size()
 
 
-## Addition: ends the sequence at once: every line shown, every number at its value, every stamp landed (silently).
-## The confetti falls on. Safe to call when nothing plays.
+## Addition: ends the sequence at once: every line shown, every number at its value, every stamp landed (silently). Safe to
+## call when nothing plays.
 func finish_sequence() -> void:
 	if _sequence != null and _sequence.is_valid():
 		_sequence.kill()
@@ -201,21 +167,9 @@ func sequence_progress() -> Array[int]:
 	return [_beats_played, _beats.size()]
 
 
-## Addition: the particles of the confetti and the stamps (tests, captures).
+## Addition: the particles of the stamps (tests, captures).
 func bursts() -> PixelBurst:
 	return _bursts
-
-
-## Addition (UI_DESIGN 32.6): whether [param run_result] is a won daily (a daily left with its finds saved), which
-## rains confetti.
-static func is_won_daily(run_result: RunResult) -> bool:
-	return run_result != null and run_result.kind == Enums.DungeonKind.DAILY and run_result.end == Enums.RunEnd.LEFT_SAVED
-
-
-## Addition (milestone 21 step 5; UI_DESIGN 33.6): whether [param run_result] is a won bout, whose summary stamps its
-## VICTORY, its Purse and its Clean bonus and rains confetti.
-static func is_won_bout(run_result: RunResult) -> bool:
-	return run_result != null and run_result.kind == Enums.DungeonKind.BOUT and run_result.end == Enums.RunEnd.WON
 
 
 ## Addition (milestone 21 step 5; tests): the controls of the sequence that land as stamps, in order.
@@ -238,14 +192,12 @@ func _input(event: InputEvent) -> void:
 		finish_sequence()
 
 
-# The beats in the order the summary reads: the subtitle, THE RUN's rows (with its card on the first), the SAVED
-# lines, FOUND, the recap. A row whose value is a whole number ("214", "+1980") counts; a record and new feats stamp.
+# The beats in the order the summary reads: the subtitle, THE RUN's rows (with its card on the first), the KEPT
+# lines, FOUND, the recap. A row whose value is a whole number ("214", "+1980") counts. (DD stamped an Abyss record,
+# new feats and a won bout's lines, removed in BE phase A2: no beat stamps now, the stamp itself stays.)
 func _build_beats() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	_final_texts.clear()
-	# Milestone 21 step 5 (UI_DESIGN 33.6): a won bout's VICTORY lands as a stamp, first.
-	if is_won_bout(_result):
-		out.append({"nodes": [_headline], "stamp": _headline})
 	out.append({"nodes": [_subtitle]})
 	for i: int in _run_rows.size():
 		var nodes: Array = [_run_rows[i], _run_values[i]]
@@ -257,18 +209,12 @@ func _build_beats() -> Array[Dictionary]:
 		if not count.is_empty():
 			_final_texts[value] = value.text
 			beat["count"] = count
-		elif _stamps(i):
-			beat["stamp"] = value
 		out.append(beat)
 	out.append({"nodes": [_saved_card, _saved_title]})
 	for child: Node in _saved_lines.get_children():
 		if child is Label or child.has_meta(MONEY_META):
-			var line := {"nodes": [child]}
-			# Milestone 21 step 5: a won bout's Purse and Clean bonus land as stamps.
-			if child is Label and _bout_stamps.has(child as Label):
-				line["stamp"] = child
-			out.append(line)
-	out.append({"nodes": [_found_card, _found_title, _library_line]})
+			out.append({"nodes": [child]})
+	out.append({"nodes": [_found_card, _found_title]})
 	if _found_icons.visible:
 		out.append({"nodes": [_found_icons, _found_names]})
 	if _party_lines.visible:
@@ -291,15 +237,6 @@ func _count_of(value: Label) -> Dictionary:
 	if digits.is_empty() or not digits.is_valid_int() or int(digits) <= 0:
 		return {}
 	return {"label": value, "to": int(digits), "format": "+%d" if plus else "%d"}
-
-
-# Whether THE RUN's row [param index] lands as a stamp: a new Abyss record (row 0) or the run's new feats (row 5).
-func _stamps(index: int) -> bool:
-	if _result == null:
-		return false
-	if index == 0:
-		return _result.abyss_new_record and _result.kind == Enums.DungeonKind.ABYSS
-	return index == 5 and not _feat_names.is_empty()
 
 
 func _play_beat(index: int) -> void:
@@ -354,22 +291,6 @@ func _stamp_span(stamp: Control) -> Vector2:
 	return Vector2(0.0, text_width)
 
 
-# A won daily's confetti: CONFETTI_WAVES waves, each popped up from CONFETTI_POINTS points across the screen at
-# CONFETTI_Y (the burst's own upward throw), falling back as rain.
-func _rain_confetti() -> void:
-	var bursts_node := _ensure_bursts()
-	var rain := create_tween()
-	for wave in CONFETTI_WAVES:
-		if wave > 0:
-			rain.tween_interval(CONFETTI_GAP)
-		rain.tween_callback(func() -> void:
-			if not is_inside_tree():
-				return
-			for i in CONFETTI_POINTS:
-				var x := roundf(size.x * (i + 0.5 + 0.25 * (wave % 2)) / CONFETTI_POINTS)
-				bursts_node.emit(CONFETTI, Vector2(x, CONFETTI_Y)))
-
-
 # The particle node on top of the cards (made on first use, Particles setting applied).
 func _ensure_bursts() -> PixelBurst:
 	if _bursts == null:
@@ -398,34 +319,7 @@ func handle_key(event: InputEventKey) -> bool:
 	if MenuScreen.is_letter(event, KEY_R) and _replay_seed.visible:
 		replay_seed()
 		return true
-	if MenuScreen.is_letter(event, KEY_M) and _market.visible:
-		open_market()
-		return true
-	if MenuScreen.is_letter(event, KEY_A) and _colosseum.visible:
-		open_colosseum()
-		return true
-	if MenuScreen.is_letter(event, KEY_B) and _abyss.visible:
-		open_abyss()
-		return true
 	return false
-
-
-## Addition (UI_DESIGN 14.8): the Market, for the run's character; its back returns to the main menu.
-func open_market() -> void:
-	if main_menu != null and _market.visible:
-		main_menu.open_market_after_summary()
-
-
-## Addition (UI_DESIGN 15.6): the Colosseum, for the run's character; its back returns to the main menu.
-func open_colosseum() -> void:
-	if main_menu != null and _colosseum.visible:
-		main_menu.open_colosseum_after_summary()
-
-
-## Addition (UI_DESIGN 17.6): the Abyss, for the run's character; its back returns to the main menu.
-func open_abyss() -> void:
-	if main_menu != null and _abyss.visible:
-		main_menu.open_abyss_after_summary()
 
 
 ## Proposed: Fills the screen from [param result].
@@ -434,21 +328,18 @@ func show_result(result: RunResult) -> void:
 	finish_sequence()
 	_beats.clear()
 	_final_texts.clear()
-	_bout_stamps.clear()
 	_result = result
 	if result == null:
 		return
 	_fill_headline()
 	_fill_run()
 	_fill_saved()
-	# UI_DESIGN 25.6: the run's encounters close the SAVED card, saved or not (a freed prisoner kept or lost).
+	# UI_DESIGN 25.6: the run's encounters close the KEPT card.
 	for entry: Dictionary in encounter_lines(result):
 		_line(_saved_lines, str(entry["text"]), entry["variation"])
 	_fill_found()
 	_fill_recap()
 	_fill_guild()
-	if result.kind == Enums.DungeonKind.BOUT:
-		_fill_bout()
 	_fill_buttons()
 	layout()
 
@@ -466,18 +357,6 @@ func headline() -> Dictionary:
 ## Addition: the subtitle.
 func subtitle() -> String:
 	return _subtitle.text
-
-
-## Addition (UI_DESIGN 21.5): the hero's full name when it wears a title ("Aria the Lucky"), else "".
-func hero_name() -> String:
-	if _result == null or _result.title_text.is_empty():
-		return ""
-	return Feats.join_name(_result.profile_name, _result.title_text)
-
-
-## Addition (UI_DESIGN 21.5): THE RUN's New feats value as shown ("By a Thread, Storm", "+2 more" when cut, "none").
-func feats_line() -> String:
-	return _run_values[5].text if _run_values.size() > 5 else ""
 
 
 ## Addition: THE RUN as "label: value" lines (tests).
@@ -536,21 +415,15 @@ func recap_lines() -> PackedStringArray:
 	return out
 
 
-## Addition: the button [param id] (&"continue", &"retry_daily", &"replay_seed", &"copy_seed").
+## Addition: the button [param id] (&"continue", &"replay_seed", &"copy_seed").
 func button(id: StringName) -> PixelButton:
 	match id:
 		&"continue":
 			return _continue
-		&"retry_daily":
-			return _retry_daily
 		&"replay_seed":
 			return _replay_seed
 		&"copy_seed":
 			return _copy_seed
-		&"colosseum":
-			return _colosseum
-		&"abyss":
-			return _abyss
 	return null
 
 
@@ -559,25 +432,12 @@ func continue_to_menu() -> void:
 	continued.emit()
 
 
-## Addition: Play this seed again: the random dungeon dialog with the run's seed (its revisit warning applies when the
-## run was saved).
+## Addition: Play this seed again: a new run of the run's seed with the default hero, at once (DD opened its random
+## dungeon dialog, removed in BE phase A2).
 func replay_seed() -> void:
 	if _result == null or main_menu == null:
 		return
-	var profile := SaveManager.get_profile(_result.profile_name)
-	if profile == null:
-		return
-	var dialog := main_menu.open_random_dialog(profile)
-	if dialog != null:
-		dialog.set_seed(_result.run_seed)
-
-
-## Addition: Try the daily again: the same daily, at once (S5: a normal profile after a daily death or abandon).
-func retry_daily() -> void:
-	if _result == null or main_menu == null or SaveManager.get_profile(_result.profile_name) == null:
-		return
-	main_menu.start_run(RunSelection.make(_result.profile_name, _config_id(), _result.run_seed,
-			Enums.DungeonKind.DAILY, _result.from_network, _result.date_text))
+	main_menu.start_run(App.dev_selection(_result.run_seed))
 
 
 ## Addition: Copy seed: the run's seed to the clipboard, with a system toast.
@@ -589,30 +449,13 @@ func copy_seed() -> void:
 	Overlay.toast("Seed copied.", &"system")
 
 
-## Addition: the mode line of [param run_result]: "Daily · Fri 23 Oct 2026 · Basic Ruins · online, XP ×10", "Random ·
-## seed 1834502291 · Basic Ruins · XP ×1", plus "practice run" for a revisit. Addition (UI_DESIGN 23.5): a weekend
-## daily reads "Weekend daily".
+## Addition: the mode line of [param run_result]: "Seed 1834502291 · Basic Ruins · XP ×1" (DD's daily, weekend and
+## Abyss lines were removed in BE phase A2).
 static func mode_line(run_result: RunResult) -> String:
 	var parts := PackedStringArray()
-	var times := "XP " + UiFormat.times(run_result.xp_multiplier)
-	if run_result.kind == Enums.DungeonKind.DAILY:
-		parts.append("Weekend daily" if run_result.weekend else "Daily")
-		var date := MenuText.date_text_long(run_result.date_text)
-		parts.append(date if not date.is_empty() else run_result.date_text)
-		parts.append(run_result.dungeon_name)
-		parts.append(("online, " if run_result.from_network else "offline, ") + times)
-	elif run_result.kind == Enums.DungeonKind.ABYSS:
-		parts.append("Abyss")
-		parts.append("seed %d" % run_result.run_seed)
-		parts.append(run_result.dungeon_name)
-		parts.append(times)
-	else:
-		parts.append("Random")
-		parts.append("seed %d" % run_result.run_seed)
-		parts.append(run_result.dungeon_name)
-		parts.append(times)
-	if run_result.end == Enums.RunEnd.LEFT_UNSAVED:
-		parts.append("practice run")
+	parts.append("Seed %d" % run_result.run_seed)
+	parts.append(run_result.dungeon_name)
+	parts.append("XP " + UiFormat.times(run_result.xp_multiplier))
 	return UiFormat.join(parts)
 
 
@@ -638,7 +481,7 @@ func layout() -> void:
 	_layout_cards(run_width, saved_width, block)
 	var buttons: Array[PixelButton] = []
 	var total := 0.0
-	for node: PixelButton in [_continue, _market, _colosseum, _abyss, _retry_daily, _replay_seed, _copy_seed]:
+	for node: PixelButton in [_continue, _replay_seed, _copy_seed]:
 		if node.visible:
 			buttons.append(node)
 			total += node.get_combined_minimum_size().x
@@ -653,7 +496,7 @@ func layout() -> void:
 
 ## The button row (H − 52, H − 40 compact): toasts stay above it.
 func bottom_row_top() -> float:
-	var row: Array[Control] = [_continue, _market, _colosseum, _abyss, _retry_daily, _replay_seed, _copy_seed]
+	var row: Array[Control] = [_continue, _replay_seed, _copy_seed]
 	return row_top(row)
 
 
@@ -679,15 +522,10 @@ func _build() -> void:
 		_run_card.add_child(value)
 		_run_values.append(value)
 	_saved_card = _card()
-	_saved_title = _card_title(_saved_card, "Saved")
+	_saved_title = _card_title(_saved_card, "Kept")
 	_saved_lines = _lines_box(_saved_card)
 	_found_card = _card()
 	_found_title = _card_title(_found_card, "Found")
-	_library_line = MenuScreen.make_label("", &"MicroLabel")
-	_library_line.uppercase = true
-	_library_line.clip_text = true
-	_library_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_found_card.add_child(_library_line)
 	_found_icons = HBoxContainer.new()
 	_found_icons.theme_type_variation = &"StackRow"
 	_found_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -704,19 +542,11 @@ func _build() -> void:
 	_recap_lines = _lines_box(_recap_card)
 	_continue = MenuScreen.make_button("Continue", &"PrimaryButton", "Enter")
 	_continue.confirmed.connect(continue_to_menu)
-	_market = MenuScreen.make_button("Market", &"ActionButton", "M")
-	_market.confirmed.connect(open_market)
-	_colosseum = MenuScreen.make_button("Colosseum", &"ActionButton", "A")
-	_colosseum.confirmed.connect(open_colosseum)
-	_abyss = MenuScreen.make_button("Abyss", &"ActionButton", "B")
-	_abyss.confirmed.connect(open_abyss)
-	_retry_daily = MenuScreen.make_button("Try the daily again", &"ActionButton")
-	_retry_daily.confirmed.connect(retry_daily)
 	_replay_seed = MenuScreen.make_button("Play this seed again", &"ActionButton", "R")
 	_replay_seed.confirmed.connect(replay_seed)
 	_copy_seed = MenuScreen.make_button("Copy seed", &"ActionButton")
 	_copy_seed.confirmed.connect(copy_seed)
-	for node: PixelButton in [_continue, _market, _colosseum, _abyss, _retry_daily, _replay_seed, _copy_seed]:
+	for node: PixelButton in [_continue, _replay_seed, _copy_seed]:
 		add_child(node)
 
 
@@ -797,26 +627,18 @@ func _fill_headline() -> void:
 	match _result.end:
 		Enums.RunEnd.LEFT_SAVED:
 			_headline.set_text("ESCAPED", &"SuccessLabel")
-		Enums.RunEnd.LEFT_UNSAVED:
-			_headline.set_text("ESCAPED", &"BodyLabel")
 		Enums.RunEnd.DIED:
 			_headline.set_text("YOU DIED", &"DangerLabel")
 		Enums.RunEnd.ABANDONED:
 			_headline.set_text("RUN ABANDONED", &"MutedLabel")
 		_:
 			_headline.set_text("RUN OVER", &"BodyLabel")
-	# UI_DESIGN 21.5: a hero wearing a title leads the subtitle ("Aria the Lucky · Daily · …").
-	var hero := hero_name()
 	if _result.end == Enums.RunEnd.DIED:
 		var where := "on floor %d, turn %d." % [maxi(1, _result.floors_reached), _result.rounds]
 		var cause := _result.cause_of_death
-		if hero.is_empty():
-			_subtitle.text = ("Killed by %s %s" % [cause, where]) if not cause.is_empty() else "You died %s" % where
-		else:
-			_subtitle.text = ("%s was killed by %s %s" % [hero, cause, where]) if not cause.is_empty() \
-					else "%s died %s" % [hero, where]
+		_subtitle.text = ("Killed by %s %s" % [cause, where]) if not cause.is_empty() else "You died %s" % where
 	else:
-		_subtitle.text = mode_line(_result) if hero.is_empty() else "%s · %s" % [hero, mode_line(_result)]
+		_subtitle.text = mode_line(_result)
 
 
 func _fill_run() -> void:
@@ -824,6 +646,7 @@ func _fill_run() -> void:
 	for i: int in _run_rows.size():
 		_run_rows[i].text = RUN_ROWS[i]
 	_run_values[0].text = "%d of %d" % [maxi(1, _result.floors_reached), maxi(1, _result.floor_count)]
+	_run_values[0].theme_type_variation = &"BodyLabel"
 	_run_values[1].text = str(_result.rounds)
 	_run_values[2].text = str(_result.kills)
 	_run_values[3].text = "+%d" % _result.xp_gained
@@ -834,77 +657,36 @@ func _fill_run() -> void:
 	else:
 		_run_values[4].text = "none"
 	_run_values[4].theme_type_variation = &"BodyLabel"
-	if _result.kind == Enums.DungeonKind.ABYSS:
-		# UI_DESIGN 17.6: a descent's first row is its deepest floor against the record.
-		_run_rows[0].text = "Deepest floor"
-		_run_values[0].text = AbyssText.deepest_value(_result)
-		_run_values[0].theme_type_variation = &"SuccessLabel" if _result.abyss_new_record else &"BodyLabel"
-	else:
-		_run_values[0].theme_type_variation = &"BodyLabel"
-	# UI_DESIGN 21.5: the run's new feats by name (the layout fits them), or "none".
-	_feat_names = PackedStringArray()
-	var feat_rules: FeatRules = DB.config.feats if DB.config != null else null
-	for feat_id: String in _result.feats:
-		var def := feat_rules.feat(StringName(feat_id)) if feat_rules != null else null
-		if def != null:
-			_feat_names.append(def.display_name)
-	_run_values[5].text = ", ".join(_feat_names) if not _feat_names.is_empty() else "none"
-	_run_values[5].theme_type_variation = &"SuccessLabel" if not _feat_names.is_empty() else &"MutedLabel"
 
 
+# The KEPT card (BE phase A2: nothing is saved; a leave keeps the run's gains for the rest of the session only).
 func _fill_saved() -> void:
 	_clear(_saved_lines)
 	var who := _result.profile_name
-	var daily := _result.kind == Enums.DungeonKind.DAILY
 	if _result.saved:
-		_saved_title.text = "Saved"
-		_line(_saved_lines, "Progress saved.", &"SuccessLabel")
+		_saved_title.text = "Kept"
+		_line(_saved_lines, "You escaped with your finds.", &"SuccessLabel")
 		if _result.end_level > _result.start_level:
 			_line(_saved_lines, "%s is now level %d (was %d)." % [who, _result.end_level, _result.start_level])
 		else:
 			_line(_saved_lines, "%s stays at level %d." % [who, _result.end_level])
 		var found_count := _result.found_items.size()
 		if found_count > 0:
-			_line(_saved_lines, "Kept: %s, equipment, skills and stash changes." % UiFormat.count_noun(found_count,
-					"new item"))
-		else:
-			_line(_saved_lines, "Kept: your bag, equipment, skills and stash changes.")
+			_line(_saved_lines, "Kept: %s." % UiFormat.count_noun(found_count, "new item"))
 		if _result.leave_xp > 0:
 			var detail := ""
 			if not is_equal_approx(_result.xp_multiplier, 1.0):
-				detail = " (%s %s)" % ["online daily" if daily and _result.from_network else "run",
-						UiFormat.times(_result.xp_multiplier)]
+				detail = " (run %s)" % UiFormat.times(_result.xp_multiplier)
 			_line(_saved_lines, "Leave reward +%d XP%s." % [_result.leave_xp, detail], &"XpLabel")
-		# A profile without a roster keeps this card (13.14): its contracts line goes here (13.17, GU14).
-		var contracts := contracts_line()
-		if not contracts.is_empty():
-			_line(_saved_lines, contracts + (" gold" if _result.contract_gold > 0 else ""),
-					&"SuccessLabel" if _result.contract_gold > 0 else &"MutedLabel")
 		return
-	_saved_title.text = "Nothing saved"
+	_saved_title.text = "Nothing kept"
 	match _result.end:
-		Enums.RunEnd.LEFT_UNSAVED:
-			_line(_saved_lines, "This dungeon was already completed: nothing from this run was kept.", &"WarningLabel")
 		Enums.RunEnd.DIED:
-			_line(_saved_lines, "Death discards the run.")
-			_fate_line(who, daily)
+			_line(_saved_lines, "Death ends the run.")
 		Enums.RunEnd.ABANDONED:
-			_line(_saved_lines, "Abandoning discards the run.")
-			_fate_line(who, daily)
+			_line(_saved_lines, "The run was abandoned.")
 		_:
 			_line(_saved_lines, "Nothing from this run was kept.")
-
-
-## The character's fate after a death or an abandon (S5): deleted for ironman, else unchanged (and the daily retryable).
-## Addition (DECISIONS GY10; UI_DESIGN 27.4): a deleted ironman hero now rests in the graveyard.
-func _fate_line(who: String, daily: bool) -> void:
-	if _result.profile_deleted:
-		_line(_saved_lines, "%s was an ironman character and has been deleted." % who, &"DangerLabel")
-		_line(_saved_lines, GraveyardText.rests_line(who), &"MutedLabel")
-	elif daily:
-		_line(_saved_lines, "Your saved character is unchanged, and today's daily can be tried again.")
-	else:
-		_line(_saved_lines, "Your saved character is unchanged.")
 
 
 func _fill_found() -> void:
@@ -924,13 +706,6 @@ func _fill_found() -> void:
 		icon.mouse_exited.connect(Overlay.hide_tooltip.bind(icon))
 		_found_icons.add_child(icon)
 	_found_names.text = ""
-	# UI_DESIGN 20.5: what the run added to the Library, in the card's title row (none in the guild and bout layouts).
-	_library_line.text = LibraryText.summary_line(_result.codex_news)
-
-
-## Addition (UI_DESIGN 20.5): the Found card's Library line as shown ("" when hidden or empty; tests).
-func library_line_text() -> String:
-	return _library_line.text if _library_line.visible else ""
 
 
 ## The names line: as many "Name ×N" as fit, rarest first ([method found_order]), each in its rarity's colour (gold
@@ -1004,17 +779,12 @@ static func found_names_text(order: Array[Dictionary], shown: int, rich: bool) -
 	return line
 
 
-
 func _fill_recap() -> void:
 	_clear(_recap_lines)
-	var abyss := _result.kind == Enums.DungeonKind.ABYSS
-	_recap_card.visible = _result.end == Enums.RunEnd.DIED or abyss
+	_recap_card.visible = _result.end == Enums.RunEnd.DIED
 	if not _recap_card.visible:
 		return
-	_recap_title.text = "The descent" if abyss else "Death recap"
-	if abyss:
-		_fill_descent()
-		return
+	_recap_title.text = "Death recap"
 	if not _result.cause_of_death.is_empty():
 		_line(_recap_lines, "Killing blow: %s." % _result.cause_of_death, &"DangerLabel")
 	if not _result.recent_hits.is_empty():
@@ -1024,34 +794,13 @@ func _fill_recap() -> void:
 
 
 func _fill_buttons() -> void:
-	var alive := not _result.profile_deleted and SaveManager.get_profile(_result.profile_name) != null
-	var random := _result.kind == Enums.DungeonKind.RANDOM
-	var daily := _result.kind == Enums.DungeonKind.DAILY
-	var failed := _result.end == Enums.RunEnd.DIED or _result.end == Enums.RunEnd.ABANDONED
-	_retry_daily.visible = daily and failed and alive and _still_today()
-	_colosseum.visible = alive and DB.config != null and DB.config.colosseum != null
-	_abyss.visible = alive and DB.config != null and DB.config.abyss != null
-	_replay_seed.visible = random and alive
-	_copy_seed.visible = random
-	_market.visible = alive and DB.config != null and DB.config.market != null
+	_replay_seed.visible = true
+	_copy_seed.visible = true
 	var chain: Array[Control] = []
-	for node: PixelButton in [_continue, _market, _colosseum, _abyss, _retry_daily, _replay_seed, _copy_seed]:
+	for node: PixelButton in [_continue, _replay_seed, _copy_seed]:
 		if node.visible:
 			chain.append(node)
 	MenuScreen.chain_focus(chain, true)
-
-
-func _still_today() -> bool:
-	var today := main_menu.clock.current_date() if main_menu != null and main_menu.clock != null \
-			else Time.get_datetime_dict_from_system(true)
-	return DailySeed.format_dict(today) == _result.date_text
-
-
-func _config_id() -> StringName:
-	if App.selection != null and App.selection.profile_name == _result.profile_name:
-		return App.selection.config_id
-	var game := DB.config
-	return game.default_run.id if game != null and game.default_run != null else &""
 
 
 func _layout_cards(run_width: int, saved_width: int, block: int) -> void:
@@ -1060,15 +809,11 @@ func _layout_cards(run_width: int, saved_width: int, block: int) -> void:
 		var y := 21 + ROW_STEP * i
 		MenuScreen.place(_run_rows[i], Vector2(8, y), Vector2(150, 15))
 		MenuScreen.place(_run_values[i], Vector2(160, y), Vector2(run_width - 168, 15))
-	_fit_feats(run_width - 168)
 	MenuScreen.place(_saved_title, Vector2(8, 6), _saved_title.get_combined_minimum_size())
 	for child: Node in _saved_lines.get_children():
 		(child as Control).custom_minimum_size = Vector2(saved_width - 16, 0)
 	MenuScreen.place(_saved_lines, Vector2(8, 21), Vector2(saved_width - 16, 90))
 	MenuScreen.place(_found_title, Vector2(8, 6), _found_title.get_combined_minimum_size())
-	var title_w := _found_title.get_combined_minimum_size().x
-	var library_w := minf(_library_line.get_combined_minimum_size().x, block - title_w - 32)
-	MenuScreen.place(_library_line, Vector2(block - 8 - library_w, 6), Vector2(library_w, 11))
 	var icons := _found_icons.get_combined_minimum_size()
 	MenuScreen.place(_found_icons, Vector2(8, 19), icons)
 	var names_x := 8.0 + icons.x + (8.0 if icons.x > 0.0 else 0.0)
@@ -1083,45 +828,11 @@ func _layout_cards(run_width: int, saved_width: int, block: int) -> void:
 	MenuScreen.place(_recap_lines, Vector2(8, 21), Vector2(block - 16, 60))
 
 
-# UI_DESIGN 21.5: the New feats value cut to [param width]: names dropped from the end, "+N more" added, until it fits.
-func _fit_feats(width: float) -> void:
-	if _feat_names.is_empty() or _run_values.size() < 6:
-		return
-	var label := _run_values[5]
-	var font := label.get_theme_font(&"font")
-	var font_size := label.get_theme_font_size(&"font_size")
-	var shown := _feat_names.size()
-	var text := ", ".join(_feat_names)
-	while shown > 1 and font != null \
-			and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
-		shown -= 1
-		text = "%s +%d more" % [", ".join(_feat_names.slice(0, shown)), _feat_names.size() - shown]
-	label.text = text
-
-
 ## Addition (UI_DESIGN 13.14): true when the run had a payroll or a party (a profile with a roster): the Saved card
 ## then reads "Payroll and treasury" and the Found card "Party".
 func is_guild_layout() -> bool:
-	return _result != null and (_result.kind == Enums.DungeonKind.BOUT or not _result.payroll.is_empty()
-			or not _result.members.is_empty() or not _result.pet.is_empty())
-
-
-## Addition (UI_DESIGN 13.17; DECISIONS GU14): the Payroll card's contract line of a daily's saved leave: "Contracts
-## (2 of 3 met): +55", "Contracts: none met" or "Contracts: paid earlier today"; "" for any other run (the met ones
-## are listed in the Party card).
-func contracts_line() -> String:
-	if _result == null or not _result.saved or _result.kind != Enums.DungeonKind.DAILY:
-		return ""
-	if _result.contracts_paid_earlier:
-		return "Contracts: paid earlier today"
-	if _result.contracts.is_empty():
-		return ""
-	var met := 0
-	for contract: Dictionary in _result.contracts:
-		met += int(bool(contract.get("met", false)))
-	if met == 0:
-		return "Contracts: none met"
-	return "Contracts (%d of %d met): %s" % [met, _result.contracts.size(), UiFormat.signed(_result.contract_gold)]
+	return _result != null and (not _result.payroll.is_empty() or not _result.members.is_empty() \
+			or not _result.pet.is_empty())
 
 
 ## Addition: the Party card's lines (tests).
@@ -1144,20 +855,17 @@ func _found_height() -> int:
 
 # The guild layout of 13.14: the payroll and treasury lines (the saved sentence first), and the party's rows.
 func _fill_guild() -> void:
-	if _result.kind == Enums.DungeonKind.BOUT:
-		return
 	var guild_layout := is_guild_layout()
 	_party_lines.visible = guild_layout
 	_found_icons.visible = not guild_layout
 	_found_names.visible = not guild_layout
-	_library_line.visible = not guild_layout
 	_clear(_party_lines)
 	if not guild_layout:
 		return
 	var saved := _result.saved
 	_clear(_saved_lines)
 	_saved_title.text = "Payroll and treasury"
-	_line(_saved_lines, "Progress saved." if saved else "Nothing saved: the run keeps nothing.",
+	_line(_saved_lines, "You escaped with your finds." if saved else "Nothing kept: the run keeps nothing.",
 			&"SuccessLabel" if saved else &"WarningLabel")
 	var wages := int(_result.payroll.get("wages", 0))
 	var bench := int(_result.payroll.get("bench", 0))
@@ -1173,9 +881,6 @@ func _fill_guild() -> void:
 				{"text": UiFormat.signed(_result.purse), "variation": &"GoldLabel", "coin": true}], &"SuccessLabel")
 	else:
 		_line(_saved_lines, "Gold found: lost with the run", &"MutedLabel")
-	var contracts := contracts_line()
-	if not contracts.is_empty():
-		_line(_saved_lines, contracts, &"SuccessLabel" if _result.contract_gold > 0 else &"MutedLabel")
 	var net := _result.treasury_after - _result.treasury_before - wages - bench
 	var tone := &"SuccessLabel" if net >= 0 else &"DangerLabel"
 	_money_line(_saved_lines, [{"text": "Treasury now: "},
@@ -1188,10 +893,6 @@ func _fill_guild() -> void:
 				found_names_text(found_order(_result), 4, true)])
 		found_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_party_lines.add_child(found_line)
-	for contract: Dictionary in _result.contracts:
-		if bool(contract.get("met", false)):
-			var met_line := "Contract met: %s (+%d)" % [str(contract.get("name", "")), int(contract.get("reward", 0))]
-			_line(_party_lines, met_line, &"SuccessLabel")
 	var limit := DB.config.guild.owed_limit if DB.config != null and DB.config.guild != null else 3
 	for left_name: Variant in _result.payroll.get("left", []):
 		_line(_party_lines, "%s left the guild before the run: owed %d runs." % [str(left_name), limit],
@@ -1204,126 +905,6 @@ func _fill_guild() -> void:
 	# UI_DESIGN 24.7: the pet's line, and a tamed pet kept or left behind.
 	for pet_line: Dictionary in pet_lines(_result):
 		_line(_party_lines, str(pet_line["text"]), pet_line["variation"])
-	# DECISIONS HL18, UI_DESIGN 18.4: who the training yard trained at this run's payday, at most three lines.
-	var trained: Array = _result.payroll.get("trained", [])
-	for i: int in mini(trained.size(), 3):
-		var entry: Dictionary = trained[i]
-		var levelled := int(entry.get("level_after", 0)) > int(entry.get("level_before", 0))
-		_line(_party_lines, GuildText.trained_line(entry), &"SuccessLabel" if levelled else &"BodyLabel")
-	if trained.size() > 3:
-		_line(_party_lines, "and %d more trained in the yard." % (trained.size() - 3), &"MutedLabel")
-
-
-# A bout's summary (UI_DESIGN 15.6; DECISIONS CO8, CO9): VICTORY, BEATEN, YIELDED or YOU DIED; THE BOUT (the enemies
-# beaten, the turns, the kills, the clean check, no XP); Purse and treasury (before, paid at the start, the purse and
-# the clean bonus, now, the bout's net, what the sand lost); Fighters (each fighter's line, the next payroll against
-# the treasury, the bouts left today).
-func _fill_bout() -> void:
-	var won := _result.end == Enums.RunEnd.WON
-	match _result.end:
-		Enums.RunEnd.WON:
-			_headline.set_text("VICTORY", &"SuccessLabel")
-		Enums.RunEnd.YIELDED:
-			_headline.set_text("YIELDED", &"WarningLabel")
-		Enums.RunEnd.DIED:
-			if _result.profile_deleted:
-				_headline.set_text("YOU DIED", &"DangerLabel")
-			else:
-				_headline.set_text("BEATEN", &"DangerLabel")
-	var parts := PackedStringArray(["%s bout" % Enums.tier_name(_result.bout_tier), _result.bout_arena,
-		MarketText.long_date(_result.bout_date)])
-	if not hero_name().is_empty():
-		parts.insert(0, hero_name())
-	_subtitle.text = UiFormat.join(parts)
-	_run_title.text = "The bout"
-	for i: int in _run_rows.size():
-		_run_rows[i].text = BOUT_ROWS[i]
-	var total := _result.bout_enemies.size()
-	_run_values[0].text = "%d of %d" % [mini(_result.kills, total), total]
-	_run_values[1].text = str(_result.rounds)
-	_run_values[2].text = str(_result.kills)
-	_run_values[3].text = "Yes" if _result.clean else ("No · %s" % _result.clean_note)
-	_run_values[3].theme_type_variation = &"SuccessLabel" if _result.clean else &"WarningLabel"
-	_run_values[4].text = "none: gold only"
-	_run_values[4].theme_type_variation = &"MutedLabel"
-	_clear(_saved_lines)
-	_saved_title.text = "Purse and treasury"
-	var paid := _result.bout_fee + _result.bout_pay
-	if not won:
-		_line(_saved_lines, "Nothing of the bout is kept." if not _result.profile_deleted else
-				"%s was an ironman character and has been deleted." % _result.profile_name,
-				&"WarningLabel" if not _result.profile_deleted else &"DangerLabel")
-		if _result.profile_deleted:
-			_line(_saved_lines, GraveyardText.rests_line(_result.profile_name), &"MutedLabel")
-	_money_line(_saved_lines, [{"text": "Treasury before: "},
-			{"text": str(_result.treasury_before + paid), "variation": &"GoldLabel", "coin": true}])
-	_money_line(_saved_lines, [{"text": "Paid at the start (fee %d, pay %d): " % [_result.bout_fee, _result.bout_pay]},
-			{"text": UiFormat.signed(-paid), "variation": &"DangerLabel", "coin": true}], &"DangerLabel")
-	if won:
-		_line(_saved_lines, "Purse: %s" % UiFormat.signed(_result.prize - _result.clean_bonus), &"SuccessLabel")
-		_bout_stamps.append(_last_line(_saved_lines))
-		if _result.clean_bonus > 0:
-			_line(_saved_lines, "Clean bonus: %s" % UiFormat.signed(_result.clean_bonus), &"SuccessLabel")
-			_bout_stamps.append(_last_line(_saved_lines))
-	if not _result.profile_deleted:
-		var net := _result.prize - paid
-		var bout_tone := &"SuccessLabel" if net >= 0 else &"DangerLabel"
-		_money_line(_saved_lines, [{"text": "Treasury now: "},
-				{"text": str(_result.treasury_after), "variation": &"GoldLabel", "coin": true},
-				{"text": " · this bout "}, {"text": UiFormat.signed(net), "variation": bout_tone}], bout_tone)
-	if not _result.sand_lost.is_empty():
-		_line(_saved_lines, "Left on the sand: %s" % UiFormat.join(PackedStringArray(_result.sand_lost)),
-				&"WarningLabel")
-	_found_title.text = "Fighters"
-	_party_lines.visible = true
-	_found_icons.visible = false
-	_found_names.visible = false
-	_library_line.visible = false
-	_clear(_party_lines)
-	_line(_party_lines, "%s · %s" % [_result.profile_name, UiFormat.count_noun(_result.kills, "kill")
-			+ " by the party"])
-	var pays := {}
-	for line: Dictionary in _result_pay_lines():
-		pays[str(line.get("uid", ""))] = int(line.get("amount", 0))
-	for member: Dictionary in _result.members:
-		_line(_party_lines, _fighter_line(member, int(pays.get(str(member.get("uid", "")), 0))),
-				&"DangerLabel" if bool(member.get("died", false)) else
-				(&"WarningLabel" if bool(member.get("fell", false)) else &"BodyLabel"))
-	if _result.profile_deleted:
-		return
-	var profile := SaveManager.get_profile(_result.profile_name)
-	var payroll := SaveManager.market_payroll(_result.profile_name) if profile != null else -1
-	if payroll >= 0:
-		if _result.treasury_after >= payroll:
-			_line(_party_lines, "The arena paid for the next run: payroll %d, treasury %d." % [payroll,
-					_result.treasury_after], &"SuccessLabel" if won else &"BodyLabel")
-		else:
-			_line(_party_lines, "Short by %d for the next run." % (payroll - _result.treasury_after), &"WarningLabel")
-	if profile != null and DB.config != null and DB.config.colosseum != null:
-		var left := DB.config.colosseum.tiers.size() - ColosseumState.won_count(profile, _result.bout_date)
-		_line(_party_lines, "All three bouts won today." if left <= 0 else
-				"%s left today." % UiFormat.count_noun(left, "bout"), &"MutedLabel")
-
-
-# The fighters' bout pay of the shown bout (App.selection.bout_paid when it is this result's bout; empty otherwise).
-func _result_pay_lines() -> Array:
-	if App.selection != null and App.selection.bout != null and App.selection.profile_name == _result.profile_name:
-		return App.selection.bout_paid.get("lines", []) as Array
-	return []
-
-
-# One fighter's row in a bout's summary: "Brannoc · 1 kill · pay 20 · wage 40, unchanged" or its fall or death.
-static func _fighter_line(member: Dictionary, pay: int) -> String:
-	var parts := PackedStringArray([str(member.get("name", "")),
-		UiFormat.count_noun(int(member.get("kills", 0)), "kill")])
-	if pay > 0:
-		parts.append("pay %d" % pay)
-	parts.append("wage %d, unchanged" % int(member.get("wage_after", member.get("wage_before", 0))))
-	if bool(member.get("died", false)):
-		parts.append("DIED: LEFT THE GUILD")
-	elif bool(member.get("fell", false)):
-		parts.append("FELL: WOUNDED")
-	return UiFormat.join(parts)
 
 
 # One member's row: "Brannoc · Level 3 » 4 (Strength) · 2 kills · wage 8 » 11", or its fall or death.
@@ -1375,31 +956,16 @@ func part_rect(part: StringName) -> Rect2:
 	return Rect2(node.position, node.size) if node != null else Rect2()
 
 
-# The descent card (UI_DESIGN 17.6) in the recap's place: the killing blow after a death, then the record, the
-# landings, the bounties, the paydays and the short line, at most RECAP_LINES lines.
-func _fill_descent() -> void:
-	if _result.end == Enums.RunEnd.DIED and not _result.cause_of_death.is_empty():
-		_line(_recap_lines, "Killing blow: %s." % _result.cause_of_death, &"DangerLabel")
-	for entry: Dictionary in AbyssText.summary_lines(_result):
-		if _recap_lines.get_child_count() >= RECAP_LINES:
-			break
-		_line(_recap_lines, str(entry["text"]), entry["variation"])
-	if _recap_lines.get_child_count() == 0:
-		_line(_recap_lines, "Deepest floor %d." % _result.abyss_deepest, &"MutedLabel")
-
-
 ## Addition (UI_DESIGN 25.6; DECISIONS EN20): the SAVED card's encounter lines of [param result], in the order done,
 ## each [code]{text, variation}[/code] by its tone (success, muted, text); at most 4, then "+2 more". Empty without
-## encounters. Addition (UI_DESIGN 26.5; DECISIONS CH19): the champion doors opened follow, under the same cap.
+## encounters (BE phase A2 removed the champion doors' lines that followed them).
 static func encounter_lines(result: RunResult) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if result == null:
 		return out
 	var variations := {&"success": &"SuccessLabel", &"muted": &"MutedLabel"}
-	# UI_DESIGN 26.5: the doors opened follow the encounters, under the same cap.
 	var entries: Array[Dictionary] = []
 	entries.append_array(result.encounters)
-	entries.append_array(result.champions)
 	for entry: Dictionary in entries:
 		if out.size() >= MAX_ENCOUNTER_LINES:
 			out.append({"text": "+%d more" % (entries.size() - MAX_ENCOUNTER_LINES), "variation": &"MutedLabel"})

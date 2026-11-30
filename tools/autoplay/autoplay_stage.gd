@@ -3,7 +3,7 @@ extends RefCounted
 ## The real dungeon scene for one autoplay run (M17 integration; ARCHITECTURE §11, §13): scenes/dungeon/dungeon.tscn
 ## under the root, started with DungeonScene.start_run exactly as the game does (RunSession.create over the shipped
 ## content, every module bound, the opening batch played), as a dev run (no run marker, the hotbar not persisted) with
-## a FakeSaveSink, so a whole soak never touches a save file. The replay runs on the real clock, at the Instant or the
+## (BE phase A2: nothing is saved). The replay runs on the real clock, at the Instant or the
 ## Normal speed. The end of the run is recorded instead of changing scenes (DungeonScene.end_handler), and so is a quit.
 ##
 ## Why not PlayStage: PlayStage is the play module's headless test fixture (manual replay clock, canvas forced to
@@ -21,8 +21,6 @@ var scene: DungeonScene = null
 var ctx: DungeonContext = null
 ## The run (null once disposed).
 var run: RunSession = null
-## The save sink injected (commits and deletions are recorded).
-var sink: FakeSaveSink = null
 ## The results the end of the run handed on (DungeonScene.end_handler), in order.
 var ended: Array[RunResult] = []
 ## How many times quitting was asked for (DungeonScene.quit_handler).
@@ -53,8 +51,7 @@ static func make(tree: SceneTree, spec: AutoplaySpec) -> AutoplayStage:
 	tree.root.add_child(stage.scene)
 	var replay_node := stage.scene.get_node("%Replay") as ReplayPlayer
 	replay_node.manual_clock = false
-	stage.sink = FakeSaveSink.new()
-	stage.scene.start_run(spec.selection(), spec.profile(), spec.stash_records(), stage.sink, true)
+	stage.scene.start_run(spec.selection(), spec.profile())
 	stage.ctx = stage.scene.context
 	if stage.ctx == null or stage.ctx.run == null:
 		stage.dispose()

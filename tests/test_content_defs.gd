@@ -89,17 +89,6 @@ func test_level_curve() -> void:
 	assert_eq(curve.xp_for_next(3), 11, "11.25 rounds down")
 
 
-func test_progression_multipliers() -> void:
-	var progression := ProgressionConfig.new()
-	progression.online_daily_multiplier = 10.0
-	progression.offline_daily_multiplier = 1.0
-	progression.random_multiplier = 1.5
-	assert_near(progression.multiplier_for(Enums.DungeonKind.DAILY, true), 10.0)
-	assert_near(progression.multiplier_for(Enums.DungeonKind.DAILY, false), 1.0)
-	assert_near(progression.multiplier_for(Enums.DungeonKind.RANDOM, true), 1.5)
-	assert_near(progression.multiplier_for(Enums.DungeonKind.RANDOM, false), 1.5)
-
-
 func test_rarity_palette() -> void:
 	var palette := RarityPalette.new()
 	assert_eq(palette.colors.size(), 5)

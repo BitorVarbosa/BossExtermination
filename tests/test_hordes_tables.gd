@@ -2,9 +2,9 @@ extends TestCase
 ## The tables that draw on the content update's kinds (roadmap milestone 16, step 6 slice 3; DECISIONS CU5 to CU7,
 ## CU10, CU12, CU17, CU67): every kind of enemies.tsv sits in the spawn table of each of its family's biomes, after the
 ## port's entries and in table order; every entry weighs its tier's share over its tier's kinds (T1 35, T2 45, T3 13,
-## T4 5, T5 1.5, T6 0.5); no cap's window is empty; a dungeon floor spawns nothing above its cap; the Abyss's floor
-## stops at tier 6's first XP; the Colosseum's pools take the kinds by threat; the bestiary lists them all; the
-## champion rules list every named form, and floor champions wear them.
+## T4 5, T5 1.5, T6 0.5); no cap's window is empty; a dungeon floor spawns nothing above its cap; the champion rules
+## list every named form (BE phase A2 removed the floors' champion rooms, the Abyss's floor, the Colosseum's pools
+## and the bestiary).
 
 ## The tables' reader.
 const Reader := preload("res://tools/content/tables_reader.gd")
@@ -59,24 +59,11 @@ func test_every_entry_weighs_its_tier_s_share() -> void:
 
 func test_no_window_of_the_caps_is_empty() -> void:
 	var dungeon := DB.config.default_run
-	var abyss := DB.config.abyss
 	# Milestone 22 step 2 (DECISIONS LV7, CU5 as amended): the dungeon run's caps retired with its bands (-1: none);
 	# its bands are checked by tests/test_levels_ladder.gd.
 	assert_eq(dungeon.threat_cap(1), -1, "no cap on the ladder")
 	assert_eq(dungeon.threat_cap(4), -1)
-	assert_eq(abyss.depth(5).min_threat, 0, "CU6: no floor before depth 6")
-	assert_eq(abyss.depth(6).min_threat, 10, "a fifth of 46, rounded up")
-	assert_eq(abyss.depth(100).min_threat, 81, "CU67: the floor stops at tier 6's first XP")
-	var asked := Spawns.windows(dungeon, abyss)
-	assert_true(asked.size() > 50, "the Abyss until its floor stops rising (the dungeon asks no window)")
-	for biome: String in Spawns.PORT_WORDS:
-		var table := load(String(Spawns.BIOME_TABLES[biome])) as SpawnTable
-		for window: Vector2i in asked:
-			var hit := false
-			for entry: SpawnEntry in table.enemies:
-				var threat := AbyssDepth.threat_of(entry.template)
-				hit = hit or (threat >= window.x and threat <= window.y)
-			assert_true(hit, "the %s table holds a kind of threat %d to %d" % [biome, window.x, window.y])
+	assert_eq(Spawns.windows(dungeon), [] as Array[Vector2i], "the dungeon asks no window")
 
 
 func test_a_dungeon_floor_spawns_only_the_kinds_of_its_band() -> void:
@@ -106,46 +93,10 @@ func test_a_dungeon_floor_spawns_only_the_kinds_of_its_band() -> void:
 	assert_true(seen > 50, "the floors had enemies (%d)" % seen)
 
 
-# Milestone 22 step 6 (DECISIONS LV24, CO2 as amended): the pools hold the kinds by level and rank (the threat ranges
-# retired): each tier's pool the minion, standard and strong kinds meeting its enemy levels, the Champion tier's
-# champions the elite kinds meeting its levels; rebuilt from empty by the generator, in the table's order.
-func test_the_colosseum_pools_take_the_kinds_by_level() -> void:
-	var rules := DB.config.colosseum
-	var champion := rules.tier_def(Enums.BoutTier.CHAMPION)
-	var problems := PackedStringArray()
-	for row: Dictionary in Reader.read("enemies.tsv", problems):
-		var template := DB.get_def(StringName(Reader.cell(row, "id"))) as EntityTemplate
-		for def: BoutTierDef in rules.tiers:
-			var meets := Levels.fits(template, def.enemy_levels)
-			assert_eq(def.pool.has(template), meets and template.rank <= Enums.Rank.STRONG,
-				"%s (%d to %d) in the %s pool" % [template.id, template.level_min, template.level_max,
-					Enums.tier_name(def.tier)])
-		assert_eq(champion.champions.has(template), Levels.fits(template, champion.enemy_levels)
-			and template.rank == Enums.Rank.ELITE, "%s among the champions" % template.id)
-	for def: BoutTierDef in rules.tiers:
-		assert_true(def.pool.size() >= 10, "the %s pool holds kinds (%d)" % [Enums.tier_name(def.tier),
-			def.pool.size()])
-	assert_true(champion.champions.size() >= 5, "elites lead the Champion bout (%d)" % champion.champions.size())
-
-
 func test_the_bestiary_and_the_champions_list_everything() -> void:
-	var library := DB.config.library
 	var problems := PackedStringArray()
-	var rows := Reader.read("enemies.tsv", problems)
-	assert_eq(library.beasts.size(), 24 + rows.size(), "the port's 24, then every kind of the table")
-	for i: int in rows.size():
-		assert_eq(library.beasts[24 + i].id, StringName(Reader.cell(rows[i], "id")), "table order")
 	var named := Reader.read("named.tsv", problems)
 	assert_eq(DB.config.champions.named.size(), named.size())
-	var worn := 0
-	for s: int in 80:
-		var run := DungeonAiWorld.make_build_run(6100 + s)
-		var dfloor := FloorBuilder.build(run, 1)
-		if dfloor.champion != null and dfloor.champion.named != null:
-			worn += 1
-			assert_eq(dfloor.champion.named.family, dfloor.champion.template.kind.family)
-		DungeonAiWorld.teardown(run)
-	assert_true(worn > 0, "floor champions wear named forms (%d)" % worn)
 
 
 static func _generated_ids(kinds: Array[EntityTemplate]) -> Dictionary:

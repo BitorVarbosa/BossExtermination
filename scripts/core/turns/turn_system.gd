@@ -39,13 +39,10 @@ extends RefCounted
 ##    each run; the hero's base Mana Regen 2.5 is G9's old pace of 1 every 4 rounds.
 ##    Addition (milestone 22 step 3, the user's change to DECISIONS LV15): after the conditions, an actor that starts
 ##    its turn on damaging ground cast by its enemies takes its damage (Hazards.on_turn_start; no draw).
-## 8. The stash closes when its chest is out of reach (G24); the field of view (RunSession.update_fov); round_index
+## 8. The field of view (RunSession.update_fov); round_index
 ##    += 1; AWAITING_PLAYER (ENDED after a death); round_resolved(batch). Addition (milestone 22 step 3): before the
 ##    field of view, every hazard of the floor loses a round, and the spent ones go (Hazards.end_round).
 ## 9. A dead player ends the run: RunSession.end_run(DIED, the cause of death), so run_ended follows round_resolved.
-##    Addition (DECISIONS CO8): in a bout, a living hero with no hostile combatant left wins it instead
-##    (RunSession.bout_cleared, then on_bout_cleared after round_resolved): the phase is ENDED, the run goes on until
-##    RunSession.claim_victory writes the win.
 ##
 ## Cooldowns need no tick: they compare against [member round_index] (G3). GDScript has no exceptions; a script error
 ## inside an action returns from that call only, so the round still completes and the phase never stays RESOLVING
@@ -163,15 +160,13 @@ func _resolve_round(action: Action) -> void:
 		_player_tick(player)
 	# Milestone 22 step 3 (the user's change to DECISIONS LV15): the damaging ground burns down a round.
 	Hazards.end_round(run)
-	_close_stash_out_of_reach(player)
 	run.update_fov()
 	var resolved := round_index
 	round_index += 1
 	if run.tracker != null:
 		run.tracker.record_rounds(round_index)
 	var died := not player.is_alive()
-	var won := not died and run.bout_cleared()
-	phase = Enums.TurnPhase.ENDED if died or run.ended or won else Enums.TurnPhase.AWAITING_PLAYER
+	phase = Enums.TurnPhase.ENDED if died or run.ended else Enums.TurnPhase.AWAITING_PLAYER
 	var batch := recorder.take_batch()
 	batch.round_index = resolved
 	batch.floor_index = run.floor_index
@@ -181,8 +176,6 @@ func _resolve_round(action: Action) -> void:
 	if died:
 		var cause := run.tracker.cause_of_death if run.tracker != null else ""
 		run.end_run(Enums.RunEnd.DIED, cause)
-	elif won:
-		run.on_bout_cleared()
 
 
 # Step 4b, the party phase (DECISIONS GU20): each member of [param members] (the slot order snapshot at the start of
@@ -304,16 +297,6 @@ static func _gain(pool: BoundedValue, stored: float, rate: float) -> float:
 		total = maxf(0.0, total - whole)
 		pool.heal(whole)
 	return total
-
-
-# Step 8: the stash session ends when no stash chest is within reach of the player any more (DECISIONS G24): after
-# a blink, a push or a swap moved it away, or on its death. MoveAction already closes it when the player walks off.
-func _close_stash_out_of_reach(player: Entity) -> void:
-	if not _run.stash_open:
-		return
-	var dfloor := _run.current_floor
-	if not player.is_alive() or dfloor == null or dfloor.find_near(player.cell, Enums.InteractKind.STASH) == null:
-		_run.close_stash()
 
 
 func _rules() -> GameRules:

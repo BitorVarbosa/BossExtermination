@@ -1,18 +1,18 @@
 class_name Bosses
 extends RefCounted
-## Floor 9's boss (DECISIONS LV15, LV7, LV13, LV33; ARCHITECTURE §41.4, M42): which floor holds one, the room it waits
-## in, the boss itself, its theme, its hoard, its first sight and its death. Why: the weekend's ladder ends with a
-## fight for a coordinated party of 45 to 50 (LV7), a champion-like boss with two powers alone in its lair's arena;
-## the Abyss's bosses and boss bouts (LV25, LV26: step 6) reuse these calls at their own levels. Pure and static: the
+## The ladder's boss (DECISIONS LV15, LV7, LV13, LV33; ARCHITECTURE §41.4, M42): which floor holds one, the room it
+## waits in, the boss itself, its theme, its hoard, its first sight and its death. Why: a nine-floor ladder ends with a
+## fight for a coordinated party of 45 to 50 (LV7), a champion-like boss with two powers alone in its lair's arena.
+## BE phase A2 removed DD's weekend dailies, the Abyss's boss floors and the Colosseum's boss bouts; B6 rebuilds the
+## boss from BossDef. Pure and static: the
 ## floor builder calls it, the run and the death service report to it, the UI reads it. Never instantiated.
 ##
-## FloorBuilder, on a boss's floor (the daily ladder's last band, floor 9 of a weekend: [method boss_floor]; an Abyss
-## boss floor: [method abyss_boss_level]), builds the boss's lair (BossLair: a safe room and a corridor under a
+## FloorBuilder, on a boss's floor (the ladder's last band, floor 9 of a nine-floor ladder: [method boss_floor]), builds the boss's lair (BossLair: a safe room and a corridor under a
 ## 17 x 13 arena, the user's request of 2026-11-14, DECISIONS BL1, BL2) and nothing else: no structure, enemy, chest,
 ## encounter, champion room, decoration or trap. Then:
 ## 1. [method open_room] sets the arena as the boss's room ([method largest_room]: room 1, no draw) on
 ##    DungeonFloor.boss.
-##    A weekend's floor 9 has no stairs (it is the run's last) and no hoard chest: the boss's hoard is its hoard (LV13).
+##    The ladder's floor 9 has no stairs (it is the run's last) and no hoard chest: the boss's hoard is its hoard (LV13).
 ## 2. [method populate] draws on the floor's spawn:<f> stream, now from its start (the lair spawns nothing before), in
 ##    this order:
 ##    a. the boss's kind: one [code]next_int[/code] over [method pool] (none for a single kind; an empty pool, no boss);
@@ -45,21 +45,18 @@ const MIGHT_ID := &"passive.boss_might"
 const SEEN_LINE := "The boss of this dungeon: %s!"
 ## The death's hoard line (tone loot): the boss's name with its article, capitalised.
 const HOARD_LINE := "%s drops its hoard."
-## Addition (milestone 22 step 6, DECISIONS LV25): a boss bout's first sight line (tone danger).
-const BOUT_SEEN_LINE := "The boss of this bout: %s!"
 
 
 ## The boss rules of [param run] (GameConfig.bosses), or null without them, without level rules or without a run.
-## Amended (step 6): a bout too (its boss bout's boss, LV25); its floor never holds a floor boss ([method boss_floor]).
 static func rules_of(run: RunSession) -> BossRules:
 	if run == null or run.game == null or run.game.levels == null:
 		return null
 	return run.game.bosses
 
 
-## The floor number (1-based) of the boss of a daily of [param config] with [param floor_count] floors under
-## [param game]'s rules: the ladder's last band's floor (floor 9, "the boss on the last", LV7) when the daily reaches
-## it (a weekend's), else 0. Also 0 without level or boss rules or a ladder.
+## The floor number (1-based) of the boss of a run of [param config] with [param floor_count] floors under
+## [param game]'s rules: the ladder's last band's floor (floor 9, "the boss on the last", LV7) when the run reaches
+## it, else 0. Also 0 without level or boss rules or a ladder.
 static func daily_boss_floor(game: GameConfig, config: DungeonRunConfig, floor_count: int) -> int:
 	if game == null or game.levels == null or game.bosses == null or config == null:
 		return 0
@@ -70,61 +67,34 @@ static func daily_boss_floor(game: GameConfig, config: DungeonRunConfig, floor_c
 
 
 ## The floor number (1-based) of [param run]'s boss: [method daily_boss_floor] for a run on its type's ladder; 0 for a
-## random run that follows the party (LV12), a bout, an Abyss descent (its bosses are on several floors:
-## [method abyss_boss_level]) or without the rules.
+## run that follows the party (LV12) or without the rules.
 static func boss_floor(run: RunSession) -> int:
-	if rules_of(run) == null or run.config == null or run.is_abyss() or run.is_bout() \
-			or FloorBands.follows_party(run.config, run.selection, run.game):
+	if rules_of(run) == null or run.config == null or FloorBands.follows_party(run.config, run.selection, run.game):
 		return 0
 	return daily_boss_floor(run.game, run.config, run.floor_count())
 
 
-## True when floor index [param floor_index] (0-based) of [param run] holds its boss (step 6: an Abyss descent's boss
-## floors too, [method abyss_boss_level]).
+## True when floor index [param floor_index] (0-based) of [param run] holds its boss.
 static func is_boss_floor(run: RunSession, floor_index: int) -> bool:
-	if run != null and run.is_abyss():
-		return rules_of(run) != null and abyss_boss_level(run.game, floor_index + 1) > 0
 	var number := boss_floor(run)
 	return number > 0 and floor_index + 1 == number
 
 
-## The boss's level on floor index [param floor_index] of [param run] (BossRules.level, 50; an Abyss boss's by
-## [method abyss_boss_level]), 0 on a floor without one.
+## The boss's level on floor index [param floor_index] of [param run] (BossRules.level, 50), 0 on a floor without one.
 static func level_of(run: RunSession, floor_index: int) -> int:
 	if not is_boss_floor(run, floor_index):
 		return 0
-	if run.is_abyss():
-		return abyss_boss_level(run.game, floor_index + 1)
 	return rules_of(run).level
 
 
-## Addition (step 6, DECISIONS LV26): the level of the boss of the Abyss's floor [param floor_number] (1-based) under
-## [param game]'s rules, 0 for a floor without one: the daily ladder's boss floor (9) has the weekend's boss
-## (BossRules.level, 50); every LevelRules.abyss_boss_every floors after it (14, 19, 24, ...: the floor before each
-## landing) a boss at its floor band's top + LevelRules.abyss_boss_offset (floor 14: 58 + 4 = 62). 0 without level or
-## boss rules or a ladder.
-static func abyss_boss_level(game: GameConfig, floor_number: int) -> int:
-	if game == null or game.levels == null or game.bosses == null or game.default_run == null:
-		return 0
-	var first := game.default_run.floor_bands.size()
-	var every := maxi(1, game.levels.abyss_boss_every)
-	if first <= 0 or floor_number < first or (floor_number - first) % every != 0:
-		return 0
-	if floor_number == first:
-		return game.bosses.level
-	return FloorBands.abyss_band(game, floor_number).y + game.levels.abyss_boss_offset
-
-
-## Addition (step 6; the user's change of 2026-11-09 to LV15, "unless the player level is above 50 or they are too
-## deep in the abyss"): true when the boss of floor index [param floor_index] of [param run] wears its drawn powers: the
-## hero above BossRules.powers_above_level, or an Abyss floor at BossRules.abyss_powers_from (14) or deeper.
-static func wears_powers(run: RunSession, floor_index: int) -> bool:
+## Addition (step 6; the user's change of 2026-11-09 to LV15, "unless the player level is above 50"): true when the
+## boss of floor index [param _floor_index] of [param run] wears its drawn powers: the hero above
+## BossRules.powers_above_level.
+static func wears_powers(run: RunSession, _floor_index: int) -> bool:
 	var rules := rules_of(run)
 	if rules == null:
 		return false
-	if rules.wears_powers(MonsterLevels.hero_level(run)):
-		return true
-	return run.is_abyss() and rules.abyss_powers_from > 0 and floor_index + 1 >= rules.abyss_powers_from
+	return rules.wears_powers(MonsterLevels.hero_level(run))
 
 
 ## The index of [param dfloor]'s largest room (LV15): the room other than room 0 (the entrance, kept free of enemies,
@@ -202,10 +172,6 @@ static func populate(run: RunSession, dfloor: DungeonFloor, room: BossRoom, rng:
 	if rules == null or dfloor == null or room == null or rng == null:
 		return null
 	var kinds := pool(rules, band)
-	# Roadmap milestone 24 (DECISIONS TB1, TB2): an Abyss boss floor also draws among the Abyss's unique bosses whose
-	# first floor it has reached, after the kinds of its band.
-	if run.is_abyss():
-		kinds.append_array(rules.abyss_pool(dfloor.index + 1))
 	if kinds.is_empty():
 		return null
 	room.template = kinds[rng.next_int(0, kinds.size())]
@@ -216,15 +182,12 @@ static func populate(run: RunSession, dfloor: DungeonFloor, room: BossRoom, rng:
 	var champions := ChampionRoll.rules_of(run)
 	if champions != null:
 		# The user's change to LV15: the powers are always drawn (every player's floor draws alike), worn only by a
-		# hero above level 50's boss, or (step 6) deep in the Abyss (wears_powers).
+		# hero above level 50's boss (wears_powers).
 		var drawn := ChampionRoll.draw_powers(rng, champions, rules.powers)
 		if wears_powers(run, room.floor_index):
 			room.powers = drawn
-		# TB1: a unique boss is named already: it draws no form.
 		var family: StringName = room.template.kind.family if room.template.kind != null else &""
-		var forms: Array[ChampionNameDef] = []
-		if not rules.is_abyss_kind(room.template):
-			forms = champions.named_for(family)
+		var forms := champions.named_for(family)
 		if not forms.is_empty():
 			room.named = forms[rng.next_int(0, forms.size())]
 	room.theme = rules.theme_for(room.template)
@@ -373,13 +336,13 @@ static func hoard_pool(run: RunSession) -> Array[ItemDef]:
 
 
 ## The boss [param victim] died (LV15): its room is slain, and its hoard (the items and the gold) drops on its cell
-## through ItemPiles.drop with [constant HOARD_LINE], after its kind's own drop. A bout drops nothing (its purse pays).
+## through ItemPiles.drop with [constant HOARD_LINE], after its kind's own drop.
 static func on_slain(run: RunSession, victim: Entity) -> void:
 	if run == null or victim == null or not victim.is_boss():
 		return
 	var room := victim.boss
 	room.slain = true
-	if run.is_bout() or run.current_floor == null or run.factory == null:
+	if run.current_floor == null or run.factory == null:
 		return
 	var stacks: Array[ItemStack] = []
 	for stack: ItemStack in room.hoard:
@@ -411,8 +374,7 @@ static func note_seen(run: RunSession, dfloor: DungeonFloor) -> void:
 	if BossLair.is_lair(dfloor):
 		BossLair.reveal(dfloor)
 	if run.recorder != null:
-		var line := BOUT_SEEN_LINE if run.is_bout() else SEEN_LINE
-		var ev := VisualEvent.log_line(line % boss.the_name(), VisualEvent.TONE_DANGER)
+		var ev := VisualEvent.log_line(SEEN_LINE % boss.the_name(), VisualEvent.TONE_DANGER)
 		ev.boss = true
 		# The boss itself, for its entrance (the replay); the HUD's line keeps entity_id 0, so it always shows.
 		ev.target_id = boss.id
@@ -430,33 +392,6 @@ static func power_lines(run: RunSession, room: BossRoom) -> PackedStringArray:
 		if power != null:
 			out.append("%s: %s" % [power.display_name, power.line_at(room.floor_index, champions)])
 	return out
-
-
-## Addition (step 6, DECISIONS LV25): spawns a boss bout's boss ([param card]'s first enemy, BoutCard.boss) on its cell
-## of the arena [param dfloor]: a BossRoom of the run's own (the card is the day's, shared and never changed) with the
-## card's kind, level, named form and kit, and the drawn powers only when [method wears_powers] (the user's change: a
-## hero above level 50), set as DungeonFloor.boss (its first sight, its storm, its aura) and spawned by
-## [method make_boss]. No hoard: a bout's purse pays (on_slain). Null without a boss, a kind or rules.
-static func spawn_bout_boss(run: RunSession, dfloor: DungeonFloor, card: BoutCard) -> Entity:
-	if run == null or dfloor == null or card == null or card.boss == null or card.boss.template == null \
-			or card.cells.is_empty() or rules_of(run) == null:
-		return null
-	var source := card.boss
-	var room := BossRoom.new()
-	room.bout = true
-	room.floor_index = dfloor.index
-	room.cell = card.cells[0]
-	room.room = Rect2i(room.cell, Vector2i.ONE)
-	room.template = source.template
-	room.level = source.level
-	room.named = source.named
-	room.skills = source.skills.duplicate()
-	# DECISIONS BL4: the bout's boss wears its kind's theme's aura (its colour; a bout's arena keeps its sand).
-	room.theme = source.theme if source.theme != null else rules_of(run).theme_for(source.template)
-	if wears_powers(run, dfloor.index):
-		room.powers = source.powers.duplicate()
-	dfloor.boss = room
-	return make_boss(run, dfloor, room)
 
 
 # Step 6: the first walkable cell of [param room] around its centre that is neither the floor's stairs nor its exit,

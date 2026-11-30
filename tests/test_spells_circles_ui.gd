@@ -164,20 +164,6 @@ func test_a_wand_shows_its_need_and_a_scroll_that_anyone_may_read_it() -> void:
 	assert_true(_row_of(tip, "Requires").is_empty())
 
 
-func test_the_library_s_book_page_shows_the_circle_and_need() -> void:
-	var lines := LibraryText.item_lines(_item(&"it.tome_of_bolt_of_fire"))
-	var texts := PackedStringArray()
-	for line: Dictionary in lines:
-		texts.append(str(line["text"]).strip_edges())
-	assert_true(texts.has("Read: teaches Bolt of Fire"), ", ".join(texts))
-	assert_true(texts.has("Circle 3 spell · Requires Intellect 25"), ", ".join(texts))
-	lines = LibraryText.item_lines(_item(&"it.manual_of_cleave"))
-	texts.clear()
-	for line: Dictionary in lines:
-		texts.append(str(line["text"]).strip_edges())
-	assert_true(texts.has("Circle 2 technique · Requires Strength 15"), ", ".join(texts))
-
-
 static func _texts(tip: TooltipContent) -> PackedStringArray:
 	var out := PackedStringArray()
 	for row: Dictionary in _rows(tip):

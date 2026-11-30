@@ -1,62 +1,37 @@
 class_name FloorBands
 extends RefCounted
-## The daily ladder's level bands (DECISIONS LV7 to LV14; ARCHITECTURE §41.4, M42): which monster levels each floor of a
+## The ladder's level bands (DECISIONS LV7 to LV14; ARCHITECTURE §41.4, M42): which monster levels each floor of a
 ## run holds, which floor a party's level is recommended for, which biome tables cover a band, and how a floor's picks
 ## weigh the ranks (CU7 as amended). Pure and static: a run's bands come from its dungeon type's table
-## (DungeonRunConfig.floor_bands, a daily: the same for every player) or, for a random run, from the party's level
-## (LevelRules.random_bands, LV12). Never instantiated.
+## (DungeonRunConfig.floor_bands) or, for a type whose bands follow the party, from the party's level
+## (LevelRules.random_bands, LV12). BE phase A2 removed DD's daily and Abyss ladders: the table is only a dungeon
+## type's now (a type without bands_by_party climbs it); B4 replaces the floors' bands with the island's rings. Never instantiated.
 ##
 ## A band is a [code]Vector2i(lowest, highest)[/code]; [constant NONE] (0, 0) means no band: a run without level rules,
-## a bout or a dungeon type without bands keeps the old rules (the threat caps, the kinds' lowest levels).
-##
-## Addition (milestone 22 step 6, DECISIONS LV26): an Abyss descent's floors take the Abyss's ladder
-## ([method abyss_band]): a weekend daily's floors 1 to 9, then floor 8's band + LevelRules.abyss_per_floor a floor, with
-## no end; past every kind's range a floor's picks are raised to its band ([method raise_of]).
+## or a dungeon type without bands keeps the old rules (the threat caps, the kinds' lowest levels).
 
 ## No band.
 const NONE := Vector2i.ZERO
 
 
-## The band of floor [param floor_index] (0-based) of [param run] (see the class doc): a daily's from its dungeon type's
-## table (the last entry past its end), a random run's from the party's level when its type follows the party
-## ([member DungeonRunConfig.bands_by_party]), an Abyss descent's from the Abyss's ladder ([method abyss_band], step 6);
-## [constant NONE] without level rules, in a bout, or for a type without bands.
+## The band of floor [param floor_index] (0-based) of [param run] (see the class doc): from its dungeon type's table (the
+## last entry past its end), or from the party's level when its type follows the party
+## ([member DungeonRunConfig.bands_by_party]); [constant NONE] without level rules or for a type without bands.
 static func band_of(run: RunSession, floor_index: int) -> Vector2i:
-	if run != null and run.is_abyss():
-		return abyss_band(run.game, floor_index + 1)
 	var bands := bands_of(run)
 	if bands.is_empty():
 		return NONE
 	return bands[clampi(floor_index, 0, bands.size() - 1)]
 
 
-## Every floor's band of [param run], one per floor of its count (empty for no bands, and for the Abyss, whose floors
-## have no end: [method abyss_band]; see [method band_of]).
+## Every floor's band of [param run], one per floor of its count (empty for no bands; see [method band_of]).
 static func bands_of(run: RunSession) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if run == null or run.game == null or run.game.levels == null or run.config == null or run.is_bout() \
-			or run.is_abyss():
+	if run == null or run.game == null or run.game.levels == null or run.config == null:
 		return out
 	if follows_party(run.config, run.selection, run.game):
 		return party_bands(run.band_level(), run.game.levels)
 	return ladder(run.config, run.floor_count())
-
-
-## Addition (step 6, DECISIONS LV26): the band of the Abyss's floor [param floor_number] (1-based) under [param game]'s
-## rules: floors 1 to 9 take a weekend daily's (the daily type's ladder, GameConfig.default_run's floor_bands: floor 9
-## the boss's band, 45 to 48), every deeper floor floor 8's band (the ladder's last but one) + LevelRules.abyss_per_floor
-## a floor below it (floor 10: 46 to 50, floor 20: 66 to 70, floor 30: 86 to 90), with no cap; [constant NONE] without
-## level rules or a ladder.
-static func abyss_band(game: GameConfig, floor_number: int) -> Vector2i:
-	if game == null or game.levels == null or game.default_run == null or game.default_run.floor_bands.is_empty():
-		return NONE
-	var bands := game.default_run.floor_bands
-	var n := maxi(1, floor_number)
-	if n <= bands.size():
-		return bands[n - 1]
-	var base := maxi(0, bands.size() - 2)
-	var step := maxi(0, game.levels.abyss_per_floor) * (n - (base + 1))
-	return bands[base] + Vector2i(step, step)
 
 
 ## Addition (step 6, LV26: "past their range, kinds are raised to the floor's band"): how many levels [param table]'s
@@ -75,12 +50,13 @@ static func raise_of(table: SpawnTable, band: Vector2i) -> int:
 	return band.x - top
 
 
-## True when a run of [param config] chosen by [param selection] takes its bands from the party (LV12): a random run of a
-## type with [member DungeonRunConfig.bands_by_party], under level rules.
+## True when a run of [param config] chosen by [param selection] takes its bands from the party (LV12): a run of a
+## type with [member DungeonRunConfig.bands_by_party], under level rules. A run without a selection (a built floor
+## of the tests and tools) climbs the ladder. (DD asked the selection's kind too: only its random runs followed the
+## party, its dailies climbed the ladder; BE phase A2 removed the dailies, so every selected run is a random one.)
 static func follows_party(config: DungeonRunConfig, selection: RunSelection, game: GameConfig) -> bool:
-	return config != null and config.bands_by_party and selection != null \
-			and selection.kind == Enums.DungeonKind.RANDOM and game != null and game.levels != null \
-			and not game.levels.random_bands.is_empty()
+	return config != null and config.bands_by_party and selection != null and game != null \
+			and game.levels != null and not game.levels.random_bands.is_empty()
 
 
 ## The first [param floors] bands of [param config]'s ladder ([member DungeonRunConfig.floor_bands]; the last entry

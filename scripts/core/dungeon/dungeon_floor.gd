@@ -4,8 +4,8 @@ extends RefCounted
 ## player's memory and field of view (ARCHITECTURE §5.2). Every movement, sight and placement rule asks it, so the
 ## free-cell rule (DECISIONS G17) and the no-corner-cutting rule (G13) are written once, here, replacing Unity's two
 ## competing "free cell" notions (README D9) and its corner-cutting diagonals (A13). FloorBuilder builds it; its
-## terrain never changes afterwards, but for one exception: opening a champion room's door carves its room
-## ([method carve], DECISIONS CH11). Arrays are row-major: index = y * width + x (y-down, DECISIONS T2).
+## terrain never changes afterwards (BE phase A2 removed DD's one exception, a champion room carved when its door
+## opened). Arrays are row-major: index = y * width + x (y-down, DECISIONS T2).
 
 ## Proposed: the terrain byte of a wall cell.
 const TERRAIN_WALL := 0
@@ -41,9 +41,6 @@ var has_hoard: bool = false
 ## Addition (DECISIONS EN5, EN6; ARCHITECTURE §32.5): the floor's rolled encounter (its prop stands on its cell), or
 ## null for none.
 var encounter: Encounter = null
-## Addition (DECISIONS CH2, CH6; ARCHITECTURE §33.5): the floor's champion room (its door stands in a wall), or null for
-## none.
-var champion: ChampionRoom = null
 ## Addition (milestone 22 step 3, DECISIONS LV15; ARCHITECTURE §41.4): the floor's boss (its room, kept clear of the
 ## floor's other spawns: Spawner.is_reserved), or null for none (every floor but a weekend's floor 9).
 var boss: BossRoom = null
@@ -125,14 +122,6 @@ func set_terrain(c: Vector2i, code: int) -> void:
 	var i := cell_index(c)
 	if i >= 0 and i < terrain.size():
 		terrain[i] = code
-
-
-## Addition (DECISIONS CH11; ARCHITECTURE §33.5): turns every in-bounds cell of [param cells] into floor terrain: the
-## one change of terrain after a floor is built, when a champion room's door opens (Champions.open; FloorBuilder and
-## fixtures may call it too). The view redraws on the TERRAIN visual event.
-func carve(cells: Array[Vector2i]) -> void:
-	for c: Vector2i in cells:
-		set_terrain(c, TERRAIN_FLOOR)
 
 
 ## True when [param c] is in bounds and floor terrain (entities are ignored).

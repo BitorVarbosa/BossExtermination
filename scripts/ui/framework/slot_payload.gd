@@ -7,8 +7,6 @@ extends RefCounted
 
 ## Source surface: a bag slot.
 const KIND_BAG := &"bag"
-## Source surface: a stash slot.
-const KIND_STASH := &"stash"
 ## Source surface: a paperdoll (equipment) slot.
 const KIND_EQUIP := &"equip"
 ## Source surface: a hotbar binding.
@@ -16,12 +14,12 @@ const KIND_HOTBAR := &"hotbar"
 ## Source surface: a Skills-tab row (a skill).
 const KIND_SKILL := &"skill"
 
-## Where the drag started ([constant KIND_BAG], [constant KIND_STASH], [constant KIND_EQUIP],
+## Where the drag started ([constant KIND_BAG], [constant KIND_EQUIP],
 ## [constant KIND_HOTBAR], [constant KIND_SKILL], or another surface's name).
 var kind: StringName = &""
 ## The control the drag started from (a SlotView, a skill row).
 var source: Object = null
-## The slot index in its surface (bag or stash slot, Enums.EquipSlot value, hotbar index; -1 = none).
+## The slot index in its surface (bag slot, Enums.EquipSlot value, hotbar index; -1 = none).
 var index: int = -1
 ## The dragged item stack's uid (0 for skills and bindings without a stack).
 var uid: int = 0

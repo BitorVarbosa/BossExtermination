@@ -221,7 +221,6 @@ func test_calm_opens_in_one_block_and_off_fades_only() -> void:
 
 
 func test_a_screen_is_usable_on_its_first_frame_and_a_click_finishes_its_opening() -> void:
-	make_profile("Aria")
 	await open_menu()
 	UiOpening.driven = false
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
@@ -243,7 +242,6 @@ func test_a_screen_is_usable_on_its_first_frame_and_a_click_finishes_its_opening
 
 
 func test_a_key_finishes_the_opening_then_does_its_work() -> void:
-	make_profile("Aria")
 	await open_menu()
 	UiOpening.driven = false
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
@@ -269,7 +267,6 @@ func test_a_key_finishes_the_opening_then_does_its_work() -> void:
 
 
 func test_a_tab_switch_replays_stage_2_from_the_tab_side() -> void:
-	make_profile("Aria")
 	await open_menu()
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
 	await wait_seconds(UiOpening.SETTLED_MENU + 0.05)
@@ -293,15 +290,14 @@ func test_a_tab_switch_replays_stage_2_from_the_tab_side() -> void:
 
 
 func test_every_complex_menu_screen_stages_within_the_cap_and_unfolds_with_its_cue() -> void:
-	make_profile("Aria")
 	await open_menu()
 	var cues: Array[StringName] = []
 	var listener := func(cue: StringName) -> void: cues.append(cue)
 	Audio.cue_played.connect(listener)
 	UiOpening.driven = false
-	for screen: StringName in [MainMenu.SCREEN_CHARACTERS, MainMenu.SCREEN_CREATE, MainMenu.SCREEN_SETTINGS,
-			MainMenu.SCREEN_GUILD, MainMenu.SCREEN_MARKET, MainMenu.SCREEN_LIBRARY, MainMenu.SCREEN_COLOSSEUM,
-			MainMenu.SCREEN_ABYSS, MainMenu.SCREEN_GRAVEYARD]:
+	# BE phase A2: Settings is the only complex menu screen left (DD's character, Guild, Market, Library, Colosseum,
+	# Abyss and Graveyard screens went).
+	for screen: StringName in [MainMenu.SCREEN_SETTINGS]:
 		menu.show_screen(MainMenu.SCREEN_HOME)
 		cues.clear()
 		menu.show_screen(screen)

@@ -1,7 +1,7 @@
 extends TestCase
 ## FloorBuilder and Spawner (ARCHITECTURE §7.9; dungeon_ai spec §3.1, §3.6, §3.9, §3.10; DECISIONS G17, G29-G31, README
 ## B14, H7, H8): the shipped content's floors against the spec's golden facts, determinism and golden checksums, the
-## biome streams, the goal room, the exit and stash, the spawn invariants over many seeds, the loot stream, and the
+## biome streams, the goal room, the exit, the spawn invariants over many seeds, the loot stream, and the
 ## documented draw order on synthetic floors. Entities come from the entities module's real EntityFactory (spawn order
 ## = registration order), so every invariant holds for the entities the game builds.
 
@@ -57,12 +57,15 @@ const TWO_ROOMS_RECTS: Array[Rect2i] = [Rect2i(1, 1, 4, 4), Rect2i(7, 3, 2, 3)]
 # chests' pool (appended), so each chest's loot pick on loot:<f> lands on another item; the terrain, the biomes and the
 # spawns did not move. With develop's code and data before the step (72571eaa, a scratch export) every pinned test
 # printed its old pin.
+# Re-pinned 2026-11-30 for BE phase A2: DD's stash chest no longer stands beside floor 0's spawn, so the three floor 0
+# prints lose it (and every later entity id shifts by one); the floor 1 prints, the terrain and every other spawn are
+# unchanged (no golden floor held a champion room's door).
 const GOLDEN_FLOORS: Dictionary = {
-	"12345:0": "68595810025dcfbfb9cc1075c737126c",
+	"12345:0": "42f8cf759e9fb9d7196f574493ae25ac",
 	"12345:1": "d11fd97975fd0fb6173ddc99fcecbb4b",
-	"20261022:0": "e10a2a13806c32ba592b0d5b8b4ce5ed",
+	"20261022:0": "bb80ba22fe5cbe2306b178740c971755",
 	"20261022:1": "038fbf048fb4eb7d7d1928c9b973f1af",
-	"4242:0": "0e88cdcadb68cf184b263e6735b7ac38",
+	"4242:0": "1b13dd45799dc9b91ae652d778e08054",
 }
 
 
@@ -106,9 +109,8 @@ func test_seed_12345_matches_the_spec() -> void:
 	assert_eq(_template_at(f0, Vector2i(21, 22)), &"prop.stairs")
 	assert_false(f0.has_hoard)
 	assert_eq(_template_at(f0, Vector2i(4, 4)), &"prop.exit")
-	assert_eq(_template_at(f0, Vector2i(4, 3)), &"prop.stash", "north-east of the spawn")
 	DungeonAiWorld.teardown(run)
-	# Floor 1 (final): the shrine of room 6 at (23, 5), 5 loose enemies, the hoard in room 8, no stairs, no stash.
+	# Floor 1 (final): the shrine of room 6 at (23, 5), 5 loose enemies, the hoard in room 8, no stairs.
 	run = DungeonAiWorld.make_build_run(12345, DungeonAiWorld.port_config())
 	var f1 := FloorBuilder.build(run, 1)
 	assert_eq(f1.biomes[0].id, &"biome.temple")
@@ -122,7 +124,6 @@ func test_seed_12345_matches_the_spec() -> void:
 	assert_eq(hoard.template.id, &"prop.hoard")
 	assert_eq(hoard.loot.size(), 2, "the hoard rolls two items")
 	assert_eq(_template_at(f1, Vector2i(8, 6)), &"prop.exit", "an exit door on the final floor too (G30)")
-	assert_eq(_count_template(run, &"prop.stash"), 0, "the stash chest is on floor 0 only")
 	DungeonAiWorld.teardown(run)
 
 
@@ -277,7 +278,7 @@ func test_the_goal_room_is_the_farthest_from_the_spawn() -> void:
 			DungeonAiWorld.teardown(run)
 
 
-func test_exit_door_and_stash_chest_beside_the_spawn() -> void:
+func test_exit_door_beside_the_spawn() -> void:
 	for run_seed in range(1, 61):
 		for f in 2:
 			var run := DungeonAiWorld.make_build_run(run_seed)
@@ -286,12 +287,7 @@ func test_exit_door_and_stash_chest_beside_the_spawn() -> void:
 			assert_eq(dfloor.exit, dfloor.spawn + Dir8.E, where)
 			assert_eq(_template_at(dfloor, dfloor.exit), &"prop.exit", "%s: exit door on every floor" % where)
 			assert_eq(_count_template(run, &"prop.exit"), 1, where)
-			var stashes := _of_template(run, &"prop.stash")
-			if f == 0:
-				assert_eq(stashes.size(), 1, where)
-				assert_eq(stashes[0].cell, dfloor.spawn + Dir8.NE, "%s: the first free neighbour" % where)
-			else:
-				assert_eq(stashes.size(), 0, where)
+			assert_eq(_count_template(run, &"prop.stash"), 0, "%s: no stash chest (BE phase A2)" % where)
 			assert_true(dfloor.occupancy.at(dfloor.spawn).is_empty(), "%s: the spawn is left for the player" % where)
 			DungeonAiWorld.teardown(run)
 
@@ -313,9 +309,9 @@ func test_spawn_invariants_over_many_seeds() -> void:
 				if e.blocks_cell():
 					assert_false(blockers.has(e.cell), "%s: one blocker per cell at %s" % [where, e.cell])
 					blockers[e.cell] = true
-				if e.interact == Enums.InteractKind.CHEST or e.interact == Enums.InteractKind.STASH:
+				if e.interact == Enums.InteractKind.CHEST:
 					assert_true(_reachable(dfloor, e.cell), "%s: the %s on %s can be opened" % [where, id, e.cell])
-				if id == &"prop.exit" or id == &"prop.stash":
+				if id == &"prop.exit":
 					continue
 				assert_true(Dir8.chebyshev(e.cell, dfloor.spawn) > 1, "%s: %s next to the spawn" % [where, id])
 				assert_ne(e.cell, dfloor.exit, where)
@@ -580,40 +576,6 @@ func test_a_one_room_floor_puts_the_goal_in_the_entrance_room() -> void:
 			farthest = maxi(farthest, steps[c])
 	assert_eq(steps[dfloor.stairs], farthest, "the farthest reachable cell")
 	DungeonAiWorld.teardown(run)
-
-
-func test_the_stash_cell_widens_its_ring_when_the_neighbours_are_taken() -> void:
-	var rows: Array[String] = [
-		"#########",
-		"#.......#",
-		"#.......#",
-		"#.......#",
-		"#.......#",
-		"#.......#",
-		"#########",
-	]
-	var dfloor := DungeonAiWorld.floor_from_rows(rows)
-	dfloor.rooms.assign([Rect2i(1, 1, 7, 5)])
-	dfloor.spawn = Vector2i(4, 3)
-	dfloor.exit = Vector2i(5, 3)
-	var run := DungeonAiWorld.make_run(dfloor)
-	assert_eq(FloorBuilder.stash_cell(dfloor), Vector2i(5, 2), "north-east first")
-	# Monsters on the first ring (they block the cells but walk away, so they make no chokepoint).
-	for d: Vector2i in Dir8.ALL8:
-		if d != Dir8.E:
-			DungeonAiWorld.add_monster(run, dfloor.spawn + d)
-	assert_eq(FloorBuilder.stash_cell(dfloor), Vector2i(6, 3), "ring 2 starts straight east")
-	DungeonAiWorld.add_monster(run, Vector2i(6, 3))
-	assert_eq(FloorBuilder.stash_cell(dfloor), Vector2i(6, 1), "then north-east")
-	# With a pillar on (7, 2), a chest on (6, 1) would leave (7, 1) in a pocket: the search moves on.
-	DungeonAiWorld.add_blocker(run, Vector2i(7, 2))
-	assert_true(Spawner.is_choke(dfloor, Vector2i(6, 1)))
-	assert_eq(FloorBuilder.stash_cell(dfloor), Vector2i(4, 1), "the next spoke, straight north")
-	DungeonAiWorld.teardown(run)
-	var blocked := DungeonAiWorld.floor_from_rows(["#####", "#...#", "#####"] as Array[String])
-	blocked.spawn = Vector2i(2, 1)
-	blocked.exit = Vector2i(3, 1)
-	assert_eq(FloorBuilder.stash_cell(blocked), FloorBuilder.NO_CELL, "a corridor never takes the stash chest")
 
 
 func test_terrain_defs_decide_what_is_walkable() -> void:

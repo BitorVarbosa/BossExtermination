@@ -7,7 +7,7 @@ extends TestCase
 ## "+" opens the Messages window (4.14); the command buttons look pressed while their window shows and their badges
 ## clear the labels (3.3); at 960×504 every window opened in turn leaves the sidebar alone and the hero in the free rect
 ## (Appendix B #2). Wave 5: a full bag's line is toasted after a step and a chest (4.9); pickups play the pickup and coin
-## cues (8.6); the feature chip during a stash session (G24); toasts keep off the docked windows at the four Appendix-B
+## cues (8.6); toasts keep off the docked windows at the four Appendix-B
 ## canvases (each laid out at its own size through DisplayScale). Wave 5 round 2: a used-up potion binding leaves the
 ## bar by keyboard through its slot menu and the hotbar menu (U1, G25).
 
@@ -519,54 +519,13 @@ static func _heard(cue: StringName) -> StringName:
 	return cue
 
 
-func test_the_feature_chip_shows_the_open_stash_for_free() -> void:
-	# Wave 5 (Appendix B play P5): during a stash session the chip offered "[E] Open the stash" again, a bump costing a
-	# turn for nothing. It offers nothing while the Stash tab shows, and "Show the stash" (a free click) while it does
-	# not.
-	_stage.open_arena(9, 7, Vector2i(4, 3))
-	var stash := _stage.spawn(&"prop.stash", Vector2i(5, 3))
-	_hud().refresh()
-	await wait_frames(1)
-	var chip := _hud().feature_chip()
-	assert_eq(chip.shown()["text"], "Open the stash")
-	var window := _stage.ctx.windows.character()
-	_stage.ctx.input.request_action(InteractAction.new(stash.id))
-	_stage.finish_replay()
-	await wait_frames(2)
-	assert_true(_stage.run.stash_open, "the bump opens the session")
-	assert_eq(_stage.round_index(), 1, "the bump costs a turn (G20)")
-	assert_true(window.is_open() and window.current_tab() == WindowManager.TAB_STASH, "the Stash tab shows (4.12)")
-	assert_false(chip.has_content(), "nothing to offer while the Stash tab shows: %s" % [chip.shown()])
-	window.close()
-	await wait_frames(2)
-	assert_eq(chip.shown()["text"], Hud.STASH_SHOW_TEXT, "the window closed: the chip shows the stash again")
-	assert_true(chip.visible)
-	_click(chip.get_global_rect().get_center())
-	await wait_frames(2)
-	assert_true(window.is_open() and window.current_tab() == WindowManager.TAB_STASH, "a click shows the Stash tab")
-	assert_eq(_stage.round_index(), 1, "for free")
-	assert_false(window.keyboard_focused, "a click does not take the keyboard (6.1)")
-	assert_false(chip.has_content())
-	window.show_tab(WindowManager.TAB_BAG)
-	await wait_frames(2)
-	assert_eq(chip.shown()["text"], Hud.STASH_SHOW_TEXT, "on the Bag tab the chip offers the stash")
-	window.close()
-	assert_true(_stage.run.submit(MoveAction.new(Vector2i(3, 3))).accepted)
-	_stage.finish_replay()
-	await wait_frames(2)
-	assert_false(_stage.run.stash_open, "a step away ends the session (G24)")
-	assert_false(chip.has_content(), "and the chip no longer names the stash: %s" % [chip.shown()])
-	assert_eq(Hud.feature_for(_stage.run), {}, "nothing in reach")
-
-
 func test_toasts_keep_off_the_docked_windows_at_the_four_canvases() -> void:
 	# Wave 5 (Appendix B 2): at 800×450 the toasts fell back to the map area beside the 148-px free rect of the
 	# Character window and covered its footer. A free rect at least 136 px wide keeps them (they wrap); a narrower one
-	# (the Stash tab at 800×450, Bag + Inspect at 960 px) puts them under the docked windows.
+	# (Bag + Inspect at 960 px; BE phase A2 removed the Stash tab) puts them under the docked windows.
 	var tips_were: Variant = Settings.get_value(Settings.SHOW_TIPS)
 	Settings.set_value(Settings.SHOW_TIPS, false)
 	_stage.open_arena(24, 14, Vector2i(12, 7))
-	_stage.spawn(&"prop.stash", Vector2i(13, 7))
 	var goblin := _stage.spawn(&"enemy.goblin", Vector2i(10, 7))
 	_hud().refresh()
 	var windows := _stage.ctx.windows
@@ -574,7 +533,6 @@ func test_toasts_keep_off_the_docked_windows_at_the_four_canvases() -> void:
 		["Bag", [windows.toggle_character.bind(WindowManager.TAB_BAG, false)]],
 		["Stats", [windows.toggle_character.bind(WindowManager.TAB_STATS, false)]],
 		["Skills", [windows.toggle_character.bind(WindowManager.TAB_SKILLS, false)]],
-		["Stash", [_stage.run.open_stash]],
 		["Inspect", [windows.open_inspect.bind(goblin.id, false)]],
 		["Messages", [windows.toggle_messages.bind(false)]],
 		["Bag + Inspect", [windows.toggle_character.bind(WindowManager.TAB_BAG, false),
@@ -604,7 +562,7 @@ func test_toasts_keep_off_the_docked_windows_at_the_four_canvases() -> void:
 			var free := _hud().free_rect()
 			var map_rect := _hud().map_area_rect()
 			# One toast always clears the windows; three one-line toasts too when the free rect keeps them or the
-			# canvas leaves the room under the windows (not at 800×450 beside the Stash tab: 30 px under the window).
+			# canvas leaves the room under the windows.
 			var count := 3 if free.size.x >= Hud.TOAST_MIN_FREE \
 					or lowest + Hud.TOAST_ROOM <= canvas.y - Hud.TOAST_BOTTOM_LOW else 1
 			Overlay.clear_toasts()
@@ -625,7 +583,6 @@ func test_toasts_keep_off_the_docked_windows_at_the_four_canvases() -> void:
 			Overlay.clear_toasts()
 			for window: DungeonWindow in windows.open_windows():
 				window.close()
-			_stage.run.close_stash()
 			await wait_frames(2)
 	tree.root.size = PlayStage.CANVAS
 	DisplayScale.refresh()

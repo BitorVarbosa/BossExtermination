@@ -9,7 +9,7 @@ extends Node
 ## ResourceLoader.list_directory, which also lists the remapped resources of an exported build. Validation replaces
 ## Unity's silent failures (README J3, K1, K2): an empty or duplicate id, a file not named after its id, a missing
 ## texture, inconsistent item facets, a skill without effects, an invalid number, a spawn table that references
-## nothing, a template wired into the wrong role (the run config's stairs, exit, stash, hoard and pile, a table's
+## nothing, a template wired into the wrong role (the run config's stairs, exit, hoard and pile, a table's
 ## chest) or a text with a character the UI fonts cannot draw (UI_DESIGN 9.5) is reported with push_error and kept
 ## in [method errors].
 
@@ -20,7 +20,7 @@ const CONFIG_PATH := "res://data/config/game_config.tres"
 const DATA_ROOT := "res://data"
 
 # The shared glyph table (GlyphRule), preloaded by path: DB is an autoload on the normal launch path (glyph_rule.gd).
-const _Glyphs := preload("res://scripts/core/save/glyph_rule.gd")
+const _Glyphs := preload("res://scripts/core/util/glyph_rule.gd")
 
 ## Kind tag of the bestiary's EntityKindDefs (EntityKindDef.kind_tag).
 const KIND_ENEMY := &"enemy"
@@ -28,7 +28,7 @@ const KIND_ENEMY := &"enemy"
 const RESOURCE_EXTENSIONS: Array[String] = ["tres", "res"]
 ## Proposed: the punctuation beyond Latin-1 that all four UI fonts draw (UI_DESIGN 9.5): ‹ › … — – ‘ ’ “ ” •. Content
 ## text may use them, printable ASCII, a line break, Latin-1 except [constant MISSING_LATIN1] and the letters
-## Œ œ Š š Ÿ Ž ž. The table is GlyphRule's, shared with the profile-name rule (SaveService.check_name).
+## Œ œ Š š Ÿ Ž ž. The table is GlyphRule's.
 const EXTRA_GLYPHS: Array[int] = _Glyphs.EXTRA_GLYPHS
 ## Proposed: the Latin-1 code points some UI font lacks (Jersey 10: ¤ ¦ ¬ ± ² ³ µ ¹ ¼ ½ ¾ and the soft hyphen), so no
 ## content text may use them although they are Latin-1 (GlyphRule's table).
@@ -265,22 +265,12 @@ func _validate(res: Resource) -> void:
 		_check_rules(res as GameRules)
 	elif res is InventoryLimits:
 		_check_limits(res as InventoryLimits)
-	elif res is HallRoomDef:
-		_check_hall_room(res as HallRoomDef)
 	elif res is PropertyDef:
 		_check_property(res as PropertyDef)
-	elif res is LibraryRules:
-		_check_library_rules(res as LibraryRules)
 	elif res is SmithRules:
 		_check_smith_rules(res as SmithRules)
-	elif res is FeatDef:
-		_check_feat(res as FeatDef)
-	elif res is FeatRules:
-		_check_feat_rules(res as FeatRules)
 	elif res is StealthRules:
 		_check_stealth_rules(res as StealthRules)
-	elif res is WeekendRules:
-		_check_weekend_rules(res as WeekendRules)
 	elif res is PetRules:
 		_check_pet_rules(res as PetRules)
 	elif res is PetSpeciesDef:
@@ -668,22 +658,21 @@ func _check_run_config(run: DungeonRunConfig) -> void:
 			_problem("the floor band %s is not a range of levels from 1 up" % band)
 	if not run.floor_bands.is_empty() and run.floor_bands.size() < run.floor_count:
 		_problem("the ladder has %d bands for %d floors" % [run.floor_bands.size(), run.floor_count])
-	if run.stairs_template == null or run.exit_template == null or run.stash_template == null \
-			or run.hoard_template == null or run.pile_template == null:
-		_problem("the stairs, exit, stash, hoard and pile templates must all be set")
+	if run.stairs_template == null or run.exit_template == null or run.hoard_template == null \
+			or run.pile_template == null:
+		_problem("the stairs, exit, hoard and pile templates must all be set")
 	_check_role(run.stairs_template, Enums.InteractKind.STAIRS_DOWN, "stairs")
 	_check_role(run.exit_template, Enums.InteractKind.EXIT, "exit")
-	_check_role(run.stash_template, Enums.InteractKind.STASH, "stash")
 	_check_role(run.hoard_template, Enums.InteractKind.CHEST, "hoard")
 	if run.pile_template != null and run.pile_template.blocks_movement:
 		_problem("the pile template %s must not block movement (DECISIONS G22)" % run.pile_template.id)
 
 
-# A template wired into a role (the run config's stairs, exit, stash and hoard, a table's chest) must interact as
+# A template wired into a role (the run config's stairs, exit and hoard, a table's chest) must interact as
 # that role, or the floor builder would place a prop that does nothing (an Inspector slip, e.g. two swapped slots).
 func _check_role(template: EntityTemplate, kind: Enums.InteractKind, role: String) -> void:
 	if template != null and template.interact != kind:
-		_problem("the %s template %s must interact as %s" % [role, template.id, Enums.InteractKind.keys()[kind]])
+		_problem("the %s template %s must interact as %s" % [role, template.id, Enums.InteractKind.find_key(kind)])
 
 
 func _check_loadout(loadout: PlayerLoadout) -> void:
@@ -735,8 +724,7 @@ func _check_progression(progression: ProgressionConfig) -> void:
 		_problem("no level curve")
 	elif progression.level_curve.base_xp < 1 or progression.level_curve.max_level < 1:
 		_problem("the level curve needs base_xp and max_level of at least 1")
-	if progression.online_daily_multiplier < 0.0 or progression.offline_daily_multiplier < 0.0 \
-			or progression.random_multiplier < 0.0:
+	if progression.random_multiplier < 0.0:
 		_problem("a negative XP multiplier")
 
 
@@ -761,15 +749,6 @@ func _check_rules(rules: GameRules) -> void:
 func _check_limits(limits: InventoryLimits) -> void:
 	if limits.bag_slots < 1 or limits.stash_slots < 1 or limits.hotbar_slots < 1:
 		_problem("the bag, the stash and the hotbar need at least one slot each")
-
-
-# A guild hall room (DECISIONS HL12): an icon, a cost and an amount above 0, and the kitchen's food.
-func _check_hall_room(room: HallRoomDef) -> void:
-	_require_texture(room.icon, "an icon")
-	if room.cost <= 0 or room.amount <= 0:
-		_problem("%s needs a cost and an amount above 0" % room.id)
-	if room.effect == HallRoomDef.Effect.KITCHEN and room.item == null:
-		_problem("%s needs its food item" % room.id)
 
 
 # An item property (DECISIONS SM2): five tier values above 0, at least one category, a stat for a stat property and a
@@ -802,63 +781,6 @@ func _check_property(prop: PropertyDef) -> void:
 		_problem("%s needs a weight above 0" % prop.id)
 
 
-# The smith's rules (DECISIONS SM20): the properties, five entries in every rarity and level table, and the level stats.
-func _check_library_rules(rules: LibraryRules) -> void:
-	if rules.beasts.is_empty() or rules.beasts.has(null):
-		_problem("the Library's rules need the bestiary's enemies")
-	if rules.loot_sources.is_empty() or rules.loot_sources.has(null):
-		_problem("the Library's rules need the chests of the items book")
-	var increasing := rules.steps.size() == 3
-	for i: int in rules.steps.size():
-		if rules.steps[i] < 1 or (i > 0 and rules.steps[i] <= rules.steps[i - 1]):
-			increasing = false
-	if not increasing:
-		_problem("the Library's steps must be three increasing kill counts above 0")
-	if rules.mastery_factor < 1.0:
-		_problem("the Library's mastery factor must be at least 1")
-	if rules.gold_per_item_page < 0 or rules.item_book_gold < 0 or rules.scrap_per_prop_page < 0 \
-			or rules.prop_book_scrap < 0:
-		_problem("the Library's rewards must be at least 0")
-	# Addition (DECISIONS CU28): the chapters' page counts of milestone 8 are whole numbers of at least 0.
-	for chapter_id: Variant in rules.claimed_pages_v8:
-		var pages: Variant = rules.claimed_pages_v8[chapter_id]
-		if not (pages is int) or int(pages) < 0:
-			_problem("the Library's page count of %s at milestone 8 must be a whole number of at least 0" % chapter_id)
-
-
-# DECISIONS AC3 (ARCHITECTURE §28.3): a feat needs its "feat." id, its name, its title and its icon, an enemy when it
-# asks for a kill, and an amount of at least 0.
-func _check_feat(def: FeatDef) -> void:
-	if not String(def.id).begins_with("feat."):
-		_problem("a feat's id must start with 'feat.'")
-	if def.display_name.strip_edges().is_empty() or def.title.strip_edges().is_empty():
-		_problem("a feat needs its name and its title")
-	_require_texture(def.icon, "the feat's icon")
-	if def.kind == Enums.FeatKind.KILL and def.enemy == null:
-		_problem("a kill feat needs its enemy")
-	if def.amount < 0:
-		_problem("a feat's amount must be at least 0")
-
-
-# DECISIONS AC2, AC3: the feats in order, each id once, each chapter named, an Abyss escape floor of at least 1.
-func _check_feat_rules(rules: FeatRules) -> void:
-	if rules.feats.is_empty() or rules.feats.has(null):
-		_problem("the feats' rules need their feats")
-	if rules.chapter_ids.is_empty() or rules.chapter_names.size() != rules.chapter_ids.size():
-		_problem("the feats' rules need a name for each chapter")
-	var seen := {}
-	for def: FeatDef in rules.feats:
-		if def == null:
-			continue
-		if seen.has(def.id):
-			_problem("the feat '%s' is listed twice" % def.id)
-		seen[def.id] = true
-		if not rules.chapter_ids.has(def.chapter):
-			_problem("the feat '%s' is in no chapter of the rules" % def.id)
-	if rules.abyss_escape_floor < 1:
-		_problem("the feats' Abyss escape floor must be at least 1")
-
-
 # ARCHITECTURE §29.2: a sight factor in (0, 1], at least one glimpse to notice, no negative noise, a sneak factor of
 # at least 1.
 func _check_stealth_rules(rules: StealthRules) -> void:
@@ -872,20 +794,6 @@ func _check_stealth_rules(rules: StealthRules) -> void:
 		_problem("the stealth rules' noises cannot be negative")
 	if rules.sneak_attack_factor < 1.0:
 		_problem("the stealth rules' sneak attack factor must be at least 1")
-
-
-# ARCHITECTURE §30.2: both floor counts at least 1, no negative number, and every scaled goal a contract goal.
-func _check_weekend_rules(rules: WeekendRules) -> void:
-	if rules.id != WeekendRules.ID:
-		_problem("the weekend rules' id must be '%s'" % WeekendRules.ID)
-	if rules.saturday_floors < 1 or rules.sunday_floors < 1:
-		_problem("the weekend rules need at least one floor on each day")
-	if rules.enemies_per_extra_floor < 0 or rules.extra_chests < 0 or rules.hoard_rolls_per_extra_floor < 0 \
-			or rules.leave_xp_per_extra_floor < 0:
-		_problem("the weekend rules' numbers cannot be negative")
-	for goal: StringName in rules.scaled_goals:
-		if not ContractDef.GOALS.has(goal):
-			_problem("the weekend rules scale an unknown contract goal '%s'" % goal)
 
 
 # ARCHITECTURE §31.2: the rules' id, a keep and a level cap of at least 1, an XP percent of 0 to 100, a food and a name,
@@ -968,19 +876,11 @@ func _check_encounter(def: EncounterDef) -> void:
 		_problem("the encounter needs its title, story, discovery, act and used lines")
 
 
-# ARCHITECTURE §33.3: the rules' id, a chance of 0 to 1, the room sizes (each side 2 to 8), at least two powers (no id
-# twice), the powers by floor (1 to the power count each), the percents above 0, five reward weights and the door (a
-# NEUTRAL CHAMPION_DOOR prop without a stat block or a behaviour).
+# ARCHITECTURE §33.3: the rules' id, at least two powers (no id twice), the powers by floor (1 to the power count each),
+# the percents above 0 and five reward weights (BE phase A2 removed the room's chance, sizes and door).
 func _check_champion_rules(rules: ChampionRules) -> void:
 	if rules.id != ChampionRules.ID:
 		_problem("the champion rules' id must be '%s'" % ChampionRules.ID)
-	if not (rules.chance >= 0.0 and rules.chance <= 1.0):
-		_problem("the champion rules' chance must be 0 to 1")
-	if rules.room_sizes.is_empty():
-		_problem("the champion rules need their room sizes")
-	for size: Vector2i in rules.room_sizes:
-		if size.x < 2 or size.y < 2 or size.x > 8 or size.y > 8:
-			_problem("a champion room's sides are 2 to 8 cells")
 	if rules.powers.size() < 2 or rules.powers.has(null):
 		_problem("the champion rules need at least two powers")
 	var ids: Array[StringName] = []
@@ -999,10 +899,6 @@ func _check_champion_rules(rules: ChampionRules) -> void:
 		_problem("the champion's percents must be above 0")
 	if rules.reward_weights.size() != 5:
 		_problem("the hoard's weights need five entries, Common to Legendary")
-	var door := rules.door_template
-	if door == null or door.faction != Enums.Faction.NEUTRAL or door.interact != Enums.InteractKind.CHAMPION_DOOR \
-			or door.stat_block != null or door.behavior != null:
-		_problem("the champion rules need their door: a NEUTRAL CHAMPION_DOOR prop without stats or behaviour")
 	# DECISIONS CU10: the named forms, each once.
 	var forms: Array[StringName] = []
 	for form: ChampionNameDef in rules.named:

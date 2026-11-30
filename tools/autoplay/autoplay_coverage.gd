@@ -27,8 +27,6 @@ const ROWS: Array = [
 	["Split", ["keys:bag_split"], ["mouse:bag_split"]],
 	["Move, merge, swap", ["keys:bag_carry"], ["mouse:bag_drag"]],
 	["Sort", ["keys:bag_sort"], ["mouse:bag_sort"]],
-	["Stash transfer", ["keys:stash_deposit", "keys:stash_withdraw"], ["mouse:stash_deposit", "mouse:stash_withdraw"]],
-	["Deposit all", [], ["mouse:deposit_all"]],
 	["Cast from the hotbar", ["keys:digit"], ["mouse:hotbar"]],
 	["Cast from the Skills tab", ["keys:skills_enter"], ["mouse:skills_row"]],
 	["Put on or remove from the hotbar", ["keys:hotbar_binding"], ["mouse:hotbar_binding"]],

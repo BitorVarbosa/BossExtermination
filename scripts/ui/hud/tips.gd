@@ -3,18 +3,13 @@ extends Node
 ## The one-time tips (UI_DESIGN 4.21): each shown once per device (Settings.tip_shown, mark_tip_shown; the Show tips
 ## setting) as a ToastTip and an info log line, at the moments the table names (the first run, the exit door at the
 ## start, the first hostile in view, the first targeting, the first pickup, the first window taking the arrow keys, the
-## first stash session, the first stairs in view, low health). It follows the context's signals itself; other modules
+## first stairs in view, low health). It follows the context's signals itself; other modules
 ## may call show_tip. A child of hud.tscn (%Tips).
 ##
 ## Triggers it follows itself: the run start (first run, and the exit door when the hero starts beside it), Targeting
-## (first targeting), RunSession.stash_changed (first stash session), InputRouter.keyboard_owner_changed (first window
+## (first targeting), InputRouter.keyboard_owner_changed (first window
 ## taking the arrow keys) and the replayed PICKUP of the hero (first pickup). The HUD calls [method check_state] when
 ## the replay has caught up: the first hostile in view, the first stairs in view, low health.
-##
-## Addition (milestone 22 step 2; DECISIONS LV11; UI_DESIGN 34.5): on a hero's first daily (RunSession.exit_hint_due) the
-## exit door's hint ([constant TIP_EXIT_HINT]) is queued once the first floor's banner has faded, as a tip toast (5 s)
-## and an info log line; it is the hero's (the core marked its profile's pref), so the device's tip settings do not
-## hold it back and it marks nothing here.
 ##
 ## Modals: toasts sit above modals (2.4, so a save error stays readable), so a tip shown just before a modal opens (F1
 ## right after the run starts) would cover the modal's footer until it timed out. When a modal opens (Overlay.
@@ -46,16 +41,10 @@ const TIP_FIRST_PICKUP := &"first_pickup"
 ## Proposed: The first window that takes the arrow keys.
 const TIP_WINDOW_KEYS := &"window_keys"
 
-## Proposed: The first stash session.
-const TIP_FIRST_STASH := &"first_stash"
 
 ## Proposed: The first stairs in view.
 const TIP_FIRST_STAIRS := &"first_stairs"
 
-## Addition (milestone 22 step 2; DECISIONS LV11; UI_DESIGN 34.5): the exit door's hint on a hero's first daily, once per
-## hero (RunSession.exit_hint_due: the core marked the profile's pref), not per device: it shows whatever the Show tips
-## setting and the device's shown tips, once the first floor's banner has faded.
-const TIP_EXIT_HINT := &"exit_hint"
 
 ## Proposed: The first time at 25 % HP or less.
 const TIP_LOW_HEALTH := &"low_health"
@@ -63,12 +52,11 @@ const TIP_LOW_HEALTH := &"low_health"
 ## Proposed: The tip texts of UI_DESIGN 4.21, by tip id.
 const TEXTS := {
 	TIP_FIRST_RUN: "Click a cell to walk there, or use the arrow keys. Walk into an enemy to attack it.",
-	TIP_EXIT_DOOR: "This door is the exit. Leaving through it on a first visit saves your progress.",
+	TIP_EXIT_DOOR: "This door is the exit. Leaving through it ends the run with your finds.",
 	TIP_FIRST_HOSTILE: "Enemies act after you. Press 1-9 or click the hotbar to cast; Tab looks at the nearest enemy.",
 	TIP_FIRST_TARGETING: "Aim with the mouse or the arrow keys. Enter or the same key again casts; Esc cancels.",
 	TIP_FIRST_PICKUP: "Items go to your bag (I). Double-click an item to use or equip it.",
 	TIP_WINDOW_KEYS: "The window has the arrow keys now. Tab or a click on the map gives them back.",
-	TIP_FIRST_STASH: "Stash mode: click items to move them. Stash changes are saved only when you leave by the exit door.",
 	TIP_FIRST_STAIRS: "Stairs down (>): you can't come back up, and items left on this floor are lost.",
 	TIP_LOW_HEALTH: "Low health: drink a potion (q), or rest (Shift+R) when no enemy is in view.",
 }
@@ -87,11 +75,6 @@ var _next_at: float = 0.0
 var _waiting: bool = false
 # The tip toasts a modal hid, shown again when the last modal closes: text -> the seconds they had left.
 var _interrupted: Dictionary[String, float] = {}
-# Step 2: the exit hint waits for the first floor's banner to fade (true until it is queued).
-var _exit_hint_waiting: bool = false
-# Whether the banner was seen showing since, and when the hint goes without it.
-var _exit_hint_banner_seen: bool = false
-var _exit_hint_at: float = 0.0
 
 
 func _exit_tree() -> void:
@@ -108,7 +91,6 @@ func bind(ctx: DungeonContext) -> void:
 		return
 	if not Overlay.modal_changed.is_connected(_on_modal_changed):
 		Overlay.modal_changed.connect(_on_modal_changed)
-	_link(ctx.run.stash_changed if ctx.run != null else Signal(), _on_stash_changed)
 	_link(ctx.run.run_ended if ctx.run != null else Signal(), _on_run_ended)
 	if ctx.targeting != null:
 		_link(ctx.targeting.targeting_started, _on_targeting_started)
@@ -157,24 +139,8 @@ func interrupted() -> PackedStringArray:
 
 
 func _process(_delta: float) -> void:
-	if _exit_hint_waiting:
-		# The banner shows on the run's first frames: the hint waits until it has faded (or, without one, the banner's
-		# whole time).
-		if _banner_showing():
-			_exit_hint_banner_seen = true
-		elif _exit_hint_banner_seen or UiMotion.now() >= _exit_hint_at:
-			_exit_hint_waiting = false
-			show_tip(TIP_EXIT_HINT)
 	if not _queue.is_empty():
 		_pump()
-
-
-# Whether the HUD's floor banner shows now (the exit hint waits for it to fade).
-func _banner_showing() -> bool:
-	if _ctx == null or _ctx.hud == null or not is_instance_valid(_ctx.hud):
-		return false
-	var banner: FloorBanner = _ctx.hud.floor_banner()
-	return banner != null and banner.is_showing()
 
 
 func _pump() -> void:
@@ -199,8 +165,7 @@ func _display(tip_id: StringName) -> void:
 	if _run_over():
 		_drop()
 		return
-	if tip_id != TIP_EXIT_HINT:
-		Settings.mark_tip_shown(tip_id)
+	Settings.mark_tip_shown(tip_id)
 	Overlay.toast(text, &"tip")
 	Audio.play(&"toast")
 	if _ctx != null and _ctx.messages != null:
@@ -235,16 +200,11 @@ func check_health(current: float, maximum: float) -> void:
 
 ## Proposed: The text of [param tip_id] ("" when unknown).
 static func text_for(tip_id: StringName) -> String:
-	if tip_id == TIP_EXIT_HINT:
-		return RunSession.EXIT_HINT
 	return str(TEXTS.get(tip_id, ""))
 
 
-# Whether [param tip_id] may show: a device tip while tips are on and it was never shown here; the exit hint (step 2)
-# always (the core shows it once per hero).
+# Whether [param tip_id] may show: while tips are on and it was never shown here.
 static func _allowed(tip_id: StringName) -> bool:
-	if tip_id == TIP_EXIT_HINT:
-		return true
 	return bool(Settings.get_value(Settings.SHOW_TIPS)) and not Settings.tip_shown(tip_id)
 
 
@@ -253,18 +213,9 @@ func _on_run_started() -> void:
 		return
 	show_tip(TIP_FIRST_RUN)
 	var run := _ctx.run
-	# DECISIONS LV11 (step 2; UI_DESIGN 34.5): a hero's first daily shows the exit hint once the banner has faded.
-	_exit_hint_waiting = run.exit_hint_due
-	_exit_hint_banner_seen = false
-	_exit_hint_at = UiMotion.now() + FloorBanner.FADE_IN + FloorBanner.HOLD + FloorBanner.FADE_OUT
 	var door := run.queries.known_interactable(Enums.InteractKind.EXIT) if run.queries != null else null
 	if door != null and Dir8.chebyshev(door.cell, run.player.cell) <= 1:
 		show_tip(TIP_EXIT_DOOR)
-
-
-func _on_stash_changed(open: bool) -> void:
-	if open:
-		show_tip(TIP_FIRST_STASH)
 
 
 func _on_run_ended(_result: RunResult) -> void:

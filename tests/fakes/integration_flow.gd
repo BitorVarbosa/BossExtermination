@@ -2,17 +2,16 @@ class_name IntegrationFlow
 extends RefCounted
 ## The end-to-end harness of M17's integration tests (tests/test_integration.gd; ARCHITECTURE §13, §14): it drives the
 ## REAL game the way a player does, through the App autoload's scene flow (boot -> main menu -> dungeon -> menu and its
-## run summary), the real menu screens, the real dungeon scene with its HUD, windows, dialogs and input nodes, and the
-## real SaveManager writing real files. Nothing is faked: scenes change with SceneTree.change_scene_to_file exactly as
+## run summary), the real menu screens, the real dungeon scene with its HUD, windows, dialogs and input nodes (BE phase
+## A2 removed DD's saves: nothing is written but the settings). Nothing is faked: scenes change with SceneTree.change_scene_to_file exactly as
 ## in the game; keys are InputEventKey events pushed through the root viewport (built from the InputMap where an action
 ## is meant); the bot's turns go through PlayerInput.request_action, the presentation's one gate.
 ##
 ## Why it exists: the test runner is itself the current scene, and App changes scenes by replacing the current one.
 ## [method open] parks the runner beside a placeholder scene that App may replace and free, then [method close] puts
-## the runner back as the current scene. It also isolates what a player's machine holds: SaveManager is pointed at a
-## UserFileStore in [constant SAVE_DIR] and Settings at [constant SETTINGS_PATH] (the same classes the game uses, so
-## real files are written and read, but never the player's own save or settings, even when the suite runs from the
-## editor). [method close] restores App, SaveManager, Settings, DisplayScale, the Overlay, the root window and the scene
+## the runner back as the current scene. It also isolates what a player's machine holds: Settings is pointed at
+## [constant SETTINGS_PATH] (the class the game uses, so a real file is written and read, but never the player's own
+## settings, even when the suite runs from the editor). [method close] restores App, Settings, DisplayScale, the Overlay, the root window and the scene
 ## tree to how [method open] found them and deletes every file it wrote.
 ##
 ## Waiting is by real time (scenes fade, the replay plays on the real clock), polled every frame with a deadline, so a
@@ -20,8 +19,6 @@ extends RefCounted
 
 ## The folder of every file this harness writes (deleted by [method close]).
 const ROOT_DIR := "user://test_integration"
-## The save folder the real SaveManager writes to during a test (a UserFileStore, as in the game).
-const SAVE_DIR := "user://test_integration/saves"
 ## The settings file the real Settings autoload writes to during a test.
 const SETTINGS_PATH := "user://test_integration/settings.cfg"
 ## The game's main scene (project.godot).
@@ -46,9 +43,8 @@ var finished: Array[RunResult] = []
 ## The alpha of the dungeon scene's curtain (%CurtainRect) when each run finished: 1.0 after a saved leave's fade, the
 ## death darkening's alpha after a death.
 var curtain_alphas: Array[float] = []
-## Snapshots taken when each run ended (RunSession.run_ended): {"profile": the working profile's to_dict(), "stash":
-## the stash commit records ([] when the run was already disposed), "rounds": int, "kills": int, "dungeon_id": String,
-## "disposed": bool}.
+## Snapshots taken when each run ended (RunSession.run_ended): {"profile": the working profile's to_dict(), "rounds":
+## int, "kills": int, "disposed": bool}.
 var ended_runs: Array[Dictionary] = []
 ## How many runs were already disposed when RunSession.run_ended reached this harness (see [method _on_run_ended]).
 var disposed_at_end: int = 0
@@ -71,8 +67,8 @@ var _saved_root_size: Vector2i = Vector2i.ZERO
 var _saved_settings_path: String = ""
 
 
-## Opens a harness on [param scene_tree]: remembers what it will restore, empties the test folder, points SaveManager
-## and Settings at it, clears App's run state and notices and gives the root window the 960×540 canvas.
+## Opens a harness on [param scene_tree]: remembers what it will restore, empties the test folder, points Settings at
+## it, clears App's run state and notices and gives the root window the 960×540 canvas.
 static func open(scene_tree: SceneTree) -> IntegrationFlow:
 	var flow := IntegrationFlow.new()
 	flow.tree = scene_tree
@@ -94,24 +90,17 @@ func _setup() -> void:
 	App.menu_scene_path = App.MENU_SCENE
 	App.dungeon_scene_path = App.DUNGEON_SCENE
 	delete_folder(ROOT_DIR)
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	DirAccess.make_dir_recursive_absolute(ROOT_DIR)
 	Settings.file_path = SETTINGS_PATH
 	Settings.load_settings()
-	use_save_folder()
 	Overlay.reset()
 	tree.root.size = CANVAS
 	DisplayScale.refresh()
 
 
-## Points the real SaveManager at a fresh UserFileStore over [constant SAVE_DIR] and loads it, as the game does at
-## startup (the next launch after a crash, too).
-func use_save_folder() -> void:
-	SaveManager.use_store(UserFileStore.new(SAVE_DIR))
-
-
 ## Restores everything [method open] changed and deletes the test folder: waits for a scene change in flight, frees
 ## the scene App opened, makes the runner the current scene again, resets the Overlay, App's run state and notices,
-## SaveManager (the player's save folder), Settings (the player's file) and the root window's canvas.
+## Settings (the player's file) and the root window's canvas.
 func close() -> void:
 	await wait_until(func() -> bool: return not App.is_changing_scene(), STEP_TIMEOUT, "the last scene change")
 	var current := tree.current_scene
@@ -140,7 +129,6 @@ func close() -> void:
 	for notice: Dictionary in _saved_notices:
 		App.push_notice(notice["kind"], str(notice["title"]), str(notice["text"]), notice["tone"],
 				str(notice["folder"]))
-	SaveManager.use_store(UserFileStore.new(SaveManager.SAVE_DIR))
 	Settings.file_path = _saved_settings_path
 	Settings.load_settings()
 	Settings.apply_controls()
@@ -155,7 +143,7 @@ func close() -> void:
 
 
 ## Starts the game as the player does: the boot scene (the main scene) replaces a placeholder, loads the content,
-## turns the save's notices and an unclean exit into menu notices, then App opens the main menu. Returns the menu once
+## then App opens the main menu. Returns the menu once
 ## it is shown and no scene change is in flight (null after a timeout, recorded in [member errors]).
 func launch() -> MainMenu:
 	_park_runner()
@@ -221,14 +209,10 @@ func await_menu(what: String) -> MainMenu:
 
 ## Waits until the dungeon scene runs a live run (and no scene change is in flight), then follows its end: the result
 ## of run_finished and the curtain's alpha go to [member finished] and [member curtain_alphas], and RunSession.run_ended
-## snapshots the run into [member ended_runs]. A Saturday's or a Sunday's daily (by the UTC clock the suite runs on)
-## first asks "A long dungeon" (DECISIONS WE9, UI_DESIGN 23.3): the flow answers Go in, as a player starting it would,
-## so the daily's flows pass on every day of the week (fixed 2026-10-31, milestone 13: the suite ran into a Saturday).
+## snapshots the run into [member ended_runs]. (DD's
+## weekend dailies' "A long dungeon" question went with them in BE phase A2.)
 func await_dungeon(what: String) -> DungeonScene:
 	var ok := await wait_until(func() -> bool:
-		var asking := Overlay.top_modal() as GameDialog
-		if asking != null and asking.spec != null and asking.spec.title == WeekendText.TITLE:
-			asking.press(WeekendText.GO_ID)
 		var shown := dungeon()
 		return shown != null and shown.is_running() and shown.context != null and not App.is_changing_scene(),
 		STEP_TIMEOUT, what)
@@ -390,8 +374,7 @@ func _on_run_ended(result: RunResult, run_ref: WeakRef) -> void:
 	if disposed:
 		disposed_at_end += 1
 	ended_runs.append({"profile": live.profile.to_dict() if live.profile != null else {},
-		"stash": [] if disposed else live.stash_commit_records(), "rounds": result.rounds,
-		"dungeon_id": live.dungeon_id, "kills": result.kills, "disposed": disposed})
+		"rounds": result.rounds, "kills": result.kills, "disposed": disposed})
 
 
 # --- Input ----------------------------------------------------------------------------------------------------------
@@ -616,47 +599,6 @@ func await_notice(what: String) -> GameDialog:
 
 
 # --- Files ----------------------------------------------------------------------------------------------------------
-
-
-## The parsed save.json of [constant SAVE_DIR] (what the next launch reads), or {} when it is missing or invalid.
-static func read_save() -> Dictionary:
-	var text := FileAccess.get_file_as_string(SAVE_DIR.path_join(SaveService.SAVE_KEY))
-	if text.is_empty():
-		return {}
-	var parsed: Variant = JSON.parse_string(text)
-	return parsed if parsed is Dictionary else {}
-
-
-## The profile object named [param profile_name] in the save file on disk, or {}.
-static func saved_profile(profile_name: String) -> Dictionary:
-	var data := read_save()
-	for entry: Variant in data.get("profiles", []):
-		if entry is Dictionary and str((entry as Dictionary).get("name", "")) == profile_name:
-			return entry
-	return {}
-
-
-## The parsed run-in-progress marker on disk, or {} when there is none.
-static func read_marker() -> Dictionary:
-	var path := SAVE_DIR.path_join(SaveService.MARKER_KEY)
-	if not FileAccess.file_exists(path):
-		return {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return parsed if parsed is Dictionary else {"unreadable": true}
-
-
-## The raw marker file, or "" (an unclean exit leaves exactly this behind).
-static func marker_text() -> String:
-	var path := SAVE_DIR.path_join(SaveService.MARKER_KEY)
-	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
-
-
-## Writes [param text] as the run-in-progress marker (what a crash mid-run leaves on disk).
-static func write_marker(text: String) -> void:
-	var file := FileAccess.open(SAVE_DIR.path_join(SaveService.MARKER_KEY), FileAccess.WRITE)
-	if file != null:
-		file.store_string(text)
-		file.close()
 
 
 ## Deletes [param dir] and everything under it (missing folders are fine).

@@ -6,7 +6,7 @@ extends AutoplayDriver
 ## own cell (pick up, go down, the leave dialog), on distant cells and the minimap (travel); the hotbar slots and the
 ## Wait slot (Shift: rest); targeting by pointing at the target and clicking; the Bag (double-click to use or equip, the
 ## paperdoll's double-click to take off, right-click context menus for Drop…, Split… and the paperdoll moves, drags
-## for bag moves), the Stats steppers and Apply, the Stash clicks and Deposit all, the Skills rows; the command buttons;
+## for bag moves), the Stats steppers and Apply, the Skills rows; the command buttons;
 ## the dialogs' buttons (held for ironman); the In-view rows and the log's "+". A target whose cell takes no click (off
 ## the canvas beside a docked window) is aimed with the wheel and confirmed by a click right after it (7.6).
 ##
@@ -333,8 +333,6 @@ func act(intent: Dictionary) -> StringName:
 	if run_over():
 		return DONE
 	_detail = ""
-	if rebumps_open_stash(intent):
-		return await _show_open_stash(intent)
 	var kind: StringName = intent["kind"]
 	var outcome := NOTHING
 	match kind:
@@ -390,46 +388,6 @@ func clean_up() -> void:
 		else:
 			break
 	await _close_windows()
-
-
-# The bot's re-bump of the open stash chest (rebumps_open_stash): with the windows closed first (their close buttons),
-# a left click on the chest shows the Stash tab for free without the keyboard (WorldInput.show_open_stash; G20, 6.1).
-# Counted "mouse:stash_show" when the round stayed and the tab showed; a click that bumped the chest instead (a turn)
-# or showed nothing is a gap. Then the windows are closed and the bot's turn, the bump, is played by the api door (the
-# core accepts it), so the run plays the same rounds as through the api.
-func _show_open_stash(intent: Dictionary) -> StringName:
-	await _close_windows()
-	var before := round_index()
-	begin_watch()
-	var clicked := await click_cell(intent["cell"])
-	if clicked:
-		report.count(&"mouse:cell_click")
-		await until(func() -> bool: return run_over() or round_index() > before or stash_shown(before, false), 1.0)
-	end_watch()
-	if run_over():
-		return DONE
-	if round_index() > before:
-		report.gap("mouse: stash_show", "a click bumped the open stash chest again (a turn) instead of showing its tab"
-				+ " (%s)" % intent_text(intent))
-		trace("GAP stash_show: a click bumped the open stash")
-		await _close_windows()
-		return DONE
-	if stash_shown(before, false):
-		report.count(&"mouse:stash_show")
-		trace("stash_show by a click %s" % intent_text(intent))
-	else:
-		var why := _detail if not clicked else "a click showed no Stash tab (%s%s)" % [character_text(),
-			", refused: %s" % _refusal if not _refusal.is_empty() else ""]
-		report.gap("mouse: stash_show", "%s (%s)" % [why, intent_text(intent)])
-		trace("GAP stash_show: %s" % why)
-		await clean_up()
-	await _close_windows()
-	if run_over():
-		return DONE
-	report.count(&"api:stash_rebump")
-	var outcome := await api_act(intent)
-	trace("%s %s -> %s (the bump, by the api door)" % [intent["kind"], intent_text(intent), outcome])
-	return outcome
 
 
 func _click_and_finish(cell: Vector2i, shift: bool) -> StringName:
@@ -876,53 +834,6 @@ func bag_move(from_slot: int, to_slot: int) -> bool:
 	return false
 
 
-## A click on the bag stack in the Stash tab moves it across.
-func stash_deposit(slot: int) -> bool:
-	return await _stash_click(SlotPayload.KIND_BAG, slot, &"stash_deposit")
-
-
-## A click on the stash stack moves it into the bag.
-func stash_withdraw(slot: int) -> bool:
-	return await _stash_click(SlotPayload.KIND_STASH, slot, &"stash_withdraw")
-
-
-## The Stash tab's Deposit all button.
-func stash_deposit_all() -> bool:
-	var window := await _open_tab(&"stash")
-	var button_node := _button_with_text(window.stash_tab(), "Deposit all") if window != null else null
-	if button_node == null:
-		report.gap("mouse: stash_deposit_all", "no Deposit all button on screen")
-		await _close_windows()
-		return false
-	await click_control(button_node)
-	await _close_windows()
-	report.count(&"mouse:deposit_all")
-	return true
-
-
-func _stash_click(grid: StringName, slot: int, kind: StringName) -> bool:
-	var before := str(run.stash.to_records())
-	var window := await _open_tab(&"stash")
-	if window == null:
-		report.gap("mouse: %s" % kind, "the Stash tab is not on screen")
-		return false
-	var tab := window.stash_tab()
-	var view := tab.stash_grid().slot(slot) if grid == SlotPayload.KIND_STASH else tab.bag_grid().slot(slot)
-	var stack := run.stash.stack_at(slot) if grid == SlotPayload.KIND_STASH else run.player.inventory.stack_at(slot)
-	if stack != null and stack.count > 1 and _rng.chance(0.3):
-		# Shift+click moves some (the quantity picker, 4.12).
-		await click_control(view, MOUSE_BUTTON_LEFT, true)
-		await _answer_picker()
-		report.count(&"mouse:stash_shift_click")
-	else:
-		await click_control(view)
-	await _close_windows()
-	if str(run.stash.to_records()) != before:
-		report.count(StringName("mouse:%s" % kind))
-		return true
-	return false
-
-
 # --- the other actions of 6.2 -------------------------------------------------------------------------------------
 
 
@@ -1301,7 +1212,7 @@ func escape_menu() -> bool:
 # --- windows ------------------------------------------------------------------------------------------------------
 
 
-# The Character window showing [param tab], opened by its command button (the Stash tab by its tab title), or null.
+# The Character window showing [param tab], opened by its command button, or null.
 func _open_tab(tab: StringName) -> CharacterWindow:
 	var window := ctx.windows.character()
 	for _i in 4:
@@ -1309,23 +1220,12 @@ func _open_tab(tab: StringName) -> CharacterWindow:
 			return null
 		if window.is_open() and window.current_tab() == tab:
 			return window
-		if tab == &"stash":
-			if not window.is_stash_available():
-				return null
-			if not window.is_open():
-				await click_control(_command(CommandButtons.COMMAND_BAG))
-				continue
-			var index := CharacterWindow.TAB_ORDER.find(&"stash")
-			var bar := window.tabs
-			await click(bar.get_global_transform_with_canvas() * bar.get_tab_rect(index).get_center())
-			report.count(&"mouse:stash_tab")
-		else:
-			var command := {&"bag": CommandButtons.COMMAND_BAG, &"stats": CommandButtons.COMMAND_STATS,
-				&"skills": CommandButtons.COMMAND_SKILLS}
-			await click_control(_command(command[tab]))
-			if alive() and window.is_open() and window.current_tab() == tab:
-				# 6.2 "Bag / Stats / Skills": the command button opened its tab.
-				report.count(StringName("mouse:window_%s" % tab))
+		var command := {&"bag": CommandButtons.COMMAND_BAG, &"stats": CommandButtons.COMMAND_STATS,
+			&"skills": CommandButtons.COMMAND_SKILLS}
+		await click_control(_command(command[tab]))
+		if alive() and window.is_open() and window.current_tab() == tab:
+			# 6.2 "Bag / Stats / Skills": the command button opened its tab.
+			report.count(StringName("mouse:window_%s" % tab))
 	return window if window.is_open() and window.current_tab() == tab else null
 
 

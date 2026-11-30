@@ -40,19 +40,6 @@ func test_left_windows_are_exclusive_with_the_character_window_at_800() -> void:
 	assert_false(manager.character().is_open())
 
 
-func test_the_stash_tab_widens_the_window_and_closes_inspect_at_960() -> void:
-	await make_stage()
-	manager.open_inspect(hero().id, false)
-	manager.open_character(WindowManager.TAB_BAG, false)
-	assert_true(manager.inspect().is_open(), "396 + 200 coexist")
-	fixture.run.open_stash()
-	assert_eq(manager.character().current_tab(), WindowManager.TAB_STASH, "the bump switches to the Stash tab")
-	assert_eq(manager.character().size, Vector2(484, 412))
-	assert_eq(manager.character().position, Vector2(228, 8), "it grows to the left: (MapW - 492, 8)")
-	assert_false(manager.inspect().is_open(), "484 + 200 leave 4 px: Inspect closes")
-	assert_eq(manager.free_rect(), Rect2(0, 0, 220, 540))
-
-
 func test_the_toggle_table_of_4_8() -> void:
 	await make_stage()
 	var window := manager.character()
@@ -165,37 +152,6 @@ func test_windows_are_built_once_and_keep_their_canvas_heights() -> void:
 	assert_eq(inspect.size.y, 412.0, "min(434, 412)")
 
 
-func test_the_window_shrinks_back_after_the_stash_tab() -> void:
-	# Review fix: GameWindow lowered its content minimum only after setting its size, so the frame kept 484 px over the
-	# sidebar; GameWindow._apply_size now lowers the minimum first (wave-4 integration fix in M4).
-	await make_stage()
-	var window := manager.character()
-	fixture.run.open_stash()
-	assert_eq(window.size, Vector2(484, 412))
-	window.show_tab(WindowManager.TAB_BAG)
-	assert_eq(window.window_size, Vector2(396, 412))
-	assert_eq(window.size, Vector2(396, 412), "the frame follows (3.8: 396×412 on Bag)")
-	assert_eq(window.position, Vector2(316, 8))
-	assert_true(window.position.x + window.size.x <= 720 - 8, "never over the sidebar")
-	window.show_tab(WindowManager.TAB_STASH)
-	fixture.run.close_stash()
-	assert_eq(window.size, Vector2(396, 412), "the session ending while the Stash tab shows")
-	manager.open_character(WindowManager.TAB_BAG, false)
-	assert_eq(window.size, Vector2(396, 412), "and after a reopen")
-
-
-func test_the_window_shrinks_back_after_the_stash_tab_at_800() -> void:
-	await make_stage(Vector2i(800, 450))
-	manager.open_character(WindowManager.TAB_BAG, false)
-	fixture.run.open_stash()
-	var window := manager.character()
-	assert_eq(window.size.x, 484.0)
-	window.cycle_tab()
-	assert_eq(window.current_tab(), WindowManager.TAB_BAG)
-	assert_eq(window.size.x, 396.0, "Ctrl+Tab away from Stash at 800×450")
-	assert_true(window.position.x + window.size.x <= 560 - 8, "never over the sidebar")
-
-
 func test_a_canvas_shrink_applies_the_dock_rules_again() -> void:
 	# Review fix: at 960×540 Character and Inspect coexist (92-px free rect); shrunk to 800×450 they would overlap with
 	# a zero-width free rect, so the LEFT window closes (3.8: every LEFT window is exclusive at 800×450).
@@ -239,27 +195,6 @@ func test_key_texts_follow_a_rebind() -> void:
 	restore_binding(&"toggle_bag", saved_bag)
 	assert_eq(window.tabs.get_tab_title(0), "Bag · I")
 	assert_eq(window.footer_text(), SkillsTab.FOOTER_KEYS)
-
-
-func test_slot_tooltips_sit_beside_the_content_when_no_side_has_room() -> void:
-	# Known item: at 800×450 (and on the 484-px Stash tab at 960×540) neither side of the window has room for a
-	# 248-px tooltip; the frame then becomes the window's content, so the tooltip sits over the window's side chrome
-	# and the sidebar instead of over the grid it describes.
-	await make_stage()
-	manager.open_character(WindowManager.TAB_BAG, false)
-	var window := manager.character()
-	assert_eq(window.tooltip_frame(), window.canvas_rect(), "960×540 Bag: the left side has room")
-	fixture.run.open_stash()
-	var frame := window.tooltip_frame()
-	assert_eq(frame, window.canvas_rect().grow_individual(-8, 0, -8, 0), "the Stash tab: the content")
-	var canvas := Rect2(Vector2.ZERO, Vector2(960, 540))
-	var stash_slot := window.stash_tab().stash_grid().slot(0).get_global_rect()
-	var panel := Vector2(TooltipView.MAX_WIDTH, 220)
-	var side := TooltipPlacement.chosen_side(panel, stash_slot, TooltipContent.Placement.RIGHT_DOCK, canvas, frame)
-	assert_eq(side, TooltipPlacement.RIGHT, "a full-width tooltip fits beside the window")
-	var spot := TooltipPlacement.place(panel, stash_slot, TooltipContent.Placement.RIGHT_DOCK, canvas, frame)
-	var grids := window.stash_tab().stash_grid().get_global_rect().merge(window.stash_tab().bag_grid().get_global_rect())
-	assert_false(Rect2(spot, panel).intersects(grids), "it covers neither grid")
 
 
 func test_slot_tooltips_sit_beside_the_content_at_800() -> void:

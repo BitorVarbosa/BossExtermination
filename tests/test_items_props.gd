@@ -297,30 +297,6 @@ func test_a_pile_never_merges_two_different_rolls() -> void:
 	assert_eq(list[1].count, 2)
 
 
-func test_a_version_2_save_loads_plain_and_is_written_as_the_current_version() -> void:
-	assert_true(SaveDocument.CURRENT_VERSION >= 5, "version 5 added the feats (AC11)")
-	var data := {"version": 2, "profiles": [{"name": "Ana", "bag": [{"slot": 0, "item": "it.longsword", "count": 1}],
-		"equipment": [{"slot": "right_hand", "item": "it.axe"}]}],
-		"stash": [{"slot": 4, "item": "it.plate", "count": 1}]}
-	var migrated := SaveDocument.migrate(data)
-	assert_eq(migrated["version"], SaveDocument.CURRENT_VERSION)
-	var ana: Dictionary = migrated["profiles"][0]
-	assert_eq([ana["bag"], ana["equipment"]], [data["profiles"][0]["bag"], data["profiles"][0]["equipment"]],
-			"the records are kept as they were (SM13; version 10 only adds its attribute keys, AT21)")
-	var doc := SaveDocument.from_dict(data)
-	assert_eq(doc.version, SaveDocument.CURRENT_VERSION)
-	assert_eq(doc.to_dict()["version"], SaveDocument.CURRENT_VERSION)
-	var bag := Inventory.new(25)
-	bag.from_records(doc.profiles[0].bag, DB.get_def)
-	assert_false(bag.stack_at(0).def.is_rolled(), "a version-2 item is plain")
-	var rolled := {"version": 3, "profiles": [{"name": "Ana", "bag": [{"slot": 0, "item": "it.longsword", "count": 1,
-		"props": [{"id": "prop.vampiric", "tier": 2}], "plus": 1}]}],
-		"stash": [{"slot": 0, "item": "it.plate", "count": 1, "props": [{"id": "prop.sturdy", "tier": 3}]}]}
-	var kept := SaveDocument.from_dict(rolled).to_dict()
-	assert_eq(kept["profiles"][0]["bag"], rolled["profiles"][0]["bag"], "the bag keeps its properties")
-	assert_eq(kept["stash"], rolled["stash"], "and the stash")
-
-
 func test_chests_roll_properties_on_their_own_stream() -> void:
 	var plain := _floor_loot(_config_without_smith(), 12345)
 	var rolled := _floor_loot(DB.config, 12345)
@@ -346,8 +322,8 @@ func test_chests_roll_properties_on_their_own_stream() -> void:
 func _floor_loot(game: GameConfig, run_seed: int) -> Array[ItemDef]:
 	var out: Array[ItemDef] = []
 	for floor_index: int in 3:
-		var selection := RunSelection.make("Ana", game.default_run.id, run_seed, Enums.DungeonKind.RANDOM, false, "")
-		var session := RunSession.create(game, selection, RunFixture.kit_profile(), [])
+		var selection := RunSelection.make("Ana", game.default_run.id, run_seed)
+		var session := RunSession.create(game, selection, RunFixture.kit_profile())
 		session.def_resolver = DB.get_def
 		var dfloor := FloorBuilder.build(session, floor_index)
 		for e: Entity in session.registry.live():
@@ -432,39 +408,3 @@ func test_thorns_hurt_an_adjacent_basic_attacker_once() -> void:
 	near = null
 	far = null
 	fx.dispose()
-
-
-func test_the_market_pays_for_the_properties_and_buys_back_the_same_item() -> void:
-	var rules := _rules()
-	var market := DB.config.market
-	var stock := MarketStock.roll(market, DB.config.rules.rarity_weights, 20261125)
-	var axe := ItemForge.forge(_item(&"it.axe"), _mods([[&"prop.sharp", 3], [&"prop.bear", 3]]), rules)
-	assert_eq(axe.value, 200)
-	var news := stock.news_percent(Enums.ItemCategory.WEAPON)
-	assert_eq(PriceBook.sell_price(axe, stock, market), maxi(1, int(floor(200.0 * 40.0 * (100 + news) / 10000.0))),
-		"40 % of its own value (MK9, SM11)")
-	var profile := RunFixture.kit_profile()
-	var bag := Inventory.new(25)
-	bag.from_records(profile.bag, DB.get_def)
-	var slot := bag.first_empty()
-	bag.place(ItemStack.new(axe, 1), slot)
-	profile.bag.assign(bag.to_records())
-	var sold := MarketOps.sell(profile, [], stock, [{"source": MarketOps.SOURCE_BAG, "slot": slot, "count": 1}],
-		DB.get_def, DB.config.limits, market)
-	assert_eq(sold["reason"], "")
-	var line: Dictionary = MarketState.sold_today(profile)[0]
-	assert_eq(line["props"], [{"id": "prop.sharp", "tier": 3}, {"id": "prop.bear", "tier": 3}], "the line keeps it")
-	var back := MarketOps.buy_back(profile, [], 0, 1, DB.get_def, DB.config.limits)
-	assert_eq(back["reason"], "")
-	var found := false
-	for record: Dictionary in profile.bag:
-		if record.get("item") == "it.axe":
-			found = record.get("props") == line["props"]
-	assert_true(found, "the same Sharp Battle Axe of the Bear came back")
-	MarketState.add_sold(profile, &"it.axe", 1, 80, ItemForge.record_keys(axe))
-	MarketState.add_sold(profile, &"it.axe", 1, 80)
-	assert_eq(MarketState.sold_today(profile).size(), 2, "a plain and a rolled axe never share a line")
-	MarketState.add_sold(profile, &"it.axe", 1, 80, ItemForge.record_keys(axe))
-	assert_eq(int(MarketState.sold_today(profile)[0]["count"]), 2, "the same roll does")
-	var normalized := MarketState.normalized(profile.market)
-	assert_eq(normalized[MarketState.KEY_SOLD][0]["props"], line["props"], "a load keeps the line's keys")

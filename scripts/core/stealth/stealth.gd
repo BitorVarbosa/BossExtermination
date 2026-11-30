@@ -21,8 +21,6 @@ extends RefCounted
 
 ## The refusal of the toggle without stealth rules (ST21).
 const OFF_REASON := "You can't sneak here."
-## The refusal of the toggle in a bout (ST12).
-const BOUT_REASON := "There is nowhere to hide in the arena."
 ## The log line when the party starts sneaking (ST9).
 const LINE_ON := "You start sneaking."
 ## The log line when the party stops sneaking (ST9).
@@ -65,13 +63,11 @@ func rules() -> StealthRules:
 	return _rules
 
 
-## "" when the party may start sneaking in [param run], else the refusal: [constant OFF_REASON] without rules,
-## [constant BOUT_REASON] in a bout (ST12). Stopping is never refused.
-func sneak_reason(run: RunSession) -> String:
+## "" when the party may start sneaking in [param run], else the refusal: [constant OFF_REASON] without rules.
+## Stopping is never refused.
+func sneak_reason(_run: RunSession) -> String:
 	if _rules == null:
 		return OFF_REASON
-	if run != null and run.is_bout():
-		return BOUT_REASON
 	return ""
 
 
@@ -92,8 +88,8 @@ func note_action(run: RunSession, actor: Entity, action: Action) -> void:
 	if _rules == null or run == null or actor == null or action == null or not _is_party(run, actor):
 		return
 	var radius := 0
-	# DECISIONS EN7, CH11: an encounter's act and a champion's door sound like opening a chest.
-	if action is InteractAction or action is EncounterAction or action is ChampionDoorAction:
+	# DECISIONS EN7: an encounter's act sounds like opening a chest.
+	if action is InteractAction or action is EncounterAction:
 		radius = _rules.noise_open
 	elif is_attack_action(run, actor, action):
 		radius = _rules.noise_attack

@@ -394,7 +394,7 @@ func test_floor_is_free_follows_g17() -> void:
 		_entity(&"prop.exit", Vector2i(4, 1)),
 		_entity(&"prop.chest", Vector2i(1, 2)),
 		_entity(&"prop.pillar", Vector2i(2, 2)),
-		_entity(&"prop.stash", Vector2i(3, 2)),
+		_entity(&"prop.hoard", Vector2i(3, 2)),
 		_combatant(&"enemy.goblin", Vector2i(4, 2)),
 		_combatant(&"player.default", Vector2i(5, 2)),
 	]
@@ -531,12 +531,12 @@ func test_floor_is_corridor_marks_one_cell_wide_passages() -> void:
 
 func test_floor_find_near_looks_at_the_cell_then_its_neighbours() -> void:
 	var dfloor := DungeonFloor.from_text(OPEN_ROOM)
-	var stash := _entity(&"prop.stash", Vector2i(3, 2))
-	dfloor.occupancy.add(stash)
-	assert_eq(dfloor.find_near(Vector2i(2, 1), Enums.InteractKind.STASH), stash, "a diagonal neighbour")
-	assert_eq(dfloor.find_near(Vector2i(4, 2), Enums.InteractKind.STASH), stash)
-	assert_null(dfloor.find_near(Vector2i(5, 2), Enums.InteractKind.STASH), "two cells away")
-	assert_null(dfloor.find_near(Vector2i(2, 2), Enums.InteractKind.CHEST), "another kind")
+	var chest := _entity(&"prop.chest", Vector2i(3, 2))
+	dfloor.occupancy.add(chest)
+	assert_eq(dfloor.find_near(Vector2i(2, 1), Enums.InteractKind.CHEST), chest, "a diagonal neighbour")
+	assert_eq(dfloor.find_near(Vector2i(4, 2), Enums.InteractKind.CHEST), chest)
+	assert_null(dfloor.find_near(Vector2i(5, 2), Enums.InteractKind.CHEST), "two cells away")
+	assert_null(dfloor.find_near(Vector2i(2, 2), Enums.InteractKind.STAIRS_DOWN), "another kind")
 
 
 func test_floor_apply_view_marks_explored_and_seen() -> void:

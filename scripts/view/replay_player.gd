@@ -61,10 +61,6 @@ extends Node
 ## or in a skip without droplets (the heavy hit's decals at once). A death's blood (a corpse's, or a soft body's ichor)
 ## carries its body, its killing blow (the victim's last blow this floor) and its pool's spread (VisualTimings.pool_spread;
 ## 0 at once), with a gush where the player sees it.
-##
-## Addition (milestone 21 step 5; DECISIONS MJ8; ARCHITECTURE §40.6): a won bout's last kill holds
-## VisualTimings.hit_stop_finale (0.30 s, the hero's death's) instead of a kill's 0.10, and starts the victory sequence
-## ([signal finale_played]).
 
 ## Emitted when the replay starts or stops having blocking beats to play (PlayerInput's gate and command buffer follow
 ## it).
@@ -106,12 +102,6 @@ signal flight_started(flight_id: int, kind: StringName, amount: int)
 ## its particles, a floor change or the Off setting).
 signal flight_landed(flight_id: int, kind: StringName, amount: int)
 
-## Addition (milestone 21 step 5; DECISIONS MJ8; ARCHITECTURE §40.6): the last kill of a won bout played (the batch's
-## last DEATH of a non-party combatant, in the last batch queued once the run's bout is won), once a binding: as the
-## hold of its beat starts (the killing blow's impact), else as the DEATH itself plays. [param hold] is the hold it takes
-## (VisualTimings.hit_stop_finale, whole frames; 0 at the Instant speed, in a skip or with Hit pause off).
-## DungeonScene's victory sequence counts from it.
-signal finale_played(hold: float)
 
 ## Proposed addition: At most this many batches finish in one advance (the Instant speed plays a whole queue at once).
 const MAX_BATCHES_PER_ADVANCE := 64
@@ -160,8 +150,6 @@ class _Cue:
 	var sound: StringName = &""
 	# The hit-stop it starts when it fires (its beat's longest; 0 for none).
 	var hold: float = 0.0
-	# Milestone 21 step 5: its hold is a won bout's last kill's (the victory sequence starts as it fires).
-	var finale: bool = false
 
 
 # A batch waiting to play, already compiled.
@@ -215,8 +203,6 @@ class _Playback:
 	var kill_held: bool = false
 	# Milestone 21 step 3: the piles a floor change spawned, seen as the new floor opens (their flare waits for it).
 	var loot_landing: Array[int] = []
-	# Milestone 21 step 5: the id of the batch's last DEATH of a combatant outside the party (0: none; -1: not looked).
-	var last_kill: int = -1
 
 
 var _stage: ReplayStage = ReplayStage.new()
@@ -265,8 +251,6 @@ var _loot_known: Dictionary[Vector2i, int] = {}
 # Milestone 21 step 4 (DECISIONS MJ5): each entity's last blow this floor (the direction of the latest SHAKE with one), so
 # its death's gush and a champion's second pool go along the killing blow (dropped at its death and with the floor).
 var _blows: Dictionary[int, Vector2] = {}
-# Milestone 21 step 5 (DECISIONS MJ8): whether the won bout's last kill has played (finale_played, once a binding).
-var _finale_done: bool = false
 
 
 func _process(delta: float) -> void:
@@ -303,7 +287,6 @@ func bind_stage(stage: ReplayStage, run: RunSession, visual_timings: VisualTimin
 	_announced.clear()
 	_loot_known.clear()
 	_blows.clear()
-	_finale_done = false
 	_skip_requested = false
 	_stage.set_timings(_timings)
 	_update_busy()
@@ -838,11 +821,6 @@ func _fire(p: _Playback, cue: _Cue) -> void:
 			_release(p, cue.ev)
 			if cue.hold > 0.0:
 				_start_hold(cue.hold)
-			# Milestone 21 step 5 (DECISIONS MJ8): a won bout's last kill starts its victory sequence: as its hold
-			# starts (the beat's first impact, the killing blow's), else (no hold) as its DEATH plays.
-			if not _finale_done and (cue.finale or (cue.ev.kind == Enums.VisualKind.DEATH and _is_finale(p, cue.ev))):
-				_finale_done = true
-				finale_played.emit(_hold_left)
 		_Act.FREE_VIEW:
 			_free_view(cue.id)
 		_Act.BLINK_LAND:
@@ -921,10 +899,6 @@ func _reveal_floor(p: _Playback, cue: _Cue) -> void:
 	p.loot_landing.clear()
 	for id: int in landing:
 		_loot_seen(p, id)
-	# UI_DESIGN 32.2: the Abyss whispers on a landing (every 5th floor). Bug fix (milestone 20 step 8): is_landing takes
-	# the 1-based floor number, the batch holds the 0-based index, so the whisper played on floors 6, 11, 16...
-	if _run != null and _run.is_abyss() and _run.game.abyss.is_landing(p.batch.floor_index + 1):
-		_hear(p, ReplayCues.ABYSS_WHISPER, ReplayStage.NO_CELL)
 	if not _instant():
 		p.motion_until = maxf(p.motion_until, cue.until)
 		if p.entered_cue != null:
@@ -1010,13 +984,6 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 			# entrance (the HUD shows its banner at the same beat).
 			if ev.boss:
 				_boss_entrance(ev.target_id)
-		Enums.VisualKind.TERRAIN:
-			# DECISIONS CH11: a champion room was carved; the floor already holds its new terrain.
-			if _run != null and _run.current_floor != null:
-				_stage.redraw_terrain(_run.current_floor)
-			# DECISIONS JU8: the champion's roar shakes the screen.
-			if not _instant():
-				_stage.camera_trauma(_timings.trauma_roar, Vector2.ZERO)
 		Enums.VisualKind.NUMBER:
 			_number(p, ev)
 		Enums.VisualKind.POPUP:
@@ -1309,19 +1276,15 @@ func _plan_hold(p: _Playback, beat: ReplayBeat, cues: Array[_Cue]) -> void:
 		return
 	var longest := 0.0
 	var first: _Cue = null
-	var finale := false
 	for cue: _Cue in cues:
 		var seconds := _hold_of(p, beat, cue.ev)
 		if seconds <= 0.0:
 			continue
 		longest = maxf(longest, seconds)
-		# Milestone 21 step 5: the beat holding a won bout's last kill starts its victory sequence with the hold.
-		finale = finale or _is_finale(p, cue.ev)
 		if first == null or cue.at < first.at:
 			first = cue
 	if first != null:
 		first.hold = longest
-		first.finale = finale
 
 
 # The hold [param ev] asks (0 for none): a hit the player sees (not a tick) by or on the party, a crit's longer; the
@@ -1341,12 +1304,8 @@ func _hold_of(p: _Playback, beat: ReplayBeat, ev: VisualEvent) -> float:
 		Enums.VisualKind.DEATH:
 			if ev.entity_id != 0 and ev.entity_id == _hero_id():
 				return _timings.hit_stop_seconds(_timings.hit_stop_death, true, _speed, fast)
-			# Milestone 22 step 3 (DECISIONS LV15): a boss's death holds like a won bout's last kill.
+			# Milestone 22 step 3 (DECISIONS LV15): a boss's death holds the finale's hit-stop (DD's won bout's last kill's).
 			if ev.boss and _sees(p, ev.entity_id):
-				p.kill_held = true
-				return _timings.hit_stop_seconds(_timings.hit_stop_finale, true, _speed, fast)
-			# Milestone 21 step 5 (DECISIONS MJ8): a won bout's last kill holds like the hero's death.
-			if _is_finale(p, ev):
 				p.kill_held = true
 				return _timings.hit_stop_seconds(_timings.hit_stop_finale, true, _speed, fast)
 			if p.kill_held or not _sees(p, ev.entity_id):
@@ -1355,29 +1314,6 @@ func _hold_of(p: _Playback, beat: ReplayBeat, ev: VisualEvent) -> float:
 			var party := _in_party(ev.entity_id) or _in_party(beat.actor_id)
 			return _timings.hit_stop_seconds(_timings.hit_stop_kill, party, _speed, fast)
 	return 0.0
-
-
-# Milestone 21 step 5 (DECISIONS MJ8): whether [param ev] is a won bout's last kill: the run is a bout it has
-# won ([member RunSession.bout_won], set as the winning round resolves), [param p] is the last batch queued (the
-# winning round's: a won bout takes no more commands), and [param ev] is the batch's last DEATH of a combatant outside
-# the party (a summon's included).
-func _is_finale(p: _Playback, ev: VisualEvent) -> bool:
-	if p == null or ev == null or ev.kind != Enums.VisualKind.DEATH or _run == null or not _run.is_bout() \
-			or not _run.bout_won or not _queue.is_empty():
-		return false
-	if p.last_kill < 0:
-		p.last_kill = 0
-		for i in range(p.flat.size() - 1, -1, -1):
-			var death := p.flat[i]
-			if death.kind == Enums.VisualKind.DEATH and death.entity_id != 0 and not _in_party(death.entity_id):
-				p.last_kill = death.entity_id
-				break
-	return p.last_kill != 0 and ev.entity_id == p.last_kill
-
-
-## Addition (milestone 21 step 5): whether the won bout's last kill has played since the binding (tests).
-func finale_seen() -> bool:
-	return _finale_done
 
 
 # Whether the player sees entity [param id] in the batch (the hero always): the fog decides what may hold the screen.
@@ -1595,7 +1531,7 @@ func _death_burst(p: _Playback, cue: _Cue) -> void:
 
 
 # An opening (UI_DESIGN 32.5): a chest sparkles in its best item's rarity colour (gold when it held only gold) with a
-# few gold sparkles; a champion's door shakes off dust.
+# few gold sparkles.
 func _open_burst(cue: _Cue) -> void:
 	var id := cue.ev.entity_id
 	var cell := _cell_of(id, cue.ev.to)
@@ -1603,8 +1539,6 @@ func _open_burst(cue: _Cue) -> void:
 		Enums.InteractKind.CHEST:
 			_burst(ReplayBursts.CHEST_OPEN, cell, Vector2.ZERO, _chest_color(cue))
 			_burst(ReplayBursts.CHEST_GOLD, cell)
-		Enums.InteractKind.CHAMPION_DOOR:
-			_burst(ReplayBursts.DUST, cell, Vector2.ZERO, _dust_tint())
 
 
 # The rarity colour of the best item the chest of [param cue] held: the OPEN's own colour (DECISIONS UL1: the items
@@ -1696,7 +1630,6 @@ func _facts(ev: VisualEvent) -> ReplayCues.Facts:
 	# A LEVEL_UP without an entity is the hero's (VisualEvent.level_up's default, as the HUD reads it).
 	f.hero = (id != 0 and id == _hero_id()) or (id == 0 and ev.kind == Enums.VisualKind.LEVEL_UP)
 	f.party = f.hero or _is_party(id)
-	f.bout = _run != null and _run.is_bout()
 	match ev.kind:
 		Enums.VisualKind.MOVE:
 			if f.hero:
@@ -1717,8 +1650,6 @@ func _facts(ev: VisualEvent) -> ReplayCues.Facts:
 			if _hp.has(id) and maximum > 0.0:
 				var before: float = _hp[id].x
 				f.hp_loss = (before - ev.amount) / maximum
-				var line := maximum * ReplayCues.NEAR_DEATH_FRACTION
-				f.near_death = f.hero and before >= line and ev.amount < line and ev.amount > 0.0
 	return f
 
 
@@ -1802,14 +1733,11 @@ func _floor_family(cell: Vector2i) -> StringName:
 	return _floor_families[biome.id]
 
 
-# How entity [param id] is interacted with (Enums.InteractKind), NONE without one. A champion's door the round opened
-# has lost its interaction in the simulation (Champions.open) but still opens as a door (its sound and its shake).
+# How entity [param id] is interacted with (Enums.InteractKind), NONE without one.
 func _interact_of(id: int) -> int:
 	var e := _entity(id)
 	if e == null:
 		return Enums.InteractKind.NONE
-	if e.interact == Enums.InteractKind.NONE and e.champion != null and e.champion.door_id == e.id:
-		return Enums.InteractKind.CHAMPION_DOOR
 	return e.interact
 
 

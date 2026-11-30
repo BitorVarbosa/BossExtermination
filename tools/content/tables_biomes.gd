@@ -3,9 +3,9 @@ extends RefCounted
 ## (data/dungeon/biome_<name>.tres) and its BiomeTiles (data/dungeon/tiles_<name>.tres); the rows that share a word
 ## share that word's spawn table (tables_spawns.gd's BIOME_TABLES: data/dungeon/spawns_<word>.tres), written here with
 ## the Ruins' enemy counts, chest and structures and filled by tables_spawns.gd with the kinds of the families living in
-## the word (families.tsv). No two biomes share a tile drawing, the port's four included. The weights and min_floor
-## of a row say which lists of the run configs it joins; the window check of tables_spawns.gd reads them
-## (its `appearances`).
+## the word (families.tsv). No two biomes share a tile drawing, the port's four included. The weights of a row say
+## which lists of the dungeon run it joins; the window check of tables_spawns.gd reads them (its `appearances`). A row
+## may join no list: a boss theme's biome (BE phase A2 removed the Abyss's lists, which held the deep biomes).
 
 ## The generator's shared state.
 const TablesContext := preload("res://tools/content/tables_context.gd")
@@ -21,12 +21,10 @@ const TABLE := "biomes.tsv"
 const BASE_TABLE := "res://data/dungeon/spawns_ruins.tres"
 ## Where the biomes and their tiles are written.
 const FOLDER := "dungeon"
-## The columns of the lists a row may join: the dungeon run's default and room biomes, the Abyss's.
-const LISTS: Array[String] = ["dungeon", "rooms", "abyss", "abyss_rooms"]
-## The run configs whose lists the biomes join (step 7 slice 2, DECISIONS CU69): the dungeon run (dailies and random
-## runs) and the Abyss.
+## The columns of the lists a row may join: the dungeon run's default and room biomes.
+const LISTS: Array[String] = ["dungeon", "rooms"]
+## The run config whose lists the biomes join (step 7 slice 2, DECISIONS CU69): the dungeon run.
 const DUNGEON := "res://data/config/dungeon_basicruins.tres"
-const ABYSS := "res://data/config/dungeon_abyss.tres"
 ## The `layout` column's words (DECISIONS FR3; empty = scatter).
 const LAYOUTS := {
 	"": BiomeDef.Layout.SCATTER,
@@ -82,16 +80,9 @@ static func build(ctx: TablesContext) -> void:
 		biome.stairs_texture = ctx.tex(Reader.cell(row, "stairs"), where)
 		biome.exit_texture = ctx.tex(Reader.cell(row, "exit"), where)
 		biome.spawn_table = _table_of(ctx, Reader.cell(row, "word"), base, where)
-		var joined := false
 		for column: String in LISTS:
-			if not Reader.cell(row, column).is_empty():
-				joined = true
-				if ctx.number(row, column, 0.0) <= 0.0:
-					ctx.errors.append("%s: %s's %s weight must be above 0" % [where, biome.id, column])
-		if not joined:
-			ctx.errors.append("%s: %s joins no list (%s)" % [where, biome.id, ", ".join(LISTS)])
-		if ctx.whole(row, "min_floor", 0) < 0:
-			ctx.errors.append("%s: %s's min_floor is negative" % [where, biome.id])
+			if not Reader.cell(row, column).is_empty() and ctx.number(row, column, 0.0) <= 0.0:
+				ctx.errors.append("%s: %s's %s weight must be above 0" % [where, biome.id, column])
 		# DECISIONS FR2, FR3: the room's clutter share and layout.
 		biome.clutter = ctx.number(row, "clutter", 0.0)
 		if biome.clutter < 0.0 or biome.clutter > 1.0:
@@ -223,11 +214,9 @@ static func _expand_one(item: String) -> PackedStringArray:
 
 
 # Step 7 slice 2 (DECISIONS CU30, CU69): appends [param biome] to the lists of the run configs its row names, after the
-# entries there, in table order (CU17): the dungeon run's with min_floor 0, the Abyss's from the row's min_floor.
+# entries there, in table order (CU17), with min_floor 0.
 static func _join(ctx: TablesContext, biome: BiomeDef, row: Dictionary) -> void:
-	var from := ctx.whole(row, "min_floor", 0)
-	var lists := {"dungeon": [DUNGEON, false, 0], "rooms": [DUNGEON, true, 0], "abyss": [ABYSS, false, from],
-		"abyss_rooms": [ABYSS, true, from]}
+	var lists := {"dungeon": [DUNGEON, false, 0], "rooms": [DUNGEON, true, 0]}
 	for column: String in LISTS:
 		if Reader.cell(row, column).is_empty():
 			continue

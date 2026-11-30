@@ -37,14 +37,12 @@ func test_the_menu_plays_its_theme_and_no_ambience() -> void:
 	assert_eq(Audio.ambience_loop(), &"", "a dungeon's ambience fades out in the menu")
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
 	assert_eq(Audio.music_track(), MainMenu.MENU_TRACK, "every menu screen keeps the theme")
-	for screen: StringName in [MainMenu.SCREEN_HOME, MainMenu.SCREEN_CHARACTERS, MainMenu.SCREEN_COLOSSEUM,
-			MainMenu.SCREEN_ABYSS, MainMenu.SCREEN_GRAVEYARD]:
+	for screen: StringName in [MainMenu.SCREEN_HOME, MainMenu.SCREEN_SETTINGS]:
 		assert_eq(MainMenu.track_for_screen(screen), MainMenu.MENU_TRACK, "%s plays the theme" % screen)
 	assert_eq(MainMenu.track_for_screen(MainMenu.SCREEN_SUMMARY), MainMenu.SUMMARY_TRACK)
 
 
 func test_the_summary_plays_its_own_track_then_the_theme_comes_back() -> void:
-	make_profile("Aria")
 	var result := RunResult.new()
 	result.end = Enums.RunEnd.DIED
 	result.profile_name = "Aria"

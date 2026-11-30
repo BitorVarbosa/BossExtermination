@@ -96,7 +96,7 @@ func test_every_cue_the_scripts_play_exists() -> void:
 		for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
 			names[StringName(found.get_string(1))] = path
 	for cue: StringName in [UiSounds.HOVER, UiSounds.CLICK, UiSounds.TOGGLE_ON, UiSounds.TOGGLE_OFF, UiSounds.TYPE,
-			UiSounds.BUY, UiSounds.SELL, UiSounds.COIN, HeartbeatLoop.CUE, GraveyardScreen.TOLL_CUE]:
+			UiSounds.BUY, UiSounds.SELL, UiSounds.COIN, HeartbeatLoop.CUE]:
 		names[cue] = "a constant"
 	for cue: StringName in SettingsScreen.TEST_CUES.values():
 		names[cue] = "SettingsScreen.TEST_CUES"

@@ -57,7 +57,7 @@ func test_every_kind_keeps_its_tier_bands_and_its_family() -> void:
 		assert_true(families.has(String(template.kind.family)), "%s's family %s" % [id, template.kind.family])
 		assert_eq(template.kind.id, StringName("kind." + id.substr(6)))
 		assert_eq(template.stat_block.id, StringName("statblock." + id.substr(6)))
-		assert_true(_in(LibraryText.beast_health(template), HP_BANDS[tier - 1]), "%s's Max Health" % id)
+		assert_true(_in(_block_health(template), HP_BANDS[tier - 1]), "%s's Max Health" % id)
 		assert_true(template.basic_skill != null and template.basic_skill.is_basic, "%s has a basic attack" % id)
 		var basic := SkillTooltips.first_damage(template.basic_skill)
 		assert_true(basic != null and _in(basic.base_damage, BASIC_BANDS[tier - 1]), "%s's basic hit" % id)
@@ -149,3 +149,14 @@ func _cast(template: EntityTemplate, skill: SkillDef) -> void:
 
 static func _in(value: float, band: Vector2i) -> bool:
 	return value >= band.x and value <= band.y
+
+
+# The Max Health of [param template]'s stat block (DD's LibraryText.beast_health; BE phase A2 removed the Library).
+static func _block_health(template: EntityTemplate) -> float:
+	var block := template.stat_block
+	if block == null or block.max_health_stat == null:
+		return 0.0
+	for entry: StatEntry in block.stats:
+		if entry != null and entry.stat == block.max_health_stat:
+			return entry.value
+	return 0.0

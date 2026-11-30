@@ -228,9 +228,9 @@ func test_a_tip_queued_when_the_run_ends_is_dropped_unshown() -> void:
 	assert_false(Settings.tip_shown(Tips.TIP_WINDOW_KEYS), "not marked: the next run shows it")
 	assert_false(_tip_toasts().has(Tips.text_for(Tips.TIP_WINDOW_KEYS)), "no toast over the end transition")
 	var lines := world.ctx.messages.line_count()
-	assert_false(tips.show_tip(Tips.TIP_FIRST_STASH), "an ended run queues no tip")
+	assert_false(tips.show_tip(Tips.TIP_FIRST_STAIRS), "an ended run queues no tip")
 	tips.flush()
-	assert_false(Settings.tip_shown(Tips.TIP_FIRST_STASH))
+	assert_false(Settings.tip_shown(Tips.TIP_FIRST_STAIRS))
 	assert_eq(world.ctx.messages.line_count(), lines, "nor logs one")
 
 
@@ -446,8 +446,8 @@ func test_hud_tooltips_say_what_5_6_6_says() -> void:
 	assert_eq(wait.placement, TooltipContent.Placement.HOTBAR)
 	assert_true(_text_of(wait).begins_with("Wait a turn ("), _text_of(wait))
 	assert_true(_text_of(HudTooltips.build(HudTooltips.ELEMENT_EMPTY_SLOT, ctx, 3)).begins_with("Slot 4 is empty."))
-	assert_true(_text_of(HudTooltips.build(HudTooltips.ELEMENT_DUNGEON, ctx)).begins_with(
-			"Random dungeon, seed %d: XP ×1." % world.run.selection.run_seed))
+	assert_true(_text_of(HudTooltips.build(HudTooltips.ELEMENT_DUNGEON, ctx)).contains(
+			"Seed %d: XP ×1." % world.run.selection.run_seed), _text_of(HudTooltips.build(HudTooltips.ELEMENT_DUNGEON, ctx)))
 	assert_true(_text_of(HudTooltips.build(HudTooltips.ELEMENT_MP, ctx)).contains("You regain 2.75 every 10 turns"),
 			_text_of(HudTooltips.build(HudTooltips.ELEMENT_MP, ctx)))
 	assert_eq(HudTooltips.build(HudTooltips.ELEMENT_COMMAND, ctx, CommandButtons.COMMAND_BAG).title, "Bag (I)")
@@ -460,10 +460,6 @@ func test_hud_tooltips_say_what_5_6_6_says() -> void:
 	var threat := _text_of(HudTooltips.build(HudTooltips.ELEMENT_THREAT, ctx, goblin.id))
 	assert_true(threat.begins_with("Can hit you for "), threat)
 	assert_true(threat.ends_with("if it stays where it is."))
-	assert_eq(HudTooltips.date_text(RunSelection.make("A", &"x", 20261023, Enums.DungeonKind.DAILY, true,
-			"2026-10-23"), false), "Oct 23")
-	assert_eq(HudTooltips.date_text(RunSelection.make("A", &"x", 20261023, Enums.DungeonKind.DAILY, true, ""), true),
-			"23 Oct 2026")
 
 
 func test_the_minimap_maps_its_pixels_to_cells_and_offers_its_menu() -> void:

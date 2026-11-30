@@ -649,10 +649,10 @@ func _leave_mid_fight(level: int) -> Dictionary:
 	var reason := _play.run.request_leave()
 	if reason == "":
 		var outcome := _play.run.confirm_leave()
-		if outcome.ok and _play.sink.last_committed_profile() != null:
-			out["profile"] = _play.sink.last_committed_profile().to_dict()
+		if outcome.ok:
+			out["profile"] = _play.run.profile.to_dict()
 		else:
-			out["why"] = "the commit: %s" % outcome.error
+			out["why"] = "the leave: %s" % outcome.error
 	else:
 		out["why"] = "the leave was refused: %s (hero %s, round %d, alive %s, modal %s)" % [reason, _play.hero().cell,
 				_play.round_index(), _play.hero().is_alive(), Overlay.top_modal()]

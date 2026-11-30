@@ -1,7 +1,7 @@
 class_name FloorBanner
 extends PanelContainer
-## The floor banner (UI_DESIGN 3.4, 8.4; DECISIONS G30, G31, S3): "FLOOR 2 OF 2", the biome name, the floor's goal and,
-## on a revisit, the practice line; it fades in 0.20 s, holds 1.20 s and fades out 0.40 s, centred in the free rect, at
+## The floor banner (UI_DESIGN 3.4, 8.4; DECISIONS G30, G31): "FLOOR 2 OF 2", the biome name and the floor's goal (DD's
+## practice line of a revisit went with the saves in BE phase A2); it fades in 0.20 s, holds 1.20 s and fades out 0.40 s, centred in the free rect, at
 ## run start and after each descent. Mouse-transparent.
 ##
 ## Geometry: width min(480, free width - 16), height 90 (105 with the practice line), centred in the free rect at y 72;
@@ -9,7 +9,8 @@ extends PanelContainer
 ## re-places it when the free rect changes while it shows.
 ##
 ## Addition (milestone 21 step 5; DECISIONS MJ8; ARCHITECTURE §40.6; UI_DESIGN 33.6): a won bout's banner in stages,
-## driven by BoutFanfare's timeline: [method open_victory] drops it 6 px into place (BOUNCE) as it fades in, with "The
+## driven by DD's BoutFanfare timeline (removed with the Colosseum in BE phase A2; GDD §18.4 lifts the sequence into
+## VictorySequence, which will drive these calls): [method open_victory] drops it 6 px into place (BOUNCE) as it fades in, with "The
 ## crowd roars" revealing; [method stamp_victory] lands VICTORY as a stamp (a 2-px drop, three dust puffs at its foot,
 ## ui_stamp); [method shine_victory] crosses it with the logo's shine; [method count_purse] counts "Purse +60" up from
 ## 0; [method stamp_clean] stamps a clean win's "CLEAN +15"; it holds until [method fade_away]. Interface motion Calm
@@ -36,10 +37,6 @@ const MIN_FREE := 200
 const GOAL_STAIRS := "Find the stairs down (>). The door beside you is the exit (<)."
 ## Proposed addition: The goal line of the final floor.
 const GOAL_FINAL := "Final floor: the hoard chest waits in the farthest room."
-## Proposed addition: The practice line of a revisit (S3).
-const PRACTICE_TEXT := "Practice run: nothing will be saved."
-## Addition (UI_DESIGN 15.5): the goal line of a bout's banner.
-const GOAL_BOUT := "Leave no enemy standing. The menu (Esc) can yield."
 ## Addition (milestone 22 step 3; UI_DESIGN 34.4): the goal line of the boss's floor.
 const GOAL_BOSS := "The boss waits in the largest room. There are no stairs."
 ## Addition (milestone 22 step 3; UI_DESIGN 34.4): the boss's banner's first line (GapBannerDeadly: micro bold 2x in
@@ -63,7 +60,7 @@ const STAMP_SECONDS := 0.08
 const STAMP_CUE := &"ui_stamp"
 const STAMP_BURST := &"dust"
 const STAMP_PUFFS := 3
-## Addition: the shine over VICTORY, the main menu logo's sweep (HomeScreen's) in gold with a white leading edge (the
+## Addition: the shine over VICTORY, DD's main menu logo's sweep in gold with a white leading edge (the
 ## letters are pale, so the logo's warm white would not show on them): 6 px wide, 85 % (banner_shine.gdshader).
 const SHINE_WIDTH := 6.0
 const SHINE_STRENGTH := 0.85
@@ -105,7 +102,6 @@ func _init() -> void:
 	_goal = _line(column, &"MutedLabel")
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_practice = _line(column, &"WarningLabel")
-	_practice.text = PRACTICE_TEXT
 
 
 ## Proposed: Shows the banner of the run's current floor.
@@ -115,15 +111,6 @@ func show_floor(run: RunSession) -> void:
 	var count := run.floor_count()
 	_floor_label.theme_type_variation = &"MicroBold2xLabel"
 	_goal.theme_type_variation = &"MutedLabel"
-	if run.is_bout():
-		var card := run.selection.bout
-		_floor_label.text = "%s bout" % Enums.tier_name(card.tier)
-		_biome.text = card.arena.display_name if card.arena != null else ""
-		_biome.visible = not _biome.text.is_empty()
-		_goal.text = GOAL_BOUT
-		_practice.visible = false
-		_play()
-		return
 	_floor_label.text = "Floor %d of %d" % [run.floor_index + 1, count]
 	# DECISIONS LV11 (step 2; UI_DESIGN 34.4): a floor with a band reads "FLOOR 4 · LEVELS 26–30", in the tone of its top
 	# level against the hero.
@@ -144,11 +131,7 @@ func show_floor(run: RunSession) -> void:
 	_goal.text = GOAL_FINAL if run.floor_index >= count - 1 else GOAL_STAIRS
 	if boss_level > 0:
 		_goal.text = GOAL_BOSS
-	_practice.theme_type_variation = &"WarningLabel"
-	_practice.text = PRACTICE_TEXT
-	_practice.visible = HudTooltips.is_practice(run)
-	if run.is_abyss():
-		_show_abyss(run)
+	_practice.visible = false
 	_play()
 
 
@@ -194,32 +177,6 @@ func show_boss(boss_name: String, boss_level: int, powers: PackedStringArray) ->
 ## Addition (milestone 22 step 3; tests): whether a boss's banner waits for the one showing.
 func boss_pending() -> bool:
 	return not _pending_boss.is_empty()
-
-
-# The Abyss's banner (UI_DESIGN 17.5): "FLOOR 7" with no count, the depth's goal line; a landing's "LANDING · FLOOR
-# 10" and its purse and rest in success; the fourth line "A new record: floor 13." on the first floor past the record.
-func _show_abyss(run: RunSession) -> void:
-	var here := run.floor_number()
-	var rules := run.game.abyss
-	var landing := rules.is_landing(here)
-	_floor_label.text = "Landing · floor %d" % here if landing else "Floor %d" % here
-	# Milestone 22 step 6 (UI_DESIGN 34.10): the floor's band as 34.4's ("FLOOR 7 · LEVELS 40–44", a landing's
-	# "LANDING · FLOOR 10 · LEVELS 46–50"), or its boss ("FLOOR 14 · THE BOSS · LEVEL 62"), in its top level's tone.
-	var floor_band := run.band()
-	var boss_level := Bosses.level_of(run, run.floor_index)
-	if boss_level > 0:
-		_floor_label.text = boss_floor_line(here, boss_level)
-		_floor_label.theme_type_variation = LevelBadge.banner_variation_of(MonsterLevels.tone_for(run, boss_level))
-	elif floor_band != FloorBands.NONE:
-		_floor_label.text = ("Landing · " if landing else "") + band_line(here, floor_band)
-		_floor_label.theme_type_variation = LevelBadge.banner_variation_of(MonsterLevels.tone_for(run, floor_band.y))
-	_goal.text = AbyssText.banner_goal(rules, here)
-	if landing:
-		_goal.theme_type_variation = &"SuccessLabel"
-	_practice.visible = run.record_before > 0 and here == run.record_before + 1
-	if _practice.visible:
-		_practice.text = "A new record: floor %d." % here
-		_practice.theme_type_variation = &"SuccessLabel"
 
 
 ## Addition (DECISIONS CO8, UI_DESIGN 15.5): the VICTORY banner: "The crowd roars", VICTORY and [param text] (the

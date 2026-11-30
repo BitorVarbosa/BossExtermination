@@ -284,7 +284,7 @@ func go_back() -> void:
 		return
 	closed.emit()
 	if main_menu != null:
-		main_menu.show_screen(MainMenu.SCREEN_HOME, {"focus": HomeScreen.BUTTON_SETTINGS})
+		main_menu.show_screen(MainMenu.SCREEN_HOME, {"focus": StartScreen.BUTTON_SETTINGS})
 
 
 ## Addition: closes the modal screen (Back, Esc in a run): pops it from the Overlay and emits closed.

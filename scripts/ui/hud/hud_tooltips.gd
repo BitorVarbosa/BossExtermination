@@ -60,8 +60,6 @@ const ELEMENT_THREAT := &"threat"
 ## Proposed addition: A condition chip's "+N" overflow (detail: the hidden ConditionInstances, an Array).
 const ELEMENT_MORE_CONDITIONS := &"more_conditions"
 
-const _MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
 
 ## Proposed: The tooltip of [param element] (ELEMENT_*); [param detail] is the slot index, command or entity id where
 ## the element needs one. Null when there is nothing to say (no run, an unknown element).
@@ -169,39 +167,10 @@ static func is_damaging(threat: Dictionary) -> bool:
 			and float(threat.get("damage", 0.0)) > 0.0
 
 
-## Proposed addition: The daily's date "Oct 23" (short) or "23 Oct 2026" (long) from the selection's date text
-## ("2026-10-23"), else from a daily seed (20261023); "" when neither gives a date.
-static func date_text(selection: RunSelection, long: bool) -> String:
-	if selection == null:
-		return ""
-	var y := 0
-	var m := 0
-	var d := 0
-	var parts := selection.date_text.split("-")
-	if parts.size() == 3 and parts[0].is_valid_int() and parts[1].is_valid_int() and parts[2].is_valid_int():
-		y = parts[0].to_int()
-		m = parts[1].to_int()
-		d = parts[2].to_int()
-	elif selection.kind == Enums.DungeonKind.DAILY and selection.run_seed > 10000:
-		y = floori(selection.run_seed / 10000.0)
-		m = floori((selection.run_seed % 10000) / 100.0)
-		d = selection.run_seed % 100
-	if m < 1 or m > 12 or d < 1:
-		return ""
-	if long:
-		return "%d %s %d" % [d, _MONTHS[m - 1], y]
-	return "%s %d" % [_MONTHS[m - 1], d]
-
-
 ## Proposed addition: The run's XP multiplier as "×10".
 static func multiplier_text(run: RunSession) -> String:
 	var factor := run.experience.multiplier if run != null and run.experience != null else 1.0
 	return UiFormat.times(factor)
-
-
-## Proposed addition: Whether this run is a revisit: nothing from it will be saved (DECISIONS S3).
-static func is_practice(run: RunSession) -> bool:
-	return run != null and run.profile != null and run.profile.has_visited(run.dungeon_id)
 
 
 ## Proposed addition: The live key label of [param action] (its first binding), else [param fallback].
@@ -221,11 +190,7 @@ static func _keys(action: StringName, count: int) -> String:
 
 static func _name(ctx: DungeonContext) -> TooltipContent:
 	var profile := ctx.run.profile
-	var content := TooltipContent.new().titled(profile.name if profile != null else "")
-	if profile != null and profile.ironman:
-		content.section().row("Ironman: one life. A death, an abandon or closing the game during a run deletes this "
-				+ "character.", UiPalette.DANGER)
-	return content
+	return TooltipContent.new().titled(profile.name if profile != null else "")
 
 
 static func _level(ctx: DungeonContext) -> TooltipContent:
@@ -250,34 +215,8 @@ static func _dungeon(ctx: DungeonContext) -> TooltipContent:
 	var content := TooltipContent.new().titled(title).section()
 	var selection := run.selection
 	var factor := multiplier_text(run)
-	if run.is_abyss():
-		# UI_DESIGN 17.5: S5's tooltip names the seed, the paydays owed and the next landing.
-		content.row("The Abyss, seed %d: XP %s. Endless floors, each harder than the last; leaving by any exit door "
-				% [selection.run_seed, factor] + "saves. Click to copy the seed.")
-		var landing := run.game.abyss.next_landing(run.floor_number() + 1)
-		content.row("Record: floor %d. Next landing: floor %d." % [maxi(run.record_before, run.floor_number()),
-				landing])
-		if run.owed_total() > 0:
-			content.row("Paydays owed: %d, paid from the treasury when the descent ends." % run.owed_total(),
-					UiPalette.WARNING)
-		return content
-	if selection != null and selection.kind == Enums.DungeonKind.DAILY:
-		var day := date_text(selection, true)
-		if selection.from_network:
-			content.row("Daily dungeon for %s (UTC), online: XP %s. Every player gets this dungeon today. Leaving "
-					% [day, factor] + "through the exit door on a first visit saves.")
-		else:
-			content.row("Daily dungeon for %s (UTC), offline: XP %s, recorded separately. Leaving through the exit "
-					% [day, factor] + "door on a first visit saves.")
-		if run.weekend != null:
-			# UI_DESIGN 23.5: a weekend daily says how long it is.
-			content.row(WeekendText.dungeon_tip(run.weekend), UiPalette.WARNING)
-	else:
-		var run_seed := selection.run_seed if selection != null else 0
-		content.row("Random dungeon, seed %d: XP %s. Click to copy the seed; type it under Random dungeon to replay."
-				% [run_seed, factor])
-	if is_practice(run):
-		content.row("You already completed this dungeon: nothing from this run will be saved.", UiPalette.WARNING)
+	var run_seed := selection.run_seed if selection != null else 0
+	content.row("Seed %d: XP %s. Click to copy the seed; the run summary can play it again." % [run_seed, factor])
 	return content
 
 
@@ -287,15 +226,6 @@ static func _floor(ctx: DungeonContext) -> TooltipContent:
 	var shown_floor: int = state["floor"]
 	var count := run.floor_count()
 	var biome := _biome_name(run)
-	if run.is_endless():
-		# UI_DESIGN 17.5: the Abyss's floors have no count; the next landing instead of the hoard.
-		var endless := TooltipContent.new().titled("Floor %d" % (shown_floor + 1), UiPalette.TEXT, biome).section()
-		var known: Entity = run.queries.known_interactable(Enums.InteractKind.STAIRS_DOWN) \
-				if run.queries != null else null
-		endless.row("Floor %d, %s. Stairs down: %s." % [shown_floor + 1, biome,
-				"found (%s travels there)" % _key(&"descend", ">") if known != null else "not found yet"])
-		endless.row(AbyssText.banner_goal(run.game.abyss, shown_floor + 1))
-		return endless
 	var content := TooltipContent.new().titled("Floor %d of %d" % [shown_floor + 1, count], UiPalette.TEXT, biome) \
 			.section()
 	if Bosses.is_boss_floor(run, shown_floor):
@@ -383,11 +313,7 @@ static func _xp(ctx: DungeonContext) -> TooltipContent:
 		content.row("Maximum level reached.")
 	else:
 		content.row("%d of %d XP to level %d." % [int(state["xp"]), int(state["xp_next"]), level + 1])
-	var how := "random dungeon"
-	if ctx.run.selection != null and ctx.run.selection.kind == Enums.DungeonKind.DAILY:
-		how = "online daily" if ctx.run.selection.from_network else "offline daily"
-	content.row("This run: XP %s (%s). XP is kept only when you leave on a first visit." % [multiplier_text(ctx.run),
-			how])
+	content.row("This run: XP %s." % multiplier_text(ctx.run))
 	return content
 
 

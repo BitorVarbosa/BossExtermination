@@ -31,7 +31,7 @@ func _party_run(records: Array[CompanionRecord]) -> RunFixture:
 	for record: CompanionRecord in records:
 		profile.companions.append(record)
 		uids.append(record.uid)
-	var fx := RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	var fx := RunFixture.make(RunFixture.SEED, profile, false)
 	fx.run.selection.party = uids
 	fx.opening = fx.run.start()
 	return fx
@@ -55,8 +55,6 @@ func test_stout_and_greedy_change_the_members_stats() -> void:
 	var stout := _fx.run.party.members[0]
 	var plain := _fx.run.party.members[1]
 	assert_eq(stout.stats.hp.maximum(), plain.stats.hp.maximum() + 5.0, "Stout: +5 max HP")
-	var base_hp := float(GuildText.stat_rows(records[1], _guild, game)[0][1])
-	assert_eq(GuildText.stat_rows(records[0], _guild, game)[0][1], UiFormat.number(base_hp + 5.0), "the sheet agrees")
 	_fx.dispose()
 	var greedy_records: Array[CompanionRecord] = [_record("m3", "trait.greedy"), _record("m4", "")]
 	_fx = _party_run(greedy_records)

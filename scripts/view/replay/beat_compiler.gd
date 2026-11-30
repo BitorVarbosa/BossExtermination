@@ -31,10 +31,10 @@ extends RefCounted
 ## CU19): IMPACT joins the beat before it like any feedback, so it plays at that beat's impact (a missile's arrival).
 const FEEDBACK_KINDS: Array[int] = [Enums.VisualKind.NUMBER, Enums.VisualKind.POPUP, Enums.VisualKind.SHAKE, Enums.VisualKind.FLASH, Enums.VisualKind.HP, Enums.VisualKind.MANA, Enums.VisualKind.CONDITIONS, Enums.VisualKind.LOG, Enums.VisualKind.ATTACH, Enums.VisualKind.DETACH, Enums.VisualKind.PICKUP, Enums.VisualKind.LEVEL_UP, Enums.VisualKind.IMPACT]
 
-## Proposed addition: The beat events that never block and that join the beat before them in their turn. Addition
-## (DECISIONS CH11): TERRAIN, a champion room carved as its door opens, joins the opening's bump.
-const STRUCTURAL_KINDS: Array[int] = [Enums.VisualKind.SPAWN, Enums.VisualKind.DESPAWN, Enums.VisualKind.OPEN, Enums.VisualKind.DEATH,
-		Enums.VisualKind.TERRAIN]
+## Proposed addition: The beat events that never block and that join the beat before them in their turn (BE phase A2
+## removed DD's TERRAIN, a champion room carved as its door opened).
+const STRUCTURAL_KINDS: Array[int] = [Enums.VisualKind.SPAWN, Enums.VisualKind.DESPAWN, Enums.VisualKind.OPEN,
+		Enums.VisualKind.DEATH]
 
 
 # One unit of the compile: a beat being built and whether it walks with the wave.

@@ -1,16 +1,21 @@
 extends TestCase
 ## The dungeon scene and the run's dialogs (M15; FILE_MANIFEST contracts 1-3; UI_DESIGN 4.16-4.18, 4.20, 6.7, Appendix
 ## B 9): DungeonScene.start_run binds everything in order and plays the opening; a dev run starts by itself; the leave
-## dialog with a failing then a succeeding save sink; the descend prompt's conditions; the escape menu and abandon; the
+## dialog (BE phase A2: no save to fail); the descend prompt's conditions; the escape menu and abandon; the
 ## quit request; the death darkening and its skip; the cell context menu consumes its dismissing click.
 
 var _stage: PlayStage
+## True while [method _descent_stage] holds the default run's bands still (restored after each test).
+var _ladder_held: bool = false
 
 
 func after_each() -> void:
 	if _stage != null:
 		_stage.dispose()
 	_stage = null
+	if _ladder_held:
+		DB.config.default_run.bands_by_party = true
+		_ladder_held = false
 	await wait_frames(1)
 
 
@@ -38,9 +43,8 @@ func test_start_run_binds_everything_and_plays_the_opening() -> void:
 	tree.root.add_child(scene)
 	assert_false(scene.is_running())
 	var profile := RunFixture.kit_profile()
-	var selection := RunSelection.make(profile.name, DB.config.default_run.id, RunFixture.SEED,
-			Enums.DungeonKind.RANDOM, false, "")
-	scene.start_run(selection, profile, [], FakeSaveSink.new(), true)
+	var selection := RunSelection.make(profile.name, DB.config.default_run.id, RunFixture.SEED)
+	scene.start_run(selection, profile)
 	assert_true(scene.is_running())
 	assert_eq(started.size(), 1)
 	var ctx := scene.context
@@ -49,7 +53,6 @@ func test_start_run_binds_everything_and_plays_the_opening() -> void:
 			ctx.travel, ctx.targeting, ctx.look, ctx.hints, ctx.dialogs, ctx.hud, ctx.windows, ctx.hotbar, ctx.messages]:
 		assert_not_null(part)
 	assert_eq(ctx.scene, scene)
-	assert_true(ctx.dev_run)
 	assert_not_null(ctx.run.player, "bind came after start()")
 	for handler: StringName in [&"world", &"direction_prompt", &"targeting", &"look", &"mover", &"buffer", &"window"]:
 		assert_true(ctx.router.has_handler(handler), "the %s handler is registered" % handler)
@@ -72,7 +75,6 @@ func test_a_scene_that_runs_alone_starts_a_dev_run() -> void:
 	scene.end_handler = func(_r: RunResult) -> void: pass
 	tree.root.add_child(scene)
 	assert_true(scene.is_running(), "auto_start with no selection: App.dev_selection()")
-	assert_true(scene.context.dev_run)
 	assert_eq(scene.context.run.profile.name, App.DEV_PROFILE_NAME)
 	scene.get_parent().remove_child(scene)
 	scene.free()
@@ -81,33 +83,20 @@ func test_a_scene_that_runs_alone_starts_a_dev_run() -> void:
 	Overlay.reset()
 
 
-func test_the_leave_dialog_with_a_failing_then_a_succeeding_save() -> void:
+func test_the_leave_dialog_leaves_and_hands_the_result_on() -> void:
 	_stage = PlayStage.make(tree)
 	var door := _stage.fx.interactable(Enums.InteractKind.EXIT)
 	assert_not_null(door, "the exit door is beside the arrival point")
 	_stage.teleport(door.cell)
-	_stage.sink.commit_error = "The disk is full."
 	assert_true(_stage.ctx.world_input.perform(&"leave"))
 	var dialog := PlayStage.top_dialog()
 	assert_not_null(dialog)
 	assert_eq(dialog.spec.title, RunDialogs.LEAVE_TITLE)
-	assert_eq(dialog.spec.lines[0]["text"], "Your progress will be saved.")
+	assert_eq(dialog.spec.lines[0]["text"], "The run ends here.")
 	assert_eq(dialog.spec.focus_id, &"leave", "Enter = Yes")
 	assert_eq(dialog.spec.cancel_id, &"stay", "Esc = No")
 	_press(dialog, &"leave")
-	assert_true(dialog.is_busy(), "busy while saving")
 	await wait_frames(3)
-	assert_eq(_stage.sink.commit_count(), 1)
-	assert_false(_stage.run.ended, "a failed save keeps the run")
-	assert_true(is_instance_valid(dialog) and dialog.is_inside_tree(), "the dialog stays open")
-	assert_false(dialog.is_busy())
-	assert_eq(dialog.spec.button_with(&"leave").get("text", ""), "Try again")
-	assert_eq(dialog.spec.button_with(&"stay").get("text", ""), "Stay")
-	assert_true(PlayStage.toast_texts().has("Could not save: The disk is full."))
-	_stage.sink.commit_error = ""
-	_press(dialog, &"leave")
-	await wait_frames(3)
-	assert_eq(_stage.sink.commit_count(), 2)
 	assert_true(_stage.run == null or _stage.run.ended)
 	await _until_ended()
 	assert_eq(_stage.ended.size(), 1, "the end transition handed the result on")
@@ -205,11 +194,14 @@ func test_the_descend_prompt_shows_only_with_seen_loot_or_the_setting() -> void:
 	assert_eq(_stage.run.floor_index, 0)
 
 
-# A daily of a level-[param level] hero on a small arena with the stairs under the hero (milestone 22 step 2).
+# A level-[param level] hero on a small arena with the stairs under the hero (milestone 22 step 2), on DD's daily
+# ladder: the default run's bands are held still (BE phase A2 removed the dailies; [method after_each] restores them).
 func _descent_stage(level: int) -> PlayStage:
+	DB.config.default_run.bands_by_party = false
+	_ladder_held = true
 	var profile := RunFixture.kit_profile()
 	profile.level = level
-	var stage := PlayStage.make(tree, RunFixture.SEED, false, false, true, profile)
+	var stage := PlayStage.make(tree, RunFixture.SEED, false, profile)
 	stage.open_arena(12, 7, Vector2i(2, 3))
 	stage.spawn(&"prop.stairs", Vector2i(2, 3))
 	return stage
@@ -264,28 +256,6 @@ func test_a_late_run_ended_listener_sees_a_live_session_on_an_abandon() -> void:
 	assert_false(_stage.scene.is_running())
 
 
-func test_a_late_run_ended_listener_sees_a_live_session_on_a_revisit_leave() -> void:
-	# The same for a leave on a revisit (LEFT_UNSAVED: nothing to save, no fade).
-	_stage = PlayStage.make(tree)
-	var run := _stage.run
-	run.profile.visited.append(run.dungeon_id)
-	_stage.teleport(_stage.fx.interactable(Enums.InteractKind.EXIT).cell)
-	var seen: Array[bool] = []
-	run.run_ended.connect(func(_r: RunResult) -> void:
-		seen.append(run.turns != null and run.player != null and run.queries != null))
-	assert_eq(run.request_leave(), "")
-	var outcome := run.confirm_leave()
-	assert_true(outcome.ok)
-	assert_eq(outcome.result.end, Enums.RunEnd.LEFT_UNSAVED)
-	assert_eq(seen, [true] as Array[bool], "the late listener saw a live session")
-	assert_not_null(_stage.scene.context, "confirm_leave() returned before the scene disposed anything")
-	await _until_ended()
-	assert_eq(_stage.ended.size(), 1)
-	if not _stage.ended.is_empty():
-		assert_eq(_stage.ended[0].end, Enums.RunEnd.LEFT_UNSAVED)
-	assert_null(_stage.scene.context)
-
-
 func test_settings_open_above_the_escape_menu_and_back_returns_to_it() -> void:
 	# Wave-4 integration (decision): the escape menu stays under the in-run Settings, as under Help and the abandon
 	# confirmation (UI_DESIGN 2.4: one modal stack, a dialog opened from the escape menu lands above it), so Back and Esc
@@ -309,17 +279,6 @@ func test_settings_open_above_the_escape_menu_and_back_returns_to_it() -> void:
 	assert_eq(Overlay.top_modal(), menu, "Back returns to the escape menu")
 	_press(menu, &"resume")
 	assert_false(Overlay.has_modal(), "Resume closes it")
-
-
-func test_an_ironman_abandon_needs_a_hold() -> void:
-	_stage = PlayStage.make(tree, RunFixture.SEED, false, true)
-	_stage.ctx.dialogs.open_abandon()
-	var dialog := PlayStage.top_dialog()
-	assert_not_null(dialog)
-	if dialog != null:
-		assert_eq(dialog.spec.button_with(&"abandon")["style"], DialogSpec.STYLE_HOLD)
-		assert_true(dialog.spec.danger)
-		assert_eq(dialog.spec.lines[1]["text"], "IRONMAN: abandoning counts as a death. Tester will be deleted.")
 
 
 func test_the_close_request_asks_then_abandons_and_quits() -> void:

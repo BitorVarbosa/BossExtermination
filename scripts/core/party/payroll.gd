@@ -12,33 +12,29 @@ const TWICE_REASON := "A member can only come once."
 
 ## A member's wage at [param level] (GU11): round half up of (linear × L + L² / divisor) × the trait's factor, in
 ## integers. Defaults to the proposal's curve (2L + L²/5) without a config. The trait's factor applies from phase 3
-## only, and only when [param guild] says so. The hero's [param spouse] is paid the guild's spouse percent of it
-## (DECISIONS MA4), that factor joining the trait's before the one rounding, so a factor of 100 % changes nothing.
-static func wage(level: int, member_trait: TraitDef = null, guild: GuildConfig = null, spouse: bool = false) -> int:
+## only, and only when [param guild] says so.
+static func wage(level: int, member_trait: TraitDef = null, guild: GuildConfig = null) -> int:
 	var lvl := maxi(1, level)
 	var linear := guild.wage_linear if guild != null else 2
 	var divisor := maxi(1, guild.wage_square_divisor if guild != null else 5)
 	var percent := 100
 	if member_trait != null and guild != null and guild.has_phase(3):
 		percent = maxi(0, member_trait.wage_percent)
-	var bond := 100
-	if spouse and guild != null:
-		bond = maxi(0, guild.spouse_wage_percent)
-	var numerator := (linear * divisor * lvl + lvl * lvl) * percent * bond
-	var denominator := divisor * 100 * 100
+	var numerator := (linear * divisor * lvl + lvl * lvl) * percent
+	var denominator := divisor * 100
 	@warning_ignore("integer_division")
 	return (2 * numerator + denominator) / (2 * denominator)
 
 
-## Bench pay at [param level]: ceil(wage / bench divisor) (GU11), so a spouse's follows its halved wage (MA4).
-static func bench(level: int, member_trait: TraitDef = null, guild: GuildConfig = null, spouse: bool = false) -> int:
+## Bench pay at [param level]: ceil(wage / bench divisor) (GU11).
+static func bench(level: int, member_trait: TraitDef = null, guild: GuildConfig = null) -> int:
 	var divisor := maxi(1, guild.bench_divisor if guild != null else 4)
-	var amount := wage(level, member_trait, guild, spouse)
+	var amount := wage(level, member_trait, guild)
 	@warning_ignore("integer_division")
 	return (amount + divisor - 1) / divisor
 
 
-## The wage of roster member [param member] (its trait and, for the hero's spouse, its marriage).
+## The wage of roster member [param member] (its trait).
 static func wage_of(member: CompanionRecord, guild: GuildConfig) -> int:
 	return wage_at(member, member.level, guild) if member != null else 0
 
@@ -48,19 +44,19 @@ static func bench_of(member: CompanionRecord, guild: GuildConfig) -> int:
 	return bench_at(member, member.level, guild) if member != null else 0
 
 
-## Proposed addition (ARCHITECTURE §23.3): the wage [param member] would draw at [param level], with its trait and
-## its marriage (the sheet's next level, the run summary's wage before).
+## Proposed addition (ARCHITECTURE §23.3): the wage [param member] would draw at [param level], with its trait (the
+## sheet's next level, the run summary's wage before).
 static func wage_at(member: CompanionRecord, level: int, guild: GuildConfig) -> int:
 	if member == null:
 		return 0
-	return wage(level, _trait_of(member, guild), guild, member.is_spouse())
+	return wage(level, _trait_of(member, guild), guild)
 
 
 ## Proposed addition: the bench pay [param member] would draw at [param level].
 static func bench_at(member: CompanionRecord, level: int, guild: GuildConfig) -> int:
 	if member == null:
 		return 0
-	return bench(level, _trait_of(member, guild), guild, member.is_spouse())
+	return bench(level, _trait_of(member, guild), guild)
 
 
 ## The recovery fee of [param member] (GU17): recovery_per_level × its level, so a wounded member can come on the
@@ -163,7 +159,7 @@ static func quote(profile: PlayerProfile, party_uids: PackedStringArray, guild: 
 ## when the quote is refused. Else the treasury loses what is paid; each member's paid total grows by its pay; a member
 ## that comes counts one more run; a member a solo run could not pay is owed one more run; a wounded member that stayed
 ## home has sat its run out and is ready again (GU28; or recovered for a fee, GU17); the party becomes the last party.
-## The members that leave at this payday are left as they are: SaveService.pay_payroll lets them go first (GU13).
+## The members that leave at this payday are left as they are: the payday lets them go first (GU13).
 static func pay(profile: PlayerProfile, party_uids: PackedStringArray, guild: GuildConfig) -> PayrollQuote:
 	var result := quote(profile, party_uids, guild)
 	if not result.is_payable() or profile == null:

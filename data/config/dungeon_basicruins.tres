@@ -26,7 +26,6 @@
 [ext_resource type="Resource" path="res://data/dungeon/biome_ossuary.tres" id="24"]
 [ext_resource type="Resource" path="res://data/entities/prop_stairs.tres" id="25"]
 [ext_resource type="Resource" path="res://data/entities/prop_exit.tres" id="26"]
-[ext_resource type="Resource" path="res://data/entities/prop_stash.tres" id="27"]
 [ext_resource type="Resource" path="res://data/entities/prop_hoard.tres" id="28"]
 [ext_resource type="Resource" path="res://data/entities/prop_pile.tres" id="29"]
 [ext_resource type="Texture2D" path="res://assets/dcss/dungeon/gateways/entrance.png" id="30"]
@@ -169,7 +168,6 @@ room_biome_chance = 0.3
 room_biomes = Array[ExtResource("4")]([SubResource("Resource_18"), SubResource("Resource_19"), SubResource("Resource_20"), SubResource("Resource_21"), SubResource("Resource_22"), SubResource("Resource_23"), SubResource("Resource_24"), SubResource("Resource_25"), SubResource("Resource_26")])
 stairs_template = ExtResource("25")
 exit_template = ExtResource("26")
-stash_template = ExtResource("27")
 hoard_template = ExtResource("28")
 pile_template = ExtResource("29")
 floor_count = 6

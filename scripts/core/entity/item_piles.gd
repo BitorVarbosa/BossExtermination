@@ -106,10 +106,6 @@ static func pick_up(run: RunSession, taker: Entity, pile_entity: Entity) -> Dict
 			_emit(run, VisualEvent.log_line("You pick up: %s." % list_text(taken), VisualEvent.TONE_LOOT))
 		if not left.is_empty():
 			_emit(run, VisualEvent.log_line(bag_full_line(left), VisualEvent.TONE_INFO))
-		for line: String in result["codex"]:
-			_emit(run, VisualEvent.log_line(line, VisualEvent.TONE_LOOT))
-		for line: String in result["feats"]:
-			_emit(run, VisualEvent.log_line(line, VisualEvent.TONE_PROGRESS))
 	return result
 
 
@@ -120,14 +116,10 @@ static func pick_up(run: RunSession, taker: Entity, pile_entity: Entity) -> Dict
 ## RunSession.add_found_gold, worth more with Gold Find, DECISIONS AT13; GU2), never into the bag, and its entries and
 ## PICKUP count what reached the purse. A taker without a bag takes nothing else. The stacks keep what did not fit
 ## (their counts are reduced). Returns [code]{"taken": Array[Dictionary] of {"def", "count"}, "left":
-## Array[ItemStack], "codex": PackedStringArray, "feats": PackedStringArray}[/code], both lists in stack order; "codex"
-## holds the log lines of the Library pages the finds opened (RunCodex.note_find, DECISIONS BC5), "feats" those of the
-## feats they earned (RunFeats.note_find, DECISIONS AC14), for the caller to log after its own line.
+## Array[ItemStack]}[/code], both lists in stack order.
 static func take_into_bag(run: RunSession, taker: Entity, stacks: Array[ItemStack], source_id: int,
 		source_cell: Vector2i, own: Dictionary[StringName, int] = {}) -> Dictionary:
 	var taken: Array[Dictionary] = []
-	var codex_lines := PackedStringArray()
-	var feat_lines := PackedStringArray()
 	var left: Array[ItemStack] = []
 	var bag: Inventory = taker.inventory if taker != null else null
 	for stack: ItemStack in stacks:
@@ -147,13 +139,11 @@ static func take_into_bag(run: RunSession, taker: Entity, stacks: Array[ItemStac
 		if moved > 0:
 			taken.append({KEY_DEF: stack.def, KEY_COUNT: gained})
 			_emit(run, pickup_event(run, taker, source_id, source_cell, stack.def, gained))
-			var found := _count_found(run, taker, stack.def, gained, own)
-			codex_lines.append_array(found["codex"] as PackedStringArray)
-			feat_lines.append_array(found["feats"] as PackedStringArray)
+			_count_found(run, taker, stack.def, gained, own)
 		if moved < stack.count:
 			stack.count -= moved
 			left.append(stack)
-	return {"taken": taken, "left": left, "codex": codex_lines, "feats": feat_lines}
+	return {"taken": taken, "left": left}
 
 
 ## True when at least one item of [param stacks] fits in [param bag] (Inventory.room_for). Currency always fits: the
@@ -273,10 +263,9 @@ static func pickup_event(run: RunSession, taker: Entity, source_id: int, source_
 
 
 # Counts [param amount] [param def] taken by [param taker] as found, except the part [param own] says the player
-# dropped itself (own loses that part), in the tracker, the run's view of the books and its feats; returns
-# {"codex": the books' log lines, "feats": the feats' log lines}.
+# dropped itself (own loses that part), in the tracker.
 static func _count_found(run: RunSession, taker: Entity, def: ItemDef, amount: int,
-		own: Dictionary[StringName, int]) -> Dictionary:
+		own: Dictionary[StringName, int]) -> void:
 	var mine := 0
 	if own.has(def.id):
 		mine = mini(amount, own[def.id])
@@ -285,16 +274,10 @@ static func _count_found(run: RunSession, taker: Entity, def: ItemDef, amount: i
 			own[def.id] = rest
 		else:
 			own.erase(def.id)
-	var out := {"codex": PackedStringArray(), "feats": PackedStringArray()}
 	if run == null or run.tracker == null or taker == null or taker != run.player:
-		return out
+		return
 	if amount - mine > 0:
 		run.tracker.record_item(def, amount - mine)
-		if run.codex != null:
-			out["codex"] = run.codex.note_find(def, amount - mine)
-		if run.feats != null:
-			out["feats"] = run.feats.note_find(def)
-	return out
 
 
 # The run's pile template; without one (broken content, push_error) a bare runtime template, so a drop never

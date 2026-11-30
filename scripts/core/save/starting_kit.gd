@@ -17,8 +17,7 @@ extends RefCounted
 ## returns the ids of the starting items that found no room (empty when everything fit; each one is also reported
 ## with push_warning, since only a content error can cause it). Changed by DECISIONS AT18 (ARCHITECTURE §36.4): a null
 ## [param hero_class] grants the profile's own class (HeroRules.class_of: "" reads as the Adventurer), and a config
-## without classes grants the loadout's lists. The profile's class id is not written here (SaveManager.create_profile
-## sets it).
+## without classes grants the loadout's lists. The profile's class id is not written here.
 static func grant(profile: PlayerProfile, game: GameConfig, hero_class: HeroClassDef = null) -> PackedStringArray:
 	var dropped := PackedStringArray()
 	if profile == null or game == null or game.loadout == null:

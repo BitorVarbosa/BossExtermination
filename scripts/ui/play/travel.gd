@@ -114,7 +114,7 @@ func _notification(what: int) -> void:
 
 
 ## Proposed: Starts travelling to [param cell] (next to [param target_id] for an entity, then acting on it); false after
-## "No known path." when there is none. A target that blocks (a hostile, a chest, the stash chest) is walked next to
+## "No known path." when there is none. A target that blocks (a hostile, a chest) is walked next to
 ## and then bumped; the stairs, the exit door and a pile are walked onto (a pile is picked up by the step), then the
 ## stairs and the door act. Without [param act_on_arrival] (Shift+click) it only walks there, next to a pile.
 func travel_to(cell: Vector2i, target_id: int = 0, act_on_arrival: bool = true) -> bool:
@@ -125,10 +125,6 @@ func travel_to(cell: Vector2i, target_id: int = 0, act_on_arrival: bool = true) 
 	var target := _entity(target_id)
 	var goal := target.cell if target != null else cell
 	var beside := target != null and (_blocks(target) or (not act_on_arrival and target.is_pile()))
-	# DECISIONS CH20: a champion door stands in a wall; the walk ends on its outside cell, never beside it.
-	if _is_sealed_door(target):
-		goal = target.champion.outside
-		beside = false
 	if goal == hero.cell or (beside and Dir8.is_adjacent(hero.cell, goal) and _ctx.run.current_floor.corner_ok(
 			hero.cell, goal)):
 		_target_id = target_id
@@ -330,9 +326,7 @@ func _travel_step() -> void:
 		return
 	var hero := _ctx.player()
 	var target := _entity(_target_id)
-	# DECISIONS CH20: the walk to a champion door ends on its outside cell (the goal), never beside it.
-	var beside := target != null and not _is_sealed_door(target) \
-			and (_blocks(target) or (not _act and target.is_pile()))
+	var beside := target != null and (_blocks(target) or (not _act and target.is_pile()))
 	if target != null and target.is_combatant() and _ctx.player().is_hostile_to(target):
 		if not _floor().is_visible(target.cell):
 			stop(STOP_LOST % target.the_name(false))
@@ -485,8 +479,7 @@ func _terrain_stops(cell: Vector2i) -> bool:
 		for e: Entity in _ctx.queries.perceived_at(c):
 			if not e.is_alive():
 				continue
-			if e.is_feature() or e.is_pile() or e.interact == Enums.InteractKind.CHEST \
-					or e.interact == Enums.InteractKind.STASH:
+			if e.is_feature() or e.is_pile() or e.interact == Enums.InteractKind.CHEST:
 				return true
 	if _run_prev_cell != DungeonView.NO_CELL and dfloor.room_at(_run_prev_cell) != dfloor.room_at(cell):
 		return true
@@ -526,20 +519,12 @@ func _arrive(stop_reason: String = "") -> void:
 		if Dir8.is_adjacent(hero.cell, target.cell):
 			_ctx.input.request_action(_ctx.queries.bump_action(target.cell))
 		return
-	# DECISIONS CH20: on a champion door's outside cell, the arrival opens its window (free).
-	if _is_sealed_door(target):
-		if hero.cell == target.champion.outside and _ctx.dialogs != null:
-			_ctx.dialogs.open_champion_door(target.id)
-		return
 	# DECISIONS EN21: next to an encounter's prop, the arrival opens its window (free).
 	if target.encounter != null:
 		if Dir8.is_adjacent(hero.cell, target.cell) and _ctx.dialogs != null:
 			_ctx.dialogs.open_encounter(target.id)
 		return
-	if target.interact == Enums.InteractKind.CHEST or target.interact == Enums.InteractKind.STASH:
-		# The stash chest of an open session is not bumped again (a turn for nothing): its tab shows, free (G20).
-		if _ctx.world_input != null and _ctx.world_input.show_open_stash(target.id, false):
-			return
+	if target.interact == Enums.InteractKind.CHEST:
 		_ctx.input.request_action(InteractAction.new(target.id))
 		return
 	if target.cell != hero.cell:
@@ -669,15 +654,9 @@ func _path_to(goal: Vector2i, beside: bool) -> Array[Vector2i]:
 	return path
 
 
-# What a bump acts on instead of stepping onto it: a living combatant, a chest or the stash chest, a pillar.
+# What a bump acts on instead of stepping onto it: a living combatant, a chest, a pillar.
 static func _blocks(e: Entity) -> bool:
-	return e.is_alive() and (e.is_combatant() or e.blocks_movement or e.interact == Enums.InteractKind.CHEST
-			or e.interact == Enums.InteractKind.STASH)
-
-
-# True for an unopened champion room's door (DECISIONS CH20).
-static func _is_sealed_door(e: Entity) -> bool:
-	return e != null and e.is_alive() and e.champion != null and e.champion.door_id == e.id and not e.champion.opened
+	return e.is_alive() and (e.is_combatant() or e.blocks_movement or e.interact == Enums.InteractKind.CHEST)
 
 
 func _floor() -> DungeonFloor:

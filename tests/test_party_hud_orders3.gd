@@ -36,7 +36,7 @@ func _party_stage() -> PlayStage:
 	profile.level = 4
 	profile.companions.append(CompanionKit.new_record(DB.config.guild.archetype("archetype.guardian"), null, null,
 			"body.human_m", "Brannoc", 3, GUARDIAN))
-	return PlayStage.make(tree, RunFixture.SEED, true, false, false, profile, PackedStringArray([GUARDIAN]))
+	return PlayStage.make(tree, RunFixture.SEED, true, profile, PackedStringArray([GUARDIAN]))
 
 
 func test_the_menu_offers_go_to_and_scout() -> void:

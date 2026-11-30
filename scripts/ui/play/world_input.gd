@@ -12,10 +12,6 @@ extends Node
 ## Goblin and its drawn cell, and the core refuses it ("The Goblin is out of reach.") rather than turning it into a
 ## step (UI_DESIGN 6.8). The mouse and the keyboard reach every action of 6.2 (U1): the context menu of a cell offers
 ## the same verbs as the keys, with their turn cost.
-##
-## During a stash session (G24) every use of the stash chest (e, a move key, a click, the context menu, Travel's
-## arrival) shows the Stash tab for free instead of bumping it again: the bump would cost a turn only to show the tab
-## that opening a window shows for nothing (G20), and the feature chip reads "[E] Show the stash" (wave 5).
 
 ## Addition: the feature chip's status while the direction prompt waits (4.19).
 const PROMPT_TEXT := "Interact: which direction? (Esc cancels)"
@@ -136,8 +132,8 @@ func handle_input(event: InputEvent) -> bool:
 
 ## Proposed: Runs the world meaning of an InputMap action as if its key were pressed (the feature chip, the Wait slot,
 ## context menus); false when it does nothing here. These callers are clicks: [code]&"interact"[/code] acts on the
-## thing the feature chip names (the first chest or stash chest in reach, Hud.feature_for's order) without the
-## keyboard's direction prompt, and a stash opened this way does not take the keyboard (6.1).
+## thing the feature chip names (the first chest in reach, Hud.feature_for's order) without the
+## keyboard's direction prompt.
 func perform(action: StringName) -> bool:
 	if _ctx == null or not _ctx.is_active():
 		return false
@@ -176,8 +172,7 @@ func perform(action: StringName) -> bool:
 
 
 ## Proposed: A left click on [param cell] per 6.5 (Enter in look mode reuses it): the own cell picks up, goes down or
-## asks to leave; an adjacent cell steps, attacks or opens (from the displayed picture; the stash chest of an open
-## session shows its tab for free, [method show_open_stash]); a distant cell, entity or feature travels there and acts
+## asks to leave; an adjacent cell steps, attacks or opens (from the displayed picture); a distant cell, entity or feature travels there and acts
 ## (Shift: travel only). Unexplored or unreachable: "No known path.".
 func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 	if _ctx == null or not _ctx.is_active():
@@ -203,15 +198,6 @@ func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 					_leave()
 				return
 		return
-	# DECISIONS CH20: a click on an unopened champion door opens its window from its outside cell, else walks there first.
-	var door := _ctx.queries.champion_door_at(cell)
-	if door != null:
-		_unpin()
-		if hero.cell == door.champion.outside:
-			_open_champion_door(door.id)
-		elif _ctx.travel != null:
-			_ctx.travel.travel_to(door.champion.outside, door.id, true)
-		return
 	var adjacent := Dir8.is_adjacent(hero.cell, cell)
 	if adjacent:
 		_unpin()
@@ -227,8 +213,6 @@ func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 			return
 		var command := _command_toward(cell)
 		if shift_held and not (command is MoveAction):
-			return
-		if command is InteractAction and show_open_stash((command as InteractAction).target_id, false):
 			return
 		_ctx.input.request_action(command)
 		return
@@ -270,18 +254,6 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 		return out
 	var adjacent := Dir8.is_adjacent(hero.cell, cell) and dfloor.corner_ok(hero.cell, cell)
 	var look_entry := _entry("Look", HINT_FREE, _look_at.bind(cell, top.id if top != null else 0))
-	# UI_DESIGN 26.3: an unopened champion door opens its window from its outside cell; elsewhere it is TOO FAR.
-	var door := _ctx.queries.champion_door_at(cell)
-	if door != null:
-		var in_front := hero.cell == door.champion.outside
-		var door_entry := _entry(RunDialogs.CHAMPION_ACT, RunDialogs.CHAMPION_HINT if in_front else "TOO FAR",
-				_open_champion_door.bind(door.id), true)
-		door_entry["disabled"] = not in_front
-		out.append(door_entry)
-		out.append({"separator": true})
-		out.append(_entry("Look", HINT_FREE, _look_at.bind(cell, door.id)))
-		out.append(_entry("Inspect", HINT_FREE, _inspect.bind(door.id)))
-		return out
 	if top != null and top.is_combatant() and hero.is_hostile_to(top):
 		# UI_DESIGN 24.6: a tameable animal offers taming first (disabled with its short reason), Attack stays the default.
 		if _ctx.queries.tame_offered(top.id):
@@ -325,11 +297,8 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 		out.append(look_entry)
 		out.append(_entry("Inspect", HINT_FREE, _inspect.bind(top.id)))
 		return out
-	if top != null and top.is_alive() and (top.interact == Enums.InteractKind.CHEST
-			or top.interact == Enums.InteractKind.STASH):
-		if adjacent and _is_open_stash(top.id):
-			out.append(_entry(Hud.STASH_SHOW_TEXT, HINT_FREE, _show_stash_row.bind(top.id), true))
-		elif adjacent:
+	if top != null and top.is_alive() and top.interact == Enums.InteractKind.CHEST:
+		if adjacent:
 			out.append(_entry("Open", HINT_TURN, _request.bind(InteractAction.new(top.id)), true))
 		else:
 			out.append(_entry("Travel and open", "", _travel.bind(cell, top.id, true), true))
@@ -444,14 +413,7 @@ func _move_key(dir: Vector2i, key: InputEventKey) -> void:
 	if prop != null:
 		_open_encounter(prop.id)
 		return
-	# DECISIONS CH10, CH20: a bump toward a champion door from its outside cell opens its window (free), never a move.
-	var door := _ctx.queries.champion_door_at(cell)
-	if door != null and hero.cell == door.champion.outside:
-		_open_champion_door(door.id)
-		return
 	var command := _command_toward(cell)
-	if command is InteractAction and show_open_stash((command as InteractAction).target_id, true):
-		return
 	if command is MoveAction and not (key.shift_pressed or key.ctrl_pressed) and _ctx.travel != null:
 		_ctx.travel.walk(dir, InputRouter.move_action_of(key))
 	_ctx.input.mark_key_request()
@@ -472,7 +434,7 @@ func _command_toward(cell: Vector2i) -> Action:
 			plan.skill = basic
 			plan.selections.append(TargetSelection.make(cell, PackedInt32Array([occupant.id])))
 			return UseSkillAction.new(basic, plan)
-		if occupant.interact == Enums.InteractKind.CHEST or occupant.interact == Enums.InteractKind.STASH:
+		if occupant.interact == Enums.InteractKind.CHEST:
 			return InteractAction.new(occupant.id)
 	return MoveAction.new(cell)
 
@@ -642,7 +604,7 @@ func _interact(by_key: bool) -> void:
 		chip.show_status(PROMPT_TEXT)
 
 
-## Addition: what e can use now: the chests and the stash chest on the hero's legal neighbours, the stairs or the exit
+## Addition: what e can use now: the chests on the hero's legal neighbours, the stairs or the exit
 ## door under the hero, as [code]{"cell", "id", "kind"}[/code] in Dir8 order after the own cell.
 func interact_candidates() -> Array[Dictionary]:
 	return _interact_candidates()
@@ -661,42 +623,31 @@ func _interact_candidates() -> Array[Dictionary]:
 		if not dfloor.in_bounds(c) or not dfloor.corner_ok(hero.cell, c):
 			continue
 		for e: Entity in _ctx.queries.perceived_at(c):
-			if e.is_alive() and (e.interact == Enums.InteractKind.CHEST or e.interact == Enums.InteractKind.STASH):
+			if e.is_alive() and e.interact == Enums.InteractKind.CHEST:
 				out.append({"cell": c, "id": e.id, "kind": e.interact})
 				break
 			# DECISIONS EN21: an unused encounter's prop in reach is one more thing e can use (its window).
 			if e.is_alive() and e.encounter != null and not e.encounter.is_used():
 				out.append({"cell": c, "id": e.id, "kind": Enums.InteractKind.ENCOUNTER})
 				break
-			# DECISIONS CH20: the unopened door the hero stands in front of is one more thing e can use (its window).
-			if e.is_alive() and e.champion != null and e.champion.door_id == e.id and not e.champion.opened \
-					and hero.cell == e.champion.outside:
-				out.append({"cell": c, "id": e.id, "kind": Enums.InteractKind.CHAMPION_DOOR})
-				break
 	return out
 
 
-# The candidate a click on the feature chip means: the first chest or stash chest in Dir8 order (the one
+# The candidate a click on the feature chip means: the first chest in Dir8 order (the one
 # Hud.feature_for names), else the first candidate.
 static func _chip_candidate(found: Array[Dictionary]) -> Dictionary:
 	for candidate: Dictionary in found:
 		var kind: int = candidate.get("kind", Enums.InteractKind.NONE)
-		if kind == Enums.InteractKind.CHEST or kind == Enums.InteractKind.STASH:
+		if kind == Enums.InteractKind.CHEST:
 			return candidate
-	# UI_DESIGN 25.3: after a chest and the stash, an encounter's prop (the chip names it next).
+	# UI_DESIGN 25.3: after a chest, an encounter's prop (the chip names it next).
 	for candidate: Dictionary in found:
 		if int(candidate.get("kind", Enums.InteractKind.NONE)) == Enums.InteractKind.ENCOUNTER:
-			return candidate
-	# UI_DESIGN 26.3: last, a champion door.
-	for candidate: Dictionary in found:
-		if int(candidate.get("kind", Enums.InteractKind.NONE)) == Enums.InteractKind.CHAMPION_DOOR:
 			return candidate
 	return found[0]
 
 
-# Uses [param candidate]; [param by_key] marks the request as a key's, so a stash opened by a key takes the keyboard
-# (4.12, 6.1) and one opened by a click does not. The stash chest of an open session is not bumped again: its tab
-# shows, free (show_open_stash).
+# Uses [param candidate]; [param by_key] marks the request as a key's (6.1).
 func _use_candidate(candidate: Dictionary, by_key: bool) -> void:
 	var kind: int = candidate.get("kind", Enums.InteractKind.NONE)
 	match kind:
@@ -706,50 +657,11 @@ func _use_candidate(candidate: Dictionary, by_key: bool) -> void:
 			_leave()
 		Enums.InteractKind.ENCOUNTER:
 			_open_encounter(int(candidate.get("id", 0)))
-		Enums.InteractKind.CHAMPION_DOOR:
-			_open_champion_door(int(candidate.get("id", 0)))
 		_:
 			var target_id := int(candidate.get("id", 0))
-			if show_open_stash(target_id, by_key):
-				return
 			if by_key:
 				_ctx.input.mark_key_request()
 			_ctx.input.request_action(InteractAction.new(target_id))
-
-
-## Addition: when [param target_id] is the stash chest of the open stash session (G24), shows its Stash tab instead of
-## bumping the chest again, and returns true: a bump would cost a turn (the enemies act) only to show the tab once more,
-## while opening a window is free (G20; the feature chip's "[E] Show the stash", 3.4). The Character window opens on
-## the Stash tab or switches to it, taking the keyboard when [param by_key] (6.1). When the replay still owes the
-## session's opening (the simulation is a round ahead, the tab not there yet) it finishes first. Every use of the
-## chest goes through it: e and its direction prompt, a move key, a click, the context menu and Travel's arrival.
-## False otherwise (another target, no session, no windows): the caller bumps as before.
-func show_open_stash(target_id: int, by_key: bool) -> bool:
-	if not _is_open_stash(target_id) or _ctx.windows == null:
-		return false
-	var window := _ctx.windows.character()
-	if window == null:
-		return false
-	if not window.is_stash_available() and _ctx.input != null:
-		_ctx.input.skip_replay(false)
-	if not window.is_stash_available():
-		return false
-	_ctx.windows.open_character(WindowManager.TAB_STASH, by_key)
-	return true
-
-
-# Whether [param target_id] is the living stash chest while the stash session is open.
-func _is_open_stash(target_id: int) -> bool:
-	if _ctx == null or _ctx.run == null or not _ctx.run.stash_open or target_id == 0 or _ctx.run.registry == null:
-		return false
-	var target := _ctx.run.registry.get_entity(target_id)
-	return target != null and target.is_alive() and target.interact == Enums.InteractKind.STASH
-
-
-# The context menu's "Show the stash" row (a click: no keyboard, 6.1); a bump when the session ended meanwhile.
-func _show_stash_row(target_id: int) -> void:
-	if not show_open_stash(target_id, false):
-		_request(InteractAction.new(target_id))
 
 
 # The direction prompt's keys (router priority PROMPT): a direction (or . / Numpad 5 for the own cell) chooses, Esc or
@@ -798,12 +710,6 @@ func _request(action: Action) -> void:
 func _open_encounter(target_id: int) -> void:
 	if _ctx.dialogs != null:
 		_ctx.dialogs.open_encounter(target_id)
-
-
-# DECISIONS CH10: the window of the champion door [param target_id] (RunDialogs.open_champion_door: free).
-func _open_champion_door(target_id: int) -> void:
-	if _ctx.dialogs != null:
-		_ctx.dialogs.open_champion_door(target_id)
 
 
 func _travel(cell: Vector2i, target_id: int, act: bool) -> void:

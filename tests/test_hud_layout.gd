@@ -369,7 +369,7 @@ func test_map_area_elements_follow_the_free_rect() -> void:
 
 
 func test_worst_case_texts_stay_inside_their_rows() -> void:
-	var profile := RunFixture.kit_profile(true)
+	var profile := RunFixture.kit_profile()
 	profile.name = "WWWWWWWWWWWWWWWWWWWW"
 	var fx := RunFixture.make(-2147483648, profile)
 	var world := HudWorld.make(tree, Vector2i(800, 450), true, fx)
@@ -378,7 +378,6 @@ func test_worst_case_texts_stay_inside_their_rows() -> void:
 	var header := world.hud.sidebar().header()
 	var texts := header.texts()
 	assert_eq(texts["name"], "WWWWWWWWWWWWWWWWWWWW")
-	assert_true(texts["ironman"], "the IRONMAN badge")
 	assert_eq(texts["badge"], "RANDOM")
 	assert_eq(texts["mode"], "-2147483648", "the seed fits beside the badge (S7)")
 	for row: Control in header.rows():
@@ -388,8 +387,6 @@ func test_worst_case_texts_stay_inside_their_rows() -> void:
 				continue
 			assert_true(part.position.x + part.size.x <= 132.0 + 0.01, "%s stays in its 132-px row (%s)" % [part.name,
 					part.get_rect()])
-	var badge := header.rows()[1].get_child(1) as Control
-	assert_eq(badge.get_global_rect().size, Vector2(57, 13), "the IRONMAN badge is 57×13")
 	var hero := world.run.player
 	for id: StringName in [&"cond.burn", &"cond.poisoned", &"cond.weakened", &"cond.shield", &"cond.enraged"]:
 		hero.conditions.apply(DB.get_def(id) as ConditionDef, 2)

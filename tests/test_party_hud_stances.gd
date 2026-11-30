@@ -27,7 +27,7 @@ func _party_stage() -> PlayStage:
 			"body.human_m", "Brannoc", 3, GUARDIAN))
 	profile.companions.append(CompanionKit.new_record(guild.archetype("archetype.ranger"), null, null,
 			"body.elf_f", "Maelis", 3, RANGER))
-	return PlayStage.make(tree, RunFixture.SEED, true, false, false, profile, PackedStringArray([GUARDIAN, RANGER]))
+	return PlayStage.make(tree, RunFixture.SEED, true, profile, PackedStringArray([GUARDIAN, RANGER]))
 
 
 func test_tab_cycles_the_stance_in_the_orders_menu() -> void:
@@ -119,7 +119,7 @@ func test_three_members_fill_the_party_block() -> void:
 		profile.companions.append(CompanionKit.new_record(guild.archetype("archetype.guardian"), null, null,
 				"body.human_m", "Member %d" % i, 3, uid))
 		uids.append(uid)
-	_stage = PlayStage.make(tree, RunFixture.SEED, true, false, false, profile, uids)
+	_stage = PlayStage.make(tree, RunFixture.SEED, true, profile, uids)
 	await wait_frames(2)
 	var party := _stage.ctx.hud.sidebar().party()
 	assert_eq(party.frames().size(), 3, "the third slot (GU19)")

@@ -21,7 +21,7 @@ static func stream_name(day_seed: int) -> String:
 	return "%s%d" % [STREAM_PREFIX, day_seed]
 
 
-## The board of [param day_seed] (DailySeed.from_date) for a hero of [param hero_level], from [param guild]'s
+## The board of [param day_seed] (a yyyymmdd date) for a hero of [param hero_level], from [param guild]'s
 ## archetypes, traits and names and the selectable [param bodies]. Each applicant's uid is "<day seed>-<index>".
 ## Addition (milestone 22 step 6, DECISIONS LV28): with [param game]'s gear rules each applicant's kit is of its level's
 ## quality (CompanionKit.set_kit_quality: no draw, so the board's draws are as before).

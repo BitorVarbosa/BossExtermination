@@ -30,7 +30,7 @@ func _party_run(records: Array[CompanionRecord], hero_level: int = 6) -> RunFixt
 	for record: CompanionRecord in records:
 		profile.companions.append(record)
 		uids.append(record.uid)
-	var fx := RunFixture.make(RunFixture.SEED, profile, [], Enums.DungeonKind.RANDOM, false, false)
+	var fx := RunFixture.make(RunFixture.SEED, profile, false)
 	fx.run.selection.party = uids
 	fx.opening = fx.run.start()
 	return fx
@@ -49,7 +49,6 @@ func _arena(width: int, height: int, hero_cell: Vector2i, member_cells: Array[Ve
 	run.registry.clear_except_all(travellers)
 	for e: Entity in travellers:
 		run.current_floor.occupancy.remove(e)
-	run.close_stash()
 	var rows: Array[String] = []
 	for y in height:
 		var row := ""

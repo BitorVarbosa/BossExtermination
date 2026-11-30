@@ -4,8 +4,7 @@ extends Action
 ## - a chest (or the hoard chest) opens: its loot, rolled at spawn (G30), falls on the chest's cell as a pile once the
 ##   chest is gone, so the player sees it glow by its rarity and chooses whether to take it (DECISIONS UL1, the user's
 ##   word of 2026-11-14; it went straight to the bag before, G21's overflow pile aside); its gold goes to the purse at
-##   once (GU2); the player gains its interact_xp; OPEN, then the chest despawns and the pile spawns;
-## - the stash chest opens the stash session (G24, RunSession.open_stash and stash_changed).
+##   once (GU2); the player gains its interact_xp; OPEN, then the chest despawns and the pile spawns.
 ## A pillar or a pile is not interactable, and the stairs and the exit door have DescendAction and
 ## RunSession.request_leave instead (G6, S3), so those are refused with a reason. Unity's chest dropped a pile the
 ## player had to click again and picked its item by registry index (entities spec §2.20, Q5).
@@ -18,8 +17,6 @@ const STAIRS_REASON := "Step onto the stairs to go down."
 const EXIT_REASON := "Step onto the exit to leave the dungeon."
 ## The refusal of a diagonal bump between two wall corners (DECISIONS G13; UI_DESIGN 6.12).
 const CORNER_REASON := "You can't squeeze between the walls."
-## The refusal for anyone but the player bumping the stash chest (the stash is the player's, DECISIONS G24).
-const STASH_REASON := "Only you can open the stash."
 ## The refusal for an actor that cannot act.
 const UNABLE_REASON := "You can't do that now."
 
@@ -32,7 +29,7 @@ func _init(p_target_id: int) -> void:
 	target_id = p_target_id
 
 
-## "" when the target is alive, a chest or (for the player) the stash chest, and on [param actor]'s cell or a
+## "" when the target is alive, a chest, and on [param actor]'s cell or a
 ## neighbouring one (a diagonal neighbour without cutting a corner, G13); else a reason ("The chest is out of
 ## reach."). Pure.
 func validate(run: RunSession, actor: Entity) -> String:
@@ -44,9 +41,6 @@ func validate(run: RunSession, actor: Entity) -> String:
 	match target.interact:
 		Enums.InteractKind.CHEST:
 			pass
-		Enums.InteractKind.STASH:
-			if actor != run.player:
-				return STASH_REASON
 		Enums.InteractKind.STAIRS_DOWN:
 			return STAIRS_REASON
 		Enums.InteractKind.EXIT:
@@ -61,14 +55,11 @@ func validate(run: RunSession, actor: Entity) -> String:
 	return ""
 
 
-## Records the bump (a LUNGE tagged VisualEvent.BUMP_TAG), then opens the chest or the stash.
+## Records the bump (a LUNGE tagged VisualEvent.BUMP_TAG), then opens the chest.
 func execute(run: RunSession, actor: Entity) -> void:
 	var target := _target(run)
 	run.recorder.emit(VisualEvent.bump(actor.id, actor.cell, target.cell, target.id))
-	if target.interact == Enums.InteractKind.STASH:
-		run.open_stash()
-	else:
-		_open_chest(run, actor, target)
+	_open_chest(run, actor, target)
 
 
 # The registered target, or null.
@@ -103,15 +94,11 @@ static func _open_chest(run: RunSession, actor: Entity, chest: Entity) -> void:
 	var loot_line := VisualEvent.log_line("", VisualEvent.TONE_LOOT)
 	run.recorder.emit(loot_line)
 	var contents := ItemPiles.stack_entries(loot)
-	var result := ItemPiles.take_into_bag(run, actor, gold, chest.id, chest_cell) if actor == run.player 			else {"left": gold, "codex": PackedStringArray(), "feats": PackedStringArray()}
+	var result := ItemPiles.take_into_bag(run, actor, gold, chest.id, chest_cell) if actor == run.player 			else {"left": gold}
 	var xp := 0
 	if actor == run.player and run.experience != null and chest.template != null and chest.template.interact_xp > 0:
 		xp = run.experience.grant(chest.template.interact_xp)
 	loot_line.text = _loot_text(chest, contents, xp)
-	for line: String in result.get("codex", PackedStringArray()):
-		run.recorder.emit(VisualEvent.log_line(line, VisualEvent.TONE_LOOT))
-	for line: String in result.get("feats", PackedStringArray()):
-		run.recorder.emit(VisualEvent.log_line(line, VisualEvent.TONE_PROGRESS))
 	run.factory.despawn(chest)
 	var left: Array[ItemStack] = []
 	left.assign(result["left"])

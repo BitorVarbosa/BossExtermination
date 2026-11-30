@@ -201,16 +201,12 @@ func tab_page(bar: Control) -> Array[Control]:
 # --- Rebuilding only what changed (fix/menu-open-stall; ARCHITECTURE §40.9; UI_DESIGN 33.10) -------------------------
 
 
-## Addition: what the screen's rows are built from: the save's revision (SaveManager.revision, which every write
-## moves), the selected character, the menu's day, the screen's size and the content. A screen whose rows read more
+## Addition: what the screen's rows are built from: the screen's size and the content (DD also keyed the save's
+## revision, the selected character and the menu's day, removed with the saves and dailies in BE phase A2). A screen whose rows read more
 ## appends it. The complex screens record it when they rebuild ([method mark_built]) and, shown again while it still
 ## holds ([method is_built]), keep their rows instead of rebuilding them.
 func content_key() -> Array:
-	var day := 0
-	if main_menu != null and main_menu.clock != null:
-		day = DailySeed.from_dict(main_menu.clock.current_date())
-	return [SaveManager.revision(), main_menu.selected_profile_name() if main_menu != null else "", day, size,
-			DB.config.get_instance_id() if DB.config != null else 0]
+	return [size, DB.config.get_instance_id() if DB.config != null else 0]
 
 
 ## Addition: records that the screen's rows now show [method content_key] (the screens' refresh calls it last).

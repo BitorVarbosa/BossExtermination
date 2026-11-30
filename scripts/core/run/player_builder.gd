@@ -104,11 +104,10 @@ static func _configure(hero: Entity, game: GameConfig, profile: PlayerProfile, r
 		hero.stats.mana.refill()
 
 
-## Proposed: writes the bag, the equipment and the learned skills of [param player] into [param profile] (before a
-## commit): [code]profile.bag = inventory.to_records()[/code], [code]profile.equipment = equipment.to_records()
+## Proposed: writes the bag, the equipment and the learned skills of [param player] into [param profile]: [code]profile.bag = inventory.to_records()[/code], [code]profile.equipment = equipment.to_records()
 ## [/code] and the ids of the learned skills in learn order (gear-granted skills come back from the equipment). The
 ## XP, level, points and attributes need no write-back: Experience and SkillPoints change the working copy itself;
-## the prefs and the play record are never touched (SaveService keeps the stored ones).
+## the prefs and the play record are never touched.
 static func sync_to_profile(player: Entity, profile: PlayerProfile) -> void:
 	if player == null or profile == null:
 		return
@@ -127,7 +126,7 @@ static func sync_to_profile(player: Entity, profile: PlayerProfile) -> void:
 
 ## Proposed: grants the kit of [param profile]'s class into a new [param profile] (DECISIONS S2, AT18): equippable
 ## starting items become equipment records in their legal slots, the rest bag records, and the starting skills known
-## skills. Delegates to StartingKit.grant, which SaveManager.create_profile and App.dev_profile already use.
+## skills. Delegates to StartingKit.grant, which App.dev_profile also uses.
 static func grant_starting_kit(profile: PlayerProfile, game: GameConfig) -> void:
 	StartingKit.grant(profile, game)
 

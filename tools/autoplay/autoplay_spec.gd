@@ -21,14 +21,14 @@ const SPEED_NORMAL := &"normal"
 ## run.
 const SPEED_FAST := &"fast"
 
-## The kits: the shipped starting kit; the kit's equipment with an empty bag; the kit plus extra items in the bag and
-## the shared stash (a returning player).
+## The kits: the shipped starting kit; the kit's equipment with an empty bag; the kit plus extra items in the bag (a
+## returning player; BE phase A2 removed the shared stash).
 const KIT_FULL := &"full"
 const KIT_LIGHT := &"light"
 const KIT_VETERAN := &"veteran"
 
 ## The styles (RunPlayBot traits, AutoplayPlayer.configure_bot): goes down to the last floor and leaves there; uses the
-## stash on floor 0 and leaves from it; walks into every fight without healing (the death runs); does chores (gear,
+## floor 0 and leaves from it; walks into every fight without healing (the death runs); does chores (gear,
 ## drops, books) and leaves from floor 1; wanders and never leaves (ends by the round cap: the escape menu's abandon).
 const STYLE_EXPLORER := &"explorer"
 const STYLE_LEAVER := &"leaver"
@@ -41,25 +41,19 @@ const PROFILE_NAME := "Autoplay"
 ## The bag records the veteran kit adds after the starting kit's own (item id, count).
 const VETERAN_BAG: Array = [["it.tomefrost", 1], ["it.bread", 3], ["it.ringstr", 1], ["it.dagger", 1],
 	["it.scrollfrost", 2]]
-## The shared stash records the veteran kit plays with (slot, item id, count).
-const VETERAN_STASH: Array = [[0, "it.heal", 3], [1, "it.amuletvig", 1], [2, "it.wandfire", 1], [5, "it.shield", 1],
-	[9, "it.respec2", 1]]
 
 ## The unspent attribute points a tour's hero starts with.
 const TOUR_POINTS := 2
 
 ## The position in the plan (0-based).
 var index: int = 0
-## The run seed (a daily's is DailySeed.from_date of [member date]).
+## The run seed (a dated run's is the date as yyyymmdd, DD's daily seed).
 var run_seed: int = 0
 ## MODE_API, MODE_KEYS or MODE_MOUSE.
 var mode: StringName = MODE_API
-## A daily run (else random).
-var daily: bool = false
-## A daily's date, "YYYY-MM-DD".
+## A dated run's date, "YYYY-MM-DD" ("" for a random seed): only its seed comes from it (BE phase A2 removed DD's
+## dailies).
 var date: String = ""
-## A daily whose date came from the network (×10 XP).
-var from_network: bool = false
 ## The body id of the hero.
 var body_id: String = "body.human_m"
 ## KIT_FULL, KIT_LIGHT or KIT_VETERAN.
@@ -91,14 +85,12 @@ static func random_run(p_seed: int, p_mode: StringName, p_style: StringName) -> 
 	return spec
 
 
-## A daily run of [param p_date] ("YYYY-MM-DD"), its seed from the date.
-static func daily_run(p_date: String, online: bool, p_mode: StringName, p_style: StringName) -> AutoplaySpec:
+## A run whose seed is [param p_date] ("YYYY-MM-DD") as yyyymmdd (DD's daily seed of that date).
+static func dated_run(p_date: String, p_mode: StringName, p_style: StringName) -> AutoplaySpec:
 	var spec := AutoplaySpec.new()
-	spec.daily = true
 	spec.date = p_date
-	spec.from_network = online
 	var parts := p_date.split("-")
-	spec.run_seed = DailySeed.from_date(int(parts[0]), int(parts[1]), int(parts[2]))
+	spec.run_seed = int(parts[0]) * 10000 + int(parts[1]) * 100 + int(parts[2])
 	spec.mode = p_mode
 	spec.style = p_style
 	return spec
@@ -110,9 +102,7 @@ func copy() -> AutoplaySpec:
 	spec.index = index
 	spec.run_seed = run_seed
 	spec.mode = mode
-	spec.daily = daily
 	spec.date = date
-	spec.from_network = from_network
 	spec.body_id = body_id
 	spec.kit = kit
 	spec.ironman = ironman
@@ -125,11 +115,9 @@ func copy() -> AutoplaySpec:
 	return spec
 
 
-## The run kind as the report prints it: "random" or "daily(2026-10-26 online)".
+## The run kind as the report prints it: "random" or "dated(2026-10-26)".
 func kind_text() -> String:
-	if not daily:
-		return "random"
-	return "daily(%s %s)" % [date, "online" if from_network else "offline"]
+	return "random" if date.is_empty() else "dated(%s)" % date
 
 
 ## One line with every field (a report line can be replayed from it; " tour" ends a tour's).
@@ -141,9 +129,7 @@ func describe() -> String:
 
 ## The selection the dungeon scene starts.
 func selection() -> RunSelection:
-	var kind := Enums.DungeonKind.DAILY if daily else Enums.DungeonKind.RANDOM
-	return RunSelection.make(PROFILE_NAME, DB.config.default_run.id, run_seed, kind, daily and from_network,
-			date if daily else "")
+	return RunSelection.make(PROFILE_NAME, DB.config.default_run.id, run_seed)
 
 
 ## A fresh stored profile for this run: the body, the ironman flag and the kit (the shipped starting kit, its
@@ -167,11 +153,3 @@ func profile() -> PlayerProfile:
 		made.skill_points = TOUR_POINTS
 	return made
 
-
-## The shared stash records the run starts with (the veteran kit's, else none).
-func stash_records() -> Array:
-	var records: Array = []
-	if kit == KIT_VETERAN:
-		for entry: Array in VETERAN_STASH:
-			records.append({"slot": int(entry[0]), "item": str(entry[1]), "count": int(entry[2])})
-	return records

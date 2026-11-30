@@ -7,7 +7,7 @@ extends CharacterTab
 ##
 ## Layout (content-relative, 376×372; 4.9): "WORN" and the bag header on top, the paperdoll columns at x 0 and 140
 ## with the doll between them, the bag grid at (188, 25), the two-line caption at y 221, the stat list at y 257 (one
-## stat a row in two columns, DECISIONS UL21), the stash-mode strip at y 323 during a stash session. The grid follows
+## stat a row in two columns, DECISIONS UL21). The grid follows
 ## the bag only when the window refreshes (ItemGrid.bind(bag, false)), so a round's pickups appear when the replay
 ## shows them (contract 7).
 
@@ -38,8 +38,6 @@ const STRIP_STEP := 15
 const STRIP_ROWS := 4
 ## The x of the stat list's two columns (the second under the bag grid).
 const STRIP_COLUMN_X: Array[int] = [0, 188]
-## The stash-mode strip (during a stash session).
-const STASH_STRIP_RECT := Rect2(0, 323, 376, 21)
 ## The keyboard grid: paperdoll column 0, paperdoll column 1, then bag columns 0-4 (4.9).
 const CURSOR_COLUMNS := 7
 ## The keyboard grid's rows.
@@ -70,8 +68,6 @@ var _caption_title: RichTextLabel
 var _caption_summary: Label
 # The stat list's rows: HP, MP, Attack, Crit, STR, DEX, INT (DECISIONS UL21).
 var _stat_rows: Array[RichTextLabel] = []
-var _stash_strip: PanelContainer
-var _stash_strip_label: Label
 var _cursor: Vector2i = Vector2i(2, 0)
 var _hover_kind: StringName = &""
 var _hover_index: int = -1
@@ -129,9 +125,6 @@ func refresh() -> void:
 		_refresh_paperdoll_slot(slot)
 		# 5.4: a shown tooltip is rebuilt in place (the grid does it for the bag slots).
 		(_paperdoll[slot] as SlotView).refresh_tooltip()
-	_stash_strip.visible = ctx.run.stash_open
-	if _stash_strip.visible:
-		_stash_strip_label.text = stash_strip_text()
 	_update_feedback()
 	_apply_cursor(false)
 
@@ -449,19 +442,6 @@ func _build() -> void:
 		var row := _rich(row_rect)
 		_stat_rows.append(row)
 		add_child(row)
-	_stash_strip = PanelContainer.new()
-	_stash_strip.theme_type_variation = &"StashModeStrip"
-	_stash_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stash_strip.position = STASH_STRIP_RECT.position
-	_stash_strip.size = STASH_STRIP_RECT.size
-	_stash_strip.visible = false
-	_stash_strip_label = Label.new()
-	_stash_strip_label.theme_type_variation = &"MicroBoldLabel"
-	_stash_strip_label.uppercase = true
-	_stash_strip_label.text = stash_strip_text()
-	_stash_strip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stash_strip.add_child(_stash_strip_label)
-	add_child(_stash_strip)
 
 
 ## Addition: the [Sort] button (layout checks).
@@ -490,12 +470,6 @@ func sort_button() -> PixelButton:
 func _align_sort() -> void:
 	_sort_button.size = SORT_SIZE
 	_sort_button.position = Vector2(CONTENT_WIDTH - _sort_button.size.x, 0)
-
-
-## Addition: the stash-mode strip of 4.9 with the live key of next_tab ("Stash open: use the Stash tab (Ctrl+Tab) to
-## move items."; 6.10).
-static func stash_strip_text() -> String:
-	return "Stash open: use the Stash tab (%s) to move items." % DungeonWindow.key_text(&"next_tab", "Ctrl+Tab")
 
 
 func _label(text: String, variation: StringName, rect: Rect2) -> Label:

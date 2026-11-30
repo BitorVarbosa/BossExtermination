@@ -22,8 +22,6 @@ const HINT_BLOCKED := "BLOCKED"
 const HINT_LOOK := "LOOK"
 ## Proposed addition (UI_DESIGN 13.12): the chip over an adjacent guild member (a click swaps places, 1 turn).
 const HINT_SWAP := "SWAP"
-## Addition (UI_DESIGN 26.3): over a champion door (its window opens).
-const HINT_OPEN_DOOR := "OPEN"
 ## Addition (milestone 20 step 6): the chip of an adjacent attack that kills (the KILL cursor alternates with it).
 const HINT_KILL := "ATTACK · KILL"
 ## Addition (milestone 20 step 6; UI_DESIGN 32.7): the click ripple's length in seconds, its first and last radius in
@@ -161,14 +159,6 @@ func hint_for(cell: Vector2i) -> Dictionary:
 				return _hint(result, CellOverlays.HOVER_INTERACT, &"exit", HINT_LEAVE)
 		return result
 	var adjacent := Dir8.is_adjacent(hero.cell, cell)
-	# UI_DESIGN 26.3: an unopened champion door opens its window from its outside cell; elsewhere, the walk there.
-	var door := queries.champion_door_at(cell)
-	if door != null:
-		result["entity"] = door.id
-		if hero.cell == door.champion.outside:
-			return _hint(result, CellOverlays.HOVER_INTERACT, &"interact", HINT_OPEN_DOOR)
-		return _travel_hint(result, door.champion.outside, false, CellOverlays.HOVER_INTERACT, &"interact",
-				HINT_OPEN_DOOR)
 	if not dfloor.is_walkable(cell):
 		# The hover says what the click does (principle 3): beside the hero a click bumps the wall (a logged refusal),
 		# farther away it explains "No known path." (12.2: explored but unreachable).
@@ -192,9 +182,8 @@ func hint_for(cell: Vector2i) -> Dictionary:
 				return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_DIAGONAL)
 			return _hint(result, CellOverlays.HOVER_INTERACT, &"interact", act)
 		return _travel_hint(result, cell, true, CellOverlays.HOVER_INTERACT, &"interact", act)
-	if top != null and top.is_alive() and (top.interact == Enums.InteractKind.CHEST
-			or top.interact == Enums.InteractKind.STASH):
-		var word := "STASH" if top.interact == Enums.InteractKind.STASH else "OPEN"
+	if top != null and top.is_alive() and top.interact == Enums.InteractKind.CHEST:
+		var word := "OPEN"
 		if adjacent:
 			if corner:
 				return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_DIAGONAL)

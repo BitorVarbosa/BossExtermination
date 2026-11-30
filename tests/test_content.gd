@@ -25,9 +25,8 @@ const FOLDERS := {
 	&"EntityKindDef": "entities", &"TerrainDef": "dungeon", &"BiomeDef": "dungeon", &"StructureDef": "dungeon",
 	&"DungeonRunConfig": "config", &"PlayerLoadout": "config", &"BodyDef": "bodies",
 	&"CompanionArchetypeDef": "guild", &"FocusBuildDef": "guild", &"TraitDef": "guild", &"NameTableDef": "guild",
-	&"ContractDef": "contracts", &"MarketNewsDef": "news", &"ArenaDef": "arenas", &"HallRoomDef": "hall",
-	&"PropertyDef": "props", &"SmithRules": "smith", &"LibraryRules": "library",
-	&"FeatDef": "feats", &"FeatRules": "feats", &"StealthRules": "stealth", &"WeekendRules": "weekend",
+	&"ContractDef": "contracts", &"MarketNewsDef": "news",
+	&"PropertyDef": "props", &"SmithRules": "smith", &"StealthRules": "stealth",
 	&"PetRules": "pets", &"PetSpeciesDef": "pets", &"EncounterRules": "encounters", &"EncounterDef": "encounters",
 	&"ChampionRules": "champions", &"ChampionPowerDef": "champions", &"ChampionNameDef": "champions",
 	&"RaceDef": "heroes", &"HeroClassDef": "heroes", &"TrapRules": "traps", &"TrapDef": "traps",
@@ -43,7 +42,7 @@ const EXTRA_FOLDERS := {
 	&"EnemyBehavior": "behaviors", &"SpawnTable": "dungeon", &"BiomeTiles": "dungeon", &"GeneratorConfig": "dungeon",
 	&"GameConfig": "config", &"ProgressionConfig": "config", &"GameRules": "config", &"InventoryLimits": "config",
 	&"RarityPalette": "config", &"LevelCurve": "config", &"GuildConfig": "guild", &"MarketRules": "market",
-	&"ColosseumRules": "colosseum", &"AbyssRules": "abyss", &"HallRules": "hall", &"SoundCue": "cues",
+	&"SoundCue": "cues",
 	&"MusicTrack": "music", &"AmbienceLoop": "ambience",
 	&"BurstDef": "bursts",
 }
@@ -247,21 +246,19 @@ func test_validator_catches_wrong_roles_and_bad_rules() -> void:
 	run.generator.min_room = 0
 	run.stairs_template = DB.get_def(&"prop.exit") as EntityTemplate
 	run.exit_template = DB.get_def(&"prop.stairs") as EntityTemplate
-	run.stash_template = DB.get_def(&"prop.chest") as EntityTemplate
-	run.hoard_template = DB.get_def(&"prop.stash") as EntityTemplate
+	run.hoard_template = DB.get_def(&"prop.stairs") as EntityTemplate
 	run.pile_template = DB.get_def(&"prop.pillar") as EntityTemplate
 	var problems := DB.check(run)
 	_assert_flags(problems, "the stairs template prop.exit must interact as STAIRS_DOWN", "swapped stairs")
 	_assert_flags(problems, "the exit template prop.stairs must interact as EXIT", "swapped exit")
-	_assert_flags(problems, "the stash template prop.chest must interact as STASH", "a loot chest as the stash")
-	_assert_flags(problems, "the hoard template prop.stash must interact as CHEST", "the stash as the hoard")
+	_assert_flags(problems, "the hoard template prop.stairs must interact as CHEST", "the stairs as the hoard")
 	_assert_flags(problems, "the pile template prop.pillar must not block movement (DECISIONS G22)", "a blocking pile")
 	_assert_flags(problems, "the generator size, leaf and room sizes must be positive and the depth not negative",
 		"a zero room size")
 
 	var table := (DB.get_def(&"biome.ruins") as BiomeDef).spawn_table.duplicate() as SpawnTable
-	table.chest_template = DB.get_def(&"prop.stash") as EntityTemplate
-	_assert_flags(DB.check(table), "the chest template prop.stash must interact as CHEST", "the stash as a chest")
+	table.chest_template = DB.get_def(&"prop.stairs") as EntityTemplate
+	_assert_flags(DB.check(table), "the chest template prop.stairs must interact as CHEST", "the stairs as a chest")
 
 	var loadout := PlayerLoadout.new()
 	loadout.display_name = "Wrong kit"
@@ -303,11 +300,12 @@ func test_counts() -> void:
 	assert_eq(counts.get(&"SkillDef", 0), 47, "skills: 13 player-side + 20 bestiary + the Guild's 14 (GU8, GU27)")
 	assert_eq(counts.get(&"ItemDef", 0), 45, "items: 9 starting kit + 33 catalog + 3 bows")
 	assert_eq(counts.get(&"GoldWardPassive", 0), 1, "passives")
-	assert_eq(counts.get(&"EntityKindDef", 0), 45,
-			"kinds: 24 enemies, 7 props, the player, the guild member, the pet, the 4 encounters' props (EN3), the door (CH2),"
+	# BE phase A2 removed the stash chest's prop and the champion room's door.
+	assert_eq(counts.get(&"EntityKindDef", 0), 43,
+			"kinds: 24 enemies, 6 props, the player, the guild member, the pet, the 4 encounters' props (EN3),"
 			+ " the 5 traps (FR11), the boss's burning ground (milestone 22 step 3)")
-	assert_eq(counts.get(&"EntityTemplate", 0), 47,
-			"templates: 24 enemies, 7 props, the player, the guild member, the three pets (PE3), the 4 encounters' props, the door,"
+	assert_eq(counts.get(&"EntityTemplate", 0), 45,
+			"templates: 24 enemies, 6 props, the player, the guild member, the three pets (PE3), the 4 encounters' props,"
 			+ " the 5 traps, the burning ground")
 	assert_eq(counts.get(&"StatBlockDef", 0), 30, "stat blocks: 24 enemies, the player, 5 archetypes")
 	assert_eq(counts.get(&"CompanionArchetypeDef", 0), 5, "archetypes (phases 1 and 3)")
@@ -318,9 +316,7 @@ func test_counts() -> void:
 	assert_eq(counts.get(&"BiomeDef", 0), 4, "biomes: three dungeon biomes and the arena (CO4)")
 	assert_eq(counts.get(&"TerrainDef", 0), 2, "terrains")
 	assert_eq(counts.get(&"StructureDef", 0), 1, "structures")
-	assert_eq(counts.get(&"DungeonRunConfig", 0), 3,
-			"run configs: Basic Ruins, the Colosseum's bout (CO4) and the Abyss (AB3)")
-	assert_eq(counts.get(&"ArenaDef", 0), 4, "arenas (CO4)")
+	assert_eq(counts.get(&"DungeonRunConfig", 0), 1, "run configs: Basic Ruins (BE phase A2 removed the bout's and the Abyss's)")
 	assert_eq(counts.get(&"BodyDef", 0), 10, "bodies: the 3 Unity ids and 7 more DCSS bases")
 	assert_eq(counts.get(&"PlayerLoadout", 0), 1, "loadouts")
 	assert_eq(_enemies().filter(func(e: EntityTemplate) -> bool: return not _is_generated(e)).size(), 24,
@@ -419,10 +415,6 @@ func test_templates_show_their_kinds_text() -> void:
 		assert_not_null(template.kind, "%s has a kind" % template.id)
 		if template.kind != null:
 			assert_eq(template.description, template.kind.description, "%s text" % template.id)
-	var stash := DB.get_def(&"prop.stash") as EntityTemplate
-	assert_true(stash.description.contains("Bump it"), "G24: the stash opens by a bump: %s" % stash.description)
-	assert_true(stash.description.contains("exit door on a first visit"),
-		"G24/S3: stash changes are kept only by a first-visit leave: %s" % stash.description)
 
 
 func test_conditions_have_colours_and_icons() -> void:

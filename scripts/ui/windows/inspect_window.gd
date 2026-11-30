@@ -442,26 +442,10 @@ func _enemy_sections(entity: Entity, run: RunSession) -> void:
 		_lines.add_child(_wrapped(tame, &"AllyLabel"))
 	_section("Reward")
 	_lines.add_child(_wrapped(_reward_text(entity, run), &"BodyLabel"))
-	_bestiary_section(entity, run)
 	var lore := _lore(entity)
 	if not lore.is_empty():
 		_section("Lore")
 		_lines.add_child(_wrapped(lore, &"MutedLabel"))
-
-
-# UI_DESIGN 20.5, DECISIONS BC11: the enemy's page in the save's bestiary, counted on with this run's kills; nothing for
-# a summon (it never counts) or an enemy without a page.
-func _bestiary_section(entity: Entity, run: RunSession) -> void:
-	if entity.is_summon or entity.template == null or run.codex == null:
-		return
-	var rules := run.codex.library_rules()
-	if rules == null or rules.beast(entity.template.id) == null:
-		return
-	var line := LibraryText.inspect_line(run.codex.kills(String(entity.template.id)), rules)
-	_section("Bestiary")
-	var tone: StringName = line["tone"]
-	var variation := &"SuccessLabel" if tone == &"success" else (&"MutedLabel" if tone == &"muted" else &"BodyLabel")
-	_lines.add_child(_wrapped(str(line["text"]), variation))
 
 
 func _reward_text(entity: Entity, run: RunSession) -> String:

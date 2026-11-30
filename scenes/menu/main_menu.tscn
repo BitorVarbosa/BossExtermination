@@ -1,19 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/menu/main_menu.gd" id="1_menu"]
-[ext_resource type="PackedScene" path="res://scenes/menu/home_screen.tscn" id="2_home"]
-[ext_resource type="PackedScene" path="res://scenes/menu/character_select_screen.tscn" id="3_select"]
-[ext_resource type="PackedScene" path="res://scenes/menu/character_create_screen.tscn" id="4_create"]
+[ext_resource type="PackedScene" path="res://scenes/menu/start_screen.tscn" id="2_home"]
 [ext_resource type="PackedScene" path="res://scenes/menu/settings_screen.tscn" id="5_settings"]
 [ext_resource type="PackedScene" path="res://scenes/menu/run_summary_screen.tscn" id="6_summary"]
-[ext_resource type="PackedScene" path="res://scenes/ui/guild/guild_screen.tscn" id="7_guild"]
-[ext_resource type="PackedScene" path="res://scenes/ui/guild/party_select_screen.tscn" id="8_party"]
-[ext_resource type="PackedScene" path="res://scenes/ui/market/market_screen.tscn" id="9_market"]
-[ext_resource type="PackedScene" path="res://scenes/ui/colosseum/colosseum_screen.tscn" id="10_colosseum"]
-[ext_resource type="PackedScene" path="res://scenes/ui/abyss/abyss_screen.tscn" id="11_abyss"]
-[ext_resource type="PackedScene" path="res://scenes/ui/library/library_screen.tscn" id="12_library"]
-[ext_resource type="PackedScene" path="res://scenes/ui/graveyard/graveyard_screen.tscn" id="13_graveyard"]
-[ext_resource type="PackedScene" path="res://scenes/menu/gear_screen.tscn" id="14_gear"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -38,62 +28,12 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="Characters" parent="Screens" instance=ExtResource("3_select")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Create" parent="Screens" instance=ExtResource("4_create")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
 [node name="Settings" parent="Screens" instance=ExtResource("5_settings")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
 [node name="Summary" parent="Screens" instance=ExtResource("6_summary")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Guild" parent="Screens" instance=ExtResource("7_guild")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Party" parent="Screens" instance=ExtResource("8_party")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Market" parent="Screens" instance=ExtResource("9_market")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Colosseum" parent="Screens" instance=ExtResource("10_colosseum")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Abyss" parent="Screens" instance=ExtResource("11_abyss")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Library" parent="Screens" instance=ExtResource("12_library")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Graveyard" parent="Screens" instance=ExtResource("13_graveyard")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="Gear" parent="Screens" instance=ExtResource("14_gear")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

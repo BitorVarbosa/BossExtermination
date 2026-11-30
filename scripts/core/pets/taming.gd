@@ -53,7 +53,7 @@ static func species_of(run: RunSession, e: Entity) -> PetSpeciesDef:
 ## Why [param target] cannot be tamed now (PE4's checks in order); "" when it can.
 static func reason(run: RunSession, target: Entity) -> String:
 	var rules := rules_of(run)
-	if rules == null or run.is_bout() or run.player == null or not run.player.is_alive():
+	if rules == null or run.player == null or not run.player.is_alive():
 		return NOWHERE_REASON
 	# DECISIONS CH21: a champion is never tamed, whatever its kind.
 	if target != null and target.is_champion():
@@ -95,7 +95,7 @@ static func short_reason(run: RunSession, target: Entity) -> String:
 ## with pet rules, no pet of the run's own yet, and room to keep one.
 static func offers(run: RunSession, e: Entity) -> bool:
 	var rules := rules_of(run)
-	return rules != null and not run.is_bout() and species_of(run, e) != null and not e.is_champion() \
+	return rules != null and species_of(run, e) != null and not e.is_champion() \
 			and not (run.party != null and run.party.has_pet()) and PetOps.can_keep(run.profile, rules)
 
 
@@ -141,7 +141,7 @@ static func perform(run: RunSession, target: Entity) -> Entity:
 	var round_index := run.turns.round_index if run.turns != null else 0
 	var record := PetOps.new_record(species, PetOps.name_for(rules, run.profile, round_index),
 			PetOps.uid_for(run.profile, run.selection.run_seed if run.selection != null else 0, round_index),
-			run.selection.date_text if run.selection != null else "", where_text(run))
+			"", where_text(run))
 	var pet := PetBuilder.build(run, record, cell, fraction)
 	if pet == null:
 		return null
@@ -150,11 +150,11 @@ static func perform(run: RunSession, target: Entity) -> Entity:
 	return pet
 
 
-## Where the run is, for a tamed pet's record (PE23): "Basic Ruins, floor 2", "the Abyss, floor 7".
+## Where the run is, for a tamed pet's record (PE23): "Basic Ruins, floor 2".
 static func where_text(run: RunSession) -> String:
 	if run == null:
 		return ""
-	var place := "the Abyss" if run.is_abyss() else (run.config.display_name if run.config != null else "")
+	var place := run.config.display_name if run.config != null else ""
 	return "%s, floor %d" % [place, run.floor_number()]
 
 

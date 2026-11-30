@@ -1,31 +1,12 @@
 extends TestCase
-## The pets' core and save (roadmap milestone 12, slice 1; DECISIONS PE3, PE7, PE8, PE9, PE10, PE14, PE17, PE18,
+## The pets' core (roadmap milestone 12, slice 1; DECISIONS PE3, PE7, PE8, PE9, PE10, PE14, PE17, PE18,
 ## PE22, PE23; ARCHITECTURE §31.2, §31.3, §31.5): the three kinds and their templates as content and the validator;
-## PetRecord round trips; schema version 6 (a version-5 save loads without pets); the meal (the kitchen, the bag,
-## hungry), the payday (the meal taken in its write, the wounded pets at home healed, the last pet), its refusals;
-## releasing; the run end's pet report; names, uids and PetProgress.
-
-## The save fixtures (a loaded service over a memory store, the fixed clock).
-const Fixtures := preload("res://tests/test_save_fixtures.gd")
-
-var _store: MemoryFileStore
-var _service: SaveService
-
-
-func after_each() -> void:
-	_service = null
-	_store = null
-
+## PetRecord round trips; the meal (the bag, hungry), the payday (the meal taken, the wounded pets at home healed, the
+## last pet), its refusals; releasing; names, uids and PetProgress. BE phase A2 removed DD's save (its schema, the
+## payroll's write, the run end's record) and the guild hall's kitchen.
 
 func _rules() -> PetRules:
 	return DB.config.pets
-
-
-func _stored(profile: PlayerProfile) -> void:
-	_store = MemoryFileStore.new()
-	_service = Fixtures.service(_store)
-	_service.def_resolver = DB.get_def
-	assert_eq(_service.create_profile(profile), "")
 
 
 # A level-9 profile named Aria without food in the bag, keeping [param pets] pets (Nibbles the rat first).
@@ -59,12 +40,6 @@ func _bread_count(profile: PlayerProfile) -> int:
 		if str(entry.get("item", "")) == "it.bread":
 			total += int(entry.get("count", 0))
 	return total
-
-
-func _pay(pet_uid: String, who: String = "Aria") -> String:
-	var game := DB.config
-	return _service.pay_payroll(who, PackedStringArray(), game.guild, 25, 50, game.hall,
-			game.progression.level_curve, pet_uid, _rules())
 
 
 # --- the content ---------------------------------------------------------------------------------------------------
@@ -151,131 +126,64 @@ func test_a_pet_record_round_trips_and_never_fails() -> void:
 	assert_eq(odd.record, PetRecord.default_record())
 
 
-func test_a_version_5_save_loads_without_pets_and_is_written_as_6() -> void:
-	assert_true(SaveDocument.CURRENT_VERSION >= 6, "version 6 added the pets (PE14)")
-	var data := {"version": 5, "profiles": [{"name": "Ana", "level": 3}], "stash": [], "unknown_stash": []}
-	var migrated := SaveDocument.migrate(data.duplicate(true))
-	assert_eq(migrated["version"], SaveDocument.CURRENT_VERSION, "migrated through 6 to the current version")
-	var ana: Dictionary = migrated["profiles"][0]
-	assert_eq([ana["name"], ana["level"], ana.has("pets"), ana.has("pet_last")], ["Ana", 3, false, false],
-			"no pets added (version 10 adds only its attribute keys, DECISIONS AT21)")
-	var doc := SaveDocument.from_dict(data)
-	assert_true(doc.profiles[0].pets.is_empty())
-	assert_eq(doc.profiles[0].pet_last, "")
-	var plain := doc.to_dict()["profiles"][0] as Dictionary
-	assert_false(plain.has("pets"), "no pets, no key")
-	assert_false(plain.has("pet_last"))
-	doc.profiles[0].pets.append(PetOps.new_record(_rules().species[1], "Flit", "pet-7-3", "2026-11-27",
-			"the Abyss, floor 7"))
-	doc.profiles[0].pet_last = "pet-7-3"
-	var again := SaveDocument.from_dict(doc.to_dict())
-	assert_eq(again.version, SaveDocument.CURRENT_VERSION)
-	assert_eq(again.profiles[0].pets.size(), 1)
-	assert_eq(again.profiles[0].pet("pet-7-3").name, "Flit")
-	assert_eq(again.profiles[0].pet_last, "pet-7-3")
-	assert_eq(doc.duplicate_deep().profiles[0].pets[0].to_dict(), doc.profiles[0].pets[0].to_dict())
-	var keys := (doc.to_dict()["profiles"][0] as Dictionary).keys()
-	assert_eq(keys.find("pet_last"), keys.find("unknown") - 1, "just before unknown")
-	assert_eq(keys.find("pets"), keys.find("pet_last") - 1)
-
-
 # --- the meal and the payday ---------------------------------------------------------------------------------------
 
 
 func test_the_meal_comes_from_the_kitchen_else_the_bag_else_none() -> void:
 	var profile := _aria()
-	var hall := DB.config.hall
-	assert_eq(PetOps.meal_source(profile, _rules(), hall), &"", "no bread, no kitchen: hungry")
-	assert_eq(PetOps.come_reason(profile, "pet-1-0", _rules(), hall), "Nibbles is hungry: carry a Stale Bread.")
-	assert_true(PetOps.ready_pets(profile, _rules(), hall).is_empty())
+	assert_eq(PetOps.meal_source(profile, _rules()), &"", "no bread, no kitchen: hungry")
+	assert_eq(PetOps.come_reason(profile, "pet-1-0", _rules()), "Nibbles is hungry: carry a Stale Bread.")
+	assert_true(PetOps.ready_pets(profile, _rules()).is_empty())
 	_give_bread(profile, 7, 2)
 	_give_bread(profile, 4, 1)
 	assert_eq(PetOps.food_slot(profile, _rules()), 4, "the first stack in bag order")
-	assert_eq(PetOps.meal_source(profile, _rules(), hall), PetOps.MEAL_BAG)
-	assert_eq(PetOps.come_reason(profile, "pet-1-0", _rules(), hall), "")
-	profile.hall = {"room.kitchen": "2026-11-20"}
-	_clear_food(profile)
-	assert_eq(PetOps.meal_source(profile, _rules(), hall), PetOps.MEAL_KITCHEN, "the kitchen feeds it (PE8)")
+	assert_eq(PetOps.meal_source(profile, _rules()), PetOps.MEAL_BAG)
+	assert_eq(PetOps.come_reason(profile, "pet-1-0", _rules()), "")
 	profile.pets[0].state = PetRecord.WOUNDED
-	assert_eq(PetOps.come_reason(profile, "pet-1-0", _rules(), hall), "Nibbles is wounded: it sits out this run.")
-	assert_eq(PetOps.come_reason(profile, "pet-9", _rules(), hall), PetOps.UNKNOWN_REASON)
+	assert_eq(PetOps.come_reason(profile, "pet-1-0", _rules()), "Nibbles is wounded: it sits out this run.")
+	assert_eq(PetOps.come_reason(profile, "pet-9", _rules()), PetOps.UNKNOWN_REASON)
 
 
 func test_the_payday_takes_one_bread_heals_the_pets_at_home_and_sets_the_last_pet() -> void:
 	var profile := _aria(3)
 	_give_bread(profile, 5, 2)
 	profile.pets[2].state = PetRecord.WOUNDED
-	_stored(profile)
-	assert_eq(_pay("pet-1-0"), "")
-	var stored := _service.get_profile("Aria")
-	assert_eq(_bread_count(stored), 1, "one Stale Bread eaten, written")
-	assert_eq(stored.pet_last, "pet-1-0")
-	assert_false(stored.pet("pet-1-2").is_wounded(), "the wounded adder sat the run out at home (PE10)")
-	assert_eq(_pay("pet-1-1"), "")
-	stored = _service.get_profile("Aria")
-	assert_eq(_bread_count(stored), 0, "the emptied stack leaves the bag")
-	assert_eq(stored.pet_last, "pet-1-1")
-	assert_eq(_pay("pet-1-0"), "Nibbles is hungry: carry a Stale Bread.", "refused, nothing written")
-	assert_eq(_service.get_profile("Aria").pet_last, "pet-1-1")
-	assert_eq(_pay(""), "", "a run without a pet")
-	assert_eq(_service.get_profile("Aria").pet_last, "", "no pet came")
-
-
-func test_the_kitchen_feeds_the_pet_for_nothing() -> void:
-	var profile := _aria()
-	profile.hall = {"room.kitchen": "2026-11-20"}
-	_give_bread(profile, 2, 3)
-	_stored(profile)
-	assert_eq(_pay("pet-1-0"), "")
-	assert_eq(_bread_count(_service.get_profile("Aria")), 3, "nothing left the bag")
+	assert_eq(PetOps.payday(profile, "pet-1-0", _rules())["reason"], "")
+	assert_eq(_bread_count(profile), 1, "one Stale Bread eaten")
+	assert_eq(profile.pet_last, "pet-1-0")
+	assert_false(profile.pet("pet-1-2").is_wounded(), "the wounded adder sat the run out at home (PE10)")
+	assert_eq(PetOps.payday(profile, "pet-1-1", _rules())["reason"], "")
+	assert_eq(_bread_count(profile), 0, "the emptied stack leaves the bag")
+	assert_eq(profile.pet_last, "pet-1-1")
+	assert_eq(PetOps.payday(profile, "pet-1-0", _rules())["reason"], "Nibbles is hungry: carry a Stale Bread.",
+			"refused, nothing changed")
+	assert_eq(profile.pet_last, "pet-1-1")
+	assert_eq(PetOps.payday(profile, "", _rules())["reason"], "", "a run without a pet")
+	assert_eq(profile.pet_last, "", "no pet came")
 
 
 func test_a_wounded_pet_cannot_come_and_a_payday_without_pet_rules_keeps_it() -> void:
 	var profile := _aria()
 	_give_bread(profile, 2, 1)
 	profile.pets[0].state = PetRecord.WOUNDED
-	_stored(profile)
-	assert_eq(_pay("pet-1-0"), "Nibbles is wounded: it sits out this run.")
-	var game := DB.config
-	assert_eq(_service.pay_payroll("Aria", PackedStringArray(), game.guild, 25, 50, game.hall, null, ""), "",
-			"no pet rules: nothing to do")
-	assert_true(_service.get_profile("Aria").pet("pet-1-0").is_wounded(), "PE16: the pets are kept untouched")
-	assert_eq(_service.pay_payroll("Aria", PackedStringArray(), game.guild, 25, 50, game.hall, null, "pet-1-0"),
-			PetOps.UNKNOWN_REASON)
+	assert_eq(PetOps.payday(profile, "pet-1-0", _rules())["reason"], "Nibbles is wounded: it sits out this run.")
+	assert_eq(PetOps.payday(profile, "", null)["reason"], "", "no pet rules: nothing to do")
+	assert_true(profile.pet("pet-1-0").is_wounded(), "PE16: the pets are kept untouched")
+	assert_eq(PetOps.payday(profile, "pet-9", _rules())["reason"], PetOps.UNKNOWN_REASON)
 
 
-# --- releasing and the run end -------------------------------------------------------------------------------------
+# --- releasing ----------------------------------------------------------------------------------------------------
 
 
 func test_releasing_a_pet_is_final_and_clears_the_last_pet() -> void:
 	var profile := _aria(2)
 	profile.pet_last = "pet-1-0"
-	_stored(profile)
-	assert_eq(_service.release_pet("Aria", "pet-1-0"), "")
-	var stored := _service.get_profile("Aria")
-	assert_eq(stored.pets.size(), 1)
-	assert_null(stored.pet("pet-1-0"))
-	assert_eq(stored.pet_last, "")
-	assert_eq(_service.release_pet("Aria", "pet-1-0"), PetOps.UNKNOWN_REASON)
+	assert_eq(PetOps.release(profile, "pet-1-0"), "")
+	assert_eq(profile.pets.size(), 1)
+	assert_null(profile.pet("pet-1-0"))
+	assert_eq(profile.pet_last, "")
+	assert_eq(PetOps.release(profile, "pet-1-0"), PetOps.UNKNOWN_REASON)
 	assert_eq(PetOps.RELEASED_LINE % "Nibbles", "Nibbles is free.")
-
-
-func test_the_run_end_counts_the_run_wounds_a_fallen_pet_and_drops_a_dead_one() -> void:
-	var profile := _aria(2)
-	profile.pet_last = "pet-1-1"
-	_stored(profile)
-	assert_eq(_service.record_party("Aria", {"pet": {"uid": "pet-1-0", "fell": true, "died": false}}), "")
-	var stored := _service.get_profile("Aria")
-	var nibbles := stored.pet("pet-1-0")
-	assert_eq(nibbles.record["runs"], 1)
-	assert_eq(nibbles.record["falls"], 1)
-	assert_true(nibbles.is_wounded())
-	assert_eq(_service.record_party("Aria", {"pet": {"uid": "pet-1-1", "fell": false, "died": true}}), "")
-	stored = _service.get_profile("Aria")
-	assert_null(stored.pet("pet-1-1"), "an ironman pet's death takes it off the pets")
-	assert_eq(stored.pet_last, "")
-	assert_eq(_service.record_party("Aria", {"pet": {"uid": "pet-x", "fell": true, "died": false}}), "",
-			"a pet the save does not keep is skipped")
 
 
 # --- names, uids and levels ----------------------------------------------------------------------------------------

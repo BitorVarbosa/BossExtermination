@@ -154,55 +154,10 @@ func test_the_slot_shows_the_quality_s_numeral() -> void:
 	slot.free()
 
 
-func test_the_market_says_what_a_hero_can_t_wear() -> void:
-	var profile := PlayerProfile.create("Bo", "body.human_m", false, "")
-	profile.level = 1
-	var fine := _forged(&"it.longsword", 1)
-	assert_eq(MarketText.wear_note(fine, profile, DB.config), "LV 10")
-	assert_eq(MarketText.cant_wear_line(fine, profile, DB.config), "Can't wear: Requires level 10")
-	profile.level = 10
-	assert_eq(MarketText.wear_note(fine, profile, DB.config), "STR 15", "then the attribute")
-	assert_eq(MarketText.wear_note(_item(&"it.shortsword"), profile, DB.config), "", "nothing to say")
-	var tile := GoodsTile.new()
-	var good := MarketGood.new()
-	good.item = fine
-	good.price = 99
-	good.quality = 1
-	tile.show_good(good, DB.config, false, 0, false, "LV 10")
-	assert_true(tile.texts().has("LV 10"), str(tile.texts()))
-	assert_true(tile.texts().has("Fine Long Sword"), "the name carries its quality")
-	tile.free()
-
-
-func test_the_smith_shows_its_percent() -> void:
-	var sword := _forged(&"it.longsword", 5, [], 3)
-	var offer := SmithOps.quote(sword, DB.config.smith)
-	var rows := MarketText.quote_lines(sword, offer, DB.config.smith, null)
-	assert_eq(rows[0][0], "+3 » +4")
-	assert_eq(rows[0][1], "Attack 61.6 » 63.8 (+4%)")
-	var now := MarketText.smith_now_lines(sword, DB.config.smith)
-	assert_eq(now[0]["text"], "+55 Attack", "the base's line at the quality")
-
-
 func test_the_member_sheet_measures_and_refuses_by_name() -> void:
 	var guild := DB.config.guild
 	var member := CompanionKit.new_record(guild.archetype("archetype.guardian"), null, null, "body.human_m",
 		"Brannoc", 5, "m1")
-	var wearer := GuildScreen.member_wearer(member)
-	assert_eq([wearer["level"], wearer["name"]], [5, "Brannoc"])
+	# BE phase A2 removed the Guild's member sheet (GuildScreen, GearStrip): the roster's rule stays.
 	var sword := _forged(&"it.longsword", 2)
-	assert_eq(ItemTooltips.cant_equip(sword, null, wearer), "Brannoc requires level 20.")
 	assert_eq(RosterOps.member_need(member, sword, DB.config), "Brannoc requires level 20.")
-	var strip := GearStrip.new()
-	strip.wearer = wearer
-	assert_eq(strip.wearer["name"], "Brannoc")
-	strip.free()
-
-
-func test_the_items_book_lists_the_qualities() -> void:
-	var line := LibraryText.qualities_line(_item(&"it.longsword"))
-	assert_eq(line, "Qualities: Basic 1 · Fine 10 · Superior 20 · Masterwork 30 · Exalted 40 · Mythic 50 · Ancient 60"
-		+ " · Primal 70 · Celestial 80 · Divine 90")
-	assert_eq(LibraryText.qualities_line(_item(&"it.heal")), "", "not gear: none")
-	var lines := LibraryText.item_lines(_item(&"it.longsword"))
-	assert_eq(str(lines[lines.size() - 1]["text"]), line, "the book's page ends with it")

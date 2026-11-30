@@ -12,7 +12,7 @@ extends RefCounted
 
 ## Proposed: [method bump_hint] for a bump that attacks a hostile.
 const HINT_ATTACK := &"attack"
-## Proposed: [method bump_hint] for a bump that opens a chest or the stash chest.
+## Proposed: [method bump_hint] for a bump that opens a chest.
 const HINT_INTERACT := &"interact"
 ## Proposed: [method bump_hint] for a step.
 const HINT_MOVE := &"move"
@@ -79,7 +79,7 @@ func dispose() -> void:
 
 
 ## What moving or clicking toward the adjacent [param cell] does: a basic attack on a hostile combatant (an
-## UseSkillAction naming it, so it is refused if it moved), an InteractAction on a chest or the stash chest, else a
+## UseSkillAction naming it, so it is refused if it moved), an InteractAction on a chest, else a
 ## MoveAction (onto a free cell, a pile, the stairs or the exit door). A wall, a corner or a neutral blocker still
 ## gives the MoveAction: submitting it returns the reason the log shows ("There is a wall in the way.", "You can't
 ## squeeze between the walls.", "Something is in the way."; UI_DESIGN 6.12), and a diagonal attack across a wall
@@ -272,7 +272,7 @@ func predict_heal(skill: SkillDef, target_id: int) -> int:
 
 
 ## The topmost entity of [param cell] the player perceives, or null: a living combatant, then a living blocker or
-## interactable (a chest, a pillar, the stash chest), then an item pile, then the stairs or the exit door, then a
+## interactable (a chest, a pillar), then an item pile, then the stairs or the exit door, then a
 ## corpse, then anything else; within a rank the latest arrival. On a visible cell everything counts; on an explored
 ## one only what the player has seen and remembers (everything but living movers and living combatants, G15).
 func entity_at(cell: Vector2i) -> Entity:
@@ -549,7 +549,7 @@ func equip_preview(stack_uid: int, slot: int = -1) -> Array[Dictionary]:
 
 ## Proposed (ARCHITECTURE §16, UI_DESIGN 4.18): the loot the player has seen on the current floor and would leave by
 ## going down: [code]{"piles": int, "chests": int, "items": int}[/code], the living item piles and unopened chests
-## (the hoard included, not the stash chest) whose Entity.seen is set, and the number of items in those piles. Never
+## (the hoard included) whose Entity.seen is set, and the number of items in those piles. Never
 ## counts what the player has not seen.
 func loot_left() -> Dictionary:
 	var piles := 0
@@ -694,7 +694,7 @@ func wait_party_reason() -> String:
 
 ## Proposed addition (UI_DESIGN 6.9: ">" and "<" travel from afar; 4.12, 4.18): the first living entity of the current
 ## floor (registration order) whose interact kind is [param kind] and that the player has seen ([member Entity.seen]):
-## the stairs, the exit door, the stash chest or a chest; null when none has been seen, so nothing unexplored leaks
+## the stairs, the exit door or a chest; null when none has been seen, so nothing unexplored leaks
 ## ([constant STAIRS_UNKNOWN_REASON]).
 func known_interactable(kind: Enums.InteractKind) -> Entity:
 	var dfloor := _floor()
@@ -786,29 +786,6 @@ func encounter_near() -> Entity:
 	return Encounters.near(_run)
 
 
-## Addition (DECISIONS CH10; ARCHITECTURE §33.5): the unopened champion door on [param cell] of the current floor, or
-## null. A bump into it stays a refused move (bump_action), so the UI asks this first.
-func champion_door_at(cell: Vector2i) -> Entity:
-	var dfloor := _floor()
-	if dfloor == null:
-		return null
-	for e: Entity in dfloor.occupancy.at(cell):
-		if e.is_alive() and e.champion != null and e.champion.door_id == e.id and not e.champion.opened:
-			return e
-	return null
-
-
-## Addition (UI_DESIGN 26.2, 26.3): the window's and the tooltip's data for the door [param target_id]
-## (Champions.view); empty for an entity that is no champion room's door.
-func champion_view(target_id: int) -> Dictionary:
-	return Champions.view(_run, _entity(target_id))
-
-
-## Addition (DECISIONS CH20): the door [e] opens: the unopened door whose outside cell the hero stands on, or null.
-func champion_near() -> Entity:
-	return Champions.near(_run)
-
-
 # The display name of the run pet [param pet]'s kind ("Giant Rat").
 func _pet_species_name(pet: Entity) -> String:
 	var rules := Taming.rules_of(_run)
@@ -851,11 +828,11 @@ func _member_at(dfloor: DungeonFloor, cell: Vector2i) -> Entity:
 	return null
 
 
-# The first living chest or stash chest on [param cell]: what a bump opens (the stairs and the exit door are stepped
+# The first living chest on [param cell]: what a bump opens (the stairs and the exit door are stepped
 # onto instead).
 static func _bump_interactable_at(dfloor: DungeonFloor, cell: Vector2i) -> Entity:
 	for e: Entity in dfloor.occupancy.at(cell):
-		if e.is_alive() and (e.interact == Enums.InteractKind.CHEST or e.interact == Enums.InteractKind.STASH):
+		if e.is_alive() and e.interact == Enums.InteractKind.CHEST:
 			return e
 	return null
 
@@ -885,8 +862,7 @@ static func _hidden_out_of_view(e: Entity) -> bool:
 static func _display_rank(e: Entity) -> int:
 	if e.is_combatant():
 		return 0
-	if e.is_alive() and (e.blocks_movement or e.interact == Enums.InteractKind.CHEST \
-			or e.interact == Enums.InteractKind.STASH):
+	if e.is_alive() and (e.blocks_movement or e.interact == Enums.InteractKind.CHEST):
 		return 1
 	if e.is_pile():
 		return 2

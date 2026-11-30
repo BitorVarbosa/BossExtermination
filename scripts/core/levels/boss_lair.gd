@@ -22,8 +22,7 @@ extends RefCounted
 ## entrance) comes as the party steps through the gate. Room 0 is the safe room (G29: the spawn's), room 1 the arena;
 ## the corridor is no room.
 
-## The floor's size: the Colosseum arena's width (ArenaLayout.WIDTH) and its 15 rows, plus the corridor and the safe
-## room.
+## The floor's size: DD's Colosseum arena's width (19) and its 15 rows, plus the corridor and the safe room.
 const WIDTH := 19
 const HEIGHT := 24
 ## The arena's interior (17 × 13, as a Colosseum arena's sand inside its walls).

@@ -374,8 +374,7 @@ func test_appendix_b7_on_a_real_round() -> void:
 func test_real_runs_compile_every_event_exactly_once_in_sequence() -> void:
 	# Milestone 22 step 1 played this on the level-free rules (RunFixture.level_free); step 2's bands (floor 1 at levels
 	# 1 to 5, DECISIONS LV7) give it back the shipped ones, on the port's floors.
-	_fx = RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, true,
-			RunFixture.port_game())
+	_fx = RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game())
 	var batches: Array[VisualBatch] = [_fx.opening]
 	for _i in 200:
 		if _fx.run.ended:

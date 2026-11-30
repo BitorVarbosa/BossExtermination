@@ -84,7 +84,7 @@ const VALUE_BAND := "value"
 ## The band that measures an item by its spell's mana cost (a tome's, a wand's, a curio's; CU57).
 const SPELL_BAND := "spell"
 ## The pools the bases join (step 4, CU17, CU61): the loose chest (the biomes', the shrine's), the hoard chest and the
-## Market's goods. The Library's items book reads the two chests (LibraryRules.loot_sources).
+## Market's goods.
 const CHEST_POOL := "res://data/entities/prop_chest.tres"
 const HOARD_POOL := "res://data/entities/prop_hoard.tres"
 const GOODS_POOL := "res://data/market/market_rules.tres"

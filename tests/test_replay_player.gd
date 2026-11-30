@@ -44,8 +44,7 @@ func after_each() -> void:
 func test_event_played_follows_the_recorded_order() -> void:
 	# Milestone 22 step 1 played this on the level-free rules (RunFixture.level_free); step 2's bands (floor 1 at levels
 	# 1 to 5, DECISIONS LV7) give it back the shipped ones, on the port's floors.
-	_setup(RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, true,
-			RunFixture.port_game()))
+	_setup(RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game()))
 	var expected: Array[VisualEvent] = _fx.opening.flattened()
 	_player.play(_fx.opening)
 	var rounds := 0
@@ -74,7 +73,7 @@ func test_event_played_follows_the_recorded_order() -> void:
 
 
 func test_after_200_bot_rounds_every_view_sits_on_its_cell() -> void:
-	_setup(RunFixture.make(RunFixture.SEED, null, [], Enums.DungeonKind.RANDOM, false, true, RunFixture.port_game()))
+	_setup(RunFixture.make(RunFixture.SEED, null, true, RunFixture.port_game()))
 	# Milestone 16's deeper tables (DECISIONS CU67) can kill the bot early: a sturdy hero plays its 200 rounds.
 	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(1000.0))
 	_fx.run.player.stats.hp.refill()

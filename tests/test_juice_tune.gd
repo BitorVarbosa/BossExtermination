@@ -4,7 +4,7 @@ extends TestCase
 ## - a view that never flashed reads no flash (EntityView's test reads refused a material whose amount was never set);
 ## - the Master bus has a limiter under full scale (a busy Fast round reached -0.4 dBFS at Master 80 %, so it would
 ##   clip at Master 100 %);
-## - the Abyss whispers on its landing floors (5, 10...), not the floor after (the replay passed the 0-based index);
+## - (BE phase A2 removed the Abyss and its whisper on its landing floors);
 ## - a plain hit on the hero does not shake the screen, a swarm's hits and a crit do, and an enemy's area spell that
 ##   hits the hero stays at 2 px (the trauma amounts tuned down: four Goblin hits piled it to 0.97, 4 px);
 ## - the new audio defaults (Effects 70 %, Interface 50 %, Music 80 %) and the busy cues' cooldowns.
@@ -60,36 +60,6 @@ func test_the_master_bus_has_a_limiter_under_full_scale() -> void:
 		assert_eq(limiter.pre_gain_db, 0.0, "and adds no gain")
 	var effects := AudioServer.get_bus_index(&"Effects")
 	assert_true(AudioServer.get_bus_effect(effects, 0) is AudioEffectHardLimiter, "Effects keeps its own limiter")
-
-
-func test_the_abyss_whispers_on_its_landing_floors() -> void:
-	_stage = PlayStage.make_abyss(tree, 81723)
-	await wait_frames(1)
-	var rules := _stage.run.game.abyss
-	var heard: Array[int] = []
-	var listener := func(cue: StringName) -> void:
-		if cue == ReplayCues.ABYSS_WHISPER:
-			heard.append(_stage.run.floor_number())
-	Audio.cue_played.connect(listener)
-	var replay := _stage.ctx.replay
-	replay.set_animation_speed(Settings.ANIMATION_NORMAL)
-	var landings: Array[int] = []
-	for _i in 6:
-		_stage.run.recorder.begin_round()
-		_stage.run.descend()
-		if rules.is_landing(_stage.run.floor_number()):
-			landings.append(_stage.run.floor_number())
-		# The batch as RunSession.submit hands it on: it ends on the new floor (its 0-based index).
-		var batch := _stage.run.recorder.take_batch()
-		batch.floor_index = _stage.run.floor_index
-		replay.play(batch)
-		for _step in 400:
-			_stage.advance(0.02)
-			if not replay.is_busy() and replay.pending_batches() == 0:
-				break
-	Audio.cue_played.disconnect(listener)
-	assert_eq(landings, [5] as Array[int], "floors 2 to 7 hold one landing, floor 5")
-	assert_eq(heard, landings, "the whisper plays on the landing floor itself, once")
 
 
 func test_a_plain_hit_does_not_shake_but_a_swarm_and_a_crit_do() -> void:

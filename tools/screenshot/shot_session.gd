@@ -2,18 +2,14 @@ extends RefCounted
 ## The per-state toolbox of the screenshot tool (tools/screenshot.tscn, M17), handed to every state function.
 ##
 ## Why it exists: each capture must start from the same world and leave nothing behind, whatever ran before it (so
-## "--states=a" and "--states=all" give the same picture of a). [method begin] reinstalls the fixture's memory save
-## and clears App's run state; [method end] frees what the state built, resets the Overlay, releases held keys and
+## "--states=a" and "--states=all" give the same picture of a). [method begin] clears App's run state (BE phase A2:
+## no save to reinstall); [method end] frees what the state built, resets the Overlay, releases held keys and
 ## restores the settings the state changed. In between, the state builds its picture through [method dungeon],
 ## [method open_menu] and the real input helpers of ShotUtil, and may set [member blink_period] (the blink cycle the
 ## capture waits for) and [method note] what a reviewer should know.
-## Addition (milestone 18 step 4): [method open_menu] holds the menu hall still (MenuHall.set_still), as Reduce
-## flashing does, so the main menu's captures compare pixel for pixel between runs; a state that shows the hall's
-## motion sets [member hall_moving] first.
 
 const ShotUtil := preload("res://tools/screenshot/shot_util.gd")
 const ShotFixture := preload("res://tools/screenshot/shot_fixture.gd")
-const ShotClock := preload("res://tools/screenshot/shot_clock.gd")
 const ShotDungeon := preload("res://tools/screenshot/shot_dungeon.gd")
 ## The main menu scene.
 const MENU_PATH := "res://scenes/menu/main_menu.tscn"
@@ -35,13 +31,6 @@ var blink_period: float = 1.0
 var failure: String = ""
 ## The selections the menu asked to start (a menu never leaves the tool).
 var started: Array[RunSelection] = []
-## The menu clock of the last [method open_menu].
-var clock: ShotClock = null
-## The memory store behind SaveManager (the fixture's save).
-var store: MemoryFileStore = null
-## Addition (milestone 18 step 4): whether [method open_menu] lets the menu hall move (its torch flicker, breath and
-## dust differ from run to run); false holds it still.
-var hall_moving: bool = false
 ## Addition (milestone 20 step 3): where the captures go (--out), the canvas and the UI factor of the window, for the
 ## states that save frame strips of their own (FeelStates).
 var out_dir: String = ""
@@ -57,16 +46,13 @@ func _init(scene_tree: SceneTree, stage_node: Node) -> void:
 	stage = stage_node
 
 
-## Starts state [param id]: a fresh fixture save, no run selection or result in App, no notices.
+## Starts state [param id]: no run selection or result in App, no notices.
 func begin(id: StringName) -> void:
 	state_id = id
 	notes = PackedStringArray()
 	blink_period = 1.0
 	failure = ""
 	started.clear()
-	clock = null
-	hall_moving = false
-	store = ShotFixture.install()
 	App.last_result = null
 	App.selection = null
 	App.take_notices()
@@ -111,7 +97,7 @@ func note(text: String) -> void:
 	notes.append(text)
 
 
-## Starts the fixture's daily in the real dungeon scene at replay [param speed] (0 = Instant); null on failure
+## Starts the fixture's run in the real dungeon scene at replay [param speed] (0 = Instant); null on failure
 ## ([member failure] says why). Addition (the Colosseum, slice 4): [param selection] starts another run (a bout).
 func dungeon(speed: float = 0.0, selection: RunSelection = null) -> ShotDungeon:
 	var stage_run := ShotDungeon.new()
@@ -122,26 +108,21 @@ func dungeon(speed: float = 0.0, selection: RunSelection = null) -> ShotDungeon:
 	return stage_run
 
 
-## Opens the real main menu with the fixed clock (App.last_result decides whether the summary shows first) and waits
+## Opens the real main menu (App.last_result decides whether the summary shows first) and waits
 ## for its fades.
 func open_menu() -> MainMenu:
 	var packed := load(MENU_PATH) as PackedScene
 	var menu := packed.instantiate() as MainMenu
-	clock = ShotClock.new()
-	menu.clock = clock
 	menu.run_starter = func(selection: RunSelection) -> void: started.append(selection)
 	menu.quit_handler = func() -> void: pass
 	menu.folder_opener = func(_folder: String) -> void: pass
 	stage.add_child(menu)
-	var home := menu.screen_node(MainMenu.SCREEN_HOME) as HomeScreen
-	if home != null and home.hall() != null and not hall_moving:
-		home.hall().set_still(true)
 	await ShotUtil.seconds(tree, 0.45)
 	return menu
 
 
-## The result of the hero leaving the daily by the exit door on a first visit (the real flow: the leave key, the
-## leave dialog's Enter, the commit into the fixture's save, the fade); the fixture is reinstalled afterwards. Null
+## The result of the hero leaving the run by the exit door (the real flow: the leave key, the leave dialog's Enter,
+## the fade). Null
 ## when the run did not end that way ([member failure] says why).
 func leave_result() -> RunResult:
 	var run_stage := await dungeon(0.0)
@@ -161,12 +142,10 @@ func leave_result() -> RunResult:
 		return null
 	var result := run_stage.results[0]
 	_free_stage()
-	store = ShotFixture.install()
 	return result
 
 
-## The result of the hero dying on the daily (a Goblin beside a 1-HP hero; waits until it strikes); the fixture is
-## reinstalled afterwards. Null when the run did not end that way.
+## The result of the hero dying on the run (a Goblin beside a 1-HP hero; waits until it strikes). Null when the run did not end that way.
 func death_result() -> RunResult:
 	var run_stage := await dungeon(0.0)
 	if run_stage == null:
@@ -183,7 +162,6 @@ func death_result() -> RunResult:
 		return null
 	var result := run_stage.results[0]
 	_free_stage()
-	store = ShotFixture.install()
 	return result
 
 

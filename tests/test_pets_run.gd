@@ -49,8 +49,7 @@ func _profile(ironman: bool = false, with_pet: bool = true, pet_level: int = 1, 
 
 # A started run of [param profile] with the party [param uids] and the pet [param pet_uid].
 func _run_with(uids: PackedStringArray, pet_uid: String, profile: PlayerProfile = null) -> RunFixture:
-	var fx := RunFixture.make(RunFixture.SEED, profile if profile != null else _profile(), [], Enums.DungeonKind.RANDOM,
-			false, false)
+	var fx := RunFixture.make(RunFixture.SEED, profile if profile != null else _profile(), false)
 	fx.run.selection.party = uids
 	fx.run.selection.pet = pet_uid
 	fx.opening = fx.run.start()
@@ -70,7 +69,6 @@ func _arena(width: int, height: int, hero_cell: Vector2i, party_cells: Array[Vec
 	run.registry.clear_except_all(travellers)
 	for e: Entity in travellers:
 		run.current_floor.occupancy.remove(e)
-	run.close_stash()
 	var rows: Array[String] = []
 	for y in height:
 		var row := ""
@@ -217,9 +215,6 @@ func test_a_pet_runs_home_hurt_and_is_wounded_at_the_end() -> void:
 	assert_false(_fx.run.party.fallen.has(NIBBLES), "not a guild member's fall")
 	assert_true(_log_lines(_fx.run.recorder.take_batch()).has("Nibbles runs home, hurt."))
 	_fx.run.abandon()
-	var outcome: Dictionary = _fx.sink.party_records[0]["outcome"]
-	assert_eq(outcome["pet"], {"uid": NIBBLES, "fell": true, "died": false})
-	assert_eq(PackedStringArray(outcome["party"]), PackedStringArray([GUARDIAN]))
 	var line := _fx.results[0].pet
 	assert_true(bool(line["fell"]))
 	assert_false(bool(line["tamed"]))
@@ -324,9 +319,8 @@ func test_a_tamed_pet_is_kept_at_a_saved_leave() -> void:
 	_fx.teleport_player(exit_door.cell)
 	assert_eq(run.request_leave(), "")
 	assert_true(run.confirm_leave().ok)
-	var committed := _fx.sink.last_committed_profile()
-	assert_eq(committed.pets.size(), 1, "the tamed rat joins the pets (PE5)")
-	var kept := committed.pets[0]
+	# BE phase A2: no commit writes the pets; the run's pet record is the kept one.
+	var kept := run.party.pet_record
 	assert_eq(kept.name, "Nibbles")
 	assert_eq(kept.species_id, "pet.rat")
 	assert_true(kept.xp > 0 or kept.level > 1, "with the leave XP's share")
@@ -339,13 +333,12 @@ func test_a_tamed_pet_is_lost_without_a_saved_leave() -> void:
 	var rat := _taming_arena()
 	assert_true(_fx.submit(TameAction.new(rat.id)).accepted)
 	_fx.run.abandon()
-	assert_true(_fx.sink.last_committed_profile() == null or _fx.sink.last_committed_profile().pets.is_empty())
 	var line := _fx.results[0].pet
 	assert_true(bool(line["tamed"]))
 	assert_false(bool(line["kept"]), "PE5: an abandon keeps nothing")
 
 
-func test_the_chosen_pet_s_progress_is_committed_at_a_saved_leave() -> void:
+func test_the_chosen_pet_s_progress_is_granted_at_a_leave() -> void:
 	# Milestone 22 step 6 (DECISIONS LV28): up to its owner's level, so the hero is level 5.
 	var owner := _profile()
 	owner.level = 5
@@ -355,21 +348,17 @@ func test_the_chosen_pet_s_progress_is_committed_at_a_saved_leave() -> void:
 	_fx.teleport_player(exit_door.cell)
 	assert_eq(run.request_leave(), "")
 	assert_true(run.confirm_leave().ok)
-	var committed := _fx.sink.last_committed_profile()
 	# Milestone 22 step 2 (DECISIONS LV12, LV13): the members' leave XP is the random run band's.
 	var base := FloorBands.leave_xp(run.band(0), DB.config.levels, DB.config.progression.leave_xp)
 	var share := PetProgress.gain_for(MemberProgress.gain_for(base, run.experience.multiplier), _rules())
-	assert_eq(committed.pet(NIBBLES).xp, share, "half the members' leave XP, in the commit")
-	assert_eq(run.party.pet_record.xp, share, "and in the run after it")
-	var outcome: Dictionary = _fx.sink.party_records[0]["outcome"]
-	assert_eq(outcome["pet"], {"uid": NIBBLES, "fell": false, "died": false}, "the run counts for the pet")
+	assert_eq(run.party.pet_record.xp, share, "half the members' leave XP")
 
 
 func test_a_run_with_a_pet_keeps_every_round_consistent() -> void:
 	for run_seed: int in [RunFixture.SEED, 993]:
 		# Milestone 22 step 1 played this on the level-free rules (RunFixture.level_free); step 2's bands (floor 1 at
 		# levels 1 to 5, DECISIONS LV7) give it back the shipped ones.
-		_fx = RunFixture.make(run_seed, _profile(), [], Enums.DungeonKind.RANDOM, false, false)
+		_fx = RunFixture.make(run_seed, _profile(), false)
 		_fx.run.selection.party = PackedStringArray([GUARDIAN])
 		_fx.run.selection.pet = NIBBLES
 		_fx.opening = _fx.run.start()

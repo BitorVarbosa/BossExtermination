@@ -2,8 +2,8 @@ extends TestCase
 ## Levels and ranks on screen, milestone 22 step 1 (UI_DESIGN 34.1, 34.2; DECISIONS LV6; ARCHITECTURE §41.6): the
 ## LevelBadge (its variations by tone, "Lv ??" and its skull), the enemy tooltip (the badge on the title row, the rank
 ## first in the subtitle, "Far beyond you."), the In-view rows (the badge after the name, the name clipped first, the
-## BOSS chip), the target card (its badge and "Level gap -20%"), Inspect (the level row and the gap's line), the
-## champion door's numbers and the bestiary's range, rank and numbers. The real dungeon scene (PlayStage).
+## BOSS chip), the target card (its badge and "Level gap -20%"), Inspect (the level row and the gap's line). BE
+## phase A2 removed the champion door's numbers and the bestiary. The real dungeon scene (PlayStage).
 
 const HERO := Vector2i(3, 3)
 
@@ -207,36 +207,3 @@ func test_inspect_shows_the_level_row_and_the_gap_s_effect() -> void:
 	var reward := lines[lines.find("Reward") + 1]
 	assert_true(reward.contains("%d XP" % Levels.kill_xp(10, Enums.Rank.STRONG, 5, DB.config.levels)), reward)
 
-
-# --- the champion door and the bestiary ----------------------------------------------------------------------------
-
-
-func test_the_door_s_numbers_give_the_threat_way_to_the_level() -> void:
-	var leveled := {"level": 17, "rank": Enums.Rank.STRONG, "powers": [{}, {}], "hp": 296, "hit": 22, "threat": 7}
-	assert_eq(ChampionDoorWindow.numbers_text(leveled), "STRONG · 2 POWERS · HP 296 · HITS FOR 22")
-	leveled["rank"] = Enums.Rank.STANDARD
-	leveled["powers"] = [{}]
-	assert_eq(ChampionDoorWindow.numbers_text(leveled), "1 POWER · HP 296 · HITS FOR 22")
-	assert_eq(ChampionDoorWindow.numbers_text({"hp": 72, "hit": 11, "threat": 7}), "HP 72 · HITS FOR 11 · THREAT 7",
-			"without levels: as before")
-
-
-func test_the_bestiary_reads_the_range_rank_and_numbers_at_its_ends() -> void:
-	var hydra := DB.get_def(&"enemy.five_headed_hydra") as EntityTemplate
-	var rules := DB.config.levels
-	assert_eq(LibraryText.beast_levels(hydra), "Lv 40–44")
-	assert_eq(LibraryText.beast_rank(hydra), "Elite")
-	assert_eq(LibraryText.beast_rank(DB.get_def(&"enemy.goblin") as EntityTemplate), "", "standard: no rank")
-	assert_eq(LibraryText.beast_tone(hydra, 42, rules), Enums.GapTone.EVEN, "42 is its middle")
-	assert_eq(LibraryText.beast_tone(hydra, 30, rules), Enums.GapTone.UNKNOWN)
-	assert_eq(LibraryText.beast_tone(hydra, 0, rules), Enums.GapTone.EVEN, "no hero")
-	var low := MonsterLevels.health_at(hydra, 40, DB.config)
-	var high := MonsterLevels.health_at(hydra, 44, DB.config)
-	assert_eq(LibraryText.beast_health_text(hydra), "Max Health %d–%d" % [low, high])
-	assert_eq(low, Levels.health_for(40, Enums.Rank.ELITE, MonsterLevels.health_shape(hydra, rules), rules, DB.config))
-	var reward := LibraryText.beast_reward(hydra)
-	assert_true(reward.begins_with("%d–%d XP" % [Levels.kill_xp(40, Enums.Rank.ELITE, 0, rules),
-			Levels.kill_xp(44, Enums.Rank.ELITE, 0, rules)]), reward)
-	var attacks := LibraryText.beast_attacks(hydra)
-	assert_false(attacks.is_empty())
-	assert_true(attacks[0].contains("–"), "a damage range: %s" % attacks[0])

@@ -78,10 +78,12 @@ func test_each_table_holds_its_word_s_families_and_weighs_the_shares() -> void:
 		kinds.append(template)
 		rows[template.id] = true
 	var candidates: Array[EntityTemplate] = []
-	for template: EntityTemplate in DB.config.library.beasts:
+	# BE phase A2: the port's kinds in the bestiary's order, frozen in tables_spawns.gd when the Library went.
+	for path: String in Spawns.PORT_KINDS:
+		var template := load(path) as EntityTemplate
 		if not rows.has(template.id):
 			candidates.append(template)
-	assert_eq(candidates.size(), 24, "the port's kinds lead the bestiary")
+	assert_eq(candidates.size(), 24, "the port's kinds lead the tables")
 	candidates.append_array(kinds)
 	for word: String in Spawns.BIOME_TABLES:
 		if word in Spawns.PORT_WORDS:
@@ -109,11 +111,12 @@ func test_no_window_is_empty_where_a_biome_is_drawn() -> void:
 	var problems := PackedStringArray()
 	var drawn := Spawns.appearances(problems)
 	assert_eq(problems.size(), 0)
-	var checked := 0
 	for word: String in drawn:
 		var seen: Dictionary = drawn[word]
-		var asked := Spawns.windows_for(DB.config.default_run, DB.config.abyss, bool(seen["dungeon"]),
-			int(seen["abyss_from"]))
+		# BE phase A2: a word in no dungeon list is a boss theme's biome (DD's Abyss's deep biomes): drawn by its lair.
+		if not bool(seen["dungeon"]):
+			continue
+		var asked := Spawns.windows_for(DB.config.default_run, true)
 		# Milestone 22 step 2 (DECISIONS LV7, LV9, CU6 as amended): the dungeon run's caps retired with its bands, so a
 		# biome drawn only in dungeon runs is asked for no window: its bands are checked instead (FloorBands.covers,
 		# tests/test_levels_ladder.gd).
@@ -129,33 +132,10 @@ func test_no_window_is_empty_where_a_biome_is_drawn() -> void:
 		for window: Vector2i in asked:
 			var hit := false
 			for entry: SpawnEntry in table.enemies:
-				var threat := AbyssDepth.threat_of(entry.template)
+				var threat := entry.template.xp_reward
 				hit = hit or (threat >= window.x and threat <= window.y)
 			assert_true(hit, "the %s table holds a kind of threat %d to %d" % [word, window.x, window.y])
-			checked += 1
-	assert_true(checked > 300, "the windows were checked (%d)" % checked)
-	var deep := Spawns.windows_for(DB.config.default_run, DB.config.abyss, false, 26)
-	assert_eq(deep[0], Vector2i(DB.config.abyss.depth(26).min_threat, DB.config.abyss.depth(26).max_threat),
-		"an Abyss entry is asked from its own floor")
-	assert_eq(deep[-1].x, 81, "and until the floor stops rising")
 
-
-func test_the_deep_biomes_are_the_abyss_s_alone_and_start_deep() -> void:
-	var problems := PackedStringArray()
-	var deep := 0
-	for row: Dictionary in Reader.read("biomes.tsv", problems):
-		var in_dungeon := not Reader.cell(row, "dungeon").is_empty() or not Reader.cell(row, "rooms").is_empty()
-		var in_abyss := not Reader.cell(row, "abyss").is_empty() or not Reader.cell(row, "abyss_rooms").is_empty()
-		assert_true(in_dungeon or in_abyss, "%s is drawn somewhere" % Reader.cell(row, "id"))
-		var from := Reader.cell(row, "min_floor")
-		if not from.is_empty():
-			assert_true(in_abyss and int(from) > Spawns.DUNGEON_FLOORS, "%s starts below the dungeon's floors"
-				% Reader.cell(row, "id"))
-		if not in_dungeon:
-			deep += 1
-			assert_true(int(from) > Spawns.DUNGEON_FLOORS, "%s, the Abyss's alone, starts deep"
-				% Reader.cell(row, "id"))
-	assert_true(deep >= 6, "the deep biomes: the Tomb, the Depths, the four Hells, Pandemonium, Zot, the Abyss")
 
 
 func test_fitting_keeps_the_order_and_the_whole_list_when_every_entry_fits() -> void:
@@ -196,53 +176,6 @@ func test_an_entry_waits_for_its_floor() -> void:
 			DungeonAiWorld.teardown(run)
 	assert_true(rooms_stamped > 0, "the ossuary stamps rooms from floor 3")
 
-
-## DECISIONS CU72: an Abyss descent draws its default biome a stretch: the first five floors on "biome" (as before),
-## each later stretch on its own "biome.s<n>"; the floors of a stretch share it.
-# Amended (milestone 22 step 6, DECISIONS LV9, LV26): CU72's biome a stretch holds without level rules; with them each
-# Abyss floor draws its own among those covering its band, as a daily's floor does (the second half).
-func test_an_abyss_descent_draws_a_default_biome_a_stretch() -> void:
-	var rules := DB.config.abyss
-	var config := rules.run_config
-	var changed := 0
-	var no_levels := RunFixture.level_free()
-	for s: int in 8:
-		var picks: Array[BiomeDef] = []
-		for f: int in [1, 5, 6, 10, 11, 16]:
-			var run := DungeonAiWorld.make_build_run(7300 + s, config)
-			run.game = no_levels
-			run.selection = RunSelection.make_abyss("Tester", 7300 + s, rules)
-			var dfloor := FloorBuilder.build(run, f - 1)
-			var expected := Weighted.pick_entry(run.seeds.stretch_biome_stream(rules.stretch_of(f)),
-					BiomeEntry.fitting(config.biomes, f)) as BiomeEntry
-			assert_eq(dfloor.biomes[0], expected.biome, "seed %d floor %d: its stretch's draw" % [s, f])
-			if f == 1:
-				var first := Weighted.pick_entry(run.seeds.stream(SeedService.BIOME),
-						BiomeEntry.fitting(config.biomes, 1)) as BiomeEntry
-				assert_eq(dfloor.biomes[0], first.biome, "the first stretch draws on \"biome\" as before")
-			picks.append(dfloor.biomes[0])
-			DungeonAiWorld.teardown(run)
-		assert_eq(picks[0], picks[1], "seed %d: floors 1 and 5 share the first stretch's biome" % s)
-		assert_eq(picks[2], picks[3], "seed %d: floors 6 and 10 share the second's" % s)
-		changed += int(picks[2] != picks[0]) + int(picks[4] != picks[2])
-	assert_true(changed > 4, "the stretches change biome (%d of 16)" % changed)
-	assert_eq(SeedService.stretch_biome_name(1), "biome")
-	assert_eq(SeedService.stretch_biome_name(3), "biome.s3")
-	# With level rules: floors 1 to 9 draw a biome covering their band (the weekend's ladder); floor 9, a boss floor, is
-	# its boss's lair, laid in its theme's biome (DECISIONS BL2, BL3).
-	for s: int in 4:
-		for f: int in range(1, 10):
-			var run := DungeonAiWorld.make_build_run(7400 + s, config)
-			run.selection = RunSelection.make_abyss("Tester", 7400 + s, rules)
-			var dfloor := FloorBuilder.build(run, f - 1)
-			var band := FloorBands.abyss_band(DB.config, f)
-			if dfloor.boss != null:
-				assert_true(BossLair.is_lair(dfloor), "seed %d floor %d: the boss's lair" % [s, f])
-				assert_eq(dfloor.biomes[0], dfloor.boss.theme.biome, "seed %d floor %d: its theme's biome" % [s, f])
-			else:
-				assert_true(FloorBands.covers(dfloor.biomes[0].spawn_table, band), "seed %d floor %d: %s covers %s"
-						% [s, f, dfloor.biomes[0].id, band])
-			DungeonAiWorld.teardown(run)
 
 
 func test_the_biome_never_moves_the_terrain() -> void:
