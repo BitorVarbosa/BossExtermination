@@ -1,8 +1,8 @@
 extends TestCase
 ## Gear on screen (roadmap milestone 22, step 4; UI_DESIGN 34.7, 34.11, 34.12; ARCHITECTURE §41.6): the item tooltip's
 ## quality numeral, its Scaling, requirement, CAN'T EQUIP and LEGENDARY rows and its properties at the item's quality,
-## the slot's numeral, the Market's tile note and Can't-wear line, the Smith's percent row, the member sheet's
-## measure and refusal, and the items book's qualities row.
+## the slot's numeral, the Market's tile note and Can't-wear line, the Smith's percent row and the items book's
+## qualities row (BE phase A3 removed the guild member sheet's measure and refusal).
 
 var _fx: CombatFixture
 
@@ -152,12 +152,3 @@ func test_the_slot_shows_the_quality_s_numeral() -> void:
 	slot.clear_item()
 	assert_eq(slot.quality, 0)
 	slot.free()
-
-
-func test_the_member_sheet_measures_and_refuses_by_name() -> void:
-	var guild := DB.config.guild
-	var member := CompanionKit.new_record(guild.archetype("archetype.guardian"), null, null, "body.human_m",
-		"Brannoc", 5, "m1")
-	# BE phase A2 removed the Guild's member sheet (GuildScreen, GearStrip): the roster's rule stays.
-	var sword := _forged(&"it.longsword", 2)
-	assert_eq(RosterOps.member_need(member, sword, DB.config), "Brannoc requires level 20.")

@@ -21,7 +21,6 @@ exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
 clutter = 0.06
 layout = 1
-traps = 2
 id = &"biome.hive"
 display_name = "The Hive"
 description = "Waxen combs dripping with honey, guarded by giant bees and ants."

@@ -161,7 +161,7 @@ func _process(_delta: float) -> void:
 	var tab := &""
 	if window != null and window.is_open():
 		tab = window.current_tab()
-	set_open(COMMAND_BAG, tab == WindowManager.TAB_BAG or tab == WindowManager.TAB_STASH)
+	set_open(COMMAND_BAG, tab == WindowManager.TAB_BAG)
 	set_open(COMMAND_STATS, tab == WindowManager.TAB_STATS)
 	set_open(COMMAND_SKILLS, tab == WindowManager.TAB_SKILLS)
 	set_open(COMMAND_MAP, _ctx.windows.is_map_open())

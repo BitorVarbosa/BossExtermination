@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="ConditionDef" format=3]
+; BE phase A3: inert. DD's HiddenConditionEffect (enemies lost track of a Hidden party member) went with the party and
+; stealth; the plain ConditionEffect only keeps the content valid until B1 replaces DD's content (GDD §18.4).
 
 [ext_resource type="Script" path="res://scripts/core/conditions/effects/condition_effect.gd" id="1_hcond"]
 [ext_resource type="Texture2D" path="res://assets/dcss/gui/invocations/dithmenos_shadow_form.png" id="2_hicon"]
 [ext_resource type="Script" path="res://scripts/core/defs/condition_def.gd" id="3_hdef"]
-[ext_resource type="Script" path="res://scripts/core/party/hidden_condition_effect.gd" id="4_hidden"]
 
 [sub_resource type="Resource" id="Resource_hidden"]
-script = ExtResource("4_hidden")
+script = ExtResource("1_hcond")
 
 [resource]
 script = ExtResource("3_hdef")
@@ -17,5 +18,5 @@ is_harmful = false
 state = "hidden"
 id = &"cond.hidden"
 display_name = "Hidden"
-description = "Slipped into the shadows: enemies lose track of it."
+description = "Slipped into the shadows."
 icon = ExtResource("2_hicon")

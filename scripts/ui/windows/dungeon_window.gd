@@ -17,8 +17,7 @@ const DIRECTIONS := {
 ## The non-movement borrowed actions a window reads (6.1), matched exactly.
 const WINDOW_ACTIONS: Array[StringName] = [&"confirm", &"item_menu", &"slot_drop", &"slot_split", &"list_sort",
 	&"step_back", &"next_tab", &"prev_tab", &"cycle_target", &"cycle_target_back", &"assign_1", &"assign_2",
-	&"assign_3", &"assign_4", &"assign_5", &"assign_6", &"assign_7", &"assign_8", &"assign_9",
-	&"prev_member", &"next_member"]
+	&"assign_3", &"assign_4", &"assign_5", &"assign_6", &"assign_7", &"assign_8", &"assign_9"]
 ## Addition: the short footer names of keys whose readable names are long (UI_DESIGN 4.10 "BKSP RESET", 4.14 "PGUP").
 const SHORT_KEY_NAMES := {"BACKSPACE": "BKSP", "PAGE UP": "PGUP", "PAGE DOWN": "PGDN"}
 ## Addition: how far a slot's tooltip may reach into the window's side chrome (its 2-px border and 8-px margin) when

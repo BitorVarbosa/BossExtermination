@@ -4,6 +4,7 @@ extends RefCounted
 ## [e] opens beside an encounter's prop, built on the Overlay's dialogs (4.25: the grace, Esc, focus) from
 ## RunQueries.encounter_view. Opening it is free; its act validates first, shows a refusal inline and keeps the window
 ## open, else closes it and submits the EncounterAction (one turn). The view never changes the run itself.
+## BE phase A3 removed the prisoner's and the blood altar's windows with those encounters.
 
 ## Emitted once when the window's dialog closes (by an act, Leave or Esc).
 signal closed
@@ -15,20 +16,11 @@ const WIDTH_COMPACT := 376
 ## The story's line limit at 800×450.
 const COMPACT_STORY_LINES := 3
 ## The section headers by kind.
-const HEADERS := {
-	Enums.EncounterKind.PRISONER: "THE PRISONER", Enums.EncounterKind.MERCHANT: "WARES",
-	Enums.EncounterKind.FOUNTAIN: "THE WATER", Enums.EncounterKind.ALTAR: "THE OFFERING",
-}
-## The prisoner's promise line.
-const PRISONER_NOTE := "WAITS AMONG YOUR APPLICANTS AT A SAVED LEAVE · GRATEFUL: WAGE -25 %"
+const HEADERS := {Enums.EncounterKind.MERCHANT: "WARES", Enums.EncounterKind.FOUNTAIN: "THE WATER"}
 ## The fountain's gift.
 const FOUNTAIN_HEAL := "Restores your health and mana in full."
 ## The fountain's price.
 const FOUNTAIN_CURSE := "Then: Cursed, -2 Attack until the run ends. A cleanse lifts it."
-## The altar's price: the HP.
-const ALTAR_COST := "Costs %d HP"
-## The altar's share line: the percent, the max HP, the hero's HP.
-const ALTAR_SHARE := " · %d %% of your %d HP. You have %d."
 ## The merchant's purse header.
 const PURSE_TEXT := "YOU CARRY %d GOLD"
 ## The Leave button's id (Esc).
@@ -103,7 +95,7 @@ func close() -> void:
 
 # The dialog's spec: the tile and title, the story, the offer as extra content, Leave and the act (or a Buy a ware).
 func _spec() -> DialogSpec:
-	var kind: int = _view.get("kind", Enums.EncounterKind.PRISONER)
+	var kind: int = _view.get("kind", Enums.EncounterKind.FOUNTAIN)
 	var spec := DialogSpec.new(str(_view.get("title", "")))
 	spec.width = WIDTH_COMPACT if _compact() else WIDTH
 	var prop := _run.registry.get_entity(target_id) if _run.registry != null else null
@@ -127,15 +119,10 @@ func _spec() -> DialogSpec:
 	return spec
 
 
-## The act button's words for [param view] (UI_DESIGN 25.1): "Free Garrick", "Drink", "Offer 12 HP".
+## The act button's words for [param view] (UI_DESIGN 25.1): "Drink", else "Buy".
 static func act_text(view: Dictionary) -> String:
-	match int(view.get("kind", -1)):
-		Enums.EncounterKind.PRISONER:
-			return "Free %s" % str(view.get("name", ""))
-		Enums.EncounterKind.FOUNTAIN:
-			return "Drink"
-		Enums.EncounterKind.ALTAR:
-			return "Offer %d HP" % int(view.get("hp_price", 0))
+	if int(view.get("kind", -1)) == Enums.EncounterKind.FOUNTAIN:
+		return "Drink"
 	return "Buy"
 
 
@@ -154,10 +141,6 @@ func _content(kind: int) -> Control:
 	header.add_child(title)
 	column.add_child(header)
 	match kind:
-		Enums.EncounterKind.PRISONER:
-			column.add_child(_label("%s · %s · %s" % [str(_view.get("name", "")), str(_view.get("archetype", "")),
-					str(_view.get("body", ""))], &"BodyLabel"))
-			column.add_child(_label(PRISONER_NOTE, &"MicroLabel", true))
 		Enums.EncounterKind.MERCHANT:
 			header.add_child(_label(PURSE_TEXT % int(_view.get("purse", 0)), &"GoldLabel"))
 			var rows: Array = _view.get("rows", [])
@@ -171,18 +154,10 @@ func _content(kind: int) -> Control:
 						roundi(hero.stats.mana.maximum())], &"MutedLabel"))
 			column.add_child(_label(FOUNTAIN_HEAL, &"SuccessLabel", true))
 			column.add_child(_label(FOUNTAIN_CURSE, &"WarningLabel", true))
-		Enums.EncounterKind.ALTAR:
-			var rows: Array = _view.get("rows", [])
-			if not rows.is_empty():
-				var def: ItemDef = (rows[0] as Dictionary).get("def")
-				if def != null:
-					header.add_child(_label(Enums.Rarity.keys()[def.rarity].to_upper(), &"MicroLabel"))
-				column.add_child(_ware_row(rows[0], 0, false))
-			column.add_child(_altar_line())
 	return column
 
 
-# One ware (or the altar's offer): its icon, its name in its rarity's colour over its category and properties, and the
+# One ware: its icon, its name in its rarity's colour over its category and properties, and the
 # merchant's price or SOLD.
 func _ware_row(row: Dictionary, index: int, priced: bool) -> Control:
 	var panel := PanelContainer.new()
@@ -228,21 +203,6 @@ static func ware_line(def: ItemDef) -> String:
 	for entry: Dictionary in ItemForge.property_lines(def):
 		parts.append(str(entry.get("text", "")))
 	return " · ".join(parts).to_upper()
-
-
-# The altar's price line: "Costs 12 HP" in danger, then the share and what the hero has, muted.
-func _altar_line() -> Control:
-	var line := HBoxContainer.new()
-	line.theme_type_variation = &"GapRow"
-	var price := int(_view.get("hp_price", 0))
-	line.add_child(_label(ALTAR_COST % price, &"DangerLabel"))
-	var hero := _run.player
-	if hero != null and hero.stats != null:
-		var prop := _run.registry.get_entity(target_id)
-		var percent := prop.encounter.hp_percent if prop != null and prop.encounter != null else 0
-		line.add_child(_label(ALTAR_SHARE % [percent, roundi(hero.stats.hp.maximum()), roundi(hero.stats.hp.current)],
-				&"MutedLabel"))
-	return line
 
 
 func _label(text: String, variation: StringName, wrapped: bool = false) -> Label:

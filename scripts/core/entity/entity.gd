@@ -71,17 +71,6 @@ var pile_own: Dictionary[StringName, int] = {}
 ## every other entity. Gold never enters a bag: RunSession.add_gold fills it, the Gold Fire Ward spends it (GU3), and
 ## a saved leave banks it into the treasury.
 var purse: int = 0
-## Proposed addition (DECISIONS GU4, ARCHITECTURE §20.6): a guild member's brain; null for every other entity. A member
-## acts in the party phase (TurnSystem), never in the scheduler, and its [member inventory] is its belt (no bag: it
-## never picks up items, MoveAction gives pickups to the hero only).
-var companion: CompanionBrain
-## Proposed addition: the member's roster uid ("" for every other entity).
-var member_uid: String = ""
-## Proposed addition: the member's proper name (its display name; a member is never "the Brannoc").
-var member_name: String = ""
-## Addition (DECISIONS PE12; ARCHITECTURE §31.4): the kind of a pet (PetSpeciesDef id, "pet.rat"); &"" for every other
-## entity. A pet also has a [member companion] (a party member for the run's rules) and its uid and name above.
-var pet_species: StringName = &""
 ## Addition (DECISIONS EN2; ARCHITECTURE §32.5): the rolled encounter of an encounter's prop; null for every other
 ## entity.
 var encounter: Encounter = null
@@ -95,21 +84,17 @@ var boss: BossRoom = null
 ## (Hazards); null for every other entity.
 var hazard: Hazard = null
 ## Addition (DECISIONS CU9; ARCHITECTURE §35.3): true while a lurker waits unseen (LurkerBehavior): the player's view
-## never shows it (RunQueries.perceived_at, the field of view's Entity.seen, the replay, the lists and the party's
-## AI leave it out) until a party member comes within its reveal range or hurts it (EnemyBrain.reveal). Set at spawn
-## from its behaviour (EnemyBehavior.lurks), never saved: a run is never saved mid-floor. Addition (DECISIONS FR9): a
-## hidden trap's prop lurks too, so no view, list or query shows or names it, until the party finds it (Traps.find).
+## never shows it (RunQueries.perceived_at, the field of view's Entity.seen, the replay, the lists and the AI
+## leave it out) until the hero comes within its reveal range or hurts it (EnemyBrain.reveal). Set at spawn from
+## its behaviour (EnemyBehavior.lurks), never saved: a run is never saved mid-floor.
 var lurking: bool = false
-## Addition (DECISIONS FR7; ARCHITECTURE §37.4): the floor's trap a trap's prop stands for; null for every other
-## entity.
-var trap: Trap = null
-## Addition (DECISIONS LV1, LV4; ARCHITECTURE §41.4): its level; 0 = none (props, traps, a test's bare entity). A
-## monster's comes from its kind's range at the spawn (MonsterLevels.on_spawn); the hero's, a member's and a pet's
-## are kept equal to their progression's (PlayerBuilder, MemberBuilder, PetBuilder, Experience, Party). The level gap
-## between two leveled sides changes every hit between them (Levels.gap_factor).
+## Addition (DECISIONS LV1, LV4; ARCHITECTURE §41.4): its level; 0 = none (props, a test's bare entity). A
+## monster's comes from its kind's range at the spawn (MonsterLevels.on_spawn); the hero's is kept equal to its
+## progression's (PlayerBuilder, Experience). The level gap between two leveled sides changes every hit between them
+## (Levels.gap_factor).
 var level: int = 0
 ## Addition (LV1): its rank (an Enums.Rank value): a monster's from its kind (a summon's MINION); STANDARD for the
-## party.
+## hero.
 var rank: int = Enums.Rank.STANDARD
 
 
@@ -117,16 +102,6 @@ var rank: int = Enums.Rank.STANDARD
 ## waiting unseen ([member lurking]). Whether its cell is in view is the floor's question.
 func is_perceivable() -> bool:
 	return not lurking
-
-
-## Proposed addition: true for a guild member (it has a companion brain).
-func is_member() -> bool:
-	return companion != null
-
-
-## Addition (DECISIONS PE12): true for the run's pet (a member for the run's rules, never a guild member).
-func is_pet() -> bool:
-	return not pet_species.is_empty()
 
 
 ## Addition (DECISIONS EN2): true for an encounter's prop.
@@ -199,8 +174,6 @@ func display_name() -> String:
 	# Milestone 22 step 3 (DECISIONS LV15): a boss is its named form ("Tiamat the Red") or its kind.
 	if is_boss():
 		return boss.boss_name()
-	if not member_name.is_empty():
-		return member_name
 	if kind != null and not kind.display_name.is_empty():
 		return kind.display_name
 	if template != null and not template.display_name.is_empty():
@@ -226,8 +199,6 @@ func the_name(capitalize_first: bool = false) -> String:
 	var text: String
 	if kind != null and kind.kind_tag == &"player":
 		text = "you"
-	elif not member_name.is_empty():
-		text = member_name
 	elif has_own_name():
 		# Milestone 22 step 3, milestone 24 (DECISIONS TB1): a named boss or champion ("Tiamat the Red") and a unique
 		# boss ("Asmodeus", "The Royal Jelly") are names of their own, with no article.
@@ -262,8 +233,6 @@ func dispose() -> void:
 		equipment.dispose()
 	if brain != null:
 		brain.dispose()
-	if companion != null:
-		companion.dispose()
 	stats = null
 	conditions = null
 	hooks = null
@@ -272,7 +241,6 @@ func dispose() -> void:
 	inventory = null
 	equipment = null
 	brain = null
-	companion = null
 	loot.clear()
 	pile.clear()
 	pile_own.clear()

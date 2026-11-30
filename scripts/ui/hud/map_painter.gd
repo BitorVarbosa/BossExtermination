@@ -9,8 +9,8 @@ extends RefCounted
 ## hero always, last. Markers fill their cell; at a pitch of 4 px or more they are inset by a quarter so the terrain
 ## around them stays readable.
 
-## Proposed addition: Markers are drawn in this order (later ones on top): features, chests, piles, hostiles and guild
-## members (`mm_ally`, UI_DESIGN 13.10), the hero.
+## Proposed addition: Markers are drawn in this order (later ones on top): features, chests, piles, hostiles, the hero
+## (BE phase A3 removed the guild members' `mm_ally` marks, UI_DESIGN 13.10, and the found traps' dots).
 const _LAYERS := 5
 
 
@@ -84,8 +84,6 @@ static func marker_color(run: RunSession, entity: Entity) -> Color:
 	var dfloor := run.current_floor
 	if entity == run.player:
 		return UiPalette.MM_PLAYER
-	if entity.is_member():
-		return UiPalette.MM_ALLY
 	var in_view := dfloor.in_bounds(entity.cell) and dfloor.is_visible(entity.cell)
 	match entity.interact:
 		Enums.InteractKind.STAIRS_DOWN:
@@ -99,9 +97,6 @@ static func marker_color(run: RunSession, entity: Entity) -> Color:
 			if not entity.seen or entity.encounter == null:
 				return none
 			return UiPalette.TEXT_DIM if entity.encounter.is_used() else UiPalette.MM_ENCOUNTER
-	# UI_DESIGN 30.2: a found trap keeps its warning dot once seen, in view or in the fog; a hidden one is never marked.
-	if Traps.is_trap(entity):
-		return UiPalette.WARNING if entity.seen and not entity.lurking else none
 	if not in_view or entity.lurking:
 		return none
 	if entity.is_combatant() and run.player != null and run.player.is_hostile_to(entity):
@@ -114,9 +109,7 @@ static func marker_color(run: RunSession, entity: Entity) -> Color:
 static func _layer_of(run: RunSession, e: Entity) -> int:
 	if e == run.player:
 		return 4
-	if e.is_member():
-		return 3
-	if e.is_feature() or Traps.is_trap(e):
+	if e.is_feature():
 		return 0
 	if e.interact == Enums.InteractKind.CHEST or e.interact == Enums.InteractKind.ENCOUNTER:
 		return 1

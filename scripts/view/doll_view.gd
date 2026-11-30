@@ -76,28 +76,6 @@ func set_from_profile(profile: PlayerProfile, game: GameConfig, resolver: Callab
 	_show_slots(PaperDoll.body_texture_of(body), by_slot)
 
 
-## Addition (UI_DESIGN 13): a guild member: its body and its equipment records ([param resolver]: DB.get_def); an unknown
-## body id shows the game's first body.
-func set_from_member(member: CompanionRecord, game: GameConfig, resolver: Callable) -> void:
-	_unfollow()
-	if member == null:
-		_show(null, [], [])
-		return
-	var body: BodyDef = null
-	if resolver.is_valid():
-		body = resolver.call(StringName(member.body_id)) as BodyDef
-	if body == null and game != null and not game.bodies.is_empty():
-		body = game.bodies[0]
-	var by_slot: Dictionary = {}
-	for record: Dictionary in member.equipment:
-		var slot := Enums.slot_from_key(StringName(str(record.get("slot", ""))))
-		if slot >= 0 and resolver.is_valid():
-			var def := resolver.call(StringName(str(record.get("item", "")))) as ItemDef
-			if def != null:
-				by_slot[slot] = def
-	_show_slots(PaperDoll.body_texture_of(body), by_slot)
-
-
 ## Addition: a body and a list of items, each in its first free legal slot (character creation's starting kit).
 func set_from_items(body: BodyDef, items: Array[ItemDef]) -> void:
 	_unfollow()

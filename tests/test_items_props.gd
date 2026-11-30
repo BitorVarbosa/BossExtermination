@@ -74,27 +74,26 @@ func test_the_categories_decide_what_rolls() -> void:
 	var rules := _rules()
 	# Milestone 16 (DECISIONS CU24, CU51): the 34 new properties join in table order, and the Rare-only ones (Vampiric
 	# among them) leave the Uncommon Long Sword's and the Uncommon Ring of Strength's sets; milestone 17's 11 (AT16)
-	# follow them by their categories.
+	# follow them by their categories (BE phase A3 removed the Cat).
 	assert_eq(_ids(rules.allowed(_item(&"it.longsword"), PropertyDef.Affix.PREFIX)),
 		PackedStringArray(["prop.sharp", "prop.swift", "prop.arcane", "prop.mighty", "prop.keen", "prop.sage",
 			"prop.devout", "prop.deadly", "prop.mystic"]))
 	assert_eq(_ids(rules.allowed(_item(&"it.longsword"), PropertyDef.Affix.SUFFIX)),
 		PackedStringArray(["prop.bear", "prop.owl", "prop.vigour", "prop.fox", "prop.tiger", "prop.magi", "prop.faith",
-			"prop.precision", "prop.cat"]))
+			"prop.precision"]))
 	assert_eq(_ids(rules.allowed(_item(&"it.plate"))),
 		PackedStringArray(["prop.sturdy", "prop.swift", "prop.arcane", "prop.bear", "prop.owl", "prop.thorns",
 			"prop.stalwart", "prop.fireproof", "prop.frostproof", "prop.insulated", "prop.antivenom", "prop.warded",
 			"prop.blessed", "prop.guarding", "prop.regenerating", "prop.fox", "prop.titan", "prop.wisdom",
 			"prop.fire_resistance", "prop.cold_resistance", "prop.lightning_resistance", "prop.poison_resistance",
-			"prop.shadow_resistance", "prop.hale", "prop.devout", "prop.elusive", "prop.ox", "prop.faith", "prop.clarity",
-			"prop.cat"]))
+			"prop.shadow_resistance", "prop.hale", "prop.devout", "prop.elusive", "prop.ox", "prop.faith", "prop.clarity"]))
 	assert_eq(_ids(rules.allowed(_item(&"it.ringstr"))),
 		PackedStringArray(["prop.swift", "prop.arcane", "prop.bear", "prop.owl", "prop.sage", "prop.fireproof",
 			"prop.frostproof", "prop.insulated", "prop.antivenom", "prop.warded", "prop.blessed", "prop.fox",
 			"prop.tiger", "prop.magi", "prop.titan", "prop.wisdom", "prop.fire_resistance", "prop.cold_resistance",
 			"prop.lightning_resistance", "prop.poison_resistance", "prop.shadow_resistance", "prop.protection",
 			"prop.hale", "prop.devout", "prop.elusive", "prop.mystic", "prop.ox", "prop.faith", "prop.precision",
-			"prop.clarity", "prop.cat", "prop.greed"]))
+			"prop.clarity", "prop.greed"]))
 
 
 func test_rarity_sets_how_many_and_how_strong() -> void:

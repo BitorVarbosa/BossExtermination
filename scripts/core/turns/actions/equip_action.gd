@@ -11,6 +11,8 @@ extends Action
 ## [method move_equipped] builds the other equip of the paperdoll: an item already worn moves to another legal slot
 ## of its category, swapping with the occupant (UI_DESIGN 4.23 "Move to the other hand / ring", 6.6; one turn), with
 ## Equipment.can_move deciding.
+##
+## BE phase A3 removed the equip of a guild member next to the hero (DD's wearer, GU26).
 
 ## Proposed: uid of the bag stack to equip (ItemStack.uid); unused by a [method move_equipped] action.
 var stack_uid: int = 0
@@ -19,18 +21,12 @@ var slot: int = -1
 ## Addition: the equipment slot whose worn item moves to [member slot] ([method move_equipped]); -1 = equip the bag
 ## stack [member stack_uid].
 var from_slot: int = -1
-## Proposed addition (DECISIONS GU26; ARCHITECTURE §20.6): the entity id of the guild member who wears the item (0 = the
-## actor itself). The actor is the hero, whose bag is the source and takes the displaced items; the member must be a
-## living party member next to the hero.
-var wearer_id: int = 0
 
 
-## Creates an equip of the bag stack whose uid is [param p_stack_uid] into [param p_slot] (-1 = any legal slot), worn
-## by the member [param p_wearer_id] (0 = the actor).
-func _init(p_stack_uid: int, p_slot: int = -1, p_wearer_id: int = 0) -> void:
+## Creates an equip of the bag stack whose uid is [param p_stack_uid] into [param p_slot] (-1 = any legal slot).
+func _init(p_stack_uid: int, p_slot: int = -1) -> void:
 	stack_uid = p_stack_uid
 	slot = p_slot
-	wearer_id = p_wearer_id
 
 
 ## Addition: an equip that moves the item worn in [param p_from_slot] (a hand blocked by a two-hander stands for it)
@@ -43,7 +39,7 @@ static func move_equipped(p_from_slot: int, p_to_slot: int) -> EquipAction:
 
 ## "" when Equipment.can_equip accepts the item in the slot and every displaced item fits in the bag (for a move:
 ## Equipment.can_move), else a reason; "You can't act now." for an actor that is no longer alive.
-func validate(run: RunSession, actor: Entity) -> String:
+func validate(_run: RunSession, actor: Entity) -> String:
 	if from_slot >= 0:
 		if actor == null or actor.equipment == null:
 			return "You can't wear equipment."
@@ -57,11 +53,6 @@ func validate(run: RunSession, actor: Entity) -> String:
 	var index := actor.inventory.find_uid(stack_uid)
 	if index < 0:
 		return ItemUse.GONE_REASON
-	if wearer_id != 0:
-		var wearer := member_beside(run, actor, wearer_id)
-		if wearer == null:
-			return away_reason(run, wearer_id)
-		return check_on(wearer, actor.inventory, actor.inventory.stack_at(index), slot)
 	return check(actor, actor.inventory.stack_at(index), slot)
 
 
@@ -71,82 +62,7 @@ func execute(run: RunSession, actor: Entity) -> void:
 	if from_slot >= 0:
 		perform_move(run, actor, from_slot, slot)
 		return
-	if wearer_id != 0:
-		var bag_index := actor.inventory.find_uid(stack_uid)
-		perform_on(run, member_beside(run, actor, wearer_id), actor.inventory, bag_index, slot)
-		return
 	perform(run, actor, actor.inventory.find_uid(stack_uid), slot)
-
-
-## Proposed addition (DECISIONS GU26): the living party member [param member_id] when it stands next to [param hero]
-## (Chebyshev 1), else null.
-static func member_beside(run: RunSession, hero: Entity, member_id: int) -> Entity:
-	if run == null or run.party == null or run.registry == null or hero == null:
-		return null
-	var member := run.registry.get_entity(member_id)
-	if member == null or not member.is_alive() or not run.party.is_member(member) or member.equipment == null:
-		return null
-	return member if Dir8.chebyshev(member.cell, hero.cell) <= 1 else null
-
-
-## Proposed addition: why the member [param member_id] cannot be equipped now: "Brannoc must stand next to you."
-## (UI_DESIGN 13.13), or "Only a member of your party can wear that." for anybody else.
-static func away_reason(run: RunSession, member_id: int) -> String:
-	var member := run.registry.get_entity(member_id) if run != null and run.registry != null else null
-	if member == null or not member.is_alive() or run.party == null or not run.party.is_member(member):
-		return "Only a member of your party can wear that."
-	return "%s must stand next to you." % member.member_name
-
-
-## Proposed addition: [method check] for [param wearer] equipping one item of [param stack] taken from [param bag] (the
-## hero's bag, for a member; the displaced items go back to it).
-static func check_on(wearer: Entity, bag: Inventory, stack: ItemStack, equip_slot: int = -1) -> String:
-	if wearer == null or wearer.equipment == null or bag == null:
-		return "You can't wear equipment."
-	if stack == null or stack.def == null or stack.count <= 0:
-		return ItemUse.GONE_REASON
-	var reason := wearer.equipment.can_equip(stack.def, equip_slot)
-	if not reason.is_empty():
-		return reason
-	# Milestone 22 step 4 (DECISIONS LV17, LV28; UI_DESIGN 34.7): a member under the item's need refuses it by name.
-	var need := Requirements.of_entity(wearer, stack.def)
-	if not need.is_empty():
-		return member_need(wearer.member_name, need)
-	var displaced := wearer.equipment.displaced_items(stack.def, equip_slot)
-	if displaced.is_empty():
-		return ""
-	var copy := bag.clone()
-	var index := copy.find_uid(stack.uid)
-	if index >= 0:
-		copy.remove_from(index, 1)
-	var left_out := return_to_bag(copy, displaced, index)
-	if left_out != null:
-		return "Your bag is full: make room for the %s first." % _name_of(left_out)
-	return ""
-
-
-## Addition (milestone 22 step 4, UI_DESIGN 34.7): a member's refusal of [param need] (Requirements.reason):
-## "Brannoc requires Strength 27."; [param need] itself without a name.
-static func member_need(member_name: String, need: String) -> String:
-	if member_name.is_empty() or need.is_empty():
-		return need
-	return "%s %s" % [member_name, need.substr(0, 1).to_lower() + need.substr(1)]
-
-
-## Proposed addition: performs a checked member equip ([method check_on]): one copy leaves [param bag]'s slot
-## [param bag_index] for [param wearer]'s [param equip_slot], the displaced items return to [param bag]. Logs
-## "Brannoc equips the Long Sword." or "Brannoc swaps the Sword for the Long Sword."
-static func perform_on(run: RunSession, wearer: Entity, bag: Inventory, bag_index: int, equip_slot: int) -> void:
-	var def := bag.stack_at(bag_index).def
-	bag.remove_from(bag_index, 1)
-	var displaced := wearer.equipment.equip(def, equip_slot)
-	var left_out := return_to_bag(bag, displaced, bag_index)
-	if left_out != null:
-		push_error("EquipAction.perform_on: no room for %s after a passing check" % _name_of(left_out))
-	var line := "%s equips the %s." % [wearer.member_name, _name_of(def)]
-	if not displaced.is_empty():
-		line = "%s swaps the %s for the %s." % [wearer.member_name, _name_of(displaced[0]), _name_of(def)]
-	record_log(run, line)
 
 
 ## Addition: the reason equipping one item of [param stack] (a stack of [param actor]'s bag, or any stack: a copy is

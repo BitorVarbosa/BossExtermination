@@ -82,7 +82,7 @@ const GEAR: Array = [
 	["it.mace", "MAIN_HAND", 1, [["attack", 4.0, "flat"], ["dex", -1.0, "flat"]]],
 	["it.axe", "MAIN_HAND", 2, [["attack", 3.0, "flat"], ["str", 0.1, "pct"], ["crit_damage", 0.2, "flat"]]],
 	["it.spear", "MAIN_HAND", 1, [["attack", 3.0, "flat"], ["dex", 1.0, "flat"]]],
-	["it.whip", "MAIN_HAND", 2, [["attack", 3.0, "flat"], ["dex", 0.2, "pct"], ["sneak", 0.2, "flat"]]],
+	["it.whip", "MAIN_HAND", 2, [["attack", 3.0, "flat"], ["dex", 0.2, "pct"]]],
 	["it.runedsword", "MAIN_HAND", 3, [["attack", 3.0, "flat"], ["str", 0.15, "pct"], ["dex", 0.1, "pct"]]],
 	["it.leather", "CHEST", 0, [["maxhp", 8.0, "flat"], ["armour", 1.0, "flat"], ["evasion", 0.02, "flat"]]],
 	["it.ringmail", "CHEST", 1, [["maxhp", 8.0, "flat"], ["armour", 2.0, "flat"]]],
@@ -91,7 +91,7 @@ const GEAR: Array = [
 		["mana_regen", 1.0, "flat"]]],
 	["it.helm", "HEAD", 0, [["maxhp", 4.0, "flat"], ["armour", 1.0, "flat"]]],
 	["it.hat", "HEAD", 1, [["int", 3.0, "flat"], ["spell_power", 1.0, "flat"]]],
-	["it.cloak", "CAPE", 2, [["dex", 0.15, "pct"], ["evasion", 0.04, "flat"], ["sneak", 0.2, "flat"]]],
+	["it.cloak", "CAPE", 2, [["dex", 0.15, "pct"], ["evasion", 0.04, "flat"]]],
 	["it.shield", "OFF_HAND", 1, [["maxhp", 4.0, "flat"], ["attack", 1.0, "flat"], ["armour", 2.0, "flat"],
 		["evasion", -0.03, "flat"]]],
 	["it.gloves", "GLOVES", 1, [["attack", 2.0, "flat"]]],
@@ -530,7 +530,8 @@ func test_progression_and_rules() -> void:
 			cumulative += curve.xp_for_next(level)
 	assert_eq(cumulative, 1678, "cumulative XP to level 10")
 	var limits := DB.config.limits
-	assert_eq([limits.bag_slots, limits.stash_slots, limits.hotbar_slots], [25, 50, 9])
+	# BE phase A3: the shared stash's slots went with the guild's RosterOps.
+	assert_eq([limits.bag_slots, limits.hotbar_slots], [25, 9])
 	var rules := DB.config.rules
 	assert_eq(rules.resource_path, "res://data/config/combat_rules.tres", "the file DECISIONS G7 and G9 name")
 	assert_near(rules.attack_to_basic, 1.0)

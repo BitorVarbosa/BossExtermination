@@ -77,8 +77,8 @@ static func build(def: ItemDef, run: RunSession = null, count: int = 1, context:
 
 
 ## Addition (milestone 22 step 4, DECISIONS LV17; UI_DESIGN 34.7, 34.11): who an item's requirement lines measure:
-## [param wearer] when given ([code]{"attributes": {Enums.Scaling: float}, "level": int, "name": String}[/code]: the
-## guild's member sheet), else the run's hero ([code]"name"[/code] empty), else nobody ([code]{}[/code]).
+## [param wearer] when given ([code]{"attributes": {Enums.Scaling: float}, "level": int, "name": String}[/code]: DD's
+## guild member sheet, the menu's hero), else the run's hero ([code]"name"[/code] empty), else nobody ([code]{}[/code]).
 static func wearer_of(run: RunSession, wearer: Dictionary = {}) -> Dictionary:
 	if not wearer.is_empty():
 		return wearer
@@ -94,7 +94,16 @@ static func cant_equip(def: ItemDef, run: RunSession, who: Dictionary) -> String
 	if def == null or def.equippable() == null or who.is_empty():
 		return ""
 	var need := Requirements.reason(who.get("attributes", {}), int(who.get("level", 1)), def, _gear(run))
-	return EquipAction.member_need(str(who.get("name", "")), need)
+	return named_need(str(who.get("name", "")), need)
+
+
+## Addition (milestone 22 step 4, UI_DESIGN 34.7): a named wearer's refusal of [param need] (Requirements.reason):
+## "Brannoc requires Strength 27."; [param need] itself without a name. (DD's EquipAction.member_need, moved here in BE
+## phase A3 when the guild members' equips went.)
+static func named_need(wearer_name: String, need: String) -> String:
+	if wearer_name.is_empty() or need.is_empty():
+		return need
+	return "%s %s" % [wearer_name, need.substr(0, 1).to_lower() + need.substr(1)]
 
 
 static func _gear(run: RunSession) -> GearRules:

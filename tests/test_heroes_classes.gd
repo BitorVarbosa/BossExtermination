@@ -249,15 +249,17 @@ func test_heroes_made_before_the_milestone_are_adventurers() -> void:
 	assert_null(HeroRules.find_class(game, "class.nope"))
 
 
-# --- Members' focus builds -----------------------------------------------------------------------------------------
+# --- The focus builds (kept as a lift, BE phase A3) -----------------------------------------------------------------------------------------
 
 
 func test_the_focus_builds_have_willpower_and_vitality_shares() -> void:
-	var guild := _game().guild
+	# BE phase A3: the ten builds moved to data/heroes/ when the guild's archetypes went.
 	var shares := {}
-	for archetype: CompanionArchetypeDef in guild.archetypes:
-		for focus: FocusBuildDef in archetype.focus_builds:
-			shares[focus.id] = [focus.strength, focus.dexterity, focus.intellect, focus.willpower, focus.vitality]
+	for id: StringName in [&"focus.avenger", &"focus.battlemage", &"focus.bulwark", &"focus.cutthroat", &"focus.healer",
+			&"focus.hunter", &"focus.poisoner", &"focus.pyromancer", &"focus.sharpshooter", &"focus.warpriest"]:
+		var focus := DB.get_def(id) as FocusBuildDef
+		assert_not_null(focus, String(id))
+		shares[focus.id] = [focus.strength, focus.dexterity, focus.intellect, focus.willpower, focus.vitality]
 	assert_eq(shares[&"focus.bulwark"], [2, 1, 0, 0, 2])
 	assert_eq(shares[&"focus.healer"], [0, 0, 0, 2, 1])
 	var with_new := 0
@@ -269,15 +271,11 @@ func test_the_focus_builds_have_willpower_and_vitality_shares() -> void:
 
 
 func test_a_healer_spends_its_points_on_willpower_and_vitality() -> void:
-	var guild := _game().guild
-	var cleric := guild.archetype("archetype.cleric")
-	var healer: FocusBuildDef = null
-	for focus: FocusBuildDef in cleric.focus_builds:
-		if focus.id == &"focus.healer":
-			healer = focus
-	var record := CompanionKit.new_record(cleric, healer, null, "body.human_f", "Ines", 4, "c1")
-	assert_eq([record.strength, record.dexterity, record.intellect, record.willpower, record.vitality],
-			[0, 0, 0, 4, 2], "six points at WIL 2 : VIT 1")
+	var healer := DB.get_def(&"focus.healer") as FocusBuildDef
+	var points := {}
+	PointAllocator.spend(points, healer, 6)
+	assert_eq([points.get(&"strength", 0), points.get(&"dexterity", 0), points.get(&"intellect", 0),
+			points.get(&"willpower", 0), points.get(&"vitality", 0)], [0, 0, 0, 4, 2], "six points at WIL 2 : VIT 1")
 
 
 # --- What the screens read (slice 2) -------------------------------------------------------------------------------

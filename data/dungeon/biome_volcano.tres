@@ -24,7 +24,6 @@ stairs_texture = ExtResource("3")
 exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])
 clutter = 0.06
-traps = 2
 id = &"biome.volcano"
 display_name = "The Volcano"
 description = "Cracked basalt over rivers of fire, home to salamanders and drakes."

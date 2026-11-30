@@ -2,8 +2,8 @@
 # 32.2 with their candidates, as files prepared by tools/audio/prepare_sounds.sh (<pack>/<name>.ogg). A name with a
 # suffix after the pack's own file name (_low, _crowd, _toll, _heartbeat, _level_up...) is derived from that file by
 # the filter recorded beside it (JU3: pitch, filters, notes of a pluck or a chime), where no pack file fits.
-# step_wood and trap_fire are not on it: no biome has a wooden floor and no trap burns (milestone 19 has blade, net,
-# dart, teleport and alarm traps), so they stay silent until content needs them.
+# step_wood is not on it: no biome has a wooden floor, so it stays silent until content needs it. (BE phase A3 removed
+# the traps' cues and hurt_ally, the party member's.)
 # Read by tools/audio/sound_board.gd.
 # Columns: cue, group (shown as the section), level in dB (the board plays at this level), when it plays, candidates.
 # Lines starting "#> " are the page's intro paragraphs.
@@ -28,7 +28,6 @@ hit_crit	Hits	0	A critical hit (layered on the hit, louder)	rubberduck_rpg/blade
 miss_whoosh	Hits	0	An attack misses or is dodged	artisticdude_rpg/battle_swing2.ogg artisticdude_rpg/battle_swing_high.ogg kenney_interface/scratch_001.ogg
 block	Hits	0	A blow is blocked or warded	kenney_rpg/metal_pot2.ogg rubberduck_rpg/metal_02.ogg artisticdude_rpg/inventory_metal_small2.ogg
 hurt_hero	Hits	0	The hero loses 10 % of their health or more in one hit	artisticdude_rpg/misc_random2.ogg artisticdude_rpg/npc_ogre5.ogg rubberduck_rpg/creature_hurt_02.ogg
-hurt_ally	Hits	0	A party member loses 10 % or more in one hit	artisticdude_rpg/misc_random5.ogg artisticdude_rpg/npc_ogre2.ogg rubberduck_rpg/creature_hurt_01.ogg
 die_beast	Deaths	0	A beast dies (animals, dragons, most monsters)	rubberduck_rpg/creature_die_01.ogg artisticdude_rpg/npc_beast_mnstr5.ogg artisticdude_rpg/npc_beast_mnstr9.ogg
 die_humanoid	Deaths	0	A humanoid dies (goblins, orcs, bandits, the party)	artisticdude_rpg/npc_ogre1.ogg artisticdude_rpg/npc_ogre3.ogg artisticdude_rpg/npc_giant3.ogg
 die_undead	Deaths	0	An undead crumbles (skeletons, zombies, ghosts)	rubberduck_rpg/stones_01.ogg rubberduck_rpg/stones_03.ogg artisticdude_rpg/npc_shade5.ogg
@@ -69,11 +68,6 @@ champion_roar	The dungeon	0	A champion's room opens	rubberduck_rpg/creature_roar
 encounter_chime	The dungeon	0	An encounter's window opens (a prisoner, a merchant, a fountain, an altar)	kenney_interface/confirmation_004.ogg kenney_interface/maximize_008.ogg kenney_interface/glass_001.ogg
 abyss_whisper	The dungeon	0	The party lands on a floor of the Abyss	artisticdude_rpg/npc_shade6.ogg artisticdude_rpg/npc_shade12.ogg artisticdude_rpg/npc_shade9.ogg
 toll	The dungeon	0	A gravestone is read in the graveyard	kenney_interface/bong_001_toll.ogg kenney_interface/glass_004_toll.ogg artisticdude_rpg/inventory_metal_ringing_toll.ogg
-trap_found	Traps	0	A hidden trap is found	kenney_rpg/metal_click.ogg rubberduck_rpg/lock_03.ogg kenney_interface/glass_003.ogg
-trap_spikes	Traps	0	A spike trap fires	rubberduck_rpg/blade_03.ogg rubberduck_rpg/metal_02.ogg artisticdude_rpg/battle_sword_unsheathe5.ogg
-trap_net	Traps	0	A net trap fires	rubberduck_rpg/chain_02.ogg rubberduck_rpg/chain_03.ogg kenney_rpg/cloth3.ogg
-trap_dart	Traps	0	A dart trap fires	kenney_rpg/draw_knife3.ogg artisticdude_rpg/battle_swing.ogg kenney_interface/pluck_002.ogg
-trap_alarm	Traps	0	An alarm trap fires	kenney_interface/error_007.ogg kenney_interface/error_008.ogg kenney_interface/error_005.ogg
 pickup_gold_small	Loot and use	0	The hero picks up a little gold	rubberduck_rpg/item_coins_01.ogg kenney_rpg/handle_coins2.ogg artisticdude_rpg/inventory_coin3.ogg
 pickup_gold_big	Loot and use	0	The hero picks up 50 gold or more	rubberduck_rpg/item_coins_04.ogg artisticdude_rpg/inventory_coin2.ogg kenney_rpg/handle_coins.ogg
 pickup_item	Loot and use	0	The hero picks up an item (weapons, jewels, arcana)	kenney_rpg/handle_small_leather2.ogg rubberduck_rpg/item_misc_02.ogg artisticdude_rpg/inventory_wood_small.ogg

@@ -20,7 +20,6 @@ stairs_texture = ExtResource("3")
 decorations = Array[ExtResource("4")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
 clutter = 0.15
 layout = 1
-traps = 2
 id = &"biome.spider"
 display_name = "The Spider Nest"
 description = "Dark burrows strung with webs and humming with spiders and stinging things."

@@ -98,7 +98,7 @@ func execute(run: RunSession, actor: Entity) -> void:
 			if actor == run.player:
 				EquipAction.record_log(run, "You %s the %s." % [_log_verb(def), _name_of(def)])
 			else:
-				# A guild member's belt item (DECISIONS GU25): "Brannoc drinks the Health Potion."
+				# Another actor's item (DD: a guild member's belt, GU25): "The Goblin drinks the Health Potion."
 				EquipAction.record_log(run, "%s %ss the %s." % [actor.display_name(), _log_verb(def), _name_of(def)])
 			var cost := ItemUse.mana_cost_of(def)
 			if cost > 0:

@@ -24,77 +24,15 @@ const MANA_BANDS: Array[Vector2i] = [Vector2i(3, 4), Vector2i(5, 6), Vector2i(7,
 const TECHNIQUE_BANDS: Array[Vector2i] = [Vector2i(1, 2), Vector2i(2, 3), Vector2i(4, 4), Vector2i(6, 6)]
 
 
-## Builds every row of the table into [param ctx], then the members' unlocks of its `members` column (CU20): each
-## joins its archetype's unlocks and its behaviour's extra spells after the entries there, in level order, then table
-## order (CU17).
+## Builds every row of the table into [param ctx]. (BE phase A3 removed the `members` column, CU20: the guild
+## members' unlocks by level went with the guild.)
 static func build(ctx: TablesContext) -> void:
 	var rows := Reader.read(TABLE, ctx.errors)
 	ctx.rows_read += rows.size()
-	var unlocks: Array[Dictionary] = []
 	for row: Dictionary in rows:
 		var skill := skill_of(ctx, row)
 		if skill != null:
 			ctx.add(skill, "skills", TABLE, Reader.where(row))
-			unlocks.append_array(members_of(ctx, row, skill, unlocks.size()))
-	unlocks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if int(a["level"]) != int(b["level"]):
-			return int(a["level"]) < int(b["level"])
-		return int(a["order"]) < int(b["order"]))
-	for unlock: Dictionary in unlocks:
-		_join(ctx, unlock)
-
-
-## The unlocks the `members` cell of [param row] gives [param skill] ("archetype.arcanist@13, archetype.cleric@16"):
-## [code]{"archetype": StringName, "level": int, "skill": SkillDef, "order": int}[/code], numbered from
-## [param first_order].
-static func members_of(ctx: TablesContext, row: Dictionary, skill: SkillDef, first_order: int) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var where := Reader.where(row)
-	for entry: String in Reader.cell(row, "members").split(",", false):
-		var bits := entry.strip_edges().split("@")
-		if bits.size() != 2 or not bits[1].is_valid_int():
-			ctx.errors.append("%s: a member unlock reads archetype.<name>@<level>, not '%s'" % [where, entry])
-			continue
-		var id := StringName(bits[0])
-		if ctx.def(id, &"CompanionArchetypeDef", where) == null:
-			continue
-		out.append({"archetype": id, "level": int(bits[1]), "skill": skill, "order": first_order + out.size()})
-	return out
-
-
-# Registers the pool append of one unlock: a SkillUnlock in the archetype's unlocks and the spell in its behaviour's
-# extra spells, each added only when missing.
-static func _join(ctx: TablesContext, unlock: Dictionary) -> void:
-	var skill: SkillDef = unlock["skill"]
-	var level := int(unlock["level"])
-	var has := func(res: Resource) -> bool:
-		var archetype := res as CompanionArchetypeDef
-		return archetype != null and _unlock_of(archetype, skill.id) != null \
-				and (archetype.behavior == null or _extra_of(archetype.behavior, skill.id) != null)
-	var add := func(res: Resource) -> void:
-		var archetype := res as CompanionArchetypeDef
-		if _unlock_of(archetype, skill.id) == null:
-			var entry := SkillUnlock.new()
-			entry.level = level
-			entry.skill = skill
-			archetype.unlocks.append(entry)
-		if archetype.behavior != null and _extra_of(archetype.behavior, skill.id) == null:
-			archetype.behavior.extra_spells.append(skill)
-	ctx.pool(String(ctx.files.get(unlock["archetype"], "")), "%s learns %s" % [unlock["archetype"], skill.id], has, add)
-
-
-static func _unlock_of(archetype: CompanionArchetypeDef, skill_id: StringName) -> SkillUnlock:
-	for entry: SkillUnlock in archetype.unlocks:
-		if entry != null and entry.skill != null and entry.skill.id == skill_id:
-			return entry
-	return null
-
-
-static func _extra_of(behavior: CompanionBehavior, skill_id: StringName) -> SkillDef:
-	for spell: SkillDef in behavior.extra_spells:
-		if spell != null and spell.id == skill_id:
-			return spell
-	return null
 
 
 ## The skill of one [param row] (a Dictionary as the reader returns it), or null when the row is unusable; its

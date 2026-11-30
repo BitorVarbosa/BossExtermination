@@ -3,7 +3,8 @@ extends Definition
 ## A focus build (DECISIONS GU7, amended by AT20): how a member spends its attribute points. The shares are a target
 ## ratio (Bulwark STR 2 : VIT 2 : DEX 1); PointAllocator puts each new point where the member is furthest below it.
 ## Members store the focus by id, so ids never change. Milestone 17 added Willpower and Vitality shares (step 3 gave
-## every build its own, DECISIONS AT20).
+## every build its own, DECISIONS AT20). BE phase A3: kept as a lift for BE's characters (GDD §18.4); the ten builds'
+## files moved from data/guild/ to data/heroes/ when the guild went.
 
 ## Target share of Strength.
 @export var strength: int = 0

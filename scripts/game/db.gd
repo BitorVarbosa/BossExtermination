@@ -269,12 +269,6 @@ func _validate(res: Resource) -> void:
 		_check_property(res as PropertyDef)
 	elif res is SmithRules:
 		_check_smith_rules(res as SmithRules)
-	elif res is StealthRules:
-		_check_stealth_rules(res as StealthRules)
-	elif res is PetRules:
-		_check_pet_rules(res as PetRules)
-	elif res is PetSpeciesDef:
-		_check_pet_species(res as PetSpeciesDef)
 	elif res is EncounterRules:
 		_check_encounter_rules(res as EncounterRules)
 	elif res is EncounterDef:
@@ -747,8 +741,8 @@ func _check_rules(rules: GameRules) -> void:
 
 
 func _check_limits(limits: InventoryLimits) -> void:
-	if limits.bag_slots < 1 or limits.stash_slots < 1 or limits.hotbar_slots < 1:
-		_problem("the bag, the stash and the hotbar need at least one slot each")
+	if limits.bag_slots < 1 or limits.hotbar_slots < 1:
+		_problem("the bag and the hotbar need at least one slot each")
 
 
 # An item property (DECISIONS SM2): five tier values above 0, at least one category, a stat for a stat property and a
@@ -781,61 +775,8 @@ func _check_property(prop: PropertyDef) -> void:
 		_problem("%s needs a weight above 0" % prop.id)
 
 
-# ARCHITECTURE §29.2: a sight factor in (0, 1], at least one glimpse to notice, no negative noise, a sneak factor of
-# at least 1.
-func _check_stealth_rules(rules: StealthRules) -> void:
-	if rules.id != StealthRules.ID:
-		_problem("the stealth rules' id must be '%s'" % StealthRules.ID)
-	if not (rules.sneak_sight_factor > 0.0 and rules.sneak_sight_factor <= 1.0):
-		_problem("the stealth rules' sneak sight factor must be in (0, 1]")
-	if rules.notice_turns < 1:
-		_problem("the stealth rules need at least one glimpse to notice")
-	if rules.noise_sneak < 0 or rules.noise_open < 0 or rules.noise_attack < 0:
-		_problem("the stealth rules' noises cannot be negative")
-	if rules.sneak_attack_factor < 1.0:
-		_problem("the stealth rules' sneak attack factor must be at least 1")
-
-
-# ARCHITECTURE §31.2: the rules' id, a keep and a level cap of at least 1, an XP percent of 0 to 100, a food and a name,
-# and no two kinds tamed from the same enemy.
-func _check_pet_rules(rules: PetRules) -> void:
-	if rules.id != PetRules.ID:
-		_problem("the pet rules' id must be '%s'" % PetRules.ID)
-	if rules.keep < 1 or rules.max_level < 1:
-		_problem("the pet rules need a keep and a level cap of at least 1")
-	if rules.xp_percent < 0 or rules.xp_percent > 100:
-		_problem("the pet rules' XP percent must be 0 to 100")
-	if rules.foods.is_empty() or rules.foods.has(null):
-		_problem("the pet rules need their foods")
-	if rules.names.is_empty():
-		_problem("the pet rules need names")
-	if rules.species.is_empty() or rules.species.has(null):
-		_problem("the pet rules need their kinds")
-	var tamed: Array[StringName] = []
-	for kind: PetSpeciesDef in rules.species:
-		if kind == null or kind.tamed_from == null:
-			continue
-		if tamed.has(kind.tamed_from.id):
-			_problem("two pet kinds are tamed from %s" % kind.tamed_from.id)
-		tamed.append(kind.tamed_from.id)
-
-
-# ARCHITECTURE §31.2: both templates, the pet's a PLAYER-faction combatant without an enemy behaviour, and no negative
-# growth.
-func _check_pet_species(kind: PetSpeciesDef) -> void:
-	if kind.tamed_from == null or kind.template == null:
-		_problem("the pet kind needs the enemy it is tamed from and its own template")
-		return
-	if kind.template.faction != Enums.Faction.PLAYER or kind.template.behavior != null:
-		_problem("the pet template must be a PLAYER-faction entity without an enemy behaviour")
-	if kind.template.stat_block == null:
-		_problem("the pet template needs a stat block")
-	if kind.hp_per_level < 0.0 or kind.attack_per_level < 0.0:
-		_problem("a pet kind's growth cannot be negative")
-
-
-# ARCHITECTURE §32.3: the rules' id, a chance of 0 to 1, the kinds (no kind twice), the merchant's and the altar's
-# numbers, five altar weights, the curse, the prisoner's trait and a waiting list of at least one.
+# ARCHITECTURE §32.3: the rules' id, a chance of 0 to 1, the kinds (no kind twice), the merchant's numbers and the
+# curse (BE phase A3 removed the altar's numbers, the prisoner's trait and the grateful applicants' cap).
 func _check_encounter_rules(rules: EncounterRules) -> void:
 	if rules.id != EncounterRules.ID:
 		_problem("the encounter rules' id must be '%s'" % EncounterRules.ID)
@@ -852,14 +793,10 @@ func _check_encounter_rules(rules: EncounterRules) -> void:
 		seen.append(int(def.kind))
 	if rules.merchant_wares < 1 or rules.merchant_wares > 6:
 		_problem("the merchant sets out 1 to 6 wares")
-	if rules.merchant_percent <= 0 or rules.altar_rare_percent <= 0 or rules.altar_epic_percent <= 0:
-		_problem("the merchant's and the altar's percents must be above 0")
-	if rules.altar_weights.size() != 5:
-		_problem("the altar's weights need five entries, Common to Legendary")
-	if rules.curse == null or rules.prisoner_trait == null:
-		_problem("the encounter rules need the fountain's curse and the prisoner's trait")
-	if rules.grateful_max < 1:
-		_problem("at least one grateful applicant must be able to wait")
+	if rules.merchant_percent <= 0:
+		_problem("the merchant's percent must be above 0")
+	if rules.curse == null:
+		_problem("the encounter rules need the fountain's curse")
 
 
 # ARCHITECTURE §32.3: a prop of faction NEUTRAL, interacting as ENCOUNTER, without a stat block or a behaviour, and its
@@ -947,7 +884,7 @@ func _check_game_config(game: GameConfig) -> void:
 	# DECISIONS AT2, AT5: the milestone-17 stat roles.
 	for role: StatDef in [game.stat_willpower, game.stat_vitality, game.stat_spell_power, game.stat_armour,
 			game.stat_evasion, game.stat_crit, game.stat_crit_damage, game.stat_mana_regen, game.stat_hp_regen,
-			game.stat_sneak, game.stat_gold_find]:
+			game.stat_gold_find]:
 		if role == null:
 			_problem("a stat role of the attributes and stats is missing")
 			break

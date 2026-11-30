@@ -89,7 +89,6 @@ retro/hit_bone.ogg	tools/audio/retro_sfx.gd	recipe hit_bone
 retro/hit_crit.ogg	tools/audio/retro_sfx.gd	recipe hit_crit
 retro/hit_flesh.ogg	tools/audio/retro_sfx.gd	recipe hit_flesh
 retro/hit_soft.ogg	tools/audio/retro_sfx.gd	recipe hit_soft
-retro/hurt_ally.ogg	tools/audio/retro_sfx.gd	recipe hurt_ally
 retro/hurt_hero.ogg	tools/audio/retro_sfx.gd	recipe hurt_hero
 retro/impact_arcane.ogg	tools/audio/retro_sfx.gd	recipe impact_arcane
 retro/impact_dark.ogg	tools/audio/retro_sfx.gd	recipe impact_dark
@@ -108,9 +107,6 @@ retro/loot_epic.ogg	tools/audio/retro_sfx.gd	recipe loot_epic
 retro/loot_legendary.ogg	tools/audio/retro_sfx.gd	recipe loot_legendary
 retro/loot_rare.ogg	tools/audio/retro_sfx.gd	recipe loot_rare
 retro/miss_whoosh.ogg	tools/audio/retro_sfx.gd	recipe miss_whoosh
-retro/party_go.ogg	tools/audio/retro_sfx.gd	recipe party_go
-retro/party_join.ogg	tools/audio/retro_sfx.gd	recipe party_join
-retro/party_leave.ogg	tools/audio/retro_sfx.gd	recipe party_leave
 retro/query.ogg	tools/audio/retro_sfx.gd	recipe query
 retro/shield.ogg	tools/audio/retro_sfx.gd	recipe shield
 retro/stairs_down.ogg	tools/audio/retro_sfx.gd	recipe stairs_down
@@ -122,14 +118,9 @@ retro/tick_bleed.ogg	tools/audio/retro_sfx.gd	recipe tick_bleed
 retro/tick_burn.ogg	tools/audio/retro_sfx.gd	recipe tick_burn
 retro/tick_poison.ogg	tools/audio/retro_sfx.gd	recipe tick_poison
 retro/toll.ogg	tools/audio/retro_sfx.gd	recipe toll
-retro/trap_alarm.ogg	tools/audio/retro_sfx.gd	recipe trap_alarm
-retro/trap_dart.ogg	tools/audio/retro_sfx.gd	recipe trap_dart
-retro/trap_found.ogg	tools/audio/retro_sfx.gd	recipe trap_found
-retro/trap_spikes.ogg	tools/audio/retro_sfx.gd	recipe trap_spikes
 retro/ui_cancel.ogg	tools/audio/retro_sfx.gd	recipe ui_cancel
 retro/ui_close.ogg	tools/audio/retro_sfx.gd	recipe ui_close
 retro/ui_tab.ogg	tools/audio/retro_sfx.gd	recipe ui_tab
 retro/ui_unfold.ogg	tools/audio/retro_sfx.gd	recipe ui_unfold
-rubberduck_rpg/chain_02.ogg	80-CC0-RPG-SFX_0.zip	chain_02.ogg
 rubberduck_rpg/item_coins_01.ogg	80-CC0-RPG-SFX_0.zip	item_coins_01.ogg
 rubberduck_rpg/item_wood_01.ogg	80-CC0-RPG-SFX_0.zip	item_wood_01.ogg

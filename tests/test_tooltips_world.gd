@@ -240,7 +240,7 @@ func test_stat_tooltips_explain_every_value() -> void:
 	for stat_key: StringName in [StatTooltips.STAT_DEXTERITY, StatTooltips.STAT_WILLPOWER, StatTooltips.STAT_VITALITY,
 			StatTooltips.DERIVED_MAX_MANA, StatTooltips.DERIVED_MANA_REGEN, StatTooltips.DERIVED_RESISTS,
 			StatTooltips.DERIVED_GUARD, StatTooltips.DERIVED_ARMOUR, StatTooltips.DERIVED_EVASION,
-			StatTooltips.DERIVED_SPELL_POWER, StatTooltips.DERIVED_CRIT_DAMAGE, StatTooltips.DERIVED_SNEAK,
+			StatTooltips.DERIVED_SPELL_POWER, StatTooltips.DERIVED_CRIT_DAMAGE,
 			StatTooltips.DERIVED_GOLD_FIND, StatTooltips.DERIVED_HP_REGEN]:
 		var tip := StatTooltips.build(stat_key, run)
 		assert_false(tip.title.is_empty(), "%s has a title" % stat_key)

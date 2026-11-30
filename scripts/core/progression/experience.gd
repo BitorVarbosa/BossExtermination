@@ -33,13 +33,9 @@ func _init(run: RunSession = null) -> void:
 
 ## Proposed parameters: grants [param amount] base XP (x [member multiplier]) and returns the XP actually added (0
 ## when [param amount] <= 0, at the level cap, or without a profile and a level curve). XP beyond the cap is dropped.
-## Proposed addition (DECISIONS GU10): every grant also goes to the run's living guild members (Party.grant_xp, by
-## the same curve and multiplier, whatever the hero's level), after the hero's own level-ups.
+## (BE phase A3 removed DD's share of every grant for the guild members, GU10.)
 func grant(amount: int) -> int:
-	var added := _grant_hero(amount)
-	if _run != null and _run.party != null and not _run.party.is_empty():
-		_run.party.grant_xp(amount, multiplier)
-	return added
+	return _grant_hero(amount)
 
 
 # The hero's part of [method grant].

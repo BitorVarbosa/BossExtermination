@@ -1,8 +1,9 @@
 extends TestCase
 ## Champions in a real run (roadmap milestone 14, slice 1; DECISIONS CH8, CH9, CH13, CH21; ARCHITECTURE §33.4): the
-## champion's strength and each power in a fight, its XP and its hoard, the taming refusal. BE phase A2 removed DD's
-## champion rooms and their runed doors (the opening, the door's window, noise and first-sight line, the run result's
-## lines, the pinned rooms of the dailies): the champion is spawned here by Champions.make_champion.
+## champion's strength and each power in a fight, its XP and its hoard. BE phase A2 removed DD's champion rooms and
+## their runed doors (the opening, the door's window, noise and first-sight line, the run result's lines, the pinned
+## rooms of the dailies): the champion is spawned here by Champions.make_champion. BE phase A3 removed the taming
+## refusal (CH21) with the pets.
 
 ## The arena: the champion's room above the hero (its doorway at DOOR), carved by [method _champion_run].
 const ROWS: Array[String] = [
@@ -176,11 +177,3 @@ func test_frenzied_enrages_once_at_half_health() -> void:
 	_basic_hit(_fx.run.player, champion, 2.0)
 	assert_false(Array(RunFixture.log_lines(_fx.run.recorder.take_batch())).has(
 			"The Goblin Champion flies into a frenzy!"), "once")
-
-
-func test_a_champion_is_never_tamed() -> void:
-	var champion := _champion_run(&"enemy.rat2")
-	_fx.run.current_floor.occupancy.move(champion, DOOR)
-	assert_eq(Taming.reason(_fx.run, champion), Taming.CHAMPION_REASON, "CH21")
-	assert_false(Taming.offers(_fx.run, champion))
-	assert_null(Taming.target_near(_fx.run))

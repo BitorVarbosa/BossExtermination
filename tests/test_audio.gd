@@ -18,22 +18,23 @@ const CUE_IDS: Array[StringName] = [
 	&"ui_count_tick", &"ui_stamp", &"ui_type", &"step_stone", &"step_soft", &"step_wood", &"swing_blade",
 	&"swing_blunt", &"swing_light", &"bow_release", &"throw", &"hit_flesh", &"hit_armour", &"hit_bone",
 	&"hit_soft", &"hit_crit", &"miss_whoosh", &"block", &"die_beast", &"die_humanoid", &"die_undead", &"die_slime",
-	&"die_insect", &"die_big", &"hurt_hero", &"hurt_ally", &"cast_fire", &"cast_frost", &"cast_lightning",
+	&"die_insect", &"die_big", &"hurt_hero", &"cast_fire", &"cast_frost", &"cast_lightning",
 	&"cast_poison", &"cast_holy", &"cast_dark", &"cast_arcane", &"impact_fire", &"impact_frost",
 	&"impact_lightning", &"impact_poison", &"impact_holy", &"impact_dark", &"impact_arcane", &"heal", &"buff",
 	&"debuff", &"shield", &"tick_poison", &"tick_burn", &"tick_bleed", &"arrow_fly", &"arrow_hit", &"bolt_fly",
 	&"blink_out", &"blink_in", &"door_open", &"chest_open", &"stash_open", &"stairs_down", &"exit_door",
 	&"pickup_gold_small", &"pickup_gold_big", &"pickup_item", &"pickup_potion", &"pickup_scroll", &"pickup_armour",
-	&"drink", &"read_scroll", &"equip_armour", &"equip_weapon", &"alert", &"query", &"trap_found", &"trap_spikes",
-	&"trap_net", &"trap_dart", &"trap_fire", &"trap_alarm", &"champion_roar", &"encounter_chime", &"crowd_cheer",
+	&"drink", &"read_scroll", &"equip_armour", &"equip_weapon", &"alert", &"query", &"champion_roar", &"encounter_chime",
+	&"crowd_cheer",
 	&"crowd_gasp", &"abyss_whisper", &"toll", &"heartbeat", &"jingle_level_up", &"jingle_floor_clear",
 	&"jingle_victory", &"jingle_death", &"jingle_daily", &"jingle_record",
 	# Milestone 21 (UI_DESIGN 33.10): step 2's, step 3's.
 	&"ui_unfold", &"loot_rare", &"loot_epic", &"loot_legendary",
 	# Milestone 21 step 5 (UI_DESIGN 33.6).
 	&"crowd_roar", &"fanfare_bout",
-	# Milestone 21 step 6 (UI_DESIGN 33.7, 33.8).
-	&"party_join", &"party_leave", &"party_go", &"ui_page",
+	# Milestone 21 step 6 (UI_DESIGN 33.7, 33.8; BE phase A3 removed the party select's party_join, party_leave and
+	# party_go, the traps' six and hurt_ally).
+	&"ui_page",
 	# Milestone 22 step 3 (DECISIONS LV15, the user's change of 2026-11-09): the boss's death, the boss floor's thunder.
 	&"boss_death", &"thunder",
 ]
@@ -48,8 +49,8 @@ const INTERFACE_CUES: Array[StringName] = [
 ## and ui_tab retro sounds (the user's words of 2026-11-06, docs/status/juice_world_audio.md); level_up stays silent:
 ## the replay plays jingle_level_up instead.
 const NONE_FITS: Array[StringName] = [&"level_up"]
-## The world cues no content can play yet (no wooden floor, no burning trap): silent (step 2).
-const WORLD_UNUSED: Array[StringName] = [&"step_wood", &"trap_fire"]
+## The world cues no content can play yet (no wooden floor): silent (step 2).
+const WORLD_UNUSED: Array[StringName] = [&"step_wood"]
 ## The folder the kept sound files live in.
 const ASSETS_ROOT := "res://assets/audio"
 

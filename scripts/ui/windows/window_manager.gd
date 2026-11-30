@@ -25,8 +25,6 @@ const TAB_STATS := &"stats"
 ## Proposed: The Skills tab.
 const TAB_SKILLS := &"skills"
 
-## Proposed: The fourth tab key: a guild member's Orders page (DD's Stash tab went with the shared stash in BE phase A2).
-const TAB_STASH := &"stash"
 
 
 var _ctx: DungeonContext = null
@@ -99,8 +97,6 @@ func bind(ctx: DungeonContext) -> void:
 func toggle_character(tab: StringName, by_key: bool) -> void:
 	leave_targeting()
 	var window := character()
-	if tab == TAB_STASH and window.shown_member() == 0:
-		tab = TAB_BAG
 	if not window.is_open():
 		open_character(tab, by_key)
 		return
@@ -126,18 +122,6 @@ func open_character(tab: StringName, focus: bool) -> void:
 	var window := character()
 	window.show_tab(tab)
 	_open(window, focus)
-
-
-## Proposed addition (UI_DESIGN 13.12, 13.13): opens the Character window on the guild member [param member_id] (F3…F5,
-## a party frame's click) with the keyboard; 0 shows the hero.
-func open_member(member_id: int) -> void:
-	leave_targeting()
-	var window := character()
-	window.show_member(member_id)
-	if not window.is_open():
-		_open(window, true)
-	else:
-		_give_keyboard(window)
 
 
 ## Proposed: The Character window.
@@ -495,7 +479,7 @@ func _on_docked_changed(_docked: bool) -> void:
 	_update_free_rect()
 
 
-func _on_character_tab_changed(tab: StringName) -> void:
+func _on_character_tab_changed(_tab: StringName) -> void:
 	_apply_dock_rules(character())
 	_update_free_rect()
 
@@ -546,7 +530,7 @@ func _round_in_flight() -> bool:
 
 
 # Without a replay (tests, a scene without one) a resolved round is shown at once.
-# Fix (milestone 26, the user's report of 2026-11-13): with a replay, a shown member page or Skills tab is refreshed
+# Fix (milestone 26, the user's report of 2026-11-13): with a replay, a shown Skills tab is refreshed
 # once the round has been shown, as a model change would be ([method _round_dependent_shown]).
 func _on_round_resolved(_batch: VisualBatch) -> void:
 	if _ctx == null or _ctx.replay == null:
@@ -556,13 +540,13 @@ func _on_round_resolved(_batch: VisualBatch) -> void:
 		_on_model_changed()
 
 
-# True when the Character window shows what changes every round without a signal of the hero's: a member's page (its
-# health, mana, cooldowns, distance and request, DECISIONS MS7) or the Skills tab (its cooldown chips count down).
+# True when the Character window shows what changes every round without a signal of the hero's: the Skills tab (its
+# cooldown chips count down; BE phase A3 removed DD's guild members' pages).
 func _round_dependent_shown() -> bool:
 	var window := character()
 	if window == null or not window.is_open():
 		return false
-	return window.shown_member() != 0 or window.current_tab() == TAB_SKILLS
+	return window.current_tab() == TAB_SKILLS
 
 
 func _on_caught_up() -> void:

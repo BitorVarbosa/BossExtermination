@@ -16,18 +16,12 @@ const AWARE_HUNTING := "Hunting you"
 const AWARE_SEARCHING := "Searching"
 ## Addition: the awareness word of an enemy that has not noticed the hero.
 const AWARE_UNAWARE := "Unaware"
-## Addition (UI_DESIGN 22.4): the awareness word of an unaware enemy that glimpsed a sneaking party member.
-const AWARE_SUSPICIOUS := "Suspicious"
 ## Addition (milestone 22 step 2; DECISIONS LV11; UI_DESIGN 34.5): the exit door tooltip's line, every time.
 const EXIT_LINE := "Leave here, on any floor, to end the run and keep your loot and XP."
 ## Addition (UI_DESIGN 25.3): the subtitle of an encounter's tooltip.
 const ENCOUNTER_SUBTITLE := "ENCOUNTER"
 ## Addition (UI_DESIGN 25.3): the footer of an unused encounter's tooltip.
 const ENCOUNTER_FOOTER := "[E] BESIDE IT OPENS THE WINDOW"
-## Addition (UI_DESIGN 30.2): the subtitle of a found trap's tooltip.
-const TRAP_SUBTITLE := "TRAP"
-## Addition (UI_DESIGN 30.2, DECISIONS FR10): who sets a found trap off, the last line of its tooltip and Inspect.
-const TRAP_PARTY_LINE := "Your party steps over it. A hunting enemy will not."
 ## Addition (UI_DESIGN 26.4): the champion chip's word, and the champion's tooltip footer.
 const CHAMPION_CHIP := "Champion"
 ## Addition (milestone 22 step 3): a boss's line starts with it.
@@ -75,8 +69,6 @@ static func build(entity: Entity, run: RunSession) -> TooltipContent:
 		_pile(tip, entity, run)
 	elif entity.encounter != null:
 		_encounter(tip, entity, run)
-	elif Traps.is_trap(entity):
-		_trap(tip, entity)
 	elif entity.is_corpse():
 		tip.titled("Corpse of %s" % SkillText.with_article(entity.display_name()))
 	else:
@@ -94,58 +86,31 @@ static func for_cell(cell: Vector2i, run: RunSession) -> TooltipContent:
 	return build(top, run)
 
 
-## Proposed: "Hunting you", "Searching", "Suspicious" (UI_DESIGN 22.4) or "Unaware" (G26).
+## Proposed: "Hunting you", "Searching" or "Unaware" (G26; BE phase A3 removed stealth's "Suspicious").
 static func awareness_text(entity: Entity, run: RunSession) -> String:
 	if entity == null or entity.brain == null:
 		return ""
 	var kind := _threat_kind(entity, run)
 	if kind == RunQueries.THREAT_UNAWARE:
 		return AWARE_UNAWARE
-	if kind == RunQueries.THREAT_SUSPICIOUS:
-		return AWARE_SUSPICIOUS
 	if kind == RunQueries.THREAT_SEARCH:
 		return AWARE_SEARCHING
 	if kind == &"":
 		if not entity.brain.noticed:
-			return AWARE_SUSPICIOUS if entity.brain.is_suspicious() else AWARE_UNAWARE
+			return AWARE_UNAWARE
 		return AWARE_HUNTING if entity.brain.perceived else AWARE_SEARCHING
 	return AWARE_HUNTING
 
 
 ## Addition (UI_DESIGN 22.4): the label variation of [param awareness] (awareness_text): DangerLabel hunting,
-## WarningLabel searching, SuspiciousLabel suspicious, MutedLabel unaware.
+## WarningLabel searching, MutedLabel unaware.
 static func awareness_variation(awareness: String) -> StringName:
 	match awareness:
 		AWARE_HUNTING:
 			return &"DangerLabel"
 		AWARE_SEARCHING:
 			return &"WarningLabel"
-		AWARE_SUSPICIOUS:
-			return &"SuspiciousLabel"
 	return &"MutedLabel"
-
-
-## Addition (UI_DESIGN 24.6; DECISIONS PE4): the tameable line of an animal the hero could tame in this run ("Tameable:
-## feed it Stale Bread (Shift+T) before it notices you, or at half its health."); "" otherwise.
-static func tame_text(entity: Entity, run: RunSession) -> String:
-	if entity == null or run == null or run.queries == null or not run.queries.tame_offered(entity.id):
-		return ""
-	var rules := Taming.rules_of(run)
-	return "Tameable: feed it %s (%s) before it notices you, or at half its health." % [rules.food_name(),
-			UiFormat.action_text(&"tame")]
-
-
-## Addition (UI_DESIGN 22.5): the Inspect window's sight line: "Sees you from 12 cells · 6 while you sneak." for an
-## unaware or suspicious enemy with the stealth rules on, else "Sees you from 12 cells."; "" without a brain.
-static func sight_text(entity: Entity, run: RunSession) -> String:
-	if entity == null or entity.brain == null or run == null or run.queries == null:
-		return ""
-	var sight := run.queries.sight_of(entity.id)
-	if sight.x <= 0:
-		return ""
-	if sight.y < sight.x:
-		return "Sees you from %s · %d while you sneak." % [UiFormat.count_noun(sight.x, "cell"), sight.y]
-	return "Sees you from %s." % UiFormat.count_noun(sight.x, "cell")
 
 
 ## Proposed: One sentence per behaviour (4.13: "Chaser: closes in and fights in melee.").
@@ -173,9 +138,6 @@ static func threat_line(entity: Entity, run: RunSession) -> Dictionary:
 					_name_of(skill)], "color": UiPalette.DANGER, "damage": float(threat.get("damage", 0.0))}
 		RunQueries.THREAT_UNAWARE:
 			return {"text": "Hasn't noticed you.", "color": UiPalette.TEXT_MUTED, "damage": 0.0}
-		RunQueries.THREAT_SUSPICIOUS:
-			return {"text": "Glimpsed you: one more look and it notices you.", "color": UiPalette.SUSPICIOUS,
-					"damage": 0.0}
 		RunQueries.THREAT_SEARCH:
 			return {"text": "Has lost track of you.", "color": UiPalette.TEXT_MUTED, "damage": 0.0}
 	return {"text": "Can't reach you next turn.", "color": UiPalette.TEXT_MUTED, "damage": 0.0}
@@ -271,9 +233,8 @@ static func condition_chips(entity: Entity) -> Array[Dictionary]:
 	return chips
 
 
-## Addition (UI_DESIGN 25.3): the one line of an encounter's offer, "" for any other entity: "Free them: they join
-## your applicants.", "Wares: Long Sword, Ring Mail, Ring of Wizardry.", "Heals in full, then curses.", "Offers
-## Amulet of Vigour for 30 % of your health."; a used one's used line.
+## Addition (UI_DESIGN 25.3): the one line of an encounter's offer, "" for any other entity: "Wares: Long Sword, Ring
+## Mail, Ring of Wizardry.", "Heals in full, then curses."; a used one's used line.
 static func encounter_text(entity: Entity, _run: RunSession = null) -> String:
 	if entity == null or entity.encounter == null:
 		return ""
@@ -281,8 +242,6 @@ static func encounter_text(entity: Entity, _run: RunSession = null) -> String:
 	if encounter.is_used():
 		return encounter.def.used_line if encounter.def != null else ""
 	match encounter.kind():
-		Enums.EncounterKind.PRISONER:
-			return "Free them: they join your applicants."
 		Enums.EncounterKind.MERCHANT:
 			var names := PackedStringArray()
 			for i in encounter.wares.size():
@@ -291,10 +250,6 @@ static func encounter_text(entity: Entity, _run: RunSession = null) -> String:
 			return "Wares: %s." % ", ".join(names)
 		Enums.EncounterKind.FOUNTAIN:
 			return "Heals in full, then curses."
-		Enums.EncounterKind.ALTAR:
-			if encounter.offer != null:
-				return "Offers %s for %d %% of your health." % [ItemPiles.item_name(encounter.offer.def),
-						encounter.hp_percent]
 	return ""
 
 
@@ -401,9 +356,6 @@ static func champion_power_lines(entity: Entity, run: RunSession) -> PackedStrin
 static func feature_text(entity: Entity, run: RunSession) -> String:
 	if entity == null:
 		return ""
-	# UI_DESIGN 30.2: a found trap's effect (the Inspect window adds who sets it off).
-	if Traps.is_trap(entity):
-		return trap_text(entity)
 	if entity.is_pile():
 		var names := PackedStringArray()
 		for stack: ItemStack in entity.pile:
@@ -479,10 +431,6 @@ static func _enemy(tip: TooltipContent, entity: Entity, run: RunSession) -> void
 	var chips := condition_chips(entity)
 	if not chips.is_empty():
 		tip.chips_row(chips)
-	# UI_DESIGN 24.6: a tameable animal says how to tame it.
-	var tame := tame_text(entity, run)
-	if not tame.is_empty():
-		tip.row(tame, UiPalette.ALLY)
 	var adjacent := hero != null and Dir8.chebyshev(hero.cell, entity.cell) <= 1
 	var click := "CLICK: ATTACK (1 TURN)" if adjacent else "CLICK: TRAVEL AND ATTACK"
 	var footer := PackedStringArray([click, "RIGHT-CLICK: MORE", "%s: DETAILS" % DungeonWindow.key_text(&"inspect", "V")])
@@ -558,23 +506,6 @@ static func _encounter(tip: TooltipContent, entity: Entity, run: RunSession) -> 
 	tip.row(encounter_text(entity, run))
 	if not entity.encounter.is_used():
 		tip.with_footer(ENCOUNTER_FOOTER)
-
-
-# UI_DESIGN 30.2: a found trap (a hidden one is never perceived, so it never gets here): its name, TRAP, its effect in
-# one line, then who sets it off, dim.
-static func _trap(tip: TooltipContent, entity: Entity) -> void:
-	tip.titled(entity.display_name(), TooltipContent.DEFAULT_COLOR, TRAP_SUBTITLE)
-	tip.section()
-	tip.row(trap_text(entity))
-	tip.row(TRAP_PARTY_LINE, UiPalette.TEXT_DIM)
-
-
-## Addition (UI_DESIGN 30.2): a found trap's effect in one line ("Cuts for a quarter of its victim's health."), "" for
-## anything else and for a hidden trap (never named, by any text).
-static func trap_text(entity: Entity) -> String:
-	if not Traps.is_trap(entity) or entity.lurking or entity.trap.def == null:
-		return ""
-	return entity.trap.def.summary
 
 
 static func _prop(tip: TooltipContent, entity: Entity, run: RunSession) -> void:

@@ -121,10 +121,6 @@ func bind(ctx: DungeonContext) -> void:
 	var run := ctx.run
 	_link(run.message_logged, _on_message_logged)
 	_link(run.profile_changed, _on_profile_changed)
-	_link(run.sneak_changed, _on_sneak_changed)
-	if _sidebar != null:
-		_link(_sidebar.party().character_requested, _on_member_character)
-		_link(_sidebar.party().orders_requested, _on_member_orders)
 	if run.player != null and run.player.inventory != null:
 		_link(run.player.inventory.changed, _on_bag_changed)
 	if ctx.replay != null:
@@ -388,17 +384,14 @@ func _on_event_played(ev: VisualEvent) -> void:
 				heartbeat().set_health(ev.amount, ev.bar_maximum())
 			else:
 				_sidebar.in_view().update_hp(ev.entity_id)
-				_sidebar.party().update_hp(ev.entity_id, ev.amount, ev.bar_maximum())
 		Enums.VisualKind.MANA:
 			if ev.entity_id == hero_id:
 				_sidebar.vitals().set_mana(ev.amount, ev.bar_maximum(), true)
-			else:
-				_sidebar.party().update_mana(ev.entity_id, ev.amount, ev.bar_maximum())
 		Enums.VisualKind.CONDITIONS:
 			if ev.entity_id == hero_id and _ctx.run.player.conditions != null:
 				_sidebar.conditions().set_conditions(_ctx.run.player.conditions.instances())
 		Enums.VisualKind.LEVEL_UP:
-			# A guild member's level-up is its own (ARCHITECTURE §20.6): only the hero's moves the level line.
+			# Only the hero's level-up moves the level line (DD: a guild member's was its own, ARCHITECTURE §20.6).
 			if ev.entity_id == hero_id or ev.entity_id == 0:
 				_on_level_up(ev.int_value)
 		Enums.VisualKind.POPUP:
@@ -616,19 +609,6 @@ func _event_round() -> int:
 
 func _on_message_logged(line: String, tone: StringName) -> void:
 	_ctx.messages.add(line, tone, log_round())
-
-
-## Addition (UI_DESIGN 22.2): the SNEAK chip of the conditions row (null while the party walks), for tests.
-func sneak_chip() -> UiChip:
-	return _sidebar.conditions().sneak_chip() if _sidebar != null else null
-
-
-# DECISIONS ST9 (UI_DESIGN 22.2): the toggle is free (no round, no replay), so the SNEAK chip follows it at once.
-func _on_sneak_changed(_on: bool) -> void:
-	if _sidebar == null or _ctx == null or _ctx.run == null or _ctx.run.player == null:
-		return
-	if _ctx.run.player.conditions != null:
-		_sidebar.conditions().set_conditions(_ctx.run.player.conditions.instances())
 
 
 func _on_profile_changed() -> void:
@@ -991,7 +971,7 @@ static func feature_for(run: RunSession) -> Dictionary:
 				continue
 			if e.interact == Enums.InteractKind.CHEST:
 				return {"text": "Open the chest", "action": &"interact"}
-	# UI_DESIGN 25.3: after a chest, an unused encounter's prop in reach ("Free the prisoner").
+	# UI_DESIGN 25.3: after a chest, an unused encounter's prop in reach ("Trade with the merchant").
 	for d: Vector2i in Dir8.ALL8:
 		var c := hero.cell + d
 		if not dfloor.in_bounds(c) or not dfloor.corner_ok(hero.cell, c):
@@ -1112,15 +1092,3 @@ static func _key(action: StringName, fallback: String) -> String:
 static func _link(sig: Signal, handler: Callable) -> void:
 	if not sig.is_null() and not sig.is_connected(handler):
 		sig.connect(handler)
-
-
-# A party frame's click: the Character window on that member (UI_DESIGN 13.9).
-func _on_member_character(member_id: int) -> void:
-	if _ctx != null and _ctx.windows != null:
-		_ctx.windows.open_member(member_id)
-
-
-# A party frame's right click or chip: the orders menu on that member (UI_DESIGN 13.9, 13.11).
-func _on_member_orders(member_id: int) -> void:
-	if _ctx != null and _ctx.world_input != null:
-		_ctx.world_input.open_orders(member_id)

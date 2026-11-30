@@ -46,26 +46,15 @@ var recent_hits: Array[String] = []
 var found_items: Array[Dictionary] = []
 ## Proposed addition (DECISIONS GU2, ARCHITECTURE §20.4): the gold the hero carried when the run ended (its purse).
 var purse: int = 0
-## Proposed addition: the profile's treasury when the run started (after the payroll, once there is one).
+## Proposed addition: the profile's treasury when the run started.
 var treasury_before: int = 0
 ## Proposed addition: the treasury after the run: [member treasury_before] plus [member purse] on a leave, else
 ## [member treasury_before] (a death or an abandon keeps nothing).
 var treasury_after: int = 0
-## Proposed addition (DECISIONS GU28; ARCHITECTURE §20.6): the guild members of the run in slot order (Party.summary):
-## [code]{uid, name, start_level, end_level, points: Array[StringName], kills, damage, wage_before, wage_after, fell,
-## died}[/code]; empty on a solo run.
-var members: Array[Dictionary] = []
-## Proposed addition (DECISIONS GU12; UI_DESIGN 13.14): what the payday paid for this run (RunSelection.payroll):
-## [code]{"wages": int, "bench": int}[/code], plus "left" (the names of the members the payday let go, GU13); empty
-## without a roster.
-var payroll: Dictionary = {}
 ## Proposed addition: the damage the hero took in the run (RunTracker.damage_taken; the contracts' damage_under).
 var damage_taken: float = 0.0
 ## Proposed addition: the hero's HP fraction when the run ended (0..1).
 var health_fraction: float = 1.0
-## Addition (DECISIONS PE25; ARCHITECTURE §31.4): the run's pet (Party.pet_summary): [code]{uid, name, species,
-## start_level, end_level, kills, fell, died, tamed, kept}[/code]; empty without a pet.
-var pet: Dictionary = {}
 ## Addition (DECISIONS EN20; ARCHITECTURE §32.5): the run's encounter lines in the order done
-## (Encounters.result_lines): [code]{kind: Enums.EncounterKind, text: String, tone: StringName}[/code] (tone &"success", &"muted" or &"text").
+## (Encounters.result_lines): [code]{kind: Enums.EncounterKind, text: String, tone: StringName}[/code] (tone &"text").
 var encounters: Array[Dictionary] = []

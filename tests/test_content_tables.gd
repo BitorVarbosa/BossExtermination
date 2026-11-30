@@ -405,7 +405,7 @@ const STEP_IDS := {
 		&"enemy.silver_star", &"enemy.tentacled_starspawn", &"enemy.worldbinder", &"enemy.giant_goldfish",
 		&"enemy.jellyfish", &"enemy.big_fish", &"enemy.lava_fish", &"enemy.electric_eel", &"enemy.swamp_worm",
 		&"enemy.shark", &"enemy.kraken",
-		# Step 6 slice 2 (DECISIONS CU66): the named forms and the pet species.
+		# Step 6 slice 2 (DECISIONS CU66): the named forms (BE phase A3 removed the pet species with the pets).
 		&"named.gastronok", &"named.prince_ribbit", &"named.natasha", &"named.nellie", &"named.jormungandr",
 		&"named.leshy", &"named.psyche", &"named.ijyb", &"named.robin", &"named.grum", &"named.crazy_yiuf",
 		&"named.sonja", &"named.blork", &"named.urug", &"named.nergalle", &"named.saint_roka", &"named.agnes",
@@ -422,8 +422,7 @@ const STEP_IDS := {
 		&"named.mnoleg", &"named.lom_lobon", &"named.cerebov", &"named.gloorx_vloq", &"named.lernaean_hydra",
 		&"named.xtahua", &"named.tiamat", &"named.tiamat_black", &"named.tiamat_green", &"named.tiamat_grey",
 		&"named.tiamat_mottled", &"named.tiamat_pale", &"named.tiamat_red", &"named.tiamat_white",
-		&"named.tiamat_yellow", &"pet.jackal", &"pet.hound", &"pet.wolf", &"pet.hog", &"pet.frog", &"pet.spider",
-		&"pet.scorpion", &"pet.lizard", &"pet.raven",
+		&"named.tiamat_yellow",
 	],
 	7: [
 		&"biome.lair", &"biome.orc", &"biome.elf", &"biome.snake", &"biome.spider", &"biome.hive", &"biome.swamp",
@@ -467,7 +466,7 @@ const STEP_IDS := {
 const TABLE_TYPES := {
 	"elements.tsv": &"ElementDef", "conditions.tsv": &"ConditionDef", "spells.tsv": &"SkillDef",
 	"properties.tsv": &"PropertyDef", "items.tsv": &"ItemDef", "enemies.tsv": &"EntityTemplate",
-	"named.tsv": &"ChampionNameDef", "pets.tsv": &"PetSpeciesDef", "biomes.tsv": &"BiomeDef",
+	"named.tsv": &"ChampionNameDef", "biomes.tsv": &"BiomeDef",
 	"decorations.tsv": &"EntityTemplate",
 }
 ## items.tsv's builder.
@@ -989,10 +988,14 @@ func test_a_chest_may_roll_its_own_weights_and_a_champion_the_hoards_legendaries
 	assert_eq(Spawner.chest_weights(run, own), own.loot_weights, "the chest's own")
 	assert_eq(Spawner.chest_weights(null, own), PackedFloat64Array(), "no run, no weights: the uniform roll")
 	var dfloor := run.current_floor
-	var altar := EncounterRoll.altar_pool(dfloor)
+	# BE phase A3: the floor's chest gear (DD's altar pool, EncounterRoll.altar_pool) moved to ChampionRoll.chest_gear.
+	var chest_gear := ChampionRoll.chest_gear(dfloor)
+	assert_true(chest_gear.size() > 10, "the chest pool's gear")
+	for def: ItemDef in chest_gear:
+		assert_true(SmithRules.is_gear(def), "%s is gear" % def.id)
 	var pool := ChampionRoll.reward_pool(run, dfloor)
-	assert_eq(pool.slice(0, altar.size()), altar, "the floor's gear first")
-	var legends := pool.slice(altar.size())
+	assert_eq(pool.slice(0, chest_gear.size()), chest_gear, "the floor's gear first")
+	var legends := pool.slice(chest_gear.size())
 	assert_false(legends.is_empty(), "then the hoard's legendaries (slice 4's pools)")
 	for def: ItemDef in legends:
 		assert_true(def.rarity == Enums.Rarity.LEGENDARY and SmithRules.is_gear(def), "%s: Legendary gear" % def.id)
@@ -1005,7 +1008,7 @@ func test_a_chest_may_roll_its_own_weights_and_a_champion_the_hoards_legendaries
 	config.hoard_template = hoard
 	run.config = config
 	var after := ChampionRoll.reward_pool(run, dfloor)
-	assert_eq(after.size(), altar.size() + 1, "only the Legendary gear joins, not the manual nor the knife")
+	assert_eq(after.size(), chest_gear.size() + 1, "only the Legendary gear joins, not the manual nor the knife")
 	assert_eq(after[after.size() - 1], legend, "after the floor's gear")
 	fx.dispose()
 

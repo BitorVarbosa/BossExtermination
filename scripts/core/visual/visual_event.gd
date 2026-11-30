@@ -71,7 +71,7 @@ var body: StringName = &""
 ## [code]&"shadow"[/code], [code]&"slashing"[/code]; [code]&""[/code] for none).
 var element: StringName = &""
 ## Addition (JU5): POPUP: the definition a popup is about, where its sound depends on it: the condition of a condition
-## popup (CombatText.POPUP_CONDITION), the trap of a fired trap's popup (Traps.FIRED_TAG); [code]&""[/code] otherwise.
+## popup (CombatText.POPUP_CONDITION); [code]&""[/code] otherwise.
 var def_id: StringName = &""
 ## Addition (milestone 22 step 3, DECISIONS LV15; ARCHITECTURE §41.4): true on the events that show a boss: its DEATH
 ## (DeathService: the replay plays its own death cue, ReplayCues' boss_death, and holds it like a won bout's last

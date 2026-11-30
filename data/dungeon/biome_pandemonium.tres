@@ -27,7 +27,6 @@ stairs_texture = ExtResource("3")
 exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15")])
 clutter = 0.1
-traps = 3
 id = &"biome.pandemonium"
 display_name = "Pandemonium"
 description = "The demons' own realm of living flesh, watching with a thousand eyes."

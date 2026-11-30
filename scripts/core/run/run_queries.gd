@@ -16,8 +16,6 @@ const HINT_ATTACK := &"attack"
 const HINT_INTERACT := &"interact"
 ## Proposed: [method bump_hint] for a step.
 const HINT_MOVE := &"move"
-## Proposed addition (DECISIONS GU22): [method bump_hint] for a bump that swaps places with a guild member.
-const HINT_SWAP := &"swap"
 ## Proposed: [method bump_hint] when the bump would be refused (a wall, a corner, a neutral blocker, too far).
 const HINT_BLOCKED := &"blocked"
 ## Proposed: threat kinds of [method threat_of] (UI_DESIGN 6.11): adjacent with a legal basic attack.
@@ -34,9 +32,6 @@ const THREAT_NONE := &"none"
 const THREAT_UNAWARE := &"unaware"
 ## Proposed: it noticed the hero but lost sight of it.
 const THREAT_SEARCH := &"search"
-## Addition (DECISIONS ST6, UI_DESIGN 22.4): it has not noticed the party but glimpsed a sneaking member at its last
-## decision (EnemyBrain.is_suspicious); like [constant THREAT_UNAWARE] it threatens nothing.
-const THREAT_SUSPICIOUS := &"suspicious"
 ## Proposed: a part of [method incoming_if_wait]: one of the hero's own damage-over-time conditions.
 const THREAT_TICK := &"tick"
 ## Proposed: the "no aim" of the prediction helpers.
@@ -52,12 +47,6 @@ const REST_FULL_HEALTH_REASON := "Health is already full."
 const REST_FULL_BOTH_REASON := "Health and mana are already full."
 ## Proposed addition: [method rest_reason] with a hostile in view.
 const REST_ENEMY_REASON := "You can't rest with an enemy in view."
-## Proposed addition (UI_DESIGN 13.12, phase 3): the refusals of Wait for the party.
-const WAIT_PARTY_NOBODY_REASON := "Nobody in your party to wait for."
-const WAIT_PARTY_HERE_REASON := "Your party is already here."
-const WAIT_PARTY_ENEMY_REASON := "You can't wait with an enemy in view."
-## Proposed addition: the radius Wait for the party gathers the living members in (UI_DESIGN 13.12).
-const PARTY_GATHER_RADIUS := 2
 ## Proposed addition: the travel refusal when [method travel_path] finds no way (UI_DESIGN 6.12, core-owned wording).
 const NO_PATH_REASON := "No known path."
 ## Proposed addition: the refusal of travelling to the stairs (the ">" key) before they were seen (UI_DESIGN 6.12;
@@ -83,9 +72,8 @@ func dispose() -> void:
 ## MoveAction (onto a free cell, a pile, the stairs or the exit door). A wall, a corner or a neutral blocker still
 ## gives the MoveAction: submitting it returns the reason the log shows ("There is a wall in the way.", "You can't
 ## squeeze between the walls.", "Something is in the way."; UI_DESIGN 6.12), and a diagonal attack across a wall
-## corner is refused the same way ("You can't reach around the corner."). A living guild member there gives a
-## SwapAction (DECISIONS GU22: moving into a member swaps the two). Null when [param cell] is not a neighbour of the
-## living player or is off the floor.
+## corner is refused the same way ("You can't reach around the corner."). Null when [param cell] is not a neighbour of
+## the living player or is off the floor.
 func bump_action(cell: Vector2i) -> Action:
 	var hero := _living_hero()
 	var dfloor := _floor()
@@ -95,17 +83,13 @@ func bump_action(cell: Vector2i) -> Action:
 	if foe != null and hero.skills != null and hero.skills.basic_attack() != null:
 		var basic := hero.skills.basic_attack()
 		return UseSkillAction.new(basic, CastPlan.at_entity(basic, foe))
-	var member := _member_at(dfloor, cell)
-	if member != null:
-		return SwapAction.new(member.id)
 	var target := _bump_interactable_at(dfloor, cell)
 	if target != null:
 		return InteractAction.new(target.id)
 	return MoveAction.new(cell)
 
 
-## The cursor hint for [param cell]: [constant HINT_ATTACK], [constant HINT_INTERACT], [constant HINT_SWAP] or
-## [constant HINT_MOVE] for the kind of [method bump_action] when it would be accepted now, else
+## The cursor hint for [param cell]: [constant HINT_ATTACK], [constant HINT_INTERACT] or [constant HINT_MOVE] for the kind of [method bump_action] when it would be accepted now, else
 ## [constant HINT_BLOCKED] (refused, or no bump there).
 func bump_hint(cell: Vector2i) -> StringName:
 	var action := bump_action(cell)
@@ -115,8 +99,6 @@ func bump_hint(cell: Vector2i) -> StringName:
 		return HINT_ATTACK
 	if action is InteractAction:
 		return HINT_INTERACT
-	if action is SwapAction:
-		return HINT_SWAP
 	return HINT_MOVE
 
 
@@ -316,8 +298,7 @@ func perceived_at(cell: Vector2i) -> Array[Entity]:
 ## [code]corridor[/code] (bool), [code]entities[/code] ([method perceived_at]), [code]top[/code] ([method entity_at]),
 ## [code]pile[/code] (the perceived pile's [code]{"def", "count"}[/code] entries), [code]feature[/code]
 ## ([code]&"stairs"[/code], [code]&"exit"[/code] or [code]&""[/code]) and [code]distance[/code] (Chebyshev cells from
-## the player, -1 without one). Addition (DECISIONS FR9, UI_DESIGN 30.2): [code]trap[/code], the found Trap on the
-## cell or null (a hidden trap is never told).
+## the player, -1 without one).
 func describe_cell(cell: Vector2i) -> Dictionary:
 	var info := {"cell": cell, "in_bounds": false, "explored": false, "visible": false}
 	var dfloor := _floor()
@@ -348,7 +329,6 @@ func describe_cell(cell: Vector2i) -> Dictionary:
 			feature = &"stairs" if e.interact == Enums.InteractKind.STAIRS_DOWN else &"exit"
 	info["pile"] = pile_items
 	info["feature"] = feature
-	info["trap"] = dfloor.traps.found_at(cell)
 	var hero: Entity = _run.player if _run != null else null
 	info["distance"] = Dir8.chebyshev(hero.cell, cell) if hero != null else -1
 	return info
@@ -356,8 +336,8 @@ func describe_cell(cell: Vector2i) -> Dictionary:
 
 ## Proposed (ARCHITECTURE §16, UI_DESIGN 6.11): what the visible hostile [param entity_id] can do to the player's
 ## current cell on its next turn if it stays where it is: [code]{"kind": StringName, "damage": float, "skill":
-## SkillDef}[/code]. Kinds: [constant THREAT_UNAWARE] (not noticed, G26) or [constant THREAT_SUSPICIOUS] (not noticed
-## but suspicious, DECISIONS ST6); for a noticer, [constant THREAT_MELEE]
+## SkillDef}[/code]. Kinds: [constant THREAT_UNAWARE] (not noticed, G26); for a noticer,
+## [constant THREAT_MELEE]
 ## (adjacent with a legal basic attack, G13), [constant THREAT_RANGED] (a ready single-target attack validates on the
 ## player) and [constant THREAT_AREA] (a ready blast aimed at the player validates), the highest damage winning (ties:
 ## melee, then skill order); otherwise [constant THREAT_SEARCH] (it does not perceive the player now: the brain's own
@@ -372,29 +352,6 @@ func threat_of(entity_id: int) -> Dictionary:
 	if hero == null or foe == null or not _is_visible_hostile(foe, hero):
 		return {}
 	return _threat(foe, hero)
-
-
-## Addition (DECISIONS ST8, UI_DESIGN 22.6): true when the hero's attack on entity [param entity_id] now would be a
-## sneak attack (Stealth.can_sneak_attack: the rules on, a living hostile whose brain has not noticed the party). Pure.
-func sneak_attack_on(entity_id: int) -> bool:
-	if _run == null or _run.stealth == null:
-		return false
-	return _run.stealth.can_sneak_attack(_run, _run.player, _entity(entity_id))
-
-
-## Addition (DECISIONS ST5, UI_DESIGN 22.5): how far entity [param entity_id] sees a party member, in cells: x its aggro
-## range (a walking member, or any member once it has noticed the party), y the range at which it would glimpse a
-## sneaking member now (StealthRules.sneak_range while it is unaware, the aggro range once aware or without stealth
-## rules). Vector2i.ZERO for an entity without a brain. Pure.
-func sight_of(entity_id: int) -> Vector2i:
-	var foe := _entity(entity_id)
-	if foe == null or foe.brain == null:
-		return Vector2i.ZERO
-	var full := foe.brain.aggro_range
-	var stealth := _run.stealth if _run != null else null
-	if stealth == null or not stealth.is_active() or foe.brain.noticed:
-		return Vector2i(full, full)
-	return Vector2i(full, stealth.rules().sneak_range(full))
 
 
 ## Proposed (ARCHITECTURE §16, UI_DESIGN 6.11): the damage the player would take on its cell if it waited a round:
@@ -587,8 +544,7 @@ func rest_reason() -> String:
 		return TurnSystem.UNABLE_REASON
 	var mana_regen := _regen_of(hero, false) > 0.0
 	var hp_regen := _regen_of(hero, true) > 0.0
-	# DECISIONS UL6: a party that can still heal rests even with a hero that regenerates nothing.
-	if not mana_regen and not hp_regen and not party_rest_wanted():
+	if not mana_regen and not hp_regen:
 		return REST_NO_REGEN_REASON
 	if not rest_wanted():
 		if mana_regen and hp_regen:
@@ -600,8 +556,8 @@ func rest_reason() -> String:
 
 
 ## Addition (DECISIONS AT11; ARCHITECTURE §36.4): true while resting goes on: the living hero's health is below its
-## maximum and Health Regen is above 0, or its mana is below its maximum and Mana Regen is above 0. Amended (2026-11-14,
-## DECISIONS UL6): or a member of its party can still be healed ([method party_rest_wanted]).
+## maximum and Health Regen is above 0, or its mana is below its maximum and Mana Regen is above 0. (BE phase A3 removed
+## DECISIONS UL6's rest for the party's healing.)
 func rest_wanted() -> bool:
 	var hero := _living_hero()
 	if hero == null or hero.stats == null:
@@ -612,43 +568,6 @@ func rest_wanted() -> bool:
 		return true
 	if mana != null and mana.current < mana.maximum() and _regen_of(hero, false) > 0.0:
 		return true
-	return party_rest_wanted()
-
-
-## Addition (DECISIONS UL6): true while a living member of the hero's party (its pet too) is below its Max Health and
-## something heals it as the party waits: its own Health Regen, or another living member (the hero aside) that can
-## heal another (a Cleric's Mend Ally: any skill of its that heals and is aimed at someone else). Then Rest goes on
-## while the Cleric tops the party up (ClericBehavior.TOP_UP_AT) or the members regenerate.
-func party_rest_wanted() -> bool:
-	if _run == null or _run.party == null:
-		return false
-	var healers: Array[Entity] = []
-	for member: Entity in _run.party.members:
-		if member.is_alive() and _heals_others(member):
-			healers.append(member)
-	for member: Entity in _run.party.members:
-		if not member.is_alive() or member.stats == null or member.stats.hp == null:
-			continue
-		if member.stats.hp.current >= member.stats.hp.maximum():
-			continue
-		if _regen_of(member, true) > 0.0:
-			return true
-		for healer: Entity in healers:
-			if healer != member:
-				return true
-	return false
-
-
-# DECISIONS UL6: whether [param e] has a ready-to-use skill that heals someone other than itself.
-static func _heals_others(e: Entity) -> bool:
-	if e == null or e.skills == null:
-		return false
-	for skill: SkillDef in e.skills.available():
-		if skill == null or skill.is_basic or not skill.heals():
-			continue
-		var first := TargetResolver.step_of(skill, 0)
-		if first != null and first.mode != Enums.TargetMode.SELF:
-			return true
 	return false
 
 
@@ -658,38 +577,6 @@ static func _regen_of(e: Entity, health: bool) -> float:
 		return 0.0
 	var def := e.stats.game.stat_hp_regen if health else e.stats.game.stat_mana_regen
 	return e.stats.value(def) if def != null else 0.0
-
-
-## Proposed addition (UI_DESIGN 13.12, phase 3): true when every living member stands within [param radius] cells of the
-## living hero (true for a party with nobody left standing).
-func party_gathered(radius: int = PARTY_GATHER_RADIUS) -> bool:
-	var hero := _living_hero()
-	if hero == null or _run.party == null:
-		return true
-	for member: Entity in _run.party.living():
-		if Dir8.chebyshev(member.cell, hero.cell) > radius:
-			return false
-	return true
-
-
-## Proposed addition (UI_DESIGN 13.12, phase 3): "" when Wait for the party may start, else the refusal: the round gate,
-## nobody standing in the party, the party already gathered, or a hostile in view.
-func wait_party_reason() -> String:
-	if _run == null or _run.turns == null:
-		return TurnSystem.UNABLE_REASON
-	var gate := _run.turns.gate_reason()
-	if not gate.is_empty():
-		return gate
-	var hero := _living_hero()
-	if hero == null:
-		return TurnSystem.UNABLE_REASON
-	if _run.party == null or _run.party.living().is_empty():
-		return WAIT_PARTY_NOBODY_REASON
-	if party_gathered():
-		return WAIT_PARTY_HERE_REASON
-	if not _visible_hostiles(hero).is_empty():
-		return WAIT_PARTY_ENEMY_REASON
-	return ""
 
 
 ## Proposed addition (UI_DESIGN 6.9: ">" and "<" travel from afar; 4.12, 4.18): the first living entity of the current
@@ -704,63 +591,6 @@ func known_interactable(kind: Enums.InteractKind) -> Entity:
 		if e.is_alive() and e.interact == kind and e.seen and dfloor.occupancy.has(e):
 			return e
 	return null
-
-
-## Proposed addition (ARCHITECTURE §20.6, for the party frames of UI_DESIGN 13.9): one entry per member of the run in
-## slot order, fallen and dead ones included: [code]{id, uid, name, level, order: StringName, stance: StringName, hp,
-## hp_max, mp, mp_max, conditions: Array[ConditionInstance], adjacent: bool, alive: bool, fell: bool, died: bool}
-## [/code]. Empty on a solo run. Addition (DECISIONS PE12, PE21): the run's pet last, with [code]pet[/code] true and its
-## kind's name in [code]species[/code] (every other entry: false and ""). Addition (DECISIONS MS8):
-## [code]request[/code], the skill its cast request names (null without one).
-func party_status() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if _run == null or _run.party == null:
-		return out
-	var party := _run.party
-	var hero := _living_hero()
-	for member: Entity in party.members:
-		var record := party.record_of(member)
-		var is_pet := party.is_pet(member)
-		var level := record.level if record != null else 1
-		if is_pet and party.pet_record != null:
-			level = party.pet_record.level
-		var alive := member.is_alive()
-		var stats := member.stats if alive else null
-		var conditions: Array[ConditionInstance] = []
-		if alive and member.conditions != null:
-			conditions = member.conditions.instances()
-		out.append({"id": member.id, "uid": member.member_uid, "name": member.member_name,
-				"level": level,
-				"order": Enums.order_key(party.orders.order_of(member.id)),
-				"stance": Enums.stance_key(party.orders.stance_of(member.id)),
-				"hp": stats.hp.current if stats != null else 0.0,
-				"hp_max": stats.hp.maximum() if stats != null else 0.0,
-				"mp": stats.mana.current if stats != null else 0.0,
-				"mp_max": stats.mana.maximum() if stats != null else 0.0, "conditions": conditions,
-				"adjacent": alive and hero != null and Dir8.chebyshev(hero.cell, member.cell) <= 1,
-				"distance": Dir8.chebyshev(hero.cell, member.cell) if alive and hero != null else 0,
-				"alive": alive, "fell": party.pet_fell if is_pet else party.fallen.has(member.member_uid),
-				"died": party.pet_died if is_pet else party.dead.has(member.member_uid), "pet": is_pet,
-				"species": _pet_species_name(member) if is_pet else "",
-				"request": party.orders.request_of(member.id).get("skill") if alive else null})
-	return out
-
-
-## Addition (DECISIONS PE4, PE20; ARCHITECTURE §31.4): why the entity [param target_id] cannot be tamed now ("" = it
-## can: Taming.reason).
-func tame_reason(target_id: int) -> String:
-	return Taming.reason(_run, _entity(target_id))
-
-
-## Addition (PE20): the animal Shift+T tames: the first tameable animal next to the hero in Dir8 order, or null.
-func tame_target() -> Entity:
-	return Taming.target_near(_run)
-
-
-## Addition (UI_DESIGN 24.6): true when the tooltip, the Inspect window and the context menu offer taming for the
-## entity [param target_id] (Taming.offers).
-func tame_offered(target_id: int) -> bool:
-	return Taming.offers(_run, _entity(target_id))
 
 
 ## Addition (DECISIONS EN7; ARCHITECTURE §32.5): the living encounter's prop on [param cell] of the current floor, or
@@ -784,12 +614,6 @@ func encounter_view(target_id: int) -> Dictionary:
 ## Addition (DECISIONS EN21): the prop [e] opens: the first unused encounter's prop next to the hero, or null.
 func encounter_near() -> Entity:
 	return Encounters.near(_run)
-
-
-# The display name of the run pet [param pet]'s kind ("Giant Rat").
-func _pet_species_name(pet: Entity) -> String:
-	var rules := Taming.rules_of(_run)
-	return PetOps.species_name(rules, String(pet.pet_species)) if rules != null else String(pet.pet_species)
 
 
 # --- private -------------------------------------------------------------------------------------------------------
@@ -818,16 +642,6 @@ static func _hostile_at(dfloor: DungeonFloor, hero: Entity, cell: Vector2i) -> E
 	return null
 
 
-# The living guild member of this run on [param cell] (a bump swaps with it, GU22), or null.
-func _member_at(dfloor: DungeonFloor, cell: Vector2i) -> Entity:
-	if _run.party == null or _run.party.is_empty():
-		return null
-	for e: Entity in dfloor.occupancy.at(cell):
-		if e.is_alive() and _run.party.is_member(e):
-			return e
-	return null
-
-
 # The first living chest on [param cell]: what a bump opens (the stairs and the exit door are stepped
 # onto instead).
 static func _bump_interactable_at(dfloor: DungeonFloor, cell: Vector2i) -> Entity:
@@ -837,14 +651,13 @@ static func _bump_interactable_at(dfloor: DungeonFloor, cell: Vector2i) -> Entit
 	return null
 
 
-# The travel blocker rule of travel_path: unexplored, or a blocker the player knows about. A guild member never blocks
-# (the walk swaps places with it, DECISIONS GU22).
+# The travel blocker rule of travel_path: unexplored, or a blocker the player knows about.
 static func _travel_blocked(dfloor: DungeonFloor, hero: Entity, c: Vector2i) -> bool:
 	if not dfloor.is_explored(c):
 		return true
 	var now := dfloor.is_visible(c)
 	for e: Entity in dfloor.occupancy.at(c):
-		if e == hero or not e.blocks_cell() or e.is_member():
+		if e == hero or not e.blocks_cell():
 			continue
 		if now or (e.seen and not e.can_move):
 			return true
@@ -888,8 +701,8 @@ func _is_visible_hostile(e: Entity, hero: Entity) -> bool:
 			and dfloor.is_visible(e.cell) and not e.lurking
 
 
-## Proposed addition (GU21's phase-3 note): the living hostiles standing on cells the party sees now (the union view);
-## empty without a living hero. Scout remembers them when it is given.
+## Proposed addition (GU21's phase-3 note): the living hostiles standing on cells the hero sees now; empty without a
+## living hero.
 func visible_hostiles() -> Array[Entity]:
 	var hero := _living_hero()
 	return _visible_hostiles(hero) if hero != null else [] as Array[Entity]
@@ -914,7 +727,7 @@ func _threat(foe: Entity, hero: Entity) -> Dictionary:
 		return {"kind": THREAT_NONE, "damage": 0.0, "skill": null}
 	brain.refresh()
 	if not brain.noticed:
-		return {"kind": THREAT_SUSPICIOUS if brain.is_suspicious() else THREAT_UNAWARE, "damage": 0.0, "skill": null}
+		return {"kind": THREAT_UNAWARE, "damage": 0.0, "skill": null}
 	if not brain.wants_turn():
 		# A behaviour that never takes a turn (EnemyBehavior.acts_each_turn off): it will not act at all.
 		return {"kind": THREAT_NONE, "damage": 0.0, "skill": null}

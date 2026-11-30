@@ -1,6 +1,7 @@
 extends RefCounted
-## The balance pass's scenarios (roadmap milestone 22, step 7; DECISIONS LV31): heroes and parties of a level dressed
-## in on-level gear, for the balance sweep (balance_sweep.gd, its --onlevel and --full options). BE phase A2 removed
+## The balance pass's scenarios (roadmap milestone 22, step 7; DECISIONS LV31): heroes of a level dressed in on-level
+## gear, for the balance sweep (balance_sweep.gd, its --onlevel option; BE phase A3 removed the guild members' parties
+## and their --full option). BE phase A2 removed
 ## its fights against a fixed roster in a Colosseum arena and its floors of the daily ladder, and with them the
 ## scenario test (tests/test_levels_scenarios.gd). It reads the shipped content (DB.config) and
 ## changes no shared resource: every profile, record and run is new. No class_name: it lives with the sweep.
@@ -8,9 +9,9 @@ extends RefCounted
 ## **On-level gear** (LV2's reference hero: Uncommon gear of its level's quality): the class's weapon and a full armour
 ## set of its main attribute (Strength: plate, a helmet, a shield, gauntlets, greaves; Dexterity: leather or mail, a cap,
 ## gloves, boots, a cloak; Intellect: a robe, a wizard's hat), each of the wanted rarity at the level's quality, stepped
-## down a quality at a time until the wearer's base attributes meet it (CompanionKit.set_kit_quality's rule), with its
+## down a quality at a time until the wearer's base attributes meet it (DD's CompanionKit.set_kit_quality rule), with its
 ## rarity's affixes rolled on the scenario's own stream and its smith level. Six worn pieces of a Strength set sum the
-## reference armour's Max Health (28 × (5 + L) ÷ 6 against 22 + 4.4 L). Members get the same from their kits.
+## reference armour's Max Health (28 × (5 + L) ÷ 6 against 22 + 4.4 L).
 
 ## The class bot (milestone 17 step 4): RunPlayBot with focus points, the hero's attack skills and mana potions.
 const SweepBot := preload("res://tools/content/sweep_bot.gd")
@@ -20,8 +21,6 @@ const PROFILE_NAME := "Scenario"
 const BODY := "body.human_m"
 ## The date the profiles are made on.
 const DAY := "2026-11-02"
-## The full party's members after the hero (DECISIONS LV24: the hero and three members): a tank, a healer, a shooter.
-const PARTY: Array[String] = ["archetype.guardian", "archetype.cleric", "archetype.ranger"]
 ## Each class's focus (balance_sweep.gd's CLASS_FOCUS: the shares of STR, DEX, INT, WIL and VIT its points follow).
 const CLASS_FOCUS := {
 	"adventurer": [1, 1, 1, 0, 0],
@@ -86,27 +85,6 @@ static func hero(class_key: String, level: int, spec: Dictionary = {}, seed_valu
 		var attributes := Requirements.hero_attributes(profile, game)
 		dress(profile.equipment, profile.level, attributes, spec, _rng(seed_value, "hero"))
 	return profile
-
-
-## Adds a member of each of [param archetype_ids] (default [constant PARTY]) to [param profile] at [param level]
-## (uids m1, m2, ...), its points spent by its archetype's first focus, its kit dressed by [param spec] (an empty spec
-## keeps its Basic kit). Returns the uids.
-static func add_members(profile: PlayerProfile, level: int, spec: Dictionary = {}, seed_value: int = 1,
-		archetype_ids: Array[String] = PARTY) -> PackedStringArray:
-	var game := DB.config
-	var guild := game.guild
-	var uids := PackedStringArray()
-	for i in archetype_ids.size():
-		var archetype := guild.archetype(archetype_ids[i])
-		var uid := "m%d" % (i + 1)
-		var record := CompanionKit.new_record(archetype, null, null, "body.human_m", "Member %d" % (i + 1),
-				level, uid, DAY, guild.points_per_level)
-		if not spec.is_empty():
-			var attributes := Requirements.member_attributes(record, game, guild)
-			dress(record.equipment, record.level, attributes, spec, _rng(seed_value, uid))
-		profile.companions.append(record)
-		uids.append(uid)
-	return uids
 
 
 ## Dresses [param equipment] (save records {slot, item, ...}) of a wearer of [param level] with base
@@ -233,15 +211,6 @@ static func add_to_bag(profile: PlayerProfile, item_id: String, count: int) -> v
 	profile.bag.append({"slot": slot, "item": item_id, "count": count})
 
 
-## Fills each member's belt of [param profile] with [param count] of [param item_id] (Health Potions: the scenario's
-## "with potions").
-static func fill_belts(profile: PlayerProfile, item_id: String, count: int) -> void:
-	for record: CompanionRecord in profile.companions:
-		record.belt.clear()
-		for i in count:
-			record.belt.append({"slot": i, "item": item_id, "count": 1})
-
-
 ## Debugging: when true, the sweep prints the floor every [member trace_every] rounds ([method _trace_floor]).
 static var trace: bool = false
 static var trace_every: int = 5
@@ -253,17 +222,13 @@ static func _trace_floor(run: RunSession, rounds: int, action: Action) -> void:
 		if e != run.player and e.is_combatant() and run.player.is_hostile_to(e) and run.current_floor.is_visible(e.cell):
 			foes.append("%s L%d %d/%d d%d" % [e.display_name(), e.level, roundi(e.stats.hp.current),
 				roundi(e.stats.hp.maximum()), Dir8.chebyshev(e.cell, run.player.cell)])
-	var party := PackedStringArray()
-	for e: Entity in run.party.guild_members():
-		party.append("%d/%d d%d" % [roundi(e.stats.hp.current), roundi(e.stats.hp.maximum()),
-			Dir8.chebyshev(e.cell, run.player.cell)] if e.is_alive() else "down")
 	var potions := 0
 	for stack: ItemStack in run.player.inventory.stacks():
 		if String(stack.def.id) == POTION:
 			potions += stack.count
-	print("  r%d hero %d/%d pots %d %s | party %s | foes %s" % [rounds, roundi(run.player.stats.hp.current),
+	print("  r%d hero %d/%d pots %d %s | foes %s" % [rounds, roundi(run.player.stats.hp.current),
 		roundi(run.player.stats.hp.maximum()), potions, action.get_script().resource_path.get_file() if action != null
-		else "-", ", ".join(party), "; ".join(foes)])
+		else "-", "; ".join(foes)])
 
 
 ## The scenario's own stream for [param key] on [param seed_value] (never a run's).

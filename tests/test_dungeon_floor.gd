@@ -866,8 +866,9 @@ static func _spawn_text(entities: Array[Entity], dfloor: DungeonFloor) -> String
 	var lines := PackedStringArray()
 	for e: Entity in entities:
 		# DECISIONS EN16: an encounter's prop comes from its own stream after everything else; the pins measure the rest
-		# (tests/test_encounters_run.gd pins the encounters). CU31: so do the decoration props, and FR6 the traps after them.
-		if e.encounter != null or e.champion != null or Dressing.is_decoration(e) or Traps.is_trap(e):
+		# (tests/test_encounters_run.gd pins the encounters). CU31: so do the decoration props (BE phase
+		# A3 removed the traps, FR6, that came after them).
+		if e.encounter != null or e.champion != null or Dressing.is_decoration(e):
 			continue
 		var loot := PackedStringArray()
 		for stack: ItemStack in e.loot:

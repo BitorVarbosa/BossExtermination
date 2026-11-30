@@ -48,7 +48,7 @@ const PRIORITY_WORLD := 100
 
 ## Proposed: The actions a focused window receives (6.1); the Stats tab also takes - and =, and Tab and Esc stay the
 ## router's.
-const BORROWED_ACTIONS: Array[StringName] = [&"move_n", &"move_ne", &"move_e", &"move_se", &"move_s", &"move_sw", &"move_w", &"move_nw", &"confirm", &"item_menu", &"slot_drop", &"slot_split", &"list_sort", &"assign_1", &"assign_2", &"assign_3", &"assign_4", &"assign_5", &"assign_6", &"assign_7", &"assign_8", &"assign_9", &"step_back", &"next_tab", &"prev_tab", &"prev_member", &"next_member"]
+const BORROWED_ACTIONS: Array[StringName] = [&"move_n", &"move_ne", &"move_e", &"move_se", &"move_s", &"move_sw", &"move_w", &"move_nw", &"confirm", &"item_menu", &"slot_drop", &"slot_split", &"list_sort", &"assign_1", &"assign_2", &"assign_3", &"assign_4", &"assign_5", &"assign_6", &"assign_7", &"assign_8", &"assign_9", &"step_back", &"next_tab", &"prev_tab"]
 
 ## Addition: the owners [method decide] returns (the 6.7 states 4-9 and the direction prompt); [constant OWNER_NONE]
 ## leaves the event to the GUI and to nobody else.
@@ -92,8 +92,7 @@ const WORLD_ACTIONS: Array[StringName] = [&"wait", &"rest", &"interact", &"pick_
 	&"hotbar_4", &"hotbar_5", &"hotbar_6", &"hotbar_7", &"hotbar_8", &"hotbar_9", &"assign_1", &"assign_2", &"assign_3",
 	&"assign_4", &"assign_5", &"assign_6", &"assign_7", &"assign_8", &"assign_9", &"cycle_target", &"cycle_target_back",
 	&"toggle_bag", &"toggle_character", &"toggle_skills", &"toggle_map", &"toggle_messages", &"toggle_help",
-	&"toggle_danger", &"cancel", &"fullscreen", &"item_menu", &"orders", &"member_1", &"member_2", &"member_3",
-	&"wait_party", &"toggle_sneak", &"tame"]
+	&"toggle_danger", &"cancel", &"fullscreen", &"item_menu"]
 
 ## Addition: the keys look mode reads (UI_DESIGN 6.4, 7.12); the other keys go on to the world.
 const LOOK_ACTIONS: Array[StringName] = [&"cycle_target", &"cycle_target_back", &"inspect", &"confirm", &"cancel",

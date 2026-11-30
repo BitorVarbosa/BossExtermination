@@ -9,8 +9,9 @@ extends TestCase
 const SkillIcons := preload("res://tools/content/skill_icons.gd")
 ## Where the hero skills' icons live.
 const ICONS := "res://assets/icons/skills/"
-## How many skills wear a plate: the hero's 117 (SI3) and the members' four borrowed enemy skills (MS10).
-const PLATED := 121
+## How many skills wear a plate: the hero's 113 (SI3; BE phase A3 removed the guild's Bless, Purify, Sanctuary and
+## Vanish) and the members' four borrowed enemy skills (MS10).
+const PLATED := 117
 ## The enemy skills the members learn, on plates (MS10).
 const MEMBER_PLATED: Array[StringName] = [&"skill.e.healally", &"skill.e.shadowbolt", &"skill.e.sting",
 	&"skill.e.blink"]
@@ -53,7 +54,7 @@ func test_plates_follow_the_schools() -> void:
 		&"skill.fireball": &"fire", &"skill.frostbolt": &"cold", &"skill.chain_lightning": &"lightning",
 		&"skill.stone_arrow": &"earth", &"skill.mephitic_cloud": &"poison", &"skill.agony": &"shadow",
 		&"skill.controlled_blink": &"arcane", &"skill.heal": &"holy", &"skill.guard": &"martial",
-		&"skill.swordbasic": &"martial", &"skill.vanish": &"shadow",
+		&"skill.swordbasic": &"martial",
 		# MS10: the members' borrowed skills.
 		&"skill.e.healally": &"holy", &"skill.e.shadowbolt": &"shadow", &"skill.e.sting": &"poison",
 		&"skill.e.blink": &"arcane",

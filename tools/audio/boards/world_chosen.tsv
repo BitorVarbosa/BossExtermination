@@ -21,7 +21,6 @@ pickup_armour	Loot and use	0.0	The hero picks up armour or a shield	artisticdude
 read_scroll	Loot and use	0.0	A scroll is read	kenney_rpg/book_flip1.ogg
 equip_armour	Loot and use	0.0	Armour is put on in the dungeon	artisticdude_rpg/inventory_armor_light.ogg
 equip_weapon	Loot and use	-1.0	A weapon is drawn in the dungeon	artisticdude_rpg/battle_sword_unsheathe.ogg
-trap_net	Traps	-1.0	A net trap fires	rubberduck_rpg/chain_02.ogg
 abyss_whisper	The dungeon	-6.0	The party lands on a floor of the Abyss	retro/abyss_whisper.ogg
 alert	The dungeon	-13.5	An enemy in view notices the party (the "!")	retro/alert.ogg
 arrow_fly	Swings and shots	-22.0	An arrow or bolt in flight (quiet)	retro/arrow_fly.ogg
@@ -60,7 +59,6 @@ hit_bone	Hits	-5.5	A blow lands on bone (skeletons, undead)	retro/hit_bone.ogg
 hit_crit	Hits	-7.5	A critical hit (layered on the hit, louder)	retro/hit_crit.ogg
 hit_flesh	Hits	-6.5	A blow lands on flesh (beasts, humanoids)	retro/hit_flesh.ogg
 hit_soft	Hits	-9.0	A blow lands on a slime or a jelly	retro/hit_soft.ogg
-hurt_ally	Hits	-11.5	A party member loses 10 % or more in one hit	retro/hurt_ally.ogg
 hurt_hero	Hits	-10.5	The hero loses 10 % of their health or more in one hit	retro/hurt_hero.ogg
 impact_arcane	Spells	-8.5	An arcane (or physical) spell lands	retro/impact_arcane.ogg
 impact_dark	Spells	-6.5	A dark spell lands	retro/impact_dark.ogg
@@ -87,10 +85,6 @@ tick_bleed	Auras and conditions	-11.5	A bleed tick hurts a creature in view	retr
 tick_burn	Auras and conditions	-7.5	A burn tick hurts a creature in view	retro/tick_burn.ogg
 tick_poison	Auras and conditions	-11.5	A poison tick hurts a creature in view	retro/tick_poison.ogg
 toll	The dungeon	-6.0	A gravestone is read in the graveyard	retro/toll.ogg
-trap_alarm	Traps	-15.5	An alarm trap fires	retro/trap_alarm.ogg
-trap_dart	Traps	-10.0	A dart trap fires	retro/trap_dart.ogg
-trap_found	Traps	-14.0	A hidden trap is found	retro/trap_found.ogg
-trap_spikes	Traps	-7.5	A spike trap fires	retro/trap_spikes.ogg
 ui_cancel	Interface (silent after step 1)	-13.5	Aiming or a choice is cancelled	retro/ui_cancel.ogg
 ui_close	Interface (silent after step 1)	-14.0	A window or dialog closes	retro/ui_close.ogg
 ui_tab	Interface (silent after step 1)	-14.0	A tab switches	retro/ui_tab.ogg

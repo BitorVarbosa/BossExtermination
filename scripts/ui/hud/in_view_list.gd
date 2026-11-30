@@ -225,8 +225,6 @@ func _fill(row: InViewRow, id: int) -> void:
 	var stripe := &"DangerLabel"
 	if kind == RunQueries.THREAT_UNAWARE:
 		stripe = &"DimLabel"
-	elif kind == RunQueries.THREAT_SUSPICIOUS:
-		stripe = &"SuspiciousLabel"
 	elif kind == RunQueries.THREAT_SEARCH:
 		stripe = &"WarningLabel"
 	var distance := Dir8.chebyshev(run.player.cell, e.cell) if run.player != null else 0

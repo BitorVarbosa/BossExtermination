@@ -43,20 +43,6 @@ func next_action(run: RunSession) -> Action:
 	return super(run)
 
 
-## Addition (milestone 22 step 7, DECISIONS LV31): RunPlayBot's step, and else a swap with a guild member standing in
-## the way (GU22: walking into a member swaps the two), which the test bot never takes: with a full party around the
-## hero in an arena its step had nowhere to go and the bout never began.
-func _step_toward(run: RunSession, goal: Vector2i) -> Action:
-	var step := super(run, goal)
-	if step != null:
-		return step
-	var path := run.queries.travel_path(goal)
-	if path.is_empty() or run.queries.bump_hint(path[0]) != RunQueries.HINT_SWAP:
-		return null
-	var swap := run.queries.bump_action(path[0])
-	return swap if swap != null and _valid(run, swap) else null
-
-
 ## With [member keep_gear]: a pile underfoot picked up, a book or manual learnt, nothing else; RunPlayBot's chores
 ## otherwise.
 func _chore(run: RunSession) -> Action:

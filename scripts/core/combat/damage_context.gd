@@ -37,8 +37,6 @@ var cancel_log: String = ""
 ## Addition (DECISIONS SM7): the run resolving the hit, set by DamageService, so an observer can record its visuals
 ## and enqueue its reaction (Vampiric's heal, Thorns' damage back) without holding the run in its registration.
 var run: RunSession
-## Addition (DECISIONS ST8): true when the hit is a sneak attack (its amount already multiplied by DamageService).
-var sneak_attack: bool = false
 ## Addition (DECISIONS AT8): the damage the victim's Armour took off the hit (0 when it cut nothing).
 var armoured: float = 0.0
 

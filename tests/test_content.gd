@@ -24,12 +24,13 @@ const FOLDERS := {
 	&"SkillDef": "skills", &"ItemDef": "items", &"PassiveDef": "passives", &"EntityTemplate": "entities",
 	&"EntityKindDef": "entities", &"TerrainDef": "dungeon", &"BiomeDef": "dungeon", &"StructureDef": "dungeon",
 	&"DungeonRunConfig": "config", &"PlayerLoadout": "config", &"BodyDef": "bodies",
-	&"CompanionArchetypeDef": "guild", &"FocusBuildDef": "guild", &"TraitDef": "guild", &"NameTableDef": "guild",
-	&"ContractDef": "contracts", &"MarketNewsDef": "news",
-	&"PropertyDef": "props", &"SmithRules": "smith", &"StealthRules": "stealth",
-	&"PetRules": "pets", &"PetSpeciesDef": "pets", &"EncounterRules": "encounters", &"EncounterDef": "encounters",
+	# BE phase A3: the focus builds moved to heroes/ when the guild (archetypes, traits, names, contracts), the pets,
+	# stealth and the traps went.
+	&"FocusBuildDef": "heroes", &"MarketNewsDef": "news",
+	&"PropertyDef": "props", &"SmithRules": "smith",
+	&"EncounterRules": "encounters", &"EncounterDef": "encounters",
 	&"ChampionRules": "champions", &"ChampionPowerDef": "champions", &"ChampionNameDef": "champions",
-	&"RaceDef": "heroes", &"HeroClassDef": "heroes", &"TrapRules": "traps", &"TrapDef": "traps",
+	&"RaceDef": "heroes", &"HeroClassDef": "heroes",
 	# Milestone 22 step 1 (ARCHITECTURE §41.1, M42).
 	&"LevelRules": "levels", &"BossRules": "levels",
 	# The user's request of 2026-11-14 (DECISIONS BL3; ARCHITECTURE §46.1).
@@ -41,7 +42,7 @@ const FOLDERS := {
 const EXTRA_FOLDERS := {
 	&"EnemyBehavior": "behaviors", &"SpawnTable": "dungeon", &"BiomeTiles": "dungeon", &"GeneratorConfig": "dungeon",
 	&"GameConfig": "config", &"ProgressionConfig": "config", &"GameRules": "config", &"InventoryLimits": "config",
-	&"RarityPalette": "config", &"LevelCurve": "config", &"GuildConfig": "guild", &"MarketRules": "market",
+	&"RarityPalette": "config", &"LevelCurve": "config", &"MarketRules": "market",
 	&"SoundCue": "cues",
 	&"MusicTrack": "music", &"AmbienceLoop": "ambience",
 	&"BurstDef": "bursts",
@@ -281,7 +282,7 @@ func test_validator_catches_wrong_roles_and_bad_rules() -> void:
 	assert_eq(DB.check(GameRules.new()), PackedStringArray(), "the default rules are valid")
 	var limits := InventoryLimits.new()
 	limits.bag_slots = 0
-	_assert_flags(DB.check(limits), "the bag, the stash and the hotbar need at least one slot each", "an empty bag")
+	_assert_flags(DB.check(limits), "the bag and the hotbar need at least one slot each", "an empty bag")
 	assert_eq(DB.check(InventoryLimits.new()), PackedStringArray(), "the default limits are valid")
 
 
@@ -293,26 +294,25 @@ func test_counts() -> void:
 			continue
 		var key := _class_of(def)
 		counts[key] = int(counts.get(key, 0)) + 1
-	assert_eq(counts.get(&"StatDef", 0), 17, "stats (milestone 17: two attributes and nine stats more)")
+	assert_eq(counts.get(&"StatDef", 0), 16, "stats (milestone 17: two attributes and nine stats more; BE phase A3 removed"
+			+ " Sneak Damage)")
 	assert_eq(counts.get(&"ElementDef", 0), 5, "elements")
 	assert_eq(counts.get(&"ConditionDef", 0), 9,
 			"conditions: the port's 5, Taunted and Hidden (GU8), Cursed (EN12), Stoneskin (CH9)")
-	assert_eq(counts.get(&"SkillDef", 0), 47, "skills: 13 player-side + 20 bestiary + the Guild's 14 (GU8, GU27)")
+	assert_eq(counts.get(&"SkillDef", 0), 43,
+			"skills: 13 player-side + 20 bestiary + the Guild's 10 (GU8, GU27; BE phase A3 removed Bless, Purify, Sanctuary"
+			+ " and Vanish with the guild)")
 	assert_eq(counts.get(&"ItemDef", 0), 45, "items: 9 starting kit + 33 catalog + 3 bows")
 	assert_eq(counts.get(&"GoldWardPassive", 0), 1, "passives")
-	# BE phase A2 removed the stash chest's prop and the champion room's door.
-	assert_eq(counts.get(&"EntityKindDef", 0), 43,
-			"kinds: 24 enemies, 6 props, the player, the guild member, the pet, the 4 encounters' props (EN3),"
-			+ " the 5 traps (FR11), the boss's burning ground (milestone 22 step 3)")
-	assert_eq(counts.get(&"EntityTemplate", 0), 45,
-			"templates: 24 enemies, 6 props, the player, the guild member, the three pets (PE3), the 4 encounters' props,"
-			+ " the 5 traps, the burning ground")
-	assert_eq(counts.get(&"StatBlockDef", 0), 30, "stat blocks: 24 enemies, the player, 5 archetypes")
-	assert_eq(counts.get(&"CompanionArchetypeDef", 0), 5, "archetypes (phases 1 and 3)")
-	assert_eq(counts.get(&"FocusBuildDef", 0), 10, "focus builds")
-	assert_eq(counts.get(&"TraitDef", 0), 9, "traits: the board's 8 and Grateful (EN10)")
-	assert_eq(counts.get(&"NameTableDef", 0), 10, "name tables")
-	assert_eq(counts.get(&"ContractDef", 0), 10, "contracts: ten goals (GU14, phase 2)")
+	# BE phase A2 removed the stash chest's prop and the champion room's door; A3 the guild member's, the pets', the
+	# prisoner's, the altar's and the five traps' kinds and templates, the archetypes' stat blocks and the guild's data.
+	assert_eq(counts.get(&"EntityKindDef", 0), 34,
+			"kinds: 24 enemies, 6 props, the player, the 2 encounters' props (EN3), the boss's burning ground"
+			+ " (milestone 22 step 3)")
+	assert_eq(counts.get(&"EntityTemplate", 0), 34,
+			"templates: 24 enemies, 6 props, the player, the 2 encounters' props, the burning ground")
+	assert_eq(counts.get(&"StatBlockDef", 0), 25, "stat blocks: 24 enemies, the player")
+	assert_eq(counts.get(&"FocusBuildDef", 0), 10, "focus builds (kept as a lift)")
 	assert_eq(counts.get(&"BiomeDef", 0), 4, "biomes: three dungeon biomes and the arena (CO4)")
 	assert_eq(counts.get(&"TerrainDef", 0), 2, "terrains")
 	assert_eq(counts.get(&"StructureDef", 0), 1, "structures")

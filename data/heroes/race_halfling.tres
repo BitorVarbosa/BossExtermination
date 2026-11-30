@@ -8,7 +8,6 @@
 [ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="6"]
 [ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="7"]
 [ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="8"]
-[ext_resource type="Resource" path="res://data/stats/stat_sneak.tres" id="9"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("2")
@@ -35,15 +34,10 @@ script = ExtResource("2")
 stat = ExtResource("8")
 value = 0.05
 
-[sub_resource type="Resource" id="Resource_6"]
-script = ExtResource("2")
-stat = ExtResource("9")
-value = 0.25
-
 [resource]
 script = ExtResource("1")
 attributes = Array[ExtResource("2")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
-stats = Array[ExtResource("2")]([SubResource("Resource_5"), SubResource("Resource_6")])
+stats = Array[ExtResource("2")]([SubResource("Resource_5")])
 resistances = Array[ExtResource("3")]([])
 blurb = "Small, nimble and sly: nobody sees them coming."
 id = &"race.halfling"

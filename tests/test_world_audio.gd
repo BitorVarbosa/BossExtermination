@@ -184,13 +184,7 @@ func test_the_table_maps_popups_pickups_and_the_party() -> void:
 	assert_eq(ReplayCues.cue_for(alert, facts), &"alert")
 	alert.text = "?"
 	assert_eq(ReplayCues.cue_for(alert, facts), &"query")
-	var trap := VisualEvent.popup(2, Vector2i.ZERO, "Blade trap")
-	trap.tag = Traps.FIRED_TAG
-	for id: StringName in ReplayCues.TRAPS:
-		trap.def_id = id
-		assert_eq(ReplayCues.cue_for(trap, facts), ReplayCues.TRAPS[id])
-	trap.def_id = &"trap.teleport"
-	assert_eq(ReplayCues.cues_for(trap, facts).size(), 0, "the teleport trap's blink plays its own cues")
+	# BE phase A3 removed the fired traps' cues.
 	var condition := VisualEvent.popup(2, Vector2i.ZERO, "Burn ×2")
 	condition.tag = CombatText.POPUP_CONDITION
 	assert_eq(ReplayCues.condition_kind_of(DB.get_def(&"cond.burn") as ConditionDef), ReplayCues.CONDITION_DEBUFF)
@@ -217,8 +211,8 @@ func test_the_table_maps_popups_pickups_and_the_party() -> void:
 	assert_eq(ReplayCues.cues_for(hp, party).size(), 0, "a loss under 10 % is silent")
 	party.hp_loss = ReplayCues.HURT_FRACTION
 	assert_eq(ReplayCues.cue_for(hp, party), &"hurt_hero")
+	# BE phase A3 removed the guild members' and the pet's hurt_ally.
 	party.hero = false
-	assert_eq(ReplayCues.cue_for(hp, party), &"hurt_ally", "a member or the pet")
 	party.party = false
 	assert_eq(ReplayCues.cues_for(hp, party).size(), 0, "an enemy's loss is silent")
 	var level := VisualEvent.level_up(4, 1)
@@ -261,10 +255,10 @@ func test_the_footsteps_follow_the_biome_s_floor_family() -> void:
 func test_every_cue_the_table_names_exists() -> void:
 	var names: Array[StringName] = [ReplayCues.BLINK_IN, ReplayCues.ARROW_HIT, ReplayCues.STAIRS_DOWN,
 			ReplayCues.FLOOR_CLEAR, ReplayCues.LEVEL_UP, HeartbeatLoop.CUE, &"crowd_gasp", &"crowd_cheer", &"heal", &"blink_out", &"champion_roar",
-			&"chest_open", &"stash_open", &"door_open", &"miss_whoosh", &"block", &"alert", &"query", &"trap_found",
-			&"hurt_hero", &"hurt_ally", &"bow_release", &"throw", &"arrow_fly", &"bolt_fly", &"hit_crit"]
+			&"chest_open", &"stash_open", &"door_open", &"miss_whoosh", &"block", &"alert", &"query",
+			&"hurt_hero", &"bow_release", &"throw", &"arrow_fly", &"bolt_fly", &"hit_crit"]
 	for table: Dictionary in [ReplayCues.STEPS, ReplayCues.SWINGS, ReplayCues.HITS, ReplayCues.DEATHS,
-			ReplayCues.TICKS, ReplayCues.TRAPS, ReplayCues.PICKUPS, ReplayCues.CONDITIONS, ReplayCues.ALIASES]:
+			ReplayCues.TICKS, ReplayCues.PICKUPS, ReplayCues.CONDITIONS, ReplayCues.ALIASES]:
 		for value: Variant in table.values():
 			names.append(value)
 	for alias: StringName in ReplayCues.ALIASES:
@@ -399,7 +393,7 @@ func test_the_stairs_first_sight_plays_the_floor_clear_jingle_once() -> void:
 	assert_eq(_sounds, [&"jingle_floor_clear"] as Array[StringName], "the first sight only: %s" % [_sounds])
 
 
-func test_a_condition_and_a_trap_play_their_cues() -> void:
+func test_a_condition_plays_its_cue() -> void:
 	_setup(RunFixture.make())
 	_fx.open_arena(11, 7, Vector2i(4, 3))
 	_play_opening_of_arena()
@@ -407,14 +401,12 @@ func test_a_condition_and_a_trap_play_their_cues() -> void:
 	var burn := VisualEvent.popup(hero.id, hero.cell, "Burn ×2")
 	burn.tag = CombatText.POPUP_CONDITION
 	burn.def_id = &"cond.burn"
-	var fired := VisualEvent.popup(hero.id, hero.cell, "Blade trap")
-	fired.tag = Traps.FIRED_TAG
-	fired.def_id = &"trap.blade"
 	var batch := VisualBatch.new()
-	batch.events.append_array([burn, fired])
+	batch.events.append_array([burn])
 	_player.play(batch)
 	_settle()
-	assert_eq(_sounds, [&"debuff", &"trap_spikes"] as Array[StringName])
+	# BE phase A3: DD's blade trap's trap_spikes went with the traps.
+	assert_eq(_sounds, [&"debuff"] as Array[StringName])
 
 
 func test_the_heartbeat_follows_low_health() -> void:

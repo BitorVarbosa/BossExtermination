@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://data/skills/skill_whipbasic.tres" id="5_3btyt"]
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="6_3xqf2"]
 [ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7_5vbti"]
-[ext_resource type="Resource" path="res://data/stats/stat_sneak.tres" id="m17_sneak"]
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_xrdfq"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/weapon/bullwhip_new.png" id="9_2fd4m"]
 [ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_dbsip"]
@@ -18,11 +17,6 @@ script = ExtResource("6_3xqf2")
 stat = ExtResource("7_5vbti")
 value = 0.2
 mod_type = 200
-
-[sub_resource type="Resource" id="Resource_m17a"]
-script = ExtResource("6_3xqf2")
-stat = ExtResource("m17_sneak")
-value = 0.2
 
 [sub_resource type="Resource" id="Resource_m22main"]
 script = ExtResource("6_3xqf2")
@@ -37,7 +31,7 @@ requirement_attribute = 2
 weight_class = 1
 attribute = 2
 granted_skills = Array[ExtResource("4_tfv6l")]([ExtResource("5_3btyt")])
-granted_stats = Array[ExtResource("6_3xqf2")]([SubResource("Resource_m22main"), SubResource("Resource_rhjdn"), SubResource("Resource_m17a")])
+granted_stats = Array[ExtResource("6_3xqf2")]([SubResource("Resource_m22main"), SubResource("Resource_rhjdn")])
 
 [resource]
 script = ExtResource("10_dbsip")

@@ -28,22 +28,14 @@ extends RefCounted
 ## reads the brain between decisions (threats, the awareness stripe) calls [method refresh] first and never
 ## [method decide] or [method update_perception], which count unseen turns and record alerts.
 ##
-## Stealth (DECISIONS ST3 to ST7, ST19; ARCHITECTURE §29.4), with the run's stealth rules on: hearing becomes noise
-## (Stealth.hears: a member's presence, 2 cells walking and none sneaking, or the noise of its action this round), and
-## an unaware enemy no longer perceives a **sneaking** member it sees: within StealthRules.sneak_range of its aggro
-## range it only **glimpses** it ([method glimpses]). At a decision where it perceives nobody but glimpses someone it
-## counts the glimpse in [member suspicion]: the first makes it suspicious (a "?" popup in [constant SUSPICIOUS_COLOR],
-## tagged [constant SUSPICION_TAG], and "The {enemy} grows suspicious."), the StealthRules.notice_turns-th in a row
-## notices that member as a sighting would; a decision without a glimpse sets the count back to 0. An aware enemy sees
-## every member at its full range. Without the rules every rule above is G26's, unchanged.
+## BE phase A3 removed stealth (noise, glimpses and suspicion: G26 stands alone), the guild party (its target choice,
+## the Taunted and Hidden rules) and the traps (the unaware avoid no trap cells): the brain aims at the hero.
 ##
 ## Lurkers (DECISIONS CU9): while its entity lurks ([member Entity.lurking]) it perceives nobody and records nothing;
 ## [method reveal] (its behaviour's reveal range), [method alert_to] (hurt) and [method notice_silently] end the lurk.
 
 ## Proposed: [member distance] when there is no living player.
 const NO_PLAYER_DISTANCE := 1 << 30
-## Proposed: what [method choose_target] counts for a party member it has no path to (beyond any real path).
-const NO_PATH_LENGTH := 1 << 20
 ## Proposed: [method in_aggro] holds within this many times [member aggro_range] of the last known position
 ## (ARCHITECTURE §7.8).
 const PURSUIT_FACTOR := 1.5
@@ -59,34 +51,17 @@ const LOST_TEXT := "?"
 ## Proposed: the POPUP style tag ([member VisualEvent.tag]) of the "!" and "?" alerts: the replay draws them in the
 ## FloatAlert style (UI_DESIGN 8.3), as the combat popups carry CombatText's style tags.
 const ALERT_TAG := &"alert"
-## Addition (DECISIONS ST6): the POPUP style tag of the "?" of suspicion; the replay draws it as an alert in the
-## suspicion colour (UI_DESIGN 22.6).
-const SUSPICION_TAG := &"suspicion"
-## Addition (DECISIONS ST6): the colour of the "?" of suspicion, UI_DESIGN 22.1 [code]suspicious[/code] (#D8C25A).
-const SUSPICIOUS_COLOR := Color(0.84705883, 0.7607843, 0.3529412)
-## Addition (DECISIONS ST6): the popup over an enemy that grows suspicious.
-const SUSPICIOUS_TEXT := "?"
-## Addition (DECISIONS ST6): the log line of an enemy that grows suspicious.
-const SUSPICIOUS_LINE := "The %s grows suspicious."
 
 ## True once it has noticed the player, until it forgets.
 var noticed: bool = false
-## Addition (DECISIONS ST6, ST19): glimpses of a sneaking party member at its consecutive decisions while unaware; 0
-## once it notices, forgets, or decides without a glimpse.
-var suspicion: int = 0
 ## The player's last known cell (meaningful while [member noticed]).
 var last_seen: Vector2i = Vector2i.ZERO
 ## Consecutive decisions without perceiving the player (it forgets at rules.forget_turns).
 var turns_unseen: int = 0
 ## The entity this brain drives.
 var self_entity: Entity
-## The entity it aims at, refreshed at the start of [method decide] (and by [method refresh]): the run's player on a
-## solo run; with a guild party, [member target] (DECISIONS GU23). The behaviours read this name, so every behaviour
-## aims at its target unchanged.
+## The entity it aims at, refreshed at the start of [method decide] (and by [method refresh]): the run's player.
 var player: Entity
-## Proposed addition (DECISIONS GU23, ARCHITECTURE §20.6): the party member it chose at the last decision or refresh
-## ([method choose_target]); always the same entity as [member player].
-var target: Entity
 ## The floor it stands on, refreshed at the start of [method decide] (and by [method refresh]).
 var current_floor: DungeonFloor
 ## The run.
@@ -118,10 +93,10 @@ func _init(host: Entity = null, session: RunSession = null) -> void:
 
 
 ## Addition (2026-11-14, DECISIONS UL16, the user's word: "in the case of a boss, it should stay dormant until it comes
-## into view [...] then from there it can try to detect the player as normal"): true for a floor boss no member of the
-## party has seen yet (its [member Entity.seen], set as the round's field of view reaches its cell; BossRoom's first
-## sight follows). A dormant boss perceives nothing and waits, whatever it could see or hear, so it never walks to its
-## lair's gate before the party reaches it; from the round after the party first sees it, it notices as any enemy.
+## into view [...] then from there it can try to detect the player as normal"): true for a floor boss the hero has not
+## seen yet (its [member Entity.seen], set as the round's field of view reaches its cell; BossRoom's first sight
+## follows). A dormant boss perceives nothing and waits, whatever it could see or hear, so it never walks to its lair's
+## gate before the hero reaches it; from the round after the hero first sees it, it notices as any enemy.
 func is_dormant() -> bool:
 	return self_entity != null and self_entity.boss != null and not self_entity.seen
 
@@ -132,49 +107,20 @@ func wants_turn() -> bool:
 	return self_entity != null and self_entity.is_alive() and behavior != null and behavior.acts_each_turn
 
 
-## Proposed: re-reads [member current_floor], [member player] and [member target] ([method choose_target]),
-## [member distance] and [member perceived] ([method perceives] at the target's cell) from the run and its own cell,
-## and nothing else: its memory
+## Proposed: re-reads [member current_floor], [member player], [member distance] and [member perceived]
+## ([method perceives] at the player's cell) from the run and its own cell, and nothing else: its memory
 ## ([member noticed], [member last_seen], [member turns_unseen]) does not change and nothing is recorded.
 ## [method update_perception] starts with it. A pure presentation query calls it before reading the state or asking
 ## [method can_melee] or [method pick_ready_ranged_skill] between decisions ("searching" = noticed and not perceived).
 func refresh() -> void:
 	current_floor = run.current_floor if run != null else null
-	player = choose_target()
-	target = player
+	player = run.player if run != null else null
 	if self_entity == null or current_floor == null or not _has_player():
 		distance = NO_PLAYER_DISTANCE
 		perceived = false
 	else:
 		distance = Dir8.chebyshev(self_entity.cell, player.cell)
-		perceived = perceives_member(player)
-
-
-## Proposed addition (DECISIONS GU23): the party member it aims at now. A solo run (RunSession.party empty) gives the
-## run's player, as before. With a guild party: a Taunted enemy aims at its taunter (the condition's applier, while it
-## lives on the floor); otherwise at the nearest party member it perceives ([method perceives]) by path length (a
-## path ignoring entities; no path counts as farther than any path), ties going to the hero, then to party-slot order;
-## the hero when it perceives nobody. A Hidden member (Vanish, GU8's phase-3 note; Party.is_hidden) is never
-## perceived, as a taunter either. Perceiving is [method perceives_member] (stealth's noise and sight, ST3 to ST5).
-## Pure: nothing is recorded or remembered.
-func choose_target() -> Entity:
-	var hero: Entity = run.player if run != null else null
-	var party: Party = run.party if run != null else null
-	if party == null or party.is_empty() or self_entity == null:
-		return hero
-	var taunter := _taunter(party)
-	if taunter != null and not party.is_hidden(taunter):
-		return taunter
-	var best: Entity = null
-	var best_length := 0
-	for e: Entity in party.everyone():
-		if not perceives_member(e):
-			continue
-		var length := _path_length(e.cell)
-		if best == null or length < best_length:
-			best = e
-			best_length = length
-	return best if best != null else hero
+		perceived = perceives(player.cell)
 
 
 ## Proposed: true when this enemy would perceive a player standing on [param cell] (DECISIONS G26): within
@@ -190,52 +136,9 @@ func perceives(cell: Vector2i) -> bool:
 	return gap <= aggro_range and LineOfSight.visible(dfloor, self_entity.cell, cell)
 
 
-## Addition (DECISIONS ST3 to ST5, ARCHITECTURE §29.4): true when this enemy perceives the party member [param e] now.
-## A Hidden member (GU8) never. Without stealth rules, [method perceives] at its cell (G26). With them, it hears
-## [param e] (Stealth.hears: its presence or its action's noise this round reaches this enemy), or sees it within
-## [member aggro_range] in line of sight, except that an unaware enemy does not perceive a sneaking member it sees: it
-## only glimpses it ([method glimpses]). Pure: nothing is recorded or remembered.
-func perceives_member(e: Entity) -> bool:
-	if e == null or self_entity == null or _is_hidden(e):
-		return false
-	var stealth := _stealth()
-	if stealth == null:
-		return perceives(e.cell)
-	var dfloor := _floor()
-	if dfloor == null:
-		return false
-	if stealth.hears(run, self_entity.cell, e):
-		return true
-	if not noticed and stealth.sneaking:
-		return false
-	return Dir8.chebyshev(self_entity.cell, e.cell) <= aggro_range \
-			and LineOfSight.visible(dfloor, self_entity.cell, e.cell)
-
-
-## Addition (DECISIONS ST5, ST6): true when this enemy, unaware, glimpses the sneaking party member [param e]: the
-## stealth rules on, the party sneaking, [param e] not Hidden, within StealthRules.sneak_range of [member aggro_range]
-## and in line of sight. Pure.
-func glimpses(e: Entity) -> bool:
-	var stealth := _stealth()
-	if stealth == null or noticed or not stealth.sneaking or e == null or not e.is_alive() or self_entity == null \
-			or _is_hidden(e):
-		return false
-	var dfloor := _floor()
-	if dfloor == null:
-		return false
-	return Dir8.chebyshev(self_entity.cell, e.cell) <= stealth.rules().sneak_range(aggro_range) \
-			and LineOfSight.visible(dfloor, self_entity.cell, e.cell)
-
-
-## Addition (DECISIONS ST6): true while it has not noticed the party but glimpsed a sneaking member at its last
-## decision (the In-view list's "z?").
-func is_suspicious() -> bool:
-	return not noticed and suspicion > 0
-
-
 ## Proposed: [method refresh], then the perception of the class description (sight within [member aggro_range],
-## hearing within rules.hearing_radius, forgetting at rules.forget_turns; with stealth, noise and suspicion), recording
-## the noticed, suspicious and lost popups and log lines. [method decide] calls it first; a query must not, since it
+## hearing within rules.hearing_radius, forgetting at rules.forget_turns), recording the noticed and lost popups and
+## log lines. [method decide] calls it first; a query must not, since it
 ## changes the memory and records alerts.
 func update_perception() -> void:
 	refresh()
@@ -244,34 +147,31 @@ func update_perception() -> void:
 	# DECISIONS CU9: a lurker waiting unseen perceives nothing; its behaviour reveals it ([method reveal]).
 	if is_lurking():
 		return
-	# DECISIONS UL16: a floor boss the party has not seen yet is dormant: it perceives nothing.
+	# DECISIONS UL16: a floor boss the hero has not seen yet is dormant: it perceives nothing.
 	if is_dormant():
 		return
 	var rules := _rules()
 	if perceived:
 		last_seen = player.cell
 		turns_unseen = 0
-		suspicion = 0
 		if not noticed:
 			noticed = true
 			_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(player, run)],
 					VisualEvent.TONE_DANGER)
 		return
 	if not noticed:
-		_count_glimpse()
 		return
 	turns_unseen += 1
 	if turns_unseen >= rules.forget_turns:
 		noticed = false
 		turns_unseen = 0
-		suspicion = 0
 		_alert(LOST_TEXT, "The %s loses track of you." % self_entity.display_name(), VisualEvent.TONE_INFO)
 
 
 ## Addition (DECISIONS CO21, ARCHITECTURE §22.4): this enemy has noticed the player on [param cell] without its popup
-## or log line (a bout starts with every enemy aware of the party; the bout's opening line says so). Its memory moves
-## there ([member last_seen], [member turns_unseen] 0); perception and forgetting then work as usual. Stealth (ST16,
-## ST19): a summon of an aware summoner starts this way too; [member suspicion] goes back to 0.
+## or log line (DD: a bout started with every enemy aware of the party). Its memory moves there ([member last_seen],
+## [member turns_unseen] 0); perception and forgetting then work as usual. A summon of an aware summoner starts this way
+## too (ST16).
 func notice_silently(cell: Vector2i) -> void:
 	# DECISIONS CU9: an aware enemy no longer lurks (a bout's foes, an aware summoner's summons).
 	if self_entity != null:
@@ -279,7 +179,6 @@ func notice_silently(cell: Vector2i) -> void:
 	noticed = true
 	last_seen = cell
 	turns_unseen = 0
-	suspicion = 0
 
 
 ## Proposed (wave 5): the player, standing on [param cell], hurt this enemy (DamageService: a hit or a blast of any
@@ -288,8 +187,8 @@ func notice_silently(cell: Vector2i) -> void:
 ## moves to [param cell] ([member last_seen], [member turns_unseen] 0), so an enemy hurt round a corner or beyond its
 ## sight pursues the attacker instead of standing idle while it is killed for free. Sight and hearing stay the only
 ## way to notice the player otherwise (DECISIONS G26); Unity's distance aggro made such an enemy chase anyway. A dead
-## enemy ignores it. Proposed addition (GU23): [param by] is the party member that hurt it ("notices Brannoc!"); null
-## reads "you".
+## enemy ignores it. [param by] names who hurt it in the line ("notices you!" for
+## null).
 func alert_to(cell: Vector2i, by: Entity = null) -> void:
 	if self_entity == null or not self_entity.is_alive():
 		return
@@ -297,7 +196,6 @@ func alert_to(cell: Vector2i, by: Entity = null) -> void:
 	self_entity.lurking = false
 	last_seen = cell
 	turns_unseen = 0
-	suspicion = 0
 	if not noticed:
 		noticed = true
 		var who := CombatText.the_name(by, run) if by != null else "you"
@@ -308,7 +206,7 @@ func alert_to(cell: Vector2i, by: Entity = null) -> void:
 ## missing behaviour or a null decision gives a Wait.
 func decide() -> Action:
 	update_perception()
-	# DECISIONS UL16: a dormant boss waits where it stands until the party sees it.
+	# DECISIONS UL16: a dormant boss waits where it stands until the hero sees it.
 	if is_dormant():
 		return wait()
 	var behavior := _behavior()
@@ -333,9 +231,7 @@ func adjacent() -> bool:
 
 ## Proposed: true when the player is adjacent and the basic attack would validate (CastValidator; DECISIONS G13 forbids
 ## a diagonal attack across a wall corner, so such a neighbour is chased round the corner instead of waited on).
-## Addition (DECISIONS ST22): only once it has noticed the party, so an unaware or suspicious enemy never strikes a
-## sneaking member beside it (the chaser's, berserker's and wanderer's first rule). An adjacent walking member is
-## always heard first, so nothing changes without sneaking.
+## Addition (DECISIONS ST22): only once it has noticed the hero (an adjacent hero is always heard first).
 func can_melee() -> bool:
 	if not noticed or not adjacent():
 		return false
@@ -382,8 +278,7 @@ func chase_step() -> Action:
 
 ## A MoveAction to the first neighbour in Dir8.ALL8 order it can step to (free, no corner cutting) that has the
 ## greatest Chebyshev distance to the player, when that distance is strictly greater than the current one; null when
-## no step gets farther or it cannot walk (cornered: the behaviour falls through, G27). Addition (DECISIONS FR10):
-## while it has not noticed the party, a trap cell is no option (Traps.avoids).
+## no step gets farther or it cannot walk (cornered: the behaviour falls through, G27).
 func flee_step() -> Action:
 	var dfloor := _floor()
 	if not _can_walk() or dfloor == null or not _has_player():
@@ -392,7 +287,7 @@ func flee_step() -> Action:
 	var best_distance := Dir8.chebyshev(self_entity.cell, player.cell)
 	for d: Vector2i in Dir8.ALL8:
 		var c := self_entity.cell + d
-		if not dfloor.can_step(self_entity.cell, c, self_entity) or Traps.avoids(self, dfloor, c):
+		if not dfloor.can_step(self_entity.cell, c, self_entity):
 			continue
 		var away := Dir8.chebyshev(c, player.cell)
 		if away > best_distance:
@@ -403,8 +298,7 @@ func flee_step() -> Action:
 
 ## A deterministic rotation through the neighbours it can step to, listed in Dir8.ALL8 order: the one at index
 ## (wander counter + spawn_seq) modulo their count, then the counter advances (no RNG; dungeon_ai spec §3.15). A Wait,
-## with the counter unchanged, when it is boxed in or cannot walk. Addition (DECISIONS FR10): while it has not
-## noticed the party, a trap cell is no option (Traps.avoids): it knows its halls.
+## with the counter unchanged, when it is boxed in or cannot walk.
 func wander() -> Action:
 	var dfloor := _floor()
 	if not _can_walk() or dfloor == null:
@@ -412,7 +306,7 @@ func wander() -> Action:
 	var options: Array[Vector2i] = []
 	for d: Vector2i in Dir8.ALL8:
 		var c := self_entity.cell + d
-		if dfloor.can_step(self_entity.cell, c, self_entity) and not Traps.avoids(self, dfloor, c):
+		if dfloor.can_step(self_entity.cell, c, self_entity):
 			options.append(c)
 	if options.is_empty():
 		return wait()
@@ -533,33 +427,20 @@ func is_lurking() -> bool:
 	return self_entity != null and self_entity.lurking
 
 
-## Addition (DECISIONS CU9): the nearest living party member (the run's player on a solo run; with a guild party
-## every member, the pet included) within [param max_range] cells (Chebyshev, through walls: a lurker feels them
-## come), ties going to the earlier in Party.everyone() order (the hero first); a Hidden member (GU8) never counts.
-## Null when none. Pure.
+## Addition (DECISIONS CU9): the living hero when it stands within [param max_range] cells (Chebyshev, through walls:
+## a lurker feels it come), else null. Pure. (BE phase A3: DD's nearest party member; the party went.)
 func party_member_within(max_range: int) -> Entity:
 	if self_entity == null or run == null:
 		return null
-	var everyone: Array[Entity] = []
-	if run.party != null and not run.party.is_empty():
-		everyone = run.party.everyone()
-	elif run.player != null:
-		everyone.append(run.player)
-	var best: Entity = null
-	var best_gap := 0
-	for e: Entity in everyone:
-		if e == null or not e.is_alive() or _is_hidden(e):
-			continue
-		var gap := Dir8.chebyshev(self_entity.cell, e.cell)
-		if gap <= max_range and (best == null or gap < best_gap):
-			best = e
-			best_gap = gap
-	return best
+	var hero := run.player
+	if hero == null or not hero.is_alive() or Dir8.chebyshev(self_entity.cell, hero.cell) > max_range:
+		return null
+	return hero
 
 
-## Addition (DECISIONS CU9): a lurker shows itself: [member Entity.lurking] ends, and it notices [param by] (the
-## party member that came close) as on a first sighting, the "!" popup and "The {enemy} notices {member}!" recorded
-## like [method update_perception]'s, its memory on that member's cell; then [method refresh] re-reads its target.
+## Addition (DECISIONS CU9): a lurker shows itself: [member Entity.lurking] ends, and it notices [param by] (the hero
+## that came close) as on a first sighting, the "!" popup and "The {enemy} notices you!" recorded like
+## [method update_perception]'s, its memory on that cell; then [method refresh] re-reads its target.
 ## Nothing else changes when it was not lurking.
 func reveal(by: Entity) -> void:
 	if self_entity == null or not self_entity.lurking:
@@ -570,7 +451,6 @@ func reveal(by: Entity) -> void:
 		return
 	last_seen = player.cell if perceived and _has_player() else by.cell
 	turns_unseen = 0
-	suspicion = 0
 	if not noticed:
 		noticed = true
 		_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(by, run)],
@@ -627,7 +507,6 @@ func has_free_neighbour(cell: Vector2i) -> bool:
 func dispose() -> void:
 	self_entity = null
 	player = null
-	target = null
 	current_floor = null
 	run = null
 	_fallback_rules = null
@@ -705,83 +584,6 @@ func _plan(skill: SkillDef, aim: Vector2i) -> CastPlan:
 		if victim != null and victim != self_entity:
 			plan.selections[0].entity_ids = PackedInt32Array([victim.id])
 	return plan
-
-
-# The run's stealth state when its rules are on, else null (DECISIONS ST21: G26 unchanged).
-func _stealth() -> Stealth:
-	if run == null or run.stealth == null or not run.stealth.is_active():
-		return null
-	return run.stealth
-
-
-# True when [param e] is a Hidden guild member (Vanish, GU8): perceived by no enemy.
-func _is_hidden(e: Entity) -> bool:
-	return run != null and run.party != null and run.party.is_hidden(e)
-
-
-# DECISIONS ST6, ST19: the glimpse step of an unaware brain that perceived nobody at this decision. The glimpsed member
-# ([method _glimpsed]) counts one more; the first records the suspicion popup and line; at StealthRules.notice_turns it
-# notices that member as a sighting would (re-read with refresh, now that it is aware). No glimpse: back to 0.
-func _count_glimpse() -> void:
-	var seen := _glimpsed()
-	if seen == null:
-		suspicion = 0
-		return
-	suspicion += 1
-	if suspicion < _stealth().rules().notice_turns:
-		if suspicion == 1:
-			_alert(SUSPICIOUS_TEXT, SUSPICIOUS_LINE % self_entity.display_name(), VisualEvent.TONE_INFO,
-					SUSPICION_TAG, SUSPICIOUS_COLOR)
-		return
-	suspicion = 0
-	noticed = true
-	turns_unseen = 0
-	refresh()
-	last_seen = player.cell if perceived and _has_player() else seen.cell
-	_alert(NOTICED_TEXT, "The %s notices %s!" % [self_entity.display_name(), CombatText.the_name(seen, run)],
-			VisualEvent.TONE_DANGER)
-
-
-# The party member this unaware brain glimpses (ST5), the nearest by path length as choose_target ranks them (ties
-# going to the hero, then slot order), or null.
-func _glimpsed() -> Entity:
-	if _stealth() == null or run == null:
-		return null
-	var everyone: Array[Entity] = []
-	if run.party != null and not run.party.is_empty():
-		everyone = run.party.everyone()
-	elif run.player != null and run.player.is_alive():
-		everyone.append(run.player)
-	var best: Entity = null
-	var best_length := 0
-	for e: Entity in everyone:
-		if not glimpses(e):
-			continue
-		var length := _path_length(e.cell)
-		if best == null or length < best_length:
-			best = e
-			best_length = length
-	return best
-
-
-# The Taunted rule (DECISIONS GU23): the living party member that applied the guild's taunt condition to it, or null.
-func _taunter(party: Party) -> Entity:
-	if self_entity.conditions == null or run.game == null or run.game.guild == null or run.registry == null:
-		return null
-	var taunt := run.game.guild.taunt_condition
-	var inst := self_entity.conditions.find(taunt) if taunt != null else null
-	if inst == null or inst.source_id == 0:
-		return null
-	var source := run.registry.get_entity(inst.source_id)
-	return source if source != null and party.is_party(source) else null
-
-
-# The length of a path to [param cell] that ignores entities; a cell without one counts as farther than any path.
-func _path_length(cell: Vector2i) -> int:
-	var path: Array[Vector2i] = []
-	if Pathfinder.find_path(_floor(), self_entity.cell, cell, Callable(), true, path):
-		return path.size()
-	return NO_PATH_LENGTH + Dir8.chebyshev(self_entity.cell, cell)
 
 
 static func _first_step(skill: SkillDef) -> TargetStep:

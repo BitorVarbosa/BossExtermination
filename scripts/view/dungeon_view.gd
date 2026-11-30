@@ -112,7 +112,6 @@ var _blood_level: int = Settings.BLOOD_FULL
 @onready var _camera: CameraRig = %Camera
 @onready var _overlays: CellOverlays = %CellOverlays
 @onready var _bars: EntityBars = %EntityBars
-@onready var _marks: PartyMarks = %PartyMarks
 @onready var _fx: FxLayer = %Fx
 @onready var _curtain: ColorRect = %Curtain
 @onready var _screen_fx: ScreenFx = %ScreenFx
@@ -132,7 +131,6 @@ func _ready() -> void:
 	_timings = _fx.timings()
 	_screen_fx.set_timings(_timings)
 	_bars.bind(self)
-	_marks.bind(self)
 	_fx.timings_changed.connect(set_timings)
 	_curtain.color = UiPalette.VOID
 	_curtain.modulate.a = 0.0
@@ -170,17 +168,7 @@ func _exit_tree() -> void:
 ## Proposed: Keeps the run whose floor and entities the views read their looks from (templates, the hero's body and
 ## equipment, piles). DungeonScene calls it after RunSession.start(), before the opening batch plays.
 func bind(run: RunSession) -> void:
-	if _run != null and _run.sneak_changed.is_connected(_on_sneak_changed):
-		_run.sneak_changed.disconnect(_on_sneak_changed)
 	_run = run
-	if _run != null:
-		_run.sneak_changed.connect(_on_sneak_changed)
-
-
-# UI_DESIGN 22.2: the party's sprites fade while it sneaks (EntityView.set_sneaking), at once: the toggle is free.
-func _on_sneak_changed(on: bool) -> void:
-	for view: EntityView in _views:
-		view.set_sneaking(on)
 
 
 ## Addition: the run bound (null before bind).
@@ -309,7 +297,6 @@ func spawn_view(entity: Entity, at_cell: Vector2i) -> EntityView:
 		view.set_base_look(look)
 	# Roadmap milestones 23 and 24 (DECISIONS TM1, TB1): a tall boss draws its two halves.
 	view.set_tall_look(TallLook.of(entity))
-	view.set_sneaking(_run != null and _run.is_sneaking())
 	view.display_changed.connect(_bars.refresh)
 	_views.append(view)
 	_by_id[entity.id] = view

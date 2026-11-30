@@ -91,10 +91,6 @@ static func build(ctx: TablesContext) -> void:
 		if not LAYOUTS.has(layout):
 			ctx.errors.append("%s: %s's layout must be one of %s" % [where, biome.id, ", ".join(LAYOUTS.keys())])
 		biome.layout = LAYOUTS.get(layout, BiomeDef.Layout.SCATTER)
-		# DECISIONS FR7: the traps of a 40 x 40 floor whose default biome it is.
-		biome.traps = ctx.whole(row, "traps", 0)
-		if biome.traps < 0:
-			ctx.errors.append("%s: %s's traps must not be negative" % [where, biome.id])
 		ctx.add(biome, FOLDER, TABLE, where)
 		_join(ctx, biome, row)
 

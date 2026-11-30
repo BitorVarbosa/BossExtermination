@@ -55,7 +55,7 @@ func _init(spec: AutoplaySpec) -> void:
 ## moves bag stacks now and then (a tour: each at its first chance). Refusals of free commands are normal (nothing to
 ## split): only a command the driver could not play is a
 ## gap (the driver records it).
-func free_commands(driver: AutoplayDriver, bot: RunPlayBot) -> void:
+func free_commands(driver: AutoplayDriver, _bot: RunPlayBot) -> void:
 	var run := driver.run
 	if driver.run_over() or run.player == null or not run.player.is_alive():
 		return

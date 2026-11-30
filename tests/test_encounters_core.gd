@@ -3,8 +3,8 @@ extends TestCase
 ## ARCHITECTURE §32.3, §32.4, §32.6): the content and its validator, the floor's roll (the rate, the kinds left out
 ## without their rules, the same encounter for the same seed), the placement (never room 0 or the goal room, never a
 ## corridor, a choke or beside a fixed prop, nothing cut off), the stream contract (a floor without its prop is the
-## floor without encounters), the prices, the Grateful trait outside the board's draw, the schema 7 migration and the
-## grateful list's round trip, signing a grateful applicant.
+## floor without encounters), the prices. BE phase A3: the prisoner, the blood altar, the Grateful trait and the
+## grateful applicants went (their tests with them); the merchant and the fountain stay.
 
 const SEEDS := 160
 
@@ -28,12 +28,11 @@ func _build(run_seed: int, f: int = 0, game: GameConfig = null) -> Array:
 	return [FloorBuilder.build(run, f), run]
 
 
-# Every live entity of [param run] but the encounter's prop and the decoration props (CU31) and traps (FR6) placed
-# after it: id, template, cell and loot names.
+# Every live entity of [param run] but the encounter's prop and the decoration props (CU31) placed after it: id, template, cell and loot names.
 static func _entities_text(run: RunSession) -> String:
 	var lines := PackedStringArray()
 	for e: Entity in DungeonAiWorld.spawned(run):
-		if e.encounter != null or e.champion != null or Dressing.is_decoration(e) or Traps.is_trap(e):
+		if e.encounter != null or e.champion != null or Dressing.is_decoration(e):
 			continue
 		var loot := PackedStringArray()
 		for stack: ItemStack in e.loot:
@@ -67,13 +66,13 @@ static func _reach(dfloor: DungeonFloor, origin: Vector2i) -> Dictionary:
 # --- content -------------------------------------------------------------------------------------------------------
 
 
-func test_the_rules_hold_the_four_kinds_and_their_props() -> void:
+func test_the_rules_hold_the_two_kinds_and_their_props() -> void:
 	var rules := _rules()
 	assert_not_null(rules, "GameConfig.encounters")
 	assert_eq(rules.id, EncounterRules.ID)
-	assert_eq(rules.kinds.size(), 4)
-	for kind: int in [Enums.EncounterKind.PRISONER, Enums.EncounterKind.MERCHANT, Enums.EncounterKind.FOUNTAIN,
-			Enums.EncounterKind.ALTAR]:
+	# BE phase A3: the merchant and the fountain (DD's prisoner and blood altar went).
+	assert_eq(rules.kinds.size(), 2)
+	for kind: int in [Enums.EncounterKind.MERCHANT, Enums.EncounterKind.FOUNTAIN]:
 		var def := rules.kind_def(kind)
 		assert_not_null(def, "kind %d" % kind)
 		assert_eq(def.template.interact, Enums.InteractKind.ENCOUNTER)
@@ -83,13 +82,9 @@ func test_the_rules_hold_the_four_kinds_and_their_props() -> void:
 		assert_true(def.template.blocks_movement)
 		assert_false(def.discovery.is_empty())
 	assert_not_null(rules.kind_def(Enums.EncounterKind.FOUNTAIN).template.open_texture, "the dry fountain")
-	assert_not_null(rules.kind_def(Enums.EncounterKind.ALTAR).template.open_texture, "the cold altar")
 	assert_eq(rules.chance, 0.25)
 	assert_eq(rules.merchant_wares, 3)
 	assert_eq(rules.merchant_percent, 125)
-	assert_eq(rules.altar_percent(Enums.Rarity.RARE), 30)
-	assert_eq(rules.altar_percent(Enums.Rarity.EPIC), 50)
-	assert_eq(rules.grateful_max, 3)
 
 
 func test_the_curse_never_fades_and_stacks_to_three() -> void:
@@ -98,22 +93,6 @@ func test_the_curse_never_fades_and_stacks_to_three() -> void:
 	assert_eq(curse.max_stacks, 3)
 	assert_eq(curse.decay, Enums.DecayMode.NONE)
 	assert_true(curse.is_harmful, "a cleanse lifts it (EN12)")
-
-
-func test_the_grateful_trait_is_found_but_never_rolled_for_the_board() -> void:
-	var guild := DB.config.guild
-	var grateful := _rules().prisoner_trait
-	assert_eq(grateful.id, &"trait.grateful")
-	assert_eq(grateful.wage_percent, 75)
-	assert_false(guild.traits.has(grateful), "the board's draw is over GuildConfig.traits only (EN10)")
-	assert_eq(guild.traits.size(), 8)
-	assert_eq(guild.trait_def("trait.grateful"), grateful, "trait_def searches extra_traits")
-	var record := CompanionKit.new_record(guild.archetype("archetype.ranger"), null, grateful, "body.human_m",
-			"Garrick", 9, "g1")
-	var plain := CompanionKit.new_record(guild.archetype("archetype.ranger"), null, null, "body.human_m", "Garrick", 9,
-			"g2")
-	assert_eq(Payroll.wage_of(record, guild), 26, "34 at level 9, -25 % (rounded half up)")
-	assert_eq(Payroll.wage_of(plain, guild), 34)
 
 
 func test_the_validator_accepts_the_shipped_content() -> void:
@@ -147,7 +126,7 @@ func test_about_one_floor_in_four_rolls_an_encounter_and_every_kind_appears() ->
 		DungeonAiWorld.teardown(built[1])
 	var rate := float(hits) / SEEDS
 	assert_true(rate > 0.15 and rate < 0.35, "EN4: about 25 %% of floors, got %.2f" % rate)
-	assert_eq(kinds.size(), 4, "all four kinds appear over %d floors" % SEEDS)
+	assert_eq(kinds.size(), 2, "both kinds appear over %d floors" % SEEDS)
 
 
 func test_the_same_seed_rolls_the_same_encounter() -> void:
@@ -160,13 +139,10 @@ func test_the_same_seed_rolls_the_same_encounter() -> void:
 		if ea != null:
 			assert_eq(ea.def, eb.def)
 			assert_eq(ea.cell, eb.cell)
-			assert_eq(ea.member_name, eb.member_name)
 			assert_eq(ea.prices, eb.prices)
 			assert_eq(ea.wares.size(), eb.wares.size())
 			for i in ea.wares.size():
 				assert_eq(ea.wares[i].def.display_name, eb.wares[i].def.display_name)
-			if ea.offer != null:
-				assert_eq(ea.offer.def.display_name, eb.offer.def.display_name)
 		DungeonAiWorld.teardown(a[1])
 		DungeonAiWorld.teardown(b[1])
 
@@ -192,12 +168,7 @@ func test_the_kinds_without_their_rules_are_left_out() -> void:
 	var built := _build(12345)
 	var run: RunSession = built[1]
 	var dfloor: DungeonFloor = built[0]
-	assert_eq(EncounterRoll.kinds_for(run, dfloor, _rules()).size(), 4)
-	var no_guild := DB.config.duplicate() as GameConfig
-	no_guild.guild = null
-	run.game = no_guild
-	for def: EncounterDef in EncounterRoll.kinds_for(run, dfloor, _rules()):
-		assert_ne(def.kind, Enums.EncounterKind.PRISONER, "the prisoner needs the guild (EN4)")
+	assert_eq(EncounterRoll.kinds_for(run, dfloor, _rules()).size(), 2)
 	var no_market := DB.config.duplicate() as GameConfig
 	no_market.market = null
 	run.game = no_market
@@ -291,28 +262,14 @@ func test_the_merchant_asks_a_quarter_more_than_the_value() -> void:
 	assert_eq(EncounterRoll.price_of(DB.get_def(&"it.leather") as ItemDef, rules), 25, "20 x 1.25")
 
 
-func test_the_altar_pool_is_the_chest_pool_s_gear() -> void:
-	var built := _build(12345)
-	var pool := EncounterRoll.altar_pool(built[0])
-	assert_true(pool.size() > 10)
-	for def: ItemDef in pool:
-		assert_true(SmithRules.is_gear(def), "%s is gear" % def.id)
-	DungeonAiWorld.teardown(built[1])
-
-
-func test_a_rolled_altar_offers_a_rare_or_an_epic_piece() -> void:
+func test_a_rolled_merchant_sets_out_three_priced_wares() -> void:
+	# BE phase A3: DD's altar half of this test went with the altar.
 	var offers := 0
 	for s: int in SEEDS * 2:
 		var built := _build(5000 + s)
 		var encounter: Encounter = (built[0] as DungeonFloor).encounter
-		if encounter != null and encounter.kind() == Enums.EncounterKind.ALTAR:
-			offers += 1
-			assert_not_null(encounter.offer)
-			var base: ItemDef = encounter.offer.def.base_item if encounter.offer.def.base_item != null \
-					else encounter.offer.def
-			assert_true(int(base.rarity) >= Enums.Rarity.RARE, "%s is Rare or better" % base.id)
-			assert_eq(encounter.hp_percent, _rules().altar_percent(int(base.rarity)))
 		if encounter != null and encounter.kind() == Enums.EncounterKind.MERCHANT:
+			offers += 1
 			assert_eq(encounter.wares.size(), 3)
 			var ids := {}
 			for i in encounter.wares.size():
@@ -322,72 +279,4 @@ func test_a_rolled_altar_offers_a_rare_or_an_epic_piece() -> void:
 				ids[ware_base.id] = true
 				assert_eq(encounter.prices[i], EncounterRoll.price_of(ware, _rules()))
 		DungeonAiWorld.teardown(built[1])
-	assert_true(offers > 0, "an altar was rolled")
-
-
-# --- saves ---------------------------------------------------------------------------------------------------------
-
-
-func test_the_grateful_list_round_trips() -> void:
-	var profile := RunFixture.kit_profile()
-	var guild := DB.config.guild
-	var record := CompanionKit.new_record(guild.archetype("archetype.ranger"), null, _rules().prisoner_trait,
-			"body.human_m", "Garrick", 9, "grateful-20261127-1")
-	record.record[EncounterRecords.FREED_ON] = "2026-11-27"
-	record.record[EncounterRecords.FREED_IN] = "Basic Ruins, floor 2"
-	profile.grateful.append(record)
-	var read := PlayerProfile.from_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
-	assert_eq(read.grateful.size(), 1)
-	var back := read.grateful_record("grateful-20261127-1")
-	assert_not_null(back)
-	assert_eq(back.name, "Garrick")
-	assert_eq(back.trait_id, "trait.grateful")
-	assert_eq(back.level, 9)
-	assert_eq(EncounterRecords.freed_on(back), "2026-11-27")
-	assert_eq(EncounterRecords.freed_in(back), "Basic Ruins, floor 2")
-
-
-func test_signing_a_grateful_applicant_moves_it_to_the_roster() -> void:
-	var guild := DB.config.guild
-	var profile := RunFixture.kit_profile()
-	var record := CompanionKit.new_record(guild.archetype("archetype.ranger"), null, _rules().prisoner_trait,
-			"body.human_m", "Garrick", 9, "g-1")
-	profile.grateful.append(record)
-	assert_eq(RosterOps.sign_grateful(profile, "nobody", "2026-11-28", guild), RosterOps.UNKNOWN_MEMBER_REASON)
-	assert_eq(RosterOps.sign_grateful(profile, "g-1", "2026-11-28", guild), "")
-	assert_true(profile.grateful.is_empty(), "off the waiting list (EN9)")
-	var member := profile.companion("g-1")
-	assert_not_null(member)
-	assert_eq(str(member.record["signed_on"]), "2026-11-28")
-	assert_eq(member.trait_id, "trait.grateful")
-	assert_eq(str(profile.guild.get("date", "")), "", "the day's board is untouched")
-
-
-func test_a_full_roster_refuses_a_grateful_applicant() -> void:
-	var guild := DB.config.guild
-	var profile := RunFixture.kit_profile()
-	for i: int in guild.roster_cap:
-		profile.companions.append(CompanionKit.new_record(guild.archetype("archetype.guardian"), null, null,
-				"body.human_m", "M%d" % i, 3, "m%d" % i))
-	profile.grateful.append(CompanionKit.new_record(guild.archetype("archetype.ranger"), null, null, "body.human_m",
-			"Garrick", 9, "g-1"))
-	assert_eq(RosterOps.sign_grateful(profile, "g-1", "2026-11-28", guild), RosterOps.ROSTER_FULL_REASON)
-	assert_eq(profile.grateful.size(), 1)
-
-
-func test_uids_are_unique_and_the_list_keeps_the_newest() -> void:
-	var guild := DB.config.guild
-	var profile := RunFixture.kit_profile()
-	assert_eq(EncounterRecords.uid_for(profile, 20261127, 1), "grateful-20261127-1")
-	profile.grateful.append(CompanionKit.new_record(guild.archetype("archetype.ranger"), null, null, "body.human_m",
-			"A", 3, "grateful-20261127-1"))
-	assert_eq(EncounterRecords.uid_for(profile, 20261127, 1), "grateful-20261127-1-2")
-	for name_text: String in ["B", "C"]:
-		EncounterRecords.add_grateful(profile, CompanionKit.new_record(guild.archetype("archetype.ranger"), null,
-				null, "body.human_m", name_text, 3, name_text), _rules())
-	var pushed := EncounterRecords.add_grateful(profile, CompanionKit.new_record(guild.archetype("archetype.ranger"),
-			null, null, "body.human_m", "D", 3, "D"), _rules())
-	assert_eq(pushed.size(), 1)
-	assert_eq(pushed[0].name, "A", "the one waiting longest leaves (EN8)")
-	assert_eq(profile.grateful.size(), 3)
-	assert_eq(profile.grateful[2].name, "D")
+	assert_true(offers > 0, "a merchant was rolled")

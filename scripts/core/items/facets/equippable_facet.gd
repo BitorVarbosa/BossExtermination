@@ -7,17 +7,16 @@ extends ItemFacet
 
 ## Addition (UI_DESIGN 29.3): the stats of milestone 17 whose item line names the stat first ("Armour +2").
 const NAME_FIRST_STATS: Array[StringName] = [&"stat.wil", &"stat.vit", &"stat.spell_power", &"stat.armour",
-	&"stat.evasion", &"stat.crit", &"stat.crit_damage", &"stat.mana_regen", &"stat.hp_regen", &"stat.sneak",
+	&"stat.evasion", &"stat.crit", &"stat.crit_damage", &"stat.mana_regen", &"stat.hp_regen",
 	&"stat.gold_find"]
 ## Addition (UI_DESIGN 29.3): the stats whose values are fractions shown as percents ("Evasion +3%").
-const PERCENT_STATS: Array[StringName] = [&"stat.evasion", &"stat.crit", &"stat.crit_damage", &"stat.sneak",
-	&"stat.gold_find"]
+const PERCENT_STATS: Array[StringName] = [&"stat.evasion", &"stat.crit", &"stat.crit_damage", &"stat.gold_find"]
 ## Addition (UI_DESIGN 29.3): the stats shown per 10 turns ("Mana Regen +1/10 turns").
 const REGEN_STATS: Array[StringName] = [&"stat.mana_regen", &"stat.hp_regen"]
 ## Addition (UI_DESIGN 29.3): the order of an item's stat lines, after which any other stat follows in grant order.
 const LINE_ORDER: Array[StringName] = [&"stat.attack", &"stat.str", &"stat.dex", &"stat.int", &"stat.wil",
 	&"stat.vit", &"stat.maxhp", &"stat.maxmana", &"stat.spell_power", &"stat.armour", &"stat.evasion", &"stat.crit",
-	&"stat.crit_damage", &"stat.mana_regen", &"stat.hp_regen", &"stat.sneak", &"stat.gold_find"]
+	&"stat.crit_damage", &"stat.mana_regen", &"stat.hp_regen", &"stat.gold_find"]
 
 ## Slot category: decides the legal equipment slots (G23).
 @export var category: Enums.SlotCategory = Enums.SlotCategory.MAIN_HAND

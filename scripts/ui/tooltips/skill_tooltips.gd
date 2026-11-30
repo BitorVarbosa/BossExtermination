@@ -106,9 +106,10 @@ static func build(skill: SkillDef, run: RunSession = null, context: StringName =
 
 ## Addition (DECISIONS MS2, MS3): the tooltip of [param skill] in the skill book of [param member], a guild member of
 ## [param archetype] at [param level]: [method build] with the member as the caster (its numbers; its readiness when
-## [param run] is not null), its source ("LEVEL 3", or the item that grants it), no circle requirement, then the "On
-## its own" line (MemberSkills.usage_line) and, for a skill it has not learned yet, "Learned at level 13." with the
-## levels to go; [param footer] closes it ("" for none).
+## [param run] is not null), its source ("LEVEL 3", or the item that grants it), no circle requirement and, for a skill
+## it has not learned yet, "Learned at level 13." with the levels to go; [param footer] closes it ("" for none). BE
+## phase A3: kept for BE's locked abilities (GDD §18.4: the member-book pattern); DD's "On its own" line went with the
+## guild members' behaviours.
 static func build_member(skill: SkillDef, run: RunSession, member: Entity, archetype: CompanionArchetypeDef,
 		level: int, footer: String = "") -> TooltipContent:
 	var tip := build(skill, run, CONTEXT_MEMBER, null, "", member)
@@ -121,10 +122,6 @@ static func build_member(skill: SkillDef, run: RunSession, member: Entity, arche
 		var left := unlock - level
 		tip.row("Learned at level %d (%d %s to go)." % [unlock, left, "level" if left == 1 else "levels"],
 				UiPalette.TEXT_DIM)
-	var usage := MemberSkills.usage_line(archetype, skill) if not skill.is_basic else ""
-	if not usage.is_empty():
-		tip.section()
-		tip.row("On its own: " + usage, UiPalette.TEXT_MUTED)
 	tip.with_footer(footer)
 	return tip
 

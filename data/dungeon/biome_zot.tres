@@ -26,7 +26,6 @@ exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 clutter = 0.1
 layout = 2
-traps = 4
 id = &"biome.zot"
 display_name = "The Realm of Zot"
 description = "Crystal halls at the bottom of everything, whose walls change colour from floor to floor."

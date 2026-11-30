@@ -1,7 +1,7 @@
 class_name ReplayBursts
 extends RefCounted
 ## Which particle bursts a replayed event throws (milestone 20 step 4; DECISIONS JU10, JU11; ARCHITECTURE §39.5;
-## UI_DESIGN 32.5): event kind × the facts the core recorded on it (a victim's body, a skill's element, a trap's id) →
+## UI_DESIGN 32.5): event kind × the facts the core recorded on it (a victim's body, a skill's element) →
 ## burst ids (data/fx/bursts/<id>.tres), as ReplayCues maps them to sounds. The mapping is data in one place, pure and
 ## headless-testable; ReplayPlayer decides when (the moment the visual lands) and whether (the fog, the speed) a burst
 ## plays, and PixelBurst how many particles the Particles setting allows. Never instantiated.
@@ -83,9 +83,6 @@ const ELEMENTS := {&"fire": EMBERS, &"cold": FROST, &"lightning": SPARK_ARC, &"p
 		&"shadow": WISPS_DARK, &"slashing": ARCANE, &"": ARCANE}
 ## Damage-over-time ticks by element; other elements tick without a burst.
 const TICKS := {&"fire": EMBERS, &"poison": BUBBLES, &"slashing": BLOOD}
-## Fired traps by trap id (milestone 19): spikes' dust, net strands, a dart's puff, alarm rings, the teleport's ring.
-const TRAPS := {&"trap.blade": &"trap_blade", &"trap.net": &"trap_net", &"trap.dart": &"trap_dart",
-		&"trap.alarm": &"trap_alarm", &"trap.teleport": ARCANE}
 ## Condition popups with a burst of their own (UI_DESIGN 32.5: frost when chilled, embers when set alight, bubbles when
 ## poisoned), by condition id.
 const CONDITIONS := {&"cond.frozen": FROST, &"cond.burn": EMBERS, &"cond.poisoned": BUBBLES}
@@ -161,14 +158,12 @@ static func death_burst(ev: VisualEvent) -> StringName:
 	return StringName(DEATH_PREFIX + String(body))
 
 
-## The burst of the POPUP [param ev]: a fired trap's, a condition's that has one; [code]&""[/code] otherwise (the XP
+## The burst of the POPUP [param ev]: a condition's that has one; [code]&""[/code] otherwise (the XP
 ## popup's orbs fly: [method orb_count]).
 static func popup_burst(ev: VisualEvent) -> StringName:
 	if ev == null or ev.kind != Enums.VisualKind.POPUP:
 		return &""
 	match ev.tag:
-		Traps.FIRED_TAG:
-			return TRAPS.get(ev.def_id, &"")
 		CombatText.POPUP_CONDITION:
 			return CONDITIONS.get(ev.def_id, &"")
 	return &""

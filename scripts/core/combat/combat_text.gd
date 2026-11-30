@@ -53,16 +53,13 @@ static func is_player(e: Entity, run: RunSession) -> bool:
 	return e.faction == Enums.Faction.PLAYER
 
 
-## [param e] as the object of a sentence: "you", "the Goblin" (rule 2), a guild member by its name ("Brannoc");
-## "something" for null. Amended 2026-11-14: a name of its own (Entity.has_own_name: a named boss or champion, a
+## [param e] as the object of a sentence: "you", "the Goblin" (rule 2); "something" for null. Amended 2026-11-14: a name of its own (Entity.has_own_name: a named boss or champion, a
 ## unique boss) takes no article ("Ereshkigal is stone-skinned.", not "The Ereshkigal").
 static func the_name(e: Entity, run: RunSession) -> String:
 	if e == null:
 		return "something"
 	if is_player(e, run):
 		return "you"
-	if not e.member_name.is_empty():
-		return e.member_name
 	if e.has_own_name():
 		return e.display_name()
 	return "the " + e.display_name()
@@ -110,8 +107,8 @@ static func hit_head(attacker: Entity, skill: SkillDef, basic: bool, crit: bool,
 
 
 ## "You hit the Goblin for 12." / "You crit the Goblin for 24!" / "The Goblin's Claw hits you for 5." (rule 1).
-## Addition (DECISIONS ST8): a [param note] goes in brackets before the end: "You hit the Goblin for 14 (sneak
-## attack)."
+## Addition (DECISIONS ST8): a [param note] goes in brackets before the end ("You hit the Goblin for 14 (note).").
+## BE phase A3 removed stealth's "sneak attack" note, its one caller.
 static func hit_line(attacker: Entity, victim: Entity, skill: SkillDef, basic: bool, crit: bool, amount: float,
 		run: RunSession, note: String = "") -> String:
 	return "%s %s for %s%s%s" % [hit_head(attacker, skill, basic, crit, run), the_name(victim, run),
@@ -271,9 +268,6 @@ static func cause_of_death(req: DamageRequest, run: RunSession) -> String:
 		return the_name(attacker, run)
 	if req.source_skill != null:
 		return def_name(req.source_skill)
-	# DECISIONS FR11: a blade trap's cut ("a blade trap").
-	if req.source_trap != null:
-		return Traps.a_name(req.source_trap)
 	return "your wounds"
 
 
@@ -291,8 +285,6 @@ static func recap_entry(req: DamageRequest, source: Entity, amount: float, run: 
 			what = source.display_name() + ("'s " + def_name(skill) if skill != null else "")
 		elif skill != null:
 			what = def_name(skill)
-		elif req.source_trap != null:
-			what = def_name(req.source_trap)
 		elif req.element != null:
 			what = def_name(req.element)
 	if what.is_empty():

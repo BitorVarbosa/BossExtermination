@@ -78,9 +78,6 @@ const ELEMENT_WORDS := {&"fire": "fire", &"cold": "frost", &"lightning": "lightn
 const MAGIC_HITS: Array[StringName] = [&"fire", &"cold", &"lightning", &"poison", &"holy", &"shadow"]
 ## Damage-over-time ticks by element; other elements tick silently.
 const TICKS := {&"poison": &"tick_poison", &"fire": &"tick_burn", &"slashing": &"tick_bleed"}
-## Fired traps by trap id (milestone 19); the teleport trap's blink plays its own cues.
-const TRAPS := {&"trap.blade": &"trap_spikes", &"trap.net": &"trap_net", &"trap.dart": &"trap_dart",
-		&"trap.alarm": &"trap_alarm"}
 ## Pickups by item kind.
 const PICKUPS := {ITEM_POTION: &"pickup_potion", ITEM_SCROLL: &"pickup_scroll", ITEM_ARMOUR: &"pickup_armour",
 		ITEM_OTHER: &"pickup_item"}
@@ -107,8 +104,7 @@ const RANKS := {
 	&"die_beast": 4, &"die_humanoid": 4, &"die_undead": 4, &"die_slime": 4, &"die_insect": 4, &"die_big": 5,
 	&"boss_death": 6, &"champion_roar": 5, &"stairs_down": 4, &"door_open": 4, &"chest_open": 4,
 	&"hit_flesh": 3, &"hit_armour": 3, &"hit_bone": 3, &"hit_soft": 3, &"hit_crit": 3, &"block": 3,
-	&"miss_whoosh": 3, &"hurt_hero": 3, &"hurt_ally": 3, &"trap_spikes": 3, &"trap_net": 3, &"trap_dart": 3,
-	&"trap_alarm": 3,
+	&"miss_whoosh": 3, &"hurt_hero": 3,
 	&"impact_fire": 3, &"impact_frost": 3, &"impact_lightning": 3, &"impact_poison": 3, &"impact_holy": 3,
 	&"impact_dark": 3, &"impact_arcane": 3,
 	&"step_stone": 1, &"step_soft": 1, &"step_wood": 1, &"arrow_fly": 1, &"bolt_fly": 1, &"arrow_hit": 1,
@@ -123,7 +119,7 @@ class Facts:
 	extends RefCounted
 	## The event's subject is the hero.
 	var hero: bool = false
-	## The event's subject is of the hero's party: the hero, a guild member, the run's pet.
+	## The event's subject is of the hero's party (the hero alone since BE phase A3: DD's guild members and pet went).
 	var party: bool = false
 	## MOVE: the family of the floor the hero steps onto (FLOOR_*).
 	var floor_family: StringName = FLOOR_STONE
@@ -186,7 +182,7 @@ static func cues_for(ev: VisualEvent, facts: Facts) -> Array[StringName]:
 				out.append(&"heal")
 		Enums.VisualKind.HP:
 			if f.party and f.hp_loss >= HURT_FRACTION:
-				out.append(&"hurt_hero" if f.hero else &"hurt_ally")
+				out.append(&"hurt_hero")
 		Enums.VisualKind.DEATH:
 			# Milestone 22 step 3 (DECISIONS LV15): a boss dies with its own sound.
 			out.append(BOSS_DEATH if ev.boss else DEATHS.get(ev.body, DEATHS[&""]))
@@ -289,8 +285,8 @@ static func condition_kind_of(def: ConditionDef) -> StringName:
 	return CONDITION_BUFF
 
 
-# The cue of a POPUP: a dodge whooshes, a block, ward or immunity clanks, a noticed "!" alerts, a "?" queries, a trap
-# is found or fires, a condition starts.
+# The cue of a POPUP: a dodge whooshes, a block, ward or immunity clanks, a noticed "!" alerts, a "?" queries, a
+# condition starts.
 static func _popup_cue(ev: VisualEvent, f: Facts) -> StringName:
 	match ev.tag:
 		DamageService.DODGE_TAG:
@@ -299,12 +295,6 @@ static func _popup_cue(ev: VisualEvent, f: Facts) -> StringName:
 			return &"block"
 		EnemyBrain.ALERT_TAG:
 			return &"alert" if ev.text.contains("!") else &"query"
-		EnemyBrain.SUSPICION_TAG:
-			return &"query"
-		Traps.FOUND_TAG:
-			return &"trap_found"
-		Traps.FIRED_TAG:
-			return TRAPS.get(ev.def_id, &"")
 		CombatText.POPUP_CONDITION:
 			return CONDITIONS.get(f.condition, &"")
 	return &""

@@ -34,9 +34,6 @@ const QUALITY := "quality"
 const ENCOUNTER := "encounter"
 ## Addition (DECISIONS CU26, CU31): the floor's decoration props, one stream per floor ("dressing:<f>"), drawn last.
 const DRESSING := "dressing"
-## Addition (DECISIONS FR6, FR7; ARCHITECTURE §37.3): the floor's traps, one stream per floor ("trap:<f>"), drawn after
-## the dressing.
-const TRAP := "trap"
 ## Addition (DECISIONS AT9): the dodges, one stream for the whole run ("dodge"), drawn only for a target with Evasion.
 const DODGE := "dodge"
 ## Addition (2026-11-14, DECISIONS UL20): the boxes opened in the bag, one stream for the whole run ("box").

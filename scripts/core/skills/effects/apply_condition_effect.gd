@@ -14,7 +14,7 @@ extends SkillEffect
 
 
 ## Applies [member stacks] of [member condition] to the caster or to each living target, with the caster as the
-## recorded source; a guild member whose trait refuses the condition (Steady: never Taunted, GU9) is skipped.
+## recorded source.
 func apply(ctx: EffectContext) -> void:
 	if condition == null or ctx.caster == null:
 		return
@@ -25,8 +25,6 @@ func apply(ctx: EffectContext) -> void:
 		_apply_to(ctx.caster, count, ctx.caster.id, scaling)
 		return
 	for target: Entity in ctx.step_targets(0):
-		if ctx.run != null and ctx.run.party != null and ctx.run.party.refuses_condition(target, condition):
-			continue
 		_apply_to(target, count, ctx.caster.id, scaling)
 
 

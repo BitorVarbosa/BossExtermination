@@ -131,8 +131,8 @@ static func tier_of(template: EntityTemplate) -> int:
 	return EntityKindDef.tier_for_xp(template.xp_reward)
 
 
-## The party's level for a kill's XP (LV5, read as LV11 does): the highest level of the run's hero and its living
-## guild members (the pet is left out: it never outranks its party's reason to be there); 0 without a hero.
+## The party's level for a kill's XP (LV5, read as LV11 does): the run's hero's level (BE phase A3: DD's highest of
+## the hero and its living guild members); 0 without a hero.
 static func party_level(run: RunSession) -> int:
 	if run == null:
 		return 0
@@ -141,10 +141,6 @@ static func party_level(run: RunSession) -> int:
 		best = run.player.level
 		if best <= 0 and run.profile != null:
 			best = run.profile.level
-	if run.party != null:
-		for member: Entity in run.party.living():
-			if member != null and not member.is_pet():
-				best = maxi(best, member.level)
 	return best
 
 

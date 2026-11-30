@@ -5,8 +5,8 @@ extends "res://tools/screenshot/feel_states.gd"
 ## Stills (the tool's own capture of the state's last frame, <state>_960x540.png): the torchlight at each setting
 ## value on the daily's floor, and in eight biomes from the darkest tint to the brightest, the Orcish Mines with their
 ## wall torches among them (setup outside the rules: every region of the floor redrawn as the biome, as dungeon_states's
-## run_biome_* redraws its default one), the darkest biome at each setting; the status tints, the sneak pattern. The
-## hero starts each state in the middle of the floor's largest room. Strips (<state>_strip.png, BIG crops,
+## run_biome_* redraws its default one), the darkest biome at each setting; the status tints (BE phase A3 removed the
+## sneak pattern). The hero starts each state in the middle of the floor's largest room. Strips (<state>_strip.png, BIG crops,
 ## BIG_COLUMNS a row, each state's own frame step; run windowed with --fixed-fps 60 before the "--"): the torches'
 ## flicker, the casts' light, the fog's edge as the hero walks, the hit
 ## flashes in element colours, a blink and a despawn by the dissolve, the floor curtain's wipe, a pile's and the bag's
@@ -58,8 +58,6 @@ func registry() -> Array[Dictionary]:
 				"method": "s_light_fog"},
 		{"id": "shader_status", "about": "Shaders: Goblins poisoned, burning, frozen and stunned (status tints)",
 				"method": "s_shader_status"},
-		{"id": "shader_sneak", "about": "Shaders: the sneaking hero through the 50 % Bayer pattern",
-				"method": "s_shader_sneak"},
 		{"id": "shader_flashes", "about": "Shaders: hits of fire, cold, poison and holy flash in their colours (strip)",
 				"method": "s_shader_flashes"},
 		{"id": "shader_blink", "about": "Shaders: a blink out and in and a despawn by the dissolve (strip)",
@@ -244,15 +242,6 @@ func s_shader_status(s: ShotSession) -> String:
 		var view := d.ctx.world.view_of(goblins[i].id)
 		if view != null:
 			view.set_conditions([ids[i]] as Array[StringName])
-	await ShotUtil.frames(s.tree, 3)
-	return ""
-
-
-func s_shader_sneak(s: ShotSession) -> String:
-	var d := await _light_start(s, Settings.LIGHT_FULL)
-	if d == null:
-		return s.failure
-	d.run.set_sneaking(true)
 	await ShotUtil.frames(s.tree, 3)
 	return ""
 

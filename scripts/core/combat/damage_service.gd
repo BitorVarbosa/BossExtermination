@@ -61,16 +61,13 @@ func apply(req: DamageRequest) -> void:
 ## The (min, max) damage [param skill] cast by [param attacker] would deal to [param victim], the max including a
 ## crit when the skill can crit. Pure: no RNG, no hooks except the deterministic modifiers (Guarded); targeting
 ## previews use it. Sums every DealDamageEffect of the skill, each hit (hits) included; (0, 0) without a skill or a
-## victim with stats. Addition (DECISIONS ST8): a sneak attack doubles the first hit only (it alerts the victim).
+## victim with stats. (BE phase A3 removed stealth's sneak attack.)
 func preview(attacker: Entity, skill: SkillDef, victim: Entity) -> Vector2:
 	if skill == null or victim == null or victim.stats == null:
 		return Vector2.ZERO
 	var chance := CombatFormulas.crit_chance(attacker, skill)
 	var multiplier := CombatFormulas.crit_multiplier(attacker, skill)
 	var reduction := guard_reduction(victim)
-	var sneak := 1.0
-	if _run != null and _run.stealth != null:
-		sneak = _run.stealth.preview_factor(_run, attacker, victim)
 	var armour := CombatFormulas.armour_cut(victim)
 	var low := 0.0
 	var high := 0.0
@@ -93,15 +90,6 @@ func preview(attacker: Entity, skill: SkillDef, victim: Entity) -> Vector2:
 		var cut := armour if deal.element != null and deal.element.is_physical else 0.0
 		var crits := deal.can_crit and chance > 0.0
 		var sure := deal.can_crit and chance >= 1.0
-		if sneak > 1.0:
-			# The first hit of the cast is the sneak attack; the rest land on an alerted victim.
-			var first_normal := _after_victim(base * sneak, reduction, res, cut)
-			var first_critical := _after_victim(base * sneak * multiplier, reduction, res, cut) if crits \
-					else first_normal
-			low += first_critical if sure else first_normal
-			high += first_critical
-			hits -= 1
-			sneak = 1.0
 		var normal := _after_victim(base, reduction, res, cut)
 		var critical := normal
 		if crits:
@@ -113,7 +101,7 @@ func preview(attacker: Entity, skill: SkillDef, victim: Entity) -> Vector2:
 
 ## Addition (DECISIONS LV4; ARCHITECTURE §41.4): the level gap's factor on a hit of [param attacker] on
 ## [param victim] (Levels.gap_factor with the run's LevelRules): 1 when either has no level, the run has no level
-## rules or there is no attacker (a trap, true damage without a source).
+## rules or there is no attacker (true damage without a source).
 func level_gap(attacker: Entity, victim: Entity) -> float:
 	if attacker == null or victim == null or _run == null or _run.game == null:
 		return 1.0
@@ -214,11 +202,6 @@ func _resolve(req: DamageRequest) -> void:
 	ctx.attacker = source if source != null and source.is_alive() and not req.is_dot else null
 	ctx.amount = req.amount
 	ctx.run = _run
-	# DECISIONS ST8: a sneak attack (an attack's hit on an enemy that has not noticed the party) is doubled; the hit's alert below makes the next hit a plain one.
-	if _run != null and _run.stealth != null and _run.stealth.is_sneak_attack(_run, req, source, victim):
-		# DECISIONS AT12: the attacker's Sneak Damage adds to the factor.
-		ctx.amount *= Stealth.sneak_factor(_run.stealth.rules(), source)
-		ctx.sneak_attack = true
 	_roll_crit(ctx)
 	if ctx.attacker != null and ctx.attacker.hooks != null:
 		ctx.attacker.hooks.dispatch(HookRegistry.WILL_DEAL_DAMAGE, ctx)
@@ -226,7 +209,7 @@ func _resolve(req: DamageRequest) -> void:
 			_record_cancel(ctx)
 			return
 	# DECISIONS LV4 (as built, step 1): the level gap between the attributed attacker and the victim, after the
-	# attacker's factors (the sneak attack, the crit, its WILL_DEAL hooks: its level's and a champion's
+	# attacker's factors (the crit, its WILL_DEAL hooks: its level's and a champion's
 	# damage factors) and before the victim's hooks, Armour and resistance; damage over time and reactions too.
 	ctx.amount *= level_gap(source, victim)
 	if victim.hooks != null:
@@ -266,20 +249,17 @@ func _resolve(req: DamageRequest) -> void:
 # round a corner (G18) never hurts an idle enemy for free. A hit of any amount counts (immune and blocked included); a
 # cancelled one never gets here. A damage-over-time tick alerts only an enemy that has not noticed the player (the hit
 # that applied it already did), so a burn never tells it where the player stands now. A lethal hit alerts nobody.
-# DECISIONS GU23: a hit by a living guild member alerts it the same way, from the member's cell; and an enemy's hit on
-# the hero or a member is remembered by the party for its members' Defensive stance (Party.note_hit).
+# BE phase A3 removed the guild members' alerts and the party's hit memory: only the hero alerts.
 func _alert_victim(victim: Entity, source: Entity, req: DamageRequest) -> void:
-	if _run != null and _run.party != null and not _run.party.is_empty():
-		_run.party.note_hit(source, victim)
 	if victim.brain == null or source == null or _run == null or not source.is_alive():
 		return
-	if source != _run.player and (_run.party == null or not _run.party.is_member(source)):
+	if source != _run.player:
 		return
 	if not victim.is_alive() or victim.stats.hp.is_depleted():
 		return
 	if req.is_dot and victim.brain.noticed:
 		return
-	victim.brain.alert_to(source.cell, source if source != _run.player else null)
+	victim.brain.alert_to(source.cell)
 
 
 # The crit stage: one draw only when the hit can crit and 0 < chance < 1; a chance >= 1 always crits.
@@ -319,9 +299,6 @@ func _record_outcome(ctx: DamageContext, source: Entity, pre_resistance: float) 
 		var element := req.element
 		var color := element.number_color if element != null else Color.WHITE
 		var element_id: StringName = element.id if element != null else &""
-		if ctx.sneak_attack:
-			# DECISIONS ST20: "Sneak attack" over the victim, just before the hit's number.
-			_emit(_popup(victim, Stealth.SNEAK_TEXT, Stealth.SNEAK_COLOR, Stealth.SNEAK_TAG))
 		_emit(VisualEvent.number(victim.id, victim.cell, amount, color, element_id, ctx.is_crit))
 		if resisted:
 			_emit(_popup(victim, "Resist", CombatText.COLOR_MUTED, CombatText.POPUP_TAG))
@@ -376,8 +353,7 @@ func _log_outcome(ctx: DamageContext, source: Entity, immune: bool, blocked: boo
 	elif source == null:
 		line = CombatText.take_line(victim, req.element, amount, _run)
 	else:
-		line = CombatText.hit_line(source, victim, skill, basic, ctx.is_crit, amount, _run,
-				Stealth.QUALIFIER if ctx.sneak_attack else "")
+		line = CombatText.hit_line(source, victim, skill, basic, ctx.is_crit, amount, _run)
 	if amount > 0.0 and ctx.absorbed > 0.0:
 		line += CombatText.absorb_text(victim, ctx.absorbed, _run)
 	# One line per cast: hits of the same attacker and skill in the same round extend the line being built.
@@ -398,8 +374,6 @@ func _log_outcome(ctx: DamageContext, source: Entity, immune: bool, blocked: boo
 	elif blocked:
 		qualifiers.append("blocked")
 	else:
-		if ctx.sneak_attack:
-			qualifiers.append(Stealth.QUALIFIER)
 		if ctx.is_crit:
 			qualifiers.append("critical")
 		if resisted:
@@ -430,8 +404,6 @@ func _feed_tracker(ctx: DamageContext, source: Entity) -> void:
 		_note_recent_hit(CombatText.recap_entry(ctx.request, source, ctx.amount, _run))
 	elif source != null and source == _run.player:
 		_run.tracker.add_damage_dealt(ctx.lost)
-	if _run.party != null and not _run.party.is_empty():
-		_run.party.note_damage(source, ctx.lost)
 
 
 # ARCHITECTURE §16: RunTracker.recent_hits holds the last RECENT_HITS damage events on the hero, in the compact form of

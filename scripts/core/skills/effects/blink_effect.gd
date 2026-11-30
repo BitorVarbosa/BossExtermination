@@ -22,8 +22,6 @@ func apply(ctx: EffectContext) -> void:
 		return
 	dfloor.occupancy.move(caster, to_cell)
 	ctx.record(VisualEvent.teleport(caster.id, from_cell, to_cell))
-	# DECISIONS FR10: a trap where it lands fires.
-	Traps.step_on(ctx.run, caster)
 
 
 ## "Can't move." for a caster that never changes cell by itself; "No room to land there." without a landing cell.

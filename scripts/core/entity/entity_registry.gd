@@ -81,8 +81,8 @@ func clear_except(keep: Entity) -> void:
 		_order.append(keep)
 
 
-## Proposed addition (DECISIONS GU22; ARCHITECTURE §20.6): [method clear_except] for several entities: the player and
-## the living guild members on a floor change. Each of [param keep] stays registered only when it already was, in
+## Proposed addition (DECISIONS GU22; ARCHITECTURE §20.6): [method clear_except] for several entities (DD: the player
+## and the living guild members on a floor change; the player alone since BE phase A3). Each of [param keep] stays registered only when it already was, in
 ## registration order.
 func clear_except_all(keep: Array[Entity]) -> void:
 	var kept: Array[Entity] = []

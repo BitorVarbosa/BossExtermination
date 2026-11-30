@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_chamn"]
 [ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="6_6tsi4"]
 [ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="m17_evasion"]
-[ext_resource type="Resource" path="res://data/stats/stat_sneak.tres" id="m17_sneak"]
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_twayl"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/armor/back/cloak_2.png" id="8_cc1qh"]
 [ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="9_3a22x"]
@@ -23,16 +22,11 @@ script = ExtResource("5_chamn")
 stat = ExtResource("m17_evasion")
 value = 0.04
 
-[sub_resource type="Resource" id="Resource_m17b"]
-script = ExtResource("5_chamn")
-stat = ExtResource("m17_sneak")
-value = 0.2
-
 [sub_resource type="Resource" id="Resource_kqliy"]
 script = ExtResource("7_twayl")
 requirement_attribute = 2
 category = 6
-granted_stats = Array[ExtResource("5_chamn")]([SubResource("Resource_wlg1i"), SubResource("Resource_m17a"), SubResource("Resource_m17b")])
+granted_stats = Array[ExtResource("5_chamn")]([SubResource("Resource_wlg1i"), SubResource("Resource_m17a")])
 
 [resource]
 script = ExtResource("9_3a22x")

@@ -18,10 +18,6 @@ const BAR_SIZE := Vector2(30.0, 5.0)
 ## Addition: the fill's width (28 px) and height (3 px) inside the frame.
 const FILL_WIDTH := 28.0
 const FILL_HEIGHT := 3.0
-## Addition (UI_DESIGN 13.10): a guild member's bar: a 1-px ally frame of 26×5 at (cell_x + 3, cell_y − 4) around a
-## 24×3 well, always shown (full or not).
-const MEMBER_BAR_OFFSET := Vector2(3.0, -4.0)
-const MEMBER_BAR_SIZE := Vector2(26.0, 5.0)
 ## Addition: the predicted-loss blink of UI_DESIGN 8.4 (100 / 40 %, period 0.5 s; static with Reduce flashing).
 const LOSS_BLINK_PERIOD := 0.5
 const LOSS_BLINK_LOW := 0.4
@@ -95,8 +91,6 @@ func shows_bar(view: EntityView) -> bool:
 	var hp := view.displayed_hp()
 	if hp.y <= 0.0 or hp.x <= 0.0:
 		return false
-	if view.is_member:
-		return true
 	if _always or hp.x < hp.y or view.entity_id == _hovered or _forced.has(view.entity_id):
 		return true
 	return _loss.has(view.entity_id)
@@ -105,8 +99,6 @@ func shows_bar(view: EntityView) -> bool:
 ## Addition: the bar's frame rect of [param view] in world space (whole pixels).
 static func bar_rect(view: EntityView) -> Rect2:
 	var top_left := (view.position - Vector2(16.0, 16.0)).round()
-	if view.is_member:
-		return Rect2(top_left + MEMBER_BAR_OFFSET, MEMBER_BAR_SIZE)
 	return Rect2(top_left + BAR_OFFSET, BAR_SIZE)
 
 
@@ -167,7 +159,7 @@ func _draw_bar(view: EntityView, alpha: float, now: float, blink_alpha: float) -
 	var hp := view.displayed_hp()
 	var width := frame.size.x - 2.0
 	var well := Rect2(frame.position + Vector2.ONE, Vector2(width, FILL_HEIGHT))
-	draw_rect(frame, _alpha(UiPalette.ALLY if view.is_member else UiPalette.BORDER_LO, alpha))
+	draw_rect(frame, _alpha(UiPalette.BORDER_LO, alpha))
 	draw_rect(well, _alpha(UiPalette.BAR_BACK, alpha))
 	var fill := fill_width(hp.x, hp.y, width)
 	if fill > 0.0:

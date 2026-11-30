@@ -1,8 +1,7 @@
 class_name EncounterAction
 extends Action
-## The hero's act at an encounter (DECISIONS EN7; ARCHITECTURE §32.4): one turn (G20), the noise of opening a chest
-## (ST3, Stealth.note_action). The checks are Encounters.reason's, the act Encounters.act's; opening the window is the
-## UI's and costs nothing.
+## The hero's act at an encounter (DECISIONS EN7; ARCHITECTURE §32.4): one turn (G20). The checks are
+## Encounters.reason's, the act Encounters.act's; opening the window is the UI's and costs nothing.
 
 ## Proposed: the entity id of the encounter's prop.
 var target_id: int = 0

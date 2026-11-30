@@ -35,8 +35,6 @@ func apply(ctx: EffectContext) -> void:
 		if not SkillText.is_player(ctx.run, mover):
 			line = "%s vanishes." % SkillText.subject(ctx.run, mover)
 		ctx.record(VisualEvent.log_line(line, VisualEvent.TONE_COMBAT))
-		# DECISIONS FR10: a trap where it lands fires.
-		Traps.step_on(ctx.run, mover)
 
 
 ## "Can't move." for a caster that never moves; [constant NO_ROOM] when no one it would move has a landing cell.

@@ -300,9 +300,6 @@ func _rebuild() -> void:
 			_lines.add_child(_wrapped(text, &"BodyLabel"))
 		if entity.kind != null and not entity.kind.description.is_empty():
 			_lines.add_child(_wrapped(entity.kind.description, &"MutedLabel"))
-		# UI_DESIGN 30.2: a found trap ends with who sets it off.
-		if Traps.is_trap(entity) and not entity.lurking:
-			_lines.add_child(_wrapped(EntityTooltips.TRAP_PARTY_LINE, &"DimLabel"))
 
 
 func _portrait_row(entity: Entity, run: RunSession) -> Control:
@@ -428,18 +425,9 @@ func _enemy_sections(entity: Entity, run: RunSession) -> void:
 				UiFormat.escape_bbcode(ConditionTooltips.effect_line(inst, entity, run))]
 		_lines.add_child(_rich(text))
 	var behaviour := EntityTooltips.behaviour_text(entity)
-	var sight := EntityTooltips.sight_text(entity, run)
-	if not behaviour.is_empty() or not sight.is_empty():
+	if not behaviour.is_empty():
 		_section("Behaviour")
-		if not behaviour.is_empty():
-			_lines.add_child(_wrapped(behaviour, &"BodyLabel"))
-		# UI_DESIGN 22.5: how far it sees the party, and how far while it sneaks.
-		if not sight.is_empty():
-			_lines.add_child(_wrapped(sight, &"MutedLabel"))
-	# UI_DESIGN 24.6: a tameable animal says how to tame it.
-	var tame := EntityTooltips.tame_text(entity, run)
-	if not tame.is_empty():
-		_lines.add_child(_wrapped(tame, &"AllyLabel"))
+		_lines.add_child(_wrapped(behaviour, &"BodyLabel"))
 	_section("Reward")
 	_lines.add_child(_wrapped(_reward_text(entity, run), &"BodyLabel"))
 	var lore := _lore(entity)

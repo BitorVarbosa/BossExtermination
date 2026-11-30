@@ -316,7 +316,8 @@ func test_a_kill_drops_its_level_s_gold() -> void:
 	fixture.dispose()
 
 
-func test_the_party_level_reads_the_hero_and_living_members_not_the_pet() -> void:
+func test_the_party_level_reads_the_hero() -> void:
+	# BE phase A3: DD also read the living guild members (never the pet); the hero is alone now.
 	var fixture := CombatFixture.make()
 	var run := fixture.run
 	var hero := fixture.spawn_player()

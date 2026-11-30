@@ -35,8 +35,8 @@ func registry() -> Array[Dictionary]:
 				+ "up as they land", "method": "s_burst_gold"},
 		{"id": "burst_level_up", "about": "Particles: the hero's level-up (a pillar of motes and a ring)",
 				"method": "s_burst_level_up"},
-		{"id": "burst_heal_trap", "about": "Particles: a heal's pluses, a blade trap's spikes, a blink's rings, a "
-				+ "corpse's dust", "method": "s_burst_heal_trap"},
+		{"id": "burst_heal_trap", "about": "Particles: a heal's pluses, a blink's rings, a corpse's dust (BE phase "
+				+ "A3 removed the blade trap's spikes)", "method": "s_burst_heal_trap"},
 		{"id": "burst_ambient", "about": "Particles: the ambient motes over the stairs and a rare pile's glint",
 				"method": "s_burst_ambient"},
 		{"id": "burst_reduced", "about": "Particles at Reduced: the crit kill with half the particles",
@@ -188,15 +188,12 @@ func s_burst_heal_trap(s: ShotSession) -> String:
 	var blinker := await d.spawn(GOBLIN, cells[1])
 	if goblin == null or blinker == null:
 		return "no goblins"
-	var trap := VisualEvent.popup(hero.id, hero.cell, "Blade trap", Color.WHITE)
-	trap.tag = Traps.FIRED_TAG
-	trap.def_id = &"trap.blade"
 	var heal := VisualEvent.number(hero.id, hero.cell, 6.0, UiPalette.HEAL, &"", false, "+")
 	var death := VisualEvent.death(goblin.id, true)
 	death.body = &"humanoid"
 	var away := blinker.cell + (blinker.cell - hero.cell)
 	var blink := VisualEvent.teleport(blinker.id, blinker.cell, away)
-	d.ctx.replay.play(_batch(hero.id, [trap, heal, death, blink]))
+	d.ctx.replay.play(_batch(hero.id, [heal, death, blink]))
 	var frames := await _record(s, 48, hero.cell, [10])
 	return _save_strip(s, frames)
 

@@ -1,8 +1,8 @@
 extends TestCase
 ## Milestone 17's attributes and stats (DECISIONS AT2 to AT13, AT20; ARCHITECTURE §36.9): the derivations, the formula
 ## by attribute, Spell Power, Crit Chance and Crit Damage, Armour's floor and order, the regeneration stores and
-## resting, Gold Find's rounding, Sneak Damage, two points a level over five attributes and the respec, and the
-## members' five-way allocator.
+## resting, Gold Find's rounding, two points a level over five attributes and the respec, and the five-way allocator
+## kept as a lift (BE phase A3: Sneak Damage went with stealth, the member records with the guild).
 
 const STR := &"stat.str"
 const VIT := &"stat.vit"
@@ -277,7 +277,7 @@ func test_health_regen_ticks_into_a_store_and_resting_follows_it() -> void:
 	fx.dispose()
 
 
-# --- Gold Find (AT13) and Sneak Damage (AT12) -------------------------------------------------------------------------
+# --- Gold Find (AT13) --------------------------------------------------------------------------------------------
 
 func test_gold_find_rounds_half_to_even_after_the_roll() -> void:
 	var hero := _fx.spawn_player()
@@ -295,15 +295,6 @@ func test_gold_find_rounds_half_to_even_after_the_roll() -> void:
 	assert_eq(int((result["taken"] as Array)[0]["count"]), 22, "the line counts what reached the purse")
 	assert_true((result["left"] as Array).is_empty(), "the pile is gone")
 	assert_eq(_fx.run.add_gold(20), 20, "add_gold stays plain (withdrawals, rewards)")
-
-
-func test_sneak_damage_adds_to_the_sneak_factor() -> void:
-	var hero := _fx.spawn_player()
-	var rules := StealthRules.new()
-	assert_near(Stealth.sneak_factor(rules, hero), 2.0)
-	_give(hero, _game().stat_sneak, 0.25)
-	assert_near(Stealth.sneak_factor(rules, hero), 2.25, 0.0001, "x2 + 0.25")
-	assert_near(Stealth.sneak_factor(rules, null), 2.0)
 
 
 # --- Points (AT3, AT20) -----------------------------------------------------------------------------------------------
@@ -355,23 +346,24 @@ func test_a_rebuilt_hero_keeps_its_five_allocations() -> void:
 	fx.dispose()
 
 
-func test_the_members_allocator_spreads_over_five_attributes() -> void:
+func test_the_allocator_spreads_over_five_attributes() -> void:
 	var focus := FocusBuildDef.new()
 	focus.strength = 2
 	focus.vitality = 2
 	focus.dexterity = 1
 	assert_eq(focus.main_attribute(), &"strength", "ties keep STR first")
 	assert_eq(focus.ratio_text(), "STR 2 : VIT 2 : DEX 1", "the shares' order (UI_DESIGN 29.4)")
-	var member := CompanionRecord.new()
-	member.level = 4
-	var spent := PointAllocator.spend(member, focus, 5)
+	# BE phase A3: PointAllocator works on a points Dictionary (GDD §18.4); DD's member records and their re-spread at
+	# load went with the guild.
+	var points := {}
+	var spent := PointAllocator.spend(points, focus, 5)
 	assert_eq(spent, [&"strength", &"vitality", &"dexterity", &"strength", &"vitality"] as Array[StringName])
-	assert_eq(member.points_spent(), 5)
-	assert_true(PointAllocator.reset_if_off(member, focus, 2), "level 4 owes 6 points at two a level")
-	assert_eq([member.strength, member.dexterity, member.vitality], [3, 1, 2], "re-spread: STR 3 : DEX 1 : VIT 2")
-	assert_false(PointAllocator.reset_if_off(member, focus, 2), "nothing to do the second time")
-	var rookie := CompanionRecord.new()
-	assert_false(PointAllocator.reset_if_off(rookie, focus, 2), "a level-1 member owes nothing")
+	assert_eq(PointAllocator.spent_of(points), 5)
+	PointAllocator.add_point(points, &"dexterity")
+	PointAllocator.respend(points, focus)
+	assert_eq([points.get(&"strength", 0), points.get(&"dexterity", 0), points.get(&"vitality", 0)], [3, 1, 2],
+			"re-spread: STR 3 : DEX 1 : VIT 2")
+	assert_eq(PointAllocator.next_attribute(null, {}), &"strength", "no focus: Strength")
 	assert_eq(MemberBuilder.points_text([&"strength", &"strength"] as Array[StringName]), " (Strength +2)")
 	assert_eq(MemberBuilder.points_text([&"willpower", &"vitality"] as Array[StringName]),
 			" (Willpower +1, Vitality +1)")

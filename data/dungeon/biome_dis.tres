@@ -24,7 +24,6 @@ exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])
 clutter = 0.1
 layout = 2
-traps = 4
 id = &"biome.dis"
 display_name = "The Iron City of Dis"
 description = "A city of iron walls and red bars, ruled by cruel devils."

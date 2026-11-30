@@ -218,11 +218,7 @@ func test_the_scatter_draws_a_factor_then_a_cell_and_a_prop_each() -> void:
 	var dfloor := FloorBuilder.build(run, 0)
 	var actual := PackedStringArray()
 	for e: Entity in DungeonAiWorld.spawned(run):
-		if Traps.is_trap(e):
-			# DECISIONS FR6: the traps come after the dressing; lifted off so the replay sees the floor it dressed.
-			dfloor.occupancy.remove(e)
-			run.factory.despawn(e, true)
-		elif Dressing.is_decoration(e):
+		if Dressing.is_decoration(e):
 			actual.append("%s %s" % [e.template.id, e.cell])
 			# A build run has no current floor, so the floor's occupancy is left by hand.
 			dfloor.occupancy.remove(e)
@@ -480,12 +476,12 @@ static func _bare_entry(entry: BiomeEntry) -> BiomeEntry:
 	return copy
 
 
-# Every live entity but the decorations (when [param skip]) and the traps: id, template, cell and loot. The traps
-# (DECISIONS FR6, FR8) come after the dressing, on lanes the decorations shape, so they are left out of both sides.
+# Every live entity but the decorations (when [param skip]): id, template, cell and loot. (BE phase A3 removed the
+# traps, which came after the dressing and were left out of both sides.)
 static func _entities_text(run: RunSession, skip: bool) -> String:
 	var lines := PackedStringArray()
 	for e: Entity in DungeonAiWorld.spawned(run):
-		if (skip and Dressing.is_decoration(e)) or Traps.is_trap(e):
+		if skip and Dressing.is_decoration(e):
 			continue
 		var loot := PackedStringArray()
 		for stack: ItemStack in e.loot:

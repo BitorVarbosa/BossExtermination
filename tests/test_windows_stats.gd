@@ -36,7 +36,6 @@ func test_the_rows_show_the_heros_attributes_and_derived_values() -> void:
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_BASIC_HIT), "16.7")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_CRIT), "11.6%")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_CRIT_DAMAGE), "×2")
-	assert_eq(tab.derived_text(StatTooltips.DERIVED_SNEAK), "×2")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_GOLD_FIND), "-")
 	assert_eq(tab.resists_text(), "Phys 0 · Fire 0 · Cold 0 · Ltng 0 · Pois 0 · Shad 0 · Holy 0")
 	assert_eq(tab.active_text(), PackedStringArray(["none"]))

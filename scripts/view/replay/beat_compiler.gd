@@ -238,10 +238,9 @@ static func _alerts_on_arrival(beat: ReplayBeat) -> void:
 	beat.impacts = alerts
 
 
-## Proposed addition: Whether [param ev] is an enemy's noticed "!" or lost "?" (a POPUP tagged EnemyBrain.ALERT_TAG),
-## or its "?" of suspicion (EnemyBrain.SUSPICION_TAG, DECISIONS ST6).
+## Proposed addition: Whether [param ev] is an enemy's noticed "!" or lost "?" (a POPUP tagged EnemyBrain.ALERT_TAG).
 static func is_alert(ev: VisualEvent) -> bool:
-	return ev.kind == Enums.VisualKind.POPUP and (ev.tag == EnemyBrain.ALERT_TAG or ev.tag == EnemyBrain.SUSPICION_TAG)
+	return ev.kind == Enums.VisualKind.POPUP and ev.tag == EnemyBrain.ALERT_TAG
 
 
 # Whether [param ev] plays together with [param unit]'s motions: SPAWNs or DESPAWNs in a row, a swap's two moves, a

@@ -64,8 +64,7 @@ func test_every_burst_the_code_throws_has_its_file() -> void:
 		ReplayBursts.STAIRS_MOTES, ReplayBursts.TORCH_EMBERS, ReplayBursts.CONFETTI]
 	for body: StringName in ReplayBursts.DEATH_BODIES:
 		needed.append(StringName(ReplayBursts.DEATH_PREFIX + String(body)))
-	for table: Dictionary in [ReplayBursts.HITS, ReplayBursts.ELEMENTS, ReplayBursts.TICKS, ReplayBursts.TRAPS,
-			ReplayBursts.CONDITIONS]:
+	for table: Dictionary in [ReplayBursts.HITS, ReplayBursts.ELEMENTS, ReplayBursts.TICKS, ReplayBursts.CONDITIONS]:
 		for value: StringName in table.values():
 			needed.append(value)
 	for burst_id: StringName in needed:
@@ -238,10 +237,7 @@ func test_the_table_picks_bursts_by_body_element_and_kind() -> void:
 	assert_eq(ReplayBursts.cast_burst(cast), &"arcane", "no element: arcane")
 	var buff := VisualEvent.cast(5, Vector2i(1, 1), Vector2i(1, 1), &"skill.might")
 	assert_eq(ReplayBursts.cast_burst(buff), &"", "a self buff shows its aura instead")
-	var trap := VisualEvent.popup(5, Vector2i(1, 1), "Blade trap")
-	trap.tag = Traps.FIRED_TAG
-	trap.def_id = &"trap.net"
-	assert_eq(ReplayBursts.popup_burst(trap), &"trap_net")
+	# BE phase A3 removed the fired traps' bursts.
 	var xp := VisualEvent.popup(5, Vector2i(1, 1), "+8 XP")
 	xp.tag = CombatText.POPUP_XP
 	assert_eq(ReplayBursts.xp_of(xp), 8)

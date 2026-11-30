@@ -25,7 +25,6 @@ ambient_tint = Color(0.94, 0.9, 0.84, 1)
 stairs_texture = ExtResource("3")
 decorations = Array[ExtResource("4")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
 clutter = 0.15
-traps = 4
 id = &"biome.labyrinth"
 display_name = "The Labyrinth"
 description = "Twisting passages of old stone, where a minotaur hunts the lost."

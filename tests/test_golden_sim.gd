@@ -105,7 +105,7 @@ const ROUNDS := 200
 ## later: alive on floor 1 at round 200 with the same 15 kills at level 1 (216 XP, 74 gold, four finds). The traps come
 ## last on trap:<f>, so nothing else moved: test_traps_core.gd's floor without traps is the floor with them left out
 ## (every other entity, id, loot and the terrain), and without GameConfig.traps this run is the step-1 pin
-## ([constant TRAPLESS_CHECKSUM]).
+## (TRAPLESS_CHECKSUM, removed in BE phase A3 with the traps).
 ## Re-pinned for milestone 22's levels (2026-11-08, step 1, DECISIONS LV1 to LV5, LV34, CU27): every kind spawns at its
 ## lowest level with its rank's budget (no draw moved: test_terrain_prints.gd and the floors, weekday, encounter and
 ## champion prints hold), so the first room's shrine guardian, the Ogre, is a level-11 strong monster of 148 HP hitting
@@ -147,56 +147,11 @@ const ROUNDS := 200
 ## Re-pinned for BE phase A2 (2026-11-30): DD's stash chest left floor 0 (every later entity id shifts down by one
 ## and its cell beside the spawn is free) and the champion rooms left the floors (no door, no champion:<f> draw), so
 ## the bot walks otherwise: the same eleven kills (122 XP, Gold ×80) and three finds, death on floor 2 in round 173.
-const GOLDEN_CHECKSUM := "fe9cc80fd0bc5ff54ba2bc609b068ebe"
-## Addition (DECISIONS FR7, FR6): the checksum of the same run without the trap rules (GameConfig.traps null): the pin
-## of milestone 19's step 1, before the traps, so a test proves that the traps moved nothing but what they set off.
-## Re-pinned for milestone 22's levels (step 1): the same death to the shrine's Ogre in round 12, the trap props left
-## out.
-## Re-pinned for milestone 22's ladder (step 2): the same death on floor 1 in round 95, the trap props left out.
-## Re-pinned for milestone 22's gear (step 4): the same death on floor 1 in round 95, the trap props left out.
-## Re-pinned for milestone 22's spells (step 5): the same death on floor 1 in round 128, the trap props left out.
-## Re-pinned for milestone 22's balance (step 7): the same death on floor 1 in round 55, the trap props left out.
-## Re-pinned for the guardian at its band's top (after step 7): death on floor 2 in round 183, the trap props left out.
-## Re-pinned for the chests' piles (DECISIONS UL1): the same three finds, death on floor 2 in round 177, the trap props
-## left out.
-## Re-pinned for BE phase A2 (no stash chest, no champion rooms): ten kills (115 XP), the same three finds, death on
-## floor 2 in round 172, the trap props left out.
-const TRAPLESS_CHECKSUM := "c1f3abb73327358331567b3699e8667a"
-## The checksum of the same run without the stealth rules (GameConfig.stealth null, DECISIONS ST21): the pin before
-## milestone 10. Re-pinned with GOLDEN_CHECKSUM for the 43 properties (milestone 16 step 2): the same two rings roll
-## other properties; and for the pools (milestone 16 step 4): the same three finds. And for the tables (milestone 16 step
-## 6): the same death in round 163, which stealth does not change. And for the biomes and dressing (step 7): the same
-## run alive at round 200 in the Marble Halls, which stealth does not change. And for milestone 17's attributes and
-## stats (step 1): the same run with the new hero numbers, which stealth does not change. And for milestone 17's gear
-## (step 2): the same run with other properties on the finds and the vest's Armour, which stealth does not change. And
-## for milestone 17's races and classes (step 3): the same run as a Human Adventurer, which stealth does not change.
-## And for milestone 17's balance (step 4): the same death on floor 1 at round 70, which stealth does not change.
-## And for the level curve: the same death on floor 1 at round 89, which stealth does not change. And for milestone 19's
-## furnished rooms (step 1): the same run alive on floor 1 at round 200 with 15 kills, which stealth does not change.
-## And for milestone 19's traps (step 2): the same blade trap in round 108, which stealth does not change (the bot never
-## sneaks, so it finds no trap either way).
-## And for milestone 22's levels (step 1): the same death to the shrine's Ogre in round 12, which stealth does not
-## change.
-## And for milestone 22's ladder (step 2): no longer the pinned run's own checksum: without stealth a sighting notices
-## at once and hearing is 2 (ST21), so floor 1's fights come in another order and the bot kills ten enemies (116 XP),
-## reaches floor 2 and dies there in round 160 (with stealth: six, on floor 1, in round 95).
-## And for milestone 22's gear (step 4): the same ten kills and death on floor 2 in round 160, other hits (the Sword's
-## Basic Attack, the shares), which stealth does not change.
-## And for milestone 22's spells (step 5): the same ten kills (116 XP), death on floor 2 in round 166 (160 before: Guard's
-## cost, the staff's Spell Power, Fireball's share, the chests' picks), which stealth does not change.
-## And for milestone 22's Colosseum and Abyss (step 6, DECISIONS LV29): the potions heal a share (the kit's Health
-## Potion 30 % of Max Health, 17 of 55 in place of 15), so the bot's fights turn out otherwise: nine kills (93 XP) and
-## death on floor 1 in round 131 (proven: with the potions' old data the old checksum holds). The pinned run with
-## stealth and the trapless run hold.
-## And for milestone 22's balance (step 7): the fitted curves (k, t, the gap, XP and gold) change every fight: seven
-## kills (79 XP, Gold ×33) and death on floor 1 in round 125. The pinned run with stealth and the trapless run moved too.
-## And for the guardian at its band's top (after step 7, LV3's amendment): nine kills (92 XP, Gold ×40) and death on
-## floor 1 in round 135.
-## And for the chests' piles (DECISIONS UL1, 2026-11-14): RunBot steps onto them, so it walks otherwise: eleven kills
-## (122 XP, Gold ×88), the same three finds, death on floor 2 in round 182.
-## And for BE phase A2 (2026-11-30: no stash chest on floor 0, no champion rooms): the same eleven kills (122 XP, Gold
-## ×88) and three finds, death on floor 2 in round 175.
-const PLAIN_CHECKSUM := "81a95dfef850a5788ba3afa7eb6be55d"
+## Re-pinned for BE phase A3 (2026-11-30): stealth went, so hearing is G26's again (DD's PLAIN_CHECKSUM run: no sneak
+## attack, noises or glimpses); the traps went (DD's TRAPLESS_CHECKSUM run: no blade trap in the bot's way); and the
+## prisoner and the altar left the encounter roll. Both reference runs and their tests went with the features. The bot
+## kills ten enemies (115 XP, Gold ×80) with the same three finds and dies on floor 1 in round 169.
+const GOLDEN_CHECKSUM := "68236b78dfba52ddf9cbb816fc55abd1"
 ## How many problems the soak prints.
 const MAX_SHOWN := 20
 ## The timing guard's budget for three chasers' steps and the field of view, as a multiple of a fixed reference work
@@ -244,22 +199,6 @@ func test_item_properties_change_only_the_finds() -> void:
 			assert_eq(line.get_slice(" found=", 0), plain[i].get_slice(" found=", 0), "the same kills, XP and levels")
 		else:
 			assert_eq(line, plain[i])
-
-
-## DECISIONS ST21: without the stealth rules the pinned run is exactly the run before milestone 10.
-func test_without_stealth_the_run_keeps_its_old_checksum() -> void:
-	var plain_game := DB.config.duplicate() as GameConfig
-	plain_game.stealth = null
-	var state: String = _play(SEED, ROUNDS, false, plain_game)["state"]
-	assert_eq(state.md5_text(), PLAIN_CHECKSUM, "the run without stealth\n%s" % state)
-
-
-## DECISIONS FR6, FR7: without the trap rules the pinned run is exactly the run of milestone 19's step 1.
-func test_without_traps_the_run_keeps_its_step_one_checksum() -> void:
-	var trapless := DB.config.duplicate() as GameConfig
-	trapless.traps = null
-	var state: String = _play(SEED, ROUNDS, false, trapless)["state"]
-	assert_eq(state.md5_text(), TRAPLESS_CHECKSUM, "the run without traps\n%s" % state)
 
 
 func test_another_seed_keeps_every_round_consistent() -> void:

@@ -605,27 +605,7 @@ func _on_wait_input(event: InputEvent) -> void:
 		{"text": "Rest until mana is full", "hint": rest_key if not rest_key.is_empty() else "SHIFT+R",
 				"callback": _perform.bind(&"rest")},
 	]
-	if _ctx.run != null and _ctx.run.party != null and not _ctx.run.party.living().is_empty():
-		var wait_key := UiFormat.action_text(&"wait_party")
-		entries.append({"text": "Wait for the party", "hint": wait_key if not wait_key.is_empty() else "Z",
-				"callback": _perform.bind(&"wait_party")})
-	var sneak := sneak_entry()
-	if not sneak.is_empty():
-		entries.append(sneak)
 	Overlay.context_menu(at, entries, self)
-
-
-## Addition (UI_DESIGN 22.3): the Wait slot menu's sneaking row: "Sneak" or, while sneaking, "Stop sneaking" with the
-## live key; disabled with the refusal as its hint in a bout; {} without stealth rules.
-func sneak_entry() -> Dictionary:
-	if _ctx == null or _ctx.run == null or _ctx.run.stealth == null or not _ctx.run.stealth.is_active():
-		return {}
-	var sneaking := _ctx.run.is_sneaking()
-	var refusal := "" if sneaking else _ctx.run.stealth.sneak_reason(_ctx.run)
-	var key := UiFormat.action_text(&"toggle_sneak")
-	return {"text": "Stop sneaking" if sneaking else "Sneak",
-			"hint": refusal if not refusal.is_empty() else (key if not key.is_empty() else "SHIFT+S"),
-			"callback": _perform.bind(&"toggle_sneak"), "disabled": not refusal.is_empty()}
 
 
 func _perform(action: StringName) -> void:

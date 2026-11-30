@@ -97,7 +97,7 @@ syntax: `tables/README.md`.
 | `tables_context.gd` | Shared state: every definition by id, the builds and their files, pool appends, the checked texture loader (`content_context.gd`'s), the icon rule, the number and colour cells. |
 | `tables_reader.gd` | Reads a table (header, comments, `-` cells) and splits compound cells. |
 | `tables_writer.gd` | Writes a resource as text with stable ids, so an unchanged row writes the same bytes. |
-| `tables_conditions.gd`, `tables_spells.gd` | One builder per table (and `tables_elements.gd`, `tables_properties.gd`, `tables_items.gd`, `tables_enemies.gd`, `tables_named.gd`, `tables_pets.gd`, `tables_biomes.gd`, `tables_decorations.gd` from the later steps). |
+| `tables_conditions.gd`, `tables_spells.gd` | One builder per table (and `tables_elements.gd`, `tables_properties.gd`, `tables_items.gd`, `tables_enemies.gd`, `tables_named.gd`, `tables_biomes.gd`, `tables_decorations.gd` from the later steps). |
 | `tables_spawns.gd` | The pools that draw on the kinds: the biomes' spawn tables (the port's appended to, step 7's filled whole), the windows of the caps, the Colosseum, the bestiary, the named forms. |
 
 ## The balance sweep (roadmap milestone 16, step 8)
@@ -107,6 +107,10 @@ syntax: `tables/README.md`.
 the daily ladder (`--scenarios`, `--seeds`, `--floors`, `--offsets`, `tests/test_levels_scenarios.gd`);
 `levels_scenario.gd` keeps the on-level heroes, gear and members of `--onlevel` and `--full`. The text and commands
 below are DD's.
+
+**BE phase A3:** the guild's parties went: `--party`, `--full`, the scenario harness's members and the sweep bot's swap
+with a member are gone, the GOLD line's wages are 0, and `levels_scenario.gd` keeps the on-level heroes and gear of
+`--onlevel`.
 
 `balance_sweep.tscn` (`balance_sweep.gd`; a scene, since it needs the DB autoload) plays many whole runs headless
 through `RunSession` alone, with `RunPlayBot` (the core integration test's loop: no scene, no view, a second or two a

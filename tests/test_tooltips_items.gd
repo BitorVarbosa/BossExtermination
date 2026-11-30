@@ -337,7 +337,7 @@ func test_the_new_stats_have_their_lines_and_order() -> void:
 	for pair: Array in [[game.stat_gold_find, 0.1], [game.stat_evasion, -0.03], [game.stat_armour, 2.0],
 			[game.stat_mana_regen, 1.0], [game.stat_willpower, 2.0], [game.stat_attack, 1.0], [game.stat_crit, 0.04],
 			[game.stat_crit_damage, 0.2], [game.stat_spell_power, 2.0], [game.stat_hp_regen, 2.0],
-			[game.stat_sneak, 0.25], [game.stat_vitality, 2.0]]:
+			[game.stat_vitality, 2.0]]:
 		var grant := StatGrant.new()
 		grant.stat = pair[0]
 		grant.value = float(pair[1])
@@ -346,21 +346,22 @@ func test_the_new_stats_have_their_lines_and_order() -> void:
 	var robe := ItemsFixture.make_item("robe_of_tests", facets)
 	var tip := ItemTooltips.build(robe, fixture.run, 1, ItemTooltips.CONTEXT_EQUIPPED)
 	var texts := _texts(tip)
-	assert_eq(texts.slice(0, 12), PackedStringArray(["+1 Attack", "Willpower +2", "Vitality +2", "Spell Power +2",
+	# BE phase A3 removed Sneak Damage (it stood before Gold Find).
+	assert_eq(texts.slice(0, 11), PackedStringArray(["+1 Attack", "Willpower +2", "Vitality +2", "Spell Power +2",
 			"Armour +2", "Evasion -3%", "Crit Chance +4%", "Crit Damage +20%", "Mana Regen +1/10 turns",
-			"Health Regen +2/10 turns", "Sneak Damage +25%", "Gold Find +10%"]), str(texts))
+			"Health Regen +2/10 turns", "Gold Find +10%"]), str(texts))
 	var colors: Array[Color] = []
 	for row: Dictionary in _rows(tip):
 		colors.append(row.get("color", Color.WHITE))
 	assert_eq(colors[5], UiPalette.DANGER, "a penalty in danger")
 	# DECISIONS UL3: each stat in its own colour, behind its own icon.
 	assert_eq(colors[4], UiPalette.stat(&"stat.armour"))
-	assert_eq(colors[11], UiPalette.stat(&"stat.gold_find"))
+	assert_eq(colors[10], UiPalette.stat(&"stat.gold_find"))
 	var icons := PackedStringArray()
-	for row: Dictionary in _rows(tip).slice(0, 12):
+	for row: Dictionary in _rows(tip).slice(0, 11):
 		icons.append(str(row.get("icon", "")))
 	assert_eq(icons, PackedStringArray(["attack", "willpower", "vitality", "spell_power", "armour", "evasion", "crit",
-			"crit_damage", "mana_regen", "hp_regen", "sneak", "gold_find"]))
+			"crit_damage", "mana_regen", "hp_regen", "gold_find"]))
 	for icon: String in icons:
 		assert_not_null(StatIcons.texture(icon), "the %s icon exists" % icon)
 

@@ -24,9 +24,6 @@ func apply(ctx: EffectContext) -> void:
 	dfloor.occupancy.move(b, cell_a)
 	_record_move(ctx, a, cell_a, cell_b)
 	_record_move(ctx, b, cell_b, cell_a)
-	# DECISIONS FR10: a trap on either cell fires on its arrival.
-	Traps.step_on(ctx.run, a)
-	Traps.step_on(ctx.run, b)
 
 
 ## "Needs a target." without both parties, "Needs two different targets.", or "That cannot be moved."

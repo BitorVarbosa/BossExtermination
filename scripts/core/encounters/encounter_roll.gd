@@ -8,12 +8,10 @@ extends RefCounted
 ## 1. [code]chance(rules.chance)[/code]: one draw; a miss ends the roll.
 ## 2. [code]Weighted.pick_entry[/code] over [method kinds_for]: one draw.
 ## 3. One [code]next_int[/code] over [method eligible_rooms] (none: no encounter).
-## 4. The kind's offer: the prisoner's archetype, body, name and focus (one [code]next_int[/code] each, as the
-##    applicant board's per-applicant draws, GU15; no trait draw); the merchant's wares, each a
-##    [code]RarityPick.pick[/code] over the Market's goods pool (skipping the ids already drawn) then
-##    [code]ItemForge.roll[/code]; the altar's [code]RarityPick.pick[/code] over the chest pool's gear with the altar's
-##    weights, then [code]ItemForge.roll[/code]; the fountain draws nothing more.
+## 4. The kind's offer: the merchant's wares, each a [code]RarityPick.pick[/code] over the Market's goods pool
+##    (skipping the ids already drawn) then [code]ItemForge.roll[/code]; the fountain draws nothing more.
 ## A next_int over a range of one value draws nothing (SeededRng), so the order above is the whole contract.
+## BE phase A3 removed the prisoner's and the blood altar's draws with those kinds.
 
 
 ## The floor's encounter drawn from [param rng] (encounter:<f>), or null (the chance missed, no kind can appear, no
@@ -36,12 +34,8 @@ static func roll(run: RunSession, dfloor: DungeonFloor, rng: SeededRng) -> Encou
 	encounter.room = rooms[rng.next_int(0, rooms.size())]
 	encounter.cell = placement_cell(dfloor, encounter.room)
 	match def.kind:
-		Enums.EncounterKind.PRISONER:
-			_roll_prisoner(run, rng, encounter)
 		Enums.EncounterKind.MERCHANT:
 			_roll_wares(run, dfloor, rng, rules, encounter)
-		Enums.EncounterKind.ALTAR:
-			_roll_offer(run, dfloor, rng, rules, encounter)
 	return encounter
 
 
@@ -66,9 +60,9 @@ static func rules_of(run: RunSession) -> EncounterRules:
 	return run.game.encounters
 
 
-## The kinds [param run]'s floor [param dfloor] can roll (EN4), in the rules' order: the prisoner needs the guild's
-## rules (an archetype and a body), the merchant the Market's goods, the altar gear in the floor's chest pool.
-static func kinds_for(run: RunSession, dfloor: DungeonFloor, rules: EncounterRules) -> Array[EncounterDef]:
+## The kinds [param run]'s floor [param dfloor] can roll (EN4), in the rules' order: the merchant needs the Market's
+## goods.
+static func kinds_for(run: RunSession, _dfloor: DungeonFloor, rules: EncounterRules) -> Array[EncounterDef]:
 	var out: Array[EncounterDef] = []
 	if rules == null:
 		return out
@@ -76,15 +70,8 @@ static func kinds_for(run: RunSession, dfloor: DungeonFloor, rules: EncounterRul
 		if def == null or def.template == null:
 			continue
 		match def.kind:
-			Enums.EncounterKind.PRISONER:
-				var guild := run.game.guild
-				if guild == null or guild.offered_archetypes().is_empty() or run.game.bodies.is_empty():
-					continue
 			Enums.EncounterKind.MERCHANT:
 				if run.game.market == null or run.game.market.goods_pool.is_empty():
-					continue
-			Enums.EncounterKind.ALTAR:
-				if altar_pool(dfloor).is_empty():
 					continue
 		out.append(def)
 	return out
@@ -129,38 +116,6 @@ static func price_of(def: ItemDef, rules: EncounterRules) -> int:
 	return maxi(1, (maxi(0, value) * maxi(0, percent) + 50) / 100)
 
 
-## The altar's pool on [param dfloor] (EN5): the gear (SmithRules.is_gear) of the default biome's chest pool, in pool
-## order.
-static func altar_pool(dfloor: DungeonFloor) -> Array[ItemDef]:
-	var out: Array[ItemDef] = []
-	if dfloor == null or dfloor.biomes.is_empty():
-		return out
-	var biome: BiomeDef = dfloor.biomes[0]
-	var chest: EntityTemplate = null
-	if biome != null and biome.spawn_table != null:
-		chest = biome.spawn_table.chest_template
-	if chest == null:
-		return out
-	for def: ItemDef in chest.loot_pool:
-		if def != null and SmithRules.is_gear(def):
-			out.append(def)
-	return out
-
-
-# The prisoner's draws (EN5): the archetype, the body, the name and the focus, as an applicant's.
-static func _roll_prisoner(run: RunSession, rng: SeededRng, encounter: Encounter) -> void:
-	var guild := run.game.guild
-	var archetypes := guild.offered_archetypes()
-	encounter.archetype = archetypes[rng.next_int(0, archetypes.size())]
-	var bodies := run.game.bodies
-	encounter.body = bodies[rng.next_int(0, bodies.size())]
-	var body_id := String(encounter.body.id) if encounter.body != null else ""
-	var names := guild.names_for(body_id)
-	encounter.member_name = names[rng.next_int(0, names.size())] if not names.is_empty() else "Prisoner"
-	if not encounter.archetype.focus_builds.is_empty():
-		encounter.focus = encounter.archetype.focus_builds[rng.next_int(0, encounter.archetype.focus_builds.size())]
-
-
 # The merchant's wares (EN5, EN11): each a rarity pick over the Market's goods pool without repeats, then its
 # properties; priced from the rolled item's value.
 static func _roll_wares(run: RunSession, dfloor: DungeonFloor, rng: SeededRng, rules: EncounterRules,
@@ -178,21 +133,6 @@ static func _roll_wares(run: RunSession, dfloor: DungeonFloor, rng: SeededRng, r
 		encounter.wares.append(stacks[0])
 		encounter.prices.append(price_of(stacks[0].def, rules))
 		encounter.sold.append(false)
-
-
-# The altar's offer (EN5, EN13): a rarity by the altar's weights, an item of it from the chest pool's gear, its
-# properties; its HP price by the base item's rarity.
-static func _roll_offer(run: RunSession, dfloor: DungeonFloor, rng: SeededRng, rules: EncounterRules,
-		encounter: Encounter) -> void:
-	var item := RarityPick.pick(rng, altar_pool(dfloor), rules.altar_weights)
-	if item == null:
-		return
-	var stacks: Array[ItemStack] = [ItemStack.new(item, 1)]
-	ItemForge.roll_stacks(stacks, rng, Spawner.smith_rules(run))
-	# Milestone 22 step 4 (DECISIONS LV20): the altar's offer is of the floor band's quality (quality:<f>).
-	Spawner.roll_quality(run, dfloor, stacks)
-	encounter.offer = stacks[0]
-	encounter.hp_percent = rules.altar_percent(int(item.rarity))
 
 
 # EN6's test for one cell of the room [param rect].

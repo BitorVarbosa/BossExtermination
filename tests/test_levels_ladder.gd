@@ -96,15 +96,10 @@ func test_random_runs_follow_the_party_s_level() -> void:
 	assert_eq(_fx.run.band(1), Vector2i(19, 23))
 
 
-func test_a_random_run_s_party_level_counts_the_chosen_members() -> void:
-	var profile := _profile_at(5)
-	var member := CompanionRecord.new()
-	member.uid = "m1"
-	member.level = 12
-	profile.companions.append(member)
-	assert_eq(RunSelection.party_level_of(profile, PackedStringArray(["m1"])), 12)
-	assert_eq(RunSelection.party_level_of(profile, PackedStringArray()), 5, "the hero alone")
-	assert_eq(RunSelection.party_level_of(null, PackedStringArray()), 0)
+func test_a_random_run_s_party_level_is_the_hero_s() -> void:
+	# BE phase A3: DD counted the chosen guild members too; the hero is alone now.
+	assert_eq(RunSelection.party_level_of(_profile_at(5)), 5, "the hero alone")
+	assert_eq(RunSelection.party_level_of(null), 0)
 
 
 func test_the_recommended_floor_is_the_deepest_band_starting_at_or_below_the_party() -> void:

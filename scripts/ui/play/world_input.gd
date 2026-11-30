@@ -121,10 +121,6 @@ func handle_input(event: InputEvent) -> bool:
 		_interact(true)
 	elif InputRouter.matches(key, &"item_menu"):
 		_open_hotbar_menu()
-	elif InputRouter.matches(key, &"orders"):
-		open_orders()
-	elif _member_key(key) > 0:
-		open_member(_member_key(key))
 	else:
 		return perform(_world_action_of(key))
 	return true
@@ -144,14 +140,6 @@ func perform(action: StringName) -> bool:
 			var reason := _ctx.travel.rest() if _ctx.travel != null else TurnSystem.UNABLE_REASON
 			if not reason.is_empty():
 				_ctx.reject(reason)
-		&"wait_party":
-			var reason := _ctx.travel.wait_party() if _ctx.travel != null else TurnSystem.UNABLE_REASON
-			if not reason.is_empty():
-				_ctx.reject(reason)
-		&"toggle_sneak":
-			toggle_sneak()
-		&"tame":
-			tame()
 		&"interact":
 			_interact(false)
 		&"pick_up":
@@ -255,35 +243,12 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 	var adjacent := Dir8.is_adjacent(hero.cell, cell) and dfloor.corner_ok(hero.cell, cell)
 	var look_entry := _entry("Look", HINT_FREE, _look_at.bind(cell, top.id if top != null else 0))
 	if top != null and top.is_combatant() and hero.is_hostile_to(top):
-		# UI_DESIGN 24.6: a tameable animal offers taming first (disabled with its short reason), Attack stays the default.
-		if _ctx.queries.tame_offered(top.id):
-			var short := Taming.short_reason(_ctx.run, top)
-			var food := Taming.rules_of(_ctx.run).food_name()
-			var tame_entry := _entry("Tame · feed %s" % food, HINT_TURN if short.is_empty() else short,
-					_request.bind(TameAction.new(top.id)))
-			tame_entry["disabled"] = not short.is_empty()
-			out.append(tame_entry)
 		if adjacent:
 			out.append(_entry("Attack", HINT_TURN, act_on_cell.bind(cell, false), true))
 		else:
 			out.append(_entry("Travel and attack", "", _travel.bind(cell, top.id, true), true))
 		out.append(look_entry)
 		out.append(_entry("Inspect", HINT_FREE, _inspect.bind(top.id)))
-		var order_menu := _attack_order_entries(top.id)
-		if not order_menu.is_empty():
-			out.append({"text": "Order: attack", "hint": HINT_FREE, "submenu": order_menu})
-		return out
-	if top != null and top.is_alive() and _ctx.run.party != null and _ctx.run.party.is_member(top):
-		if adjacent:
-			out.append(_entry("Swap places", HINT_TURN, _request.bind(SwapAction.new(top.id)), true))
-		out.append(_entry("Orders…", HINT_FREE, open_orders.bind(top.id)))
-		# DECISIONS PE12: the pet has no Character page.
-		if not _ctx.run.party.is_pet(top):
-			var slot := _ctx.run.party.slot_of(top) + 1
-			var key := UiFormat.action_text(StringName("member_%d" % slot)) if slot <= 3 else ""
-			out.append(_entry("Character (%s)" % key if not key.is_empty() else "Character", HINT_FREE,
-					_open_member_window.bind(top.id)))
-		out.append(look_entry)
 		return out
 	# UI_DESIGN 25.3: an encounter's act opens its window; disabled when used or out of reach.
 	if top != null and top.is_alive() and top.encounter != null:
@@ -332,11 +297,6 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 	if dfloor.is_walkable(cell) and not (top != null and top.is_alive() and top.blocks_movement):
 		out.append(_entry("Travel here", "", _travel.bind(cell, 0, true), true))
 	out.append(_entry("Look here", HINT_FREE, _look_at.bind(cell, 0)))
-	if dfloor.is_walkable(cell):
-		var go_menu := _go_order_entries(cell)
-		if not go_menu.is_empty():
-			out.append({"text": "Order: go here", "hint": HINT_FREE, "submenu": go_menu})
-			out.append({"text": "Order: hold here", "hint": HINT_FREE, "submenu": _go_order_entries(cell)})
 	return out
 
 
@@ -425,8 +385,6 @@ func _command_toward(cell: Vector2i) -> Action:
 	var occupant_id := _ctx.world.displayed_occupant(cell) if _ctx.world != null else 0
 	var occupant := _ctx.run.registry.find_any(occupant_id) if occupant_id != 0 else null
 	if occupant != null and occupant != hero:
-		if occupant.is_alive() and _ctx.run.party != null and _ctx.run.party.is_member(occupant):
-			return SwapAction.new(occupant.id)
 		if occupant.stats != null and hero.is_hostile_to(occupant) and hero.skills != null \
 				and hero.skills.basic_attack() != null:
 			var basic := hero.skills.basic_attack()
@@ -439,33 +397,8 @@ func _command_toward(cell: Vector2i) -> Action:
 	return MoveAction.new(cell)
 
 
-## Addition (DECISIONS ST9, UI_DESIGN 22.7): starts or stops the party's sneaking (free: RunSession.set_sneaking); a
-## refusal (a bout, no stealth rules) is rejected with its reason (log and warning toast). "" or the reason.
-func toggle_sneak() -> String:
-	if _ctx == null or _ctx.run == null:
-		return TurnSystem.UNABLE_REASON
-	var reason := _ctx.run.set_sneaking(not _ctx.run.is_sneaking())
-	_ctx.reject(reason)
-	return reason
-
-
-## Addition (DECISIONS PE4, PE20; UI_DESIGN 24.6): Shift+T tames the first tameable animal next to the hero (1 turn:
-## TameAction); a refusal, or no animal next to the hero, is rejected with its reason. "" or the reason.
-func tame() -> String:
-	if _ctx == null or _ctx.run == null or _ctx.queries == null:
-		return TurnSystem.UNABLE_REASON
-	var target := _ctx.queries.tame_target()
-	var reason := Taming.NONE_NEAR_REASON if target == null else _ctx.queries.tame_reason(target.id)
-	if not reason.is_empty():
-		_ctx.reject(reason)
-		return reason
-	_ctx.input.request_action(TameAction.new(target.id))
-	return ""
-
-
 func _world_action_of(key: InputEventKey) -> StringName:
-	for action: StringName in [&"wait", &"rest", &"wait_party", &"toggle_sneak", &"tame", &"interact", &"pick_up",
-			&"descend", &"leave", &"look"]:
+	for action: StringName in [&"wait", &"rest", &"interact", &"pick_up", &"descend", &"leave", &"look"]:
 		if InputRouter.matches(key, action):
 			return action
 	return &""
@@ -740,83 +673,3 @@ func _on_modal_changed(top: Control) -> void:
 
 func _on_run_ended(_result: RunResult) -> void:
 	cancel_direction_prompt()
-
-
-## Proposed addition (UI_DESIGN 13.11): opens the orders menu for [param member_id] (0 = everyone); null on a solo run
-## (with its toast).
-func open_orders(member_id: int = 0) -> OrdersMenu:
-	if _ctx == null or not _ctx.is_active():
-		return null
-	return OrdersMenu.open_for(_ctx, member_id)
-
-
-## Proposed addition (UI_DESIGN 13.12): F3…F5 open the Character window on the member in slot [param slot] (1-based),
-## nothing when the slot is empty.
-func open_member(slot: int) -> void:
-	if _ctx == null or _ctx.run == null or _ctx.run.party == null or _ctx.windows == null:
-		return
-	var members := _ctx.run.party.guild_members()
-	if slot < 1 or slot > members.size():
-		return
-	_ctx.windows.open_member(members[slot - 1].id)
-
-
-# The slot of a member key (member_1…member_3), or 0.
-func _member_key(key: InputEventKey) -> int:
-	for slot: int in range(1, 4):
-		if InputRouter.matches(key, StringName("member_%d" % slot)):
-			return slot
-	return 0
-
-
-# The "Order: attack" submenu of a hostile (UI_DESIGN 13.11): "Everyone 0" and one row per living member, each
-# ordering the attack on [param target_id] at once (free). Empty on a solo run.
-func _attack_order_entries(target_id: int) -> Array[Dictionary]:
-	var entries: Array[Dictionary] = []
-	var party := _ctx.run.party
-	if party == null or party.living().is_empty():
-		return entries
-	entries.append(_entry("Everyone", "0", _order_attack.bind(0, target_id)))
-	for i: int in party.members.size():
-		var member := party.members[i]
-		if member.is_alive():
-			entries.append(_entry(member.member_name, str(i + 1), _order_attack.bind(member.id, target_id)))
-	return entries
-
-
-# The "Order: go here" and "Order: hold here" submenu of an explored floor [param cell] (UI_DESIGN 13.11, 13.18; phase
-# 3): "Everyone 0" and one row per living member, each a Go to that cell (the member walks there and holds). Empty on a
-# solo run or before phase 3.
-func _go_order_entries(cell: Vector2i) -> Array[Dictionary]:
-	var entries: Array[Dictionary] = []
-	var party := _ctx.run.party
-	var guild := _ctx.run.game.guild if _ctx.run.game != null else null
-	if party == null or party.living().is_empty() or guild == null or not guild.has_phase(3):
-		return entries
-	entries.append(_entry("Everyone", "0", _order_go.bind(0, cell)))
-	for i: int in party.members.size():
-		var member := party.members[i]
-		if member.is_alive():
-			entries.append(_entry(member.member_name, str(i + 1), _order_go.bind(member.id, cell)))
-	return entries
-
-
-func _order_go(member_id: int, cell: Vector2i) -> void:
-	var reason := _ctx.run.order(member_id, Enums.CompanionOrder.GO_TO, 0, cell)
-	if not reason.is_empty():
-		_ctx.reject(reason)
-		return
-	_ctx.log_ui(OrdersMenu.order_line(_ctx.run, member_id, Enums.CompanionOrder.GO_TO), &"info")
-
-
-func _order_attack(member_id: int, target_id: int) -> void:
-	var reason := _ctx.run.order(member_id, Enums.CompanionOrder.ATTACK, target_id)
-	if not reason.is_empty():
-		_ctx.reject(reason)
-		return
-	_ctx.log_ui(OrdersMenu.order_line(_ctx.run, member_id, Enums.CompanionOrder.ATTACK, target_id), &"info")
-
-
-func _open_member_window(member_id: int) -> void:
-	if _ctx.windows != null:
-		_ctx.windows.open_member(member_id)

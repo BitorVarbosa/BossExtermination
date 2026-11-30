@@ -3,9 +3,9 @@ extends RefCounted
 ## point (build_tables.gd) so tests/test_content_tables.gd can run the check in-process: loads the data index, builds
 ## every table in dependency order (elements, then conditions, then the spells that deal and apply them, then the
 ## properties whose brands apply conditions, then the item bases that grant skills and passives), then the enemy
-## kinds that use the skills (declared before the spells, whose summons name them), then the named champions and the
-## pets that name the kinds, then the biomes and their decorations (step 7) and the pools that fill their tables, and
-## writes, or only reports, what changed.
+## kinds that use the skills (declared before the spells, whose summons name them), then the named champions that
+## name the kinds (BE phase A3 removed the pets), then the biomes and their decorations (step 7) and the pools that
+## fill their tables, and writes, or only reports, what changed.
 
 ## The generator's shared state.
 const TablesContext := preload("res://tools/content/tables_context.gd")
@@ -24,8 +24,6 @@ const Items := preload("res://tools/content/tables_items.gd")
 const Enemies := preload("res://tools/content/tables_enemies.gd")
 ## named.tsv (step 6: after the enemy kinds whose families it names).
 const Named := preload("res://tools/content/tables_named.gd")
-## pets.tsv (step 6: after the animals it tames).
-const Pets := preload("res://tools/content/tables_pets.gd")
 ## biomes.tsv (step 7: the biomes, their tiles and the words' spawn tables, which the pools then fill).
 const Biomes := preload("res://tools/content/tables_biomes.gd")
 ## decorations.tsv (step 7 slice 2: the decoration props, joining the biomes built just before).
@@ -48,7 +46,6 @@ static func run(check: bool) -> Dictionary:
 	Items.build(ctx)
 	Enemies.build(ctx)
 	Named.build(ctx)
-	Pets.build(ctx)
 	Biomes.build(ctx)
 	Decorations.build(ctx)
 	Spawns.build(ctx)

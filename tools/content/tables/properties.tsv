@@ -49,5 +49,4 @@ prop.ox	of the Ox	suffix	armour, jewellery	-	10	stat:vit	1, 2, 3, 4, 5	-	misc/br
 prop.faith	of Faith	suffix	weapons, armour, jewellery	-	10	stat:wil	1, 2, 3, 4, 5	-	misc/brands/bottom_right/i-magic-res.png	A pilgrim's keepsake, worn smooth by prayer.	-
 prop.precision	of Precision	suffix	weapons, jewellery	-	10	stat:crit	0.02, 0.03, 0.04, 0.05, 0.06	-	misc/brands/bottom_right/i-enchant-weapon_2.png	Balanced to strike exactly where it is aimed.	-
 prop.clarity	of Clarity	suffix	armour, jewellery	-	10	stat:manareg	0.5, 1, 1, 1.5, 2	-	misc/brands/bottom_right/i-see-invis_new.png	A calm, clear mind refills its well of mana sooner.	-
-prop.cat	of the Cat	suffix	weapons, armour, jewellery	-	10	stat:sneak	0.1, 0.15, 0.2, 0.25, 0.3	-	misc/brands/bottom_right/i-stealth.png	Soft-footed and patient: it strikes hardest at the unwary.	-
 prop.greed	of Greed	suffix	jewellery	-	10	stat:gold	0.1, 0.15, 0.2, 0.25, 0.3	-	misc/brands/bottom_right/i-magic_mapping_new.png	It draws the eye to every glint of coin.	-

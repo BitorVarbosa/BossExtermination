@@ -23,17 +23,13 @@ const LOG_MIN_HEIGHT := 21
 const ROW_X := 8
 ## Proposed addition: The caption row's width (S15).
 const CAPTION_WIDTH := 224
-## Proposed addition (UI_DESIGN 13.9): the party block's y (between the conditions row and the hotbar).
-const PARTY_Y := 178
-## Proposed addition: the hotbar's y (S13) and the caption's (S15) without a party block.
+## Proposed addition: the hotbar's y (S13) and the caption's (S15). (BE phase A3 removed DD's party block, UI_DESIGN
+## 13.9, which sat between the conditions row and the hotbar and moved the rows below it down.)
 const HOTBAR_Y := 180
 const CAPTION_Y := 270
-## Proposed addition: below this sidebar height the party block is one row of cells (UI_DESIGN 13.9 compact).
-const COMPACT_HEIGHT := 500.0
 
 var _ctx: DungeonContext = null
 var _aiming: bool = false
-var _party: PartyFrames = null
 
 @onready var _rows: Control = $Rows
 @onready var _header: SidebarHeader = $Rows/Header
@@ -51,10 +47,6 @@ var _party: PartyFrames = null
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_party = PartyFrames.new()
-	_party.name = "Party"
-	_party.position = Vector2(ROW_X, PARTY_Y)
-	_rows.add_child(_party)
 	_caption.theme_type_variation = &"DimLabel"
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_caption.clip_text = true
@@ -76,7 +68,6 @@ func bind(ctx: DungeonContext) -> void:
 	_in_view.bind(ctx)
 	_log.bind(ctx.messages if ctx != null else null)
 	_commands.bind(ctx)
-	_party.bind(ctx)
 	layout_rows()
 
 
@@ -88,7 +79,6 @@ func refresh() -> void:
 	_minimap.refresh()
 	_hotbar.refresh()
 	_in_view.refresh()
-	_party.refresh()
 	var hero := _ctx.run.player
 	if hero != null and hero.conditions != null:
 		_conditions.set_conditions(hero.conditions.instances())
@@ -141,12 +131,10 @@ func layout_rows() -> void:
 	if _rows == null:
 		return
 	var height := size.y
-	_party.set_compact(height < COMPACT_HEIGHT)
-	var shift := _party.block_height()
-	_hotbar.position.y = HOTBAR_Y + shift
-	_caption.position.y = CAPTION_Y + shift
-	_cast_panel.position.y = CAPTION_Y + shift
-	var yv := (IN_VIEW_Y_AIMING if _aiming else IN_VIEW_Y) + shift
+	_hotbar.position.y = HOTBAR_Y
+	_caption.position.y = CAPTION_Y
+	_cast_panel.position.y = CAPTION_Y
+	var yv := IN_VIEW_Y_AIMING if _aiming else IN_VIEW_Y
 	var list := _in_view.list_height()
 	_in_view.position = Vector2(ROW_X, yv)
 	_in_view.size = Vector2(InViewList.LIST_WIDTH, maxi(list, InViewList.HEADER_HEIGHT))
@@ -158,11 +146,6 @@ func layout_rows() -> void:
 	_log.set_tooltip_frame(get_global_rect() if is_inside_tree() else Rect2())
 	_commands.position = Vector2(ROW_X, height - 36.0)
 	_commands.size = Vector2(224, 28)
-
-
-## Proposed addition (UI_DESIGN 13.9): the party block (its frames, Δ).
-func party() -> PartyFrames:
-	return _party
 
 
 ## Proposed addition: The header rows S1-S6.

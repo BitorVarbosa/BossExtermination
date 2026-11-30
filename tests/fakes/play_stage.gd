@@ -32,10 +32,11 @@ var _tree: SceneTree = null
 var _old_size: Vector2i = Vector2i.ZERO
 
 
-## A started stage on [param tree]: a [param run_seed] run of the default dungeon for a kit profile; [param instant] plays the replay at the Instant speed on the real clock. Proposed
-## addition (slice 5): [param source] replaces the kit profile and [param party] is the run's guild party (uids).
+## A started stage on [param tree]: a [param run_seed] run of the default dungeon for a kit profile; [param instant]
+## plays the replay at the Instant speed on the real clock. Proposed addition (slice 5): [param source] replaces the kit
+## profile. (BE phase A3 removed the run's guild party and pet.)
 static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool = false,
-		source: PlayerProfile = null, party: PackedStringArray = PackedStringArray(), pet: String = "") -> PlayStage:
+		source: PlayerProfile = null) -> PlayStage:
 	var stage := PlayStage.new()
 	stage._tree = tree
 	stage._old_size = tree.root.size
@@ -50,8 +51,6 @@ static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool
 	replay.manual_clock = not instant
 	var profile := source if source != null else RunFixture.kit_profile()
 	var selection := RunSelection.make(profile.name, DB.config.default_run.id, run_seed)
-	selection.party = party
-	selection.pet = pet
 	stage.scene.start_run(selection, profile)
 	stage.ctx = stage.scene.context
 	stage.run = stage.ctx.run

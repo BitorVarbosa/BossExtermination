@@ -147,3 +147,97 @@ simple main menu (title, Start run N, Settings S, Quit Q).
   texts (the GDD lifts the run summary's and the bout fanfare's victory pieces from DD later).
 - The inherited docs and DECISIONS ids in comments still describe DD's features where a kept system names them;
   "BE phase A2" marks each place where a removal changed a rule or a test.
+
+# Phase A3: party, guild, pets, stealth, traps and unused encounters pruned (2026-11-30)
+
+Subtractive again, per GDD §18.4: DD's guild party (the members, their brains, orders, stances, cast requests, frames,
+pages and keys, the roster, payroll, applicants, traits, contracts and name tables), the pets and taming, stealth
+(sneaking, creeping rounds, noise, glimpses and suspicion, the sneak attack and the Sneak Damage stat), the traps and
+the prisoner's and the blood altar's encounters went, with their core, view, UI, data, cues, bursts, keys, tools and
+tests. The hero plays alone: boot, the start screen and a run with the default hero work as before.
+
+## Results
+
+| Check | Result |
+|---|---|
+| `tools/check_scripts.gd` | **CHECK OK 657 scripts, 20 scenes** (A2: 732 scripts); with `-d --ignore-error-breaks`: 0 warnings (the three unused or shadowing parameters A2 left and the one this step made were fixed) |
+| Whole suite, `tests/test_runner.tscn` | **TESTS: 2227 passed, 0 failed** (164 files) |
+| Whole suite wall time | **865 s** (14 min; the runner's `TIME` line: 857.7 s; A2: 778 s). Slowest files: `test_encounters_core` 181.6 s, `test_dungeon_floor` 98.5 s, `test_play_targeting` 40.3 s. The editor binary crashed at exit after the result line, as before (the wrapper took the exit code from `TESTS:`) |
+
+No test fails. The suite went from 2,443 tests in 184 files to 2,227 in 164: the 21 deleted files' tests and the
+removed cases (each removal is marked "BE phase A3" where a kept file lost or changed a case), plus the five of
+`test_party_lifts.gd`.
+
+## What was removed
+
+| Kind | Removed |
+|---|---|
+| Scripts (`scripts/`, `.gd`) | **53**: `core/party` 27 (all but the seven lifts), `core/pets` 7, `core/stealth` 2, `core/traps` 6, `core/encounters/encounter_records.gd`, `core/turns/actions/{swap,tame}_action.gd`, `ui/party` 8 |
+| Tool scripts | **2**: `tools/content/build_guild_content.gd`, `tables_pets.gd` (and `tables/pets.tsv`) |
+| Test files | **21**: `test_guild_{core,traits,treasury}`, `test_member_skills`, `test_party_*` (8), `test_pets_*` (3), `test_stealth_*` (3), `test_traps_*` (3) |
+| Data (`.tres`) | **111**: `guild/` 35 (archetypes, contracts, the guild's rules, name tables, traits), `pets/` 13, `stealth/` 1, `traps/` 6, `encounters/` the prisoner and the altar, `entities/` 29 (the member's, the pets', the traps', the prisoner's and the altar's kinds and templates), `audio/cues` 10 (the six traps' cues, `hurt_ally`, `party_go`, `party_join`, `party_leave`), `fx/bursts` 4 (the traps'), `skills` 4 (Bless, Purify, Sanctuary, Vanish: guild-only, two of them on removed effects), `stats` 6 (`stat_sneak` and the archetypes' five stat blocks), `smith/props/prop_cat.tres` (of the Cat: Sneak Damage) |
+| Assets | **18**: the removed cues' sounds (8 in `retro/`, `rubberduck_rpg/chain_02.ogg`), the four removed skills' plates and symbols, `icons/stats/sneak.png` (with their `.import` files) |
+| Input actions | `orders`, `member_1` to `member_3`, `prev_member`, `next_member`, `wait_party`, `toggle_sneak`, `tame` (`project.godot`, `write_project_input.gd`, the input catalog, the router) |
+| Enums | `CompanionOrder`, `Stance` and their keys; `EncounterKind.PRISONER` (0) and `ALTAR` (3) (MERCHANT keeps 1, FOUNTAIN 2: the content stores them) |
+| Fields | `GameConfig.guild`, `stealth`, `pets`, `traps`, `stat_sneak`; `BiomeDef.traps` (and `biomes.tsv`'s column); `InventoryLimits.stash_slots`; `RunSelection.party`, `pet`, `payroll`; `RunResult.members`, `payroll`, `pet`; `Entity.companion`, `member_uid`, `member_name`, `pet_species`, `trap`; `PlayerProfile`'s roster, guild day, ledger, pets and grateful applicants; `EncounterRules`' altar, prisoner and grateful fields; `spells.tsv`'s `members` column |
+
+In all 494 paths (`git status`). Added: `tests/test_party_lifts.gd` (the lifts' cases, rebuilt on fixtures made in
+the test since their content went).
+
+## What stays, and why
+
+- **The party's seven lifts** (GDD §18.4), cut down to what the lift needs, in `scripts/core/party/`: `PointAllocator`
+  (now on a points Dictionary: `next_attribute`, `spend`, `respend`, `spent_of`, `add_point`), `FocusBuildDef` (its
+  ten builds moved from `data/guild/` to `data/heroes/`), `SkillUnlock`, `CompanionArchetypeDef` (stat block, growth,
+  builds, unlocks, default basic; `skills_at`, `focus`), `MemberBuilder` (`apply_level` and the attribute helpers),
+  `MemberSkills` (`book`, `unlock_level`, `kind_of`), `CompanionBrain` (a static `step_away_from` taking the floor, the
+  mover and the haven, and `fraction_of`). `SkillTooltips.build_member` stays as the member-book pattern of BE's locked
+  abilities (without DD's "On its own" line). B2 and B3 move them to `heroes/` and `ai/`.
+- **The encounters' skeleton**: `Encounter`, `EncounterDef`, `EncounterRules`, `EncounterRoll` and `Encounters` (the
+  prop, the window, the 1-turn `EncounterAction`) with the merchant and the fountain (its curse too, until B5 makes it a
+  POI). `EncounterRoll.altar_pool` became `ChampionRoll.chest_gear` (the champions' hoard draws on it).
+- **Hidden and Taunted** stay as inert conditions (a plain `ConditionEffect` keeps them valid): the Potion of
+  Invisibility, the Lantern of Shadows and the Manual of Challenge apply them and sit in the chests' and the Market's
+  pools, so removing them would move every loot draw. B1 deletes them with DD's content (GDD §18.4). Backstab's damage
+  is a plain `DealDamageEffect` (the party's flank went; a lone hero was never flanked).
+- **The theme**: the dropped screens' variations (`PartyFrame`, `OrderChip`, `SneakChip`, `ThreatChipSuspicious`,
+  `AllyLabel`...) and `UiPalette`'s sneak, suspicious and ally tokens stay until C1 regenerates the theme;
+  `flash_white.gdshader` keeps its unused `sneak` uniform until C2 (shaders compile only in windowed runs).
+- **DD's names**: the descent dialog's party list (now the hero alone), `RunSelection.party_level`,
+  `EnemyBrain.party_member_within` and the encounter, champion and boss texts keep their names; A4 renames.
+
+## What changed
+
+- `RunSession`: no party, pet, stealth or freed prisoners; no orders, stances, cast requests or sneaking; the field
+  of view is the hero's own `Fov.compute` (DD's `PartyVision` union); a descent moves the hero alone. `TurnSystem`: no
+  party phase, no creeping rounds or noises. `EnemyBrain` aims at the hero (no target choice, Taunted or Hidden rule),
+  hears within G26's radius (no noise, glimpses or suspicion) and avoids no trap cells. `DamageService`: no sneak
+  attack, no member alerts or party hit memory. `DeathService`: no member falls. `Experience` grants the hero alone;
+  `MonsterLevels.party_level` and `RunSelection.party_level_of` are the hero's. The movement effects (blink, push,
+  pull, swap, teleport) and `MoveAction` set off no trap; `EquipAction` and `UnequipAction` lost the member wearer
+  (`ItemTooltips.named_need` keeps the named refusal); a noticed summoner's summons no longer start aware (ST16,
+  stealth's).
+- The view (`DungeonView`, `EntityView`, `EntityBars`, `DollView`, the replay's popups, cues and bursts) and the UI
+  (the sidebar's party block, the conditions row's SNEAK chip, the hotbar's Wait menu, the target card, the tooltips,
+  Inspect, the maps, the cursor hints, travel's Wait for the party, the Character window's party strip and member
+  pages, the encounter window, the run summary's guild layout) lost every removed feature's part. The Stats tab lost
+  its Sneak Damage row.
+- Tools: the balance sweep lost `--party` and `--full` and the harness's members, the sweep bot its swap, the content
+  report its pets and members, the screenshot registry its sneak and trap states, `retro_sfx.gd` and the audio boards
+  the removed cues.
+- Re-pinned with their reason in the files: `test_golden_sim.gd`'s `GOLDEN_CHECKSUM` (stealth's hearing, the traps and
+  the encounter roll; its `PLAIN_CHECKSUM` and `TRAPLESS_CHECKSUM` runs went with the features) and
+  `test_encounters_run.gd`'s ten weekday encounter prints (two kinds left in the roll; the print lost the prisoner's
+  and the altar's fields). `test_content_coverage.gd` lowers its floors by the 9 DCSS drawings only the removed
+  features wore (`A3_RETIRED_BY_FOLDER`) and its coverage floor to 84.7 %; `test_properties_content.gd` counts 53
+  properties, `test_content.gd` the remaining hand-owned content, `test_skill_icons.gd` 117 plates.
+- A latent test bug surfaced: `test_run_play.gd`'s item-cast branch ran for the first time (without the sneak attack
+  the first Fireball no longer kills its Goblin) and read a stale stack uid and the wrong first event; it now takes the
+  bag's stack and finds the CAST after the use line.
+
+## Notes for the next steps
+
+- A4 renames DD's names and texts. Later phases take the lifts from `scripts/core/party/` (B2: LevelUp, AbilityBook,
+  PointAllocator and the focus builds; B3: Flee) and the encounters' skeleton (B5: the POIs).
+- B1 drops the inert Hidden and Taunted conditions with the DD items and skills that apply them.
+- "BE phase A3" marks each place where this removal changed a rule or a test.

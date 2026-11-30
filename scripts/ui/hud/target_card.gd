@@ -23,8 +23,6 @@ extends PanelContainer
 const MAX_WIDTH := 200
 ## Proposed addition: The gap between the aimed cell and the card.
 const GAP := 4
-## Addition (UI_DESIGN 22.6): the chip after the damage line when the aimed hostile has not noticed the party.
-const SNEAK_TEXT := "Sneak ×2"
 ## Addition (UI_DESIGN 34.2; DECISIONS LV4): the line under the hit range when the level gap changes the hero's hit.
 const GAP_TEXT := "Level gap %+d%%"
 
@@ -37,7 +35,6 @@ var _gap: Label
 var _champion: Label
 var _damage: HudText
 var _lethal: UiChip
-var _sneak: UiChip
 var _resist: Label
 var _crit: Label
 var _more: Label
@@ -82,10 +79,6 @@ func _init() -> void:
 	_lethal = UiChip.new("KILL", &"LethalChip")
 	_lethal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hit.add_child(_lethal)
-	_sneak = UiChip.new(SNEAK_TEXT, &"SneakChip")
-	_sneak.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_sneak.visible = false
-	hit.add_child(_sneak)
 	# UI_DESIGN 34.2: "Level gap -16%" under the hit range, in the gap's colour.
 	_gap = _label(column, &"GapLabelEven")
 	_gap.visible = false
@@ -143,11 +136,6 @@ func show_preview(preview: TargetPreview) -> void:
 	visible = _name.visible or _reason.visible or show_hit
 	_fit_widths()
 	_layout()
-
-
-## Addition (UI_DESIGN 22.6): true while the card shows its "SNEAK ×2" chip, for tests.
-func shows_sneak() -> bool:
-	return visible and _sneak.visible and _sneak.is_visible_in_tree()
 
 
 ## Proposed: Hides the card.
@@ -253,11 +241,6 @@ func _fill_hit(preview: TargetPreview, target: Entity, hit: Dictionary) -> void:
 	var heal := float(hit.get("heal", 0.0))
 	var element := _element_of(preview.skill)
 	_lethal.visible = false
-	_sneak.visible = false
-	if heal <= 0.0 and not bool(hit.get("immune", false)) and target != null and _ctx != null and _ctx.run != null \
-			and _ctx.run.queries != null:
-		# UI_DESIGN 22.6: the predicted numbers already include the ×2 (RunQueries.predict).
-		_sneak.visible = _ctx.run.queries.sneak_attack_on(target.id)
 	if heal > 0.0:
 		_damage.set_line("+%s HP" % UiFormat.amount(heal), UiPalette.HEAL)
 		_resist.visible = false

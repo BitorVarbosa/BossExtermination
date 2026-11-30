@@ -43,8 +43,6 @@ func apply(ctx: EffectContext) -> void:
 		ev.tag = PushEffect.PUSHED_TAG
 		ev.target_id = ctx.caster.id
 		ctx.record(ev)
-		# DECISIONS FR10: a trap where it is pulled to fires.
-		Traps.step_on(ctx.run, victim)
 
 
 ## True: it moves its targets against their will.

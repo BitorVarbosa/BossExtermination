@@ -25,7 +25,6 @@ stairs_texture = ExtResource("3")
 exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 clutter = 0.06
-traps = 3
 id = &"biome.abyss"
 display_name = "The Abyss"
 description = "A churning void whose walls shift colour from floor to floor, where demons and nameless things drift."

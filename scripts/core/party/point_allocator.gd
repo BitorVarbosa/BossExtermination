@@ -1,22 +1,23 @@
 class_name PointAllocator
 extends RefCounted
-## Spends a member's attribute points by its focus (DECISIONS GU7, amended by AT20): each point goes to the attribute
-## furthest below its target share, ties going to the focus's main attribute, then to STR, DEX, INT, WIL, VIT. No
-## randomness, so a member's build follows from its focus and level alone. Pure functions; the attribute names are the
-## PlayerProfile keys. A member gets GuildConfig.points_per_level points a level (2, AT20); a record whose points differ
-## from that rate at load is re-spread ([method reset_if_off]).
+## Spends attribute points by a focus (DECISIONS GU7, amended by AT20): each point goes to the attribute furthest
+## below its target share, ties going to the focus's main attribute, then to STR, DEX, INT, WIL, VIT. No randomness,
+## so a build follows from its focus and its points alone. Pure functions; the attribute names are the PlayerProfile
+## keys.
+##
+## BE phase A3: kept as a lift for BE's characters (GDD §18.4: generalized to a Dictionary). DD's guild member records
+## went with the guild, so the points live in a plain Dictionary (attribute key -> points, missing keys 0).
 
 ## The attribute order of the last tie-break (changed by AT20: five attributes).
 const ATTRIBUTES: Array[StringName] = [&"strength", &"dexterity", &"intellect", &"willpower", &"vitality"]
-## Addition (AT20): the points a level when no GuildConfig is at hand (CompanionKit.new_record's default): the same as
-## GuildConfig.points_per_level's default.
+## Addition (AT20): DD's points a level (two).
 const DEFAULT_PER_LEVEL := 2
 
 
-## The attribute the next point goes to, for a member that already spent [param points] (attribute key -> points,
-## missing keys 0) under [param focus]: the largest deficit share × (spent + 1) − points × total share (the deficit
-## scaled by the total share, so it stays in integers). An attribute with no share never gets a point while another
-## has one; a focus without shares gives Strength.
+## The attribute the next point goes to, after [param points] (attribute key -> points, missing keys 0) were spent
+## under [param focus]: the largest deficit share × (spent + 1) − points × total share (the deficit scaled by the
+## total share, so it stays in integers). An attribute with no share never gets a point while another has one; a
+## focus without shares gives Strength.
 static func next_attribute(focus: FocusBuildDef, points: Dictionary) -> StringName:
 	if focus == null or focus.total_share() <= 0:
 		return &"strength"
@@ -37,66 +38,37 @@ static func next_attribute(focus: FocusBuildDef, points: Dictionary) -> StringNa
 	return best
 
 
-## Spends [param count] points on [param record] one at a time by [param focus] ([method next_attribute]); returns
+## Spends [param count] points into [param points] one at a time by [param focus] ([method next_attribute]); returns
 ## the attribute of each point, in order.
-static func spend(record: CompanionRecord, focus: FocusBuildDef, count: int) -> Array[StringName]:
+static func spend(points: Dictionary, focus: FocusBuildDef, count: int) -> Array[StringName]:
 	var spent: Array[StringName] = []
-	if record == null:
+	if points == null:
 		return spent
 	for i: int in maxi(0, count):
-		var attribute := next_attribute(focus, points_of(record))
-		add_point(record, attribute)
+		var attribute := next_attribute(focus, points)
+		add_point(points, attribute)
 		spent.append(attribute)
 	return spent
 
 
-## Refunds every point of [param record] and spends them again by [param focus] (retraining, GU17, phase 2).
-static func respend(record: CompanionRecord, focus: FocusBuildDef) -> void:
-	if record == null:
+## Refunds every point of [param points] and spends them again by [param focus] (a retraining).
+static func respend(points: Dictionary, focus: FocusBuildDef) -> void:
+	if points == null:
 		return
-	var points := record.points_spent()
-	_clear(record)
-	spend(record, focus, points)
+	var total := spent_of(points)
+	points.clear()
+	spend(points, focus, total)
 
 
-## Addition (DECISIONS AT20; ARCHITECTURE §36.4): when [param record]'s spent points differ from (level − 1) ×
-## [param per_level], refunds them and spends (level − 1) × per_level again by [param focus] (an older save's members
-## at load, made under one point a level). Returns true when it changed the record.
-static func reset_if_off(record: CompanionRecord, focus: FocusBuildDef, per_level: int) -> bool:
-	if record == null:
-		return false
-	var owed := maxi(0, record.level - 1) * maxi(0, per_level)
-	if record.points_spent() == owed:
-		return false
-	_clear(record)
-	spend(record, focus, owed)
-	return true
+## The points spent in [param points], over the five attributes.
+static func spent_of(points: Dictionary) -> int:
+	var total := 0
+	for attribute: StringName in ATTRIBUTES:
+		total += maxi(0, int(points.get(attribute, 0)))
+	return total
 
 
-## Addition (AT20): [param record]'s spent points by attribute key.
-static func points_of(record: CompanionRecord) -> Dictionary:
-	return {&"strength": record.strength, &"dexterity": record.dexterity, &"intellect": record.intellect,
-			&"willpower": record.willpower, &"vitality": record.vitality}
-
-
-## Addition (AT20): one point on [param attribute] of [param record] (Strength for an unknown key).
-static func add_point(record: CompanionRecord, attribute: StringName) -> void:
-	match attribute:
-		&"dexterity":
-			record.dexterity += 1
-		&"intellect":
-			record.intellect += 1
-		&"willpower":
-			record.willpower += 1
-		&"vitality":
-			record.vitality += 1
-		_:
-			record.strength += 1
-
-
-static func _clear(record: CompanionRecord) -> void:
-	record.strength = 0
-	record.dexterity = 0
-	record.intellect = 0
-	record.willpower = 0
-	record.vitality = 0
+## One point on [param attribute] of [param points] (Strength for an unknown key).
+static func add_point(points: Dictionary, attribute: StringName) -> void:
+	var key := attribute if ATTRIBUTES.has(attribute) else &"strength"
+	points[key] = int(points.get(key, 0)) + 1

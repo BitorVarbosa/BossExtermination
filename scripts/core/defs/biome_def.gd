@@ -27,6 +27,3 @@ enum Layout { SCATTER, CLUMPS, COLONNADE }
 @export var clutter: float = 0.0
 ## Addition (DECISIONS FR3): how a room's decorations are laid out (Dressing).
 @export var layout: Layout = Layout.SCATTER
-## Addition (DECISIONS FR7; ARCHITECTURE §37.2): how many traps a 40 x 40 floor whose default biome this is takes
-## (TrapRoll.count_for scales it by the floor's area, rounded up); 0 = none.
-@export var traps: int = 0

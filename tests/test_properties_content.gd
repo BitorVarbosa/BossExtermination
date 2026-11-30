@@ -1,8 +1,8 @@
 extends TestCase
-## The content update's 43 properties and milestone 17's 11 (roadmap milestone 16, step 2, slice 2; milestone 17,
-## step 2; DECISIONS CU24, CU50, CU51, AT16; ARCHITECTURE §35.3, §35.4, §36.7): the smith's rules roll the nine of
-## milestone 7 and then the 45 of properties.tsv in table order, 28 prefixes and 26 suffixes; each has five tier
-## values, a known category, its own glyph and the weight of its kind (Guarding, of Protection and Regenerating grant
+## The content update's 43 properties and milestone 17's 10 (roadmap milestone 16, step 2, slice 2; milestone 17,
+## step 2; DECISIONS CU24, CU50, CU51, AT16; ARCHITECTURE §35.3, §35.4, §36.7; BE phase A3 removed the Cat): the
+## smith's rules roll the nine of milestone 7 and then the 44 of properties.tsv in table order, 28 prefixes and 25
+## suffixes; each has five tier values, a known category, its own glyph and the weight of its kind (Guarding, of Protection and Regenerating grant
 ## stats since milestone 17 and keep a special's weight); the strong ones need a Rare item; brands roll on weapons only
 ## and resistances never do; the forged items carry the tiers' passives through the real pipeline; the rolls never
 ## give a Common item a Rare-only property; the properties book has two chapters of 28 and 26 pages.
@@ -19,9 +19,9 @@ const RARE_ONLY: Array[StringName] = [
 ]
 ## The specials that grant a stat since milestone 17 step 2 (AT16: Armour, Health Regen) and keep their weight 4.
 const SPECIAL_STATS: Array[StringName] = [&"prop.guarding", &"prop.regenerating", &"prop.protection"]
-## Milestone 17 step 2's properties (AT16), after the 43 in table order.
+## Milestone 17 step 2's properties (AT16), after the 43 in table order (BE phase A3 removed the Cat, Sneak Damage).
 const MILESTONE_17: Array[String] = ["prop.hale", "prop.devout", "prop.elusive", "prop.deadly", "prop.mystic",
-	"prop.ox", "prop.faith", "prop.precision", "prop.clarity", "prop.cat", "prop.greed"]
+	"prop.ox", "prop.faith", "prop.precision", "prop.clarity", "prop.greed"]
 
 
 func _rules() -> SmithRules:
@@ -55,7 +55,7 @@ func test_the_rules_roll_the_nine_then_the_table_in_order() -> void:
 		ids.append(String(prop.id))
 		if prop.affix == PropertyDef.Affix.PREFIX:
 			prefixes += 1
-	assert_eq(ids.size(), 54, "43 properties (CU24) and milestone 17's 11 (AT16)")
+	assert_eq(ids.size(), 53, "43 properties (CU24) and milestone 17's 10 (AT16; BE phase A3 removed the Cat)")
 	assert_eq(ids.slice(0, 9), PackedStringArray(["prop.sharp", "prop.vampiric", "prop.sturdy", "prop.swift",
 		"prop.arcane", "prop.bear", "prop.owl", "prop.vigour", "prop.thorns"]), "the nine of milestone 7 first")
 	assert_eq(ids.slice(9, 13), PackedStringArray(["prop.mighty", "prop.keen", "prop.sage", "prop.stalwart"]),
@@ -63,7 +63,7 @@ func test_the_rules_roll_the_nine_then_the_table_in_order() -> void:
 	assert_eq(ids[42], "prop.protection", "the content update's last")
 	assert_eq(ids.slice(43), PackedStringArray(MILESTONE_17), "then milestone 17's, after the 43")
 	assert_eq(prefixes, 28, "28 prefixes")
-	assert_eq(ids.size() - prefixes, 26, "26 suffixes")
+	assert_eq(ids.size() - prefixes, 25, "25 suffixes (the Cat was one)")
 	assert_eq(DB.errors().size(), 0, "the content validates")
 
 
@@ -92,7 +92,7 @@ func test_every_property_has_its_tiers_category_glyph_and_weight() -> void:
 			assert_not_null(prop.passive, "%s's template" % id)
 			assert_false(prop.line(3).is_empty(), "%s has a line" % id)
 			assert_false(prop.amount_text(3).is_empty(), "%s has its tier text" % id)
-	assert_eq(glyphs.size(), 54)
+	assert_eq(glyphs.size(), 53)
 
 
 func test_brands_roll_on_weapons_and_resistances_never_do() -> void:

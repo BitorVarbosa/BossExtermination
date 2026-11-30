@@ -23,7 +23,6 @@ stairs_texture = ExtResource("3")
 exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])
 clutter = 0.02
-traps = 2
 id = &"biome.ice"
 display_name = "The Ice Caves"
 description = "Caverns of blue ice and glittering crystal, bitterly cold."

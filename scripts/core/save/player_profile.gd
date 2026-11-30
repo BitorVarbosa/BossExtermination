@@ -7,7 +7,8 @@ extends RefCounted
 ## BE phase A2: nothing is saved any more (DD's SaveService, SaveDocument and profiles are gone): a profile is built in
 ## memory (App.dev_profile) and dropped with the run. Its dictionary form (to_dict, from_dict) remains for
 ## duplicate_deep. The visited dungeons and the Market, Colosseum, Abyss, guild hall, smith and feats records were
-## removed with their features; B2 replaces this class with HeroState.
+## removed with their features, and in BE phase A3 the guild's roster, day and ledger, the pets and the grateful
+## applicants; B2 replaces this class with HeroState.
 ##
 ## [method from_dict] never fails: a missing or mistyped key takes its default, JSON numbers (floats in Godot) become
 ## ints, counters are clamped to their valid range, and free-form values ([member prefs], [member unknown], extra
@@ -55,29 +56,8 @@ var prefs: Dictionary = {}
 ## the character list is sorted by it, UI_DESIGN 4.4).
 var record: Dictionary = default_record()
 ## Proposed addition (schema version 2, DECISIONS GU2): the treasury, the profile's gold as a counter (never a bag
-## item). A saved leave banks the run's purse into it; the payday and the Guild's fees spend it.
+## item). A leave banks the run's purse into it.
 var gold: int = 0
-## Proposed addition (schema version 2, GU4): the guild's roster in roster order, at most GuildConfig.roster_cap.
-var companions: Array[CompanionRecord] = []
-## Proposed addition (schema version 2, GU19): the uids of the last party, in slot order (party select's preselection).
-var party_last: Array[String] = []
-## Proposed addition (schema version 2, GU15, GU16): [code]{"date": String (yyyymmdd), "applicants_taken":
-## Array[int]}[/code], the day's applicant board as this profile took it; empty = nothing taken yet. Phase 2 adds
-## "contracts_paid" (the yyyymmdd of the last daily whose contracts were paid, GU14) and "fees" (the fees and debts
-## paid in the Guild since the last run end, which the next ledger entry takes, GU18); each only when set.
-var guild: Dictionary = {}
-## Proposed addition (schema version 2, GU18, phase 2): ledger entries, the newest last (the last 20 kept).
-var ledger: Array[Dictionary] = []
-## Addition (DECISIONS PE7, PE14; ARCHITECTURE §31.3): the pets the hero keeps, in tamed order (at most PetRules.keep);
-## written only when not empty (schema version 6). An ironman's pets go with it.
-var pets: Array[PetRecord] = []
-## Addition (DECISIONS PE22): the uid of the pet that came on the last dungeon run ("" = none), party select's
-## preselection; written only when set.
-var pet_last: String = ""
-## Addition (DECISIONS EN8, EN9, EN15; ARCHITECTURE §32.6): the freed prisoners waiting on the Applicants tab as
-## grateful applicants, in the order they were freed (at most EncounterRules.grateful_max); member records whose
-## [code]record[/code] holds "freed_on" and "freed_in". Written only when not empty (schema version 7).
-var grateful: Array[CompanionRecord] = []
 ## Records whose ids did not resolve, written back unchanged so a content change never destroys items (DECISIONS
 ## S1). Shape: [code]{"list": "bag" | "equipment" | "known_skills", "record": <the original value>}[/code].
 var unknown: Array = []
@@ -118,25 +98,7 @@ func to_dict() -> Dictionary:
 		"prefs": prefs.duplicate(true),
 		"record": record.duplicate(true),
 		"gold": gold,
-		"companions": _companion_dicts(),
-		"party_last": party_last.duplicate(),
-		"guild": guild.duplicate(true),
-		"ledger": ledger.duplicate(true),
 	}
-	if not pets.is_empty():
-		var pet_dicts: Array = []
-		for kept_pet: PetRecord in pets:
-			if kept_pet != null:
-				pet_dicts.append(kept_pet.to_dict())
-		out["pets"] = pet_dicts
-	if not pet_last.is_empty():
-		out["pet_last"] = pet_last
-	if not grateful.is_empty():
-		var grateful_dicts: Array = []
-		for waiting: CompanionRecord in grateful:
-			if waiting != null:
-				grateful_dicts.append(waiting.to_dict())
-		out["grateful"] = grateful_dicts
 	out["unknown"] = unknown.duplicate(true)
 	return out
 
@@ -173,33 +135,6 @@ static func from_dict(data: Dictionary) -> PlayerProfile:
 	profile.prefs = clean_value(_object(data, "prefs"))
 	profile.record = normalized_record(_object(data, "record"))
 	profile.gold = maxi(0, _number(data, "gold", 0))
-	var uids := {}
-	for value: Variant in _list(data, "companions"):
-		if value is Dictionary:
-			var member := CompanionRecord.from_dict(value)
-			if not uids.has(member.uid):
-				uids[member.uid] = true
-				profile.companions.append(member)
-	profile.party_last = _unique_texts(_list(data, "party_last"))
-	profile.guild = normalized_guild(_object(data, "guild"))
-	for value: Variant in _list(data, "ledger"):
-		if value is Dictionary:
-			profile.ledger.append(clean_value(value))
-	var pet_uids := {}
-	for value: Variant in _list(data, "pets"):
-		if value is Dictionary:
-			var read_pet := PetRecord.from_dict(value)
-			if not read_pet.uid.is_empty() and not pet_uids.has(read_pet.uid):
-				pet_uids[read_pet.uid] = true
-				profile.pets.append(read_pet)
-	profile.pet_last = _text(data, "pet_last", "")
-	var grateful_uids := {}
-	for value: Variant in _list(data, "grateful"):
-		if value is Dictionary:
-			var waiting := CompanionRecord.from_dict(value)
-			if not waiting.uid.is_empty() and not grateful_uids.has(waiting.uid):
-				grateful_uids[waiting.uid] = true
-				profile.grateful.append(waiting)
 	profile.unknown = clean_value(_list(data, "unknown"))
 	return profile
 
@@ -207,56 +142,6 @@ static func from_dict(data: Dictionary) -> PlayerProfile:
 ## A fully independent copy (the run's working copy).
 func duplicate_deep() -> PlayerProfile:
 	return PlayerProfile.from_dict(to_dict())
-
-
-## Proposed addition: the roster member whose uid is [param uid], or null.
-func companion(uid: String) -> CompanionRecord:
-	for member: CompanionRecord in companions:
-		if member != null and member.uid == uid:
-			return member
-	return null
-
-
-## Addition (DECISIONS PE14): the kept pet whose uid is [param uid], or null.
-func pet(uid: String) -> PetRecord:
-	if uid.is_empty():
-		return null
-	for kept: PetRecord in pets:
-		if kept != null and kept.uid == uid:
-			return kept
-	return null
-
-
-## Addition (DECISIONS EN9): the grateful applicant whose uid is [param uid], or null.
-func grateful_record(uid: String) -> CompanionRecord:
-	if uid.is_empty():
-		return null
-	for waiting: CompanionRecord in grateful:
-		if waiting != null and waiting.uid == uid:
-			return waiting
-	return null
-
-
-## Proposed addition: [param source] as a valid guild day: empty when it names no day and took nothing, else
-## [code]{"date": String, "applicants_taken": Array[int]}[/code] (non-negative whole numbers, first occurrences only),
-## then "contracts_paid" (a non-empty String) and "fees" (above 0) when they are set (phase 2).
-static func normalized_guild(source: Dictionary) -> Dictionary:
-	if source.is_empty():
-		return {}
-	var taken: Array = []
-	for value: Variant in _list(source, "applicants_taken"):
-		if (value is int or value is float) and is_finite(float(value)) and float(value) == floorf(float(value)):
-			var index := int(value)
-			if index >= 0 and not taken.has(index):
-				taken.append(index)
-	var out := {"date": _text(source, "date", ""), "applicants_taken": taken}
-	var paid := _text(source, "contracts_paid", "")
-	if not paid.is_empty():
-		out["contracts_paid"] = paid
-	var fees := _number(source, "fees", 0)
-	if fees > 0:
-		out["fees"] = fees
-	return out
 
 
 ## Proposed: the play record of a new profile.
@@ -323,14 +208,6 @@ static func clean_value(value: Variant) -> Variant:
 				result[str(key)] = clean_value(source[key])
 			return result
 	return str(value)
-
-
-func _companion_dicts() -> Array:
-	var out: Array = []
-	for member: CompanionRecord in companions:
-		if member != null:
-			out.append(member.to_dict())
-	return out
 
 
 static func _text(data: Dictionary, key: String, fallback: String) -> String:

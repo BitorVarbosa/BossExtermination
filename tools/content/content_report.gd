@@ -1,7 +1,7 @@
 extends Node
 ## The content reports (the user's request of 2026-11-11): three HTML pages for reading the game's content outside the
 ## game. **Enemies**: every enemy kind with its rank, tier, level range, stats at both ends of the range, attacks,
-## passives, rewards and where it appears (biomes, bosses, guardians, summons, pets), plus the named
+## passives, rewards and where it appears (biomes, bosses, guardians, summons), plus the named
 ## champion forms, the champion powers and the boss and rank rules. **Sprites**: every DCSS drawing under
 ## res://assets/dcss with whether the game uses it (sprite_census.gd's rules, so the counts match the coverage
 ## report), why an unused one is excluded, and which definitions, properties or script lines name it. **Skills**:
@@ -369,10 +369,6 @@ func _enemy_use(ref: Dictionary) -> Array:
 		return ["boss", "Boss: may be drawn as a boss (floor 9)"]
 	if source is LevelRules:
 		return ["guardian", "Shrine guardian"]
-	if source is PetSpeciesDef:
-		if path == "tamed_from":
-			return ["pet", "Tameable as a pet: %s" % (source as PetSpeciesDef).display_name]
-		return []
 	if source is SkillDef:
 		return []
 	return ["other", "%s %s (%s)" % [_class_of(source), _name_of(source), path]]
@@ -583,8 +579,6 @@ func _skill_users(skill: SkillDef) -> Array:
 			var id := String((source as EntityTemplate).id)
 			if id.begins_with("enemy."):
 				entry = ["enemy", (source as EntityTemplate).display_name, id]
-			elif id.begins_with("petform."):
-				entry = ["pet", "Pet: %s" % (source as EntityTemplate).display_name]
 			else:
 				entry = ["other", "%s (%s)" % [_name_of(source), path]]
 		elif source is ItemDef:
@@ -611,7 +605,7 @@ func _skill_users(skill: SkillDef) -> Array:
 				continue
 		elif source is BossRules:
 			entry = ["boss", "Boss kit"]
-		elif source is EnemyBehavior or source is CompanionBehavior:
+		elif source is EnemyBehavior:
 			behaviours.append(["behaviour", "AI behaviour %s (%s)" % [source.resource_path.get_file().get_basename(),
 					path]])
 			continue

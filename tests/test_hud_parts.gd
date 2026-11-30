@@ -503,8 +503,8 @@ func test_hotbar_wait_and_in_view_menus() -> void:
 	Overlay.close_context_menu()
 	await wait_frames(1)
 	_press(world, bar.wait_control(), Vector2(10, 10), MOUSE_BUTTON_RIGHT)
-	assert_eq(_menu_texts(), PackedStringArray(["Wait a turn", "Rest until mana is full", "Sneak"]),
-			"4.23 Wait slot, with stealth's row (22.3)")
+	assert_eq(_menu_texts(), PackedStringArray(["Wait a turn", "Rest until mana is full"]),
+			"4.23 Wait slot (BE phase A3 removed stealth's Sneak row, 22.3)")
 	Overlay.close_context_menu()
 	world.open_arena(12, 7, Vector2i(3, 3))
 	var goblin := world.spawn(&"enemy.goblin", Vector2i(6, 3))

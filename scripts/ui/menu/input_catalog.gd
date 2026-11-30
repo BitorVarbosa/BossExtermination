@@ -24,8 +24,7 @@ const GROUPS: Array[Dictionary] = [
 	{"id": &"movement", "title": "Movement",
 		"actions": [&"move_n", &"move_ne", &"move_e", &"move_se", &"move_s", &"move_sw", &"move_w", &"move_nw"]},
 	{"id": &"actions", "title": "Actions",
-		"actions": [&"wait", &"rest", &"interact", &"pick_up", &"descend", &"leave", &"toggle_danger",
-			&"toggle_sneak"]},
+		"actions": [&"wait", &"rest", &"interact", &"pick_up", &"descend", &"leave", &"toggle_danger"]},
 	{"id": &"items", "title": "Items",
 		"actions": [&"quaff", &"read", &"apply", &"wear", &"take_off", &"drop"]},
 	{"id": &"hotbar", "title": "Hotbar",
@@ -38,10 +37,7 @@ const GROUPS: Array[Dictionary] = [
 		"actions": [&"toggle_bag", &"toggle_character", &"toggle_skills", &"toggle_map", &"toggle_messages",
 				&"toggle_help", &"next_tab", &"prev_tab", &"item_menu", &"slot_drop", &"slot_split", &"list_sort",
 				&"fullscreen"]},
-	# Roadmap milestone 1, slice 5 (UI_DESIGN 13.12).
-	{"id": &"party", "title": "Party",
-		"actions": [&"orders", &"member_1", &"member_2", &"member_3", &"prev_member", &"next_member",
-			&"wait_party", &"tame"]},
+	# BE phase A3 removed the Party group (orders, members, wait for the party, tame) and Sneak.
 ]
 
 ## Human names (sentence case, DECISIONS C4).
@@ -64,10 +60,6 @@ const NAMES := {
 	&"toggle_messages": "Messages", &"toggle_help": "Help", &"next_tab": "Next tab", &"prev_tab": "Previous tab",
 	&"item_menu": "Item or hotbar menu", &"slot_drop": "Drop from a slot", &"slot_split": "Split a stack",
 	&"list_sort": "Sort", &"fullscreen": "Fullscreen",
-	&"wait_party": "Wait for the party", &"toggle_sneak": "Sneak",
-	&"tame": "Tame an animal",
-	&"orders": "Orders", &"member_1": "Party member 1", &"member_2": "Party member 2", &"member_3": "Party member 3",
-	&"prev_member": "Previous party member", &"next_member": "Next party member",
 }
 
 ## The contexts each action is read in (UI_DESIGN 6.3's Context column; look counts as targeting, the map overlay and
@@ -97,11 +89,6 @@ const CONTEXTS := {
 	&"next_tab": CONTEXT_WINDOWS, &"prev_tab": CONTEXT_WINDOWS, &"item_menu": CONTEXT_WORLD | CONTEXT_WINDOWS,
 	&"slot_drop": CONTEXT_WINDOWS, &"slot_split": CONTEXT_WINDOWS, &"list_sort": CONTEXT_WINDOWS,
 	&"fullscreen": CONTEXT_ALL,
-	&"wait_party": CONTEXT_WORLD, &"toggle_sneak": CONTEXT_WORLD,
-	&"tame": CONTEXT_WORLD,
-	&"orders": CONTEXT_WORLD | CONTEXT_WINDOWS, &"member_1": CONTEXT_WORLD | CONTEXT_WINDOWS,
-	&"member_2": CONTEXT_WORLD | CONTEXT_WINDOWS, &"member_3": CONTEXT_WORLD | CONTEXT_WINDOWS,
-	&"prev_member": CONTEXT_WINDOWS, &"next_member": CONTEXT_WINDOWS,
 }
 
 ## The vi key of each move action (UI_DESIGN 4.6: h j k l y u b n).

@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://scripts/view/cell_overlays.gd" id="5_overlays"]
 [ext_resource type="Script" path="res://scripts/view/entity_bars.gd" id="6_bars"]
 [ext_resource type="Script" path="res://scripts/view/fx_layer.gd" id="7_fx"]
-[ext_resource type="Script" path="res://scripts/ui/party/party_marks.gd" id="8_marks"]
 [ext_resource type="Script" path="res://scripts/view/blood_view.gd" id="9_blood"]
 [ext_resource type="Script" path="res://scripts/view/screen_fx.gd" id="10_screen_fx"]
 [ext_resource type="Script" path="res://scripts/view/fx/pixel_burst.gd" id="11_bursts"]
@@ -76,10 +75,6 @@ follow_viewport_enabled = true
 [node name="CellOverlays" type="Node2D" parent="Overlays"]
 unique_name_in_owner = true
 script = ExtResource("5_overlays")
-
-[node name="PartyMarks" type="Node2D" parent="Overlays"]
-unique_name_in_owner = true
-script = ExtResource("8_marks")
 
 [node name="EntityBars" type="Node2D" parent="Overlays"]
 unique_name_in_owner = true

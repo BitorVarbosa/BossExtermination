@@ -2,10 +2,10 @@ class_name Requirements
 extends RefCounted
 ## What wearing an item needs, and the refusals (DECISIONS LV17, LV19, LV28; ARCHITECTURE §41.4, M8): the quality's
 ## level and its attribute (ItemQuality.requirement), read against the wearer's **base** attributes: its level, points,
-## class and race, never its gear or conditions, so an item can't unlock itself. The same rules hold for the hero and
-## members, in a run (the entity's base values) and between runs (the profile's and the member record's). An item the
-## wearer can't meet can be carried, stashed and sold, never equipped: every place that equips asks [method of_entity]
-## or [method reason] first and changes nothing on a refusal. Static and pure.
+## class and race, never its gear or conditions, so an item can't unlock itself. The same rules hold in a run (the
+## entity's base values) and between runs (the profile's; BE phase A3 removed the guild member records'). An item the
+## wearer can't meet can be carried, stashed and sold, never equipped: every place that equips asks
+## [method of_entity] or [method reason] first and changes nothing on a refusal. Static and pure.
 ##
 ## As built (step 4): a worn item whose requirement its wearer stops meeting (a migrated Basic Legendary on a hero with
 ## Strength 12, a respec) stays worn and keeps working; taken off, it can't be put back on until the need is met
@@ -95,25 +95,6 @@ static func hero_attributes(profile: PlayerProfile, game: GameConfig) -> Diction
 	HeroRules.add_class(stats, PlayerBuilder.class_of(game, profile), profile.level, game)
 	var points := {Enums.Scaling.STRENGTH: profile.strength, Enums.Scaling.DEXTERITY: profile.dexterity,
 		Enums.Scaling.INTELLECT: profile.intellect, Enums.Scaling.WILLPOWER: profile.willpower}
-	for attribute: int in NAMES:
-		var def := CombatFormulas.attribute_stat(game, attribute)
-		var base := stats.stat(def).base_value if def != null and stats.has_stat(def) else 0.0
-		out[attribute] = base + float(points[attribute])
-	stats.dispose()
-	return out
-
-
-## A member's base attributes between runs (its archetype's block, its race and its points; GuildText's sheet).
-static func member_attributes(record: CompanionRecord, game: GameConfig, guild: GuildConfig) -> Dictionary:
-	var out := {}
-	var archetype := guild.archetype(record.archetype_id) if guild != null and record != null else null
-	if archetype == null or archetype.base_stats == null or game == null:
-		return out
-	var stats := StatsComponent.new()
-	stats.build_from(archetype.base_stats, game)
-	HeroRules.add_race(stats, HeroRules.race_of(game, record.body_id))
-	var points := {Enums.Scaling.STRENGTH: record.strength, Enums.Scaling.DEXTERITY: record.dexterity,
-		Enums.Scaling.INTELLECT: record.intellect, Enums.Scaling.WILLPOWER: record.willpower}
 	for attribute: int in NAMES:
 		var def := CombatFormulas.attribute_stat(game, attribute)
 		var base := stats.stat(def).base_value if def != null and stats.has_stat(def) else 0.0

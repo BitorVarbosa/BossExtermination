@@ -16,8 +16,8 @@ extends Node2D
 ## its entity is copied at setup: the core disposes despawned entities.
 ##
 ## Addition (milestone 20 step 5; DECISIONS JU13; UI_DESIGN 32.7): the look node's everyday material (flash_white)
-## also draws the status tints by condition, the sneaking party's 50 % Bayer pattern and a rare pile's glint; a hit
-## flashes in its element's colour; blinks and despawns fade by the dissolve's order ([method dither_fade]).
+## also draws the status tints by condition and a rare pile's glint (BE phase A3 removed the sneaking party's 50 %
+## Bayer pattern; the shader keeps its unused uniform until C2); a hit flashes in its element's colour; blinks and despawns fade by the dissolve's order ([method dither_fade]).
 ##
 ## Addition (milestone 21 step 1; DECISIONS MJ6; ARCHITECTURE §40.2; UI_DESIGN 33.2): world springs (UiSpring on the
 ## replay's clock: the hit-stop holds them, Fast runs them ×1.5, Instant turns them off). The recoil is a KNOCK along
@@ -46,8 +46,8 @@ const HIGHLIGHT_AIM := &"aim"
 ## Addition: draw order inside DungeonView's %Entities (features under corpses under piles under props under actors);
 ## the fog (z 10) covers them all.
 const Z_FEATURE := 0
-## Addition (UI_DESIGN 30.1): a found trap, on the floor under every corpse, pile, prop and creature (above the blood,
-## which is its own layer under %Entities); no trap lies on a feature's cell.
+## Addition (UI_DESIGN 30.1): damaging ground (DD: also a found trap, removed in BE phase A3), on the floor under every
+## corpse, pile, prop and creature (above the blood, which is its own layer under %Entities).
 const Z_TRAP := 0
 const Z_CORPSE := 1
 const Z_PILE := 2
@@ -62,10 +62,6 @@ const Z_LUNGING := 6
 const HEAD_Z := 2
 ## Addition: a walk starting within this many seconds of the previous one is part of a chain (LINEAR, no stop).
 const CHAIN_GAP := 0.05
-## Addition (UI_DESIGN 22.2; changed by milestone 20 step 5, DECISIONS JU13): the share of the hero's and the members'
-## texels drawn while the party sneaks: a crisp 50 % Bayer pattern (flash_white.gdshader) in place of the old 60 %
-## alpha.
-const SNEAK_SHARE := 0.5
 ## Addition (milestone 20 step 5; UI_DESIGN 32.7 "Element colours for hit flashes"): a hit's flash by its element key
 ## (VisualFacts.element_key); every other hit flashes white.
 const ELEMENT_FLASHES := {
@@ -165,12 +161,9 @@ var cell: Vector2i = Vector2i.ZERO
 ## Addition: the durations the optional arguments default to (DungeonView passes the replay's resource).
 var timings: VisualTimings = null
 ## Addition: the entity is the player (drawn as a PaperDoll, never hidden by the fog, followed by the camera).
-## Changed (ARCHITECTURE §20.8): only the player, never a guild member.
 var is_hero: bool = false
-## Addition (ARCHITECTURE §20.8): drawn as a PaperDoll of its body and equipment: the hero and the guild members (P4).
+## Addition (ARCHITECTURE §20.8): drawn as a PaperDoll of its body and equipment: the hero (P4).
 var uses_doll: bool = false
-## Addition (ARCHITECTURE §20.8): the entity is a guild member (its HP bar always shows, PartyMarks rings it).
-var is_member: bool = false
 ## Addition: the entity has stats (it can show an HP bar).
 var has_stats: bool = false
 ## Addition: the entity's faction (Enums.Faction).
@@ -242,10 +235,9 @@ var _boss_aura_on: bool = false
 # Addition: the dissolve's material, on the look node while it dissolves (null otherwise).
 var _dissolve_material: ShaderMaterial = null
 var _apex: _Pulse = null
-# Milestone 20 step 5: the dithered fade running (1 out, -1 in, 0 none), the sneak pattern, the status tint shown
+# Milestone 20 step 5: the dithered fade running (1 out, -1 in, 0 none), the status tint shown
 # (its condition id) and whether it flickers, the flicker's clock, the pile's glint.
 var _dither: int = 0
-var _sneaking: bool = false
 var _status: StringName = &""
 var _status_flickers: bool = false
 var _flicker_left: float = 0.0
@@ -301,26 +293,9 @@ func advance_status(delta: float) -> void:
 		_material.set_shader_parameter(&"status_shift", Vector2(rng.randi_range(0, 3), rng.randi_range(0, 3)))
 
 
-## Addition (UI_DESIGN 22.2; changed by milestone 20 step 5, DECISIONS JU13): draws the hero's or a member's sprite
-## through a crisp 50 % Bayer pattern ([constant SNEAK_SHARE]) while the party sneaks ([param on]); other views, and
-## its HP bar, ring and chips (other layers), stay as they are.
-func set_sneaking(on: bool) -> void:
-	var sneaking := on and (is_hero or is_member)
-	if sneaking == _sneaking:
-		return
-	_sneaking = sneaking
-	_ensure_material().set_shader_parameter(&"sneak", _sneaking)
-
-
 ## Addition (UI_DESIGN 22.2): the sprite's own opacity (its model's modulate: 1 since the sneak became a pattern).
 func sprite_alpha() -> float:
 	return _model.modulate.a if _model != null else 1.0
-
-
-## Addition (milestone 20 step 5, tests): the share of the sprite's texels drawn: [constant SNEAK_SHARE] while it
-## sneaks, else 1.
-func sneak_share() -> float:
-	return SNEAK_SHARE if _sneaking else 1.0
 
 
 ## Addition (milestone 20 step 5; UI_DESIGN 32.7): a hit's flash colour by its [param element] key: fire, cold,
@@ -372,10 +347,8 @@ func setup(entity: Entity, at_cell: Vector2i, world_pos: Vector2) -> void:
 	position = world_pos.round()
 	if entity == null:
 		return
-	is_hero = entity.member_uid.is_empty() and (entity.body != null or (entity.kind != null
-			and entity.kind.kind_tag == &"player"))
+	is_hero = entity.body != null or (entity.kind != null and entity.kind.kind_tag == &"player")
 	uses_doll = is_hero or entity.body != null
-	is_member = not entity.member_uid.is_empty()
 	has_stats = entity.stats != null
 	faction = entity.faction
 	blocks = entity.blocks_movement
@@ -398,7 +371,7 @@ func setup(entity: Entity, at_cell: Vector2i, world_pos: Vector2) -> void:
 	if is_boss:
 		boss_aura_color = entity.boss.aura_color()
 	_set_boss_look(is_boss and alive)
-	# DECISIONS EN2, UI_DESIGN 25.3: a used fountain or altar keeps its used look when its view is built again.
+	# DECISIONS EN2, UI_DESIGN 25.3: a used fountain keeps its used look when its view is built again.
 	if entity.encounter != null and entity.encounter.used:
 		_opened = true
 	if has_stats and entity.stats.hp != null:
@@ -1368,8 +1341,8 @@ static func _in_aura(x: int, y: int) -> bool:
 func _z_for(entity: Entity) -> int:
 	if is_hero:
 		return Z_HERO
-	# Milestone 22 step 3: damaging ground lies on the floor with the traps, under piles and actors.
-	if Traps.is_trap(entity) or entity.hazard != null:
+	# Milestone 22 step 3: damaging ground lies on the floor, under piles and actors.
+	if entity.hazard != null:
 		return Z_TRAP
 	if entity.life == Enums.LifeState.CORPSE:
 		return Z_CORPSE

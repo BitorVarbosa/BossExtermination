@@ -53,8 +53,6 @@ func _init() -> void:
 ## Proposed: Binds the minimap.
 func bind(ctx: DungeonContext) -> void:
 	_ctx = ctx
-	if ctx != null and ctx.run != null and not ctx.run.party_changed.is_connected(_on_party_changed):
-		ctx.run.party_changed.connect(_on_party_changed)
 	HudHover.attach(self, _tip)
 	refresh()
 
@@ -238,16 +236,6 @@ func _process(_delta: float) -> void:
 	_marks.queue_redraw()
 	if _pings.is_empty():
 		set_process(false)
-
-
-# The run's party changed: its new Scout reports with a cell are pinged.
-func _on_party_changed() -> void:
-	if _ctx == null or _ctx.run == null or _ctx.run.party == null:
-		return
-	for report: Dictionary in _ctx.run.party.take_reports():
-		var cell: Vector2i = report.get("cell", PartyOrders.NO_CELL)
-		if cell != PartyOrders.NO_CELL:
-			ping(cell)
 
 
 # A 1-px frame drawn inside [param rect] on the marks item, with four filled strips (whole pixels, no half-pixel line

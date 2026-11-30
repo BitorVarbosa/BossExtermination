@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## The rules are never hard-coded: each attribute's percent comes from GameRules (pct_of) and what it raises from
 ## GameRules.derivations, so the balance step moves the numbers in data and the texts follow. The numbers are computed
-## for any entity ([method effect_parts_of], [method derived_text_of]: a guild member's sheet reads them too); the hero's
+## for any entity ([method effect_parts_of], [method derived_text_of]; DD's guild member sheet read them too); the hero's
 ## planned values (a pending allocation) come from a scratch Stat with the planned base and copies of the live
 ## modifiers, so the run is never touched. The Stats tab shows the same helpers' numbers, so the tab and its tooltips
 ## always agree.
@@ -46,8 +46,6 @@ const DERIVED_BASIC_HIT := &"basic_hit"
 const DERIVED_CRIT := &"crit"
 ## Addition (AT10): the basic attack's crit multiplier (+ Crit Damage).
 const DERIVED_CRIT_DAMAGE := &"crit_damage"
-## Addition (AT12): the sneak attack's factor (+ Sneak Damage).
-const DERIVED_SNEAK := &"sneak"
 ## Addition (AT13): Gold Find.
 const DERIVED_GOLD_FIND := &"gold_find"
 ## Proposed: Resistances (AT14: all seven).
@@ -60,7 +58,7 @@ const LEFT_DERIVED: Array[StringName] = [DERIVED_MAX_HEALTH, DERIVED_MAX_MANA, D
 	DERIVED_ARMOUR, DERIVED_EVASION, DERIVED_GUARD]
 ## Addition (UI_DESIGN 29.1): the DERIVED right column, top to bottom.
 const RIGHT_DERIVED: Array[StringName] = [DERIVED_ATTACK, DERIVED_SPELL_POWER, DERIVED_BASIC_HIT, DERIVED_CRIT,
-	DERIVED_CRIT_DAMAGE, DERIVED_SNEAK, DERIVED_GOLD_FIND]
+	DERIVED_CRIT_DAMAGE, DERIVED_GOLD_FIND]
 ## Addition (AT14, UI_DESIGN 29.1): the RESISTS line's elements in order, with their short names.
 const RESIST_ORDER: Array = [[&"element.slashing", "Phys"], [&"element.fire", "Fire"], [&"element.cold", "Cold"],
 	[&"element.lightning", "Ltng"], [&"element.poison", "Pois"], [&"element.shadow", "Shad"], [&"element.holy", "Holy"]]
@@ -232,11 +230,6 @@ static func crit_multiplier(run: RunSession) -> float:
 	return CombatFormulas.crit_multiplier(hero, _basic_of(hero)) if hero != null else 2.0
 
 
-## Addition (AT12): the hero's sneak attack factor (Stealth.sneak_factor).
-static func sneak_factor(run: RunSession) -> float:
-	return _sneak_of(run, _hero(run))
-
-
 ## Addition: the hero's attack bonus (Attack × attack_to_basic, G7), added to basic attacks only.
 static func attack_bonus(run: RunSession) -> float:
 	var hero := _hero(run)
@@ -340,7 +333,7 @@ static func derived_text(run: RunSession, key: StringName, pending: Dictionary =
 
 ## Addition (UI_DESIGN 29.1 DERIVED): [param e]'s shown value of derived value [param key]: "49", "4/10 turns", "8%",
 ## "17.3", "×2.5"; "-" for a zero (the tab mutes it); [param pending] plans attribute points (the hero's).
-static func derived_text_of(run: RunSession, e: Entity, key: StringName, pending: Dictionary = {}) -> String:
+static func derived_text_of(_run: RunSession, e: Entity, key: StringName, pending: Dictionary = {}) -> String:
 	var game := _game_of(e)
 	if game == null:
 		return ""
@@ -374,8 +367,6 @@ static func derived_text_of(run: RunSession, e: Entity, key: StringName, pending
 			return UiFormat.percent(_crit_chance_of(e, _pending(pending, STAT_DEXTERITY)))
 		DERIVED_CRIT_DAMAGE:
 			return UiFormat.TIMES + UiFormat.number(CombatFormulas.crit_multiplier(e, _basic_of(e)), 2)
-		DERIVED_SNEAK:
-			return UiFormat.TIMES + UiFormat.number(_sneak_of(run, e), 2)
 		DERIVED_GOLD_FIND:
 			var find := maxf(0.0, value_of(e, game.stat_gold_find))
 			return _or_dash(find, UiFormat.percent(find))
@@ -409,8 +400,6 @@ static func derived_name(key: StringName) -> String:
 			return "Crit Chance"
 		DERIVED_CRIT_DAMAGE:
 			return "Crit Damage"
-		DERIVED_SNEAK:
-			return "Sneak Damage"
 		DERIVED_GOLD_FIND:
 			return "Gold Find"
 		DERIVED_RESISTS:
@@ -695,16 +684,6 @@ static func _derived(tip: TooltipContent, key: StringName, run: RunSession, pend
 			for line: String in _lines_of(run, game.stat_crit_damage):
 				tip.row(line, UiPalette.TIP_STAT)
 			tip.row("What a critical hit multiplies.", UiPalette.TEXT_MUTED)
-		DERIVED_SNEAK:
-			var rules: StealthRules = run.stealth.rules() if run.stealth != null else null
-			var base := rules.sneak_attack_factor if rules != null else 2.0
-			tip.titled("Sneak Damage %s" % derived_text(run, key), TooltipContent.DEFAULT_COLOR, "Derived")
-			tip.section()
-			tip.row("%s%s sneak attack + %s Sneak Damage = %s" % [UiFormat.TIMES, UiFormat.number(base, 2),
-					UiFormat.number(value_of(hero, game.stat_sneak), 2), derived_text(run, key)])
-			for line: String in _lines_of(run, game.stat_sneak):
-				tip.row(line, UiPalette.TIP_STAT)
-			tip.row("A hit on an enemy that has not noticed you.", UiPalette.TEXT_MUTED)
 
 
 static func _known_elements(e: Entity) -> Array[ElementDef]:
@@ -834,10 +813,6 @@ static func _crit_chance_of(e: Entity, extra_dex: int) -> float:
 	chance += value_of(e, game.stat_crit)
 	return clampf(chance, 0.0, 1.0)
 
-
-static func _sneak_of(run: RunSession, e: Entity) -> float:
-	var rules: StealthRules = run.stealth.rules() if run != null and run.stealth != null else null
-	return Stealth.sneak_factor(rules, e)
 
 
 static func _basic_hit_of(e: Entity, pending: Dictionary) -> float:

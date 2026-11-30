@@ -53,20 +53,17 @@ func validate(run: RunSession, actor: Entity) -> String:
 
 ## Moves the actor (Occupancy.move) and records MOVE. For the run's player it then picks up the pile on
 ## [member to] (ItemPiles.pick_up: PICKUP, LOG, DESPAWN of an emptied pile) and logs the stairs or the exit door it
-## stands on. Addition (DECISIONS FR10): then a
-## trap on [member to] fires on the actor, unless it is of the party and the trap is found (Traps.step_on).
+## stands on.
 func execute(run: RunSession, actor: Entity) -> void:
 	var dfloor := run.current_floor
 	var from_cell := actor.cell
 	dfloor.occupancy.move(actor, to)
 	run.recorder.emit(VisualEvent.move(actor.id, from_cell, to))
 	arrive(run, actor, to)
-	# DECISIONS FR10: a trap on the cell fires on the arrival (Traps.step_on).
-	Traps.step_on(run, actor)
 
 
 ## Proposed addition (DECISIONS GU22): what the run's player's arrival on [param cell] does after the step was made
-## and recorded (a move, or a swap with a guild member, SwapAction): the pile there is picked up, the stairs or the exit
+## and recorded (a move): the pile there is picked up, the stairs or the exit
 ## door are logged. Nothing for any other actor.
 static func arrive(run: RunSession, actor: Entity, cell: Vector2i) -> void:
 	if actor != run.player:

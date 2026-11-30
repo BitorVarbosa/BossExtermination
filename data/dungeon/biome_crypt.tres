@@ -26,7 +26,6 @@ stairs_texture = ExtResource("3")
 decorations = Array[ExtResource("4")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
 clutter = 0.1
 layout = 2
-traps = 3
 id = &"biome.crypt"
 display_name = "The Crypt"
 description = "Ancient burial halls of carved stone, where the dead do not lie still."

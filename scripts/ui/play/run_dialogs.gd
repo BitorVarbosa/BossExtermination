@@ -215,7 +215,7 @@ func mode_line() -> String:
 
 
 ## Addition: the leave dialog's lines for [param info] (4.17), as [code]{"text", "tone"}[/code].
-static func leave_lines(info: LeaveInfo, _hero_name: String) -> Array[Dictionary]:
+static func leave_lines(info: LeaveInfo, _hero: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	out.append({"text": "The run ends here.", "tone": &"success"})
 	out.append({"text": "Kept: level and XP, bag, equipment and learned skills, for this session.", "tone": &""})

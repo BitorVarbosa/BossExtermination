@@ -7,22 +7,12 @@ extends RefCounted
 ##
 ## The round, step by step:
 ## 1. The gate ([method gate_reason]): the run goes on, the phase is AWAITING_PLAYER and the player is alive.
-## 2. [code]action.validate(run, player)[/code]; a reason rejects the action and nothing changes (G4). While the party
-##    sneaks (DECISIONS ST10, ST18), a hero step (a move or a swap) right after the hero's own step first resolves a
-##    whole creeping round (steps 3 to 9 with a WaitAction), then its own round only while the run still awaits the
-##    player and the step still validates; each round emits its own round_resolved. A sneaking member's step right
-##    after its own step becomes a WaitAction in step 4b.
+## 2. [code]action.validate(run, player)[/code]; a reason rejects the action and nothing changes (G4).
 ## 3. RESOLVING; VisualRecorder.begin_round(); a pending leave request is dropped (a round passed since the dialog
 ##    asked, RunSession.cancel_leave); the acting order is snapshot now, before the player acts, so nothing that
-##    appears during the round (a summon, the player's or an enemy's) acts in it (G28). The round's noises start empty
-##    (Stealth.begin_round, DECISIONS ST3), and the hero's and each member's action below is noted for its noise just
-##    before it executes (Stealth.note_action), so the enemies of the round hear it.
+##    appears during the round (a summon, the player's or an enemy's) acts in it (G28).
 ## 4. The player's turn (VisualRecorder.begin_turn): the action executes. A round-ending action (DescendAction, G6)
-##    skips steps 4b and 5.
-## 4b. The party phase (DECISIONS GU20, ARCHITECTURE §20.6): each guild member of the run (RunSession.party, in slot
-##    order, snapshot with the acting order) that is still alive: begin_turn, its start-of-turn tick, and if it survived
-##    one CompanionBrain.decide(), validated (an invalid decision becomes a WaitAction) and executed. A player death
-##    stops it. A solo run has no members, so nothing changes for it.
+##    skips step 5.
 ## 5. Every other actor of the snapshot that is still alive, while the player lives: begin_turn, its start-of-turn
 ##    tick (conditions: DoT, decay), and if it survived and its behaviour acts, one EnemyBrain.decide(); an invalid
 ##    or missing decision becomes a WaitAction; execute. A player death stops this step after the current action.
@@ -31,7 +21,7 @@ extends RefCounted
 ## 6. A pending descend builds the next floor now (RunSession.descend, ARCHITECTURE §7.10).
 ## 7. The player's start-of-turn tick, on the floor it now stands on, so its result shows before the next input
 ##    (G1 step 3): begin_turn and the tick below.
-##    Addition (DECISIONS CU24): every start-of-turn tick above (a member's, another actor's, the player's) runs the
+##    Addition (DECISIONS CU24): every start-of-turn tick above (another actor's, the player's) runs the
 ##    conditions, then, while the actor lives, its TURN_STARTED hooks (the run as the context): a RegenPassive heals
 ##    there. Changed (DECISIONS AT11, replacing G9's fixed interval): the tick ends with the actor's regeneration: its
 ##    Mana Regen and Health Regen (amounts per 10 turns) add a tenth each to a fractional store per pool, and the whole
@@ -47,6 +37,9 @@ extends RefCounted
 ## Cooldowns need no tick: they compare against [member round_index] (G3). GDScript has no exceptions; a script error
 ## inside an action returns from that call only, so the round still completes and the phase never stays RESOLVING
 ## (turns_run spec Q20).
+##
+## BE phase A3 removed the party phase (the guild members' and the pet's turns), the hero's and the members' swaps
+## and stealth's creeping rounds and noises.
 
 ## Proposed: the rejection once the run has ended.
 const ENDED_REASON := "The run is over."
@@ -86,13 +79,6 @@ func submit_player_action(action: Action) -> SubmitResult:
 	reason = action.validate(_run, _run.player)
 	if not reason.is_empty():
 		return SubmitResult.rejected(reason)
-	if _creeps(action):
-		# DECISIONS ST10, ST18: while sneaking, a step right after the hero's own step first spends a creeping round
-		# (a quiet wait); the step's round follows only while the run awaits the hero and the step still validates.
-		_resolve_round(WaitAction.new())
-		if not is_awaiting_player() or not _run.player.is_alive() \
-				or not action.validate(_run, _run.player).is_empty():
-			return SubmitResult.ok()
 	_resolve_round(action)
 	return SubmitResult.ok()
 
@@ -131,26 +117,13 @@ func _resolve_round(action: Action) -> void:
 	var recorder := run.recorder
 	phase = Enums.TurnPhase.RESOLVING
 	recorder.begin_round()
-	if run.stealth != null:
-		run.stealth.begin_round()
 	run.cancel_leave()
 	if run.damage != null:
 		run.damage.end_log_group()
 	var order := scheduler.ordered()
-	var members: Array[Entity] = []
-	if run.party != null:
-		members.assign(run.party.members)
-	var hero_from := player.cell
 	recorder.begin_turn(player.id)
-	if run.stealth != null:
-		run.stealth.note_action(run, player, action)
 	action.execute(run, player)
-	if run.stealth != null and Stealth.is_step(action):
-		run.stealth.note_step(player.id, round_index)
-	if run.party != null:
-		run.party.note_hero_step(hero_from, player.cell)
 	if not (action.ends_round() or run.pending_descend):
-		_resolve_party(members, player)
 		_resolve_others(order, player)
 	if run.pending_descend:
 		if player.is_alive():
@@ -171,38 +144,9 @@ func _resolve_round(action: Action) -> void:
 	batch.round_index = resolved
 	batch.floor_index = run.floor_index
 	run.round_resolved.emit(batch)
-	if run.party != null and run.party.take_changed():
-		run.party_changed.emit()
 	if died:
 		var cause := run.tracker.cause_of_death if run.tracker != null else ""
 		run.end_run(Enums.RunEnd.DIED, cause)
-
-
-# Step 4b, the party phase (DECISIONS GU20): each member of [param members] (the slot order snapshot at the start of
-# the round) that is still alive at its slot, while [param player] lives: begin_turn, its start-of-turn tick, and if it
-# survived one CompanionBrain.decide(); an invalid or missing decision becomes a WaitAction; execute.
-func _resolve_party(members: Array[Entity], player: Entity) -> void:
-	for member: Entity in members:
-		if not player.is_alive() or _run.ended:
-			return
-		if member == null or not member.is_alive() or member.companion == null:
-			continue
-		_run.recorder.begin_turn(member.id)
-		_tick(member)
-		if not member.is_alive():
-			continue
-		var decision := member.companion.decide()
-		if decision == null or not decision.validate(_run, member).is_empty():
-			decision = WaitAction.new()
-		var stealth := _run.stealth
-		if stealth != null:
-			# DECISIONS ST10: a sneaking member's step right after its own step becomes a creeping wait.
-			if stealth.sneaking and Stealth.is_step(decision) and stealth.stepped_last_round(member.id, round_index):
-				decision = WaitAction.new()
-			stealth.note_action(_run, member, decision)
-		decision.execute(_run, member)
-		if stealth != null and Stealth.is_step(decision):
-			stealth.note_step(member.id, round_index)
 
 
 # Step 5: the other actors of [param order], each alive at its slot, while [param player] lives.
@@ -229,14 +173,6 @@ func _resolve_others(order: Array[Entity], player: Entity) -> void:
 		if decision == null or not decision.validate(_run, actor).is_empty():
 			decision = WaitAction.new()
 		decision.execute(_run, actor)
-
-
-# DECISIONS ST10: true when [param action] is a hero step submitted, while the party sneaks, right after the hero's own
-# step of the round before.
-func _creeps(action: Action) -> bool:
-	var stealth := _run.stealth
-	return stealth != null and stealth.sneaking and Stealth.is_step(action) \
-			and stealth.stepped_last_round(_run.player.id, round_index)
 
 
 # The start-of-turn tick of [param actor]: its conditions (damage over time, decay), then, while it lives, its

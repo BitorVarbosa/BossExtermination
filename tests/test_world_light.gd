@@ -4,8 +4,8 @@ extends TestCase
 ## casts' flashes; the nearest 16), the fog rule (the light shades only the cells the fog shows in view and follows its
 ## masks), the bands, the Light setting (Off, Soft, Full) and the edge shade, Reduce flashing holding the flicker still
 ## and dropping the casts' flashes; the replay lighting fire, lightning and holy casts, flashing hits in their element's
-## colour and fading blinks and despawns by the dissolve; the entity views' status tints, sneak pattern and pile
-## glints; the slots' glints; the curtain's and App's wipe.
+## colour and fading blinks and despawns by the dissolve; the entity views' status tints and pile glints (BE phase A3
+## removed the sneak pattern); the slots' glints; the curtain's and App's wipe.
 ##
 ## Shaders compile only in windowed runs, so these tests check what the shaders are given (their materials and
 ## parameters); the screenshot tool's light_* and shader_* states prove the pictures (docs/status/juice_light.md).
@@ -470,22 +470,6 @@ func test_status_tints_by_condition_one_at_a_time() -> void:
 	view.set_conditions([] as Array[StringName])
 	assert_eq(view.status_tint(), &"")
 	assert_eq(float(mat.get_shader_parameter(&"status_share")), 0.0, "the tint goes with the condition")
-
-
-func test_the_sneaking_party_is_a_bayer_pattern() -> void:
-	var world := _open_world()
-	var goblin := _world.fixture.spawn(&"enemy.goblin", Vector2i(7, 4))
-	_world.spawn_all()
-	var hero := _world.hero_view()
-	hero.set_sneaking(true)
-	assert_eq(hero.sneak_share(), EntityView.SNEAK_SHARE, "half the texels (DECISIONS JU13)")
-	assert_eq(hero.sprite_alpha(), 1.0, "no alpha: the pattern is crisp")
-	var mat := hero.get_node("%Doll").material as ShaderMaterial
-	assert_true(mat != null and bool(mat.get_shader_parameter(&"sneak")))
-	world.view_of(goblin.id).set_sneaking(true)
-	assert_eq(world.view_of(goblin.id).sneak_share(), 1.0, "only the party sneaks")
-	hero.set_sneaking(false)
-	assert_eq(hero.sneak_share(), 1.0)
 
 
 func test_a_dithered_fade_keeps_the_view_alive_and_ends_on_a_skip() -> void:

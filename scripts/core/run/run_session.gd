@@ -19,6 +19,8 @@ extends RefCounted
 ## BE phase A2: nothing is saved. DD's save sink, the shared stash, the first-visit gate, ironman deletion, dailies,
 ## weekend dailies, Colosseum bouts, Abyss descents, the codex and feats were removed; a leave through the exit door
 ## grants the leave XP and banks the purse into the working copy's treasury, and the run ends.
+## BE phase A3: the guild party (its members, orders, stances and cast requests), the pet, stealth (sneaking), the traps
+## and the freed prisoners were removed: every run is the hero alone.
 
 ## Emitted once per accepted round, after it fully resolved, with its recorded visual batch. TurnSystem emits it
 ## (it owns the round), hence the warning annotation: the signal is emitted outside this class.
@@ -33,16 +35,9 @@ signal leave_requested(info: LeaveInfo)
 ## class, and relaying their own changed signals as well would notify twice.
 @warning_ignore("unused_signal")
 signal profile_changed
-## Proposed addition: a message-log line that belongs to no round, from a free command (sneaking, UI_DESIGN
-## 8.5), emitted when it happens: no batch carries it, so the log appends it at once.
+## Proposed addition: a message-log line that belongs to no round, from a free command (UI_DESIGN 8.5), emitted
+## when it happens: no batch carries it, so the log appends it at once.
 signal message_logged(line: String, tone: StringName)
-## Proposed addition (ARCHITECTURE §20.6): the party's orders, stances or members changed (an order, a fall, a level,
-## an arrival); notify-only, for the party frames. [method order] emits it at once; TurnSystem after a round that
-## changed the party.
-signal party_changed
-## Addition (DECISIONS ST9, ARCHITECTURE §29.4): the party started ([param on] true) or stopped sneaking
-## ([method set_sneaking]); notify-only.
-signal sneak_changed(on: bool)
 
 ## Proposed: the refusal of a free command once the run has ended.
 const ENDED_REASON := "The run is over."
@@ -56,14 +51,6 @@ const BAG_FULL_REASON := "Your bag is full."
 const NO_BAG_REASON := "You have no bag."
 ## Proposed: the refusal of request_leave and confirm_leave away from the exit door.
 const NOT_ON_EXIT_REASON := "Stand on the exit door (<) to leave the dungeon."
-## Proposed (ARCHITECTURE §20.6): the refusal of an order without a living member to give it to.
-const NO_MEMBER_REASON := "Nobody in your party can take that order."
-## Proposed: the refusal of an Attack order without a living enemy to attack.
-const NO_ENEMY_REASON := "Choose an enemy to attack."
-## Proposed: the refusal of an order or a stance the guild does not have yet (GU1: Go to, Scout, stances: phase 3).
-const NOT_YET_REASON := "Your guild has not learned that yet."
-## Proposed (GU21's phase-3 note, UI_DESIGN 13.18): the refusal of a Go to without an explored walkable cell.
-const GO_TO_CELL_REASON := "Pick a cell you have explored."
 ## Proposed: the refusal of confirm_leave without a pending request.
 const NO_REQUEST_REASON := "Ask to leave first."
 ## Proposed: true: the field of view also reveals the walls that border what the player sees (Fov.compute's
@@ -99,8 +86,6 @@ var current_floor: DungeonFloor
 var floor_index: int = 0
 ## The player entity (the same object for the whole run).
 var player: Entity
-## Proposed addition (DECISIONS GU19-GU28; ARCHITECTURE §20.6): the guild members of this run, empty on a solo run.
-var party: Party
 ## The round loop.
 var turns: TurnSystem
 ## The damage pipeline.
@@ -128,12 +113,6 @@ var pending_descend: bool = false
 ## Proposed: maps a saved definition id (StringName) to its Definition or null. Injected by the game layer
 ## ([code]DB.get_def[/code]) before start(), because the core never loads content by path (§1); tests pass their own.
 var def_resolver: Callable
-## Addition (DECISIONS ST; ARCHITECTURE §29.4): the run's stealth state (the sneaking mode, the round's noises), set up
-## from the content's rules in [method create] (inactive without them, ST21).
-var stealth: Stealth = null
-## Addition (DECISIONS EN8; ARCHITECTURE §32.5): the prisoners freed this run, in the order freed; a first-visit leave
-## makes each a grateful applicant.
-var freed: Array[Encounter] = []
 ## Addition (DECISIONS EN20): the run's encounter acts as they happen ([code]{kind, ...}[/code], Encounters' entries),
 ## for the run result's lines.
 var encounter_log: Array[Dictionary] = []
@@ -143,7 +122,7 @@ var _started: bool = false
 var _leave_pending: bool = false
 var _leave_xp_granted: int = 0
 var _start_level: int = 1
-# The working copy's treasury when the run was created (the payroll already paid; RunResult.treasury_before).
+# The working copy's treasury when the run was created (RunResult.treasury_before).
 var _treasury_before: int = 0
 var _result: RunResult
 # Entity id -> the [source object, signal name, Callable] triples of its central feedback connections.
@@ -182,8 +161,6 @@ static func create(game_config: GameConfig, run_selection: RunSelection, source_
 	run.registry = EntityRegistry.new()
 	run.recorder = VisualRecorder.new()
 	run.tracker = RunTracker.new()
-	run.stealth = Stealth.new()
-	run.stealth.setup(game_config.stealth)
 	run.turns = TurnSystem.new(run)
 	run.factory = EntityFactory.new(run)
 	run.damage = DamageService.new(run)
@@ -191,16 +168,14 @@ static func create(game_config: GameConfig, run_selection: RunSelection, source_
 	run.experience = Experience.new(run)
 	run.points = SkillPoints.new(run)
 	run.queries = RunQueries.new(run)
-	run.party = Party.new(run)
 	run.factory.entity_spawned.connect(run._on_entity_spawned)
 	run.factory.entity_despawned.connect(run._on_entity_despawned)
 	return run
 
 
-## Builds floor 0 and the player (PlayerBuilder, at the floor's spawn), then the guild members of
-## [code]selection.party[/code] on the free cells nearest it (MemberBuilder, PartyPlacement; DECISIONS GU22), and
-## returns the opening batch: every SPAWN of floor 0, the player's and the members', then "You enter {dungeon}, floor
-## 1 of {n}." (UI_DESIGN 8.5), with the field of view already computed. Called once (a second call is a programmer
+## Builds floor 0 and the player (PlayerBuilder, at the floor's spawn) and returns the opening batch: every SPAWN of
+## floor 0, the player's, then "You enter {dungeon}, floor 1 of {n}." (UI_DESIGN 8.5), with the field of view
+## already computed. Called once (a second call is a programmer
 ## error and returns an empty batch).
 func start() -> VisualBatch:
 	if _started:
@@ -210,10 +185,9 @@ func start() -> VisualBatch:
 		push_error("RunSession.start: build the run with RunSession.create")
 		return VisualBatch.new()
 	_started = true
-	# DECISIONS LV12 (step 2): a random run's bands follow the party's highest level (the hero and the chosen members),
-	# fixed when its first floor is built.
+	# DECISIONS LV12 (step 2): a random run's bands follow the hero's level, fixed when its first floor is built.
 	if selection.party_level <= 0:
-		selection.party_level = RunSelection.party_level_of(profile, selection.party)
+		selection.party_level = RunSelection.party_level_of(profile)
 	if not def_resolver.is_valid():
 		push_warning("RunSession.start: no def_resolver was injected; saved ids cannot be resolved")
 	recorder.begin_round()
@@ -227,9 +201,6 @@ func start() -> VisualBatch:
 	# DECISIONS TB5 as amended (2026-11-14): a debug visit starts where a played run does, on the floor's spawn (a boss
 	# floor's safe room).
 	player = PlayerBuilder.build(self, current_floor.spawn)
-	if player != null:
-		_build_party()
-		_build_pet()
 	_feedback_muted -= 1
 	if tracker != null:
 		tracker.record_floor(floor_index)
@@ -341,131 +312,6 @@ func allocate_points(alloc: Dictionary) -> String:
 	return points.allocate(alloc)
 
 
-## Proposed addition (DECISIONS GU21; ARCHITECTURE §20.6), free: gives [param order] (Enums.CompanionOrder) to the
-## living member whose entity id is [param member_id] (0 = every living member); it applies from the member's next
-## decision, so an order given before the hero acts applies this round. Attack needs [param target_id], a living enemy;
-## Hold holds [param cell] (default: where the member stands). Go to and Scout are phase 3. "" or a reason; emits
-## party_changed.
-func order(member_id: int, new_order: int, target_id: int = 0, cell: Vector2i = PartyOrders.NO_CELL) -> String:
-	var reason := _command_reason()
-	if not reason.is_empty():
-		return reason
-	var guild := game.guild if game != null else null
-	var later := new_order == Enums.CompanionOrder.GO_TO or new_order == Enums.CompanionOrder.SCOUT
-	if later and (guild == null or not guild.has_phase(3)):
-		return NOT_YET_REASON
-	var targets := _order_takers(member_id)
-	if targets.is_empty():
-		return NO_MEMBER_REASON
-	if new_order == Enums.CompanionOrder.ATTACK:
-		var foe := registry.get_entity(target_id) if registry != null else null
-		if foe == null or not foe.is_combatant() or not player.is_hostile_to(foe):
-			return NO_ENEMY_REASON
-	if new_order == Enums.CompanionOrder.GO_TO:
-		if cell == PartyOrders.NO_CELL or current_floor == null or not current_floor.in_bounds(cell) \
-				or not current_floor.is_explored(cell) or not current_floor.is_walkable(cell):
-			return GO_TO_CELL_REASON
-	var known := {}
-	if new_order == Enums.CompanionOrder.SCOUT:
-		for foe: Entity in queries.visible_hostiles():
-			known[foe.id] = true
-	for member: Entity in targets:
-		var anchor := cell
-		if new_order == Enums.CompanionOrder.HOLD and anchor == PartyOrders.NO_CELL:
-			anchor = member.cell
-		party.orders.give(member.id, new_order, target_id, anchor)
-		if new_order == Enums.CompanionOrder.SCOUT:
-			party.orders.set_scout_known(member.id, known)
-	party.mark_changed()
-	party.take_changed()
-	party_changed.emit()
-	return ""
-
-
-## Proposed addition (DECISIONS GU21), free: sets the stance (Enums.Stance) of the living member [param member_id]
-## (0 = every living member). Phase 3: refused before it. "" or a reason; emits party_changed.
-func set_stance(member_id: int, stance: int) -> String:
-	var reason := _command_reason()
-	if not reason.is_empty():
-		return reason
-	if game == null or game.guild == null or not game.guild.has_phase(3):
-		return NOT_YET_REASON
-	var targets := _order_takers(member_id)
-	if targets.is_empty():
-		return NO_MEMBER_REASON
-	for member: Entity in targets:
-		party.orders.set_stance(member.id, stance)
-	party_changed.emit()
-	return ""
-
-
-## Addition (DECISIONS MS4, MS5; ARCHITECTURE §45.2), free: asks the living guild member [param member_id] to cast
-## [param skill] on the entity [param target_id] (0 for a self skill). Its next decision casts it, walks into reach or
-## waits out a cooldown (CompanionBrain's request step); a new request replaces the old one, its order stays. "" or the
-## reason (MemberSkills.request_reason: a skill it cannot use or pay for, a target it may not be asked to aim at, the
-## core's own refusal when nothing else stands in the way); emits party_changed.
-func request_cast(member_id: int, skill: SkillDef, target_id: int = 0) -> String:
-	var reason := _command_reason()
-	if not reason.is_empty():
-		return reason
-	var member := party.member_by_id(member_id) if party != null else null
-	var target: Entity = registry.get_entity(target_id) if target_id != 0 and registry != null else null
-	reason = MemberSkills.request_reason(self, member, skill, target)
-	if not reason.is_empty():
-		return reason
-	var self_cast := MemberSkills.kind_of(skill) == MemberSkills.KIND_SELF
-	party.orders.request_cast(member.id, skill, 0 if self_cast or target == null else target.id,
-			PartyOrders.NO_CELL if self_cast or target == null else target.cell)
-	party.mark_changed()
-	party.take_changed()
-	party_changed.emit()
-	return ""
-
-
-## Addition (MS5), free: drops the cast request of the member [param member_id] (0 = every member's). "" or a reason;
-## emits party_changed.
-func cancel_request(member_id: int) -> String:
-	var reason := _command_reason()
-	if not reason.is_empty():
-		return reason
-	if party == null:
-		return NO_MEMBER_REASON
-	for member: Entity in party.members:
-		if member_id == 0 or member.id == member_id:
-			party.orders.cancel_request(member.id)
-	party.mark_changed()
-	party.take_changed()
-	party_changed.emit()
-	return ""
-
-
-## Addition (DECISIONS ST9, ST12, ST21; ARCHITECTURE §29.4), free: the party starts ([param on] true) or stops
-## sneaking. "" or the reason: the run is over or a round is resolving, or, to start, Stealth.sneak_reason (no stealth
-## rules, a bout); stopping is never refused otherwise. A change logs "You start sneaking." or "You stop sneaking."
-## (message_logged, info) and emits sneak_changed; asking for the mode the party is in changes nothing.
-func set_sneaking(on: bool) -> String:
-	var reason := _command_reason()
-	if not reason.is_empty():
-		return reason
-	if stealth == null:
-		return Stealth.OFF_REASON if on else ""
-	if on:
-		reason = stealth.sneak_reason(self)
-		if not reason.is_empty():
-			return reason
-	if stealth.sneaking == on:
-		return ""
-	stealth.set_sneaking(on)
-	_log_free(Stealth.LINE_ON if on else Stealth.LINE_OFF, VisualEvent.TONE_INFO)
-	sneak_changed.emit(on)
-	return ""
-
-
-## Addition (DECISIONS ST9): true while the party sneaks.
-func is_sneaking() -> bool:
-	return stealth != null and stealth.sneaking
-
-
 ## Free: valid while the player stands on the exit door between rounds; records the pending request and emits
 ## leave_requested(info) (the dialog, DECISIONS S3). "" or a reason.
 func request_leave() -> String:
@@ -497,7 +343,6 @@ func confirm_leave() -> LeaveResult:
 		outcome.error = NOT_ON_EXIT_REASON
 		return outcome
 	PlayerBuilder.sync_to_profile(player, profile)
-	party.sync_to_profile(profile)
 	var leave_xp := _leave_xp_base()
 	_leave_pending = false
 	profile.gold += purse()
@@ -564,8 +409,6 @@ func dispose() -> void:
 		points.dispose()
 	if queries != null:
 		queries.dispose()
-	if party != null:
-		party.dispose()
 	player = null
 	current_floor = null
 	registry = null
@@ -588,11 +431,9 @@ func dispose() -> void:
 ## builds floor f+1, places the player at its spawn, grants descend_xp, records the new floor's SPAWN events and marks
 ## the batch floor_changed. The turn system calls it after the player's DescendAction.
 ##
-## In order: every other entity is despawned silently (the batch's floor_changed drops every view)
-## and the registry keeps only the player and the living guild members (DECISIONS GU22: the whole living party goes
-## down, however far away); the recorder marks the floor change; FloorBuilder builds the next floor (its SPAWN
-## events); the player arrives on its spawn (SPAWN), then each member on the free cell nearest it (PartyPlacement,
-## SPAWN), their orders back to Follow; "You go down to floor {f}: {biome}. (+15 XP)" with the
+## In order: every other entity is despawned silently (the batch's floor_changed drops every view) and the registry
+## keeps only the player; the recorder marks the floor change; FloorBuilder builds the next floor (its SPAWN events);
+## the player arrives on its spawn (SPAWN); "You go down to floor {f}: {biome}. (+15 XP)" with the
 ## XP actually granted; the field of view. HP and mana are not refilled (G6).
 func descend() -> void:
 	pending_descend = false
@@ -600,7 +441,6 @@ func descend() -> void:
 		return
 	var old_floor := current_floor
 	var travellers: Array[Entity] = [player]
-	travellers.append_array(party.living())
 	for e: Entity in registry.live():
 		if not travellers.has(e):
 			factory.despawn(e, true)
@@ -619,7 +459,6 @@ func descend() -> void:
 	current_floor = next_floor
 	next_floor.occupancy.move(player, next_floor.spawn)
 	recorder.emit(VisualEvent.spawn(player.id, player.cell))
-	_place_members(next_floor)
 	if tracker != null:
 		tracker.record_floor(floor_index)
 	var line := VisualEvent.log_line("", VisualEvent.TONE_INFO)
@@ -640,18 +479,16 @@ func can_descend() -> bool:
 ## Proposed: recomputes the floor's visible cells from the player's cell and adds them to the explored memory
 ## (§7.11) through DungeonFloor.apply_view, which also marks the entities standing there as seen (§16); the turn
 ## system calls it at the end of every round and RunSession after every floor build. The radius is rules.fov_radius
-## and [constant REVEAL_WALLS] applies. Changed (DECISIONS GU24, ARCHITECTURE §20.6): the view is the union of the
-## hero's and every living member's (PartyVision.compute); a solo run computes exactly the hero's.
+## and [constant REVEAL_WALLS] applies.
 func update_fov() -> void:
 	if current_floor == null or player == null:
 		return
-	current_floor.apply_view(PartyVision.compute(self))
+	var radius := game.rules.fov_radius if game != null and game.rules != null else GameRules.new().fov_radius
+	current_floor.apply_view(Fov.compute(current_floor, player.cell, radius, REVEAL_WALLS))
 	# DECISIONS EN18: the first sight of the floor's encounter logs its discovery line.
 	Encounters.note_seen(self, current_floor)
 	# Milestone 22 step 3 (DECISIONS LV15): the boss's first sight logs its line, which the HUD shows as its banner.
 	Bosses.note_seen(self, current_floor)
-	# DECISIONS FR9: a sneaking party spots the hidden traps within reach and in sight.
-	Traps.spot(self, current_floor)
 
 
 ## Proposed: ends the run as [param kind] (with [param cause_of_death] for a death): commits nothing, sets [member ended] and [member end_kind], emits run_ended and
@@ -697,25 +534,24 @@ func band(index: int = -1) -> Vector2i:
 	return FloorBands.band_of(self, floor_index if index < 0 else index)
 
 
-## Addition (step 2, LV12): the party level a random run's bands follow: the selection's (the hero's and the chosen
-## members' highest, RunSelection.party_level_of when the menu left it unset), else the hero's.
+## Addition (step 2, LV12): the level a random run's bands follow: the selection's (the hero's,
+## RunSelection.party_level_of when the menu left it unset), else the hero's.
 func band_level() -> int:
 	if selection != null and selection.party_level > 0:
 		return selection.party_level
 	return profile.level if profile != null else 1
 
 
-## Addition (step 2, DECISIONS LV11; ARCHITECTURE §41.4): the party's highest level now: the hero's and the members'
-## who came and still stand (MonsterLevels.party_level: the pet left out).
+## Addition (step 2, DECISIONS LV11; ARCHITECTURE §41.4): the hero's level now (MonsterLevels.party_level).
 func party_level() -> int:
 	return MonsterLevels.party_level(self)
 
 
 ## Addition (step 2, DECISIONS LV11; UI_DESIGN 34.3): what the descent dialog says about the next floor:
 ## [code]{floor: int (1-based), band: Vector2i, recommended: Vector2i, party: [{name, level, tone}], above: bool,
-## top_tone: int}[/code]. The party is the hero first, then the members who came and still stand, in slot order (the
-## pet left out), each level's tone that of the floor's top level against it (Enums.GapTone); [code]above[/code] is
-## true when the floor's top level is above the party's highest (the dialog always opens), [code]top_tone[/code] the
+## top_tone: int}[/code]. The party is the hero alone (BE phase A3), its level's tone that of
+## the floor's top level against it (Enums.GapTone); [code]above[/code] is true when the floor's top level is above
+## the hero's (the dialog always opens), [code]top_tone[/code] the
 ## top level's tone against the hero. Empty on the last floor, or without a band (no level rules).
 ## Addition (milestone 22 step 3, DECISIONS LV7, LV11, LV15; UI_DESIGN 34.3): [code]boss: int[/code], the next floor's
 ## boss's level (0 for none); on the boss's floor its level is the floor's top: the recommended levels run from the
@@ -734,10 +570,6 @@ func descent_info() -> Dictionary:
 		# The hero by its name (the profile's), not its class's ("Aria 24", UI_DESIGN 34.3).
 		var hero_name := profile.name if profile != null and not profile.name.is_empty() else player.display_name()
 		people.append(_descent_person(hero_name, MonsterLevels.hero_level(self), top, rules))
-	if party != null:
-		for member: Entity in party.living():
-			if member != null and not member.is_pet():
-				people.append(_descent_person(member.display_name(), member.level, top, rules))
 	var top_tone := Levels.tone(top.y - MonsterLevels.hero_level(self), rules) if rules != null \
 			else Enums.GapTone.EVEN
 	return {"floor": floor_index + 2, "band": next, "recommended": top, "party": people,
@@ -814,92 +646,6 @@ static func _descent_person(who: String, level: int, next: Vector2i, rules: Leve
 	return {"name": who, "level": level, "tone": tone}
 
 
-# Builds the members of selection.party (DECISIONS GU19, GU22): each known, not wounded record of the working copy, at
-# most GuildConfig.max_party of them, on the free cells nearest the hero in slot order. The payday already checked the
-# party (App.start_run); a member that cannot come here (unknown, wounded, no room) is skipped with a warning.
-func _build_party() -> void:
-	if selection == null or selection.party.is_empty() or game == null or game.guild == null or profile == null:
-		return
-	var records: Array[CompanionRecord] = []
-	for uid: String in selection.party:
-		var record := profile.companion(uid)
-		if record == null or record.is_wounded():
-			push_warning("RunSession: the member '%s' cannot come (unknown or wounded)" % uid)
-			continue
-		if records.size() >= maxi(0, game.guild.max_party):
-			push_warning("RunSession: the party is full; '%s' stays home" % uid)
-			continue
-		records.append(record)
-	var cells := PartyPlacement.arrival_cells(current_floor, player.cell, records.size())
-	for i: int in records.size():
-		if i >= cells.size():
-			push_warning("RunSession: no room for '%s' next to the hero" % records[i].uid)
-			break
-		var member := MemberBuilder.build(self, records[i], cells[i])
-		if member != null:
-			party.add(member, records[i])
-			_apply_default_behaviour(member, records[i])
-
-
-# A member's run starts with its record's default stance and order (GU21's phase-3 note): the stance as saved, and a
-# default Hold holding the cell it arrives on (Follow otherwise). Nothing before phase 3.
-func _apply_default_behaviour(member: Entity, record: CompanionRecord) -> void:
-	if game == null or game.guild == null or not game.guild.has_phase(3):
-		return
-	party.orders.set_stance(member.id, Enums.stance_from_key(StringName(str(record.behaviour.get("stance", "")))))
-	if Enums.order_from_key(StringName(str(record.behaviour.get("order", "")))) == Enums.CompanionOrder.HOLD:
-		party.orders.give(member.id, Enums.CompanionOrder.HOLD, 0, member.cell)
-
-
-# Places the living members on [param dfloor] around the player after a descent (GU22), each recorded as a SPAWN; a
-# member without room stays off the floor until the next one (never in practice: floors have room). Orders reset.
-func _place_members(dfloor: DungeonFloor) -> void:
-	var travellers := party.living()
-	party.orders.reset_orders()
-	if travellers.is_empty():
-		return
-	var cells := PartyPlacement.arrival_cells(dfloor, player.cell, travellers.size())
-	for i: int in travellers.size():
-		var member := travellers[i]
-		if i >= cells.size():
-			push_warning("RunSession.descend: no room for %s on floor %d" % [member.display_name(), floor_index + 1])
-			continue
-		dfloor.occupancy.move(member, cells[i])
-		recorder.emit(VisualEvent.spawn(member.id, member.cell))
-	party.mark_changed()
-
-
-# The living members an order or a stance for [param member_id] reaches (0 = every living member).
-func _order_takers(member_id: int) -> Array[Entity]:
-	var out: Array[Entity] = []
-	if party == null:
-		return out
-	for member: Entity in party.living():
-		if member_id == 0 or member.id == member_id:
-			out.append(member)
-	return out
-
-
-# Builds the pet of selection.pet (DECISIONS PE6, PE12, PE21): a known, not wounded pet of the working copy, on the
-# free cell nearest the hero after the members, last in the party. Never without pet rules; a pet
-# that cannot come here is skipped with a warning (the payday already checked it).
-func _build_pet() -> void:
-	if selection == null or selection.pet.is_empty() or Taming.rules_of(self) == null \
-			or profile == null:
-		return
-	var record := profile.pet(selection.pet)
-	if record == null or record.is_wounded():
-		push_warning("RunSession: the pet '%s' cannot come (unknown or wounded)" % selection.pet)
-		return
-	var cells := PartyPlacement.arrival_cells(current_floor, player.cell, 1)
-	if cells.is_empty():
-		push_warning("RunSession: no room for the pet '%s' next to the hero" % record.name)
-		return
-	var built := PetBuilder.build(self, record, cells[0])
-	if built != null:
-		party.add_pet(built, record)
-
-
 func _make_result(kind: Enums.RunEnd, cause_of_death: String) -> RunResult:
 	var summary := RunResult.new()
 	summary.end = kind
@@ -924,13 +670,8 @@ func _make_result(kind: Enums.RunEnd, cause_of_death: String) -> RunResult:
 	summary.purse = purse()
 	summary.treasury_before = _treasury_before
 	summary.treasury_after = profile.gold if profile != null else _treasury_before
-	if party != null:
-		summary.members = party.summary()
-		summary.pet = party.pet_summary(kind == Enums.RunEnd.LEFT_SAVED)
-	if selection != null:
-		summary.payroll = selection.payroll.duplicate()
 	summary.health_fraction = CompanionBrain.fraction_of(player) if player != null and player.is_alive() else 0.0
-	summary.encounters = Encounters.result_lines(encounter_log, kind == Enums.RunEnd.LEFT_SAVED, PackedStringArray())
+	summary.encounters = Encounters.result_lines(encounter_log)
 	return summary
 
 

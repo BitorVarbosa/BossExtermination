@@ -1,15 +1,15 @@
 class_name RaceDef
 extends Definition
-## A race (DECISIONS AT17; ARCHITECTURE §36.3): the bonuses a body brings to the hero or a guild member. The body names
-## it ([member BodyDef.race]), so nothing new is saved: the profile and the member records already store the body. Its
-## attributes, stats and resistances are added to the base values at every build (PlayerBuilder, MemberBuilder, through
-## HeroRules.add_race), so the Stats tab shows them as part of the base; its XP bonus multiplies the entity's own XP
-## after the run's multiplier (Experience, Party.grant_xp). Bodies stay cosmetic in their art.
+## A race (DECISIONS AT17; ARCHITECTURE §36.3): the bonuses a body brings to the hero. The body names it
+## ([member BodyDef.race]), so nothing new is saved: the profile already stores the body. Its attributes, stats and
+## resistances are added to the base values at every build (PlayerBuilder, through HeroRules.add_race), so the Stats
+## tab shows them as part of the base; its XP bonus multiplies the hero's own XP after the run's multiplier
+## (Experience). Bodies stay cosmetic in their art.
 
 ## Attribute bonuses (Strength, Dexterity, Intellect, Willpower, Vitality), added to their base values (a penalty is
 ## negative).
 @export var attributes: Array[StatEntry] = []
-## Other stat bonuses (Evasion as a fraction, Armour, Attack, Mana Regen, Health Regen, Sneak Damage...), added to their
+## Other stat bonuses (Evasion as a fraction, Armour, Attack, Mana Regen, Health Regen...), added to their
 ## base values.
 @export var stats: Array[StatEntry] = []
 ## Resistance bonuses (a fraction: 0.2 = 20 % less damage of that element), added to the base resistances.

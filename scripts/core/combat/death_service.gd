@@ -14,8 +14,7 @@ extends RefCounted
 ## victim's cell unless the stairs or the exit door stand there, merged with a pile already lying there (that pile is
 ## replaced, DESPAWN then SPAWN, so its view shows the new contents).
 ##
-## A guild member of the run (DECISIONS GU28) never dies like an enemy: it falls (a normal profile) or dies for good
-## (ironman), with no rewards; a kill by a member is counted for it (Party.note_kill) and pays as the hero's does.
+## BE phase A3 removed the guild members' and the pet's falls and their kill counts.
 
 var _run: RunSession
 
@@ -28,9 +27,6 @@ func _init(run: RunSession = null) -> void:
 ## Handles the lethal [param req] on [param victim]; idempotent (a victim that is no longer alive is ignored).
 func on_lethal(victim: Entity, req: DamageRequest) -> void:
 	if victim == null or not victim.is_alive():
-		return
-	if _run != null and _run.party != null and _run.party.is_member(victim):
-		_member_down(victim)
 		return
 	var is_player := CombatText.is_player(victim, _run)
 	# The player always stays as a corpse, whatever its kind says: a vanished player would leave the floor and the
@@ -53,49 +49,11 @@ func on_lethal(victim: Entity, req: DamageRequest) -> void:
 	elif victim.is_summon:
 		_emit(VisualEvent.log_line(CombatText.crumble_line(victim, _run), VisualEvent.TONE_COMBAT))
 	else:
-		if _run != null and _run.party != null and req != null and _run.registry != null:
-			_run.party.note_kill(_run.registry.find_any(req.attacker_id))
 		_reward(victim)
 	if leaves_corpse:
 		victim.life = Enums.LifeState.CORPSE
 	else:
 		_vanish(victim)
-
-
-# A guild member at 0 HP (DECISIONS GU28; ARCHITECTURE §20.6), no rewards either way. On a normal profile it falls:
-# its gear is written to its record (Party.on_member_down), DEATH without a corpse, "Brannoc falls and is carried
-# out.", and it leaves the floor. On an ironman profile it dies for good: DEATH with a corpse, "Brannoc dies.", its
-# equipment and belt drop as one pile on its cell (ItemPiles.drop), so the hero can still carry them out. The run's pet
-# (DECISIONS PE10) "runs home, hurt." or dies with nothing to drop.
-func _member_down(victim: Entity) -> void:
-	var died := _run.party.on_member_down(victim)
-	_emit(_death(victim, died))
-	if victim.conditions != null:
-		victim.conditions.clear(true)
-	if victim.passives != null:
-		victim.passives.clear()
-	if victim.hooks != null:
-		victim.hooks.clear()
-	var who := victim.display_name()
-	# DECISIONS PE10: the pet runs home hurt (no gear to write), or dies and drops nothing.
-	var is_pet := _run.party.is_pet(victim)
-	if not died:
-		_emit(VisualEvent.log_line(("%s runs home, hurt." if is_pet else "%s falls and is carried out.") % who,
-				VisualEvent.TONE_DANGER))
-		_vanish(victim)
-		return
-	_emit(VisualEvent.log_line("%s dies." % who, VisualEvent.TONE_DANGER))
-	var stacks: Array[ItemStack] = []
-	if victim.equipment != null:
-		for item: ItemDef in victim.equipment.clear():
-			stacks.append(ItemStack.new(item, 1))
-	if victim.inventory != null:
-		for stack: ItemStack in victim.inventory.stacks():
-			stacks.append(ItemStack.new(stack.def, stack.count))
-		victim.inventory.clear()
-	victim.life = Enums.LifeState.CORPSE
-	if not stacks.is_empty() and _run.current_floor != null and _run.factory != null:
-		ItemPiles.drop(_run, victim.cell, stacks, true)
 
 
 # XP (logged with the kill, then granted, so its level-ups follow the kill line), the kill count and the drop pile.

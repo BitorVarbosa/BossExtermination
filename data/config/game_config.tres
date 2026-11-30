@@ -27,11 +27,8 @@
 [ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="25_mjuqk"]
 [ext_resource type="Resource" path="res://data/stats/stat_maxmana.tres" id="26_pnnnp"]
 [ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="27_xmowr"]
-[ext_resource type="Resource" path="res://data/guild/guild_config.tres" id="28_guild"]
 [ext_resource type="Resource" path="res://data/market/market_rules.tres" id="29_market"]
 [ext_resource type="Resource" path="res://data/smith/smith_rules.tres" id="33_smith"]
-[ext_resource type="Resource" path="res://data/stealth/stealth_rules.tres" id="36_stealth"]
-[ext_resource type="Resource" path="res://data/pets/pets_rules.tres" id="38_pets"]
 [ext_resource type="Resource" path="res://data/encounters/encounters_rules.tres" id="39_encounters"]
 [ext_resource type="Resource" path="res://data/champions/champions_rules.tres" id="40_champions"]
 [ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="41_wil"]
@@ -43,7 +40,6 @@
 [ext_resource type="Resource" path="res://data/stats/stat_crit_damage.tres" id="47_cdmg"]
 [ext_resource type="Resource" path="res://data/stats/stat_mana_regen.tres" id="48_mreg"]
 [ext_resource type="Resource" path="res://data/stats/stat_hp_regen.tres" id="49_hreg"]
-[ext_resource type="Resource" path="res://data/stats/stat_sneak.tres" id="50_snk"]
 [ext_resource type="Resource" path="res://data/stats/stat_gold_find.tres" id="51_gold"]
 [ext_resource type="Script" path="res://scripts/core/heroes/race_def.gd" id="52_racedef"]
 [ext_resource type="Script" path="res://scripts/core/heroes/hero_class_def.gd" id="53_classdef"]
@@ -59,7 +55,6 @@
 [ext_resource type="Resource" path="res://data/heroes/class_cleric.tres" id="class_cleric"]
 [ext_resource type="Resource" path="res://data/heroes/class_warlock.tres" id="class_warlock"]
 [ext_resource type="Resource" path="res://data/heroes/class_adventurer.tres" id="class_adventurer"]
-[ext_resource type="Resource" path="res://data/traps/traps_rules.tres" id="traps_rules"]
 [ext_resource type="Resource" path="res://data/levels/levels_rules.tres" id="levels_rules"]
 [ext_resource type="Resource" path="res://data/levels/levels_bosses.tres" id="levels_bosses"]
 [ext_resource type="Resource" path="res://data/items/gear_rules.tres" id="gear_rules"]
@@ -93,17 +88,12 @@ stat_crit = ExtResource("46_crit")
 stat_crit_damage = ExtResource("47_cdmg")
 stat_mana_regen = ExtResource("48_mreg")
 stat_hp_regen = ExtResource("49_hreg")
-stat_sneak = ExtResource("50_snk")
 stat_gold_find = ExtResource("51_gold")
 element_physical = ExtResource("13_ogo5g")
-guild = ExtResource("28_guild")
 market = ExtResource("29_market")
 smith = ExtResource("33_smith")
-stealth = ExtResource("36_stealth")
-pets = ExtResource("38_pets")
 encounters = ExtResource("39_encounters")
 champions = ExtResource("40_champions")
-traps = ExtResource("traps_rules")
 levels = ExtResource("levels_rules")
 bosses = ExtResource("levels_bosses")
 gear = ExtResource("gear_rules")

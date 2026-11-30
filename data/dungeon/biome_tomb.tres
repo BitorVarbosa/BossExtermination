@@ -27,7 +27,6 @@ stairs_texture = ExtResource("3")
 decorations = Array[ExtResource("4")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15")])
 clutter = 0.1
 layout = 2
-traps = 4
 id = &"biome.tomb"
 display_name = "The Tomb"
 description = "The gilded sepulchres of a forgotten dynasty, sealed with its restless dead."

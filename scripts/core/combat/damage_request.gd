@@ -35,9 +35,6 @@ var source_skill: SkillDef
 var source_condition: ConditionDef
 ## Addition (DECISIONS SM7): the passive whose reaction this is (Thorns' damage back), for the log line; null otherwise.
 var source_passive: PassiveDef
-## Addition (DECISIONS FR11, FR12): the trap whose cut this is (a blade trap: no attacker), for the cause of death and
-## the death recap; null otherwise.
-var source_trap: TrapDef
 
 
 ## Proposed: a request of [param p_amount] [param p_element] damage from [param p_attacker_id] to

@@ -175,13 +175,21 @@ func test_every_cast_but_a_basic_attack_is_marked_for_the_replay() -> void:
 	var self_cast := _fx.last_batch().turn_events(0)[0]
 	assert_eq([self_cast.kind, self_cast.to, self_cast.tag, self_cast.target_id],
 		[Enums.VisualKind.CAST, hero.cell, &"skill.guard", 0], "a self cast aims at the caster")
-	var scroll := ItemStack.new(DB.item(&"item.scrollfireball"), 1)
-	hero.inventory.add_stack(scroll)
-	var use := UseItemAction.new(scroll.uid, CastPlan.at_entity(fireball, far))
+	hero.inventory.add_stack(ItemStack.new(DB.item(&"item.scrollfireball"), 1))
+	# BE phase A3: the stack the bag holds (the kit's scroll takes the new one in). With DD's sneak attack (×2) the first
+	# Fireball killed the Goblin, so this branch did not run there: its stale uid and its event order went unnoticed.
+	var use := UseItemAction.new(_fx.bag_stack(&"item.scrollfireball").uid, CastPlan.at_entity(fireball, far))
 	if far.is_alive():
 		assert_true(_fx.submit(use).accepted, use.validate(run, hero))
-		var item_cast := _fx.last_batch().turn_events(0)[0]
-		assert_eq([item_cast.kind, item_cast.int_value], [Enums.VisualKind.CAST, 1], "an item cast is marked")
+		# The item's use line comes first (UseItemAction), then its CAST.
+		var item_cast: VisualEvent = null
+		for ev: VisualEvent in _fx.last_batch().turn_events(0):
+			if ev.kind == Enums.VisualKind.CAST:
+				item_cast = ev
+				break
+		assert_not_null(item_cast, "the item cast records a CAST")
+		if item_cast != null:
+			assert_eq(item_cast.int_value, 1, "an item cast is marked")
 	assert_true(_fx.submit(run.queries.bump_action(near.cell)).accepted)
 	for ev: VisualEvent in _fx.last_batch().turn_events(0):
 		assert_ne(ev.kind, Enums.VisualKind.CAST, "a basic attack records no CAST")

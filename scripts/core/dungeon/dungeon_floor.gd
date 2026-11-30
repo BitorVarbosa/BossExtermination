@@ -44,9 +44,6 @@ var encounter: Encounter = null
 ## Addition (milestone 22 step 3, DECISIONS LV15; ARCHITECTURE §41.4): the floor's boss (its room, kept clear of the
 ## floor's other spawns: Spawner.is_reserved), or null for none (every floor but a weekend's floor 9).
 var boss: BossRoom = null
-## Addition (DECISIONS FR7 to FR12; ARCHITECTURE §37.4): the floor's traps still lying here (TrapRoll places them,
-## Traps fires and finds them); empty without trap rules.
-var traps: FloorTraps = FloorTraps.new()
 ## Who stands where.
 var occupancy: Occupancy = Occupancy.new()
 ## Player memory per cell: 1 = seen at least once.

@@ -96,8 +96,6 @@ func _push(ctx: EffectContext, dfloor: DungeonFloor, caster: Entity, victim: Ent
 		ev.tag = PUSHED_TAG
 		ev.target_id = caster.id
 		ctx.record(ev)
-		# DECISIONS FR10: a trap where it is knocked to fires.
-		Traps.step_on(ctx.run, victim)
 
 
 ## Proposed addition: the element of the collision damage: [member element], else [param game]'s physical element

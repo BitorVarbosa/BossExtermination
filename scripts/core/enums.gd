@@ -271,56 +271,6 @@ static func slot_name(slot: int) -> String:
 	return _SLOT_NAMES[slot]
 
 
-## Addition (DECISIONS GU21, ARCHITECTURE §20.2): a guild member's order. GO_TO and SCOUT come with phase 3. Saves and
-## the UI store the keys of [method order_key].
-enum CompanionOrder {
-	FOLLOW,
-	HOLD,
-	ATTACK,
-	REGROUP,
-	GO_TO,
-	SCOUT,
-}
-
-## Addition (DECISIONS GU21): which enemies a member fights. Phase 3; every member is DEFENSIVE until then.
-enum Stance {
-	DEFENSIVE,
-	AGGRESSIVE,
-	PASSIVE,
-}
-
-## The save keys of [enum CompanionOrder], indexed by its values.
-const _ORDER_KEYS: Array[StringName] = [&"follow", &"hold", &"attack", &"regroup", &"go_to", &"scout"]
-## The save keys of [enum Stance], indexed by its values.
-const _STANCE_KEYS: Array[StringName] = [&"defensive", &"aggressive", &"passive"]
-
-
-## Addition: the save key of a [enum CompanionOrder] value ([code]&"follow"[/code]...), [code]&""[/code] for none.
-static func order_key(order: int) -> StringName:
-	if order < 0 or order >= _ORDER_KEYS.size():
-		return &""
-	return _ORDER_KEYS[order]
-
-
-## Addition: the [enum CompanionOrder] value of [param key]; FOLLOW for an unknown key.
-static func order_from_key(key: StringName) -> int:
-	var index := _ORDER_KEYS.find(key)
-	return index if index >= 0 else CompanionOrder.FOLLOW
-
-
-## Addition: the save key of a [enum Stance] value, [code]&""[/code] for none.
-static func stance_key(stance: int) -> StringName:
-	if stance < 0 or stance >= _STANCE_KEYS.size():
-		return &""
-	return _STANCE_KEYS[stance]
-
-
-## Addition: the [enum Stance] value of [param key]; DEFENSIVE for an unknown key.
-static func stance_from_key(key: StringName) -> int:
-	var index := _STANCE_KEYS.find(key)
-	return index if index >= 0 else Stance.DEFENSIVE
-
-
 ## Addition (DECISIONS MK2, ARCHITECTURE §21.2): what an item is to the Market. The news moves a category's prices;
 ## NONE is never traded (gold). Saves and content store the ordinal; the UI reads [method category_name].
 enum ItemCategory {
@@ -359,16 +309,13 @@ static func category_name(category: int) -> String:
 	return _CATEGORY_NAMES[category]
 
 
-## Addition (DECISIONS EN3; ARCHITECTURE §32.2): the four encounters a floor can roll (append only).
+## Addition (DECISIONS EN3; ARCHITECTURE §32.2): the encounters a floor can roll. The values are DD's (0 was the
+## prisoner and 3 the blood altar, removed in BE phase A3): the content stores them.
 enum EncounterKind {
-	## A prisoner in chains: freed, they wait as a grateful applicant after a saved leave.
-	PRISONER,
 	## A wandering merchant: three wares for gold from the purse.
-	MERCHANT,
+	MERCHANT = 1,
 	## A cursed fountain: HP and mana in full, then Cursed.
-	FOUNTAIN,
-	## A blood altar: a Rare or Epic piece of gear for a share of the hero's max HP.
-	ALTAR,
+	FOUNTAIN = 2,
 }
 
 ## Addition (DECISIONS AT6; ARCHITECTURE §36.2): the attribute a skill's damage or healing scales with

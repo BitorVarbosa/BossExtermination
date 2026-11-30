@@ -7,22 +7,12 @@ extends Control
 ## The row is 224×13 at sidebar-local (8, 161). Chips are ConditionChip UiChips tinted with the content colour of their
 ## condition (ConditionDef.color, UI_DESIGN 9.2), 4 px apart; the "+N" chip lists the hidden conditions.
 ##
-## Stealth (UI_DESIGN 22.2): while the party sneaks (RunSession.is_sneaking), a SneakChip "SNEAK" comes first, with its
-## tooltip; the conditions fold into "+N" in the width it leaves.
+## BE phase A3 removed stealth's SNEAK chip (UI_DESIGN 22.2), which came first while the party sneaked.
 
 ## Proposed addition: The space between chips.
 const GAP := 4
 ## Proposed addition: The row's width (UI_DESIGN 3.3 S12).
 const ROW_WIDTH := 224
-## Addition (UI_DESIGN 22.2): the SNEAK chip's text.
-const SNEAK_TEXT := "Sneak"
-## Addition (UI_DESIGN 22.2): the SNEAK chip tooltip's four lines.
-const SNEAK_LINES: Array[String] = [
-	"Enemies that have not noticed you see you from half as far, and only on a second look.",
-	"You make no noise; attacks and chests still do.",
-	"A step right after a step takes two turns.",
-	"Your party sneaks with you and holds its fire.",
-]
 
 var _ctx: DungeonContext = null
 var _chips: Array[UiChip] = []
@@ -42,14 +32,10 @@ func bind(ctx: DungeonContext) -> void:
 	_ctx = ctx
 
 
-## Proposed: Shows [param instances] (application order; the row lists them newest first), after the SNEAK chip while
-## the party sneaks (UI_DESIGN 22.2). The same conditions with the same stacks and mode change nothing (a hovered chip
+## Proposed: Shows [param instances] (application order; the row lists them newest first). The same conditions with the same stacks and mode change nothing (a hovered chip
 ## keeps its tooltip across rounds).
 func set_conditions(instances: Array[ConditionInstance]) -> void:
 	var signature := PackedStringArray()
-	var sneaking := is_sneaking()
-	if sneaking:
-		signature.append("sneak")
 	for inst: ConditionInstance in instances:
 		if inst != null and inst.def != null:
 			signature.append("%d:%s:%d" % [inst.uid, inst.def.id, inst.stacks])
@@ -65,10 +51,6 @@ func set_conditions(instances: Array[ConditionInstance]) -> void:
 	_shown.clear()
 	_hidden.clear()
 	var room := ROW_WIDTH
-	if sneaking:
-		var sneak := UiChip.new(SNEAK_TEXT, &"SneakChip")
-		_place(sneak, null, _sneak_tip)
-		room -= int(sneak.size.x) + GAP
 	var newest_first: Array[ConditionInstance] = []
 	for i in range(instances.size() - 1, -1, -1):
 		var inst := instances[i]
@@ -116,32 +98,6 @@ func chip_width(text: String) -> int:
 	return ceili(width)
 
 
-## Addition (UI_DESIGN 22.2): true while the bound run's party sneaks.
-func is_sneaking() -> bool:
-	return _ctx != null and _ctx.run != null and _ctx.run.is_sneaking()
-
-
-## Addition (UI_DESIGN 22.2): the SNEAK chip, or null while the party walks.
-func sneak_chip() -> UiChip:
-	for chip: UiChip in _chips:
-		if chip.theme_type_variation == &"SneakChip":
-			return chip
-	return null
-
-
-## Addition (UI_DESIGN 22.2): the SNEAK chip's tooltip: "Sneaking" with the live key, the four rules, the footer.
-func sneak_tip() -> TooltipContent:
-	var key := UiFormat.action_text(&"toggle_sneak")
-	var content := TooltipContent.new().titled("Sneaking", UiPalette.SNEAK,
-			(key if not key.is_empty() else "Shift+S").to_upper()).section()
-	for line: String in SNEAK_LINES:
-		content.row(line)
-	content.with_footer("%s OR THE WAIT MENU: STOP" % (key if not key.is_empty() else "Shift+S").to_upper())
-	if _ctx != null:
-		content.placed(TooltipContent.Placement.SIDEBAR, HudTooltips.sidebar_frame(_ctx))
-	return content
-
-
 ## Proposed addition: The chip texts shown, in order ("+N" last), for tests and captures.
 func chip_texts() -> PackedStringArray:
 	var out := PackedStringArray()
@@ -175,10 +131,6 @@ func _place(chip: UiChip, inst: ConditionInstance, tip: Callable = Callable()) -
 		HudHover.attach(chip, _condition_tip.bind(inst))
 	else:
 		HudHover.attach(chip, _more_tip)
-
-
-func _sneak_tip() -> TooltipContent:
-	return sneak_tip()
 
 
 func _make_chip(text: String, tint: Color) -> UiChip:

@@ -20,8 +20,6 @@ const HINT_NO_DIAGONAL := "NO DIAGONAL"
 const HINT_NO_PATH := "NO PATH"
 const HINT_BLOCKED := "BLOCKED"
 const HINT_LOOK := "LOOK"
-## Proposed addition (UI_DESIGN 13.12): the chip over an adjacent guild member (a click swaps places, 1 turn).
-const HINT_SWAP := "SWAP"
 ## Addition (milestone 20 step 6): the chip of an adjacent attack that kills (the KILL cursor alternates with it).
 const HINT_KILL := "ATTACK · KILL"
 ## Addition (milestone 20 step 6; UI_DESIGN 32.7): the click ripple's length in seconds, its first and last radius in
@@ -202,8 +200,6 @@ func hint_for(cell: Vector2i) -> Dictionary:
 			return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_NO_DIAGONAL)
 		if queries.bump_hint(cell) == RunQueries.HINT_MOVE:
 			return _hint(result, CellOverlays.HOVER_MOVE, &"move", "")
-		if queries.bump_hint(cell) == RunQueries.HINT_SWAP:
-			return _hint(result, CellOverlays.HOVER_MOVE, &"move", HINT_SWAP)
 		return _hint(result, CellOverlays.HOVER_BLOCKED, &"blocked", HINT_BLOCKED)
 	var path := queries.travel_path(cell)
 	if path.is_empty():
@@ -226,7 +222,7 @@ func move_highlights() -> Dictionary:
 				kinds[c] = CellOverlays.MOVE_KIND_ATTACK
 			RunQueries.HINT_INTERACT:
 				kinds[c] = CellOverlays.MOVE_KIND_INTERACT
-			RunQueries.HINT_MOVE, RunQueries.HINT_SWAP:
+			RunQueries.HINT_MOVE:
 				kinds[c] = CellOverlays.MOVE_KIND_MOVE
 	for e: Entity in _ctx.queries.perceived_at(hero.cell):
 		if e.is_pile() or e.is_feature():

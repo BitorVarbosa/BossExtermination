@@ -49,8 +49,7 @@ const ELEMENT_PLATES := {
 ## borrowed enemy skills that need one, Mend Ally (holy), Blink (the translocations' magenta) and Venom Sting (poison:
 ## marked basic, it would otherwise wear steel).
 const PLATE_OF := {
-	&"skill.bless": &"holy", &"skill.heal": &"holy", &"skill.potionheal": &"holy", &"skill.purify": &"holy",
-	&"skill.sanctuary": &"holy", &"skill.vanish": &"shadow", &"skill.e.healally": &"holy", &"skill.e.blink": &"arcane",
+	&"skill.heal": &"holy", &"skill.potionheal": &"holy", &"skill.e.healally": &"holy", &"skill.e.blink": &"arcane",
 	&"skill.e.sting": &"poison",
 }
 

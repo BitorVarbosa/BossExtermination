@@ -44,7 +44,7 @@ $GL --headless --path "$P" --script res://tools/content/build_tables.gd -- --che
 - **Stat keys** (a stat in any stat cell: the items', the makes', the bands', the properties' and the conditions'):
   `attack`, `str`, `dex`, `int`, `maxhp`, `maxmana`, and milestone 17's (DECISIONS AT5, ARCHITECTURE §36.7) `wil`,
   `vit`, `spell` (Spell Power), `armour`, `evasion`, `crit` (Crit Chance), `critdmg` (Crit Damage), `manareg` (Mana
-  Regen), `hpreg` (Health Regen), `sneak` (Sneak Damage), `gold` (Gold Find); a full `stat.` id also works
+  Regen), `hpreg` (Health Regen), `gold` (Gold Find; BE phase A3 removed `sneak`, Sneak Damage); a full `stat.` id also works
   (`TablesContext.STAT_KEYS`). Percent stats are written as fractions (`evasion:0.03` is 3 %, `critdmg:0.2` adds 0.2
   to the crit multiplier); the regenerations are amounts per 10 turns (`hpreg:2`: 1 every 5 turns).
 
@@ -54,18 +54,18 @@ $GL --headless --path "$P" --script res://tools/content/build_tables.gd -- --che
 |---|---|---|
 | `elements.tsv` | `ElementDef` in `data/stats/` (Lightning, Holy) | 1 |
 | `conditions.tsv` | `ConditionDef` in `data/conditions/` | 1 |
-| `spells.tsv` | `SkillDef` in `data/skills/` | 1 (hero and members), 5 (enemies) |
+| `spells.tsv` | `SkillDef` in `data/skills/` | 1 (hero), 5 (enemies) |
 | `properties.tsv` | `PropertyDef` in `data/smith/props/` (joining the smith's rules) | 2 |
 | `items.tsv` (+ `slots.tsv`, `bands.tsv`, `makes.tsv`) | `ItemDef` in `data/items/`, a base's own passives in `data/passives/` | 3 (gear), 4 |
 | `enemies.tsv` (+ `families.tsv`) | `EntityTemplate`, `EntityKindDef`, `StatBlockDef` in `data/entities/` and `data/stats/`, the kinds' passives and behaviours | 5, 6 |
-| `named.tsv`, `pets.tsv` | `ChampionNameDef` in `data/champions/`, `PetSpeciesDef` in `data/pets/` (and the pet forms) | 6 |
+| `named.tsv` | `ChampionNameDef` in `data/champions/` (BE phase A3 removed `pets.tsv` with the pets) | 6 |
 | `biomes.tsv` | `BiomeDef` and `BiomeTiles` in `data/dungeon/`, the words' spawn tables | 7 |
 | `decorations.tsv` | the decoration props (step 7 slice 2) | 7 |
 
 They are built in dependency order: elements, then conditions, then spells (a spell deals an element and applies a
 condition), then properties (a brand deals an element or applies a condition), then items (a base grants skills, a
 launcher's shot among them, and passives), then enemies (a kind uses skills; its templates are declared before
-the spells, whose summons name them). Then the named forms and the pets (they name kinds), the biomes (step 7)
+the spells, whose summons name them). Then the named forms (they name kinds), the biomes (step 7)
 and last the pools that draw on the kinds (the spawn tables, the biomes' included, the Colosseum, the bestiary).
 
 ### elements.tsv
@@ -114,7 +114,7 @@ An amount is **per stack**, and a turn-decaying condition loses a stack a turn, 
 
 | Column | Meaning |
 |---|---|
-| `id` | `skill.<name>` (hero and members), `skill.e.<name>` (enemies) |
+| `id` | `skill.<name>` (hero), `skill.e.<name>` (enemies) |
 | `name` | display name |
 | `power` | `minor`, `standard`, `major` or `grand` (the proposal's §10.3: the test checks mana, cooldown and damage against the band), or empty for utility skills |
 | `circle` | milestone 22 step 5 (DECISIONS LV21): `1` to `4`, the circle learning it from a book or casting it from a wand needs (Intellect 8, 15, 25, 40; Willpower for Holy and healing spells; Strength or Dexterity for a technique); a rated spell's is its power's (minor 1 ... grand 4), a utility spell's its school's usual circle; required on every row with a school, `-` on an enemy's skill, a shot or an item's own cast. Its mana must lie in the circle's band: 3-4, 5-6, 7-9, 11-13 (a technique's 1-2, 2-3, 4, 6) |
@@ -131,7 +131,6 @@ An amount is **per stack**, and a turn-decaying condition loses a stack a turn, 
 | `color` | cast colour, or empty: the first damage element's colour, else the first condition's, else a heal's green |
 | `predicate` | empty (the faction rule), `ally`, `hostile`, `living`, `corpse` or `empty` |
 | `flags` | comma list: `basic` (a bump attack); `str`, `dex`, `int`, `wil` or `none`: the attribute the skill scales with (`SkillDef.scaling`, DECISIONS AT6; without one it is AUTO: a spell scales with Intellect, a heal with Willpower) |
-| `members` | the archetypes that learn it, `archetype.<name>@<level>` (comma-separated): a pool append (below) to the archetype's unlocks and its behaviour's `extra_spells` (CU20, CU38), in level order |
 | `effects` | the skill effects, below, in order |
 | `description` | flavour |
 
@@ -330,7 +329,7 @@ same skill; the port's own file is reused for the port's skill (Raise Dead, Mend
 `families.tsv`: `id` (the family word), `name`, `tiers` and `biomes` (the proposal's §6.2, read by step 6's tables),
 `corpse` (`yes`: its kinds leave a corpse unless a flag says otherwise) and `description`.
 
-### named.tsv and pets.tsv
+### named.tsv
 
 Step 6 (DECISIONS CU10, CU11, CU66). One row of `named.tsv` is a named form of champion, one of DCSS's uniques,
 written by `tables_named.gd` as `data/champions/named_<name>.tres` (`ChampionNameDef`, id `named.<name>`):
@@ -346,22 +345,6 @@ written by `tables_named.gd` as `data/champions/named_<name>.tres` (`ChampionNam
 A champion draws its form after everything else it draws (one `next_int` over its family's forms in the rules' order,
 CU10); its kind, stats, powers and hoard stay the champion's. The forms join `ChampionRules.named` with step 6's
 tables (slice 3), in table order.
-
-One row of `pets.tsv` is a pet species, written by `tables_pets.gd` as the species `data/pets/pet_<name>.tres`
-(`PetSpeciesDef`, id `pet.<name>`) and its pet form `data/entities/petform_<name>.tres` (`EntityTemplate`, id
-`petform.<name>`): a PLAYER-faction copy of the animal on the animal's own drawing, with its stat block, its basic
-attack and its born passives, kind `kind.pet`, no behaviour (PE3).
-
-| Column | Meaning |
-|---|---|
-| `id` | `pet.<name>` |
-| `name` | the species' and the pet form's name |
-| `tamed_from` | the enemy template it is tamed from (a tier 1 or 2 animal) |
-| `hp_per_level`, `attack_per_level` | what a level after the first adds (PE9) |
-| `blurb` | the Pets tab's one-line read |
-| `description` | the species' description |
-
-The species join `PetRules.species` after the port's three, in table order (CU17).
 
 ### biomes.tsv
 
@@ -387,7 +370,6 @@ hand-owned: their words are not rows here.
 | `dungeon`, `rooms` | the weight in the dungeon run's default biomes and room biomes (`dungeon.basicruins`), empty = not there (BE phase A2 removed the `abyss`, `abyss_rooms` and `min_floor` columns with the Abyss) |
 | `clutter` | the share of a room's cells that hold a decoration (`BiomeDef.clutter`, DECISIONS FR2: Bare 0.02, Sparse 0.06, Furnished 0.10, Dense 0.15, Overgrown 0.22), empty = none |
 | `layout` | how a room's decorations stand (`BiomeDef.layout`, FR3): `scatter` (empty), `clumps` or `colonnade` (needs a decoration that blocks sight) |
-| `traps` | how many traps a 40 × 40 floor whose default biome it is takes (`BiomeDef.traps`, DECISIONS FR7: 2 in the natural biomes, 3 in the other built ones, 4 in the Vaults, the Tomb, the Labyrinth, Dis and Zot; a smaller floor scales it by its area, rounded up), empty = none |
 | `description` | flavour |
 
 A row may join no list (a boss theme's biome). The window check (CU6) covers a word's table where its rows are
@@ -401,7 +383,8 @@ Step 7 slice 2 (DECISIONS CU31, CU69). One row is a decoration prop, written by 
 NEUTRAL, blocks movement, never moves, is never pushed, has no stats, loot, XP or interaction: it stands in the way
 and is never a target. The floor builder places them last of all on `dressing:<f>` (`Dressing`): each room but the
 entrance takes its area × its biome's `clutter` share (× 0.5 to 1.5), laid out by the biome's `layout` (DECISIONS FR2
-to FR4). The port's three biomes set `clutter`, `layout` and `traps` in their own files.
+to FR4). The port's three biomes set `clutter` and `layout` in their own files (BE phase A3 removed the `traps` column with
+the traps).
 
 | Column | Meaning |
 |---|---|
@@ -414,7 +397,7 @@ to FR4). The port's three biomes set `clutter`, `layout` and `traps` in their ow
 
 ## Pools
 
-A row may join a pool kept in a hand-owned file (a spawn table, a loot pool, an archetype's unlocks...). The
+A row may join a pool kept in a hand-owned file (a spawn table, a loot pool...). The
 generator appends its entry after the entries there, in table order, and never reorders or removes one (CU17); the
 check mode reports a pool that lacks an entry. Each step's columns for its pools are listed with its table.
 
@@ -430,15 +413,14 @@ The Library's items book reads the two chests' pools, so it needs no append of i
 appended to is rewritten in the writer's format (its ids renumbered); hand edits to it stay (the hoard's
 `loot_weights` is one).
 
-The pools of `enemies.tsv`, `named.tsv` and `pets.tsv` (step 6, DECISIONS CU7, CU10 to CU12, CU17, CU67;
-`tables_spawns.gd` and `tables_pets.gd`), joined by every row, no column needed:
+The pools of `enemies.tsv` and `named.tsv` (step 6, DECISIONS CU7, CU10 to CU12, CU17, CU67; `tables_spawns.gd`),
+joined by every row, no column needed:
 
 | Pool | File | Which rows |
 |---|---|---|
 | a biome's spawn table | `data/dungeon/spawns_<biome>.tres` (`tables_spawns.gd`'s `BIOME_TABLES`: ruins, catacombs, mire appended to; step 7's words written whole, `biomes.tsv`) | every kind whose family lists the biome in `families.tsv` |
 | the spawn table's weights | the same files | every entry, the port's included: its tier's share (T1 35, T2 45, T3 13, T4 5, T5 1.5, T6 0.5) over the table's kinds of its tier |
 | the champions' named forms | `data/champions/champions_rules.tres` | every row of `named.tsv` |
-| the pets' species | `data/pets/pets_rules.tres` | every row of `pets.tsv` |
 
 The generator refuses a biome table that leaves a window of the caps empty (CU6): each dungeon floor's (0 to its
 cap, four floors).

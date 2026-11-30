@@ -36,7 +36,7 @@ extends Node
 ## Addition (milestone 20 step 4; DECISIONS JU10, JU11; ARCHITECTURE §39.5): particles. As each visual lands the replay
 ## throws its burst (ReplayBursts: a hit's sparks, blood or bone by the victim's body or the spell's element, a cast's
 ## and an area's element, a vanishing death's family burst as its dissolve starts, a corpse's dust, a chest's sparkles,
-## a heal's pluses, a level-up's pillar, a fired trap's), only where the player sees it and never at the Instant speed
+## a heal's pluses, a level-up's pillar), only where the player sees it and never at the Instant speed
 ## or in a skip; and the hero's pickups and the XP popups fly to the HUD (ReplayStage.fly): flight_started and
 ## flight_landed tell the HUD when to hold and show their values, which the simulation already holds.
 ##
@@ -1180,24 +1180,6 @@ func _popup(p: _Playback, ev: VisualEvent, cell: Vector2i) -> void:
 				return
 			style = FloatingText.STYLE_ALERT
 			color = UiPalette.WARNING
-		EnemyBrain.SUSPICION_TAG:
-			# UI_DESIGN 22.6: the "?" of suspicion, an alert in the suspicion colour.
-			if not p.seen.get(id, false):
-				return
-			style = FloatingText.STYLE_ALERT
-			color = UiPalette.SUSPICIOUS
-		Stealth.SNEAK_TAG:
-			# UI_DESIGN 22.6: "Sneak attack" over the victim, an alert in the sneak colour, before its number.
-			style = FloatingText.STYLE_ALERT
-			color = UiPalette.SNEAK
-		Traps.FOUND_TAG:
-			# UI_DESIGN 30.1: a found trap's small "!" over its cell, in the sneak colour (the find is stealth's).
-			style = FloatingText.STYLE_ALERT
-			color = UiPalette.SNEAK
-		Traps.FIRED_TAG:
-			# UI_DESIGN 30.1: the trap's name over its victim in the warning colour, before the effect's own popups.
-			label = label.to_upper()
-			color = UiPalette.WARNING
 		CombatText.POPUP_TAG:
 			if p.number_hidden.get(id, false):
 				return
@@ -1213,7 +1195,7 @@ func _popup(p: _Playback, ev: VisualEvent, cell: Vector2i) -> void:
 	p.number_hidden.erase(id)
 	var at := cell if cell != ReplayStage.NO_CELL else ev.to
 	_stage.text(style, label, at, color, id)
-	# Milestone 20 step 4 (UI_DESIGN 32.5, 32.6): a fired trap's or a condition's burst; the XP flies to the XP bar.
+	# Milestone 20 step 4 (UI_DESIGN 32.5, 32.6): a condition's burst; the XP flies to the XP bar.
 	_burst(ReplayBursts.popup_burst(ev), at)
 	if ev.tag == CombatText.POPUP_XP:
 		var xp := ReplayBursts.xp_of(ev)
@@ -1323,9 +1305,9 @@ func _sees(p: _Playback, id: int) -> bool:
 	return id == _hero_id() or p.seen.get(id, false)
 
 
-# Whether entity [param id] is the hero, a guild member or the run's pet.
+# Whether entity [param id] is the hero (BE phase A3: DD's party, the hero, its guild members and its pet).
 func _in_party(id: int) -> bool:
-	return id != 0 and (id == _hero_id() or _is_party(id))
+	return id != 0 and id == _hero_id()
 
 
 # A hold of [param seconds] starts after this frame (the longest, never the sum, when one is still to come).
@@ -1629,7 +1611,7 @@ func _facts(ev: VisualEvent) -> ReplayCues.Facts:
 	var id := ev.entity_id
 	# A LEVEL_UP without an entity is the hero's (VisualEvent.level_up's default, as the HUD reads it).
 	f.hero = (id != 0 and id == _hero_id()) or (id == 0 and ev.kind == Enums.VisualKind.LEVEL_UP)
-	f.party = f.hero or _is_party(id)
+	f.party = f.hero
 	match ev.kind:
 		Enums.VisualKind.MOVE:
 			if f.hero:
@@ -1739,12 +1721,6 @@ func _interact_of(id: int) -> int:
 	if e == null:
 		return Enums.InteractKind.NONE
 	return e.interact
-
-
-# Whether entity [param id] is a guild member or the run's pet.
-func _is_party(id: int) -> bool:
-	var e := _entity(id)
-	return e != null and _run.party != null and _run.party.is_member(e)
 
 
 # Marks [param ev] played and emits every event whose turn has come, in recorded order.

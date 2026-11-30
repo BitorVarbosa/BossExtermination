@@ -30,7 +30,6 @@ const STATS := {
 	&"stat.crit_damage": "crit_damage",
 	&"stat.mana_regen": "mana_regen",
 	&"stat.hp_regen": "hp_regen",
-	&"stat.sneak": "sneak",
 	&"stat.gold_find": "gold_find",
 }
 ## The icon of each damage element, by ElementDef id.
@@ -51,7 +50,7 @@ const KEY_STATS := {
 	&"vitality": &"stat.vit", &"max_health": &"stat.maxhp", &"max_mana": &"stat.maxmana",
 	&"mana_regen": &"stat.mana_regen", &"hp_regen": &"stat.hp_regen", &"armour": &"stat.armour",
 	&"evasion": &"stat.evasion", &"attack": &"stat.attack", &"spell_power": &"stat.spell_power",
-	&"basic_hit": &"stat.attack", &"crit": &"stat.crit", &"crit_damage": &"stat.crit_damage", &"sneak": &"stat.sneak",
+	&"basic_hit": &"stat.attack", &"crit": &"stat.crit", &"crit_damage": &"stat.crit_damage",
 	&"gold_find": &"stat.gold_find",
 }
 ## Addition (DECISIONS UL3 as amended): the stat each word names in a line ("Requires Intellect 15", "Max Health 49"),
@@ -59,7 +58,7 @@ const KEY_STATS := {
 const WORD_STATS := [
 	["Max Health", &"stat.maxhp"], ["Max Mana", &"stat.maxmana"], ["Spell Power", &"stat.spell_power"],
 	["Crit Chance", &"stat.crit"], ["Crit Damage", &"stat.crit_damage"], ["Mana Regen", &"stat.mana_regen"],
-	["Health Regen", &"stat.hp_regen"], ["Sneak Damage", &"stat.sneak"], ["Gold Find", &"stat.gold_find"],
+	["Health Regen", &"stat.hp_regen"], ["Gold Find", &"stat.gold_find"],
 	["Strength", &"stat.str"], ["Dexterity", &"stat.dex"], ["Intellect", &"stat.int"], ["Willpower", &"stat.wil"],
 	["Vitality", &"stat.vit"], ["Attack", &"stat.attack"], ["Armour", &"stat.armour"], ["Evasion", &"stat.evasion"],
 	["Health", &"stat.maxhp"], ["Mana", &"stat.maxmana"],

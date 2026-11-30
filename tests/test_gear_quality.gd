@@ -217,22 +217,8 @@ func test_every_place_that_equips_refuses_and_changes_nothing() -> void:
 	assert_eq(JSON.stringify(hero.inventory.to_records()), bag_before, "the bag is unchanged")
 	assert_eq(JSON.stringify(hero.equipment.to_records()), worn_before, "the equipment is unchanged")
 	assert_eq(str(ItemUse.classify(run, hero, stack).get("reason", "")), "Requires level 10.", "the default action too")
-	# The guild's equip command (between runs) names the member.
-	var profile := PlayerProfile.create("Bo", "", false, "")
-	profile.bag.clear()
-	var record := {"slot": 2, "item": "it.longsword", "count": 1}
-	record.merge(ItemForge.record_keys(fine))
-	profile.bag.append(record)
-	var guardian := CompanionKit.new_record(DB.config.guild.archetype("archetype.guardian"), null, null,
-		"body.human_m", "Brannoc", 5, "m1")
-	profile.companions.append(guardian)
-	var gear_before := JSON.stringify(guardian.equipment)
-	var outcome := RosterOps.equip_from(profile, [], "m1", RosterOps.SOURCE_BAG, 2, DB.get_def, DB.config.limits, -1,
-		3, DB.config)
-	assert_eq(outcome["reason"], "Brannoc requires level 10.")
-	assert_eq(JSON.stringify(guardian.equipment), gear_before, "the member's gear is unchanged")
-	assert_eq(profile.bag.size(), 1, "the bag is unchanged")
-	assert_eq(EquipAction.member_need("Brannoc", "Requires Strength 27."), "Brannoc requires Strength 27.")
+	# BE phase A3: DD's guild equip command (between runs) went with the guild; a named wearer's refusal stays.
+	assert_eq(ItemTooltips.named_need("Brannoc", "Requires Strength 27."), "Brannoc requires Strength 27.")
 
 
 func test_a_worn_item_below_its_need_stays_worn() -> void:

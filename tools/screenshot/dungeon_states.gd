@@ -33,8 +33,6 @@ func registry() -> Array[Dictionary]:
 		{"id": "run_hotbar_hover", "about": "The pointer over the Fireball hotbar slot: tooltip, caption, range preview",
 				"method": "s_run_hotbar_hover"},
 		{"id": "run_danger_map", "about": "The danger map (f) with two Goblins near the hero", "method": "s_run_danger_map"},
-		{"id": "run_sneak", "about": "Sneaking (Shift+S): the SNEAK chip, the faded hero, a suspicious Goblin (z?)",
-				"method": "s_run_sneak"},
 		{"id": "run_travel_path", "about": "A far cell hovered: the travel path preview and the TRAVEL hint chip",
 				"method": "s_run_travel_path"},
 		{"id": "run_cell_menu", "about": "The cell context menu of a Goblin's cell (right click)",
@@ -112,17 +110,6 @@ func registry() -> Array[Dictionary]:
 		{"id": "rooms_overgrown", "about": "The Verdant Grove's fullest room: the Overgrown tier, 22 %, clumps "
 				+ "(FR2, FR3)",
 				"method": "s_rooms_overgrown"},
-		{"id": "traps_found", "about": "A sneaking hero two cells from a trap it just spotted, drawn on the floor (FR9, "
-				+ "UI_DESIGN 30.1)",
-				"method": "s_traps_found"},
-		{"id": "traps_fog", "about": "The found trap remembered in the fog, dimmed, its warning dot on the minimap "
-				+ "(UI_DESIGN 30.1, 30.2)",
-				"method": "s_traps_fog"},
-		{"id": "traps_hover", "about": "The hover over a found trap: its name, its effect, who sets it off (UI_DESIGN "
-				+ "30.2)",
-				"method": "s_traps_hover"},
-		{"id": "traps_kinds", "about": "The five kinds found in a row: blade, net, dart, teleport, alarm (FR11)",
-				"method": "s_traps_kinds"},
 	]
 
 
@@ -164,29 +151,6 @@ func s_run_hover_enemy(s: ShotSession) -> String:
 	if d.ctx.hints.zone_entity_id() != goblin.id:
 		s.note("the hovered Goblin's threat zone is not drawn (CursorHints.zone_entity_id = %d)"
 				% d.ctx.hints.zone_entity_id())
-	await ShotUtil.frames(s.tree, 3)
-	return ""
-
-
-## Sneaking (Shift+S) with a Goblin four or five cells away, one round later (UI_DESIGN 22.2, 22.4): the SNEAK chip,
-## the hero drawn faded, and the Goblin suspicious ("z?") when it glimpsed the hero.
-func s_run_sneak(s: ShotSession) -> String:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return s.failure
-	var cells := d.free_cells(4, 5)
-	if cells.is_empty():
-		return "no free cell 4-5 cells from the hero"
-	var goblin := await d.spawn(GOBLIN, cells[cells.size() - 1])
-	await ShotUtil.press_action(s.tree, &"toggle_sneak")
-	if not d.run.is_sneaking():
-		return "Shift+S did not start sneaking"
-	await ShotUtil.press_action(s.tree, &"wait")
-	await d.wait_idle()
-	if goblin == null or not goblin.is_alive():
-		return "the Goblin is gone"
-	if not goblin.brain.is_suspicious():
-		s.note("the Goblin is not suspicious (noticed: %s)" % goblin.brain.noticed)
 	await ShotUtil.frames(s.tree, 3)
 	return ""
 
@@ -582,94 +546,6 @@ func s_rooms_overgrown(s: ShotSession) -> String:
 	return await _fullest_room(s, 4, &"biome.grove")
 
 
-## A trap of the floor spotted by the rules (FR9): the hero, sneaking, moved to a free cell two cells from it in sight.
-func s_traps_found(s: ShotSession) -> String:
-	var spotted := await _spot_trap(s)
-	return String(spotted.get("failure", ""))
-
-
-## The same trap left behind: the hero moved out of its sight but within the screen, so it shows dimmed in the fog.
-func s_traps_fog(s: ShotSession) -> String:
-	var spotted := await _spot_trap(s)
-	if spotted.has("failure"):
-		return String(spotted["failure"])
-	var d: ShotDungeon = spotted["d"]
-	var trap: Trap = spotted["trap"]
-	var dfloor := d.run.current_floor
-	for y in range(trap.cell.y - 5, trap.cell.y + 6):
-		for x in range(trap.cell.x - 8, trap.cell.x + 9):
-			var c := Vector2i(x, y)
-			if Dir8.chebyshev(c, trap.cell) < 4 or not dfloor.is_free(c) or dfloor.traps.has_cell(c) \
-					or LineOfSight.visible(dfloor, c, trap.cell):
-				continue
-			await d.teleport(c)
-			if not dfloor.is_visible(trap.cell):
-				s.note("the trap at %s, the hero at %s" % [trap.cell, c])
-				return ""
-	return "no cell near the trap out of its sight"
-
-
-## The hover over the found trap (its tooltip at once).
-func s_traps_hover(s: ShotSession) -> String:
-	var spotted := await _spot_trap(s)
-	if spotted.has("failure"):
-		return String(spotted["failure"])
-	var d: ShotDungeon = spotted["d"]
-	var trap: Trap = spotted["trap"]
-	s.set_setting(Settings.TOOLTIP_DELAY, 0.0)
-	await d.hover(trap.cell)
-	if not await ShotUtil.until(s.tree, func() -> bool: return Overlay.tooltips().is_showing(), 1.0):
-		return "no tooltip over the found trap"
-	await ShotUtil.frames(s.tree, 3)
-	return ""
-
-
-## The five kinds laid in a row near the hero and found (setup outside the rules: TrapRoll.put, Traps.find).
-func s_traps_kinds(s: ShotSession) -> String:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return s.failure
-	var offsets: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)]
-	var first := d.find_pattern(offsets, 2, 4)
-	if first == DungeonView.NO_CELL:
-		return "no row of five free cells near the hero"
-	var dfloor := d.run.current_floor
-	var rules := DB.config.traps
-	for i in rules.kinds.size():
-		var trap := TrapRoll.put(d.run, dfloor, rules.kinds[i], first + Vector2i(i, 0))
-		if trap == null:
-			return "no trap laid at %s" % (first + Vector2i(i, 0))
-		Traps.find(d.run, dfloor, trap)
-	d.run.update_fov()
-	await d.flush()
-	await ShotUtil.frames(s.tree, 3)
-	return ""
-
-
-# Starts the shots' run, finds a hidden trap of its first floor with a free cell two cells from it in its sight, and
-# moves the sneaking hero there (setup outside the rules), so the field of view's spotting finds it (FR9). Returns
-# {"d": the dungeon, "trap": the trap} or {"failure": why}.
-func _spot_trap(s: ShotSession) -> Dictionary:
-	var d := await _ready_dungeon(s)
-	if d == null:
-		return {"failure": s.failure}
-	var dfloor := d.run.current_floor
-	for trap: Trap in dfloor.traps.hidden():
-		for y in range(trap.cell.y - 2, trap.cell.y + 3):
-			for x in range(trap.cell.x - 2, trap.cell.x + 3):
-				var c := Vector2i(x, y)
-				if Dir8.chebyshev(c, trap.cell) != 2 or not dfloor.is_free(c) or dfloor.traps.has_cell(c) \
-						or not LineOfSight.visible(dfloor, c, trap.cell):
-					continue
-				d.run.set_sneaking(true)
-				await d.teleport(c)
-				if not trap.found:
-					return {"failure": "the sneaking hero at %s did not spot the trap at %s" % [c, trap.cell]}
-				s.note("%s at %s, the hero at %s" % [trap.def.id, trap.cell, c])
-				return {"d": d, "trap": trap}
-	return {"failure": "no hidden trap with a free cell two cells from it in sight"}
-
-
 # Starts the random run of [param run_seed] (its first floor's default biome must be [param biome_id]) and moves the
 # hero (setup outside the rules) to the free cell nearest the centre of the room of that biome holding the most
 # decorations (never room 0), so the room shows whole around the hero.
@@ -853,7 +729,7 @@ func s_run_stats_tooltip(s: ShotSession) -> String:
 
 
 ## Milestone 17 (UI_DESIGN 29.1, 29.6): the Stats tab with every row filled: the hero gets Armour, Evasion, Crit
-## Chance, Crit Damage, Spell Power, Health Regen, Sneak Damage, Gold Find, a Poison resistance and a Holy weakness (as
+## Chance, Crit Damage, Spell Power, Health Regen, Gold Find, a Poison resistance and a Holy weakness (as
 ## gear and races will give them), is Guarded, has two points to spend and plans one on Strength (Right on the first
 ## row).
 func s_stats_tab_five(s: ShotSession) -> String:
@@ -865,7 +741,7 @@ func s_stats_tab_five(s: ShotSession) -> String:
 	var game := ctx.run.game
 	for pair: Array in [[game.stat_armour, 3.0], [game.stat_evasion, 0.08], [game.stat_crit, 0.04],
 			[game.stat_crit_damage, 0.5], [game.stat_spell_power, 2.0], [game.stat_hp_regen, 2.0],
-			[game.stat_sneak, 0.25], [game.stat_gold_find, 0.1]]:
+			[game.stat_gold_find, 0.1]]:
 		hero.stats.stat(pair[0] as StatDef).add_modifier(StatModifier.new(float(pair[1])))
 	hero.stats.resistance_stat(DB.get_def(&"element.poison") as ElementDef).add_modifier(StatModifier.new(0.2))
 	hero.stats.resistance_stat(DB.get_def(&"element.holy") as ElementDef).add_modifier(StatModifier.new(-0.1))

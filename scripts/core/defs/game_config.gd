@@ -52,8 +52,6 @@ extends Resource
 @export var stat_mana_regen: StatDef
 ## Addition (AT5, AT11): Health Regen, health regained per 10 turns.
 @export var stat_hp_regen: StatDef
-## Addition (AT5, AT12): Sneak Damage, added to the sneak attack's factor.
-@export var stat_sneak: StatDef
 ## Addition (AT5, AT13): Gold Find, the hero's bonus on found gold.
 @export var stat_gold_find: StatDef
 ## The physical element (Slashing): basic attacks and push collisions.
@@ -67,31 +65,19 @@ extends Resource
 ## Addition (DECISIONS AT19): the class a profile's empty or unknown class id reads as: the Adventurer, today's kit,
 ## never offered at creation. Null only in a test's small config (StartingKit then grants the loadout's lists).
 @export var default_class: HeroClassDef
-## Addition (DECISIONS GU, ARCHITECTURE §20.3): the guild's content and numbers; null = no guild (the menus hide it
-## and every run is solo).
-@export var guild: GuildConfig
 ## Addition (DECISIONS MK, ARCHITECTURE §21.3): the Market's rules, supplies and news; null = no Market (the menus
 ## hide it).
 @export var market: MarketRules
 ## Addition (DECISIONS SM20, ARCHITECTURE §26.2): the item properties' and the smith's rules; null = no property rolls
 ## and no smith (saved properties still load through the id resolver).
 @export var smith: SmithRules
-## Addition (DECISIONS ST, ARCHITECTURE §29.2): stealth's numbers (noise, the sneaking sight range, suspicion, the
-## sneak attack); null = no stealth (G26 as before: hearing for everyone, no sneaking, no sneak attack, ST21).
-@export var stealth: StealthRules
-## Addition (DECISIONS PE, ARCHITECTURE §31.2): the pets' kinds and numbers (who can be tamed, how many are kept, the
-## XP share and the level cap, the foods, the names); null = no pets (PE16).
-@export var pets: PetRules
 ## Addition (DECISIONS EN, ARCHITECTURE §32.3): the encounters' kinds and numbers (how often a floor rolls one, the
-## merchant's and the altar's prices, the curse, the freed prisoner's trait); null = no encounters (EN17).
+## merchant's prices, the fountain's curse; BE phase A3 removed the prisoner and the altar); null = no encounters
+## (EN17).
 @export var encounters: EncounterRules
 ## Addition (DECISIONS CH, ARCHITECTURE §33.3): the champion rooms' numbers (how often a floor rolls one, the room
 ## sizes, the champions' pool, strength and powers, the hoard, the door); null = no champion rooms (CH16).
 @export var champions: ChampionRules
-## Addition (DECISIONS FR7 to FR12, ARCHITECTURE §37.2): the traps' kinds and numbers (how near a sneaking party spots
-## one, how far from the spawn one lies, the area a biome's count is given for); null = no traps (every floor as
-## without them).
-@export var traps: TrapRules
 ## Addition (DECISIONS LV1 to LV6; ARCHITECTURE §41.3): the monster levels' numbers (the ranks, the budget against the
 ## reference hero, the level gap, XP and gold by level); null = no levels (a test's small config: the kinds' own
 ## stats, XP and gold, and no gap).

@@ -34,7 +34,6 @@ exit_texture = ExtResource("4")
 decorations = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21")])
 clutter = 0.1
 layout = 2
-traps = 3
 id = &"biome.elf"
 display_name = "The Elven Halls"
 description = "Pale halls laid with green mosaics, where the deep elves practise their arts."

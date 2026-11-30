@@ -53,18 +53,7 @@ var _table: Dictionary = {
 	&"slot_split": [[KEY_SLASH]],
 	&"list_sort": [[KEY_S, "shift"]],
 	&"fullscreen": [[KEY_F11], [KEY_ENTER, "alt"]],
-	# The party (roadmap milestone 1, slice 5; UI_DESIGN 13.12).
-	&"orders": [[KEY_O]],
-	&"member_1": [[KEY_F3]],
-	&"member_2": [[KEY_F4]],
-	&"member_3": [[KEY_F5]],
-	&"prev_member": [[KEY_BRACKETLEFT]],
-	&"next_member": [[KEY_BRACKETRIGHT]],
-	&"wait_party": [[KEY_Z]],
-	# Stealth (roadmap milestone 10, slice 3; UI_DESIGN 22.7).
-	&"toggle_sneak": [[KEY_S, "shift"]],
-	# Pets (roadmap milestone 12, slice 4; UI_DESIGN 24.6).
-	&"tame": [[KEY_T, "shift"]],
+	# BE phase A3 removed the party's keys (orders, members, wait for the party), Sneak and Tame.
 	# Godot's own action, overridden without Space (UI_DESIGN 2.2).
 	&"ui_accept": [[KEY_ENTER], [KEY_KP_ENTER]],
 }

@@ -49,7 +49,7 @@ static func damage_factor_for(level: int, rank: int, tier_hit: float, rules: Lev
 ## The factor of the level gap on a hit by a level-[param attacker_level] side on a level-[param victim_level] one
 ## (LV4): 1 within [member LevelRules.gap_free] levels; beyond it, [member LevelRules.gap_percent] % a level against a
 ## higher victim (less) or a lower one (more), at most [member LevelRules.gap_cap] % either way. 1 when either side has
-## no level (0: props, traps) or without rules.
+## no level (0: props) or without rules.
 static func gap_factor(attacker_level: int, victim_level: int, rules: LevelRules) -> float:
 	return 1.0 + gap_percent(attacker_level, victim_level, rules) / 100.0
 

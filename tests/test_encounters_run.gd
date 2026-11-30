@@ -1,9 +1,9 @@
 extends TestCase
 ## Encounters in a real run (roadmap milestone 13, slice 1; DECISIONS EN7, EN8, EN11 to EN14, EN16, EN18 to EN20;
-## ARCHITECTURE §32.4, §32.5): each act and its refusals (adjacency, the purse, the bag, the HP, a used one), the curse
-## and its cleanse, the discovery line once, the freed prisoner kept at a saved leave (level, trait, uid, place) and
-## lost without one, the waiting list's cap, the run result's lines, no encounter in a bout, and the encounters of ten
-## pinned weekday dailies (their floors without the props are pinned in tests/test_weekend_run.gd).
+## ARCHITECTURE §32.4, §32.5): each act and its refusals (adjacency, the purse, the bag, a used one), the curse and its
+## cleanse, the discovery line once, the run result's lines, and the encounters of ten pinned weekday dailies. BE phase
+## A3 removed the prisoner and the blood altar with their tests (the freed prisoner's leave, the altar's HP price) and
+## stealth's noise of an act.
 
 ## The encounters of every floor of ten weekday dailies (the dates of test_weekend_run.gd's WEEKDAY_PRINTS), as the
 ## code of milestone 13 rolls them: the md5 of [method _encounters_print]. A change here means a daily's encounters
@@ -36,18 +36,21 @@ extends TestCase
 ## draws other properties and qualities on props:<f> and quality:<f> (the altar's Mighty Fine Battle Axe of the Owl); the
 ## sites, the kinds of encounter and the prisoners held. With develop's code and data before the step (72571eaa, a scratch
 ## export) every pinned test printed its old pin (203 passed).
+## Re-pinned for BE phase A3 (2026-11-30): the prisoner and the altar left the floor's draw (EncounterRoll's kinds are
+## the merchant and the fountain, so the weighted pick and every later draw of encounter:<f> moved) and the print lost
+## their fields; the traps, which came after the encounter, went too. Nothing else of a floor draws on encounter:<f>.
 
 const ENCOUNTER_PRINTS := {
-	20261026: "8f476ccdb44ef1901b6e030fa6dbf67f",  # floors 1 and 2: altars (a Vampiric Fine Battle Axe of the Owl)
-	20261027: "5dbbb14dc5e9f6f40e6993ab50e5a8d4",  # floors 1 and 2: merchants
-	20261028: "5d88de71cf710bca3b8938306d4ec3f7",  # floor 4: an altar
-	20261029: "211c0fc4a2b0c3ba6e0e866ba936b82c",  # floor 0: a merchant; floor 1: a prisoner (Tobble, a Cleric)
-	20261030: "4a34ff51919ed042519be37c6c8bf5b4",  # floor 5: a merchant
-	20261102: "7bff367aac68f7c6aaacc11872f4a9bd",  # floor 5: a merchant
-	20261113: "dc6af1ddfde88fed0dcfe80a486930ea",  # floor 2: a merchant; floor 5: an altar
-	20261123: "0520caae9780610cd3f7012bef17103d",  # floor 4: an altar; floor 5: a prisoner (Murza)
+	20261026: "27a09aa71ff62dbc0449be8fca04945a",  # floors 1 and 2: fountains (the altars before A3)
+	20261027: "1fb317098e2d0564add04bc871aef041",  # floors 1 and 2: merchants
+	20261028: "942ddd6ac925336edf86caf82114423f",  # floor 4: a fountain (an altar before A3)
+	20261029: "6b3ac14579b8a4ea9521e4410146f7d8",  # floors 0 and 1: merchants (floor 1 a prisoner before A3)
+	20261030: "2ab7b34700789c146969abd01eed3a5d",  # floor 5: a merchant
+	20261102: "b0bbc2b03dc644b840169233124e360f",  # floor 5: a merchant
+	20261113: "3276a16b92d7ed337501faf6d9b5e2bb",  # floor 2: a merchant; floor 5: a fountain (an altar before A3)
+	20261123: "e609103d302eea19060c9b49ba4ea96e",  # floor 4: a fountain; floor 5: a merchant (an altar, a prisoner)
 	20261231: "37cd536a4f429f738825f626f4cdbd4a",
-	20270104: "17adc7b5b35afdf67f6b8cb6ee0d0f02",  # floor 1: a merchant
+	20270104: "26accf916836abdd062352882f3f966b",  # floor 1: a merchant
 }
 
 var _fx: RunFixture
@@ -72,8 +75,8 @@ func _arena_run(profile: PlayerProfile = null) -> void:
 	_fx.open_arena(14, 9, Vector2i(5, 4))
 
 
-# Places an encounter of [param kind] on [param cell] of the arena, its offer set by hand: Garrick the Ranger, the
-# merchant's Long Sword, Ring Mail and Ring of Wizardry, the altar's Amulet of Vigour at 30 %.
+# Places an encounter of [param kind] on [param cell] of the arena, its offer set by hand: the merchant's Long Sword,
+# Ring Mail and Ring of Wizardry.
 func _place(kind: Enums.EncounterKind, cell: Vector2i = Vector2i(6, 4)) -> Entity:
 	var rules := _rules()
 	var encounter := Encounter.new()
@@ -81,20 +84,12 @@ func _place(kind: Enums.EncounterKind, cell: Vector2i = Vector2i(6, 4)) -> Entit
 	encounter.floor_index = 0
 	encounter.cell = cell
 	match kind:
-		Enums.EncounterKind.PRISONER:
-			encounter.archetype = DB.config.guild.archetype("archetype.ranger")
-			encounter.body = DB.body(&"body.human_m")
-			encounter.member_name = "Garrick"
-			encounter.focus = encounter.archetype.focus_builds[0]
 		Enums.EncounterKind.MERCHANT:
 			for item_id: StringName in [&"it.longsword", &"it.ringmail", &"it.ringint"]:
 				var def := DB.item(item_id)
 				encounter.wares.append(ItemStack.new(def, 1))
 				encounter.prices.append(EncounterRoll.price_of(def, rules))
 				encounter.sold.append(false)
-		Enums.EncounterKind.ALTAR:
-			encounter.offer = ItemStack.new(DB.item(&"it.amuletvig"), 1)
-			encounter.hp_percent = rules.altar_percent(Enums.Rarity.RARE)
 	var prop := _fx.spawn(encounter.def.template.id, cell)
 	prop.encounter = encounter
 	_fx.run.current_floor.encounter = encounter
@@ -108,15 +103,8 @@ func _fill_bag() -> void:
 		bag.add(dagger, 1)
 
 
-func _leave() -> void:
-	var exit_door := _fx.spawn(&"prop.exit", Vector2i(3, 4))
-	_fx.teleport_player(exit_door.cell)
-	assert_eq(_fx.run.request_leave(), "")
-	assert_true(_fx.run.confirm_leave().ok)
-
-
-# Every floor's encounter of the online daily of [param day_seed], one line each: kind, cell, room, the prisoner, the
-# wares and their prices, the altar's offer and its percent ("-" for a floor without one).
+# Every floor's encounter of the online daily of [param day_seed], one line each: kind, cell, room, the wares and their
+# prices ("-" for a floor without one).
 static func _encounters_print(day_seed: int) -> String:
 	var fx := RunFixture.make(day_seed, null, true, RunFixture.ladder_game())
 	var lines := PackedStringArray([_floor_encounter(fx.run.current_floor)])
@@ -134,9 +122,8 @@ static func _floor_encounter(dfloor: DungeonFloor) -> String:
 	var wares := PackedStringArray()
 	for i in encounter.wares.size():
 		wares.append("%s %d" % [encounter.wares[i].def.display_name, encounter.prices[i]])
-	return "floor %d %s %s room %d %s %s [%s] %s %d" % [dfloor.index, encounter.def.id, encounter.cell, encounter.room,
-			encounter.member_name, String(encounter.archetype.id) if encounter.archetype != null else "-", ", ".join(wares),
-			encounter.offer.def.display_name if encounter.offer != null else "-", encounter.hp_percent]
+	return "floor %d %s %s room %d [%s]" % [dfloor.index, encounter.def.id, encounter.cell, encounter.room,
+			", ".join(wares)]
 
 
 # --- the pins ------------------------------------------------------------------------------------------------------
@@ -158,22 +145,6 @@ func test_weekday_dailies_roll_their_pinned_encounters() -> void:
 	if not missing.is_empty():
 		fail("ENCOUNTER_PRINTS is not pinned yet:\n%s" % "\n".join(missing))
 	assert_true(hits > 0, "some pinned daily has an encounter")
-
-
-# --- the prisoner --------------------------------------------------------------------------------------------------
-
-
-func test_freeing_the_prisoner_takes_a_turn_and_removes_the_prop() -> void:
-	_arena_run()
-	var prop := _place(Enums.EncounterKind.PRISONER)
-	var round_before := _fx.run.turns.round_index
-	var result := _fx.submit(EncounterAction.new(prop.id))
-	assert_true(result.accepted, result.reason)
-	assert_eq(_fx.run.turns.round_index, round_before + 1, "1 turn (EN7)")
-	assert_false(prop.is_alive(), "the prisoner leaves the floor (EN8)")
-	assert_eq(_fx.run.freed.size(), 1)
-	assert_true(Array(RunFixture.log_lines(_fx.last_batch())).has(
-			"You break Garrick's chain. 'I will not forget this. Look for me at the Guild.'"))
 
 
 # --- the merchant --------------------------------------------------------------------------------------------------
@@ -249,31 +220,6 @@ func test_the_fountain_heals_in_full_then_curses() -> void:
 	assert_eq(hero.conditions.stacks_of(_rules().curse), 0, "a cleanse lifts it")
 
 
-# --- the altar -----------------------------------------------------------------------------------------------------
-
-
-func test_the_altar_takes_its_price_from_current_hp() -> void:
-	_arena_run()
-	var prop := _place(Enums.EncounterKind.ALTAR)
-	var hero := _fx.run.player
-	var price := Encounters.altar_price(_fx.run, prop.encounter)
-	var max_hp := roundi(hero.stats.hp.maximum())
-	@warning_ignore("integer_division")
-	assert_eq(price, (max_hp * 30 + 99) / 100, "ceil of 30 % of max HP (EN13)")
-	hero.stats.hp.set_current(price)
-	assert_eq(Encounters.reason(_fx.run, prop), Encounters.TOO_WEAK_REASON % price, "never lethal")
-	hero.stats.hp.refill()
-	var amulet := DB.item(&"it.amuletvig")
-	var before := hero.inventory.count_of(amulet)
-	assert_true(_fx.submit(EncounterAction.new(prop.id)).accepted)
-	assert_eq(roundi(hero.stats.hp.current), max_hp - price)
-	assert_eq(hero.inventory.count_of(amulet), before + 1)
-	assert_true(prop.encounter.used)
-	assert_true(Array(RunFixture.log_lines(_fx.last_batch())).has(
-			"You bleed on the altar: -%d HP. The flame parts: Amulet of Vigour." % price))
-	assert_eq(Encounters.reason(_fx.run, prop), "The altar has gone cold.")
-
-
 # --- reach, [e], the view, the discovery line ----------------------------------------------------------------------
 
 
@@ -302,27 +248,15 @@ func test_the_view_names_the_offer_and_its_prices() -> void:
 	assert_eq(int(rows[0]["price"]), 60)
 	assert_eq(str(rows[0]["reason"]), "")
 	assert_eq(str(rows[2]["reason"]), "Not enough gold: you need 74 more.")
-	var altar := _place(Enums.EncounterKind.ALTAR, Vector2i(4, 4))
-	var altar_view := _fx.run.queries.encounter_view(altar.id)
-	assert_eq(int(altar_view["hp_price"]), Encounters.altar_price(_fx.run, altar.encounter))
 	assert_true(_fx.run.queries.encounter_view(_fx.run.player.id).is_empty())
 
 
 func test_the_discovery_line_is_logged_once() -> void:
 	_arena_run()
-	_place(Enums.EncounterKind.ALTAR, Vector2i(9, 4))
+	_place(Enums.EncounterKind.FOUNTAIN, Vector2i(9, 4))
 	_fx.run.update_fov()
 	var lines := RunFixture.log_lines(_fx.run.recorder.take_batch())
-	assert_true(Array(lines).has("An altar burns with a cold flame."), "EN18")
+	assert_true(Array(lines).has("A fountain of dark red water bubbles here."), "EN18")
 	_fx.run.update_fov()
-	assert_false(Array(RunFixture.log_lines(_fx.run.recorder.take_batch())).has("An altar burns with a cold flame."),
-			"once")
-
-
-func test_an_act_makes_a_chest_s_noise() -> void:
-	_arena_run()
-	var prop := _place(Enums.EncounterKind.FOUNTAIN)
-	var action := EncounterAction.new(prop.id)
-	_fx.run.stealth.begin_round()
-	_fx.run.stealth.note_action(_fx.run, _fx.run.player, action)
-	assert_eq(_fx.run.stealth.action_noise(_fx.run.player), DB.config.stealth.noise_open, "ST3: noise_open (EN7)")
+	assert_false(Array(RunFixture.log_lines(_fx.run.recorder.take_batch())).has(
+			"A fountain of dark red water bubbles here."), "once")

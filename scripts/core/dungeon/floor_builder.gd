@@ -31,9 +31,7 @@ extends RefCounted
 ## Addition (DECISIONS CU26, CU31, CU69): step 10, last of all, places the floor's decoration props on its own
 ## dressing:<f> stream (Dressing), so every stream, entity and id above is exactly as without them.
 ##
-## Addition (DECISIONS FR6 to FR8): step 11, after the dressing, places the floor's hidden traps on lanes on its own
-## trap:<f> stream (TrapRoll), only with GameConfig.traps, so every stream, entity and id above is
-## exactly as without them.
+## (BE phase A3 removed DD's step 11, the floor's hidden traps on their trap:<f> stream, drawn after everything else.)
 ##
 ## Addition (DECISIONS CU30): steps 3 and 4 draw over the entries that fit the floor ([method BiomeEntry.fitting]:
 ## its min_floor at most the floor's number), so the deep biomes of the Abyss's lists start deep. A list whose
@@ -47,8 +45,8 @@ extends RefCounted
 ## Addition (milestone 22 step 3, DECISIONS LV13, LV15, LV33; amended 2026-11-14, DECISIONS BL1, BL2): a boss's floor
 ## (Bosses.level_of) is no generated floor but the boss's lair
 ## ([method build_lair]: BossLair's safe room and corridor under a 17 x 13 arena), holding only the boss: no
-## structure, enemy, chest, hoard chest (the boss's hoard is the floor's), encounter, decoration or
-## trap. Every other floor is as before.
+## structure, enemy, chest, hoard chest (the boss's hoard is the floor's), encounter or decoration.
+## Every other floor is as before.
 
 
 ## Proposed: "no cell" for [method goal_cell].
@@ -116,10 +114,6 @@ static func build(run: RunSession, floor_index: int) -> DungeonFloor:
 			EncounterRoll.place(run, dfloor, encounter)
 	# DECISIONS CU26, CU31: the decoration props come last of all, from their own stream, so nothing above moves.
 	Dressing.place(run, dfloor, run.seeds.floor_stream(SeedService.DRESSING, floor_index))
-	# DECISIONS FR6, FR7: the traps come after the dressing, from their own stream, so nothing above moves; none without
-	# trap rules or in a bout.
-	if TrapRoll.rules_of(run) != null:
-		TrapRoll.place(run, dfloor, run.seeds.floor_stream(SeedService.TRAP, floor_index))
 	return dfloor
 
 
@@ -129,7 +123,7 @@ static func build(run: RunSession, floor_index: int) -> DungeonFloor:
 ## generation:<f>: the lair draws no layout) set first, then Bosses.populate on spawn:<f> (from its start), loot:<f> and
 ## props:<f>; the boss's theme's biome then lays the whole lair (the default stays without a theme or a biome). Last,
 ## the stairs and the exit door. Nothing else: no
-## structure, enemy, chest, hoard chest, encounter, decoration or trap. No depth scaling: a boss
+## structure, enemy, chest, hoard chest, encounter or decoration. No depth scaling: a boss
 ## floor has a band.
 static func build_lair(run: RunSession, floor_index: int, boss_level: int) -> DungeonFloor:
 	var config := run.config

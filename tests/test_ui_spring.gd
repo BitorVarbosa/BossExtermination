@@ -361,16 +361,7 @@ func test_the_hp_bars_are_knocked_by_the_share_lost() -> void:
 		UiSpring.advance_all(FRAME)
 		knocked.append(int(UiMotion.visual_offset(bar).y))
 	assert_eq(knocked, [0, 2, 1, 0, 0], "30 %: the sidebar's bar KNOCK 2")
-	var frame := PartyFrame.new()
-	stage.add_child(frame)
-	frame.set_status({"id": 7, "hp": 40.0, "hp_max": 40.0, "mp": 0.0, "mp_max": 0.0, "alive": true}, null)
-	await wait_frames(1)
-	frame.set_hp(16.0, 40.0)
-	var party: Array = [int(frame.hp_knock().y)]
-	for _i in 7:
-		UiSpring.advance_all(FRAME)
-		party.append(int(frame.hp_knock().y))
-	assert_eq(party, [0, 3, 2, 1, -1, -1, 0, 0], "60 %: a party frame's bar KNOCK 3")
+	# BE phase A3 removed the party frame's bar (its KNOCK 3) with the party.
 
 
 func test_the_level_line_hops_3_px() -> void:

@@ -21,7 +21,6 @@ ambient_tint = Color(0.86, 0.84, 0.9, 1)
 stairs_texture = ExtResource("3")
 decorations = Array[ExtResource("4")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 clutter = 0.06
-traps = 3
 id = &"biome.tartarus"
 display_name = "Tartarus"
 description = "A shadowed hell of rune-scrawled stone and old blood."

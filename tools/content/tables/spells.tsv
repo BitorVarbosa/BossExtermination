@@ -1,161 +1,161 @@
 # The skills of the content update (DECISIONS CU19 to CU21). Columns and syntax: README.md in this folder.
-# Hero spells by school (CU19); members learn some of them by level (members column, CU20). Bands: proposal §10.3.
-id	name	school	power	circle	technique	factor	icon	projectile	impact	aim	range	los	area	mana	cooldown	crit	color	predicate	flags	members	effects	description
-skill.throw_flame	Throw Flame	Fire	minor	1	-	-	res://assets/icons/skills/skill_throw_flame.png	effect/flame_1.png	-	entity	6	yes	-	3	0	0.05	-	-	-	-	proj; dmg:6:fire	A gout of flame flung from an open palm.
-skill.flame_tongue	Flame Tongue	Fire	minor	1	-	-	res://assets/icons/skills/skill_flame_tongue.png	effect/flame_2.png	-	entity	3	yes	-	3	0	0.05	-	-	-	-	proj; dmg:7:fire	A short, savage lick of flame.
-skill.sticky_flame	Sticky Flame	Fire	standard	2	-	-	res://assets/icons/skills/skill_sticky_flame.png	effect/drain_red_0.png	-	entity	5	yes	-	5	1	0.05	-	-	-	-	proj; dmg:7:fire; cond:cond.burn:3	A gobbet of liquid fire that clings and keeps on burning.
-skill.bolt_of_fire	Bolt of Fire	Fire	major	3	-	-	res://assets/icons/skills/skill_bolt_of_fire.png	-	effect/cloud_fire_1.png	entity	6	yes	line:6	7	2	0.05	-	-	-	archetype.arcanist@13	dmg:14:fire	A searing beam that burns through everything in its path.
-skill.bolt_of_magma	Bolt of Magma	Fire	major	3	-	-	res://assets/icons/skills/skill_bolt_of_magma.png	effect/drain_red_1.png	-	entity	6	yes	-	7	2	0.05	-	-	-	-	proj; dmg:12:fire; cond:cond.burn:1	A gout of molten rock that sears as it strikes.
-skill.ring_of_flames	Ring of Flames	Fire	major	3	-	-	res://assets/icons/skills/skill_ring_of_flames.png	-	effect/cloud_fire_2.png	self	0	no	blast:1	7	3	0.05	-	-	-	-	dmg:13:fire; cond:cond.burn:1	Flames spring up all around you.
-skill.conjure_flame	Conjure Flame	Fire	standard	2	-	-	res://assets/icons/skills/skill_conjure_flame.png	-	effect/cloud_forest_fire.png	cell	5	yes	blast:1	5	2	0.05	-	-	-	-	dmg:9:fire; cond:cond.burn:2	Calls a roaring fire up out of the floor.
-skill.inner_flame	Inner Flame	Fire	-	3	-	-	res://assets/icons/skills/skill_inner_flame.png	-	effect/heataura_0.png	entity	5	yes	-	7	2	0	-	-	-	-	cond:cond.burn:4	Sets a foe's own blood smouldering.
-skill.fire_brand	Fire Brand	Fire	-	3	-	-	res://assets/icons/skills/skill_fire_brand.png	-	-	self	0	no	-	7	6	0	-	-	-	-	cond:cond.fire_brand:5:self	Wreathes your weapon in flame.
-skill.fire_storm	Fire Storm	Fire	grand	4	-	-	res://assets/icons/skills/skill_fire_storm.png	-	effect/heataura_2.png	cell	6	yes	blast:2	11	5	0.05	-	-	-	archetype.arcanist@20	dmg:16:fire; cond:cond.burn:2	A firestorm that swallows a whole room.
-skill.throw_frost	Throw Frost	Ice	minor	1	-	-	res://assets/icons/skills/skill_throw_frost.png	effect/frost_0.png	-	entity	6	yes	-	3	0	0.05	-	-	-	-	proj; dmg:6:cold	A handful of biting frost, hurled.
-skill.throw_icicle	Throw Icicle	Ice	standard	2	-	-	res://assets/icons/skills/skill_throw_icicle.png	effect/frost_1.png	-	entity	6	yes	-	5	1	0.05	-	-	-	-	proj; dmg:9:cold	A spike of ice as long as an arm.
-skill.freeze	Freeze	Ice	minor	1	-	-	res://assets/icons/skills/skill_freeze.png	-	-	entity	1	no	-	3	1	0.05	-	-	-	-	dmg:5:cold; cond:cond.frozen:1	A touch that locks a foe in ice.
-skill.freezing_cloud	Freezing Cloud	Ice	standard	2	-	-	res://assets/icons/skills/skill_freezing_cloud.png	-	effect/cloud_cold_1.png	cell	6	yes	blast:1	6	2	0.05	-	-	-	archetype.arcanist@16	dmg:9:cold	A cloud of freezing vapour.
-skill.ozocubus_refrigeration	Ozocubu's Refrigeration	Ice	major	3	-	-	res://assets/icons/skills/skill_ozocubus_refrigeration.png	-	effect/cloud_cold_2.png	self	0	no	blast:3	8	4	0.05	-	-	-	-	dmg:11:cold	Draws the heat out of everything around you.
-skill.ice_storm	Ice Storm	Ice	grand	4	-	-	res://assets/icons/skills/skill_ice_storm.png	-	effect/cloud_blue_smoke.png	cell	6	yes	blast:2	11	5	0.05	-	-	-	-	dmg:16:cold; cond:cond.frozen:1	A howling storm of hail and ice.
-skill.ozocubus_armour	Ozocubu's Armour	Ice	-	2	-	-	res://assets/icons/skills/skill_ozocubus_armour.png	-	-	self	0	no	-	5	6	0	-	-	-	archetype.guardian@13	cond:cond.ozocubus_armour:6:self	Wraps you in a mail of thick ice.
-skill.ensorcelled_hibernation	Ensorcelled Hibernation	Ice	-	2	-	-	res://assets/icons/skills/skill_ensorcelled_hibernation.png	-	-	entity	5	yes	-	5	3	0	-	-	-	-	cond:cond.asleep:3	Sends a foe into a cold, enchanted sleep.
-skill.freezing_aura	Freezing Aura	Ice	-	2	-	-	res://assets/icons/skills/skill_freezing_aura.png	-	-	self	0	no	-	5	6	0	-	-	-	-	cond:cond.frost_brand:5:self	Rimes your weapon with killing frost.
-skill.metabolic_englaciation	Metabolic Englaciation	Ice	standard	2	-	-	res://assets/icons/skills/skill_metabolic_englaciation.png	-	effect/cloud_rain_2.png	self	0	no	blast:2	6	2	0	-	-	-	-	dmg:7:cold:crit=no; cond:cond.slowed:3	A chill that slows the blood of everything near.
-skill.shock	Shock	Air	minor	1	-	-	res://assets/icons/skills/skill_shock.png	effect/zap_0.png	-	entity	6	yes	-	3	0	0.05	-	-	-	-	proj; dmg:6:lightning	A crackling spark.
-skill.lightning_bolt	Lightning Bolt	Air	major	3	-	-	res://assets/icons/skills/skill_lightning_bolt.png	-	effect/cloud_storm_1.png	entity	6	yes	line:7	7	2	0.05	-	-	-	-	dmg:14:lightning	A bolt of lightning that tears through a line of foes.
-skill.chain_lightning	Chain Lightning	Air	grand	4	-	-	res://assets/icons/skills/skill_chain_lightning.png	-	effect/cloud_storm_2.png	self	0	no	blast:3	11	5	0.05	-	-	-	-	dmg:16:lightning	Lightning that leaps from foe to foe all around you.
-skill.static_discharge	Static Discharge	Air	minor	1	-	-	res://assets/icons/skills/skill_static_discharge.png	-	effect/zap_1.png	self	0	no	blast:1	3	1	0.05	-	-	-	-	dmg:6:lightning	A crack of static that stings everything beside you.
-skill.airstrike	Airstrike	Air	standard	2	-	-	res://assets/icons/skills/skill_airstrike.png	-	effect/zap_2.png	entity	6	yes	-	5	1	0.05	-	-	-	archetype.ranger@20	dmg:9:lightning	The very air strikes your foe.
-skill.conjure_ball_lightning	Conjure Ball Lightning	Air	major	3	-	-	res://assets/icons/skills/skill_conjure_ball_lightning.png	-	effect/orb_glow_0.png	cell	5	yes	blast:1	7	3	0.05	-	-	-	-	dmg:13:lightning	A ball of lightning that bursts where you send it.
-skill.tornado	Tornado	Air	grand	4	-	-	res://assets/icons/skills/skill_tornado.png	-	effect/tornado_1.png	self	0	no	blast:2	11	6	0	-	-	-	-	dmg:14:lightning:crit=no; push:2:4	A whirlwind that flings everything near you away.
-skill.swiftness	Swiftness	Air	-	1	-	-	res://assets/icons/skills/skill_swiftness.png	-	-	self	0	no	-	4	6	0	-	-	-	archetype.ranger@16	cond:cond.agility:5:self	Lends you the quickness of the wind.
-skill.insulation	Insulation	Air	-	1	-	-	res://assets/icons/skills/skill_insulation.png	-	-	self	0	no	-	3	6	0	-	-	-	-	cond:cond.insulated:8:self	Grounds you against lightning.
-skill.sandblast	Sandblast	Earth	minor	1	-	-	res://assets/icons/skills/skill_sandblast.png	-	effect/sandblast_0.png	entity	2	yes	cone:2	3	0	0.05	-	-	-	-	dmg:6:slashing	A blast of stinging grit.
-skill.stone_arrow	Stone Arrow	Earth	standard	2	-	-	res://assets/icons/skills/skill_stone_arrow.png	effect/stone_0_new.png	-	entity	6	yes	-	5	1	0.05	-	-	-	-	proj; dmg:9:slashing	A sharp shard of stone.
-skill.iron_shot	Iron Shot	Earth	major	3	-	-	res://assets/icons/skills/skill_iron_shot.png	effect/sling_bullet_0_new.png	-	entity	6	yes	-	8	3	0.05	-	-	-	-	proj; dmg:13:slashing	A slug of iron hurled hard enough to crack bone.
-skill.lehudibs_crystal_spear	Lehudib's Crystal Spear	Earth	grand	4	-	-	res://assets/icons/skills/skill_lehudibs_crystal_spear.png	effect/javelin_1.png	-	entity	6	yes	-	11	4	0.1	-	-	-	-	proj; dmg:16:slashing	A spear of crystal that punches through armour.
-skill.shatter	Shatter	Earth	major	3	-	-	res://assets/icons/skills/skill_shatter.png	-	effect/cloud_calc_dust_0.png	self	0	no	blast:2	8	4	0.05	-	-	-	archetype.guardian@20	dmg:13:slashing	The ground and everything near you shakes apart.
-skill.petrify	Petrify	Earth	-	3	-	-	res://assets/icons/skills/skill_petrify.png	-	effect/cloud_calc_dust_1.png	entity	5	yes	-	7	3	0	-	-	-	-	cond:cond.petrified:2	Turns a foe to stone for a while.
-skill.statue_form	Statue Form	Earth	-	3	-	-	res://assets/icons/skills/skill_statue_form.png	-	-	self	0	no	-	7	6	0	-	-	-	archetype.guardian@16	cond:cond.statue_form:6:self	Your body becomes living stone.
-skill.lees_rapid_deconstruction	Lee's Rapid Deconstruction	Earth	major	3	-	-	res://assets/icons/skills/skill_lees_rapid_deconstruction.png	-	effect/cloud_calc_dust_2.png	cell	6	yes	blast:1	7	3	0.05	-	-	-	-	dmg:13:slashing	Blows the stone apart where you point.
-skill.ledas_liquefaction	Leda's Liquefaction	Earth	-	3	-	-	res://assets/icons/skills/skill_ledas_liquefaction.png	-	effect/cloud_calc_dust_3.png	self	0	no	blast:2	7	4	0	-	-	-	-	cond:cond.slowed:3	Turns the ground around you to sucking mud.
-skill.sting	Sting	Poison	minor	1	-	-	res://assets/icons/skills/skill_sting.png	effect/sting_0.png	-	entity	6	yes	-	3	0	0.05	-	-	dex	archetype.rogue@13	proj; dmg:5:poison; cond:cond.poisoned:1	A tiny dart of venom.
-skill.venom_bolt	Venom Bolt	Poison	standard	2	-	-	res://assets/icons/skills/skill_venom_bolt.png	effect/acid_venom.png	-	entity	6	yes	-	5	1	0.05	-	-	-	archetype.ranger@13	proj; dmg:8:poison; cond:cond.poisoned:2	A bolt of virulent venom.
-skill.mephitic_cloud	Mephitic Cloud	Poison	standard	2	-	-	res://assets/icons/skills/skill_mephitic_cloud.png	-	effect/cloud_meph_0.png	cell	6	yes	blast:1	5	2	0	-	-	-	-	dmg:7:poison:crit=no; cond:cond.weakened:2	A choking cloud that leaves foes retching.
-skill.poisonous_cloud	Poisonous Cloud	Poison	major	3	-	-	res://assets/icons/skills/skill_poisonous_cloud.png	-	effect/cloud_poison_0.png	cell	6	yes	blast:1	7	3	0	-	-	-	-	dmg:10:poison:crit=no; cond:cond.poisoned:3	A cloud of deadly poison.
-skill.olgrebs_toxic_radiance	Olgreb's Toxic Radiance	Poison	grand	4	-	-	res://assets/icons/skills/skill_olgrebs_toxic_radiance.png	-	effect/cloud_poison_1.png	self	0	no	blast:4	11	6	0	-	-	-	-	dmg:14:poison:crit=no; cond:cond.poisoned:2	A sickly glow that poisons everything far around you.
-skill.alistairs_intoxication	Alistair's Intoxication	Poison	major	3	-	-	res://assets/icons/skills/skill_alistairs_intoxication.png	-	effect/cloud_meph_1.png	self	0	no	blast:2	8	4	0	-	-	-	-	dmg:10:poison:crit=no; cond:cond.dazed:1	A reeling, poisonous haze around you.
-skill.cure_poison	Cure Poison	Poison	-	2	-	-	res://assets/icons/skills/skill_cure_poison.png	-	-	self	0	no	-	5	2	0	-	-	-	-	cleanse:cond.poisoned	Draws the venom out of your blood.
-skill.resist_poison	Resist Poison	Poison	-	2	-	-	res://assets/icons/skills/skill_resist_poison.png	-	-	self	0	no	-	5	6	0	-	-	-	-	cond:cond.resist_poison:8:self	Steels your blood against venom.
-skill.poison_brand	Poison Brand	Poison	-	2	-	-	res://assets/icons/skills/skill_poison_brand.png	-	-	self	0	no	-	5	6	0	-	-	-	-	cond:cond.venom_brand:6:self	Coats your weapon in venom.
-skill.pain	Pain	Necromancy	minor	1	-	-	res://assets/icons/skills/skill_pain.png	-	effect/drain_0_new.png	entity	5	yes	-	3	0	0.05	-	-	-	-	dmg:6:shadow	A jolt of pure agony.
-skill.agony	Agony	Necromancy	-	2	-	-	res://assets/icons/skills/skill_agony.png	-	effect/drain_1_new.png	entity	5	yes	-	6	4	0	-	-	-	-	dmg:0:shadow:pct=0.33:crit=no	Torment that takes a share of whatever life is left.
-skill.bolt_of_draining	Bolt of Draining	Necromancy	major	3	-	-	res://assets/icons/skills/skill_bolt_of_draining.png	-	effect/drain_2_new.png	entity	6	yes	line:6	7	3	0.05	-	-	-	-	dmg:13:shadow:drain=0.5	A beam that drinks the life it passes through.
-skill.vampiric_draining	Vampiric Draining	Necromancy	standard	2	-	-	res://assets/icons/skills/skill_vampiric_draining.png	-	-	entity	1	no	-	5	1	0.05	-	-	-	-	dmg:8:shadow:drain=0.5	A touch that steals life for your own.
-skill.corpse_rot	Corpse Rot	Necromancy	standard	2	-	-	res://assets/icons/skills/skill_corpse_rot.png	-	effect/cloud_neg_0.png	cell	6	yes	blast:1	5	2	0	-	-	-	-	dmg:7:poison:crit=no; cond:cond.weakened:1	A cloud of grave rot.
-skill.bone_shards	Bone Shards	Necromancy	-	2	-	-	res://assets/icons/skills/skill_bone_shards.png	-	-	cell	6	yes	-	5	2	0	-	corpse	-	-	explode:9:1:slashing	Bursts a corpse into a spray of bone.
-skill.sublimation_of_blood	Sublimation of Blood	Necromancy	-	2	-	-	res://assets/icons/skills/skill_sublimation_of_blood.png	-	-	self	0	no	-	5	3	0	0.4, 0.62, 1	-	-	-	h2m:6:10	Turns your own blood into raw power.
-skill.excruciating_wounds	Excruciating Wounds	Necromancy	-	2	-	-	res://assets/icons/skills/skill_excruciating_wounds.png	-	-	self	0	no	-	5	6	0	-	-	-	-	cond:cond.draining_brand:5:self	Your weapon draws the life out of what it cuts.
-skill.symbol_of_torment	Symbol of Torment	Necromancy	grand	4	-	-	res://assets/icons/skills/skill_symbol_of_torment.png	-	effect/cloud_neg_2.png	self	0	no	blast:3	11	6	0	-	-	-	-	dmg:14:shadow:crit=no	A dreadful sign that wracks everything around you.
-skill.cigotuvis_degeneration	Cigotuvi's Degeneration	Necromancy	standard	2	-	-	res://assets/icons/skills/skill_cigotuvis_degeneration.png	effect/umbra_0.png	-	entity	5	yes	-	5	2	0.05	-	-	-	-	proj; dmg:7:shadow; cond:cond.corroded:2	A bolt of decay that eats at flesh and steel.
-skill.dispel_undead	Dispel Undead	Necromancy	major	3	-	-	res://assets/icons/skills/skill_dispel_undead.png	-	effect/goldaura_0.png	entity	5	yes	-	7	3	0.05	-	-	-	-	dmg:12:holy	A word that unbinds the dead.
-skill.regeneration	Regeneration	Necromancy	-	2	-	-	res://assets/icons/skills/skill_regeneration.png	-	-	self	0	no	-	5	6	0	-	-	-	-	cond:cond.regenerating:6:self	Your wounds close by themselves.
-skill.magic_dart	Magic Dart	Conjuration	minor	1	-	-	res://assets/icons/skills/skill_magic_dart.png	effect/magic_dart_1.png	-	entity	6	yes	-	3	0	0	-	-	-	-	proj; dmg:5:lightning:crit=no	A dart of raw magic that never misses.
-skill.searing_ray	Searing Ray	Conjuration	standard	2	-	-	res://assets/icons/skills/skill_searing_ray.png	-	effect/searing_ray_0.png	entity	5	yes	line:5	5	2	0.05	-	-	-	-	dmg:10:fire	A ray of searing heat.
-skill.dazzling_spray	Dazzling Spray	Conjuration	standard	2	-	-	res://assets/icons/skills/skill_dazzling_spray.png	-	effect/gold_sparkles_1.png	entity	3	yes	cone:3	5	2	0	-	-	-	-	dmg:7:holy:crit=no; cond:cond.dazed:1	A spray of blinding light.
-skill.iskenderuns_mystic_blast	Iskenderun's Mystic Blast	Conjuration	major	3	-	-	res://assets/icons/skills/skill_iskenderuns_mystic_blast.png	-	effect/disjunct_0.png	self	0	no	blast:1	7	3	0	-	-	-	-	dmg:11:lightning:crit=no; push:2:3	A burst of force that throws your foes back.
-skill.orb_of_destruction	Orb of Destruction	Conjuration	grand	4	-	-	res://assets/icons/skills/skill_orb_of_destruction.png	effect/orb_glow_1.png	effect/xom_sparkles_blue.png	entity	6	yes	blast:1	11	5	0.05	-	-	-	-	proj; dmg:17:lightning	A crackling orb that bursts with ruinous force.
-skill.fulminant_prism	Fulminant Prism	Conjuration	major	3	-	-	res://assets/icons/skills/skill_fulminant_prism.png	-	effect/cloud_magic_trail_0.png	cell	6	yes	blast:1	7	3	0.05	-	-	-	-	dmg:11:lightning	A prism of light that bursts where you set it.
-skill.sure_blade	Sure Blade	Enchantment	-	1	-	-	res://assets/icons/skills/skill_sure_blade.png	-	-	self	0	no	-	4	6	0	-	-	-	-	cond:cond.might:4:self	Steadies your hand and sharpens your blows.
-skill.corona	Corona	Enchantment	-	1	-	-	res://assets/icons/skills/skill_corona.png	-	effect/gold_sparkles_2.png	entity	6	yes	-	3	2	0	-	-	-	-	cond:cond.vulnerable:4	Outlines a foe in light, so every blow finds it.
-skill.confusing_touch	Confusing Touch	Enchantment	minor	1	-	-	res://assets/icons/skills/skill_confusing_touch.png	-	-	entity	1	no	-	3	1	0	-	-	-	-	dmg:5:slashing; cond:cond.dazed:2	A touch that leaves a foe reeling.
-skill.slow	Slow	Enchantment	-	1	-	-	res://assets/icons/skills/skill_slow.png	-	-	entity	6	yes	-	3	2	0	-	-	-	-	cond:cond.slowed:4	Weighs a foe down as if with chains.
-skill.invisibility	Invisibility	Enchantment	-	1	-	-	res://assets/icons/skills/skill_invisibility.png	-	-	self	0	no	-	4	6	0	-	-	-	archetype.rogue@20	cond:cond.hidden:3:self	Fades you from sight.
-skill.phase_shift	Phase Shift	Translocation	-	2	-	-	res://assets/icons/skills/skill_phase_shift.png	-	-	self	0	no	-	5	3	0	0.7, 0.55, 1	-	-	-	teleport:4	Slips you a few steps sideways out of danger.
-skill.controlled_blink	Controlled Blink	Translocation	-	2	-	-	res://assets/icons/skills/skill_controlled_blink.png	-	-	cell	6	yes	-	5	3	0	0.7, 0.55, 1	-	-	-	blink	Blinks you to a spot of your choosing.
-skill.teleport_other	Teleport Other	Translocation	-	2	-	-	res://assets/icons/skills/skill_teleport_other.png	-	effect/cloud_tloc_energy.png	entity	5	yes	-	5	3	0	0.7, 0.55, 1	-	-	archetype.rogue@16	teleport:8:target	Sends a foe somewhere else entirely.
-skill.dispersal	Dispersal	Translocation	-	2	-	-	res://assets/icons/skills/skill_dispersal.png	-	effect/disjunct_1.png	self	0	no	blast:1	6	4	0	0.7, 0.55, 1	-	-	-	teleport:6:target	Scatters every foe beside you.
-skill.gravitas	Gravitas	Translocation	-	2	-	-	res://assets/icons/skills/skill_gravitas.png	-	effect/disjunct_2.png	cell	6	yes	blast:3	5	3	0	0.7, 0.55, 1	-	-	-	pull:2	A well of weight that drags foes together.
-skill.shroud_of_golubria	Shroud of Golubria	Translocation	-	2	-	-	res://assets/icons/skills/skill_shroud_of_golubria.png	-	-	self	0	no	-	5	6	0	-	-	-	-	cond:cond.shrouded:6:self	A shroud of folded space that turns blows aside.
-skill.magic_mapping	Magic Mapping	Divination	-	2	-	-	res://assets/icons/skills/skill_magic_mapping.png	-	-	self	0	no	-	6	10	0	0.6, 0.8, 1	-	-	-	reveal	The shape of the floor unfolds in your mind.
-skill.blade_hands	Blade Hands	Transmutation	-	2	-	-	res://assets/icons/skills/skill_blade_hands.png	-	-	self	0	no	-	5	6	0	-	-	-	-	cond:cond.blade_hands:6:self	Your hands grow into blades.
-skill.irradiate	Irradiate	Transmutation	standard	2	-	-	res://assets/icons/skills/skill_irradiate.png	-	effect/irradiate_0.png	self	0	no	blast:1	5	2	0.05	-	-	-	-	dmg:9:lightning	A pulse of raw magic around you.
-skill.cleansing_flame	Cleansing Flame	Holy	major	3	-	-	res://assets/icons/skills/skill_cleansing_flame.png	-	effect/goldaura_1.png	self	0	no	blast:2	8	4	0.05	-	-	-	-	dmg:11:holy	Holy fire that scours everything around you.
-skill.lesser_healing	Lesser Healing	Holy	-	2	-	-	res://assets/icons/skills/skill_lesser_healing.png	-	-	entity	5	yes	-	5	2	0	-	ally	-	archetype.cleric@13	heal:10:others	A blessing that knits an ally's wounds.
-skill.greater_healing	Greater Healing	Holy	-	2	-	-	res://assets/icons/skills/skill_greater_healing.png	-	-	self	0	no	-	6	4	0	-	-	-	-	heal:25	A great blessing that closes your wounds.
-skill.divine_shield	Divine Shield	Holy	-	2	-	-	res://assets/icons/skills/skill_divine_shield.png	-	-	self	0	no	-	5	6	0	-	-	-	archetype.cleric@16	cond:cond.divine_shield:6:self	A shield of holy light.
-skill.smite	Smite	Holy	standard	2	-	-	res://assets/icons/skills/skill_smite.png	-	effect/gold_sparkles_3.png	entity	6	yes	-	5	1	0.05	-	-	-	-	dmg:9:holy	A blow struck by an unseen hand.
-skill.holy_word	Holy Word	Holy	grand	4	-	-	res://assets/icons/skills/skill_holy_word.png	-	effect/goldaura_2.png	self	0	no	blast:3	11	6	0	-	-	-	archetype.cleric@20	dmg:16:holy:crit=no; cond:cond.dazed:1	A word of power that staggers everything around you.
-skill.remove_curse	Remove Curse	Holy	-	2	-	-	res://assets/icons/skills/skill_remove_curse.png	-	-	self	0	no	-	5	3	0	-	-	-	-	cleanse:cond.cursed	Lifts a curse from you.
+# Hero spells by school (CU19; BE phase A3 removed the members column, CU20, with the guild). Bands: proposal §10.3.
+id	name	school	power	circle	technique	factor	icon	projectile	impact	aim	range	los	area	mana	cooldown	crit	color	predicate	flags	effects	description
+skill.throw_flame	Throw Flame	Fire	minor	1	-	-	res://assets/icons/skills/skill_throw_flame.png	effect/flame_1.png	-	entity	6	yes	-	3	0	0.05	-	-	-	proj; dmg:6:fire	A gout of flame flung from an open palm.
+skill.flame_tongue	Flame Tongue	Fire	minor	1	-	-	res://assets/icons/skills/skill_flame_tongue.png	effect/flame_2.png	-	entity	3	yes	-	3	0	0.05	-	-	-	proj; dmg:7:fire	A short, savage lick of flame.
+skill.sticky_flame	Sticky Flame	Fire	standard	2	-	-	res://assets/icons/skills/skill_sticky_flame.png	effect/drain_red_0.png	-	entity	5	yes	-	5	1	0.05	-	-	-	proj; dmg:7:fire; cond:cond.burn:3	A gobbet of liquid fire that clings and keeps on burning.
+skill.bolt_of_fire	Bolt of Fire	Fire	major	3	-	-	res://assets/icons/skills/skill_bolt_of_fire.png	-	effect/cloud_fire_1.png	entity	6	yes	line:6	7	2	0.05	-	-	-	dmg:14:fire	A searing beam that burns through everything in its path.
+skill.bolt_of_magma	Bolt of Magma	Fire	major	3	-	-	res://assets/icons/skills/skill_bolt_of_magma.png	effect/drain_red_1.png	-	entity	6	yes	-	7	2	0.05	-	-	-	proj; dmg:12:fire; cond:cond.burn:1	A gout of molten rock that sears as it strikes.
+skill.ring_of_flames	Ring of Flames	Fire	major	3	-	-	res://assets/icons/skills/skill_ring_of_flames.png	-	effect/cloud_fire_2.png	self	0	no	blast:1	7	3	0.05	-	-	-	dmg:13:fire; cond:cond.burn:1	Flames spring up all around you.
+skill.conjure_flame	Conjure Flame	Fire	standard	2	-	-	res://assets/icons/skills/skill_conjure_flame.png	-	effect/cloud_forest_fire.png	cell	5	yes	blast:1	5	2	0.05	-	-	-	dmg:9:fire; cond:cond.burn:2	Calls a roaring fire up out of the floor.
+skill.inner_flame	Inner Flame	Fire	-	3	-	-	res://assets/icons/skills/skill_inner_flame.png	-	effect/heataura_0.png	entity	5	yes	-	7	2	0	-	-	-	cond:cond.burn:4	Sets a foe's own blood smouldering.
+skill.fire_brand	Fire Brand	Fire	-	3	-	-	res://assets/icons/skills/skill_fire_brand.png	-	-	self	0	no	-	7	6	0	-	-	-	cond:cond.fire_brand:5:self	Wreathes your weapon in flame.
+skill.fire_storm	Fire Storm	Fire	grand	4	-	-	res://assets/icons/skills/skill_fire_storm.png	-	effect/heataura_2.png	cell	6	yes	blast:2	11	5	0.05	-	-	-	dmg:16:fire; cond:cond.burn:2	A firestorm that swallows a whole room.
+skill.throw_frost	Throw Frost	Ice	minor	1	-	-	res://assets/icons/skills/skill_throw_frost.png	effect/frost_0.png	-	entity	6	yes	-	3	0	0.05	-	-	-	proj; dmg:6:cold	A handful of biting frost, hurled.
+skill.throw_icicle	Throw Icicle	Ice	standard	2	-	-	res://assets/icons/skills/skill_throw_icicle.png	effect/frost_1.png	-	entity	6	yes	-	5	1	0.05	-	-	-	proj; dmg:9:cold	A spike of ice as long as an arm.
+skill.freeze	Freeze	Ice	minor	1	-	-	res://assets/icons/skills/skill_freeze.png	-	-	entity	1	no	-	3	1	0.05	-	-	-	dmg:5:cold; cond:cond.frozen:1	A touch that locks a foe in ice.
+skill.freezing_cloud	Freezing Cloud	Ice	standard	2	-	-	res://assets/icons/skills/skill_freezing_cloud.png	-	effect/cloud_cold_1.png	cell	6	yes	blast:1	6	2	0.05	-	-	-	dmg:9:cold	A cloud of freezing vapour.
+skill.ozocubus_refrigeration	Ozocubu's Refrigeration	Ice	major	3	-	-	res://assets/icons/skills/skill_ozocubus_refrigeration.png	-	effect/cloud_cold_2.png	self	0	no	blast:3	8	4	0.05	-	-	-	dmg:11:cold	Draws the heat out of everything around you.
+skill.ice_storm	Ice Storm	Ice	grand	4	-	-	res://assets/icons/skills/skill_ice_storm.png	-	effect/cloud_blue_smoke.png	cell	6	yes	blast:2	11	5	0.05	-	-	-	dmg:16:cold; cond:cond.frozen:1	A howling storm of hail and ice.
+skill.ozocubus_armour	Ozocubu's Armour	Ice	-	2	-	-	res://assets/icons/skills/skill_ozocubus_armour.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.ozocubus_armour:6:self	Wraps you in a mail of thick ice.
+skill.ensorcelled_hibernation	Ensorcelled Hibernation	Ice	-	2	-	-	res://assets/icons/skills/skill_ensorcelled_hibernation.png	-	-	entity	5	yes	-	5	3	0	-	-	-	cond:cond.asleep:3	Sends a foe into a cold, enchanted sleep.
+skill.freezing_aura	Freezing Aura	Ice	-	2	-	-	res://assets/icons/skills/skill_freezing_aura.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.frost_brand:5:self	Rimes your weapon with killing frost.
+skill.metabolic_englaciation	Metabolic Englaciation	Ice	standard	2	-	-	res://assets/icons/skills/skill_metabolic_englaciation.png	-	effect/cloud_rain_2.png	self	0	no	blast:2	6	2	0	-	-	-	dmg:7:cold:crit=no; cond:cond.slowed:3	A chill that slows the blood of everything near.
+skill.shock	Shock	Air	minor	1	-	-	res://assets/icons/skills/skill_shock.png	effect/zap_0.png	-	entity	6	yes	-	3	0	0.05	-	-	-	proj; dmg:6:lightning	A crackling spark.
+skill.lightning_bolt	Lightning Bolt	Air	major	3	-	-	res://assets/icons/skills/skill_lightning_bolt.png	-	effect/cloud_storm_1.png	entity	6	yes	line:7	7	2	0.05	-	-	-	dmg:14:lightning	A bolt of lightning that tears through a line of foes.
+skill.chain_lightning	Chain Lightning	Air	grand	4	-	-	res://assets/icons/skills/skill_chain_lightning.png	-	effect/cloud_storm_2.png	self	0	no	blast:3	11	5	0.05	-	-	-	dmg:16:lightning	Lightning that leaps from foe to foe all around you.
+skill.static_discharge	Static Discharge	Air	minor	1	-	-	res://assets/icons/skills/skill_static_discharge.png	-	effect/zap_1.png	self	0	no	blast:1	3	1	0.05	-	-	-	dmg:6:lightning	A crack of static that stings everything beside you.
+skill.airstrike	Airstrike	Air	standard	2	-	-	res://assets/icons/skills/skill_airstrike.png	-	effect/zap_2.png	entity	6	yes	-	5	1	0.05	-	-	-	dmg:9:lightning	The very air strikes your foe.
+skill.conjure_ball_lightning	Conjure Ball Lightning	Air	major	3	-	-	res://assets/icons/skills/skill_conjure_ball_lightning.png	-	effect/orb_glow_0.png	cell	5	yes	blast:1	7	3	0.05	-	-	-	dmg:13:lightning	A ball of lightning that bursts where you send it.
+skill.tornado	Tornado	Air	grand	4	-	-	res://assets/icons/skills/skill_tornado.png	-	effect/tornado_1.png	self	0	no	blast:2	11	6	0	-	-	-	dmg:14:lightning:crit=no; push:2:4	A whirlwind that flings everything near you away.
+skill.swiftness	Swiftness	Air	-	1	-	-	res://assets/icons/skills/skill_swiftness.png	-	-	self	0	no	-	4	6	0	-	-	-	cond:cond.agility:5:self	Lends you the quickness of the wind.
+skill.insulation	Insulation	Air	-	1	-	-	res://assets/icons/skills/skill_insulation.png	-	-	self	0	no	-	3	6	0	-	-	-	cond:cond.insulated:8:self	Grounds you against lightning.
+skill.sandblast	Sandblast	Earth	minor	1	-	-	res://assets/icons/skills/skill_sandblast.png	-	effect/sandblast_0.png	entity	2	yes	cone:2	3	0	0.05	-	-	-	dmg:6:slashing	A blast of stinging grit.
+skill.stone_arrow	Stone Arrow	Earth	standard	2	-	-	res://assets/icons/skills/skill_stone_arrow.png	effect/stone_0_new.png	-	entity	6	yes	-	5	1	0.05	-	-	-	proj; dmg:9:slashing	A sharp shard of stone.
+skill.iron_shot	Iron Shot	Earth	major	3	-	-	res://assets/icons/skills/skill_iron_shot.png	effect/sling_bullet_0_new.png	-	entity	6	yes	-	8	3	0.05	-	-	-	proj; dmg:13:slashing	A slug of iron hurled hard enough to crack bone.
+skill.lehudibs_crystal_spear	Lehudib's Crystal Spear	Earth	grand	4	-	-	res://assets/icons/skills/skill_lehudibs_crystal_spear.png	effect/javelin_1.png	-	entity	6	yes	-	11	4	0.1	-	-	-	proj; dmg:16:slashing	A spear of crystal that punches through armour.
+skill.shatter	Shatter	Earth	major	3	-	-	res://assets/icons/skills/skill_shatter.png	-	effect/cloud_calc_dust_0.png	self	0	no	blast:2	8	4	0.05	-	-	-	dmg:13:slashing	The ground and everything near you shakes apart.
+skill.petrify	Petrify	Earth	-	3	-	-	res://assets/icons/skills/skill_petrify.png	-	effect/cloud_calc_dust_1.png	entity	5	yes	-	7	3	0	-	-	-	cond:cond.petrified:2	Turns a foe to stone for a while.
+skill.statue_form	Statue Form	Earth	-	3	-	-	res://assets/icons/skills/skill_statue_form.png	-	-	self	0	no	-	7	6	0	-	-	-	cond:cond.statue_form:6:self	Your body becomes living stone.
+skill.lees_rapid_deconstruction	Lee's Rapid Deconstruction	Earth	major	3	-	-	res://assets/icons/skills/skill_lees_rapid_deconstruction.png	-	effect/cloud_calc_dust_2.png	cell	6	yes	blast:1	7	3	0.05	-	-	-	dmg:13:slashing	Blows the stone apart where you point.
+skill.ledas_liquefaction	Leda's Liquefaction	Earth	-	3	-	-	res://assets/icons/skills/skill_ledas_liquefaction.png	-	effect/cloud_calc_dust_3.png	self	0	no	blast:2	7	4	0	-	-	-	cond:cond.slowed:3	Turns the ground around you to sucking mud.
+skill.sting	Sting	Poison	minor	1	-	-	res://assets/icons/skills/skill_sting.png	effect/sting_0.png	-	entity	6	yes	-	3	0	0.05	-	-	dex	proj; dmg:5:poison; cond:cond.poisoned:1	A tiny dart of venom.
+skill.venom_bolt	Venom Bolt	Poison	standard	2	-	-	res://assets/icons/skills/skill_venom_bolt.png	effect/acid_venom.png	-	entity	6	yes	-	5	1	0.05	-	-	-	proj; dmg:8:poison; cond:cond.poisoned:2	A bolt of virulent venom.
+skill.mephitic_cloud	Mephitic Cloud	Poison	standard	2	-	-	res://assets/icons/skills/skill_mephitic_cloud.png	-	effect/cloud_meph_0.png	cell	6	yes	blast:1	5	2	0	-	-	-	dmg:7:poison:crit=no; cond:cond.weakened:2	A choking cloud that leaves foes retching.
+skill.poisonous_cloud	Poisonous Cloud	Poison	major	3	-	-	res://assets/icons/skills/skill_poisonous_cloud.png	-	effect/cloud_poison_0.png	cell	6	yes	blast:1	7	3	0	-	-	-	dmg:10:poison:crit=no; cond:cond.poisoned:3	A cloud of deadly poison.
+skill.olgrebs_toxic_radiance	Olgreb's Toxic Radiance	Poison	grand	4	-	-	res://assets/icons/skills/skill_olgrebs_toxic_radiance.png	-	effect/cloud_poison_1.png	self	0	no	blast:4	11	6	0	-	-	-	dmg:14:poison:crit=no; cond:cond.poisoned:2	A sickly glow that poisons everything far around you.
+skill.alistairs_intoxication	Alistair's Intoxication	Poison	major	3	-	-	res://assets/icons/skills/skill_alistairs_intoxication.png	-	effect/cloud_meph_1.png	self	0	no	blast:2	8	4	0	-	-	-	dmg:10:poison:crit=no; cond:cond.dazed:1	A reeling, poisonous haze around you.
+skill.cure_poison	Cure Poison	Poison	-	2	-	-	res://assets/icons/skills/skill_cure_poison.png	-	-	self	0	no	-	5	2	0	-	-	-	cleanse:cond.poisoned	Draws the venom out of your blood.
+skill.resist_poison	Resist Poison	Poison	-	2	-	-	res://assets/icons/skills/skill_resist_poison.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.resist_poison:8:self	Steels your blood against venom.
+skill.poison_brand	Poison Brand	Poison	-	2	-	-	res://assets/icons/skills/skill_poison_brand.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.venom_brand:6:self	Coats your weapon in venom.
+skill.pain	Pain	Necromancy	minor	1	-	-	res://assets/icons/skills/skill_pain.png	-	effect/drain_0_new.png	entity	5	yes	-	3	0	0.05	-	-	-	dmg:6:shadow	A jolt of pure agony.
+skill.agony	Agony	Necromancy	-	2	-	-	res://assets/icons/skills/skill_agony.png	-	effect/drain_1_new.png	entity	5	yes	-	6	4	0	-	-	-	dmg:0:shadow:pct=0.33:crit=no	Torment that takes a share of whatever life is left.
+skill.bolt_of_draining	Bolt of Draining	Necromancy	major	3	-	-	res://assets/icons/skills/skill_bolt_of_draining.png	-	effect/drain_2_new.png	entity	6	yes	line:6	7	3	0.05	-	-	-	dmg:13:shadow:drain=0.5	A beam that drinks the life it passes through.
+skill.vampiric_draining	Vampiric Draining	Necromancy	standard	2	-	-	res://assets/icons/skills/skill_vampiric_draining.png	-	-	entity	1	no	-	5	1	0.05	-	-	-	dmg:8:shadow:drain=0.5	A touch that steals life for your own.
+skill.corpse_rot	Corpse Rot	Necromancy	standard	2	-	-	res://assets/icons/skills/skill_corpse_rot.png	-	effect/cloud_neg_0.png	cell	6	yes	blast:1	5	2	0	-	-	-	dmg:7:poison:crit=no; cond:cond.weakened:1	A cloud of grave rot.
+skill.bone_shards	Bone Shards	Necromancy	-	2	-	-	res://assets/icons/skills/skill_bone_shards.png	-	-	cell	6	yes	-	5	2	0	-	corpse	-	explode:9:1:slashing	Bursts a corpse into a spray of bone.
+skill.sublimation_of_blood	Sublimation of Blood	Necromancy	-	2	-	-	res://assets/icons/skills/skill_sublimation_of_blood.png	-	-	self	0	no	-	5	3	0	0.4, 0.62, 1	-	-	h2m:6:10	Turns your own blood into raw power.
+skill.excruciating_wounds	Excruciating Wounds	Necromancy	-	2	-	-	res://assets/icons/skills/skill_excruciating_wounds.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.draining_brand:5:self	Your weapon draws the life out of what it cuts.
+skill.symbol_of_torment	Symbol of Torment	Necromancy	grand	4	-	-	res://assets/icons/skills/skill_symbol_of_torment.png	-	effect/cloud_neg_2.png	self	0	no	blast:3	11	6	0	-	-	-	dmg:14:shadow:crit=no	A dreadful sign that wracks everything around you.
+skill.cigotuvis_degeneration	Cigotuvi's Degeneration	Necromancy	standard	2	-	-	res://assets/icons/skills/skill_cigotuvis_degeneration.png	effect/umbra_0.png	-	entity	5	yes	-	5	2	0.05	-	-	-	proj; dmg:7:shadow; cond:cond.corroded:2	A bolt of decay that eats at flesh and steel.
+skill.dispel_undead	Dispel Undead	Necromancy	major	3	-	-	res://assets/icons/skills/skill_dispel_undead.png	-	effect/goldaura_0.png	entity	5	yes	-	7	3	0.05	-	-	-	dmg:12:holy	A word that unbinds the dead.
+skill.regeneration	Regeneration	Necromancy	-	2	-	-	res://assets/icons/skills/skill_regeneration.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.regenerating:6:self	Your wounds close by themselves.
+skill.magic_dart	Magic Dart	Conjuration	minor	1	-	-	res://assets/icons/skills/skill_magic_dart.png	effect/magic_dart_1.png	-	entity	6	yes	-	3	0	0	-	-	-	proj; dmg:5:lightning:crit=no	A dart of raw magic that never misses.
+skill.searing_ray	Searing Ray	Conjuration	standard	2	-	-	res://assets/icons/skills/skill_searing_ray.png	-	effect/searing_ray_0.png	entity	5	yes	line:5	5	2	0.05	-	-	-	dmg:10:fire	A ray of searing heat.
+skill.dazzling_spray	Dazzling Spray	Conjuration	standard	2	-	-	res://assets/icons/skills/skill_dazzling_spray.png	-	effect/gold_sparkles_1.png	entity	3	yes	cone:3	5	2	0	-	-	-	dmg:7:holy:crit=no; cond:cond.dazed:1	A spray of blinding light.
+skill.iskenderuns_mystic_blast	Iskenderun's Mystic Blast	Conjuration	major	3	-	-	res://assets/icons/skills/skill_iskenderuns_mystic_blast.png	-	effect/disjunct_0.png	self	0	no	blast:1	7	3	0	-	-	-	dmg:11:lightning:crit=no; push:2:3	A burst of force that throws your foes back.
+skill.orb_of_destruction	Orb of Destruction	Conjuration	grand	4	-	-	res://assets/icons/skills/skill_orb_of_destruction.png	effect/orb_glow_1.png	effect/xom_sparkles_blue.png	entity	6	yes	blast:1	11	5	0.05	-	-	-	proj; dmg:17:lightning	A crackling orb that bursts with ruinous force.
+skill.fulminant_prism	Fulminant Prism	Conjuration	major	3	-	-	res://assets/icons/skills/skill_fulminant_prism.png	-	effect/cloud_magic_trail_0.png	cell	6	yes	blast:1	7	3	0.05	-	-	-	dmg:11:lightning	A prism of light that bursts where you set it.
+skill.sure_blade	Sure Blade	Enchantment	-	1	-	-	res://assets/icons/skills/skill_sure_blade.png	-	-	self	0	no	-	4	6	0	-	-	-	cond:cond.might:4:self	Steadies your hand and sharpens your blows.
+skill.corona	Corona	Enchantment	-	1	-	-	res://assets/icons/skills/skill_corona.png	-	effect/gold_sparkles_2.png	entity	6	yes	-	3	2	0	-	-	-	cond:cond.vulnerable:4	Outlines a foe in light, so every blow finds it.
+skill.confusing_touch	Confusing Touch	Enchantment	minor	1	-	-	res://assets/icons/skills/skill_confusing_touch.png	-	-	entity	1	no	-	3	1	0	-	-	-	dmg:5:slashing; cond:cond.dazed:2	A touch that leaves a foe reeling.
+skill.slow	Slow	Enchantment	-	1	-	-	res://assets/icons/skills/skill_slow.png	-	-	entity	6	yes	-	3	2	0	-	-	-	cond:cond.slowed:4	Weighs a foe down as if with chains.
+skill.invisibility	Invisibility	Enchantment	-	1	-	-	res://assets/icons/skills/skill_invisibility.png	-	-	self	0	no	-	4	6	0	-	-	-	cond:cond.hidden:3:self	Fades you from sight.
+skill.phase_shift	Phase Shift	Translocation	-	2	-	-	res://assets/icons/skills/skill_phase_shift.png	-	-	self	0	no	-	5	3	0	0.7, 0.55, 1	-	-	teleport:4	Slips you a few steps sideways out of danger.
+skill.controlled_blink	Controlled Blink	Translocation	-	2	-	-	res://assets/icons/skills/skill_controlled_blink.png	-	-	cell	6	yes	-	5	3	0	0.7, 0.55, 1	-	-	blink	Blinks you to a spot of your choosing.
+skill.teleport_other	Teleport Other	Translocation	-	2	-	-	res://assets/icons/skills/skill_teleport_other.png	-	effect/cloud_tloc_energy.png	entity	5	yes	-	5	3	0	0.7, 0.55, 1	-	-	teleport:8:target	Sends a foe somewhere else entirely.
+skill.dispersal	Dispersal	Translocation	-	2	-	-	res://assets/icons/skills/skill_dispersal.png	-	effect/disjunct_1.png	self	0	no	blast:1	6	4	0	0.7, 0.55, 1	-	-	teleport:6:target	Scatters every foe beside you.
+skill.gravitas	Gravitas	Translocation	-	2	-	-	res://assets/icons/skills/skill_gravitas.png	-	effect/disjunct_2.png	cell	6	yes	blast:3	5	3	0	0.7, 0.55, 1	-	-	pull:2	A well of weight that drags foes together.
+skill.shroud_of_golubria	Shroud of Golubria	Translocation	-	2	-	-	res://assets/icons/skills/skill_shroud_of_golubria.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.shrouded:6:self	A shroud of folded space that turns blows aside.
+skill.magic_mapping	Magic Mapping	Divination	-	2	-	-	res://assets/icons/skills/skill_magic_mapping.png	-	-	self	0	no	-	6	10	0	0.6, 0.8, 1	-	-	reveal	The shape of the floor unfolds in your mind.
+skill.blade_hands	Blade Hands	Transmutation	-	2	-	-	res://assets/icons/skills/skill_blade_hands.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.blade_hands:6:self	Your hands grow into blades.
+skill.irradiate	Irradiate	Transmutation	standard	2	-	-	res://assets/icons/skills/skill_irradiate.png	-	effect/irradiate_0.png	self	0	no	blast:1	5	2	0.05	-	-	-	dmg:9:lightning	A pulse of raw magic around you.
+skill.cleansing_flame	Cleansing Flame	Holy	major	3	-	-	res://assets/icons/skills/skill_cleansing_flame.png	-	effect/goldaura_1.png	self	0	no	blast:2	8	4	0.05	-	-	-	dmg:11:holy	Holy fire that scours everything around you.
+skill.lesser_healing	Lesser Healing	Holy	-	2	-	-	res://assets/icons/skills/skill_lesser_healing.png	-	-	entity	5	yes	-	5	2	0	-	ally	-	heal:10:others	A blessing that knits an ally's wounds.
+skill.greater_healing	Greater Healing	Holy	-	2	-	-	res://assets/icons/skills/skill_greater_healing.png	-	-	self	0	no	-	6	4	0	-	-	-	heal:25	A great blessing that closes your wounds.
+skill.divine_shield	Divine Shield	Holy	-	2	-	-	res://assets/icons/skills/skill_divine_shield.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.divine_shield:6:self	A shield of holy light.
+skill.smite	Smite	Holy	standard	2	-	-	res://assets/icons/skills/skill_smite.png	-	effect/gold_sparkles_3.png	entity	6	yes	-	5	1	0.05	-	-	-	dmg:9:holy	A blow struck by an unseen hand.
+skill.holy_word	Holy Word	Holy	grand	4	-	-	res://assets/icons/skills/skill_holy_word.png	-	effect/goldaura_2.png	self	0	no	blast:3	11	6	0	-	-	-	dmg:16:holy:crit=no; cond:cond.dazed:1	A word of power that staggers everything around you.
+skill.remove_curse	Remove Curse	Holy	-	2	-	-	res://assets/icons/skills/skill_remove_curse.png	-	-	self	0	no	-	5	3	0	-	-	-	cleanse:cond.cursed	Lifts a curse from you.
 # Milestone 22 step 5 (DECISIONS LV23): the new techniques, taught by manuals (items.tsv). A technique's damage is the
 # caster's weapon strike times its factor; its dmg base is what a caster without a strike deals (a sword's 6 times it).
-skill.power_strike	Power Strike	-	-	1	yes	1.5	res://assets/icons/skills/skill_power_strike.png	-	-	entity	1	yes	-	2	2	0.05	-	-	str	-	lunge; dmg:9:slashing	A blow with the whole body behind it.
-skill.cleave	Cleave	-	-	2	yes	0.8	res://assets/icons/skills/skill_cleave.png	-	-	entity	1	yes	cone:1	3	3	0.05	-	-	str	-	lunge; dmg:5:slashing	A sweeping blow that bites into every foe in its arc.
+skill.power_strike	Power Strike	-	-	1	yes	1.5	res://assets/icons/skills/skill_power_strike.png	-	-	entity	1	yes	-	2	2	0.05	-	-	str	lunge; dmg:9:slashing	A blow with the whole body behind it.
+skill.cleave	Cleave	-	-	2	yes	0.8	res://assets/icons/skills/skill_cleave.png	-	-	entity	1	yes	cone:1	3	3	0.05	-	-	str	lunge; dmg:5:slashing	A sweeping blow that bites into every foe in its arc.
 # Step 3, gear: the launchers' shots (DECISIONS CU13, CU54): what every crossbow, sling and blowgun of items.tsv shoots.
-skill.bolt_shot	Bolt Shot	-	-	-	-	-	res://assets/icons/skills/skill_bolt_shot.png	effect/javelin_2.png	-	entity	6	yes	-	0	0	0.1	-	-	dex	-	proj:arrow; dmg:7:slashing	A heavy quarrel loosed from a crossbow.
-skill.sling_shot	Sling Shot	-	-	-	-	-	res://assets/icons/skills/skill_sling_shot.png	effect/sling_bullet_0_old.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:5:slashing	A lead bullet whirled round and let fly.
-skill.needle_shot	Needle Shot	-	-	-	-	-	res://assets/icons/skills/skill_needle_shot.png	item/weapon/ranged/needle-c.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:3:slashing; cond:cond.poisoned:1	A venomed needle puffed from a blowgun.
+skill.bolt_shot	Bolt Shot	-	-	-	-	-	res://assets/icons/skills/skill_bolt_shot.png	effect/javelin_2.png	-	entity	6	yes	-	0	0	0.1	-	-	dex	proj:arrow; dmg:7:slashing	A heavy quarrel loosed from a crossbow.
+skill.sling_shot	Sling Shot	-	-	-	-	-	res://assets/icons/skills/skill_sling_shot.png	effect/sling_bullet_0_old.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:5:slashing	A lead bullet whirled round and let fly.
+skill.needle_shot	Needle Shot	-	-	-	-	-	res://assets/icons/skills/skill_needle_shot.png	item/weapon/ranged/needle-c.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:3:slashing; cond:cond.poisoned:1	A venomed needle puffed from a blowgun.
 # Step 4 slice 1 (CU57): the curios' own casts (no school or power: an item's, never learned).
-skill.curio_gale	Gale	-	-	-	-	-	item/misc/misc_fan_new.png	-	-	self	0	no	blast:1	4	0	0	-	-	-	-	push:2:3	A howling gust that hurls everything around you away.
-skill.curio_lamp_fire	Lamp Fire	-	-	-	-	-	item/misc/misc_lamp_new.png	-	-	entity	3	yes	cone:3	6	0	0.05	-	-	-	-	dmg:7:fire	A cone of roaring flame poured out of the lamp.
-skill.curio_horn	Horn Blast	-	-	-	-	-	item/misc/misc_horn.png	-	-	self	0	no	blast:1	6	0	0	-	-	-	-	cond:cond.stunned:2	A blast so loud that every creature nearby stands stunned.
+skill.curio_gale	Gale	-	-	-	-	-	item/misc/misc_fan_new.png	-	-	self	0	no	blast:1	4	0	0	-	-	-	push:2:3	A howling gust that hurls everything around you away.
+skill.curio_lamp_fire	Lamp Fire	-	-	-	-	-	item/misc/misc_lamp_new.png	-	-	entity	3	yes	cone:3	6	0	0.05	-	-	-	dmg:7:fire	A cone of roaring flame poured out of the lamp.
+skill.curio_horn	Horn Blast	-	-	-	-	-	item/misc/misc_horn.png	-	-	self	0	no	blast:1	6	0	0	-	-	-	cond:cond.stunned:2	A blast so loud that every creature nearby stands stunned.
 # Step 4 slice 2 (CU58): the consumables' own casts (no school or power: an item's, never learned). A potion's
 # wears its potion's drawing, a food's its food's ("Eat", a pure heal), a throwing stack's its drawing, flying turned
 # from north-east (CU54).
-skill.drink_heal_wounds	Heal Wounds	-	-	-	-	-	item/potion/pink.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:35%	A warm rush that closes cuts and bruises.
-skill.drink_greater_healing	Greater Healing	-	-	-	-	-	item/potion/golden.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:50%	A golden glow that mends even deep wounds.
-skill.drink_mana	Mana	-	-	-	-	-	item/potion/sky_blue.png	-	-	self	0	no	-	0	0	0	-	-	-	-	mana:30%	A cool tingle that refills the well of magic.
-skill.drink_magic	Magic	-	-	-	-	-	item/potion/brilliant_blue_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	mana:50%	A rush of raw magic straight to the head.
-skill.drink_restoration	Restoration	-	-	-	-	-	item/potion/silver.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:25%; mana:25%	A silvery draught that restores body and mind alike.
-skill.drink_regeneration	Regeneration	-	-	-	-	-	item/potion/emerald.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.regenerating:6:self	A green draught that sets the flesh knitting on its own.
-skill.drink_might	Might	-	-	-	-	-	item/potion/orange_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.might:5:self	A fiery draught that swells the muscles.
-skill.drink_agility	Agility	-	-	-	-	-	item/potion/yellow_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.agility:5:self	A fizzing draught that quickens the limbs.
-skill.drink_brilliance	Brilliance	-	-	-	-	-	item/potion/cyan_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.brilliance:5:self	A clear-headed draught that sharpens the mind.
-skill.drink_resist_fire	Resist Fire	-	-	-	-	-	item/potion/puce.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.resist_fire:8:self	A smoky draught that makes flames feel like a summer breeze.
-skill.drink_resist_cold	Resist Cold	-	-	-	-	-	item/potion/cloudy.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.resist_cold:8:self	A cloudy draught that warms from the inside out.
-skill.drink_insulation	Insulation	-	-	-	-	-	item/potion/effervescent.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.insulated:8:self	A bubbling draught that lets lightning pass you by.
-skill.drink_resist_poison	Resist Poison	-	-	-	-	-	item/potion/murky.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.resist_poison:8:self	A murky, bitter draught that venom will not stick to.
-skill.drink_resist_shadow	Resist Shadow	-	-	-	-	-	item/potion/dark.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.resist_shadow:8:self	A dark draught that keeps the shadows at arm's length.
-skill.drink_curing	Curing	-	-	-	-	-	item/potion/white_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cleanse	A chalky draught that purges every ill from the body.
-skill.drink_invisibility	Invisibility	-	-	-	-	-	item/potion/clear.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.hidden:3:self	A draught so clear that its drinker fades from sight.
-skill.drink_protection	Protection	-	-	-	-	-	item/potion/black_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.shield:4:self	A thick black draught that hardens the skin.
-skill.drink_statue_form	Statue Form	-	-	-	-	-	item/potion/brown_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.statue_form:6:self	A gritty draught that turns flesh to living stone.
-skill.drink_heroism	Heroism	-	-	-	-	-	item/potion/fizzy.png	-	-	self	0	no	-	0	0	0	-	-	-	-	cond:cond.might:3:self; cond:cond.agility:3:self	A fizzing draught that makes its drinker bold and quick.
-skill.eat_apple	Eat	-	-	-	-	-	item/food/apple.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:4	A crisp bite.
-skill.eat_apricot	Eat	-	-	-	-	-	item/food/apricot_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:3	A sweet bite.
-skill.eat_banana	Eat	-	-	-	-	-	item/food/banana_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:4	A soft, filling bite.
-skill.eat_beef_jerky	Eat	-	-	-	-	-	item/food/beef_jerky_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:6	A tough, salty chew.
-skill.eat_bone	Eat	-	-	-	-	-	item/food/bone.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:3	A grim gnaw at the marrow.
-skill.eat_cheese	Eat	-	-	-	-	-	item/food/cheese.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:6	A rich, crumbly bite.
-skill.eat_choko	Eat	-	-	-	-	-	item/food/choko.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:4	A watery, crunchy bite.
-skill.eat_chunk	Eat	-	-	-	-	-	item/food/chunk.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:8	A bloody, filling mouthful.
-skill.eat_chunk_rotten	Eat	-	-	-	-	-	item/food/chunk_rotten.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:3	A mouthful best not thought about.
-skill.eat_fruit	Eat	-	-	-	-	-	item/food/fruit.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:5	A juicy handful.
-skill.eat_grape	Eat	-	-	-	-	-	item/food/grape.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:3	A few sweet grapes.
-skill.eat_honeycomb	Eat	-	-	-	-	-	item/food/honeycomb_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:10	A sticky, golden bite.
-skill.eat_lemon	Eat	-	-	-	-	-	item/food/lemon_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:3	A sour, eye-watering bite.
-skill.eat_royal_jelly	Eat	-	-	-	-	-	item/food/lump_of_royal_jelly_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:15	A rich lump that fills the eater with vigour.
-skill.eat_lychee	Eat	-	-	-	-	-	item/food/lychee_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:4	A fragrant, juicy bite.
-skill.eat_meat_ration	Eat	-	-	-	-	-	item/food/meat_ration_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:12	A soldier's hearty meal.
-skill.eat_orange	Eat	-	-	-	-	-	item/food/orange.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:4	A tangy segment or two.
-skill.eat_pear	Eat	-	-	-	-	-	item/food/pear.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:4	A ripe, dripping bite.
-skill.eat_ambrosia	Eat	-	-	-	-	-	item/food/piece_of_ambrosia_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:15	A taste of what the gods eat.
-skill.eat_pizza	Eat	-	-	-	-	-	item/food/pizza_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:10	A greasy, glorious slice.
-skill.eat_rambutan	Eat	-	-	-	-	-	item/food/rambutan_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:4	A hairy fruit with a sweet heart.
-skill.eat_sausage	Eat	-	-	-	-	-	item/food/sausage.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:8	A fat, spicy sausage.
-skill.eat_snozzcumber	Eat	-	-	-	-	-	item/food/snozzcumber.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:6	A foul-tasting but filling vegetable.
-skill.eat_strawberry	Eat	-	-	-	-	-	item/food/strawberry_new.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:3	A small, sweet berry.
-skill.eat_sultana	Eat	-	-	-	-	-	item/food/sultana.png	-	-	self	0	no	-	0	0	0	-	-	-	-	heal:3	A handful of dried grapes.
-skill.throw_elven_dart	Elven Dart	-	-	-	-	-	item/weapon/ranged/elven_arrow.png	item/weapon/ranged/elven_arrow.png	-	entity	6	yes	-	0	0	0.1	-	-	dex	-	proj:arrow; dmg:6:slashing	A slender elven dart, thrown true.
-skill.throw_orcish_dart	Orcish Dart	-	-	-	-	-	item/weapon/ranged/orcish_arrow.png	item/weapon/ranged/orcish_arrow.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:4:slashing; cond:cond.poisoned:1	A crude dart smeared with something foul.
-skill.throw_rock	Hurl Rock	-	-	-	-	-	item/weapon/ranged/rock_new.png	item/weapon/ranged/rock_new.png	-	entity	3	yes	-	0	0	0.05	-	-	str	-	proj:arrow; dmg:7:slashing	A heavy rock, heaved with both hands.
-skill.throw_stone	Throw Stone	-	-	-	-	-	item/weapon/ranged/stone_new.png	item/weapon/ranged/stone_new.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:4:slashing	A smooth stone, thrown hard.
-skill.throw_lead_shot	Throw Lead Shot	-	-	-	-	-	item/weapon/ranged/sling_bullet_2_new.png	item/weapon/ranged/sling_bullet_2_new.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:5:slashing	A lead ball, thrown by hand.
-skill.throw_tomahawk	Throw Tomahawk	-	-	-	-	-	item/weapon/ranged/tomahawk_1.png	item/weapon/ranged/tomahawk_1.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:6:slashing	A spinning hatchet.
-skill.throw_bronze_tomahawk	Throw Bronze Tomahawk	-	-	-	-	-	item/weapon/ranged/tomahawk_2.png	item/weapon/ranged/tomahawk_2.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:7:slashing	A spinning bronze hatchet.
-skill.throw_steel_tomahawk	Throw Steel Tomahawk	-	-	-	-	-	item/weapon/ranged/steel_tomahawk.png	item/weapon/ranged/steel_tomahawk.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:8:slashing	A spinning steel hatchet.
-skill.throw_silver_tomahawk	Throw Silver Tomahawk	-	-	-	-	-	item/weapon/ranged/silver_tomahawk.png	item/weapon/ranged/silver_tomahawk.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	-	proj:arrow; dmg:8:holy	A spinning silver hatchet that the unholy dread.
-skill.throw_net	Throw Net	-	-	-	-	-	item/weapon/ranged/throwing_net.png	item/weapon/ranged/throwing_net.png	-	entity	4	yes	-	0	0	0	-	-	dex	-	proj:arrow; cond:cond.stunned:2	A weighted net that tangles whatever it lands on.
+skill.drink_heal_wounds	Heal Wounds	-	-	-	-	-	item/potion/pink.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:35%	A warm rush that closes cuts and bruises.
+skill.drink_greater_healing	Greater Healing	-	-	-	-	-	item/potion/golden.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:50%	A golden glow that mends even deep wounds.
+skill.drink_mana	Mana	-	-	-	-	-	item/potion/sky_blue.png	-	-	self	0	no	-	0	0	0	-	-	-	mana:30%	A cool tingle that refills the well of magic.
+skill.drink_magic	Magic	-	-	-	-	-	item/potion/brilliant_blue_new.png	-	-	self	0	no	-	0	0	0	-	-	-	mana:50%	A rush of raw magic straight to the head.
+skill.drink_restoration	Restoration	-	-	-	-	-	item/potion/silver.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:25%; mana:25%	A silvery draught that restores body and mind alike.
+skill.drink_regeneration	Regeneration	-	-	-	-	-	item/potion/emerald.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.regenerating:6:self	A green draught that sets the flesh knitting on its own.
+skill.drink_might	Might	-	-	-	-	-	item/potion/orange_new.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.might:5:self	A fiery draught that swells the muscles.
+skill.drink_agility	Agility	-	-	-	-	-	item/potion/yellow_new.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.agility:5:self	A fizzing draught that quickens the limbs.
+skill.drink_brilliance	Brilliance	-	-	-	-	-	item/potion/cyan_new.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.brilliance:5:self	A clear-headed draught that sharpens the mind.
+skill.drink_resist_fire	Resist Fire	-	-	-	-	-	item/potion/puce.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.resist_fire:8:self	A smoky draught that makes flames feel like a summer breeze.
+skill.drink_resist_cold	Resist Cold	-	-	-	-	-	item/potion/cloudy.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.resist_cold:8:self	A cloudy draught that warms from the inside out.
+skill.drink_insulation	Insulation	-	-	-	-	-	item/potion/effervescent.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.insulated:8:self	A bubbling draught that lets lightning pass you by.
+skill.drink_resist_poison	Resist Poison	-	-	-	-	-	item/potion/murky.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.resist_poison:8:self	A murky, bitter draught that venom will not stick to.
+skill.drink_resist_shadow	Resist Shadow	-	-	-	-	-	item/potion/dark.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.resist_shadow:8:self	A dark draught that keeps the shadows at arm's length.
+skill.drink_curing	Curing	-	-	-	-	-	item/potion/white_new.png	-	-	self	0	no	-	0	0	0	-	-	-	cleanse	A chalky draught that purges every ill from the body.
+skill.drink_invisibility	Invisibility	-	-	-	-	-	item/potion/clear.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.hidden:3:self	A draught so clear that its drinker fades from sight.
+skill.drink_protection	Protection	-	-	-	-	-	item/potion/black_new.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.shield:4:self	A thick black draught that hardens the skin.
+skill.drink_statue_form	Statue Form	-	-	-	-	-	item/potion/brown_new.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.statue_form:6:self	A gritty draught that turns flesh to living stone.
+skill.drink_heroism	Heroism	-	-	-	-	-	item/potion/fizzy.png	-	-	self	0	no	-	0	0	0	-	-	-	cond:cond.might:3:self; cond:cond.agility:3:self	A fizzing draught that makes its drinker bold and quick.
+skill.eat_apple	Eat	-	-	-	-	-	item/food/apple.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:4	A crisp bite.
+skill.eat_apricot	Eat	-	-	-	-	-	item/food/apricot_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:3	A sweet bite.
+skill.eat_banana	Eat	-	-	-	-	-	item/food/banana_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:4	A soft, filling bite.
+skill.eat_beef_jerky	Eat	-	-	-	-	-	item/food/beef_jerky_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:6	A tough, salty chew.
+skill.eat_bone	Eat	-	-	-	-	-	item/food/bone.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:3	A grim gnaw at the marrow.
+skill.eat_cheese	Eat	-	-	-	-	-	item/food/cheese.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:6	A rich, crumbly bite.
+skill.eat_choko	Eat	-	-	-	-	-	item/food/choko.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:4	A watery, crunchy bite.
+skill.eat_chunk	Eat	-	-	-	-	-	item/food/chunk.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:8	A bloody, filling mouthful.
+skill.eat_chunk_rotten	Eat	-	-	-	-	-	item/food/chunk_rotten.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:3	A mouthful best not thought about.
+skill.eat_fruit	Eat	-	-	-	-	-	item/food/fruit.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:5	A juicy handful.
+skill.eat_grape	Eat	-	-	-	-	-	item/food/grape.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:3	A few sweet grapes.
+skill.eat_honeycomb	Eat	-	-	-	-	-	item/food/honeycomb_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:10	A sticky, golden bite.
+skill.eat_lemon	Eat	-	-	-	-	-	item/food/lemon_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:3	A sour, eye-watering bite.
+skill.eat_royal_jelly	Eat	-	-	-	-	-	item/food/lump_of_royal_jelly_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:15	A rich lump that fills the eater with vigour.
+skill.eat_lychee	Eat	-	-	-	-	-	item/food/lychee_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:4	A fragrant, juicy bite.
+skill.eat_meat_ration	Eat	-	-	-	-	-	item/food/meat_ration_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:12	A soldier's hearty meal.
+skill.eat_orange	Eat	-	-	-	-	-	item/food/orange.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:4	A tangy segment or two.
+skill.eat_pear	Eat	-	-	-	-	-	item/food/pear.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:4	A ripe, dripping bite.
+skill.eat_ambrosia	Eat	-	-	-	-	-	item/food/piece_of_ambrosia_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:15	A taste of what the gods eat.
+skill.eat_pizza	Eat	-	-	-	-	-	item/food/pizza_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:10	A greasy, glorious slice.
+skill.eat_rambutan	Eat	-	-	-	-	-	item/food/rambutan_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:4	A hairy fruit with a sweet heart.
+skill.eat_sausage	Eat	-	-	-	-	-	item/food/sausage.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:8	A fat, spicy sausage.
+skill.eat_snozzcumber	Eat	-	-	-	-	-	item/food/snozzcumber.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:6	A foul-tasting but filling vegetable.
+skill.eat_strawberry	Eat	-	-	-	-	-	item/food/strawberry_new.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:3	A small, sweet berry.
+skill.eat_sultana	Eat	-	-	-	-	-	item/food/sultana.png	-	-	self	0	no	-	0	0	0	-	-	-	heal:3	A handful of dried grapes.
+skill.throw_elven_dart	Elven Dart	-	-	-	-	-	item/weapon/ranged/elven_arrow.png	item/weapon/ranged/elven_arrow.png	-	entity	6	yes	-	0	0	0.1	-	-	dex	proj:arrow; dmg:6:slashing	A slender elven dart, thrown true.
+skill.throw_orcish_dart	Orcish Dart	-	-	-	-	-	item/weapon/ranged/orcish_arrow.png	item/weapon/ranged/orcish_arrow.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:4:slashing; cond:cond.poisoned:1	A crude dart smeared with something foul.
+skill.throw_rock	Hurl Rock	-	-	-	-	-	item/weapon/ranged/rock_new.png	item/weapon/ranged/rock_new.png	-	entity	3	yes	-	0	0	0.05	-	-	str	proj:arrow; dmg:7:slashing	A heavy rock, heaved with both hands.
+skill.throw_stone	Throw Stone	-	-	-	-	-	item/weapon/ranged/stone_new.png	item/weapon/ranged/stone_new.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:4:slashing	A smooth stone, thrown hard.
+skill.throw_lead_shot	Throw Lead Shot	-	-	-	-	-	item/weapon/ranged/sling_bullet_2_new.png	item/weapon/ranged/sling_bullet_2_new.png	-	entity	5	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:5:slashing	A lead ball, thrown by hand.
+skill.throw_tomahawk	Throw Tomahawk	-	-	-	-	-	item/weapon/ranged/tomahawk_1.png	item/weapon/ranged/tomahawk_1.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:6:slashing	A spinning hatchet.
+skill.throw_bronze_tomahawk	Throw Bronze Tomahawk	-	-	-	-	-	item/weapon/ranged/tomahawk_2.png	item/weapon/ranged/tomahawk_2.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:7:slashing	A spinning bronze hatchet.
+skill.throw_steel_tomahawk	Throw Steel Tomahawk	-	-	-	-	-	item/weapon/ranged/steel_tomahawk.png	item/weapon/ranged/steel_tomahawk.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:8:slashing	A spinning steel hatchet.
+skill.throw_silver_tomahawk	Throw Silver Tomahawk	-	-	-	-	-	item/weapon/ranged/silver_tomahawk.png	item/weapon/ranged/silver_tomahawk.png	-	entity	4	yes	-	0	0	0.05	-	-	dex	proj:arrow; dmg:8:holy	A spinning silver hatchet that the unholy dread.
+skill.throw_net	Throw Net	-	-	-	-	-	item/weapon/ranged/throwing_net.png	item/weapon/ranged/throwing_net.png	-	entity	4	yes	-	0	0	0	-	-	dex	proj:arrow; cond:cond.stunned:2	A weighted net that tangles whatever it lands on.
 #
 # Enemy skills (DECISIONS CU21, CU63): skill.e.*, no school or power; their strength follows the tier of the kinds
 # that use them (CU4: basic hit T1 3-5, T2 4-6, T3 6-10; spell or ranged hit T1 4-5, T2 5-7, T3 6-9, T4 7-10, T5 9-12,
@@ -163,209 +163,209 @@ skill.throw_net	Throw Net	-	-	-	-	-	item/weapon/ranged/throwing_net.png	item/wea
 # cooldowns pace them.
 #
 # Basic attacks (a bump: lunge and a hit), by the tier band they fit.
-skill.e.nip	Nip	-	-	-	-	-	gui/spells/components/rat.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:3:slashing	Small sharp teeth that worry at flesh.
-skill.e.peck	Peck	-	-	-	-	-	gui/spells/components/bird.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:3:slashing	A stabbing beak aimed at soft places.
-skill.e.scratch	Scratch	-	-	-	-	-	gui/spells/components/hand_1.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:4:slashing	Ragged nails raked across the skin.
-skill.e.strike	Strike	-	-	-	-	-	gui/spells/enchantment/tukimas_vorpal_blade.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:4:slashing	A plain, workmanlike blow with a crude weapon.
-skill.e.snap	Snap	-	-	-	-	-	gui/spells/components/dog_1.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:4:slashing	Quick jaws that snap and let go.
-skill.e.venom_fang	Venom Fang	-	-	-	-	-	gui/spells/poison/poison_arrow_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:3:slashing; cond:cond.poisoned:1	A fang that leaves a burning drop behind.
-skill.e.cold_grasp	Cold Grasp	-	-	-	-	-	gui/spells/necromancy/deaths_door_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:4:cold	Fingers colder than any winter.
-skill.e.maul	Maul	-	-	-	-	-	gui/spells/components/dog_2.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:5:slashing	A heavy, shaking bite.
-skill.e.slash	Slash	-	-	-	-	-	gui/spells/enchantment/sure_blade_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:5:slashing	A practised cut from a blade.
-skill.e.thrust	Thrust	-	-	-	-	-	gui/spells/enchantment/tukimas_dance_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:6:slashing	A long jab with a spear or a trident.
-skill.e.venom_bite	Venom Bite	-	-	-	-	-	gui/spells/poison/alistairs_intoxication_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:4:slashing; cond:cond.poisoned:2	A bite that pumps venom deep.
-skill.e.frost_touch	Frost Touch	-	-	-	-	-	gui/spells/ice/ensorcelled_hibernation_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:5:cold	A touch that leaves white rime behind.
-skill.e.burning_touch	Burning Touch	-	-	-	-	-	gui/spells/fire/flame_tongue_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:5:fire	A touch hot as a forge.
-skill.e.draining_touch	Draining Touch	-	-	-	-	-	gui/spells/necromancy/pain_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:5:shadow:drain=0.5	A touch that steals the warmth of life.
-skill.e.pincers	Pincers	-	-	-	-	-	gui/spells/components/hand_5.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:6:slashing	Claws that close like shears.
-skill.e.shocking_touch	Shocking Touch	-	-	-	-	-	gui/spells/air/shock_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:5:lightning	A crackling touch that jolts the bones.
-skill.e.cleave	Cleave	-	-	-	-	-	gui/invocations/lugonu_bless_weapon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:slashing	A sweeping blow of a heavy blade.
-skill.e.savage_bite	Savage Bite	-	-	-	-	-	gui/spells/summoning/call_canine_familiar_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:slashing	Great jaws that tear and worry.
-skill.e.trample	Trample	-	-	-	-	-	gui/abilities/jump.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:9:slashing	The whole weight of a great beast.
-skill.e.lash	Lash	-	-	-	-	-	gui/spells/transmutation/alter_self.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:slashing	A whip-quick strike of a tail or a vine.
-skill.e.toxic_bite	Toxic Bite	-	-	-	-	-	gui/spells/poison/poisonous_cloud_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:6:slashing; cond:cond.poisoned:3	A bite dripping with deadly venom.
-skill.e.searing_touch	Searing Touch	-	-	-	-	-	gui/spells/fire/ignite_poison_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:fire; cond:cond.burn:1	A grip that sets the skin alight.
-skill.e.grave_touch	Grave Touch	-	-	-	-	-	gui/spells/necromancy/death_channel_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:shadow:drain=0.5	The grave's own hunger in a touch.
-skill.e.freezing_touch	Freezing Touch	-	-	-	-	-	gui/spells/ice/ice_form_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:cold	A touch that freezes flesh solid.
-skill.e.stomp	Stomp	-	-	-	-	-	gui/spells/earth/lees_rapid_deconstruction_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:slashing	A foot the size of a door, brought down hard.
-skill.e.jaws	Jaws	-	-	-	-	-	gui/spells/components/dragon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:slashing	Rows of teeth in a crushing snap.
-skill.e.radiant_blow	Radiant Blow	-	-	-	-	-	gui/invocations/ru_draw_out_power.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:holy	A blow that burns with holy light.
+skill.e.nip	Nip	-	-	-	-	-	gui/spells/components/rat.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:3:slashing	Small sharp teeth that worry at flesh.
+skill.e.peck	Peck	-	-	-	-	-	gui/spells/components/bird.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:3:slashing	A stabbing beak aimed at soft places.
+skill.e.scratch	Scratch	-	-	-	-	-	gui/spells/components/hand_1.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:4:slashing	Ragged nails raked across the skin.
+skill.e.strike	Strike	-	-	-	-	-	gui/spells/enchantment/tukimas_vorpal_blade.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:4:slashing	A plain, workmanlike blow with a crude weapon.
+skill.e.snap	Snap	-	-	-	-	-	gui/spells/components/dog_1.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:4:slashing	Quick jaws that snap and let go.
+skill.e.venom_fang	Venom Fang	-	-	-	-	-	gui/spells/poison/poison_arrow_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:3:slashing; cond:cond.poisoned:1	A fang that leaves a burning drop behind.
+skill.e.cold_grasp	Cold Grasp	-	-	-	-	-	gui/spells/necromancy/deaths_door_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:4:cold	Fingers colder than any winter.
+skill.e.maul	Maul	-	-	-	-	-	gui/spells/components/dog_2.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:5:slashing	A heavy, shaking bite.
+skill.e.slash	Slash	-	-	-	-	-	gui/spells/enchantment/sure_blade_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:5:slashing	A practised cut from a blade.
+skill.e.thrust	Thrust	-	-	-	-	-	gui/spells/enchantment/tukimas_dance_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:6:slashing	A long jab with a spear or a trident.
+skill.e.venom_bite	Venom Bite	-	-	-	-	-	gui/spells/poison/alistairs_intoxication_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:4:slashing; cond:cond.poisoned:2	A bite that pumps venom deep.
+skill.e.frost_touch	Frost Touch	-	-	-	-	-	gui/spells/ice/ensorcelled_hibernation_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:5:cold	A touch that leaves white rime behind.
+skill.e.burning_touch	Burning Touch	-	-	-	-	-	gui/spells/fire/flame_tongue_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:5:fire	A touch hot as a forge.
+skill.e.draining_touch	Draining Touch	-	-	-	-	-	gui/spells/necromancy/pain_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:5:shadow:drain=0.5	A touch that steals the warmth of life.
+skill.e.pincers	Pincers	-	-	-	-	-	gui/spells/components/hand_5.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:6:slashing	Claws that close like shears.
+skill.e.shocking_touch	Shocking Touch	-	-	-	-	-	gui/spells/air/shock_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:5:lightning	A crackling touch that jolts the bones.
+skill.e.cleave	Cleave	-	-	-	-	-	gui/invocations/lugonu_bless_weapon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:slashing	A sweeping blow of a heavy blade.
+skill.e.savage_bite	Savage Bite	-	-	-	-	-	gui/spells/summoning/call_canine_familiar_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:slashing	Great jaws that tear and worry.
+skill.e.trample	Trample	-	-	-	-	-	gui/abilities/jump.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:9:slashing	The whole weight of a great beast.
+skill.e.lash	Lash	-	-	-	-	-	gui/spells/transmutation/alter_self.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:slashing	A whip-quick strike of a tail or a vine.
+skill.e.toxic_bite	Toxic Bite	-	-	-	-	-	gui/spells/poison/poisonous_cloud_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:6:slashing; cond:cond.poisoned:3	A bite dripping with deadly venom.
+skill.e.searing_touch	Searing Touch	-	-	-	-	-	gui/spells/fire/ignite_poison_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:fire; cond:cond.burn:1	A grip that sets the skin alight.
+skill.e.grave_touch	Grave Touch	-	-	-	-	-	gui/spells/necromancy/death_channel_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:shadow:drain=0.5	The grave's own hunger in a touch.
+skill.e.freezing_touch	Freezing Touch	-	-	-	-	-	gui/spells/ice/ice_form_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:cold	A touch that freezes flesh solid.
+skill.e.stomp	Stomp	-	-	-	-	-	gui/spells/earth/lees_rapid_deconstruction_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:slashing	A foot the size of a door, brought down hard.
+skill.e.jaws	Jaws	-	-	-	-	-	gui/spells/components/dragon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:slashing	Rows of teeth in a crushing snap.
+skill.e.radiant_blow	Radiant Blow	-	-	-	-	-	gui/invocations/ru_draw_out_power.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:holy	A blow that burns with holy light.
 #
 # Ranged attacks and spells.
-skill.e.ember	Ember	-	-	-	-	-	gui/spells/fire/throw_flame_old.png	effect/magic_bolt_4.png	-	entity	5	yes	-	0	1	0.05	-	-	-	-	proj; dmg:4:fire	A spat cinder that singes.
-skill.e.spark	Spark	-	-	-	-	-	gui/spells/air/static_discharge_old.png	effect/zap_3.png	-	entity	5	yes	-	0	1	0.05	-	-	-	-	proj; dmg:4:lightning	A snapping spark leaps through the air.
-skill.e.venom_spit	Venom Spit	-	-	-	-	-	gui/spells/poison/mephitic_cloud_old.png	effect/sting_1.png	-	entity	4	yes	-	0	2	0.05	-	-	-	-	proj; dmg:4:poison; cond:cond.poisoned:1	A jet of stinging venom.
-skill.e.throw_stone	Throw Stone	-	-	-	-	-	gui/spells/earth/stone_arrow_old.png	effect/stone_0_old.png	-	entity	5	yes	-	0	1	0.05	-	-	-	-	proj; dmg:4:slashing	A stone hurled with a grunt.
-skill.e.frost_spit	Frost Spit	-	-	-	-	-	gui/spells/ice/throw_icicle_old.png	effect/magic_bolt_3.png	-	entity	4	yes	-	0	1	0.05	-	-	-	-	proj; dmg:4:cold	A gob of freezing slime.
-skill.e.pain	Pain	-	-	-	-	-	gui/spells/necromancy/agony_old.png	-	effect/umbra_1.png	entity	5	yes	-	0	2	0	-	-	-	-	dmg:4:shadow	A word that hurts in every nerve.
-skill.e.dart	Dart	-	-	-	-	-	gui/spells/components/arrow.png	effect/magic_dart_5.png	-	entity	5	yes	-	0	1	0.05	-	-	-	-	proj; dmg:4:slashing	A small dart flicked from the hand.
-skill.e.flame_bolt	Flame Bolt	-	-	-	-	-	gui/spells/fire/bolt_of_fire_old.png	effect/searing_ray_1.png	-	entity	6	yes	-	0	1	0.05	-	-	-	-	proj; dmg:6:fire	A bolt of fire from an outflung hand.
-skill.e.ice_shard	Ice Shard	-	-	-	-	-	gui/spells/ice/bolt_of_cold_old.png	effect/magic_bolt_1.png	-	entity	6	yes	-	0	1	0.05	-	-	-	-	proj; dmg:6:cold	A spinning shard of ice.
-skill.e.shock_bolt	Shock Bolt	-	-	-	-	-	gui/spells/air/lightning_bolt_old.png	effect/magic_bolt_6.png	-	entity	6	yes	-	0	1	0.05	-	-	-	-	proj; dmg:6:lightning	A bolt of crackling blue fire.
-skill.e.poison_dart	Poison Dart	-	-	-	-	-	gui/spells/poison/mephitic_cloud.png	effect/sting_2.png	-	entity	6	yes	-	0	2	0.05	-	-	-	-	proj; dmg:5:poison; cond:cond.poisoned:2	A needle-thin dart slick with venom.
-skill.e.shadow_dart	Shadow Dart	-	-	-	-	-	gui/spells/necromancy/haunt_old.png	effect/magic_dart_4.png	-	entity	6	yes	-	0	1	0.05	-	-	-	-	proj; dmg:6:shadow	A dart of solid darkness.
-skill.e.throw_axe	Throwing Axe	-	-	-	-	-	gui/spells/translocation/portal_projectile_old.png	effect/tomahawk_2.png	-	entity	5	yes	-	0	1	0.05	-	-	-	-	proj; dmg:6:slashing	A hand axe sent spinning end over end.
-skill.e.arrow	Arrow	-	-	-	-	-	gui/spells/translocation/portal_projectile_new.png	effect/magic_dart_2.png	-	entity	6	yes	-	0	1	0.1	-	-	-	-	proj; dmg:5:slashing	A feathered arrow loosed from a short bow.
-skill.e.throw_spear	Throw Spear	-	-	-	-	-	gui/spells/translocation/apportation_new.png	-	effect/sandblast_1.png	entity	5	yes	-	0	2	0.05	-	-	-	-	dmg:7:slashing	A barbed spear hurled hard.
-skill.e.acid_splash	Acid Splash	-	-	-	-	-	gui/spells/transmutation/polymorph_other.png	-	effect/cloud_acid_0.png	entity	4	yes	-	0	2	0.05	-	-	-	-	dmg:5:poison; cond:cond.corroded:1	A splash of acid that eats armour.
-skill.e.enfeeble	Enfeeble	-	-	-	-	-	gui/spells/necromancy/dispel_undead_old.png	-	effect/cloud_gloom_new.png	entity	5	yes	-	0	3	0	-	-	-	-	cond:cond.weakened:2	A curse that turns muscles to water.
-skill.e.slow	Slow	-	-	-	-	-	gui/spells/enchantment/mass_confusion_old.png	-	effect/cloud_magic_trail_1.png	entity	5	yes	-	0	3	0	-	-	-	-	cond:cond.slowed:3	A heaviness settles on every limb.
-skill.e.corrode	Corrode	-	-	-	-	-	gui/spells/transmutation/hydra_form.png	-	effect/cloud_acid_1.png	entity	5	yes	-	0	3	0	-	-	-	-	cond:cond.corroded:2	A hiss of rot that eats weapons and armour.
-skill.e.expose	Expose	-	-	-	-	-	gui/spells/enchantment/cause_fear_new.png	-	effect/eye_filled_portal.png	entity	5	yes	-	0	3	0	-	-	-	-	cond:cond.vulnerable:3	An evil eye that finds every weak spot.
-skill.e.fire_bolt	Fire Bolt	-	-	-	-	-	gui/spells/fire/bolt_of_magma_old.png	effect/searing_ray_3.png	-	entity	6	yes	-	0	2	0.05	-	-	-	-	proj; dmg:8:fire	A roaring bolt of flame.
-skill.e.cold_bolt	Cold Bolt	-	-	-	-	-	gui/spells/ice/freezing_cloud_old.png	effect/magic_bolt_7.png	-	entity	6	yes	-	0	2	0.05	-	-	-	-	proj; dmg:8:cold	A bolt of bitter cold.
-skill.e.lightning_lash	Lightning Lash	-	-	-	-	-	gui/spells/air/chain_lightning_old.png	-	effect/irradiate_1.png	entity	5	yes	line:5	0	2	0.05	-	-	-	-	dmg:7:lightning	A whip of lightning that cracks along a line.
-skill.e.venom_bolt	Venom Bolt	-	-	-	-	-	gui/invocations/qazlal_elemental_force.png	effect/magic_bolt_2.png	-	entity	6	yes	-	0	2	0.05	-	-	-	-	proj; dmg:7:poison; cond:cond.poisoned:2	A gob of venom that spatters as it lands.
-skill.e.drain_life	Drain Life	-	-	-	-	-	gui/spells/necromancy/sublimation_of_blood_old.png	-	effect/drain_red_2.png	entity	5	yes	-	0	2	0	-	-	-	-	dmg:7:shadow:drain=0.5	A red thread that pulls life from the victim to the caster.
-skill.e.dark_bolt	Dark Bolt	-	-	-	-	-	gui/spells/necromancy/animate_dead_old.png	effect/magic_bolt_8.png	-	entity	6	yes	-	0	2	0.05	-	-	-	-	proj; dmg:8:shadow	A bolt of night that chills the soul.
-skill.e.smite	Smite	-	-	-	-	-	gui/invocations/zin_donate.png	-	effect/sanctuary.png	entity	6	yes	-	0	2	0	-	-	-	-	dmg:8:holy	A shaft of holy light from above.
-skill.e.hurl_boulder	Hurl Boulder	-	-	-	-	-	gui/invocations/qazlal_upheaval.png	effect/rock_0_old.png	-	entity	5	yes	-	0	2	0.05	-	-	-	-	proj; dmg:8:slashing	A boulder thrown by a giant arm.
-skill.e.sand_spray	Sand Spray	-	-	-	-	-	gui/spells/earth/sandblast_old.png	-	effect/sandblast_2.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	-	dmg:6:slashing	A blast of grit that flays the skin.
-skill.e.swamp_breath	Swamp Breath	-	-	-	-	-	gui/spells/monster/miasma_breath.png	-	effect/cloud_meph_2.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	-	dmg:6:poison; cond:cond.poisoned:1	A rolling cloud of marsh gas.
-skill.e.steam_breath	Steam Breath	-	-	-	-	-	gui/spells/monster/steam_ball.png	-	effect/cloud_grey_smoke.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	-	dmg:7:fire	A scalding gust of steam.
-skill.e.acid_spray	Acid Spray	-	-	-	-	-	gui/spells/fire/ignite_poison_new.png	-	effect/cloud_acid_2.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	-	dmg:6:poison; cond:cond.corroded:1	A fan of acid that hisses on steel.
-skill.e.force_blast	Force Blast	-	-	-	-	-	gui/spells/conjuration/iskenderuns_mystic_blast_old.png	effect/magic_bolt_5.png	effect/disjunct_3.png	entity	5	yes	-	0	3	0.05	-	-	-	-	proj; dmg:6:lightning; push:1:3	A thump of raw force that knocks its target back.
-skill.e.harpoon	Harpoon	-	-	-	-	-	gui/spells/translocation/apportation_old.png	-	-	entity	4	yes	-	0	3	0.05	-	-	-	-	dmg:6:slashing; pull:2:caster	A barbed harpoon that drags its catch closer.
-skill.e.throw_net	Throw Net	-	-	-	-	-	gui/spells/translocation/warp_weapon_new.png	effect/throwing_net_2.png	-	entity	4	yes	-	0	4	0	-	-	-	-	proj; cond:cond.slowed:2	A weighted net that tangles the legs.
-skill.e.blink_other	Blink Other	-	-	-	-	-	gui/spells/monster/blink_other.png	-	effect/cloud_magic_trail_3.png	entity	6	yes	-	0	5	0	-	-	-	-	teleport:6:target	A twist of space that flings its target away.
-skill.e.gust	Gust	-	-	-	-	-	gui/spells/air/airstrike_old.png	-	effect/tornado_2.png	entity	5	yes	-	0	3	0.05	-	-	-	-	dmg:5:lightning; push:2:3	A sudden gale that bowls its target over.
-skill.e.poison_cloud	Poison Cloud	-	-	-	-	-	gui/invocations/qazlal_disaster_area.png	-	effect/cloud_poison_2.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	-	dmg:6:poison; cond:cond.poisoned:2	A green cloud that chokes everything in it.
+skill.e.ember	Ember	-	-	-	-	-	gui/spells/fire/throw_flame_old.png	effect/magic_bolt_4.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:4:fire	A spat cinder that singes.
+skill.e.spark	Spark	-	-	-	-	-	gui/spells/air/static_discharge_old.png	effect/zap_3.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:4:lightning	A snapping spark leaps through the air.
+skill.e.venom_spit	Venom Spit	-	-	-	-	-	gui/spells/poison/mephitic_cloud_old.png	effect/sting_1.png	-	entity	4	yes	-	0	2	0.05	-	-	-	proj; dmg:4:poison; cond:cond.poisoned:1	A jet of stinging venom.
+skill.e.throw_stone	Throw Stone	-	-	-	-	-	gui/spells/earth/stone_arrow_old.png	effect/stone_0_old.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:4:slashing	A stone hurled with a grunt.
+skill.e.frost_spit	Frost Spit	-	-	-	-	-	gui/spells/ice/throw_icicle_old.png	effect/magic_bolt_3.png	-	entity	4	yes	-	0	1	0.05	-	-	-	proj; dmg:4:cold	A gob of freezing slime.
+skill.e.pain	Pain	-	-	-	-	-	gui/spells/necromancy/agony_old.png	-	effect/umbra_1.png	entity	5	yes	-	0	2	0	-	-	-	dmg:4:shadow	A word that hurts in every nerve.
+skill.e.dart	Dart	-	-	-	-	-	gui/spells/components/arrow.png	effect/magic_dart_5.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:4:slashing	A small dart flicked from the hand.
+skill.e.flame_bolt	Flame Bolt	-	-	-	-	-	gui/spells/fire/bolt_of_fire_old.png	effect/searing_ray_1.png	-	entity	6	yes	-	0	1	0.05	-	-	-	proj; dmg:6:fire	A bolt of fire from an outflung hand.
+skill.e.ice_shard	Ice Shard	-	-	-	-	-	gui/spells/ice/bolt_of_cold_old.png	effect/magic_bolt_1.png	-	entity	6	yes	-	0	1	0.05	-	-	-	proj; dmg:6:cold	A spinning shard of ice.
+skill.e.shock_bolt	Shock Bolt	-	-	-	-	-	gui/spells/air/lightning_bolt_old.png	effect/magic_bolt_6.png	-	entity	6	yes	-	0	1	0.05	-	-	-	proj; dmg:6:lightning	A bolt of crackling blue fire.
+skill.e.poison_dart	Poison Dart	-	-	-	-	-	gui/spells/poison/mephitic_cloud.png	effect/sting_2.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:5:poison; cond:cond.poisoned:2	A needle-thin dart slick with venom.
+skill.e.shadow_dart	Shadow Dart	-	-	-	-	-	gui/spells/necromancy/haunt_old.png	effect/magic_dart_4.png	-	entity	6	yes	-	0	1	0.05	-	-	-	proj; dmg:6:shadow	A dart of solid darkness.
+skill.e.throw_axe	Throwing Axe	-	-	-	-	-	gui/spells/translocation/portal_projectile_old.png	effect/tomahawk_2.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:6:slashing	A hand axe sent spinning end over end.
+skill.e.arrow	Arrow	-	-	-	-	-	gui/spells/translocation/portal_projectile_new.png	effect/magic_dart_2.png	-	entity	6	yes	-	0	1	0.1	-	-	-	proj; dmg:5:slashing	A feathered arrow loosed from a short bow.
+skill.e.throw_spear	Throw Spear	-	-	-	-	-	gui/spells/translocation/apportation_new.png	-	effect/sandblast_1.png	entity	5	yes	-	0	2	0.05	-	-	-	dmg:7:slashing	A barbed spear hurled hard.
+skill.e.acid_splash	Acid Splash	-	-	-	-	-	gui/spells/transmutation/polymorph_other.png	-	effect/cloud_acid_0.png	entity	4	yes	-	0	2	0.05	-	-	-	dmg:5:poison; cond:cond.corroded:1	A splash of acid that eats armour.
+skill.e.enfeeble	Enfeeble	-	-	-	-	-	gui/spells/necromancy/dispel_undead_old.png	-	effect/cloud_gloom_new.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.weakened:2	A curse that turns muscles to water.
+skill.e.slow	Slow	-	-	-	-	-	gui/spells/enchantment/mass_confusion_old.png	-	effect/cloud_magic_trail_1.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.slowed:3	A heaviness settles on every limb.
+skill.e.corrode	Corrode	-	-	-	-	-	gui/spells/transmutation/hydra_form.png	-	effect/cloud_acid_1.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.corroded:2	A hiss of rot that eats weapons and armour.
+skill.e.expose	Expose	-	-	-	-	-	gui/spells/enchantment/cause_fear_new.png	-	effect/eye_filled_portal.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.vulnerable:3	An evil eye that finds every weak spot.
+skill.e.fire_bolt	Fire Bolt	-	-	-	-	-	gui/spells/fire/bolt_of_magma_old.png	effect/searing_ray_3.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:8:fire	A roaring bolt of flame.
+skill.e.cold_bolt	Cold Bolt	-	-	-	-	-	gui/spells/ice/freezing_cloud_old.png	effect/magic_bolt_7.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:8:cold	A bolt of bitter cold.
+skill.e.lightning_lash	Lightning Lash	-	-	-	-	-	gui/spells/air/chain_lightning_old.png	-	effect/irradiate_1.png	entity	5	yes	line:5	0	2	0.05	-	-	-	dmg:7:lightning	A whip of lightning that cracks along a line.
+skill.e.venom_bolt	Venom Bolt	-	-	-	-	-	gui/invocations/qazlal_elemental_force.png	effect/magic_bolt_2.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:7:poison; cond:cond.poisoned:2	A gob of venom that spatters as it lands.
+skill.e.drain_life	Drain Life	-	-	-	-	-	gui/spells/necromancy/sublimation_of_blood_old.png	-	effect/drain_red_2.png	entity	5	yes	-	0	2	0	-	-	-	dmg:7:shadow:drain=0.5	A red thread that pulls life from the victim to the caster.
+skill.e.dark_bolt	Dark Bolt	-	-	-	-	-	gui/spells/necromancy/animate_dead_old.png	effect/magic_bolt_8.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:8:shadow	A bolt of night that chills the soul.
+skill.e.smite	Smite	-	-	-	-	-	gui/invocations/zin_donate.png	-	effect/sanctuary.png	entity	6	yes	-	0	2	0	-	-	-	dmg:8:holy	A shaft of holy light from above.
+skill.e.hurl_boulder	Hurl Boulder	-	-	-	-	-	gui/invocations/qazlal_upheaval.png	effect/rock_0_old.png	-	entity	5	yes	-	0	2	0.05	-	-	-	proj; dmg:8:slashing	A boulder thrown by a giant arm.
+skill.e.sand_spray	Sand Spray	-	-	-	-	-	gui/spells/earth/sandblast_old.png	-	effect/sandblast_2.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	dmg:6:slashing	A blast of grit that flays the skin.
+skill.e.swamp_breath	Swamp Breath	-	-	-	-	-	gui/spells/monster/miasma_breath.png	-	effect/cloud_meph_2.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	dmg:6:poison; cond:cond.poisoned:1	A rolling cloud of marsh gas.
+skill.e.steam_breath	Steam Breath	-	-	-	-	-	gui/spells/monster/steam_ball.png	-	effect/cloud_grey_smoke.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	dmg:7:fire	A scalding gust of steam.
+skill.e.acid_spray	Acid Spray	-	-	-	-	-	gui/spells/fire/ignite_poison_new.png	-	effect/cloud_acid_2.png	entity	3	yes	cone:2	0	3	0.05	-	-	-	dmg:6:poison; cond:cond.corroded:1	A fan of acid that hisses on steel.
+skill.e.force_blast	Force Blast	-	-	-	-	-	gui/spells/conjuration/iskenderuns_mystic_blast_old.png	effect/magic_bolt_5.png	effect/disjunct_3.png	entity	5	yes	-	0	3	0.05	-	-	-	proj; dmg:6:lightning; push:1:3	A thump of raw force that knocks its target back.
+skill.e.harpoon	Harpoon	-	-	-	-	-	gui/spells/translocation/apportation_old.png	-	-	entity	4	yes	-	0	3	0.05	-	-	-	dmg:6:slashing; pull:2:caster	A barbed harpoon that drags its catch closer.
+skill.e.throw_net	Throw Net	-	-	-	-	-	gui/spells/translocation/warp_weapon_new.png	effect/throwing_net_2.png	-	entity	4	yes	-	0	4	0	-	-	-	proj; cond:cond.slowed:2	A weighted net that tangles the legs.
+skill.e.blink_other	Blink Other	-	-	-	-	-	gui/spells/monster/blink_other.png	-	effect/cloud_magic_trail_3.png	entity	6	yes	-	0	5	0	-	-	-	teleport:6:target	A twist of space that flings its target away.
+skill.e.gust	Gust	-	-	-	-	-	gui/spells/air/airstrike_old.png	-	effect/tornado_2.png	entity	5	yes	-	0	3	0.05	-	-	-	dmg:5:lightning; push:2:3	A sudden gale that bowls its target over.
+skill.e.poison_cloud	Poison Cloud	-	-	-	-	-	gui/invocations/qazlal_disaster_area.png	-	effect/cloud_poison_2.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	dmg:6:poison; cond:cond.poisoned:2	A green cloud that chokes everything in it.
 #
 # Buffs and heals (supporters and healers aim them at allies).
-skill.e.rally	Rally	-	-	-	-	-	gui/spells/enchantment/infusion.png	-	-	entity	5	yes	-	0	4	0	-	ally	-	-	cond:cond.might:3	A war cry that puts strength into an ally's arm.
-skill.e.haste_other	Haste Other	-	-	-	-	-	gui/spells/monster/haste_other.png	-	-	entity	5	yes	-	0	6	0	-	ally	-	-	cond:cond.enraged:1	A chant that drives an ally into a fury.
-skill.e.ward	Ward	-	-	-	-	-	gui/spells/ice/condensation_shield_old.png	-	-	entity	5	yes	-	0	4	0	-	ally	-	-	cond:cond.shield:3	A shimmering ward thrown over an ally.
-skill.e.bless	Bless	-	-	-	-	-	gui/invocations/gozag_call_merchant.png	-	-	entity	5	yes	-	0	5	0	-	ally	-	-	cond:cond.regenerating:4	A blessing that knits an ally's wounds as it fights.
-skill.e.greater_mend	Greater Mend	-	-	-	-	-	gui/invocations/kiku_necronomicon.png	-	-	entity	5	yes	-	0	3	0	-	ally	-	-	heal:12:others	Closes an ally's wounds almost at once.
+skill.e.rally	Rally	-	-	-	-	-	gui/spells/enchantment/infusion.png	-	-	entity	5	yes	-	0	4	0	-	ally	-	cond:cond.might:3	A war cry that puts strength into an ally's arm.
+skill.e.haste_other	Haste Other	-	-	-	-	-	gui/spells/monster/haste_other.png	-	-	entity	5	yes	-	0	6	0	-	ally	-	cond:cond.enraged:1	A chant that drives an ally into a fury.
+skill.e.ward	Ward	-	-	-	-	-	gui/spells/ice/condensation_shield_old.png	-	-	entity	5	yes	-	0	4	0	-	ally	-	cond:cond.shield:3	A shimmering ward thrown over an ally.
+skill.e.bless	Bless	-	-	-	-	-	gui/invocations/gozag_call_merchant.png	-	-	entity	5	yes	-	0	5	0	-	ally	-	cond:cond.regenerating:4	A blessing that knits an ally's wounds as it fights.
+skill.e.greater_mend	Greater Mend	-	-	-	-	-	gui/invocations/kiku_necronomicon.png	-	-	entity	5	yes	-	0	3	0	-	ally	-	heal:12:others	Closes an ally's wounds almost at once.
 #
 # Summons of the port's kinds (summons give no rewards, G28); slice 3 adds the summons of its own kinds.
-skill.e.summon_vermin	Summon Vermin	-	-	-	-	-	gui/spells/monster/summon_vermin.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.rat2:2	A squeal that calls the rats out of the walls.
-skill.e.summon_bats	Summon Bats	-	-	-	-	-	gui/spells/summoning/summon_small_mammal.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.bat:2	A shriek that brings bats down from the dark.
-skill.e.summon_mushrooms	Summon Mushrooms	-	-	-	-	-	gui/spells/monster/summon_mushrooms.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.mushroom:1	Spores that sprout into a shambling mushroom.
-skill.e.call_imp	Call Imp	-	-	-	-	-	gui/spells/summoning/call_imp_new.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.imp:1	A snapped finger and a puff of brimstone.
-skill.e.longshot	Longshot	-	-	-	-	-	gui/invocations/ru_power_leap.png	effect/magic_dart_3.png	-	entity	7	yes	-	0	1	0.1	-	-	-	-	proj; dmg:7:slashing	A long arrow from a great bow, aimed with care.
-skill.e.heavy_bolt	Heavy Bolt	-	-	-	-	-	gui/spells/earth/iron_shot_old.png	effect/searing_ray_2.png	-	entity	6	yes	-	0	2	0.1	-	-	-	-	proj; dmg:8:slashing	A crossbow bolt that punches through mail.
-skill.e.thorn_volley	Thorn Volley	-	-	-	-	-	gui/spells/summoning/summon_forest.png	-	effect/heataura_1.png	entity	3	yes	cone:2	0	2	0.05	-	-	-	-	dmg:6:slashing	A spray of barbed thorns.
+skill.e.summon_vermin	Summon Vermin	-	-	-	-	-	gui/spells/monster/summon_vermin.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.rat2:2	A squeal that calls the rats out of the walls.
+skill.e.summon_bats	Summon Bats	-	-	-	-	-	gui/spells/summoning/summon_small_mammal.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.bat:2	A shriek that brings bats down from the dark.
+skill.e.summon_mushrooms	Summon Mushrooms	-	-	-	-	-	gui/spells/monster/summon_mushrooms.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.mushroom:1	Spores that sprout into a shambling mushroom.
+skill.e.call_imp	Call Imp	-	-	-	-	-	gui/spells/summoning/call_imp_new.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.imp:1	A snapped finger and a puff of brimstone.
+skill.e.longshot	Longshot	-	-	-	-	-	gui/invocations/ru_power_leap.png	effect/magic_dart_3.png	-	entity	7	yes	-	0	1	0.1	-	-	-	proj; dmg:7:slashing	A long arrow from a great bow, aimed with care.
+skill.e.heavy_bolt	Heavy Bolt	-	-	-	-	-	gui/spells/earth/iron_shot_old.png	effect/searing_ray_2.png	-	entity	6	yes	-	0	2	0.1	-	-	-	proj; dmg:8:slashing	A crossbow bolt that punches through mail.
+skill.e.thorn_volley	Thorn Volley	-	-	-	-	-	gui/spells/summoning/summon_forest.png	-	effect/heataura_1.png	entity	3	yes	cone:2	0	2	0.05	-	-	-	dmg:6:slashing	A spray of barbed thorns.
 #
 # Summons of step 5's own kinds (slice 3): each called by a kind of enemies.tsv (summons give no rewards, G28).
-skill.e.summon_ants	Summon Ants	-	-	-	-	-	gui/spells/summoning/summon_horrible_things.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.worker_ant:2	A clicking call that brings workers from the tunnels.
-skill.e.summon_bees	Summon Bees	-	-	-	-	-	gui/spells/summoning/summon_butterflies_new.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.killer_bee:2	A droning hum that calls the hive to war.
-skill.e.summon_spores	Release Spores	-	-	-	-	-	gui/abilities/evoke_fog.png	-	-	self	0	no	-	0	4	0	-	-	-	-	summon:enemy.giant_spore:1	A puff of spores that swells into a drifting pod.
-skill.e.call_lemure	Call Lemure	-	-	-	-	-	gui/spells/monster/summon_minor_demon.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.lemure:1	A sigil drawn in blood, and a lesser demon crawls out.
-skill.e.summon_snakes	Summon Snakes	-	-	-	-	-	gui/spells/summoning/sticks_to_snakes_new.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.grass_snake:2	A hiss that calls serpents from the shadows.
-skill.e.summon_eyeballs	Summon Eyeballs	-	-	-	-	-	gui/spells/monster/summon_eyeballs.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.giant_eyeball:1	A blink that opens another eye in the air.
-skill.e.summon_ufetubus	Summon Ufetubi	-	-	-	-	-	gui/spells/monster/summon_ufetubus.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.ufetubus:2	A shriek that brings giggling little demons.
-skill.e.summon_undead	Summon Undead	-	-	-	-	-	gui/spells/monster/summon_undead.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.zombie_rat:2	A grave-cold whisper that wakes the dead rats.
-skill.e.summon_ice_beast	Summon Ice Beast	-	-	-	-	-	gui/spells/summoning/summon_ice_beast_new.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.ice_beast:1	Frost gathers into a shaggy beast of ice.
-skill.e.summon_ball_lightning	Summon Ball Lightning	-	-	-	-	-	gui/spells/summoning/summon_lightning_spire.png	-	-	self	0	no	-	0	5	0	-	-	-	-	summon:enemy.ball_lightning:1	A crackle, and a sphere of lightning drifts free.
+skill.e.summon_ants	Summon Ants	-	-	-	-	-	gui/spells/summoning/summon_horrible_things.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.worker_ant:2	A clicking call that brings workers from the tunnels.
+skill.e.summon_bees	Summon Bees	-	-	-	-	-	gui/spells/summoning/summon_butterflies_new.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.killer_bee:2	A droning hum that calls the hive to war.
+skill.e.summon_spores	Release Spores	-	-	-	-	-	gui/abilities/evoke_fog.png	-	-	self	0	no	-	0	4	0	-	-	-	summon:enemy.giant_spore:1	A puff of spores that swells into a drifting pod.
+skill.e.call_lemure	Call Lemure	-	-	-	-	-	gui/spells/monster/summon_minor_demon.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.lemure:1	A sigil drawn in blood, and a lesser demon crawls out.
+skill.e.summon_snakes	Summon Snakes	-	-	-	-	-	gui/spells/summoning/sticks_to_snakes_new.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.grass_snake:2	A hiss that calls serpents from the shadows.
+skill.e.summon_eyeballs	Summon Eyeballs	-	-	-	-	-	gui/spells/monster/summon_eyeballs.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.giant_eyeball:1	A blink that opens another eye in the air.
+skill.e.summon_ufetubus	Summon Ufetubi	-	-	-	-	-	gui/spells/monster/summon_ufetubus.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.ufetubus:2	A shriek that brings giggling little demons.
+skill.e.summon_undead	Summon Undead	-	-	-	-	-	gui/spells/monster/summon_undead.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.zombie_rat:2	A grave-cold whisper that wakes the dead rats.
+skill.e.summon_ice_beast	Summon Ice Beast	-	-	-	-	-	gui/spells/summoning/summon_ice_beast_new.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.ice_beast:1	Frost gathers into a shaggy beast of ice.
+skill.e.summon_ball_lightning	Summon Ball Lightning	-	-	-	-	-	gui/spells/summoning/summon_lightning_spire.png	-	-	self	0	no	-	0	5	0	-	-	-	summon:enemy.ball_lightning:1	A crackle, and a sphere of lightning drifts free.
 #
 # Step 6 (DECISIONS CU65): the skills of the kinds of tiers 4 to 6 (CU4: basic hit T4 7-11, T5 8-12, T6 11-16; spell
 # or ranged hit T4 7-10, T5 9-12, T6 12-16; tier 3's of 7 to 10 also serve tier 4). Basic attacks first.
-skill.e.horn_charge	Horn Charge	-	-	-	-	-	gui/spells/components/horn.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:9:slashing	Horns driven home with the weight of a charge.
-skill.e.tearing_claws	Tearing Claws	-	-	-	-	-	gui/spells/summoning/call_canine_familiar_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:slashing	Claws that tear and keep tearing.
-skill.e.pummel	Pummel	-	-	-	-	-	gui/spells/stonemail.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:slashing	Blow after blow from a heavy fist.
-skill.e.impale	Impale	-	-	-	-	-	gui/spells/enchantment/spectral_weapon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:9:slashing	A spear point driven deep.
-skill.e.serpent_fangs	Serpent Fangs	-	-	-	-	-	gui/spells/divination/detect_creatures.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:slashing; cond:cond.poisoned:3	Long hollow fangs that pump venom.
-skill.e.venom_sting	Venom Sting	-	-	-	-	-	gui/spells/summoning/summon_scorpions_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:slashing; cond:cond.poisoned:3	A barbed tail heavy with venom.
-skill.e.flame_claw	Flame Claw	-	-	-	-	-	gui/spells/fire/conjure_flame_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:fire; cond:cond.burn:1	A burning claw that sets clothes alight.
-skill.e.frost_bite	Frost Bite	-	-	-	-	-	gui/spells/ice/metabolic_englaciation_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:cold	Teeth so cold they burn.
-skill.e.storm_strike	Storm Strike	-	-	-	-	-	gui/spells/air/levitation.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:lightning	A blow that crackles with the storm.
-skill.e.vampiric_bite	Vampiric Bite	-	-	-	-	-	gui/spells/necromancy/death_channel_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:shadow:drain=0.5	Fangs that drink as they bite.
-skill.e.holy_strike	Holy Strike	-	-	-	-	-	gui/invocations/ru_sacrifice_hand.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:8:holy	A blow guided by a holy light.
-skill.e.corroding_touch	Corroding Touch	-	-	-	-	-	gui/spells/enchantment/confusing_touch_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:7:poison; cond:cond.corroded:1	A touch that eats into metal and skin.
-skill.e.smash	Smash	-	-	-	-	-	gui/spells/earth/passwall_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:11:slashing	A blow that would knock down a wall.
-skill.e.rake	Rake	-	-	-	-	-	gui/spells/enchantment/tukimas_dance_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:slashing	A flurry of long, hooked claws or blades.
-skill.e.bone_crush	Bone Crush	-	-	-	-	-	gui/spells/necromancy/animate_skeleton_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:11:slashing	A grip that snaps bones like twigs.
-skill.e.hellfire_claw	Hellfire Claw	-	-	-	-	-	gui/spells/fire/ring_of_flames_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:fire; cond:cond.burn:2	Claws wreathed in the fire of the Hells.
-skill.e.glacial_grip	Glacial Grip	-	-	-	-	-	gui/spells/ice/ozocubus_refrigeration_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:cold; cond:cond.slowed:1	A grip that freezes the blood.
-skill.e.thunder_fist	Thunder Fist	-	-	-	-	-	gui/spells/air/repel_missiles_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:lightning	A fist that lands like a thunderclap.
-skill.e.soul_rend	Soul Rend	-	-	-	-	-	gui/spells/necromancy/necromutation_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:shadow:drain=0.5	A touch that tears at the soul itself.
-skill.e.blessed_blade	Blessed Blade	-	-	-	-	-	gui/invocations/kiku_bless_weapon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:holy	A blade blessed to burn the unholy.
-skill.e.deadly_sting	Deadly Sting	-	-	-	-	-	gui/spells/summoning/summon_scorpions_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:9:slashing; cond:cond.poisoned:4	A sting that kills slowly and surely.
-skill.e.dissolve	Dissolve	-	-	-	-	-	gui/spells/disciplines/transmutation.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:10:poison; cond:cond.corroded:2	A slimy embrace that melts what it holds.
-skill.e.maw	Maw	-	-	-	-	-	gui/spells/necromancy/cigotuvis_embrace.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:12:slashing	A mouth big enough to swallow a man.
-skill.e.devour	Devour	-	-	-	-	-	gui/spells/summoning/monstrous_menagerie.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:14:slashing	It eats what it kills, and it is always hungry.
-skill.e.titan_blow	Titan Blow	-	-	-	-	-	gui/spells/earth/passwall_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:16:slashing	A blow from a giant among giants.
-skill.e.infernal_claw	Infernal Claw	-	-	-	-	-	gui/spells/summoning/summon_demon_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:13:fire; cond:cond.burn:2	A claw forged in the deepest fire.
-skill.e.abyssal_touch	Abyssal Touch	-	-	-	-	-	gui/spells/necromancy/twisted_resurrection_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:13:shadow:drain=0.5	The cold of the Abyss in a single touch.
-skill.e.lightning_strike	Lightning Strike	-	-	-	-	-	gui/spells/air/deflect_missiles_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:13:lightning	A strike as fast and bright as lightning.
-skill.e.judgement	Judgement	-	-	-	-	-	gui/invocations/ru_reject_sacrifices.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:13:holy	A blow that passes judgement.
-skill.e.frozen_maw	Frozen Maw	-	-	-	-	-	gui/spells/ice/ice_form_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:13:cold	Jaws of ancient ice.
-skill.e.crushing_coils	Crushing Coils	-	-	-	-	-	gui/spells/summoning/sticks_to_snakes_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:12:slashing; cond:cond.slowed:1	Coils that squeeze the breath out.
-skill.e.reap	Reap	-	-	-	-	-	gui/spells/necromancy/control_undead_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	-	lunge; dmg:15:slashing	A scythe that harvests lives.
+skill.e.horn_charge	Horn Charge	-	-	-	-	-	gui/spells/components/horn.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:9:slashing	Horns driven home with the weight of a charge.
+skill.e.tearing_claws	Tearing Claws	-	-	-	-	-	gui/spells/summoning/call_canine_familiar_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:slashing	Claws that tear and keep tearing.
+skill.e.pummel	Pummel	-	-	-	-	-	gui/spells/stonemail.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:slashing	Blow after blow from a heavy fist.
+skill.e.impale	Impale	-	-	-	-	-	gui/spells/enchantment/spectral_weapon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:9:slashing	A spear point driven deep.
+skill.e.serpent_fangs	Serpent Fangs	-	-	-	-	-	gui/spells/divination/detect_creatures.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:slashing; cond:cond.poisoned:3	Long hollow fangs that pump venom.
+skill.e.venom_sting	Venom Sting	-	-	-	-	-	gui/spells/summoning/summon_scorpions_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:slashing; cond:cond.poisoned:3	A barbed tail heavy with venom.
+skill.e.flame_claw	Flame Claw	-	-	-	-	-	gui/spells/fire/conjure_flame_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:fire; cond:cond.burn:1	A burning claw that sets clothes alight.
+skill.e.frost_bite	Frost Bite	-	-	-	-	-	gui/spells/ice/metabolic_englaciation_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:cold	Teeth so cold they burn.
+skill.e.storm_strike	Storm Strike	-	-	-	-	-	gui/spells/air/levitation.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:lightning	A blow that crackles with the storm.
+skill.e.vampiric_bite	Vampiric Bite	-	-	-	-	-	gui/spells/necromancy/death_channel_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:shadow:drain=0.5	Fangs that drink as they bite.
+skill.e.holy_strike	Holy Strike	-	-	-	-	-	gui/invocations/ru_sacrifice_hand.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:8:holy	A blow guided by a holy light.
+skill.e.corroding_touch	Corroding Touch	-	-	-	-	-	gui/spells/enchantment/confusing_touch_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:7:poison; cond:cond.corroded:1	A touch that eats into metal and skin.
+skill.e.smash	Smash	-	-	-	-	-	gui/spells/earth/passwall_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:11:slashing	A blow that would knock down a wall.
+skill.e.rake	Rake	-	-	-	-	-	gui/spells/enchantment/tukimas_dance_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:slashing	A flurry of long, hooked claws or blades.
+skill.e.bone_crush	Bone Crush	-	-	-	-	-	gui/spells/necromancy/animate_skeleton_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:11:slashing	A grip that snaps bones like twigs.
+skill.e.hellfire_claw	Hellfire Claw	-	-	-	-	-	gui/spells/fire/ring_of_flames_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:fire; cond:cond.burn:2	Claws wreathed in the fire of the Hells.
+skill.e.glacial_grip	Glacial Grip	-	-	-	-	-	gui/spells/ice/ozocubus_refrigeration_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:cold; cond:cond.slowed:1	A grip that freezes the blood.
+skill.e.thunder_fist	Thunder Fist	-	-	-	-	-	gui/spells/air/repel_missiles_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:lightning	A fist that lands like a thunderclap.
+skill.e.soul_rend	Soul Rend	-	-	-	-	-	gui/spells/necromancy/necromutation_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:shadow:drain=0.5	A touch that tears at the soul itself.
+skill.e.blessed_blade	Blessed Blade	-	-	-	-	-	gui/invocations/kiku_bless_weapon.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:holy	A blade blessed to burn the unholy.
+skill.e.deadly_sting	Deadly Sting	-	-	-	-	-	gui/spells/summoning/summon_scorpions_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:9:slashing; cond:cond.poisoned:4	A sting that kills slowly and surely.
+skill.e.dissolve	Dissolve	-	-	-	-	-	gui/spells/disciplines/transmutation.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:10:poison; cond:cond.corroded:2	A slimy embrace that melts what it holds.
+skill.e.maw	Maw	-	-	-	-	-	gui/spells/necromancy/cigotuvis_embrace.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:12:slashing	A mouth big enough to swallow a man.
+skill.e.devour	Devour	-	-	-	-	-	gui/spells/summoning/monstrous_menagerie.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:14:slashing	It eats what it kills, and it is always hungry.
+skill.e.titan_blow	Titan Blow	-	-	-	-	-	gui/spells/earth/passwall_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:16:slashing	A blow from a giant among giants.
+skill.e.infernal_claw	Infernal Claw	-	-	-	-	-	gui/spells/summoning/summon_demon_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:13:fire; cond:cond.burn:2	A claw forged in the deepest fire.
+skill.e.abyssal_touch	Abyssal Touch	-	-	-	-	-	gui/spells/necromancy/twisted_resurrection_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:13:shadow:drain=0.5	The cold of the Abyss in a single touch.
+skill.e.lightning_strike	Lightning Strike	-	-	-	-	-	gui/spells/air/deflect_missiles_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:13:lightning	A strike as fast and bright as lightning.
+skill.e.judgement	Judgement	-	-	-	-	-	gui/invocations/ru_reject_sacrifices.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:13:holy	A blow that passes judgement.
+skill.e.frozen_maw	Frozen Maw	-	-	-	-	-	gui/spells/ice/ice_form_new.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:13:cold	Jaws of ancient ice.
+skill.e.crushing_coils	Crushing Coils	-	-	-	-	-	gui/spells/summoning/sticks_to_snakes_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:12:slashing; cond:cond.slowed:1	Coils that squeeze the breath out.
+skill.e.reap	Reap	-	-	-	-	-	gui/spells/necromancy/control_undead_old.png	-	-	entity	1	yes	-	0	0	0.05	-	-	basic	lunge; dmg:15:slashing	A scythe that harvests lives.
 #
 # Ranged attacks and spells of tiers 4 to 6.
-skill.e.sticky_flame	Sticky Flame	-	-	-	-	-	gui/spells/monster/sticky_flame_range.png	effect/searing_ray_4.png	-	entity	5	yes	-	0	2	0.05	-	-	-	-	proj; dmg:7:fire; cond:cond.burn:2	A glob of flame that clings and burns.
-skill.e.javelin	Javelin	-	-	-	-	-	gui/invocations/ru_sacrifice_nimbleness.png	effect/javelin_0_new.png	-	entity	5	yes	-	0	1	0.05	-	-	-	-	proj; dmg:9:slashing	A heavy javelin thrown with skill.
-skill.e.flame_burst	Flame Burst	-	-	-	-	-	gui/spells/fire/delayed_fireball.png	-	effect/cloud_fire_1.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	-	dmg:8:fire	A burst of flame that fills a corner of the room.
-skill.e.crystal_spear	Crystal Spear	-	-	-	-	-	gui/spells/earth/lehudibs_crystal_spear_old.png	-	effect/cloud_calc_dust_1.png	entity	6	yes	-	0	2	0.05	-	-	-	-	dmg:10:slashing	A spear of crystal that bursts up beneath its target.
-skill.e.stony_gaze	Stony Gaze	-	-	-	-	-	gui/spells/enchantment/petrify.png	-	effect/silenced.png	entity	5	yes	-	0	3	0	-	-	-	-	cond:cond.slowed:3	A gaze that turns the limbs to stone, for a while.
-skill.e.brain_feed	Brain Feed	-	-	-	-	-	gui/spells/monster/brain_feed.png	-	effect/cloud_spectral_0.png	entity	5	yes	-	0	2	0.05	-	-	-	-	dmg:8:shadow; cond:cond.weakened:2	It feeds on thoughts, and leaves the mind weak.
-skill.e.magma_bolt	Magma Bolt	-	-	-	-	-	gui/spells/disciplines/earth.png	effect/searing_ray_5.png	-	entity	6	yes	-	0	2	0.05	-	-	-	-	proj; dmg:11:fire; cond:cond.burn:1	A bolt of molten rock.
-skill.e.frost_lance	Frost Lance	-	-	-	-	-	gui/spells/necromancy/simulacrum_old.png	-	effect/cloud_cold_1.png	entity	6	yes	-	0	2	0.05	-	-	-	-	dmg:10:cold	A lance of ice that forms in the air and strikes.
-skill.e.thunderbolt	Thunderbolt	-	-	-	-	-	gui/spells/air/conjure_ball_lightning_old.png	-	effect/irradiate_2.png	entity	6	yes	-	0	2	0.05	-	-	-	-	dmg:11:lightning	A bolt of lightning called down on its target.
-skill.e.necrotic_bolt	Necrotic Bolt	-	-	-	-	-	gui/spells/necromancy/lethal_infusion.png	-	effect/umbra_3.png	entity	6	yes	-	0	2	0.05	-	-	-	-	dmg:10:shadow:drain=0.5	A black bolt that drinks the life it touches.
-skill.e.holy_flame	Holy Flame	-	-	-	-	-	gui/invocations/ru_sacrifice_words.png	-	effect/quad_glow.png	entity	6	yes	-	0	2	0.05	-	-	-	-	dmg:10:holy	White fire that burns the wicked, and most others.
-skill.e.venom_lance	Venom Lance	-	-	-	-	-	gui/spells/disciplines/poison.png	-	effect/cloud_poison_1.png	entity	6	yes	-	0	2	0.05	-	-	-	-	dmg:9:poison; cond:cond.poisoned:3	A lance of venom that bursts on its target.
-skill.e.inferno	Inferno	-	-	-	-	-	gui/spells/fire/fireball_old.png	-	effect/cloud_forest_fire.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	-	dmg:10:fire	A roaring ball of fire.
-skill.e.blizzard	Blizzard	-	-	-	-	-	gui/spells/ice/ice_storm_old.png	-	effect/cloud_cold_2.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	-	dmg:9:cold; cond:cond.slowed:1	A howling storm of ice and snow.
-skill.e.arc_lightning	Arc Lightning	-	-	-	-	-	gui/spells/disciplines/air.png	-	effect/irradiate_3.png	entity	6	yes	line:6	0	2	0.05	-	-	-	-	dmg:10:lightning	Lightning that leaps along a line of foes.
-skill.e.doom	Doom	-	-	-	-	-	gui/spells/enchantment/darkness.png	-	effect/cloud_spectral_1.png	entity	5	yes	-	0	4	0	-	-	-	-	cond:cond.vulnerable:4; cond:cond.weakened:2	A curse that marks its target for death.
-skill.e.master_shot	Master Shot	-	-	-	-	-	gui/spells/air/deflect_missiles_new.png	effect/javelin_4_new.png	-	entity	7	yes	-	0	1	0.05	-	-	-	-	proj; dmg:11:slashing	A war arrow as long as a spear, loosed by a master.
-skill.e.great_boulder	Great Boulder	-	-	-	-	-	gui/spells/earth/dig_old.png	item/weapon/ranged/rock_old.png	-	entity	5	yes	-	0	2	0.05	-	-	-	-	proj; dmg:11:slashing	A boulder the size of a cart, thrown.
-skill.e.hellfire	Hellfire	-	-	-	-	-	gui/spells/monster/hellfire_burst.png	-	effect/cloud_fire_0.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	-	dmg:13:fire; cond:cond.burn:2	The fire of the Hells, called up through the floor.
-skill.e.annihilating_orb	Annihilating Orb	-	-	-	-	-	gui/spells/conjuration/orb_of_destruction_big.png	effect/cloud_mutagenic_large_1.png	-	entity	6	yes	-	0	3	0.05	-	-	-	-	proj; dmg:15:shadow	A slow orb of pure ruin.
-skill.e.glaciate	Glaciate	-	-	-	-	-	gui/spells/necromancy/simulacrum_new.png	-	effect/cloud_cold_0.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:13:cold; cond:cond.slowed:1	A wave of cold that freezes everything before it.
-skill.e.lightning_storm	Lightning Storm	-	-	-	-	-	gui/spells/translocation/disjunction.png	-	effect/cloud_chaos_2.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	-	dmg:12:lightning	A storm of lightning over a patch of floor.
-skill.e.torment	Torment	-	-	-	-	-	gui/spells/necromancy/necromutation_new.png	-	effect/cloud_spectral_2.png	entity	6	yes	-	0	3	0.05	-	-	-	-	dmg:13:shadow:drain=0.5	Pain beyond pain, and the life it tears away.
-skill.e.holy_wrath	Holy Wrath	-	-	-	-	-	gui/invocations/ru_sacrifice_essence.png	-	effect/sanctuary.png	entity	6	yes	-	0	3	0.05	-	-	-	-	dmg:14:holy	Heaven's own anger, brought down.
-skill.e.titan_rock	Titan Rock	-	-	-	-	-	gui/spells/earth/dig_new.png	item/weapon/ranged/stone_old.png	-	entity	6	yes	-	0	2	0.05	-	-	-	-	proj; dmg:15:slashing	A rock torn from the mountain and thrown.
-skill.e.devastation	Devastation	-	-	-	-	-	gui/spells/conjuration/orb_of_destruction_small.png	-	effect/cloud_chaos_3.png	entity	7	yes	line:7	0	3	0.05	-	-	-	-	dmg:13:fire	A beam that burns a line through the room.
-skill.e.tail_spikes	Tail Spikes	-	-	-	-	-	gui/spells/enchantment/discord.png	effect/javelin_3_new.png	-	entity	5	yes	-	0	1	0.05	-	-	-	-	proj; dmg:8:slashing	A volley of spikes flung from a whipping tail.
+skill.e.sticky_flame	Sticky Flame	-	-	-	-	-	gui/spells/monster/sticky_flame_range.png	effect/searing_ray_4.png	-	entity	5	yes	-	0	2	0.05	-	-	-	proj; dmg:7:fire; cond:cond.burn:2	A glob of flame that clings and burns.
+skill.e.javelin	Javelin	-	-	-	-	-	gui/invocations/ru_sacrifice_nimbleness.png	effect/javelin_0_new.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:9:slashing	A heavy javelin thrown with skill.
+skill.e.flame_burst	Flame Burst	-	-	-	-	-	gui/spells/fire/delayed_fireball.png	-	effect/cloud_fire_1.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	dmg:8:fire	A burst of flame that fills a corner of the room.
+skill.e.crystal_spear	Crystal Spear	-	-	-	-	-	gui/spells/earth/lehudibs_crystal_spear_old.png	-	effect/cloud_calc_dust_1.png	entity	6	yes	-	0	2	0.05	-	-	-	dmg:10:slashing	A spear of crystal that bursts up beneath its target.
+skill.e.stony_gaze	Stony Gaze	-	-	-	-	-	gui/spells/enchantment/petrify.png	-	effect/silenced.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.slowed:3	A gaze that turns the limbs to stone, for a while.
+skill.e.brain_feed	Brain Feed	-	-	-	-	-	gui/spells/monster/brain_feed.png	-	effect/cloud_spectral_0.png	entity	5	yes	-	0	2	0.05	-	-	-	dmg:8:shadow; cond:cond.weakened:2	It feeds on thoughts, and leaves the mind weak.
+skill.e.magma_bolt	Magma Bolt	-	-	-	-	-	gui/spells/disciplines/earth.png	effect/searing_ray_5.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:11:fire; cond:cond.burn:1	A bolt of molten rock.
+skill.e.frost_lance	Frost Lance	-	-	-	-	-	gui/spells/necromancy/simulacrum_old.png	-	effect/cloud_cold_1.png	entity	6	yes	-	0	2	0.05	-	-	-	dmg:10:cold	A lance of ice that forms in the air and strikes.
+skill.e.thunderbolt	Thunderbolt	-	-	-	-	-	gui/spells/air/conjure_ball_lightning_old.png	-	effect/irradiate_2.png	entity	6	yes	-	0	2	0.05	-	-	-	dmg:11:lightning	A bolt of lightning called down on its target.
+skill.e.necrotic_bolt	Necrotic Bolt	-	-	-	-	-	gui/spells/necromancy/lethal_infusion.png	-	effect/umbra_3.png	entity	6	yes	-	0	2	0.05	-	-	-	dmg:10:shadow:drain=0.5	A black bolt that drinks the life it touches.
+skill.e.holy_flame	Holy Flame	-	-	-	-	-	gui/invocations/ru_sacrifice_words.png	-	effect/quad_glow.png	entity	6	yes	-	0	2	0.05	-	-	-	dmg:10:holy	White fire that burns the wicked, and most others.
+skill.e.venom_lance	Venom Lance	-	-	-	-	-	gui/spells/disciplines/poison.png	-	effect/cloud_poison_1.png	entity	6	yes	-	0	2	0.05	-	-	-	dmg:9:poison; cond:cond.poisoned:3	A lance of venom that bursts on its target.
+skill.e.inferno	Inferno	-	-	-	-	-	gui/spells/fire/fireball_old.png	-	effect/cloud_forest_fire.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	dmg:10:fire	A roaring ball of fire.
+skill.e.blizzard	Blizzard	-	-	-	-	-	gui/spells/ice/ice_storm_old.png	-	effect/cloud_cold_2.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	dmg:9:cold; cond:cond.slowed:1	A howling storm of ice and snow.
+skill.e.arc_lightning	Arc Lightning	-	-	-	-	-	gui/spells/disciplines/air.png	-	effect/irradiate_3.png	entity	6	yes	line:6	0	2	0.05	-	-	-	dmg:10:lightning	Lightning that leaps along a line of foes.
+skill.e.doom	Doom	-	-	-	-	-	gui/spells/enchantment/darkness.png	-	effect/cloud_spectral_1.png	entity	5	yes	-	0	4	0	-	-	-	cond:cond.vulnerable:4; cond:cond.weakened:2	A curse that marks its target for death.
+skill.e.master_shot	Master Shot	-	-	-	-	-	gui/spells/air/deflect_missiles_new.png	effect/javelin_4_new.png	-	entity	7	yes	-	0	1	0.05	-	-	-	proj; dmg:11:slashing	A war arrow as long as a spear, loosed by a master.
+skill.e.great_boulder	Great Boulder	-	-	-	-	-	gui/spells/earth/dig_old.png	item/weapon/ranged/rock_old.png	-	entity	5	yes	-	0	2	0.05	-	-	-	proj; dmg:11:slashing	A boulder the size of a cart, thrown.
+skill.e.hellfire	Hellfire	-	-	-	-	-	gui/spells/monster/hellfire_burst.png	-	effect/cloud_fire_0.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	dmg:13:fire; cond:cond.burn:2	The fire of the Hells, called up through the floor.
+skill.e.annihilating_orb	Annihilating Orb	-	-	-	-	-	gui/spells/conjuration/orb_of_destruction_big.png	effect/cloud_mutagenic_large_1.png	-	entity	6	yes	-	0	3	0.05	-	-	-	proj; dmg:15:shadow	A slow orb of pure ruin.
+skill.e.glaciate	Glaciate	-	-	-	-	-	gui/spells/necromancy/simulacrum_new.png	-	effect/cloud_cold_0.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:13:cold; cond:cond.slowed:1	A wave of cold that freezes everything before it.
+skill.e.lightning_storm	Lightning Storm	-	-	-	-	-	gui/spells/translocation/disjunction.png	-	effect/cloud_chaos_2.png	cell	5	yes	blast:1	0	3	0.05	-	-	-	dmg:12:lightning	A storm of lightning over a patch of floor.
+skill.e.torment	Torment	-	-	-	-	-	gui/spells/necromancy/necromutation_new.png	-	effect/cloud_spectral_2.png	entity	6	yes	-	0	3	0.05	-	-	-	dmg:13:shadow:drain=0.5	Pain beyond pain, and the life it tears away.
+skill.e.holy_wrath	Holy Wrath	-	-	-	-	-	gui/invocations/ru_sacrifice_essence.png	-	effect/sanctuary.png	entity	6	yes	-	0	3	0.05	-	-	-	dmg:14:holy	Heaven's own anger, brought down.
+skill.e.titan_rock	Titan Rock	-	-	-	-	-	gui/spells/earth/dig_new.png	item/weapon/ranged/stone_old.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:15:slashing	A rock torn from the mountain and thrown.
+skill.e.devastation	Devastation	-	-	-	-	-	gui/spells/conjuration/orb_of_destruction_small.png	-	effect/cloud_chaos_3.png	entity	7	yes	line:7	0	3	0.05	-	-	-	dmg:13:fire	A beam that burns a line through the room.
+skill.e.tail_spikes	Tail Spikes	-	-	-	-	-	gui/spells/enchantment/discord.png	effect/javelin_3_new.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:8:slashing	A volley of spikes flung from a whipping tail.
 #
 # Breaths by colour (cones of radius 3, lightning's a line): the draconians' and the dragons' of tiers 4 and 5, then
 # the great dragons' of tier 6.
-skill.e.flame_breath	Flame Breath	-	-	-	-	-	gui/spells/disciplines/fire.png	-	effect/cloud_fire_2.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:9:fire; cond:cond.burn:1	A cone of roaring flame.
-skill.e.frost_breath	Frost Breath	-	-	-	-	-	gui/spells/disciplines/ice.png	-	effect/cloud_cold_1.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:9:cold	A cone of freezing air.
-skill.e.lightning_breath	Lightning Breath	-	-	-	-	-	gui/spells/components/tornado.png	-	effect/irradiate_2.png	entity	6	yes	line:6	0	3	0.05	-	-	-	-	dmg:9:lightning	A crackling bolt breathed in a line.
-skill.e.foul_breath	Foul Breath	-	-	-	-	-	gui/spells/air/cloud_cone.png	-	effect/cloud_yellow_smoke.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:9:poison; cond:cond.poisoned:2	A cone of choking marsh gas.
-skill.e.acid_breath	Acid Breath	-	-	-	-	-	gui/spells/necromancy/fulsome_distillation.png	-	effect/cloud_acid_0.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:8:poison; cond:cond.corroded:2	A spray of burning acid.
-skill.e.sticky_breath	Sticky Breath	-	-	-	-	-	gui/spells/monster/sticky_flame_splash.png	-	effect/cloud_black_smoke.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:9:fire; cond:cond.burn:2	Clinging fire that will not go out.
-skill.e.dispelling_breath	Dispelling Breath	-	-	-	-	-	gui/spells/disciplines/enchantment.png	-	effect/cloud_magic_trail_2.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:8:lightning; cond:cond.vulnerable:2	A shimmering breath that strips away protection.
-skill.e.shadow_breath	Shadow Breath	-	-	-	-	-	gui/spells/necromancy/haunt_new.png	-	effect/umbra_2.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:10:shadow:drain=0.5	A breath of living darkness.
-skill.e.golden_breath	Golden Breath	-	-	-	-	-	gui/spells/summoning/summon_dragon.png	-	effect/cloud_chaos_1.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:14:fire; cond:cond.burn:2	A blaze of golden fire.
-skill.e.iron_shards	Iron Shards	-	-	-	-	-	gui/spells/monster/iron_elementals.png	-	effect/sandblast_1.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:14:slashing	A storm of iron splinters.
-skill.e.quicksilver_breath	Quicksilver Breath	-	-	-	-	-	gui/spells/monster/quicksilver_bolt.png	-	effect/cloud_chaos_4.png	entity	7	yes	line:7	0	3	0.05	-	-	-	-	dmg:13:lightning; cond:cond.vulnerable:2	A silver beam that unravels magic.
-skill.e.holy_breath	Holy Breath	-	-	-	-	-	gui/invocations/ru_sacrifice_eye.png	-	effect/cloud_chaos_5.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	-	dmg:13:holy	A breath of pure, searing light.
+skill.e.flame_breath	Flame Breath	-	-	-	-	-	gui/spells/disciplines/fire.png	-	effect/cloud_fire_2.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:9:fire; cond:cond.burn:1	A cone of roaring flame.
+skill.e.frost_breath	Frost Breath	-	-	-	-	-	gui/spells/disciplines/ice.png	-	effect/cloud_cold_1.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:9:cold	A cone of freezing air.
+skill.e.lightning_breath	Lightning Breath	-	-	-	-	-	gui/spells/components/tornado.png	-	effect/irradiate_2.png	entity	6	yes	line:6	0	3	0.05	-	-	-	dmg:9:lightning	A crackling bolt breathed in a line.
+skill.e.foul_breath	Foul Breath	-	-	-	-	-	gui/spells/air/cloud_cone.png	-	effect/cloud_yellow_smoke.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:9:poison; cond:cond.poisoned:2	A cone of choking marsh gas.
+skill.e.acid_breath	Acid Breath	-	-	-	-	-	gui/spells/necromancy/fulsome_distillation.png	-	effect/cloud_acid_0.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:8:poison; cond:cond.corroded:2	A spray of burning acid.
+skill.e.sticky_breath	Sticky Breath	-	-	-	-	-	gui/spells/monster/sticky_flame_splash.png	-	effect/cloud_black_smoke.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:9:fire; cond:cond.burn:2	Clinging fire that will not go out.
+skill.e.dispelling_breath	Dispelling Breath	-	-	-	-	-	gui/spells/disciplines/enchantment.png	-	effect/cloud_magic_trail_2.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:8:lightning; cond:cond.vulnerable:2	A shimmering breath that strips away protection.
+skill.e.shadow_breath	Shadow Breath	-	-	-	-	-	gui/spells/necromancy/haunt_new.png	-	effect/umbra_2.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:10:shadow:drain=0.5	A breath of living darkness.
+skill.e.golden_breath	Golden Breath	-	-	-	-	-	gui/spells/summoning/summon_dragon.png	-	effect/cloud_chaos_1.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:14:fire; cond:cond.burn:2	A blaze of golden fire.
+skill.e.iron_shards	Iron Shards	-	-	-	-	-	gui/spells/monster/iron_elementals.png	-	effect/sandblast_1.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:14:slashing	A storm of iron splinters.
+skill.e.quicksilver_breath	Quicksilver Breath	-	-	-	-	-	gui/spells/monster/quicksilver_bolt.png	-	effect/cloud_chaos_4.png	entity	7	yes	line:7	0	3	0.05	-	-	-	dmg:13:lightning; cond:cond.vulnerable:2	A silver beam that unravels magic.
+skill.e.holy_breath	Holy Breath	-	-	-	-	-	gui/invocations/ru_sacrifice_eye.png	-	effect/cloud_chaos_5.png	entity	4	yes	cone:3	0	3	0.05	-	-	-	dmg:13:holy	A breath of pure, searing light.
 #
 # Buffs and heals of tiers 4 to 6 (supporters and healers aim them at allies).
-skill.e.battle_cry	Battle Cry	-	-	-	-	-	gui/spells/enchantment/projected_noise.png	-	-	entity	5	yes	-	0	4	0	-	ally	-	-	cond:cond.might:5	A roar that fills an ally with battle fury.
-skill.e.stone_skin	Stone Skin	-	-	-	-	-	gui/spells/earth/stoneskin_old.png	-	-	entity	5	yes	-	0	5	0	-	ally	-	-	cond:cond.stoneskin:4	Turns an ally's skin to stone.
-skill.e.divine_heal	Divine Heal	-	-	-	-	-	gui/invocations/ru_sacrifice_resistance.png	-	-	entity	5	yes	-	0	3	0	-	ally	-	-	heal:20:others	A prayer that closes even deep wounds.
+skill.e.battle_cry	Battle Cry	-	-	-	-	-	gui/spells/enchantment/projected_noise.png	-	-	entity	5	yes	-	0	4	0	-	ally	-	cond:cond.might:5	A roar that fills an ally with battle fury.
+skill.e.stone_skin	Stone Skin	-	-	-	-	-	gui/spells/earth/stoneskin_old.png	-	-	entity	5	yes	-	0	5	0	-	ally	-	cond:cond.stoneskin:4	Turns an ally's skin to stone.
+skill.e.divine_heal	Divine Heal	-	-	-	-	-	gui/invocations/ru_sacrifice_resistance.png	-	-	entity	5	yes	-	0	3	0	-	ally	-	heal:20:others	A prayer that closes even deep wounds.
 #
 # Summons of step 6's kinds and of step 5's (summons give no rewards, G28).
-skill.e.summon_drakes	Summon Drakes	-	-	-	-	-	gui/spells/monster/summon_drakes.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.forest_drake:2	Calls drakes down from the high places.
-skill.e.summon_hell_beast	Summon Hell Beast	-	-	-	-	-	gui/spells/monster/summon_hell_beast.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.hell_beast:1	Opens a rift for a beast of the Hells.
-skill.e.summon_demon	Summon Demon	-	-	-	-	-	gui/spells/summoning/summon_demon_new.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.red_devil:1	Calls a lesser demon to serve.
-skill.e.summon_greater_demon	Summon Greater Demon	-	-	-	-	-	gui/spells/summoning/summon_greater_demon_new.png	-	-	self	0	no	-	0	8	0	-	-	-	-	summon:enemy.blue_devil:1	Binds a greater demon to a short service.
-skill.e.summon_wraiths	Summon Wraiths	-	-	-	-	-	gui/spells/summoning/summon_wraiths.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.shadow_wraith:1	A wraith rises from the dark beside it.
-skill.e.raise_skeletons	Raise Skeletons	-	-	-	-	-	gui/spells/necromancy/animate_skeleton_new.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.skeletal_warrior:2	Old bones stand up and take up their swords.
-skill.e.call_drowned	Call the Drowned	-	-	-	-	-	gui/spells/summoning/recall_new.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.drowned_soul:2	A song that calls the drowned up out of the water.
-skill.e.call_fire_elemental	Call Fire Elemental	-	-	-	-	-	gui/spells/monster/fire_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.fire_elemental:1	Flames gather into a living blaze.
-skill.e.call_water_elemental	Call Water Elemental	-	-	-	-	-	gui/spells/monster/water_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.water_elemental:1	Water rises into a living wave.
-skill.e.call_air_elemental	Call Air Elemental	-	-	-	-	-	gui/spells/monster/air_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.air_elemental:1	The air spins into a living gale.
-skill.e.call_earth_elemental	Call Earth Elemental	-	-	-	-	-	gui/spells/monster/earth_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.earth_elemental:1	The floor heaves up into a living rock.
-skill.e.summon_ugly_thing	Summon Ugly Thing	-	-	-	-	-	gui/spells/summoning/summon_ugly_thing.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.ugly_thing:1	Something very ugly crawls out of nowhere.
-skill.e.summon_shadows	Summon Shadow Creatures	-	-	-	-	-	gui/spells/summoning/summon_shadow_creatures_new.png	-	-	self	0	no	-	0	6	0	-	-	-	-	summon:enemy.shadow_imp:2	Shapes peel away from the shadows.
-skill.e.forge_servitor	Forge Servitor	-	-	-	-	-	gui/spells/summoning/spellforged_servitor.png	-	-	self	0	no	-	0	8	0	-	-	-	-	summon:enemy.spellforged_servitor:1	Forges a servant of pure spellcraft.
-skill.e.conjure_battlesphere	Conjure Battlesphere	-	-	-	-	-	gui/spells/conjuration/battlesphere.png	-	-	self	0	no	-	0	8	0	-	-	-	-	summon:enemy.battlesphere:1	A humming sphere of force takes shape.
-skill.e.demonic_horde	Demonic Horde	-	-	-	-	-	gui/spells/summoning/demonic_horde.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.iron_imp:2	A rabble of imps tumbles out of a rift.
-skill.e.summon_golem	Summon Guardian Golem	-	-	-	-	-	gui/spells/summoning/summon_guardian_golem.png	-	-	self	0	no	-	0	8	0	-	-	-	-	summon:enemy.guardian_golem:1	A golem of stone and runes rises to guard it.
+skill.e.summon_drakes	Summon Drakes	-	-	-	-	-	gui/spells/monster/summon_drakes.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.forest_drake:2	Calls drakes down from the high places.
+skill.e.summon_hell_beast	Summon Hell Beast	-	-	-	-	-	gui/spells/monster/summon_hell_beast.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.hell_beast:1	Opens a rift for a beast of the Hells.
+skill.e.summon_demon	Summon Demon	-	-	-	-	-	gui/spells/summoning/summon_demon_new.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.red_devil:1	Calls a lesser demon to serve.
+skill.e.summon_greater_demon	Summon Greater Demon	-	-	-	-	-	gui/spells/summoning/summon_greater_demon_new.png	-	-	self	0	no	-	0	8	0	-	-	-	summon:enemy.blue_devil:1	Binds a greater demon to a short service.
+skill.e.summon_wraiths	Summon Wraiths	-	-	-	-	-	gui/spells/summoning/summon_wraiths.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.shadow_wraith:1	A wraith rises from the dark beside it.
+skill.e.raise_skeletons	Raise Skeletons	-	-	-	-	-	gui/spells/necromancy/animate_skeleton_new.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.skeletal_warrior:2	Old bones stand up and take up their swords.
+skill.e.call_drowned	Call the Drowned	-	-	-	-	-	gui/spells/summoning/recall_new.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.drowned_soul:2	A song that calls the drowned up out of the water.
+skill.e.call_fire_elemental	Call Fire Elemental	-	-	-	-	-	gui/spells/monster/fire_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.fire_elemental:1	Flames gather into a living blaze.
+skill.e.call_water_elemental	Call Water Elemental	-	-	-	-	-	gui/spells/monster/water_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.water_elemental:1	Water rises into a living wave.
+skill.e.call_air_elemental	Call Air Elemental	-	-	-	-	-	gui/spells/monster/air_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.air_elemental:1	The air spins into a living gale.
+skill.e.call_earth_elemental	Call Earth Elemental	-	-	-	-	-	gui/spells/monster/earth_elementals.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.earth_elemental:1	The floor heaves up into a living rock.
+skill.e.summon_ugly_thing	Summon Ugly Thing	-	-	-	-	-	gui/spells/summoning/summon_ugly_thing.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.ugly_thing:1	Something very ugly crawls out of nowhere.
+skill.e.summon_shadows	Summon Shadow Creatures	-	-	-	-	-	gui/spells/summoning/summon_shadow_creatures_new.png	-	-	self	0	no	-	0	6	0	-	-	-	summon:enemy.shadow_imp:2	Shapes peel away from the shadows.
+skill.e.forge_servitor	Forge Servitor	-	-	-	-	-	gui/spells/summoning/spellforged_servitor.png	-	-	self	0	no	-	0	8	0	-	-	-	summon:enemy.spellforged_servitor:1	Forges a servant of pure spellcraft.
+skill.e.conjure_battlesphere	Conjure Battlesphere	-	-	-	-	-	gui/spells/conjuration/battlesphere.png	-	-	self	0	no	-	0	8	0	-	-	-	summon:enemy.battlesphere:1	A humming sphere of force takes shape.
+skill.e.demonic_horde	Demonic Horde	-	-	-	-	-	gui/spells/summoning/demonic_horde.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.iron_imp:2	A rabble of imps tumbles out of a rift.
+skill.e.summon_golem	Summon Guardian Golem	-	-	-	-	-	gui/spells/summoning/summon_guardian_golem.png	-	-	self	0	no	-	0	8	0	-	-	-	summon:enemy.guardian_golem:1	A golem of stone and runes rises to guard it.
 # Milestone 22 step 3 (the user's change of 2026-11-09 to DECISIONS LV15): the bosses' kit, drawn by level
 # (BossRules.skills: these three, Summon Shadow Creatures and the port's Blink). Hellfire leaves damaging ground
 # (hazard:<prop>:<rounds>:<damage a turn>:<element>, Hazards). Since 2026-11-14 (DECISIONS BL3) a boss's kit summons
 # its theme's help (BossTheme.summon) instead of the shadows: Call Angels is the holy bosses'.
-skill.e.cataclysm	Cataclysm	-	-	-	-	-	gui/spells/fire/fire_storm_new.png	-	effect/cloud_forest_fire.png	cell	6	yes	blast:2	0	4	0.05	-	-	-	-	dmg:12:fire	The ground erupts in fire under everything near its aim.
-skill.e.hellfire_ground	Hellfire	-	-	-	-	-	effect/cloud_fire_0.png	-	effect/cloud_fire_2.png	cell	6	yes	blast:1	0	5	0	-	-	-	-	hazard:prop.hazard_hellfire:4:8:fire	Sets the ground ablaze under its foes; it burns for four rounds.
-skill.e.dark_ascension	Dark Ascension	-	-	-	-	-	gui/spells/necromancy/death_channel.png	-	-	self	0	no	-	0	8	0	-	-	-	-	cond:cond.might:6:self	It draws on the dark to strike harder, a strength that fades a point a turn.
-skill.e.call_angels	Call Angels	-	-	-	-	-	monster/holy/angel_new.png	-	-	self	0	no	-	0	7	0	-	-	-	-	summon:enemy.angel:1	A choir answers its call, and a winged guard descends.
+skill.e.cataclysm	Cataclysm	-	-	-	-	-	gui/spells/fire/fire_storm_new.png	-	effect/cloud_forest_fire.png	cell	6	yes	blast:2	0	4	0.05	-	-	-	dmg:12:fire	The ground erupts in fire under everything near its aim.
+skill.e.hellfire_ground	Hellfire	-	-	-	-	-	effect/cloud_fire_0.png	-	effect/cloud_fire_2.png	cell	6	yes	blast:1	0	5	0	-	-	-	hazard:prop.hazard_hellfire:4:8:fire	Sets the ground ablaze under its foes; it burns for four rounds.
+skill.e.dark_ascension	Dark Ascension	-	-	-	-	-	gui/spells/necromancy/death_channel.png	-	-	self	0	no	-	0	8	0	-	-	-	cond:cond.might:6:self	It draws on the dark to strike harder, a strength that fades a point a turn.
+skill.e.call_angels	Call Angels	-	-	-	-	-	monster/holy/angel_new.png	-	-	self	0	no	-	0	7	0	-	-	-	summon:enemy.angel:1	A choir answers its call, and a winged guard descends.

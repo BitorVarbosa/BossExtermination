@@ -6,6 +6,8 @@ extends SkillEffect
 ## faction and are flagged [code]is_summon[/code] with their summoner's id, so they give no rewards (G28); they act
 ## from the next round because the turn system takes its acting order before they exist (Scheduler.ordered()).
 ## [method check] refuses the cast when no neighbour is free, so a boxed-in summoner never wastes its turn (G27).
+## (BE phase A3 removed stealth's rule that a noticed summoner's summons start aware, ST16: G26, they notice at their
+## first decision.)
 
 ## Template of the summoned entity.
 @export var template: EntityTemplate
@@ -27,7 +29,6 @@ func apply(ctx: EffectContext) -> void:
 		minion.faction = caster.faction
 		minion.is_summon = true
 		minion.summoner_id = caster.id
-		_share_awareness(ctx.run, caster, minion)
 
 
 ## "No room to summon." when no neighbour of the caster is free.
@@ -38,17 +39,6 @@ func check(ctx: EffectContext) -> String:
 	if free_cells(dfloor, ctx.caster.cell, 1).is_empty():
 		return "No room to summon."
 	return ""
-
-
-## Addition (DECISIONS ST16): with the stealth rules on, a summon of a caster that has noticed the party starts aware
-## of it, silently, at its summoner's last known cell, so it is never sneak-attacked in a fight already noticed.
-## Without them nothing changes (G26: it notices at its first decision).
-static func _share_awareness(run: RunSession, caster: Entity, minion: Entity) -> void:
-	if run == null or run.stealth == null or not run.stealth.is_active():
-		return
-	if caster.brain == null or minion.brain == null or not caster.brain.noticed:
-		return
-	minion.brain.notice_silently(caster.brain.last_seen)
 
 
 ## Proposed addition: up to [param limit] neighbours of [param origin] on [param dfloor] that are free for standing

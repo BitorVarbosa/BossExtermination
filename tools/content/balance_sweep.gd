@@ -2,21 +2,21 @@ extends Node
 ## The content update's balance sweep (roadmap milestone 16, step 8 slice 1; DECISIONS CU70): RunPlayBot plays many
 ## whole runs of the shipped content headless through RunSession alone (the core integration test's loop: no scene,
 ## no view, so a run takes a second or two), random runs (BE phase A2 removed DD's dailies and Abyss descents), for
-## heroes of several levels,
-## alone or with a party; and the Market is rolled for many days. It prints, per group, the deaths and where they
-## happened, the floors reached, the rounds, the XP and gold a run brings, what killed the hero (by kind and tier), the
-## finds and their values, the biomes and how deadly each is, and the Market's prices next to the
-## gold a run brings home: the numbers the tables' bands are tuned by. It changes nothing; it is not a gate.
+## heroes of several levels
+## (BE phase A3 removed the guild members' parties: --party, --full); and the Market is rolled for many days. It
+## prints, per group, the deaths and where they happened, the floors reached, the rounds, the XP and gold a run
+## brings, what killed the hero (by kind and tier), the finds and their values, the biomes and how deadly each is, and
+## the Market's prices next to the gold a run brings home: the numbers the tables' bands are tuned by. It changes
+## nothing; it is not a gate.
 ##
 ## Usage (through tools/dev/godot_locked.sh; a scene, since it needs the DB autoload):
 ##   godot --headless --path . res://tools/content/balance_sweep.tscn -- [--runs=N] [--levels=1,5,10]
-##       [--classes=all|warrior,mage,..] [--bodies=body.human_f,..] [--plain-bot] [--party] [--market=DAYS] [--out=PATH]
+##       [--classes=all|warrior,mage,..] [--bodies=body.human_f,..] [--plain-bot] [--market=DAYS] [--out=PATH]
 ## --runs: runs per class, body and level; --classes: the classes played (the part after "class."; "all" = the
 ## offered ones and the Adventurer; default the Adventurer, the kit of every hero made before milestone 17);
 ## --bodies: the bodies played, so their races (default [constant BODY]);
 ## --plain-bot: RunPlayBot as CU70 played it (random points, no class skills) instead of the class bot;
-## --party: every hero brings a Guardian and a Cleric of its level; --out: one TSV row
-## per run (write it outside the project). After the groups a SUMMARY table lists every group on one line. The last line
+## --out: one TSV row per run (write it outside the project). After the groups a SUMMARY table lists every group on one line. The last line
 ## reads "SWEEP DONE runs=.. time=..".
 ##
 ## A hero of level L is its class's starting kit with (L - 1) x ProgressionConfig.skill_points_per_level attribute
@@ -25,9 +25,8 @@ extends Node
 ## the bot equips what it finds and spends the points it gains the same way. The class bot (sweep_bot.gd, milestone 17
 ## step 4, DECISIONS AT23) also casts the hero's attack skills and drinks mana potions. Runs earn XP x1.
 ##
-## Milestone 22 step 7 (DECISIONS LV31): [code]--onlevel[/code] dresses the hero and its members in on-level gear,
-## [code]--full[/code] brings the full party (a Guardian, a Cleric and a Ranger of the hero's level),
-## [code]--to=recommended[/code] leaves a run on the party's recommended floor (the groups print GOLD and PACING),
+## Milestone 22 step 7 (DECISIONS LV31): [code]--onlevel[/code] dresses the hero in on-level gear,
+## [code]--to=recommended[/code] leaves a run on the hero's recommended floor (the groups print GOLD and PACING),
 ## and [code]--trace=N[/code] prints the floor every N rounds, through the harness levels_scenario.gd
 ## (tools/content/README.md). BE phase A2 removed LV31's scenario table (--scenarios: Colosseum bouts and the daily
 ## ladder).
@@ -69,7 +68,7 @@ const CLASS_FOCUS := {
 const SweepBot := preload("res://tools/content/sweep_bot.gd")
 ## The rarities' names, by Enums.Rarity.
 const RARITY_NAMES: Array[String] = ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
-## Milestone 22 step 7 (DECISIONS LV31): the scenario harness (on-level heroes, their gear and members).
+## Milestone 22 step 7 (DECISIONS LV31): the scenario harness (on-level heroes and their gear).
 const Scenario := preload("res://tools/content/levels_scenario.gd")
 
 var _names: Array[String] = []
@@ -100,13 +99,12 @@ func _sweep() -> void:
 	_index_kinds()
 	var levels: Array[int] = options["levels"]
 	var kinds: PackedStringArray = options["kinds"]
-	var party: bool = options["party"]
 	var classes: PackedStringArray = options["classes"]
 	var bodies: PackedStringArray = options["bodies"]
 	var plain: bool = options["plain"]
 	var played := 0
 	var biomes: Dictionary = {}
-	_rows.append("\t".join(PackedStringArray(["kind", "class", "body", "level", "party", "run", "biome", "end",
+	_rows.append("\t".join(PackedStringArray(["kind", "class", "body", "level", "run", "biome", "end",
 		"floors", "rounds", "kills", "xp", "levels", "gold", "finds", "value", "best", "killer", "tier", "biomes"])))
 	_summary.append("%-7s %-11s %-9s %-3s %4s %5s %6s %5s %6s %6s %5s" % ["kind", "class", "race", "L", "n", "died",
 		"floors", "kills", "xp", "levels", "gold"])
@@ -116,11 +114,11 @@ func _sweep() -> void:
 				for level: int in levels:
 					var reports: Array[Dictionary] = []
 					for i in int(options["runs"]):
-						var report := _play(kind, class_key, body_id, level, i, party, plain)
+						var report := _play(kind, class_key, body_id, level, i, plain)
 						reports.append(report)
 						played += 1
 						_count_biome(biomes, level, report)
-					_print_group(kind, _group_tag(class_key, body_id), level, party, reports)
+					_print_group(kind, _group_tag(class_key, body_id), level, reports)
 					_note_pacing(level, reports)
 	_print_pacing()
 	_print_biomes(biomes, levels)
@@ -143,8 +141,8 @@ func _sweep() -> void:
 # The options of the command line (see the script's description).
 static func _options(args: PackedStringArray) -> Dictionary:
 	var options := {"runs": RUNS, "levels": LEVELS.duplicate(), "kinds": PackedStringArray(["random"]),
-		"party": false, "market": MARKET_DAYS, "out": "", "classes": PackedStringArray([DEFAULT_CLASS]),
-		"bodies": PackedStringArray([BODY]), "plain": false, "onlevel": false, "full": false, "to": "last"}
+		"market": MARKET_DAYS, "out": "", "classes": PackedStringArray([DEFAULT_CLASS]),
+		"bodies": PackedStringArray([BODY]), "plain": false, "onlevel": false, "to": "last"}
 	for arg: String in args:
 		var key := arg.get_slice("=", 0)
 		var value := arg.get_slice("=", 1) if arg.contains("=") else ""
@@ -163,13 +161,8 @@ static func _options(args: PackedStringArray) -> Dictionary:
 				options["bodies"] = value.split(",", false)
 			"--plain-bot":
 				options["plain"] = true
-			"--party":
-				options["party"] = true
 			"--onlevel":
 				options["onlevel"] = true
-			"--full":
-				options["party"] = true
-				options["full"] = true
 			"--to":
 				options["to"] = value
 			"--market":
@@ -198,27 +191,13 @@ func _index_kinds() -> void:
 # One run of [param kind] (always "random") for a hero of [param class_key] (the class id after
 # "class."), [param body_id] and [param level], the run's [param index]; its numbers as a Dictionary (see
 # [method _print_group]). [param plain]: RunPlayBot as CU70 played it.
-func _play(kind: String, class_key: String, body_id: String, level: int, index: int, party: bool, plain: bool) \
-		-> Dictionary:
-	var profile := _profile(class_key, body_id, level, party, plain)
-	# Milestone 22 step 7 (DECISIONS LV31): on-level gear and a full party from the scenario harness.
-	if bool(_opts.get("onlevel", false)) or bool(_opts.get("full", false)):
-		profile = Scenario.hero(class_key, level, Scenario.gear() if bool(_opts.get("onlevel", false)) else {},
-				index + 1)
-		if party:
-			var spec := Scenario.gear() if bool(_opts.get("onlevel", false)) else {}
-			if bool(_opts.get("full", false)):
-				Scenario.add_members(profile, level, spec, index + 1)
-			else:
-				Scenario.add_members(profile, level, spec, index + 1,
-						["archetype.guardian", "archetype.cleric"] as Array[String])
+func _play(kind: String, class_key: String, body_id: String, level: int, index: int, plain: bool) -> Dictionary:
+	var profile := _profile(class_key, body_id, level, plain)
+	# Milestone 22 step 7 (DECISIONS LV31): on-level gear from the scenario harness.
+	if bool(_opts.get("onlevel", false)):
+		profile = Scenario.hero(class_key, level, Scenario.gear(), index + 1)
 	var selection := RunSelection.make(profile.name, DB.config.default_run.id, BASE_SEED + SEED_STEP * index)
 	var label := str(selection.run_seed)
-	if party:
-		var uids := PackedStringArray()
-		for record: CompanionRecord in profile.companions:
-			uids.append(record.uid)
-		selection.party = uids
 	var run := RunSession.create(DB.config, selection, profile)
 	run.def_resolver = DB.get_def
 	run.start()
@@ -233,7 +212,7 @@ func _play(kind: String, class_key: String, body_id: String, level: int, index: 
 	# bigger floor as far as it did a small one.
 	var area := _area_factor(run.config)
 	bot.leave_floor = floors - 1
-	# Milestone 22 step 7 (LV5's pacing): down to the party's recommended floor (LV10), leaving there.
+	# Milestone 22 step 7 (LV5's pacing): down to the hero's recommended floor (LV10), leaving there.
 	if str(_opts.get("to", "last")) == "recommended":
 		bot.leave_floor = mini(floors, FloorBands.recommended_floor(FloorBands.bands_of(run),
 				run.party_level())) - 1
@@ -301,7 +280,7 @@ func _play(kind: String, class_key: String, body_id: String, level: int, index: 
 		"gold": gold, "finds": finds, "value": value, "best": best, "rarities": rarities, "killer": killer,
 		"tier": tier, "biome": floor_biomes[0] if not floor_biomes.is_empty() else "",
 		"biomes": floor_biomes, "floor_count": floors}
-	_rows.append("\t".join(PackedStringArray([kind, class_key, body_id, str(level), str(party), label, report["biome"],
+	_rows.append("\t".join(PackedStringArray([kind, class_key, body_id, str(level), label, report["biome"],
 		end,
 		str(report["floors"]), str(report["rounds"]), str(report["kills"]), str(report["xp"]), str(report["levels"]),
 		str(gold), str(finds), str(value), RARITY_NAMES[best] if best >= 0 else "-", killer, str(tier),
@@ -311,9 +290,8 @@ func _play(kind: String, class_key: String, body_id: String, level: int, index: 
 
 
 # A profile of [param class_key]'s class, [param body_id] and [param level] with its class's kit and (level - 1) x the
-# progression's points (see the script's description), with a Guardian and a Cleric of that level when [param party]
-# (uids m1 and m2).
-static func _profile(class_key: String, body_id: String, level: int, party: bool, plain: bool) -> PlayerProfile:
+# progression's points (see the script's description).
+static func _profile(class_key: String, body_id: String, level: int, plain: bool) -> PlayerProfile:
 	var profile := PlayerProfile.create(PROFILE_NAME, body_id, false, FIRST_DAY)
 	var hero_class := HeroRules.class_of(DB.config, "class." + class_key)
 	profile.hero_class = String(hero_class.id)
@@ -342,12 +320,6 @@ static func _profile(class_key: String, body_id: String, level: int, party: bool
 				profile.willpower += 1
 			_:
 				profile.vitality += 1
-	if party:
-		var guild := DB.config.guild
-		profile.companions.append(CompanionKit.new_record(guild.archetype("archetype.guardian"), null, null,
-				"body.human_m", "Brannoc", level, "m1"))
-		profile.companions.append(CompanionKit.new_record(guild.archetype("archetype.cleric"), null, null,
-				"body.elf_f", "Ilsa", level, "m2"))
 	return profile
 
 
@@ -414,7 +386,7 @@ static func _count_biome(biomes: Dictionary, level: int, report: Dictionary) -> 
 			row["died_f1"] = int(row["died_f1"]) + 1
 
 
-func _print_group(kind: String, who: String, level: int, party: bool, reports: Array[Dictionary]) -> void:
+func _print_group(kind: String, who: String, level: int, reports: Array[Dictionary]) -> void:
 	var n := reports.size()
 	var ends := {"died": 0, "left": 0, "cap": 0}
 	var died_on: Dictionary = {}
@@ -439,7 +411,7 @@ func _print_group(kind: String, who: String, level: int, party: bool, reports: A
 			var killer: String = report["killer"]
 			killers[killer] = int(killers.get(killer, 0)) + 1
 			tiers[int(report["tier"])] += 1
-	var tag := "%s %s L%d%s" % [kind, who, level, " party" if party else ""]
+	var tag := "%s %s L%d" % [kind, who, level]
 	var floors_text := PackedStringArray()
 	var keys := died_on.keys()
 	keys.sort()
@@ -606,7 +578,7 @@ static func _rate(row: Dictionary) -> float:
 # --- milestone 22 step 7: the pacing projection and the gold check (DECISIONS LV5, LV30) -----------------------
 
 # Notes a group's day (one run a day): the XP a day brings (a death keeps none: XP only on a saved leave), its gold kept (the
-# purse of a saved leave) and its members' wages (GU11, Payroll.wage at the level).
+# purse of a saved leave); BE phase A3 removed the guild members' wages (GU11), so a day's wages are 0.
 func _note_pacing(level: int, reports: Array[Dictionary]) -> void:
 	var xp := 0.0
 	var gold := 0.0
@@ -618,8 +590,7 @@ func _note_pacing(level: int, reports: Array[Dictionary]) -> void:
 		elif report["end"] == "died":
 			died += 1
 	var n := maxf(1.0, float(reports.size()))
-	var members := 3 if bool(_opts.get("full", false)) else (2 if bool(_opts.get("party", false)) else 0)
-	var wages := float(members * Payroll.wage(level, null, DB.config.guild))
+	var wages := 0.0
 	_pacing.append({"level": level, "xp": xp / n, "gold": gold / n, "wages": wages, "died": float(died) / n})
 
 
@@ -629,7 +600,7 @@ func _note_pacing(level: int, reports: Array[Dictionary]) -> void:
 func _print_pacing() -> void:
 	if _pacing.size() < 1:
 		return
-	print("GOLD (a run a day: gold kept on a saved leave per run, the members' wages a run, deaths)")
+	print("GOLD (a run a day: gold kept on a saved leave per run, wages 0 since BE phase A3, deaths)")
 	for row: Dictionary in _pacing:
 		print("  L%-3d xp/day %7.0f  gold/day %6.0f  wages %5.0f  ratio %.2f  deaths %.0f%%" % [row["level"],
 			row["xp"], row["gold"], row["wages"], float(row["gold"]) / maxf(1.0, float(row["wages"])),

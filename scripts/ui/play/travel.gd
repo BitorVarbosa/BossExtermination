@@ -40,20 +40,14 @@ const MODE_RUN := &"run"
 
 ## Proposed: Rest (Shift+R).
 const MODE_REST := &"rest"
-## Addition (UI_DESIGN 13.12, phase 3): Wait for the party (Z).
-const MODE_WAIT_PARTY := &"wait_party"
 
 ## Addition: rest stops after this many rounds (6.9).
 const REST_LIMIT := 100
-## Addition (UI_DESIGN 13.12): Wait for the party stops after this many rounds.
-const WAIT_PARTY_LIMIT := 10
 ## Addition: hold-to-walk issues the next step at least this long after the press (6.9).
 const WALK_REPEAT_DELAY := 0.20
 ## Addition: the stop lines of 6.9 (logged in warning).
 const STOP_HOSTILE := "You stop: %s comes into view."
 const STOP_HURT := "You stop: you are hurt."
-## Addition (UI_DESIGN 13.12): a member was hurt while the hero waited for the party.
-const STOP_MEMBER_HURT := "You stop: %s is hurt."
 const STOP_BLOCKED := "You stop: the way is blocked."
 const STOP_ITEM := "You stop: you see an item."
 const STOP_LOST := "You stop: you lost sight of %s."
@@ -76,8 +70,6 @@ var _walk_step_frame: int = -1
 var _run_steps: int = 0
 var _run_prev_cell: Vector2i = DungeonView.NO_CELL
 var _rest_count: int = 0
-# The living members' HP when Wait for the party last looked (entity id -> HP).
-var _member_hp: Dictionary[int, float] = {}
 var _status: String = ""
 var _ticking: bool = false
 
@@ -190,23 +182,6 @@ func rest() -> String:
 	return ""
 
 
-## Addition (UI_DESIGN 13.12, phase 3): starts waiting for the party (Z, the WAIT slot's menu): a Wait a round until
-## every living member is within 2 cells, at most 10 rounds, stopped by rest's rules (a hostile in view, the hero or a
-## member hurt). Returns the refusal (RunQueries.wait_party_reason) or "".
-func wait_party() -> String:
-	if _ctx == null or not _ctx.is_active():
-		return TurnSystem.UNABLE_REASON
-	var reason := _ctx.queries.wait_party_reason()
-	if not reason.is_empty():
-		return reason
-	stop()
-	_rest_count = 0
-	_member_hp = _members_hp()
-	_start(MODE_WAIT_PARTY)
-	_tick()
-	return ""
-
-
 ## Proposed: Stops the mover, logging [param reason] in warning when given.
 func stop(reason: String = "") -> void:
 	if _mode == MODE_NONE:
@@ -307,8 +282,6 @@ func _tick() -> void:
 			_run_step()
 		MODE_REST:
 			_rest_step()
-		MODE_WAIT_PARTY:
-			_wait_party_step()
 	_ticking = false
 
 
@@ -424,48 +397,6 @@ func _rest_step() -> void:
 		return
 	_rest_count += 1
 	_update_status()
-
-
-func _wait_party_step() -> void:
-	var reason := _interrupts(true, false)
-	if reason.is_empty():
-		reason = _member_hurt()
-	if not reason.is_empty():
-		stop(reason)
-		return
-	if _ctx.queries.party_gathered() or _rest_count >= WAIT_PARTY_LIMIT:
-		stop()
-		return
-	var result := _ctx.input.submit_step(WaitAction.new(), false)
-	if not result.accepted:
-		stop(result.reason)
-		return
-	_rest_count += 1
-	_update_status()
-
-
-# The living members' HP now, by entity id.
-func _members_hp() -> Dictionary[int, float]:
-	var out: Dictionary[int, float] = {}
-	if _ctx.run.party == null:
-		return out
-	for member: Entity in _ctx.run.party.living():
-		if member.stats != null and member.stats.hp != null:
-			out[member.id] = member.stats.hp.current
-	return out
-
-
-# STOP_MEMBER_HURT for the first member that lost HP since the last look (a fall counts), else "".
-func _member_hurt() -> String:
-	var now := _members_hp()
-	var hurt := ""
-	for member_id: int in _member_hp:
-		var lost := not now.has(member_id) or float(now[member_id]) < float(_member_hp[member_id]) - 0.0001
-		if hurt.is_empty() and lost:
-			var member := _ctx.run.party.member_by_id(member_id)
-			hurt = STOP_MEMBER_HURT % (member.member_name if member != null else "a member")
-	_member_hp = now
-	return hurt
 
 
 # Run's silent terrain stops (6.9): beside a feature, a chest or a pile; a room-corridor change; a corridor fork or
@@ -627,8 +558,6 @@ func _update_status() -> void:
 			_set_status("Running · any key stops")
 		MODE_REST:
 			_set_status("Resting %d/%d · any key stops" % [_rest_count, REST_LIMIT])
-		MODE_WAIT_PARTY:
-			_set_status("Waiting for the party %d/%d · any key stops" % [_rest_count, WAIT_PARTY_LIMIT])
 		_:
 			_set_status("")
 
@@ -683,9 +612,6 @@ func _on_run_ended(_result: RunResult) -> void:
 	stop()
 
 
-# The step onto [param next]: a swap with the guild member standing there (DECISIONS GU22), else a move.
+# The step onto [param next]: a move (BE phase A3 removed DD's swap with a guild member standing there, GU22).
 func _step_action(next: Vector2i) -> Action:
-	var bump := _ctx.queries.bump_action(next) if _ctx != null and _ctx.queries != null else null
-	if bump is SwapAction:
-		return bump
 	return MoveAction.new(next)

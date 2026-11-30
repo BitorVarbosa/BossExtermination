@@ -9,9 +9,6 @@ extends RefCounted
 ## changes the texts too. The level, turn and floor follow what the sidebar shows (the replayed picture: [method
 ## Hud.shown_state]), not the simulation, which may be a round ahead during a replay.
 
-## Addition (UI_DESIGN 22.4): the threat tooltip's line for an enemy a sneak attack would hit (unaware or suspicious).
-const SNEAK_ATTACK_LINE := "A sneak attack deals double damage."
-
 ## Proposed: S1.
 const ELEMENT_NAME := &"name"
 
@@ -152,9 +149,6 @@ static func threat_chip(threat: Dictionary) -> Dictionary:
 			return {"text": "MOVE", "danger": false}
 		RunQueries.THREAT_UNAWARE:
 			return {"text": "z", "danger": false}
-		RunQueries.THREAT_SUSPICIOUS:
-			# UI_DESIGN 22.4: still unaware (a sneak attack works), but one more look notices.
-			return {"text": "z?", "danger": false, "variation": &"ThreatChipSuspicious"}
 		RunQueries.THREAT_SEARCH:
 			return {"text": "?", "danger": false}
 	return {"text": "-", "danger": false}
@@ -320,8 +314,7 @@ static func _xp(ctx: DungeonContext) -> TooltipContent:
 static func _wait() -> TooltipContent:
 	return TooltipContent.new().titled("Wait").section() \
 			.row("Wait a turn (%s). Shift+click or right-click: rest until mana is full (%s)."
-			% [_keys(&"wait", 3), _key(&"rest", "Shift+R")]) \
-			.row("%s: sneak (half sight, two turns a step after a step)." % _key(&"toggle_sneak", "Shift+S"))
+			% [_keys(&"wait", 3), _key(&"rest", "Shift+R")])
 
 
 static func _empty_slot(index: int) -> TooltipContent:
@@ -375,14 +368,10 @@ static func _threat(ctx: DungeonContext, entity_id: int) -> TooltipContent:
 		content.row("It must move before it can hit you.")
 	elif kind == RunQueries.THREAT_UNAWARE:
 		content.row("Hasn't noticed you.", UiPalette.TEXT_MUTED)
-	elif kind == RunQueries.THREAT_SUSPICIOUS:
-		content.row("Glimpsed you: one more look and it notices you.", UiPalette.SUSPICIOUS)
 	elif kind == RunQueries.THREAT_SEARCH:
 		content.row("It lost sight of you and is searching.", UiPalette.WARNING)
 	else:
 		content.row("Can't reach you next turn.", UiPalette.TEXT_MUTED)
-	if ctx.run.queries.sneak_attack_on(entity_id):
-		content.row(SNEAK_ATTACK_LINE, UiPalette.SNEAK)
 	return content
 
 
