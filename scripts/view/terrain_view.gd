@@ -33,7 +33,7 @@ var _mark_positions: Array[PackedVector2Array] = []
 
 ## Proposed: Draws every cell of [param dfloor] with its biome's floor or wall texture, or the cell's tile override (an
 ## arena's gate, ARCHITECTURE §22.4); the fog covers unexplored cells, nothing is skipped here.
-func build(dfloor: DungeonFloor) -> void:
+func build(dfloor: WorldMap) -> void:
 	clear()
 	if dfloor == null:
 		return

@@ -92,6 +92,20 @@ extends Resource
 ## same resource (SmithRules.gear), which is what ItemForge reads.
 @export var gear: GearRules
 
+@export_group("BE roots")
+## BE phase B0 (GDD §18.6): the playable characters in Selection order (the Warden first); empty until B7 wires the
+## root, which DD's run never reads.
+@export var characters: Array[CharacterDef] = []
+## BE phase B0 (GDD §12): the hunt bosses in Selection order (Morvath first). Not DD's [member bosses] (BossRules).
+@export var hunt_bosses: Array[BossDef] = []
+## BE phase B0 (GDD §18.6): the WorldConfig of each mode, indexed by Enums.Mode (world.standard first).
+@export var worlds: Array[WorldConfig] = []
+## BE phase B0 (GDD §13.3-13.4): how a map picks and pays its quests.
+@export var quests: QuestRules
+## BE phase B0 (GDD §13.6): the traders' names, stock and prices.
+@export var trader: TraderDef
+@export_group("")
+
 
 ## Proposed: the dungeon type whose id is [param config_id], searched in [member run_configs], then
 ## [member default_run], or null (resolves [code]RunSelection.config_id[/code] without the DB autoload).

@@ -16,7 +16,7 @@ extends RefCounted
 ##   popped. Stale duplicates of already-closed cells are skipped and not counted, so [constant MAX_EXPLORED] counts
 ##   real expansions. Re-expanding them changed nothing in Unity either, so the paths are identical.
 ##
-## Only [method DungeonFloor.in_bounds] and [method DungeonFloor.is_walkable] are asked about terrain (a test floor may
+## Only [method WorldMap.in_bounds] and [method WorldMap.is_walkable] are asked about terrain (a test floor may
 ## override just those two; the search covers the floor's width x height rectangle). The start cell is never tested:
 ## the mover stands on it.
 ##
@@ -109,15 +109,15 @@ class _OpenHeap extends RefCounted:
 
 ## Finds a path from [param from_cell] to [param to_cell] on [param dfloor] and writes it into [param out_path]
 ## (cleared first; the start excluded, the goal included). Every cell must be in bounds and walkable terrain
-## (DungeonFloor.is_walkable) and a diagonal step needs both orthogonal side cells to be walkable terrain (the corner
-## rule ignores entities, like DungeonFloor.corner_ok). [param blocked]
+## (WorldMap.is_walkable) and a diagonal step needs both orthogonal side cells to be walkable terrain (the corner
+## rule ignores entities, like WorldMap.corner_ok). [param blocked]
 ## ([code]func(cell: Vector2i) -> bool[/code], true for a dynamic blocker such as an entity; an empty Callable blocks
 ## nothing) skips a cell, except the goal when [param allow_occupied_goal] is true; it is asked at most once per cell,
 ## so it must not change its answer during the search. Returns false when there is no path (or after
 ## [param max_explored] expansions); [param from_cell] == [param to_cell] returns true with an empty path.
 ## Out-of-bounds ends, a goal that is not walkable terrain, a blocked goal without [param allow_occupied_goal] and a
 ## null floor return false at once. [param max_explored] is a Proposed addition (tests of the cut-off).
-static func find_path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable,
+static func find_path(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable,
 		allow_occupied_goal: bool, out_path: Array[Vector2i], max_explored: int = MAX_EXPLORED) -> bool:
 	out_path.clear()
 	if dfloor == null or not dfloor.in_bounds(from_cell) or not dfloor.in_bounds(to_cell):
@@ -138,11 +138,11 @@ static func find_path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector
 	var goal := to_cell.y * width + to_cell.x
 	# Per cell: its terrain (0 not asked yet, 1 walkable, 2 not), its dynamic blocker (0 not asked, 1 blocked, 2 free),
 	# its best step counts (orthogonal, diagonal; orthogonal -1 = not reached yet), its predecessor and whether it is
-	# closed. A plain DungeonFloor's terrain bytes already say 1 for walkable (is_walkable compares them with
+	# closed. A plain WorldMap's terrain bytes already say 1 for walkable (is_walkable compares them with
 	# TERRAIN_FLOOR), so they start the cache and only the other cells are asked; a floor that overrides is_walkable
 	# (a test floor) is asked about every cell it reaches.
 	var terrain := PackedByteArray()
-	if dfloor.get_script() == DungeonFloor and dfloor.terrain.size() == cell_count:
+	if dfloor.get_script() == WorldMap and dfloor.terrain.size() == cell_count:
 		terrain = dfloor.terrain.duplicate()
 	else:
 		terrain.resize(cell_count)
@@ -253,7 +253,7 @@ static func find_path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector
 # would explore the start's whole region (up to EnemyBrain.CHASE_MAX_EXPLORED cells) to fail the same way. False when
 # it cannot tell. It shares the search's caches ([param terrain]: 0 not asked, 1 walkable, 2 not; [param blockers]:
 # 0 not asked, 1 blocked, 2 free; empty when [param blocked] is not valid), so no cell is asked twice.
-static func _goal_sealed(dfloor: DungeonFloor, terrain: PackedByteArray, blocked: Callable,
+static func _goal_sealed(dfloor: WorldMap, terrain: PackedByteArray, blocked: Callable,
 		blockers: PackedByteArray, start: int, goal: int, dir_x: PackedInt32Array, dir_y: PackedInt32Array) -> bool:
 	var width := dfloor.width
 	var height := dfloor.height
@@ -301,8 +301,8 @@ static func _goal_sealed(dfloor: DungeonFloor, terrain: PackedByteArray, blocked
 
 
 # The terrain cache of a search: true when cell ([param x], [param y]) at row-major [param cell] is walkable, asking
-# DungeonFloor.is_walkable the first time only.
-static func _walkable_at(dfloor: DungeonFloor, terrain: PackedByteArray, cell: int, x: int, y: int) -> bool:
+# WorldMap.is_walkable the first time only.
+static func _walkable_at(dfloor: WorldMap, terrain: PackedByteArray, cell: int, x: int, y: int) -> bool:
 	var walk := terrain[cell]
 	if walk == 0:
 		walk = 1 if dfloor.is_walkable(Vector2i(x, y)) else 2

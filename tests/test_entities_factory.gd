@@ -85,7 +85,7 @@ func test_spawn_registers_places_schedules_and_records() -> void:
 
 
 func test_spawn_options() -> void:
-	var other_floor := DungeonFloor.from_text(ROOM, 1)
+	var other_floor := WorldMap.from_text(ROOM, 1)
 	var gold := DB.item(&"item.gold")
 	var minion := _run.spawn_id(&"enemy.corpse", Vector2i(2, 2),
 			{"summoner_id": 7, "faction": Enums.Faction.PLAYER, "dfloor": other_floor, "silent": true})

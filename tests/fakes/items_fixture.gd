@@ -101,12 +101,12 @@ static func world(width: int = 12, height: int = 12, run_seed: int = 12345) -> R
 
 
 ## An open floor: floor terrain everywhere except a one-cell wall border.
-static func open_floor(width: int, height: int) -> DungeonFloor:
-	var dfloor := DungeonFloor.new(0, width, height)
+static func open_floor(width: int, height: int) -> WorldMap:
+	var dfloor := WorldMap.new(0, width, height)
 	for y in height:
 		for x in width:
 			var border := x == 0 or y == 0 or x == width - 1 or y == height - 1
-			dfloor.terrain[y * width + x] = DungeonFloor.TERRAIN_WALL if border else DungeonFloor.TERRAIN_FLOOR
+			dfloor.terrain[y * width + x] = WorldMap.TERRAIN_WALL if border else WorldMap.TERRAIN_FLOOR
 	return dfloor
 
 

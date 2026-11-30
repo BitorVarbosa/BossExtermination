@@ -903,7 +903,7 @@ func _line_of_fire(aim: Vector2i) -> Dictionary:
 	return {"cells": forward, "blocked_from": blocked}
 
 
-static func _first_blocker(cells: Array[Vector2i], dfloor: DungeonFloor) -> int:
+static func _first_blocker(cells: Array[Vector2i], dfloor: WorldMap) -> int:
 	for i in cells.size():
 		if dfloor.blocks_sight(cells[i]):
 			return i
@@ -998,7 +998,7 @@ func _pointer() -> Vector2:
 	return Vector2(INF, INF)
 
 
-func _floor() -> DungeonFloor:
+func _floor() -> WorldMap:
 	return _ctx.run.current_floor if _ctx != null and _ctx.run != null else null
 
 

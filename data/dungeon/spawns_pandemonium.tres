@@ -53,8 +53,8 @@
 [ext_resource type="Resource" path="res://data/entities/enemy_balrug.tres" id="50"]
 [ext_resource type="Resource" path="res://data/entities/enemy_pit_fiend.tres" id="51"]
 [ext_resource type="Resource" path="res://data/entities/prop_chest.tres" id="52"]
-[ext_resource type="Script" path="res://scripts/core/defs/structure_entry.gd" id="53"]
-[ext_resource type="Resource" path="res://data/dungeon/structure_shrine.tres" id="54"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_entry.gd" id="53"]
+[ext_resource type="Resource" path="res://data/dungeon/setpiece_shrine.tres" id="54"]
 [ext_resource type="Script" path="res://scripts/core/defs/spawn_table.gd" id="55"]
 
 [sub_resource type="Resource" id="Resource_1"]

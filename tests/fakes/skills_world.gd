@@ -26,7 +26,7 @@ var damage: SkillsFakeDamage
 ## The fake factory (run.factory).
 var factory: SkillsFakeFactory
 ## The floor (run.current_floor).
-var dfloor: DungeonFloor
+var dfloor: WorldMap
 ## A magic element ("Fire").
 var fire: ElementDef
 ## The physical element ("Slashing", also GameConfig.element_physical).
@@ -59,19 +59,19 @@ static func create(rows: Array[String] = OPEN_ROOM, run_seed: int = 12345) -> Sk
 
 
 ## A floor drawn from [param rows]: "#" is a wall, every other character floor (row 0 at the top, DECISIONS T2).
-static func build_floor(rows: Array[String]) -> DungeonFloor:
+static func build_floor(rows: Array[String]) -> WorldMap:
 	var w := 0
 	for row: String in rows:
 		w = maxi(w, row.length())
-	var made := DungeonFloor.new(0, w, rows.size())
+	var made := WorldMap.new(0, w, rows.size())
 	var terrain := PackedByteArray()
 	terrain.resize(w * rows.size())
-	terrain.fill(DungeonFloor.TERRAIN_WALL)
+	terrain.fill(WorldMap.TERRAIN_WALL)
 	for y in rows.size():
 		var row := rows[y]
 		for x in row.length():
 			if row[x] != "#":
-				terrain[y * w + x] = DungeonFloor.TERRAIN_FLOOR
+				terrain[y * w + x] = WorldMap.TERRAIN_FLOOR
 	made.terrain = terrain
 	return made
 

@@ -42,15 +42,15 @@ const STAIRS := Vector2i(9, 2)
 ## the gate and the corridor, its spawn (the safe room's centre) and its exit (the spawn's first floor neighbour east,
 ## north, west or south, as the generator places it: the cell east of the spawn). Every cell on biome index 0; no
 ## biome set yet (FloorBuilder adds it).
-static func make_floor(floor_index: int) -> DungeonFloor:
-	var dfloor := DungeonFloor.new(floor_index, WIDTH, HEIGHT)
+static func make_floor(floor_index: int) -> WorldMap:
+	var dfloor := WorldMap.new(floor_index, WIDTH, HEIGHT)
 	for room: Rect2i in [ENTRY, ARENA]:
 		for y in range(room.position.y, room.end.y):
 			for x in range(room.position.x, room.end.x):
-				dfloor.set_terrain(Vector2i(x, y), DungeonFloor.TERRAIN_FLOOR)
-	dfloor.set_terrain(GATE, DungeonFloor.TERRAIN_FLOOR)
+				dfloor.set_terrain(Vector2i(x, y), WorldMap.TERRAIN_FLOOR)
+	dfloor.set_terrain(GATE, WorldMap.TERRAIN_FLOOR)
 	for c: Vector2i in CORRIDOR:
-		dfloor.set_terrain(c, DungeonFloor.TERRAIN_FLOOR)
+		dfloor.set_terrain(c, WorldMap.TERRAIN_FLOOR)
 	dfloor.rooms.append(ENTRY)
 	dfloor.rooms.append(ARENA)
 	dfloor.spawn = RawMap.room_center(ENTRY)
@@ -62,7 +62,7 @@ static func make_floor(floor_index: int) -> DungeonFloor:
 ## first sight: every floor cell and every wall that borders one (8-way), as sight reveals walls
 ## (RunSession.REVEAL_WALLS); the solid rock between stays unexplored, so the map shows the rooms and the corridor, not a
 ## block of walls.
-static func reveal(dfloor: DungeonFloor) -> void:
+static func reveal(dfloor: WorldMap) -> void:
 	if dfloor == null:
 		return
 	for y in dfloor.height:
@@ -73,13 +73,13 @@ static func reveal(dfloor: DungeonFloor) -> void:
 
 
 ## True when [param dfloor] is laid out as a lair (its size and its two rooms are the lair's).
-static func is_lair(dfloor: DungeonFloor) -> bool:
+static func is_lair(dfloor: WorldMap) -> bool:
 	return dfloor != null and dfloor.width == WIDTH and dfloor.height == HEIGHT and dfloor.rooms.size() == 2 \
 			and dfloor.rooms[0] == ENTRY and dfloor.rooms[1] == ARENA
 
 
 # True when a cell 8-way beside [param c] is walkable.
-static func _borders_floor(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func _borders_floor(dfloor: WorldMap, c: Vector2i) -> bool:
 	for d: Vector2i in Dir8.ALL8:
 		if dfloor.is_walkable(c + d):
 			return true

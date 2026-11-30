@@ -1,4 +1,4 @@
-class_name StructureCell
+class_name SetPieceCell
 extends Resource
 ## One cell of a multi-cell structure such as the guarded shrine (dungeon_ai spec §2.17, content spec §4.20),
 ## replacing Unity's marker components. A null template reserves the cell (kept clear) without spawning anything.

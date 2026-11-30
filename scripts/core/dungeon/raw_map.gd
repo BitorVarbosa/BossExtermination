@@ -2,7 +2,7 @@ class_name RawMap
 extends RefCounted
 ## Art-free output of the generator for one floor (ARCHITECTURE §7.9, dungeon_ai spec §2.3): a terrain code per cell
 ## (row-major, y-down per DECISIONS T2), the rooms in carve order (room 0 is the entrance) with their centres, the
-## spawn and the exit door cell beside it. FloorBuilder turns it into a DungeonFloor and picks the stairs cell
+## spawn and the exit door cell beside it. FloorBuilder turns it into a WorldMap and picks the stairs cell
 ## there (DECISIONS G29), so the generator no longer does. Unity's per-room doorway lists had no reader and are not
 ## kept (dungeon_ai spec Q-G7).
 

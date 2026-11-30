@@ -69,7 +69,7 @@ extends RefCounted
 ## config without a cap changes nothing. Addition (DECISIONS AT26): there too, both ends of the enemy count and the
 ## loose chests are multiplied by the run config's spawn_scale (the same draws per pick, so only counts move); a
 ## scale of 1 changes nothing.
-static func populate(run: RunSession, dfloor: DungeonFloor, default_table: SpawnTable, rng: SeededRng,
+static func populate(run: RunSession, dfloor: WorldMap, default_table: SpawnTable, rng: SeededRng,
 		loot_rng: SeededRng = null, props_rng: SeededRng = null) -> void:
 	if run == null or dfloor == null or rng == null:
 		push_error("Spawner.populate: a run, a floor and a random stream are required")
@@ -116,7 +116,7 @@ static func fitting(threat_cap: int, entries: Array[SpawnEntry]) -> Array[SpawnE
 ## (ItemQuality.roll_stacks), from [param base] (-1: the floor band's quality, ItemQuality.for_band). Nothing without
 ## the gear rules, a floor, a band (when [param base] is -1; a bout, the Abyss until step 6, a run without levels) or
 ## any gear in [param stacks].
-static func roll_quality(run: RunSession, dfloor: DungeonFloor, stacks: Array[ItemStack], base: int = -1) -> void:
+static func roll_quality(run: RunSession, dfloor: WorldMap, stacks: Array[ItemStack], base: int = -1) -> void:
 	var rules := smith_rules(run)
 	if rules == null or rules.gear == null or dfloor == null or stacks.is_empty():
 		return
@@ -130,8 +130,8 @@ static func roll_quality(run: RunSession, dfloor: DungeonFloor, stacks: Array[It
 
 
 ## Addition (step 4, LV33): [param dfloor]'s quality:<f> stream, made on its first use and kept on the floor
-## (DungeonFloor.quality_rng), so every gear drop of the floor draws from one stream in order; null without seeds.
-static func quality_stream(run: RunSession, dfloor: DungeonFloor) -> SeededRng:
+## (WorldMap.quality_rng), so every gear drop of the floor draws from one stream in order; null without seeds.
+static func quality_stream(run: RunSession, dfloor: WorldMap) -> SeededRng:
 	if dfloor == null:
 		return null
 	if dfloor.quality_rng == null and run != null and run.seeds != null:
@@ -168,7 +168,7 @@ static func roll_loot(template: EntityTemplate, rng: SeededRng,
 ## (DECISIONS SM4: ItemForge.roll_stacks with GameConfig.smith; none without a stream). Null for a null template, a run
 ## without a factory (a programmer error) or a refused spawn. Addition (DECISIONS WE5): [param extra_rolls] more loot
 ## rolls than the template's (a weekend daily's hoard).
-static func spawn_on(run: RunSession, dfloor: DungeonFloor, template: EntityTemplate, cell: Vector2i,
+static func spawn_on(run: RunSession, dfloor: WorldMap, template: EntityTemplate, cell: Vector2i,
 		loot_rng: SeededRng, props_rng: SeededRng = null, extra_rolls: int = 0, level_opts: Dictionary = {}) -> Entity:
 	if template == null:
 		return null
@@ -219,7 +219,7 @@ static func smith_rules(run: RunSession) -> SmithRules:
 
 ## Proposed: the spawn table that decides what appears on [param c]: the table of the biome there (a room override
 ## or the default biome), else [param default_table].
-static func table_at(dfloor: DungeonFloor, c: Vector2i, default_table: SpawnTable) -> SpawnTable:
+static func table_at(dfloor: WorldMap, c: Vector2i, default_table: SpawnTable) -> SpawnTable:
 	var biome := dfloor.biome_at(c)
 	if biome != null and biome.spawn_table != null:
 		return biome.spawn_table
@@ -232,7 +232,7 @@ static func table_at(dfloor: DungeonFloor, c: Vector2i, default_table: SpawnTabl
 ## entity that never moves (a pillar, a chest; monsters walk away). A corridor cell, a corridor's mouth into a room,
 ## a gap between two walls or between a wall and a pillar are chokes; open ground and the edges and corners of a room
 ## are not. With one run every neighbour reaches every other round the ring, so a prop there never splits a floor.
-static func is_choke(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func is_choke(dfloor: WorldMap, c: Vector2i) -> bool:
 	var runs := 0
 	var ring := Dir8.ALL8.size()
 	for i in ring:
@@ -243,9 +243,9 @@ static func is_choke(dfloor: DungeonFloor, c: Vector2i) -> bool:
 
 ## Proposed: true when [param c] is kept clear of every spawn: the spawn cell and its 8 neighbours, the exit, the
 ## stairs and the hoard cell of [param dfloor]. Addition (milestone 22 step 3, DECISIONS LV15): and every cell of the
-## floor's boss room (DungeonFloor.boss, opened before the spawns): no shrine, enemy or chest there, no champion door
+## floor's boss room (WorldMap.boss, opened before the spawns): no shrine, enemy or chest there, no champion door
 ## opening into it, no encounter, decoration or trap; Bosses places the boss and its guards there itself.
-static func is_reserved(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func is_reserved(dfloor: WorldMap, c: Vector2i) -> bool:
 	if Dir8.chebyshev(c, dfloor.spawn) <= 1 or c == dfloor.exit:
 		return true
 	if dfloor.has_stairs and c == dfloor.stairs:
@@ -258,7 +258,7 @@ static func is_reserved(dfloor: DungeonFloor, c: Vector2i) -> bool:
 # The state of one populate() call.
 class _Job extends RefCounted:
 	var run: RunSession
-	var dfloor: DungeonFloor
+	var dfloor: WorldMap
 	var rng: SeededRng
 	var loot_rng: SeededRng
 	var props_rng: SeededRng
@@ -288,22 +288,22 @@ static func _place_structures(job: _Job, default_table: SpawnTable) -> void:
 			continue
 		if not job.rng.chance(table.structure_chance_per_room):
 			continue
-		var entry := Weighted.pick_entry(job.rng, table.structures) as StructureEntry
+		var entry := Weighted.pick_entry(job.rng, table.structures) as SetPieceEntry
 		if entry != null and entry.structure != null:
 			_try_place_structure(job, entry.structure, room)
 
 
 # Places [param structure] inside [param room] when some origin fits (step 1d).
-static func _try_place_structure(job: _Job, structure: StructureDef, room: Rect2i) -> void:
-	var cells: Array[StructureCell] = []
-	for sc: StructureCell in structure.cells:
+static func _try_place_structure(job: _Job, structure: SetPieceDef, room: Rect2i) -> void:
+	var cells: Array[SetPieceCell] = []
+	for sc: SetPieceCell in structure.cells:
 		if sc != null:
 			cells.append(sc)
 	if cells.is_empty():
 		return
 	var lo := cells[0].offset
 	var hi := cells[0].offset
-	for sc: StructureCell in cells:
+	for sc: SetPieceCell in cells:
 		lo = Vector2i(mini(lo.x, sc.offset.x), mini(lo.y, sc.offset.y))
 		hi = Vector2i(maxi(hi.x, sc.offset.x), maxi(hi.y, sc.offset.y))
 	# The interior inset by 1: x in [room.x + 1, room.x + room.w - 2], y likewise.
@@ -319,7 +319,7 @@ static func _try_place_structure(job: _Job, structure: StructureDef, room: Rect2
 	if origins.is_empty():
 		return
 	var origin := origins[job.rng.next_int(0, origins.size())]
-	for sc: StructureCell in cells:
+	for sc: SetPieceCell in cells:
 		var c := origin + sc.offset
 		job.claimed[c] = true
 		if sc.template == null:
@@ -340,8 +340,8 @@ static func _is_guardian(job: _Job, template: EntityTemplate) -> bool:
 			and template.stat_block != null
 
 
-static func _footprint_open(job: _Job, cells: Array[StructureCell], origin: Vector2i) -> bool:
-	for sc: StructureCell in cells:
+static func _footprint_open(job: _Job, cells: Array[SetPieceCell], origin: Vector2i) -> bool:
+	for sc: SetPieceCell in cells:
 		if not _is_open(job, origin + sc.offset):
 			return false
 	return true
@@ -445,7 +445,7 @@ static func _is_open(job: _Job, c: Vector2i) -> bool:
 # neighbours of [param cell] can have become chokepoints; and a prop (the new one or one beside it) left with a single
 # free cell to be reached from must keep that cell, or a later chest would seal it in. Both kinds of cells leave
 # [param cells]. Order-preserving removals, no draw.
-static func _drop_spoiled_cells(dfloor: DungeonFloor, cells: Array[Vector2i], cell: Vector2i) -> void:
+static func _drop_spoiled_cells(dfloor: WorldMap, cells: Array[Vector2i], cell: Vector2i) -> void:
 	for d: Vector2i in Dir8.ALL8:
 		var n := cell + d
 		if cells.has(n) and is_choke(dfloor, n):
@@ -462,14 +462,14 @@ static func _drop_spoiled_cells(dfloor: DungeonFloor, cells: Array[Vector2i], ce
 
 
 # True when a blocking entity that never moves stands on [param c] (a pillar, a chest).
-static func _is_fixed_prop(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func _is_fixed_prop(dfloor: WorldMap, c: Vector2i) -> bool:
 	var blocker := dfloor.occupancy.blocker_at(c)
 	return blocker != null and not blocker.can_move
 
 
 # The passable neighbours of [param c] from which it can be reached (DECISIONS G13: a diagonal one only without
 # cutting a corner), in Dir8.ALL8 order.
-static func _access_cells(dfloor: DungeonFloor, c: Vector2i) -> Array[Vector2i]:
+static func _access_cells(dfloor: WorldMap, c: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for d: Vector2i in Dir8.ALL8:
 		var n := c + d
@@ -479,7 +479,7 @@ static func _access_cells(dfloor: DungeonFloor, c: Vector2i) -> Array[Vector2i]:
 
 
 # Walkable terrain not taken by a blocking entity that never moves (is_choke).
-static func _passable(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func _passable(dfloor: WorldMap, c: Vector2i) -> bool:
 	if not dfloor.is_walkable(c):
 		return false
 	var blocker := dfloor.occupancy.blocker_at(c)

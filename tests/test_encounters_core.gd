@@ -44,7 +44,7 @@ static func _entities_text(run: RunSession) -> String:
 
 # The cells reachable from [param origin] walking 8-way over walkable terrain not taken by a blocking entity that never
 # moves (a chest, a pillar, a prop), without cutting corners.
-static func _reach(dfloor: DungeonFloor, origin: Vector2i) -> Dictionary:
+static func _reach(dfloor: WorldMap, origin: Vector2i) -> Dictionary:
 	var seen := {origin: true}
 	var queue: Array[Vector2i] = [origin]
 	var head := 0
@@ -119,7 +119,7 @@ func test_about_one_floor_in_four_rolls_an_encounter_and_every_kind_appears() ->
 	var kinds := {}
 	for s: int in SEEDS:
 		var built := _build(1000 + s)
-		var dfloor: DungeonFloor = built[0]
+		var dfloor: WorldMap = built[0]
 		if dfloor.encounter != null:
 			hits += 1
 			kinds[dfloor.encounter.kind()] = true
@@ -133,8 +133,8 @@ func test_the_same_seed_rolls_the_same_encounter() -> void:
 	for s: int in 40:
 		var a := _build(2000 + s, 1)
 		var b := _build(2000 + s, 1)
-		var ea: Encounter = (a[0] as DungeonFloor).encounter
-		var eb: Encounter = (b[0] as DungeonFloor).encounter
+		var ea: Encounter = (a[0] as WorldMap).encounter
+		var eb: Encounter = (b[0] as WorldMap).encounter
 		assert_eq(ea == null, eb == null)
 		if ea != null:
 			assert_eq(ea.def, eb.def)
@@ -153,8 +153,8 @@ func test_a_floor_without_its_prop_is_the_floor_without_encounters() -> void:
 		for f: int in 2:
 			var with := _build(3000 + s, f)
 			var without := _build(3000 + s, f, _plain())
-			var dfloor: DungeonFloor = with[0]
-			assert_null((without[0] as DungeonFloor).encounter, "no encounter without the rules (EN17)")
+			var dfloor: WorldMap = with[0]
+			assert_null((without[0] as WorldMap).encounter, "no encounter without the rules (EN17)")
 			if dfloor.encounter != null:
 				compared += 1
 				assert_eq(_entities_text(with[1]), _entities_text(without[1]),
@@ -167,7 +167,7 @@ func test_a_floor_without_its_prop_is_the_floor_without_encounters() -> void:
 func test_the_kinds_without_their_rules_are_left_out() -> void:
 	var built := _build(12345)
 	var run: RunSession = built[1]
-	var dfloor: DungeonFloor = built[0]
+	var dfloor: WorldMap = built[0]
 	assert_eq(EncounterRoll.kinds_for(run, dfloor, _rules()).size(), 2)
 	var no_market := DB.config.duplicate() as GameConfig
 	no_market.market = null
@@ -185,7 +185,7 @@ func test_a_prop_stands_in_an_eligible_room_and_cuts_nothing_off() -> void:
 	for s: int in SEEDS:
 		for f: int in 2:
 			var built := _build(4000 + s, f)
-			var dfloor: DungeonFloor = built[0]
+			var dfloor: WorldMap = built[0]
 			var encounter := dfloor.encounter
 			if encounter == null:
 				DungeonAiWorld.teardown(built[1])
@@ -267,7 +267,7 @@ func test_a_rolled_merchant_sets_out_three_priced_wares() -> void:
 	var offers := 0
 	for s: int in SEEDS * 2:
 		var built := _build(5000 + s)
-		var encounter: Encounter = (built[0] as DungeonFloor).encounter
+		var encounter: Encounter = (built[0] as WorldMap).encounter
 		if encounter != null and encounter.kind() == Enums.EncounterKind.MERCHANT:
 			offers += 1
 			assert_eq(encounter.wares.size(), 3)

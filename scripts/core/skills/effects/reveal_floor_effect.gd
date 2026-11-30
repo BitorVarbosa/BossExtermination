@@ -43,7 +43,7 @@ func describe() -> String:
 
 ## The cells a reveal explores on [param dfloor], row by row: the walkable ones and the walls touching one (the rock
 ## beyond stays void).
-static func layout(dfloor: DungeonFloor) -> Array[Vector2i]:
+static func layout(dfloor: WorldMap) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for y in dfloor.height:
 		for x in dfloor.width:

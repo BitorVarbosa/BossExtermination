@@ -32,8 +32,8 @@
 [ext_resource type="Resource" path="res://data/entities/enemy_celestial_dragon.tres" id="29"]
 [ext_resource type="Resource" path="res://data/entities/enemy_holy_dragon.tres" id="30"]
 [ext_resource type="Resource" path="res://data/entities/prop_chest.tres" id="31"]
-[ext_resource type="Script" path="res://scripts/core/defs/structure_entry.gd" id="32"]
-[ext_resource type="Resource" path="res://data/dungeon/structure_shrine.tres" id="33"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_entry.gd" id="32"]
+[ext_resource type="Resource" path="res://data/dungeon/setpiece_shrine.tres" id="33"]
 [ext_resource type="Script" path="res://scripts/core/defs/spawn_table.gd" id="34"]
 
 [sub_resource type="Resource" id="Resource_1"]

@@ -8,7 +8,7 @@ extends Resource
 
 ## The affected cells around [param aim] on [param dfloor]: in-bounds cells only (no bounds check without a floor),
 ## sorted by y then x (the deterministic resolution order, skills spec §3.4). Base: none.
-func cells(_aim: Vector2i, _dfloor: DungeonFloor) -> Array[Vector2i]:
+func cells(_aim: Vector2i, _dfloor: WorldMap) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	return result
 
@@ -21,7 +21,7 @@ func describe() -> String:
 ## Addition (DECISIONS CU34; ARCHITECTURE §35.3): the affected cells when the caster stands on [param _caster_cell]
 ## (lines and cones start from it); the base ignores the caster: [method cells] at the aim. TargetResolver goes through
 ## it whenever the caster's cell is known, so the cast, the AI and the preview agree (G18).
-func cells_from(_caster_cell: Vector2i, aim: Vector2i, dfloor: DungeonFloor) -> Array[Vector2i]:
+func cells_from(_caster_cell: Vector2i, aim: Vector2i, dfloor: WorldMap) -> Array[Vector2i]:
 	return cells(aim, dfloor)
 
 

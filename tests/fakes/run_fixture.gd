@@ -112,18 +112,18 @@ static func make(run_seed: int = SEED, source: PlayerProfile = null, start: bool
 	return fx
 
 
-## Replaces the current floor by one drawn as text (DungeonFloor.from_text: "#" walls, any other character floor)
+## Replaces the current floor by one drawn as text (WorldMap.from_text: "#" walls, any other character floor)
 ## with the player on [param hero_cell]: every other entity is despawned silently, the registry keeps only the
 ## player, the recorder starts empty and the field of view is recomputed. Spawn what the test needs
 ## with [method spawn] afterwards.
-func arena(rows: Array[String], hero_cell: Vector2i) -> DungeonFloor:
+func arena(rows: Array[String], hero_cell: Vector2i) -> WorldMap:
 	for e: Entity in run.registry.live():
 		if e != run.player:
 			run.factory.despawn(e, true)
 	run.turns.scheduler.clear()
 	run.registry.clear_except(run.player)
 	run.current_floor.occupancy.remove(run.player)
-	var dfloor := DungeonFloor.from_text(rows)
+	var dfloor := WorldMap.from_text(rows)
 	dfloor.spawn = hero_cell
 	run.current_floor = dfloor
 	dfloor.occupancy.move(run.player, hero_cell)
@@ -133,7 +133,7 @@ func arena(rows: Array[String], hero_cell: Vector2i) -> DungeonFloor:
 
 
 ## An open [param width] x [param height] arena (walls on the border only), the player on [param hero_cell].
-func open_arena(width: int, height: int, hero_cell: Vector2i) -> DungeonFloor:
+func open_arena(width: int, height: int, hero_cell: Vector2i) -> WorldMap:
 	var rows: Array[String] = []
 	for y in height:
 		var row := ""

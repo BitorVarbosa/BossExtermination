@@ -31,6 +31,11 @@ const Decorations := preload("res://tools/content/tables_decorations.gd")
 ## The pools that draw on the kinds and forms (step 6 slice 3: the spawn tables, the Colosseum, the bestiary, the
 ## champions' named forms), last.
 const Spawns := preload("res://tools/content/tables_spawns.gd")
+## BE phase B0: BE's drop tables and loot pools (B2), after the items their entries name and before the enemy kinds
+## whose templates name their table.
+const Drops := preload("res://tools/content/tables_drops.gd")
+## BE phase B0: BE's quests (B5), last: they name kinds, items, NPCs and landmarks.
+const Quests := preload("res://tools/content/tables_quests.gd")
 
 
 ## Runs the generator; with [param check] it writes nothing. Returns [code]{"errors": PackedStringArray, "drifts":
@@ -44,10 +49,12 @@ static func run(check: bool) -> Dictionary:
 	Spells.build(ctx)
 	Properties.build(ctx)
 	Items.build(ctx)
+	Drops.build(ctx)
 	Enemies.build(ctx)
 	Named.build(ctx)
 	Biomes.build(ctx)
 	Decorations.build(ctx)
 	Spawns.build(ctx)
+	Quests.build(ctx)
 	var drifts := ctx.finish(check)
 	return {"errors": ctx.errors, "drifts": drifts, "rows": ctx.rows_read, "builds": ctx.builds.size()}

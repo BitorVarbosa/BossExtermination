@@ -130,7 +130,7 @@ func interactable_at(c: Vector2i) -> Entity:
 
 
 ## Proposed: the first living sight-blocking entity on [param c] (Entity.sight_blocking), or null; what
-## DungeonFloor.blocks_sight asks without copying the cell's list.
+## WorldMap.blocks_sight asks without copying the cell's list.
 func sight_blocker_at(c: Vector2i) -> Entity:
 	if not _by_cell.has(c):
 		return null
@@ -151,7 +151,7 @@ func count() -> int:
 
 
 ## Proposed: every entity on this floor in placement order (a move keeps an entity's place); a new array.
-## DungeonFloor.apply_view marks the seen ones from it.
+## WorldMap.apply_view marks the seen ones from it.
 func entities() -> Array[Entity]:
 	var out: Array[Entity] = []
 	out.assign(_cell_of.keys())

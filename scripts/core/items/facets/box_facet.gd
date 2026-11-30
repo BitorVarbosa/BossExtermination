@@ -59,7 +59,7 @@ static func roll(run: RunSession, box: ItemDef, rng: SeededRng) -> Array[ItemSta
 
 ## The chest template whose pool a box draws from on [param dfloor]: its default biome's spawn table's chest (null for
 ## none).
-static func chest_template(dfloor: DungeonFloor) -> EntityTemplate:
+static func chest_template(dfloor: WorldMap) -> EntityTemplate:
 	if dfloor == null:
 		return null
 	for biome: BiomeDef in dfloor.biomes:

@@ -11,7 +11,7 @@ extends RefCounted
 ## 17 x 13 arena, the user's request of 2026-11-14, DECISIONS BL1, BL2) and nothing else: no structure, enemy, chest,
 ## encounter, champion room, decoration or trap. Then:
 ## 1. [method open_room] sets the arena as the boss's room ([method largest_room]: room 1, no draw) on
-##    DungeonFloor.boss.
+##    WorldMap.boss.
 ##    The ladder's floor 9 has no stairs (it is the run's last) and no hoard chest: the boss's hoard is its hoard (LV13).
 ## 2. [method populate] draws on the floor's spawn:<f> stream, now from its start (the lair spawns nothing before), in
 ##    this order:
@@ -99,7 +99,7 @@ static func wears_powers(run: RunSession, _floor_index: int) -> bool:
 
 ## The index of [param dfloor]'s largest room (LV15): the room other than room 0 (the entrance, kept free of enemies,
 ## G29) with the most cells, ties to the lower index; -1 when the floor has no other room.
-static func largest_room(dfloor: DungeonFloor) -> int:
+static func largest_room(dfloor: WorldMap) -> int:
 	var best := -1
 	var best_area := 0
 	if dfloor == null:
@@ -113,11 +113,11 @@ static func largest_room(dfloor: DungeonFloor) -> int:
 
 
 ## Opens floor [param dfloor]'s boss room at level [param boss_level] (no draw): a BossRoom on [method largest_room],
-## set as DungeonFloor.boss (on a lair, the arena: BossLair, DECISIONS BL2). Null (and no room) without another room
+## set as WorldMap.boss (on a lair, the arena: BossLair, DECISIONS BL2). Null (and no room) without another room
 ## than the entrance. Addition (step 6): on a floor with stairs (an Abyss boss floor keeps them)
 ## whose stairs stand on the room's centre, the boss stands on the room's first walkable cell around it instead
 ## (Chebyshev rings outward, each ring row-major; no draw), so the stairs stay free (BossRoom.cell).
-static func open_room(dfloor: DungeonFloor, boss_level: int) -> BossRoom:
+static func open_room(dfloor: WorldMap, boss_level: int) -> BossRoom:
 	var index := largest_room(dfloor)
 	if index < 0:
 		return null
@@ -166,7 +166,7 @@ static func pool(rules: BossRules, band: Vector2i) -> Array[EntityTemplate]:
 ## floor's spawn:<f> stream, [param loot_rng] and [param props_rng] its loot:<f> and props:<f> (the hoard), [param band]
 ## the floor's band (the boss's pool). Returns the boss (null when no kind fits; the room stays empty). Amended
 ## (2026-11-14, DECISIONS BL1, BL3): no guards; the boss takes its theme and its kit's summon is its theme's.
-static func populate(run: RunSession, dfloor: DungeonFloor, room: BossRoom, rng: SeededRng, loot_rng: SeededRng,
+static func populate(run: RunSession, dfloor: WorldMap, room: BossRoom, rng: SeededRng, loot_rng: SeededRng,
 		props_rng: SeededRng, band: Vector2i) -> Entity:
 	var rules := rules_of(run)
 	if rules == null or dfloor == null or room == null or rng == null:
@@ -202,7 +202,7 @@ static func populate(run: RunSession, dfloor: DungeonFloor, room: BossRoom, rng:
 ## power's passive and condition, Champions.grant_powers, under [constant POWER_TOKEN]); sets Entity.boss and
 ## BossRoom.boss_id. No CH8 factors: the boss's strength is its rank's. A room without a theme takes its kind's
 ## (BossRules.theme_for; DECISIONS BL4). Null without a kind or a factory.
-static func make_boss(run: RunSession, dfloor: DungeonFloor, room: BossRoom, loot_rng: SeededRng = null,
+static func make_boss(run: RunSession, dfloor: WorldMap, room: BossRoom, loot_rng: SeededRng = null,
 		props_rng: SeededRng = null) -> Entity:
 	if run == null or run.factory == null or room == null or room.template == null:
 		return null
@@ -361,7 +361,7 @@ static func on_slain(run: RunSession, victim: Entity) -> void:
 ## with the VisualEvent's boss fact, which the HUD shows as the boss's banner (UI_DESIGN 34.4) and the replay sounds
 ## with the champion's roar. Once a floor. Addition (2026-11-14, DECISIONS BL6): on a lair (BossLair.is_lair) the
 ## whole map is revealed (BossLair.reveal).
-static func note_seen(run: RunSession, dfloor: DungeonFloor) -> void:
+static func note_seen(run: RunSession, dfloor: WorldMap) -> void:
 	if run == null or dfloor == null or dfloor.boss == null or dfloor.boss.seen or run.registry == null:
 		return
 	var room := dfloor.boss
@@ -396,7 +396,7 @@ static func power_lines(run: RunSession, room: BossRoom) -> PackedStringArray:
 
 # Step 6: the first walkable cell of [param room] around its centre that is neither the floor's stairs nor its exit,
 # Chebyshev rings outward and each ring row-major; the centre itself when none (a one-cell room).
-static func _beside(dfloor: DungeonFloor, room: BossRoom) -> Vector2i:
+static func _beside(dfloor: WorldMap, room: BossRoom) -> Vector2i:
 	var centre := room.centre()
 	for r in range(1, maxi(room.room.size.x, room.room.size.y) + 1):
 		for y in range(centre.y - r, centre.y + r + 1):

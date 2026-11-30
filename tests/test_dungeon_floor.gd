@@ -19,7 +19,7 @@ const TWO_ROOMS_RECTS: Array[Rect2i] = [Rect2i(1, 1, 4, 4), Rect2i(7, 3, 2, 3)]
 
 # md5 of _floor_text() (terrain, biomes, landmarks and every spawn with its loot), pinned from this implementation once
 # the spec facts below held: any change to the builder, the spawner, their draws, the shipped content or the floor
-# rules they ask (DungeonFloor.is_corridor and room_at) shows up here. Re-pinned 2026-10-29 for the Guild's bows
+# rules they ask (WorldMap.is_corridor and room_at) shows up here. Re-pinned 2026-10-29 for the Guild's bows
 # (DECISIONS GU27): the chest pool grew from 33 to 36 items and the hoard's by two, so all five floors' chests roll
 # other loot; the terrain, biomes, landmarks and spawns are unchanged. Re-pinned 2026-10-29 for the Market (DECISIONS
 # MK3): each loot roll draws a rarity, then an item of it (two draws on the loot:<f> stream, which nothing else
@@ -82,7 +82,7 @@ func test_terrain_rooms_spawn_and_exit_come_from_the_generator() -> void:
 		assert_eq(dfloor.width, raw.width)
 		assert_eq(dfloor.height, raw.height)
 		for i in raw.cells.size():
-			if (dfloor.terrain[i] == DungeonFloor.TERRAIN_FLOOR) != (raw.cells[i] == RawMap.FLOOR):
+			if (dfloor.terrain[i] == WorldMap.TERRAIN_FLOOR) != (raw.cells[i] == RawMap.FLOOR):
 				fail("floor %d: terrain differs from the generator at cell %d" % [f, i])
 				break
 		assert_eq(dfloor.rooms, raw.rooms, "rooms")
@@ -481,10 +481,10 @@ func test_structures_claim_their_footprint_inside_the_room() -> void:
 	dfloor.exit = Vector2i(3, 3)
 	var pillar := _template(&"test.pillar", false)
 	var guard := _template(&"test.guard", true)
-	var structure := StructureDef.new()
+	var structure := SetPieceDef.new()
 	structure.cells.assign([_structure_cell(Vector2i.ZERO, pillar), _structure_cell(Vector2i(1, 0), pillar),
 			_structure_cell(Vector2i(-1, 0), guard), _structure_cell(Vector2i(0, -1), null)])
-	var entry := StructureEntry.new()
+	var entry := SetPieceEntry.new()
 	entry.structure = structure
 	var table := SpawnTable.new()
 	table.structures.assign([entry])
@@ -588,14 +588,14 @@ func test_terrain_defs_decide_what_is_walkable() -> void:
 	config.floor_terrain = solid
 	var run := DungeonAiWorld.make_build_run(3, config)
 	var dfloor := FloorBuilder.build(run, 0)
-	assert_eq(dfloor.terrain.count(DungeonFloor.TERRAIN_FLOOR), 0, "a non-walkable floor terrain walls everything")
+	assert_eq(dfloor.terrain.count(WorldMap.TERRAIN_FLOOR), 0, "a non-walkable floor terrain walls everything")
 	DungeonAiWorld.teardown(run)
 	config.floor_terrain = null
 	config.wall_terrain = null
 	run = DungeonAiWorld.make_build_run(3, config)
 	dfloor = FloorBuilder.build(run, 0)
 	var raw := BspGenerator.generate(config.generator, SeedService.new(3).floor_stream(SeedService.GENERATION, 0), 0, 2)
-	assert_eq(dfloor.terrain.count(DungeonFloor.TERRAIN_FLOOR), raw.cells.count(RawMap.FLOOR),
+	assert_eq(dfloor.terrain.count(WorldMap.TERRAIN_FLOOR), raw.cells.count(RawMap.FLOOR),
 			"missing terrain defs keep the generator's codes")
 	DungeonAiWorld.teardown(run)
 
@@ -671,7 +671,7 @@ static func _template(template_id: StringName, enemy: bool) -> EntityTemplate:
 
 
 # TWO_ROOMS with its rooms, the spawn in room 0 and the exit east of it.
-static func _two_rooms() -> DungeonFloor:
+static func _two_rooms() -> WorldMap:
 	var dfloor := DungeonAiWorld.floor_from_rows(TWO_ROOMS)
 	dfloor.rooms.assign(TWO_ROOMS_RECTS)
 	dfloor.spawn = Vector2i(2, 2)
@@ -726,7 +726,7 @@ static func _reference_spawns(run_seed: int, enemies: Array[EntityTemplate], wei
 
 
 # The cells from which [param c] can be reached: walkable, no prop that never moves, no corner cut (G13).
-static func _access_of(dfloor: DungeonFloor, c: Vector2i) -> Array[Vector2i]:
+static func _access_of(dfloor: WorldMap, c: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for d: Vector2i in Dir8.ALL8:
 		var n := c + d
@@ -737,7 +737,7 @@ static func _access_of(dfloor: DungeonFloor, c: Vector2i) -> Array[Vector2i]:
 
 
 # True when a prop on [param c] can be opened: one of its access cells is reachable from the spawn.
-static func _reachable(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func _reachable(dfloor: WorldMap, c: Vector2i) -> bool:
 	var open := func(cell: Vector2i) -> bool:
 		var blocker := dfloor.occupancy.blocker_at(cell)
 		return dfloor.is_walkable(cell) and (blocker == null or blocker.can_move)
@@ -766,19 +766,19 @@ static func _entry(template: EntityTemplate, weight: float) -> SpawnEntry:
 	return entry
 
 
-static func _structure_cell(offset: Vector2i, template: EntityTemplate) -> StructureCell:
-	var sc := StructureCell.new()
+static func _structure_cell(offset: Vector2i, template: EntityTemplate) -> SetPieceCell:
+	var sc := SetPieceCell.new()
 	sc.offset = offset
 	sc.template = template
 	return sc
 
 
-static func _entity_at(dfloor: DungeonFloor, c: Vector2i) -> Entity:
+static func _entity_at(dfloor: WorldMap, c: Vector2i) -> Entity:
 	var here := dfloor.occupancy.at(c)
 	return here[0] if not here.is_empty() else null
 
 
-static func _template_at(dfloor: DungeonFloor, c: Vector2i) -> StringName:
+static func _template_at(dfloor: WorldMap, c: Vector2i) -> StringName:
 	var e := _entity_at(dfloor, c)
 	return e.template.id if e != null else &""
 
@@ -816,12 +816,12 @@ static func _shrines(run: RunSession) -> int:
 	return _count_template(run, &"prop.pillar") / 2
 
 
-static func _count_index(dfloor: DungeonFloor, slot: int) -> int:
+static func _count_index(dfloor: WorldMap, slot: int) -> int:
 	return dfloor.biome_index.count(slot)
 
 
 # Steps from [param origin]: 8-way over walkable terrain without cutting corners (an independent breadth-first walk).
-static func _steps_from(dfloor: DungeonFloor, origin: Vector2i) -> Dictionary:
+static func _steps_from(dfloor: WorldMap, origin: Vector2i) -> Dictionary:
 	var steps := {origin: 0}
 	var queue: Array[Vector2i] = [origin]
 	var head := 0
@@ -842,7 +842,7 @@ static func _steps_from(dfloor: DungeonFloor, origin: Vector2i) -> Dictionary:
 
 # True when every walkable cell without a prop that never moves (a pillar, a chest) is reachable from the spawn,
 # walking 8-way without cutting corners (G13: the corner rule looks at terrain only).
-static func _props_leave_the_floor_connected(dfloor: DungeonFloor) -> bool:
+static func _props_leave_the_floor_connected(dfloor: WorldMap) -> bool:
 	var open := func(c: Vector2i) -> bool:
 		var blocker := dfloor.occupancy.blocker_at(c)
 		return dfloor.is_walkable(c) and (blocker == null or blocker.can_move)
@@ -865,7 +865,7 @@ static func _props_leave_the_floor_connected(dfloor: DungeonFloor) -> bool:
 	return true
 
 
-static func _spawn_text(entities: Array[Entity], dfloor: DungeonFloor) -> String:
+static func _spawn_text(entities: Array[Entity], dfloor: WorldMap) -> String:
 	var lines := PackedStringArray()
 	for e: Entity in entities:
 		# DECISIONS EN16: an encounter's prop comes from its own stream after everything else; the pins measure the rest
@@ -882,7 +882,7 @@ static func _spawn_text(entities: Array[Entity], dfloor: DungeonFloor) -> String
 
 
 # The whole floor as text: terrain, biomes and their cells, rooms, landmarks and every spawn with its loot.
-static func _floor_text(run: RunSession, dfloor: DungeonFloor) -> String:
+static func _floor_text(run: RunSession, dfloor: WorldMap) -> String:
 	var biome_ids := PackedStringArray()
 	for b: BiomeDef in dfloor.biomes:
 		biome_ids.append(String(b.id) if b != null else "-")

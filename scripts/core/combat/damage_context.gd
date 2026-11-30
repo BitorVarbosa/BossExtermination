@@ -39,6 +39,13 @@ var cancel_log: String = ""
 var run: RunSession
 ## Addition (DECISIONS AT8): the damage the victim's Armor took off the hit (0 when it cut nothing).
 var armored: float = 0.0
+## BE phase B0 (GDD §7.2 stage 9, §7.12): set by a [code]&"will_take_lethal"[/code] handler (HookRegistry
+## WILL_TAKE_LETHAL) to the HP the victim keeps instead of dying: DeathWardPassive 1, Morvath's Undying 50 % of Max HP.
+## Below its HP now the hit removes the difference; above it the victim is healed to it after the commit. -1 (the
+## default) = no ward: the hit kills.
+var survive_hp: float = -1.0
+## BE phase B0: the ward that set [member survive_hp] (its popup and log line are the ward's), or null.
+var survived_by: PassiveDef = null
 
 
 ## Proposed: cancels the hit with [param text] as its popup; optional additions: [param log_line] (its message-log

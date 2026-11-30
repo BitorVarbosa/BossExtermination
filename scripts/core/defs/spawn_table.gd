@@ -15,6 +15,6 @@ extends Resource
 ## How many loose chests each floor gets.
 @export var chests_per_floor: int = 1
 ## Weighted structures, in list order.
-@export var structures: Array[StructureEntry] = []
+@export var structures: Array[SetPieceEntry] = []
 ## Chance per non-entrance room to place a structure (0..1).
 @export var structure_chance_per_room: float = 0.0

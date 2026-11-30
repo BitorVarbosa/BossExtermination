@@ -233,7 +233,7 @@ func test_a_mixed_biome_s_main_family_takes_most_cells() -> void:
 	var rows: Array[String] = []
 	for y in 30:
 		rows.append("#" + ".".repeat(28) + "#" if y > 0 and y < 29 else "#".repeat(30))
-	var dfloor := DungeonFloor.from_text(rows, 0)
+	var dfloor := WorldMap.from_text(rows, 0)
 	dfloor.biomes.clear()
 	dfloor.biomes.append(DB.get_def(&"biome.vaults") as BiomeDef)
 	view.build(dfloor)
@@ -275,7 +275,7 @@ func test_marks_lie_over_a_few_cells() -> void:
 	var rows: Array[String] = []
 	for y in 30:
 		rows.append("#" + ".".repeat(28) + "#" if y > 0 and y < 29 else "#".repeat(30))
-	var dfloor := DungeonFloor.from_text(rows, 0)
+	var dfloor := WorldMap.from_text(rows, 0)
 	dfloor.biomes.clear()
 	dfloor.biomes.append(pandemonium)
 	view.build(dfloor)
@@ -309,7 +309,7 @@ func test_shifting_walls_take_one_set_a_floor() -> void:
 	var view := TerrainView.new()
 	var rows: Array[String] = ["#####", "#...#", "#####"]
 	for f: int in 2:
-		var dfloor := DungeonFloor.from_text(rows, f)
+		var dfloor := WorldMap.from_text(rows, f)
 		dfloor.biomes.clear()
 		dfloor.biomes.append(DB.get_def(&"biome.abyss") as BiomeDef)
 		view.build(dfloor)

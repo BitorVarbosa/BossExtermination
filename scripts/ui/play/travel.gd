@@ -588,7 +588,7 @@ static func _blocks(e: Entity) -> bool:
 	return e.is_alive() and (e.is_combatant() or e.blocks_movement or e.interact == Enums.InteractKind.CHEST)
 
 
-func _floor() -> DungeonFloor:
+func _floor() -> WorldMap:
 	return _ctx.run.current_floor if _ctx != null and _ctx.run != null else null
 
 

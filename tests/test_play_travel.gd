@@ -195,7 +195,7 @@ func test_run_stops_silently_at_a_wall() -> void:
 
 
 func test_run_stops_silently_where_a_room_meets_a_corridor() -> void:
-	# 6.9: run stops when the hero passed from a room into a corridor (DungeonFloor.room_at changed); without that rule
+	# 6.9: run stops when the hero passed from a room into a corridor (WorldMap.room_at changed); without that rule
 	# it would run on to the corridor's dead end.
 	var dfloor := _stage.arena(["############", "#....#######", "#....#######", "#..........#", "#....#######",
 			"#....#######", "############"] as Array[String], Vector2i(2, 3))

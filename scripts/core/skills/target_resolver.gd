@@ -19,7 +19,7 @@ const NO_CASTER := Vector2i(-1048576, -1048576)
 ## out-of-bounds aim without area. A SELF step's aim is the caster's cell: callers pass it (EffectContext.aim does).
 ## Addition (DECISIONS CU34): [param from] is the caster's cell, which lines and cones start from
 ## (AoeShape.cells_from); [constant NO_CASTER] (the default) leaves the shape without one.
-static func cells(skill: SkillDef, step_index: int, aim: Vector2i, dfloor: DungeonFloor,
+static func cells(skill: SkillDef, step_index: int, aim: Vector2i, dfloor: WorldMap,
 		from: Vector2i = NO_CASTER) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	var target_step := step_of(skill, step_index)

@@ -1,5 +1,5 @@
 extends TestCase
-## The runtime world model of M5 entities_world: Entity, EntityRegistry, Occupancy and DungeonFloor (ARCHITECTURE
+## The runtime world model of M5 entities_world: Entity, EntityRegistry, Occupancy and WorldMap (ARCHITECTURE
 ## §5.1, §5.2, §16; DECISIONS T6, G13, G16, G17, G29; entities spec §8.2 items 1-6, 13; README D1, D2, D9, D10).
 ## Entities here are built by hand from shipped templates, so the rules are checked without the factory.
 
@@ -362,10 +362,10 @@ func test_occupancy_queries_follow_the_free_cell_rule() -> void:
 	goblin.dispose()
 
 
-# --- DungeonFloor -------------------------------------------------------------------------------------------------
+# --- WorldMap -------------------------------------------------------------------------------------------------
 
 func test_floor_from_text_and_cell_indices() -> void:
-	var dfloor := DungeonFloor.from_text(["###", "#.#", "#..", "#"], 2)
+	var dfloor := WorldMap.from_text(["###", "#.#", "#..", "#"], 2)
 	assert_eq(dfloor.index, 2)
 	assert_eq(dfloor.width, 3)
 	assert_eq(dfloor.height, 4)
@@ -378,12 +378,12 @@ func test_floor_from_text_and_cell_indices() -> void:
 	assert_eq(dfloor.cell_index(Vector2i(2, 1)), 5)
 	assert_eq(dfloor.cell_at(5), Vector2i(2, 1))
 	assert_eq(dfloor.cell_at(99), Vector2i(-1, -1))
-	dfloor.set_terrain(Vector2i(1, 2), DungeonFloor.TERRAIN_WALL)
+	dfloor.set_terrain(Vector2i(1, 2), WorldMap.TERRAIN_WALL)
 	assert_false(dfloor.is_walkable(Vector2i(1, 2)))
 
 
 func test_floor_is_free_follows_g17() -> void:
-	var dfloor := DungeonFloor.from_text(OPEN_ROOM)
+	var dfloor := WorldMap.from_text(OPEN_ROOM)
 	var occ := dfloor.occupancy
 	var corpse := _combatant(&"enemy.goblin", Vector2i(1, 1))
 	corpse.life = Enums.LifeState.CORPSE
@@ -413,7 +413,7 @@ func test_floor_is_free_follows_g17() -> void:
 
 
 func test_floor_corner_rule_g13() -> void:
-	var dfloor := DungeonFloor.from_text([
+	var dfloor := WorldMap.from_text([
 		"#####",
 		"#.#.#",
 		"#...#",
@@ -432,7 +432,7 @@ func test_floor_corner_rule_g13() -> void:
 
 
 func test_floor_can_step_combines_adjacency_freedom_and_corners() -> void:
-	var dfloor := DungeonFloor.from_text([
+	var dfloor := WorldMap.from_text([
 		"#####",
 		"#.#.#",
 		"#...#",
@@ -458,7 +458,7 @@ func test_floor_can_step_combines_adjacency_freedom_and_corners() -> void:
 
 
 func test_floor_blocks_sight_with_living_blockers_only() -> void:
-	var dfloor := DungeonFloor.from_text(OPEN_ROOM)
+	var dfloor := WorldMap.from_text(OPEN_ROOM)
 	var pillar := _entity(&"prop.pillar", Vector2i(2, 2))
 	dfloor.occupancy.add(pillar)
 	assert_true(dfloor.blocks_sight(Vector2i(2, 2)), "a pillar blocks sight")
@@ -470,7 +470,7 @@ func test_floor_blocks_sight_with_living_blockers_only() -> void:
 
 
 func test_floor_rooms_and_biomes() -> void:
-	var dfloor := DungeonFloor.from_text(OPEN_ROOM)
+	var dfloor := WorldMap.from_text(OPEN_ROOM)
 	dfloor.rooms.assign([Rect2i(1, 1, 2, 3), Rect2i(3, 1, 3, 3)])
 	assert_eq(dfloor.room_at(Vector2i(1, 1)), 0)
 	assert_eq(dfloor.room_at(Vector2i(2, 3)), 0)
@@ -488,7 +488,7 @@ func test_floor_rooms_and_biomes() -> void:
 func test_floor_is_corridor_marks_one_cell_wide_passages() -> void:
 	# A room (x 1..3, y 1..3) with a corridor leaving east: it forks at (8, 2), bends north at (11, 2) into a dead
 	# end, and its southern branch bends east at (8, 5) into another dead end.
-	var dfloor := DungeonFloor.from_text([
+	var dfloor := WorldMap.from_text([
 		"############",
 		"#...#######.",
 		"#...........",
@@ -510,7 +510,7 @@ func test_floor_is_corridor_marks_one_cell_wide_passages() -> void:
 	assert_true(dfloor.is_corridor(Vector2i(8, 5)), "a bend")
 	assert_true(dfloor.is_corridor(Vector2i(10, 5)), "another dead end")
 	# A passage along a room's edge can be walked round through the room: open ground, not a corridor.
-	var along_room := DungeonFloor.from_text([
+	var along_room := WorldMap.from_text([
 		"#######",
 		"#.....#",
 		"#.....#",
@@ -520,7 +520,7 @@ func test_floor_is_corridor_marks_one_cell_wide_passages() -> void:
 	along_room.rooms.assign([Rect2i(1, 2, 5, 2)])
 	assert_false(along_room.is_corridor(Vector2i(3, 1)), "beside the room's top row")
 	# Two cells wide without any room: open ground too.
-	var wide := DungeonFloor.from_text([
+	var wide := WorldMap.from_text([
 		"######",
 		"#....#",
 		"#....#",
@@ -530,7 +530,7 @@ func test_floor_is_corridor_marks_one_cell_wide_passages() -> void:
 
 
 func test_floor_find_near_looks_at_the_cell_then_its_neighbours() -> void:
-	var dfloor := DungeonFloor.from_text(OPEN_ROOM)
+	var dfloor := WorldMap.from_text(OPEN_ROOM)
 	var chest := _entity(&"prop.chest", Vector2i(3, 2))
 	dfloor.occupancy.add(chest)
 	assert_eq(dfloor.find_near(Vector2i(2, 1), Enums.InteractKind.CHEST), chest, "a diagonal neighbour")
@@ -540,7 +540,7 @@ func test_floor_find_near_looks_at_the_cell_then_its_neighbours() -> void:
 
 
 func test_floor_apply_view_marks_explored_and_seen() -> void:
-	var dfloor := DungeonFloor.from_text(OPEN_ROOM)
+	var dfloor := WorldMap.from_text(OPEN_ROOM)
 	var near := _pile(Vector2i(1, 1))
 	var far := _pile(Vector2i(5, 3))
 	dfloor.occupancy.add(near)

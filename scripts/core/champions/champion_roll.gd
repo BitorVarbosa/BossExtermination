@@ -29,7 +29,7 @@ static func draw_powers(rng: SeededRng, rules: ChampionRules, count: int) -> Arr
 ## Addition (DECISIONS CU15, CU60): the gear a champion's hoard draws from: the floor's chest pool's gear
 ## ([method chest_gear], which holds no Legendary), then the Legendary gear of the run's hoard chest
 ## (DungeonRunConfig.hoard_template), each in its pool's order, so the reward weights' Legendary share has candidates.
-static func reward_pool(run: RunSession, dfloor: DungeonFloor) -> Array[ItemDef]:
+static func reward_pool(run: RunSession, dfloor: WorldMap) -> Array[ItemDef]:
 	var out := chest_gear(dfloor)
 	var hoard: EntityTemplate = run.config.hoard_template if run != null and run.config != null else null
 	if hoard == null:
@@ -42,7 +42,7 @@ static func reward_pool(run: RunSession, dfloor: DungeonFloor) -> Array[ItemDef]
 
 ## The gear (SmithRules.is_gear) of [param dfloor]'s default biome's chest pool, in pool order (DD's blood altar's pool,
 ## EncounterRoll.altar_pool; moved here in BE phase A3 when the altar went).
-static func chest_gear(dfloor: DungeonFloor) -> Array[ItemDef]:
+static func chest_gear(dfloor: WorldMap) -> Array[ItemDef]:
 	var out: Array[ItemDef] = []
 	if dfloor == null or dfloor.biomes.is_empty():
 		return out

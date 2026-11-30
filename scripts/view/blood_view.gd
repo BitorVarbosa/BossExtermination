@@ -187,7 +187,7 @@ class _Pool extends RefCounted:
 ## [constant POOLS] (Blood Full's corpse pool), else any of [constant RED] (CU32's pick, Blood Light); a cell holds at
 ## most [constant MAX_SPLATS] splatters and one splash, so a full cell keeps what it has. Returns whether a splatter was
 ## added.
-func add(cell: Vector2i, dfloor: DungeonFloor, green: bool = false, seconds: float = 0.0, pool: bool = false) -> bool:
+func add(cell: Vector2i, dfloor: WorldMap, green: bool = false, seconds: float = 0.0, pool: bool = false) -> bool:
 	if splat_count(cell) >= MAX_SPLATS:
 		return false
 	var drawings := drawings_for(cell, dfloor, green)
@@ -207,7 +207,7 @@ func add(cell: Vector2i, dfloor: DungeonFloor, green: bool = false, seconds: flo
 ## [param direction] (UI_DESIGN 33.5): a splatter (green when [param green]) on the walkable cell behind the victim along
 ## the blow ([method behind]), else on its own cell; red blood also paints the wall the blow points at beside the victim
 ## ([method blow_wall]) with its splash. Returns whether anything was added (a full cell takes nothing more).
-func add_hit(cell: Vector2i, direction: Vector2, dfloor: DungeonFloor, green: bool = false) -> bool:
+func add_hit(cell: Vector2i, direction: Vector2, dfloor: WorldMap, green: bool = false) -> bool:
 	var added := false
 	var target := behind(cell, direction, dfloor)
 	if splat_count(target) < MAX_SPLATS:
@@ -371,7 +371,7 @@ func dot_mesh() -> MultiMesh:
 ## The drawings a death on [param cell] leaves: the splatter the cell's hash picks and, for red blood beside a wall
 ## ([method wall_side]), the splash of the set the hash picks against that side. Addition (milestone 21 step 4): with
 ## [param pool], a red splatter is one of the wide [constant POOLS] (Blood Full's corpse pool).
-static func drawings_for(cell: Vector2i, dfloor: DungeonFloor, green: bool, pool: bool = false) -> Array[Texture2D]:
+static func drawings_for(cell: Vector2i, dfloor: WorldMap, green: bool, pool: bool = false) -> Array[Texture2D]:
 	var mixed := TerrainView.cell_hash(cell)
 	var drawings: Array[String] = []
 	if pool and not green:
@@ -402,7 +402,7 @@ static func splash_texture(cell: Vector2i, side: Vector2i) -> Texture2D:
 
 ## The side of [param cell] whose neighbour is a wall, trying the four sides round from the one [param mixed] picks
 ## (north, east, south, west); Vector2i.ZERO when none is.
-static func wall_side(cell: Vector2i, dfloor: DungeonFloor, mixed: int) -> Vector2i:
+static func wall_side(cell: Vector2i, dfloor: WorldMap, mixed: int) -> Vector2i:
 	if dfloor == null:
 		return Vector2i.ZERO
 	for i in SIDES.size():
@@ -422,7 +422,7 @@ static func step_of(direction: Vector2) -> Vector2i:
 
 
 ## Addition: the cell behind [param cell] along [param direction] when it is walkable, else [param cell] itself.
-static func behind(cell: Vector2i, direction: Vector2, dfloor: DungeonFloor) -> Vector2i:
+static func behind(cell: Vector2i, direction: Vector2, dfloor: WorldMap) -> Vector2i:
 	var step := step_of(direction)
 	if step == Vector2i.ZERO or dfloor == null or not dfloor.is_walkable(cell + step):
 		return cell
@@ -432,7 +432,7 @@ static func behind(cell: Vector2i, direction: Vector2, dfloor: DungeonFloor) -> 
 ## Addition: the side of [param cell] (north, east, south or west) whose wall the blow along [param direction] points at:
 ## the blow's step when it is straight, else its stronger then its weaker component; Vector2i.ZERO when no wall stands
 ## there.
-static func blow_wall(cell: Vector2i, direction: Vector2, dfloor: DungeonFloor) -> Vector2i:
+static func blow_wall(cell: Vector2i, direction: Vector2, dfloor: WorldMap) -> Vector2i:
 	var step := step_of(direction)
 	if step == Vector2i.ZERO or dfloor == null:
 		return Vector2i.ZERO

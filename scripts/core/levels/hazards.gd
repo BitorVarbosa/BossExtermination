@@ -14,7 +14,7 @@ extends RefCounted
 ##   at 0 is removed (its DESPAWN). Nothing of it draws on any stream, so a floor without hazards plays as before.
 
 ## The hazard on [param c] of [param dfloor] (its living prop), or null.
-static func at(dfloor: DungeonFloor, c: Vector2i) -> Entity:
+static func at(dfloor: WorldMap, c: Vector2i) -> Entity:
 	if dfloor == null:
 		return null
 	for e: Entity in dfloor.occupancy.at(c):
@@ -26,7 +26,7 @@ static func at(dfloor: DungeonFloor, c: Vector2i) -> Entity:
 ## Leaves hazards of [param template] on the walkable [param cells] of [param dfloor] (the cast's floor) for [param rounds]
 ## rounds, each dealing [param damage] [param element] damage, cast by [param caster] with [param skill]. Returns the
 ## props placed or renewed, in the cells' order.
-static func place(run: RunSession, dfloor: DungeonFloor, cells: Array[Vector2i], template: EntityTemplate, rounds: int,
+static func place(run: RunSession, dfloor: WorldMap, cells: Array[Vector2i], template: EntityTemplate, rounds: int,
 		damage: float, element: ElementDef, caster: Entity, skill: SkillDef) -> Array[Entity]:
 	var out: Array[Entity] = []
 	if run == null or dfloor == null or run.factory == null or template == null or rounds <= 0:
@@ -82,7 +82,7 @@ static func end_round(run: RunSession) -> void:
 
 
 ## The hazards of [param dfloor], in its entity order (tests, the AI, the view).
-static func of_floor(dfloor: DungeonFloor) -> Array[Entity]:
+static func of_floor(dfloor: WorldMap) -> Array[Entity]:
 	var out: Array[Entity] = []
 	if dfloor == null:
 		return out

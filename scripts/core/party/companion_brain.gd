@@ -14,7 +14,7 @@ const NO_CELL := Vector2i(-1, -1)
 ## A step for [param mover] on [param dfloor] to the neighbour that gets it out of reach of [param threats] (no longer
 ## adjacent to any of them, or at least farther), nearest [param haven] (DD: the hero or a Guardian); ties in Dir8
 ## order. Null when cornered.
-static func step_away_from(dfloor: DungeonFloor, mover: Entity, threats: Array[Entity], haven: Vector2i) -> Action:
+static func step_away_from(dfloor: WorldMap, mover: Entity, threats: Array[Entity], haven: Vector2i) -> Action:
 	if dfloor == null or mover == null or not mover.can_move or threats.is_empty():
 		return null
 	var now := _closest(mover.cell, threats)

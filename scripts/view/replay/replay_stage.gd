@@ -172,13 +172,13 @@ func fade_from_void(_duration: float) -> void:
 
 
 ## Proposed: Builds [param _dfloor] and drops every view (behind the floor change's curtain).
-func rebuild(_dfloor: DungeonFloor) -> void:
+func rebuild(_dfloor: WorldMap) -> void:
 	pass
 
 
 ## Addition (DECISIONS CH11; ARCHITECTURE §33.7): redraws the terrain of [param _dfloor], keeping every view, the fog
 ## and the camera (DD's champion room carving asked it, which BE phase A2 removed).
-func redraw_terrain(_dfloor: DungeonFloor) -> void:
+func redraw_terrain(_dfloor: WorldMap) -> void:
 	pass
 
 

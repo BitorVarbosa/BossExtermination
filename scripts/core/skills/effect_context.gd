@@ -137,7 +137,7 @@ func apply_damage(req: DamageRequest) -> void:
 
 
 ## Proposed addition: the floor of the cast (the run's current floor).
-func dungeon_floor() -> DungeonFloor:
+func dungeon_floor() -> WorldMap:
 	return run.current_floor if run != null else null
 
 

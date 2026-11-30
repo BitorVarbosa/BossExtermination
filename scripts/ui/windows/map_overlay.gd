@@ -197,7 +197,7 @@ func bind(ctx: DungeonContext) -> void:
 
 
 ## Addition: the display name of [param dfloor]'s default biome (its first biome, G31), or "".
-static func floor_biome_name(dfloor: DungeonFloor) -> String:
+static func floor_biome_name(dfloor: WorldMap) -> String:
 	if dfloor == null or dfloor.biomes.is_empty() or dfloor.biomes[0] == null:
 		return ""
 	var biome := dfloor.biomes[0]

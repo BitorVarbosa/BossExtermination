@@ -298,7 +298,7 @@ func test_weights_of_reads_the_real_entry_types() -> void:
 	spawn.weight = 2.5
 	var biome := BiomeEntry.new()
 	biome.weight = 0.5
-	var structure := StructureEntry.new()
+	var structure := SetPieceEntry.new()
 	structure.weight = 3.0
 	assert_eq(Weighted.weights_of([spawn, biome, structure]), PackedFloat64Array([2.5, 0.5, 3.0]), "weights")
 

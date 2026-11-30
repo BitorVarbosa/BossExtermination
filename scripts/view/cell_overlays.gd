@@ -101,7 +101,7 @@ const _PATH_TO: Array[Texture2D] = [
 	preload("res://assets/dcss/misc/travel_path_to_7.png"), preload("res://assets/dcss/misc/travel_path_to_8.png"),
 ]
 
-var _floor: DungeonFloor = null
+var _floor: WorldMap = null
 var _grid_on: bool = false
 var _grid_rects: Array[Rect2] = []
 var _hover_cell: Vector2i = NO_CELL
@@ -203,7 +203,7 @@ func _process(_delta: float) -> void:
 
 
 ## Proposed: The floor whose explored cells the grid reads (DungeonView.rebuild sets it).
-func set_floor(dfloor: DungeonFloor) -> void:
+func set_floor(dfloor: WorldMap) -> void:
 	_floor = dfloor
 	refresh_grid()
 
@@ -596,7 +596,7 @@ static func edge_rects(cells: Array[Vector2i]) -> Array[Rect2]:
 
 
 ## Addition: the tile grid of [param dfloor]'s explored cells as merged 1-px lines (one per run of cell borders).
-static func grid_rects(dfloor: DungeonFloor) -> Array[Rect2]:
+static func grid_rects(dfloor: WorldMap) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	if dfloor == null:
 		return out

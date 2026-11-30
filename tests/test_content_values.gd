@@ -449,9 +449,9 @@ func test_other_props() -> void:
 
 
 func test_shrine() -> void:
-	var shrine := DB.get_def(&"structure.shrine") as StructureDef
+	var shrine := DB.get_def(&"setpiece.shrine") as SetPieceDef
 	var cells: Array = []
-	for cell: StructureCell in shrine.cells:
+	for cell: SetPieceCell in shrine.cells:
 		cells.append([cell.offset, cell.template.id])
 	assert_eq(cells, [[Vector2i(0, 0), &"prop.chest"], [Vector2i(-1, 0), &"prop.pillar"],
 		[Vector2i(1, 0), &"prop.pillar"], [Vector2i(0, -1), &"enemy.ogre2"]], "Unity's cell order and offsets")
@@ -472,7 +472,7 @@ func test_spawn_tables() -> void:
 		assert_eq([table.min_enemies, table.max_enemies, table.chests_per_floor], [4, 8, 1], biome_id)
 		assert_eq(table.chest_template.id, &"prop.chest", biome_id)
 		assert_eq(table.structures.size(), 1, biome_id)
-		assert_eq(table.structures[0].structure.id, &"structure.shrine", biome_id)
+		assert_eq(table.structures[0].structure.id, &"setpiece.shrine", biome_id)
 		assert_near(table.structures[0].weight, 1.0)
 		assert_near(table.structure_chance_per_room, 0.25)
 

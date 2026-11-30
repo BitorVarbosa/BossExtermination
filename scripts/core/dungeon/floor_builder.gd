@@ -2,7 +2,7 @@ class_name FloorBuilder
 extends RefCounted
 ## Builds one floor (ARCHITECTURE §7.9; dungeon_ai spec §3.1, §3.6; DECISIONS G29-G31, README B14) and spawns its
 ## entities through run.factory. It never touches run.current_floor or the player: RunSession places the player at
-## [member DungeonFloor.spawn] afterwards. Never instantiated.
+## [member WorldMap.spawn] afterwards. Never instantiated.
 ##
 ## The pipeline, in this order; every random draw comes from its own named stream, so no step shifts another:
 ## 1. [BspGenerator] on generation:<f>.
@@ -10,7 +10,7 @@ extends RefCounted
 ##    cells, floor_terrain for its floor cells) is walkable; a missing TerrainDef keeps the generator's code.
 ## 3. The default biome: one [code]Weighted.pick_entry[/code] over config.biomes on the "biome" stream, which is
 ##    created afresh for every floor, so every floor of a run shares its default biome (Unity). It is
-##    [code]DungeonFloor.biomes[0][/code], and every cell starts on it.
+##    [code]WorldMap.biomes[0][/code], and every cell starts on it.
 ## 4. Room overrides, for each room i >= 1 on its own fresh stream biome.f<f>.r<i>: [code]chance(room_biome_chance)
 ##    [/code] (one draw), then one [code]Weighted.pick_entry[/code] over config.room_biomes. A hit stamps the room's
 ##    rectangle plus its 1-cell border, later rooms overwriting earlier ones (README H6, kept). Nothing is drawn when
@@ -56,7 +56,7 @@ const NO_CELL := Vector2i(-1, -1)
 ## Builds floor [param floor_index] of [param run]'s dungeon (run.config, run.seeds and run.factory are required)
 ## and spawns its entities through run.factory. Returns null, after one push_error, for a run without a config, a
 ## generator, a seed service or an entity factory (a floor without its entities is never returned).
-static func build(run: RunSession, floor_index: int) -> DungeonFloor:
+static func build(run: RunSession, floor_index: int) -> WorldMap:
 	if run == null or run.config == null or run.seeds == null:
 		push_error("FloorBuilder.build: the run needs a config and a seed service")
 		return null
@@ -125,7 +125,7 @@ static func build(run: RunSession, floor_index: int) -> DungeonFloor:
 ## the stairs and the exit door. Nothing else: no
 ## structure, enemy, chest, hoard chest, encounter or decoration. No depth scaling: a boss
 ## floor has a band.
-static func build_lair(run: RunSession, floor_index: int, boss_level: int) -> DungeonFloor:
+static func build_lair(run: RunSession, floor_index: int, boss_level: int) -> WorldMap:
 	var config := run.config
 	var dfloor := BossLair.make_floor(floor_index)
 	var generation := run.seeds.floor_stream(SeedService.GENERATION, floor_index)
@@ -155,7 +155,7 @@ static func build_lair(run: RunSession, floor_index: int, boss_level: int) -> Du
 ## a generator config with rooms under 3 cells could put one there), so the stairs or the hoard never share the
 ## door's cell. With no other reachable room (a one-room map), the reachable cell farthest from the spawn other than
 ## the spawn and the exit (ties: the first in row-major order); [constant NO_CELL] when there is none.
-static func goal_cell(dfloor: DungeonFloor) -> Vector2i:
+static func goal_cell(dfloor: WorldMap) -> Vector2i:
 	var steps := _walk_steps(dfloor, dfloor.spawn)
 	var best := NO_CELL
 	var best_steps := -1
@@ -181,9 +181,9 @@ static func goal_cell(dfloor: DungeonFloor) -> Vector2i:
 	return best
 
 
-# The DungeonFloor of [param raw]: index, size, terrain (pipeline step 2), rooms, spawn and exit.
-static func _make_floor(raw: RawMap, config: DungeonRunConfig, floor_index: int) -> DungeonFloor:
-	var dfloor := DungeonFloor.new(floor_index, raw.width, raw.height)
+# The WorldMap of [param raw]: index, size, terrain (pipeline step 2), rooms, spawn and exit.
+static func _make_floor(raw: RawMap, config: DungeonRunConfig, floor_index: int) -> WorldMap:
+	var dfloor := WorldMap.new(floor_index, raw.width, raw.height)
 	var wall_byte := _terrain_byte(config.wall_terrain, RawMap.WALL)
 	var floor_byte := _terrain_byte(config.floor_terrain, RawMap.FLOOR)
 	var terrain := PackedByteArray()
@@ -197,11 +197,11 @@ static func _make_floor(raw: RawMap, config: DungeonRunConfig, floor_index: int)
 	return dfloor
 
 
-# The DungeonFloor terrain byte of a generator cell [param code] whose terrain is [param def].
+# The WorldMap terrain byte of a generator cell [param code] whose terrain is [param def].
 static func _terrain_byte(def: TerrainDef, code: int) -> int:
 	if def == null:
-		return DungeonFloor.TERRAIN_FLOOR if code == RawMap.FLOOR else DungeonFloor.TERRAIN_WALL
-	return DungeonFloor.TERRAIN_FLOOR if def.walkable else DungeonFloor.TERRAIN_WALL
+		return WorldMap.TERRAIN_FLOOR if code == RawMap.FLOOR else WorldMap.TERRAIN_WALL
+	return WorldMap.TERRAIN_FLOOR if def.walkable else WorldMap.TERRAIN_WALL
 
 
 # Pipeline step 3 (DECISIONS LV9, LV33): floor [param floor_index]'s default biome. A floor with a band draws its own
@@ -225,7 +225,7 @@ static func _biome_stream(run: RunSession, _floor_index: int) -> SeededRng:
 
 # Pipeline step 4: the per-room biome overrides. Addition (DECISIONS LV9): on a floor of [param floor_band] the
 # candidates are those covering it (FloorBands.covering), so a room never holds a table with no kind of its band.
-static func _stamp_room_biomes(dfloor: DungeonFloor, config: DungeonRunConfig, seeds: SeedService,
+static func _stamp_room_biomes(dfloor: WorldMap, config: DungeonRunConfig, seeds: SeedService,
 		floor_band: Vector2i = FloorBands.NONE) -> void:
 	# DECISIONS CU30: the entries that fit the floor; each room has its own stream, so leaving out the rooms of a
 	# floor no entry fits moves no other draw.
@@ -257,7 +257,7 @@ static func _stamp_room_biomes(dfloor: DungeonFloor, config: DungeonRunConfig, s
 
 # Steps from [param origin] to every cell (-1 = unreachable): a breadth-first walk in Dir8.ALL8 order over walkable
 # terrain, without cutting corners. Entities are ignored (the floor is still empty).
-static func _walk_steps(dfloor: DungeonFloor, origin: Vector2i) -> PackedInt32Array:
+static func _walk_steps(dfloor: WorldMap, origin: Vector2i) -> PackedInt32Array:
 	var steps := PackedInt32Array()
 	steps.resize(dfloor.width * dfloor.height)
 	steps.fill(-1)
@@ -282,14 +282,14 @@ static func _walk_steps(dfloor: DungeonFloor, origin: Vector2i) -> PackedInt32Ar
 
 
 # The steps of [param c] in [param steps] (-1 when out of bounds or unreachable).
-static func _steps_at(dfloor: DungeonFloor, steps: PackedInt32Array, c: Vector2i) -> int:
+static func _steps_at(dfloor: WorldMap, steps: PackedInt32Array, c: Vector2i) -> int:
 	var index := dfloor.cell_index(c)
 	return steps[index] if index >= 0 else -1
 
 
 # DECISIONS AT25: every living hostile combatant on [param dfloor] that is not a summon (the populate step's enemies)
 # gets [param hp_percent] more Max Health (a percent-add modifier), refilled.
-static func _scale_enemies(dfloor: DungeonFloor, hp_percent: int) -> void:
+static func _scale_enemies(dfloor: WorldMap, hp_percent: int) -> void:
 	if hp_percent <= 0:
 		return
 	for e: Entity in dfloor.occupancy.entities():

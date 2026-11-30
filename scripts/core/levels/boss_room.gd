@@ -3,7 +3,7 @@ extends RefCounted
 ## One floor's boss (DECISIONS LV15; ARCHITECTURE §41.4, M42): the room it waits in, who it is (its kind, level, powers
 ## and named form), what it guards (its hoard) and what has happened to it. Bosses fills it while the floor is built
 ## (the room before the spawns, the draws after them); the boss points at it through Entity.boss and the floor through
-## DungeonFloor.boss. Run state only: nothing of it is saved. Why a record of its own: the boss is no champion (no door,
+## WorldMap.boss. Run state only: nothing of it is saved. Why a record of its own: the boss is no champion (no door,
 ## no CH8 factors, its own hoard), but it wears the champion's powers and named forms (M36's defs).
 
 ## Addition (milestone 22 step 6): no cell (the room's centre stands for it).
@@ -14,9 +14,9 @@ const AURA_COLOR := Color(1.0, 0.32, 0.24)
 
 ## The floor's index.
 var floor_index: int = 0
-## The room the boss waits in (its interior, a DungeonFloor.rooms entry): the floor's largest room but the entrance.
+## The room the boss waits in (its interior, a WorldMap.rooms entry): the floor's largest room but the entrance.
 var room: Rect2i = Rect2i()
-## The room's index in DungeonFloor.rooms (-1 for none).
+## The room's index in WorldMap.rooms (-1 for none).
 var room_index: int = -1
 ## The boss's kind (one of BossRules.kinds).
 var template: EntityTemplate = null

@@ -5,11 +5,11 @@ extends TestCase
 ## with exact costs; the property tests check validity and optimality against a Dijkstra written here.
 
 
-# A DungeonFloor whose terrain comes from walls set in the test. It overrides every floor query the util classes
+# A WorldMap whose terrain comes from walls set in the test. It overrides every floor query the util classes
 # make (in_bounds, is_walkable, terrain_blocks_sight, blocks_sight), so these tests never depend on how M5 implements
-# DungeonFloor. "smoke" cells stay walkable but block sight (like a pillar entity), and every blocks_sight question is
+# WorldMap. "smoke" cells stay walkable but block sight (like a pillar entity), and every blocks_sight question is
 # recorded in `asked`.
-class GridFloor extends DungeonFloor:
+class GridFloor extends WorldMap:
 	var walls: Dictionary[Vector2i, bool] = {}
 	var smoke: Dictionary[Vector2i, bool] = {}
 	var asked: Array[Vector2i] = []
@@ -110,7 +110,7 @@ class ReferenceHeap extends RefCounted:
 # neighbour test), kept verbatim as the reference of the packed search: the two must return the same result and the
 # same path for every query (test_astar_matches_the_reference_search).
 class ReferenceAStar extends RefCounted:
-	static func find_path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable,
+	static func find_path(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable,
 			allow_occupied_goal: bool, out_path: Array[Vector2i], max_explored: int) -> bool:
 		out_path.clear()
 		if dfloor == null or not dfloor.in_bounds(from_cell) or not dfloor.in_bounds(to_cell):
@@ -205,7 +205,7 @@ static func _cells(pairs: Array) -> Array[Vector2i]:
 	return out
 
 
-func _path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable = Callable(),
+func _path(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, blocked: Callable = Callable(),
 		allow_goal: bool = false, max_explored: int = Pathfinder.MAX_EXPLORED) -> Variant:
 	var out: Array[Vector2i] = []
 	if not Pathfinder.find_path(dfloor, from_cell, to_cell, blocked, allow_goal, out, max_explored):
@@ -214,7 +214,7 @@ func _path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector2i, blocked
 	return out
 
 
-func _assert_path(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector2i, expected: Array,
+func _assert_path(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, expected: Array,
 		blocked: Callable = Callable(), allow_goal: bool = false) -> void:
 	var label := "%s -> %s" % [from_cell, to_cell]
 	var path: Variant = _path(dfloor, from_cell, to_cell, blocked, allow_goal)
@@ -454,11 +454,11 @@ func test_astar_matches_the_reference_search() -> void:
 	var cut_or_failed := 0
 	for map_index in 36:
 		var f := _random_floor(rng, rng.next_int(5, 29), rng.next_int(5, 29), 0.12 + 0.06 * (map_index % 5))
-		var plain := DungeonFloor.new(0, f.width, f.height)
+		var plain := WorldMap.new(0, f.width, f.height)
 		for y in f.height:
 			for x in f.width:
 				if f.is_walkable(Vector2i(x, y)):
-					plain.set_terrain(Vector2i(x, y), DungeonFloor.TERRAIN_FLOOR)
+					plain.set_terrain(Vector2i(x, y), WorldMap.TERRAIN_FLOOR)
 		var occupied: Dictionary[Vector2i, bool] = {}
 		for _i in rng.next_int(0, 14):
 			occupied[_random_open_cell(rng, f)] = true
@@ -488,8 +488,8 @@ func test_astar_matches_the_reference_search() -> void:
 			# The real floor class reads its terrain bytes instead of asking is_walkable: the same result.
 			var plain_path: Array[Vector2i] = []
 			assert_eq(Pathfinder.find_path(plain, a, b, test_blocked, allow, plain_path, limit), expected_ok,
-					label + ": the same answer on a DungeonFloor")
-			assert_eq(plain_path, expected, label + ": the same path on a DungeonFloor")
+					label + ": the same answer on a WorldMap")
+			assert_eq(plain_path, expected, label + ": the same path on a WorldMap")
 			queries += 1
 			if expected_ok:
 				found += 1
@@ -720,17 +720,17 @@ func test_fov_reveal_walls() -> void:
 
 # Review 2026-10-26 (reported by M11): in a 14x11 walled arena with the hero at (6, 5), reveal_walls lit the corner
 # (0, 0) but not (13, 0). (13, 0) lies outside the radius-8 disc (49 + 25 = 74 > 72) although it closes the outline
-# of a room seen whole; the pass only looked at the walls of the disc. Checked on the real DungeonFloor, as the run
+# of a room seen whole; the pass only looked at the walls of the disc. Checked on the real WorldMap, as the run
 # calls it, and on the test floor.
 func test_fov_reveal_walls_closes_an_off_centre_room() -> void:
 	var rows: Array[String] = []
 	for y in 11:
 		rows.append("##############" if y == 0 or y == 10 else "#............#")
-	var real := DungeonFloor.from_text(rows)
+	var real := WorldMap.from_text(rows)
 	var plain := Fov.compute(real, Vector2i(6, 5), 8)
 	assert_eq(plain[0 * 14 + 13], 0, "(13, 0) lies outside the disc")
 	assert_eq(plain[0 * 14 + 0], 1, "(0, 0) lies inside it")
-	for arena: DungeonFloor in [real, _arena(14, 11)]:
+	for arena: WorldMap in [real, _arena(14, 11)]:
 		assert_eq(_count(Fov.compute(arena, Vector2i(6, 5), 8, true)), 14 * 11, "the review case: all four corners")
 		assert_eq(_count(Fov.compute(arena, Vector2i(7, 5), 8, true)), 14 * 11, "the mirrored hero")
 		assert_eq(_count(Fov.compute(arena, Vector2i(6, 4), 8, true)), 14 * 11,
@@ -851,7 +851,7 @@ func test_fov_reveal_walls_matches_its_definition() -> void:
 			return
 
 
-# Wave 5: a plain DungeonFloor's sight cache is read from its terrain bytes and its entities in one pass instead of
+# Wave 5: a plain WorldMap's sight cache is read from its terrain bytes and its entities in one pass instead of
 # one blocks_sight call per cell. On random floors with living and dead sight blockers (pillars), it gives exactly
 # the mask the cell-by-cell path gives on the same layout drawn as a GridFloor (a living pillar as smoke), with and
 # without reveal_walls, and the plain mask is LineOfSight's rule over the disc.
@@ -859,11 +859,11 @@ func test_fov_on_a_dungeon_floor_matches_the_cell_by_cell_cache() -> void:
 	var rng := SeededRng.new(1729)
 	for map_index in 24:
 		var f := _random_floor(rng, rng.next_int(6, 29), rng.next_int(6, 29), 0.2 + 0.05 * (map_index % 4))
-		var plain := DungeonFloor.new(0, f.width, f.height)
+		var plain := WorldMap.new(0, f.width, f.height)
 		for y in f.height:
 			for x in f.width:
 				if f.is_walkable(Vector2i(x, y)):
-					plain.set_terrain(Vector2i(x, y), DungeonFloor.TERRAIN_FLOOR)
+					plain.set_terrain(Vector2i(x, y), WorldMap.TERRAIN_FLOOR)
 		for i in 4:
 			var pillar := Entity.new()
 			pillar.blocks_sight = true

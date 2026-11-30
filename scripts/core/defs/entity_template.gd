@@ -81,6 +81,56 @@ extends Definition
 ## or &"" for none (the generator's `backdrop=<key>` flag). Presentation only: BossBackdrop reads it.
 @export var backdrop: StringName = &""
 
+# --- BE phase B0 (GDD §18.6 "EntityTemplate additions"; §11, §14, §17). Every default leaves DD's run as it was:
+# nothing in DD reads these. The creatures module (B3) owns this file from here on.
+
+@export_group("BE AI")
+## BE (GDD §11.3): how far from home it roams (Chebyshev); 0 = it never roams (Living Armor, mimics, lurkers).
+@export var roam_radius: int = 6
+## BE (GDD §11.3): the pause between roam walks, in turns (min, max).
+@export var roam_pause: Vector2i = Vector2i(2, 6)
+## BE (GDD §11.3): the engaged distance from home beyond which it evades; -1 = no leash (Timid, Skittish).
+@export var leash: int = 14
+## BE (GDD §4.10, §11.2): how close it notices the hero through cover (Chebyshev, no line of sight).
+@export var hearing: int = 2
+
+@export_group("BE loot")
+## BE (GDD §9.13, §11.6 C): what it drops at death; null = DD's [member drop_item] and [member drop_count].
+@export var drop_table: DropTable
+
+@export_group("BE map")
+## BE (GDD §14.3): its 12 × 12 World Map and minimap icon; null = none (creatures draw dots).
+@export var map_icon: Texture2D
+## BE (GDD §14.9): how long the maps remember it (an Enums.MapMemory value).
+@export var map_memory: Enums.MapMemory = Enums.MapMemory.NONE
+## BE (GDD §14.2): its legend category on the World Map (an Enums.MapCategory value).
+@export var map_category: Enums.MapCategory = Enums.MapCategory.NONE
+## BE (GDD §14.4): the ids of the bosses whose Hunt it belongs to (a structure, a clue site); empty = none.
+@export var hunt_for: Array[StringName] = []
+
+@export_group("BE conversion")
+## BE (GDD §11.9, §12.6): its Illuminated variant (Radiant Tendril conversion); null = it keeps this template and gains
+## cond.illuminated instead.
+@export var illuminated: EntityTemplate
+
+@export_group("BE look")
+## BE (GDD §17.3): the shadow the view draws under it (an Enums.ShadowSize value).
+@export var shadow: Enums.ShadowSize = Enums.ShadowSize.NONE
+## BE (GDD §17.3): true when the view draws a disposition-and-rank plate under it (creatures, the hero, structures).
+@export var plate: bool = false
+## BE (GDD §17): its idle animation (an Enums.IdleAnim value).
+@export var idle: Enums.IdleAnim = Enums.IdleAnim.NONE
+## BE (GDD §17): true when its sprite flips to face its last horizontal step.
+@export var flips: bool = false
+## BE (GDD §17.1): the 64 × 64 head crop of its 128-px sprite for creature rows and icons; an empty rect = none.
+@export var icon_crop: Rect2i = Rect2i()
+## BE (GDD §16, §18.6 `body`): its hit and death sound family (VisualFacts: &"flesh", &"bone", &"armor"...); &"" = the
+## kind's. Named body_family because Entity.body is the hero's BodyDef.
+@export var body_family: StringName = &""
+## BE (GDD §11, §16.4): the remains decal the view leaves where it died; null = none.
+@export var remains: Texture2D
+@export_group("")
+
 
 ## Addition (TM1): the kind's tall drawing, or null when it is drawn on one cell.
 func tall_look() -> TallLook:

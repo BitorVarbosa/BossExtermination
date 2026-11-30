@@ -43,7 +43,7 @@ func check(ctx: EffectContext) -> String:
 
 ## Proposed addition: up to [param limit] neighbours of [param origin] on [param dfloor] that are free for standing
 ## (DECISIONS G17), in Dir8.ALL8 order.
-static func free_cells(dfloor: DungeonFloor, origin: Vector2i, limit: int) -> Array[Vector2i]:
+static func free_cells(dfloor: WorldMap, origin: Vector2i, limit: int) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for offset: Vector2i in Dir8.ALL8:
 		if result.size() >= limit:

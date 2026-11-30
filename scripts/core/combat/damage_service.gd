@@ -146,7 +146,7 @@ func note_dodge(victim: Entity, attacker: Entity, skill: SkillDef) -> void:
 	var req := DamageRequest.make(attacker.id if attacker != null else 0, victim.id, 0.0, null)
 	req.source_skill = skill
 	req.is_basic = basic
-	_alert_victim(victim, attacker, req)
+	_alert_victim(victim, attacker, req, true)
 
 
 ## Proposed: ends the multi-target log line being built, so the next hit starts a new line. A new round does it
@@ -231,7 +231,11 @@ func _resolve(req: DamageRequest) -> void:
 		ctx.amount *= 1.0 - ctx.resistance
 	if is_nan(ctx.amount) or ctx.amount < 0.0:
 		ctx.amount = 0.0
+	# BE phase B0 (GDD §7.2 stage 9): the death-ward stage, just before the commit.
+	_check_lethal(ctx, victim)
 	ctx.lost = victim.stats.hp.damage(ctx.amount)
+	if ctx.survive_hp > victim.stats.hp.current:
+		victim.stats.hp.heal(ctx.survive_hp - victim.stats.hp.current)
 	_record_outcome(ctx, source, pre_resistance)
 	_feed_tracker(ctx, source)
 	_alert_victim(victim, source, req)
@@ -250,16 +254,45 @@ func _resolve(req: DamageRequest) -> void:
 # cancelled one never gets here. A damage-over-time tick alerts only an enemy that has not noticed the player (the hit
 # that applied it already did), so a burn never tells it where the player stands now. A lethal hit alerts nobody.
 # BE phase A3 removed the guild members' alerts and the party's hit memory: only the hero alerts.
-func _alert_victim(victim: Entity, source: Entity, req: DamageRequest) -> void:
-	if victim.brain == null or source == null or _run == null or not source.is_alive():
+#
+# BE phase B0 (GDD §7.2 stage 11, §11.1): after DD's alert, the run-wide VICTIM_ALERTED hook tells BE's rules (B3's
+# provocation and group alerts, B6's structure guardians), for a victim with or without a brain. A damage-over-time
+# tick on a victim that already noticed the player stops before both, as in DD.
+func _alert_victim(victim: Entity, source: Entity, req: DamageRequest, dodged: bool = false) -> void:
+	if source == null or _run == null or not source.is_alive():
 		return
 	if source != _run.player:
 		return
-	if not victim.is_alive() or victim.stats.hp.is_depleted():
+	if not victim.is_alive() or victim.stats == null or victim.stats.hp.is_depleted():
 		return
-	if req.is_dot and victim.brain.noticed:
+	if victim.brain != null:
+		if req.is_dot and victim.brain.noticed:
+			return
+		victim.brain.alert_to(source.cell)
+	if _run.hooks == null:
 		return
-	victim.brain.alert_to(source.cell)
+	var alert := AlertContext.new()
+	alert.run = _run
+	alert.victim = victim
+	alert.source = source
+	alert.request = req
+	alert.dodged = dodged
+	_run.hooks.dispatch(HookRegistry.VICTIM_ALERTED, alert)
+
+
+# BE phase B0 (GDD §7.2 stage 9, §7.12): a hit whose final amount would empty the victim's HP first asks the
+# victim's WILL_TAKE_LETHAL handlers (DeathWardPassive); one that saves it sets ctx.survive_hp, and the hit then
+# removes only what leaves the victim at that HP (a revive above it heals after the commit). Without handlers (every
+# DD combatant) nothing changes.
+func _check_lethal(ctx: DamageContext, victim: Entity) -> void:
+	if victim.hooks == null or victim.stats == null or victim.stats.hp == null:
+		return
+	var current := victim.stats.hp.current
+	if current <= 0.0 or ctx.amount < current:
+		return
+	victim.hooks.dispatch(HookRegistry.WILL_TAKE_LETHAL, ctx)
+	if ctx.survive_hp >= 0.0:
+		ctx.amount = maxf(0.0, current - ctx.survive_hp)
 
 
 # The crit stage: one draw only when the hit can crit and 0 < chance < 1; a chance >= 1 always crits.

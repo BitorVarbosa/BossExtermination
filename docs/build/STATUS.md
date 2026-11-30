@@ -6,6 +6,11 @@ run** (a ladder of floors, bosses on their lairs) with the default hero alone. N
 phase B builds them (`M3A_PLAN.md`), following the port plan (GDD §18.4). History and numbers of each step:
 `BASELINE.md` (A1-A3). The rules for running and checking: `CLAUDE.md`.
 
+**Phase B0 (2026-11-30)** set up the contracts of the module wave: ownership, hook points, enums, fields, BE's data
+classes, the content id registry and the WorldBuilder's output, all in `CONTRACTS.md` (its section 12 lists what B0
+changed in the code below: `DungeonFloor` is now `WorldMap` in `scripts/core/world/`, DD's set-piece `StructureDef`
+is `SetPieceDef`). Each module of the wave keeps its own status in `status/<module>.md`.
+
 ## Checks at the end of phase A (A4)
 
 | Check | Result |
@@ -28,7 +33,7 @@ The layers are DD's (CLAUDE.md "Key rules"): `scripts/core` is the pure simulati
 | `scripts/core/skills/` | The skill pipeline, AoE, effects, predicates, `skill_circles.gd` | COPY; drop circles and corpse effects, add BE's effects (B1, B2) |
 | `scripts/core/ai/` | `EnemyBrain` and 13 behaviours (aims at the hero; no stealth, party or traps since A3) | ADAPT: dispositions, roam, leash, flee (B3) |
 | `scripts/core/entity/` | `Entity`, the registry, item piles, `tall_look` | ADAPT (B3, B4) |
-| `scripts/core/dungeon/` | `DungeonFloor`, BSP generator, `FloorBuilder`, `Spawner`, `Dressing`, `Occupancy`, `EntityFactory` | ADAPT / REWRITE as `scripts/core/world/` (B4) |
+| `scripts/core/dungeon/` | BSP generator, `FloorBuilder`, `Spawner`, `Dressing`, `RawMap` (B0 moved `DungeonFloor` → `WorldMap`, `Occupancy` and `EntityFactory` to `scripts/core/world/`) | ADAPT / REWRITE as `scripts/core/world/` (B4) |
 | `scripts/core/levels/` | Level rules, monster levels, ranks, floor bands, bosses, lairs, boss themes, hazards | ADAPT; bosses move to `scripts/core/bosses/` (B3, B6) |
 | `scripts/core/items/` | Inventory, equipment, forge, quality, rarity, requirements, grades, `GearRules`, facets | ADAPT: 30-slot bag, item level (B1, B2) |
 | `scripts/core/heroes/`, `progression/`, `run/player_builder.gd`, `save/` | `HeroClassDef` + `RaceDef`, stat derivation, `Experience`, `SkillPoints`, `PlayerBuilder`, `PlayerProfile` (in memory, `App.dev_profile()`), `StartingKit` | ADAPT into `CharacterDef`, `HeroBuilder` (B2); no saves |

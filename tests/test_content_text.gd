@@ -341,9 +341,14 @@ func _definitions() -> Array[Definition]:
 	return defs
 
 
+# The definitions of [param type_name] (subclasses included). BE phase B0: DD's content only. These rules pin DD's
+# port (its type words, condition colours, missiles, paperdoll layers); BE's content follows BE's rules (BeContent),
+# pinned by each module's own tests. The glyph rule reads every definition, BE's included.
 func _typed(type_name: StringName) -> Array[Definition]:
 	var found: Array[Definition] = []
 	for def: Definition in _definitions():
+		if BeContent.is_be(def):
+			continue
 		var script := def.get_script() as Script
 		while script != null:
 			if script.get_global_name() == type_name:

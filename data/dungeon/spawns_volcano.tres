@@ -54,8 +54,8 @@
 [ext_resource type="Resource" path="res://data/entities/enemy_iron_dragon.tres" id="51"]
 [ext_resource type="Resource" path="res://data/entities/enemy_golden_dragon.tres" id="52"]
 [ext_resource type="Resource" path="res://data/entities/prop_chest.tres" id="53"]
-[ext_resource type="Script" path="res://scripts/core/defs/structure_entry.gd" id="54"]
-[ext_resource type="Resource" path="res://data/dungeon/structure_shrine.tres" id="55"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_entry.gd" id="54"]
+[ext_resource type="Resource" path="res://data/dungeon/setpiece_shrine.tres" id="55"]
 [ext_resource type="Script" path="res://scripts/core/defs/spawn_table.gd" id="56"]
 
 [sub_resource type="Resource" id="Resource_1"]

@@ -92,8 +92,8 @@
 [ext_resource type="Resource" path="res://data/entities/enemy_dread_lich.tres" id="89"]
 [ext_resource type="Resource" path="res://data/entities/enemy_ancient_lich.tres" id="90"]
 [ext_resource type="Resource" path="res://data/entities/prop_chest.tres" id="91"]
-[ext_resource type="Script" path="res://scripts/core/defs/structure_entry.gd" id="92"]
-[ext_resource type="Resource" path="res://data/dungeon/structure_shrine.tres" id="93"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_entry.gd" id="92"]
+[ext_resource type="Resource" path="res://data/dungeon/setpiece_shrine.tres" id="93"]
 [ext_resource type="Script" path="res://scripts/core/defs/spawn_table.gd" id="94"]
 
 [sub_resource type="Resource" id="Resource_1"]

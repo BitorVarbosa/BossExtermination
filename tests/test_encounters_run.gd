@@ -118,7 +118,7 @@ static func _encounters_print(day_seed: int) -> String:
 	return "\n".join(lines)
 
 
-static func _floor_encounter(dfloor: DungeonFloor) -> String:
+static func _floor_encounter(dfloor: WorldMap) -> String:
 	var encounter := dfloor.encounter
 	if encounter == null:
 		return "floor %d -" % dfloor.index

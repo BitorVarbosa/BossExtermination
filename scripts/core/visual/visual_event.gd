@@ -79,6 +79,11 @@ var def_id: StringName = &""
 ## roar). Its appearance needs none: the view reads Entity.boss when it builds the boss's view (the larger halo, its
 ## named form's drawing). Not part of the visual log's pins.
 var boss: bool = false
+## BE phase B0 (GDD §18.3 "Unseen beats take no time"): true when the hero could see this beat: its cells lie in the
+## hero's visible cells before or after its round. The recorder stamps it at the round's close (step 8, B7's
+## VisualRecorder); until then it stays true, so DD's replay plays every beat as before. The beat compiler gives an
+## unseen beat 0 s, no cue, no drawing and no log line, unless it is an ANNOUNCE. Not part of the visual log's pins.
+var seen: bool = true
 
 
 ## MOVE: entity [param id] walked one cell, from [param from_cell] to [param to_cell].
@@ -305,6 +310,27 @@ static func impact(id: int, skill_id: StringName, area_cells: Array[Vector2i]) -
 	return ev
 
 
+## BE phase B0 (GDD §18.3): ANNOUNCE: the world announcement [param announcement_id] (a stage change, a warning, a
+## structure destroyed, Lair Intel gained...; the ids are the announcing module's) with [param announce_text]. It plays
+## even when unseen: banners and toasts come from GDD §15 and §16.
+static func announce(announcement_id: StringName, announce_text: String) -> VisualEvent:
+	var ev := _make(Enums.VisualKind.ANNOUNCE, 0)
+	ev.tag = announcement_id
+	ev.text = announce_text
+	return ev
+
+
+## BE phase B0 (GDD §12.6, §18.3): CONVERT: the creature [param old_id] dissolves on [param cell] and its Illuminated
+## variant [param new_id] appears there, in one beat. Named convert_beat because [code]convert[/code] is a GDScript
+## global function.
+static func convert_beat(old_id: int, new_id: int, cell: Vector2i) -> VisualEvent:
+	var ev := _make(Enums.VisualKind.CONVERT, old_id)
+	ev.target_id = new_id
+	ev.from = cell
+	ev.to = cell
+	return ev
+
+
 ## Proposed: the kind's name (Enums.VisualKind key), for logs and test messages.
 func kind_name() -> String:
 	var names: Array = Enums.VisualKind.keys()
@@ -324,8 +350,10 @@ func _to_string() -> String:
 			out += " %s %s->%s" % [tag, from, to]
 		Enums.VisualKind.SPAWN, Enums.VisualKind.DESPAWN:
 			out += " %s" % to
-		Enums.VisualKind.LOG, Enums.VisualKind.POPUP, Enums.VisualKind.PICKUP:
+		Enums.VisualKind.LOG, Enums.VisualKind.POPUP, Enums.VisualKind.PICKUP, Enums.VisualKind.ANNOUNCE:
 			out += " \"%s\"" % text
+		Enums.VisualKind.CONVERT:
+			out += " ->#%d %s" % [target_id, to]
 	if not impacts.is_empty():
 		out += " +%d impacts" % impacts.size()
 	return out

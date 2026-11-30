@@ -1,7 +1,7 @@
 class_name CombatFixture
 extends RefCounted
 ## A headless run for the combat tests (M6): the real EntityRegistry, VisualRecorder and EntityFactory (M5), a hand
-## built open DungeonFloor, the combat services under test (DamageService, DeathService, Experience, SkillPoints) and
+## built open WorldMap, the combat services under test (DamageService, DeathService, Experience, SkillPoints) and
 ## the shipped content of DB.config. The run is assembled field by field on RunSession.new() (this fixture predates
 ## M10's RunSession; RunFixture builds a whole real run), so only the combat services and their neighbours take part:
 ## no turn loop, no player builder. Call [method dispose] at the end of every test: it breaks the run's reference
@@ -39,12 +39,12 @@ static func make(run_seed: int = 12345, width: int = 12, height: int = 12) -> Co
 
 
 ## An open floor: floor terrain everywhere except a one-cell wall border.
-static func open_floor(width: int, height: int) -> DungeonFloor:
-	var dfloor := DungeonFloor.new(0, width, height)
+static func open_floor(width: int, height: int) -> WorldMap:
+	var dfloor := WorldMap.new(0, width, height)
 	for y in height:
 		for x in width:
 			var border := x == 0 or y == 0 or x == width - 1 or y == height - 1
-			dfloor.terrain[y * width + x] = DungeonFloor.TERRAIN_WALL if border else DungeonFloor.TERRAIN_FLOOR
+			dfloor.terrain[y * width + x] = WorldMap.TERRAIN_WALL if border else WorldMap.TERRAIN_FLOOR
 	return dfloor
 
 

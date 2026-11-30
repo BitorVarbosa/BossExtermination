@@ -206,7 +206,7 @@ func fade_from_void(duration: float) -> void:
 	_record(&"fade_from_void", 0, {"duration": duration})
 
 
-func rebuild(dfloor: DungeonFloor) -> void:
+func rebuild(dfloor: WorldMap) -> void:
 	_record(&"rebuild", 0, {"floor": dfloor.index if dfloor != null else -1})
 	rebuilds += 1
 	views.clear()

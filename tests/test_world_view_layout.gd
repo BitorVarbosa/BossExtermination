@@ -159,7 +159,7 @@ func test_edge_rects_trace_the_outer_boundary() -> void:
 
 func test_grid_covers_explored_cells_only() -> void:
 	var rows: Array[String] = ["#####", "#...#", "#####"]
-	var dfloor := DungeonFloor.from_text(rows)
+	var dfloor := WorldMap.from_text(rows)
 	assert_eq(CellOverlays.grid_rects(dfloor).size(), 0, "nothing explored")
 	dfloor.explored[dfloor.cell_index(Vector2i(1, 1))] = 1
 	dfloor.explored[dfloor.cell_index(Vector2i(2, 1))] = 1

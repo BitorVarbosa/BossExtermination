@@ -15,7 +15,7 @@ const _EDGE := 0.0001
 
 
 ## The aim alone: a cone needs its caster's cell ([method cells_from]).
-func cells(aim: Vector2i, dfloor: DungeonFloor) -> Array[Vector2i]:
+func cells(aim: Vector2i, dfloor: WorldMap) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if dfloor == null or dfloor.in_bounds(aim):
 		result.append(aim)
@@ -24,7 +24,7 @@ func cells(aim: Vector2i, dfloor: DungeonFloor) -> Array[Vector2i]:
 
 ## The cone from [param caster_cell] towards [param aim], row by row; empty when the aim is the caster's own cell.
 ## With a floor, walls, cells out of bounds and cells the caster cannot see are left out.
-func cells_from(caster_cell: Vector2i, aim: Vector2i, dfloor: DungeonFloor) -> Array[Vector2i]:
+func cells_from(caster_cell: Vector2i, aim: Vector2i, dfloor: WorldMap) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if aim == caster_cell or radius <= 0:
 		return result

@@ -1,14 +1,14 @@
 class_name Fov
 extends RefCounted
 ## The player's field of view (DECISIONS G15; ARCHITECTURE §7.11): the cells within the radius that pass LineOfSight
-## from the player. The run stores it in DungeonFloor.visible after every round and floor build and ORs it into
-## DungeonFloor.explored, which drives the fog of war, the minimap and which entities the view shows. It is
+## from the player. The run stores it in WorldMap.visible after every round and floor build and ORs it into
+## WorldMap.explored, which drives the fog of war, the minimap and which entities the view shows. It is
 ## presentation input: the AI's perception uses LineOfSight directly (G26). Never instantiated.
 ##
 ## The radius is a disc: dx^2 + dy^2 <= r * (r + 1), which rounds the edge (radius 8 reaches 8 cells along the axes
 ## and 6 along the diagonals). Every cell of the disc is tested with the symmetric LineOfSight rule, so the field of
-## view always agrees with targeting and with what enemies can see. DungeonFloor.blocks_sight is asked once per cell
-## of the disc's bounding box and cached (a plain DungeonFloor's answers are read from its terrain bytes and its
+## view always agrees with targeting and with what enemies can see. WorldMap.blocks_sight is asked once per cell
+## of the disc's bounding box and cached (a plain WorldMap's answers are read from its terrain bytes and its
 ## entities in one pass), then the lines are traced over that cache without a Callable per cell (wave 5: the field of
 ## view runs after every round).
 ##
@@ -34,10 +34,10 @@ extends RefCounted
 ## (line-of-sight endpoints are never tested), so walls seen at a shallow angle can stay dark unless
 ## [param reveal_walls] is set. A negative radius counts as 0 (the origin alone). An out-of-bounds
 ## origin sees nothing; a null floor gives an empty mask. Proposed addition: with [param reveal_walls], every terrain
-## wall (DungeonFloor.terrain_blocks_sight) that borders a cell made visible by line of sight, when that cell does not
+## wall (WorldMap.terrain_blocks_sight) that borders a cell made visible by line of sight, when that cell does not
 ## block sight, is visible too, even one step outside the radius (at radius 0, the walls around the origin); see the
 ## class description for "borders".
-static func compute(dfloor: DungeonFloor, origin: Vector2i, radius: int,
+static func compute(dfloor: WorldMap, origin: Vector2i, radius: int,
 		reveal_walls: bool = false) -> PackedByteArray:
 	var mask := PackedByteArray()
 	if dfloor == null:
@@ -73,22 +73,22 @@ static func compute(dfloor: DungeonFloor, origin: Vector2i, radius: int,
 	return mask
 
 
-# DungeonFloor.blocks_sight of every cell of [param box] (row-major over the box: 1 blocks, 0 does not). A plain
-# DungeonFloor's answer is its terrain (is_walkable compares the byte with TERRAIN_FLOOR) or a living sight-blocking
+# WorldMap.blocks_sight of every cell of [param box] (row-major over the box: 1 blocks, 0 does not). A plain
+# WorldMap's answer is its terrain (is_walkable compares the byte with TERRAIN_FLOOR) or a living sight-blocking
 # entity on the cell (Occupancy.sight_blocker_at), so it is read from the terrain bytes and the floor's entities in one
 # pass (wave 5: asking 289 cells one call at a time was half the cost of the field of view). A floor that overrides
 # its queries (a test floor) is asked cell by cell.
-static func _sight_cache(dfloor: DungeonFloor, box: Rect2i) -> PackedByteArray:
+static func _sight_cache(dfloor: WorldMap, box: Rect2i) -> PackedByteArray:
 	var blocking := PackedByteArray()
 	blocking.resize(box.size.x * box.size.y)
 	var width := dfloor.width
-	if dfloor.get_script() == DungeonFloor and dfloor.terrain.size() == width * dfloor.height:
+	if dfloor.get_script() == WorldMap and dfloor.terrain.size() == width * dfloor.height:
 		var terrain := dfloor.terrain
 		var i := 0
 		for y in range(box.position.y, box.end.y):
 			var row := y * width
 			for x in range(box.position.x, box.end.x):
-				blocking[i] = 0 if terrain[row + x] == DungeonFloor.TERRAIN_FLOOR else 1
+				blocking[i] = 0 if terrain[row + x] == WorldMap.TERRAIN_FLOOR else 1
 				i += 1
 		for e: Entity in dfloor.occupancy.entities():
 			if e.sight_blocking() and box.has_point(e.cell):
@@ -133,7 +133,7 @@ static func _clear(blocking: PackedByteArray, box: Rect2i, from_x: int, from_y: 
 # so the candidates are the cells of the disc's box grown by one (clipped to the floor). The walls are collected first
 # and marked afterwards: every test reads the line-of-sight result alone, so the scan order never matters and a
 # revealed wall never reveals another.
-static func _reveal_bordering_walls(dfloor: DungeonFloor, box: Rect2i, mask: PackedByteArray,
+static func _reveal_bordering_walls(dfloor: WorldMap, box: Rect2i, mask: PackedByteArray,
 		blocks: Callable) -> void:
 	var width := dfloor.width
 	var grown := box.grow(1).intersection(Rect2i(0, 0, width, dfloor.height))
@@ -152,7 +152,7 @@ static func _reveal_bordering_walls(dfloor: DungeonFloor, box: Rect2i, mask: Pac
 # True when [param cell] borders an open-sight cell: a neighbour visible in [param mask] (the line-of-sight pass) that
 # does not block sight, orthogonal, or diagonal with both side cells shown (see [method _side_shown]). A visible
 # neighbour lies in the disc, so [param blocks] (the box cache) covers it; a side cell is asked only its terrain.
-static func _borders_open_sight(dfloor: DungeonFloor, cell: Vector2i, mask: PackedByteArray,
+static func _borders_open_sight(dfloor: WorldMap, cell: Vector2i, mask: PackedByteArray,
 		blocks: Callable) -> bool:
 	var width := dfloor.width
 	for d: Vector2i in Dir8.ALL8:
@@ -171,5 +171,5 @@ static func _borders_open_sight(dfloor: DungeonFloor, cell: Vector2i, mask: Pack
 # True when the side cell [param side] of a diagonal contact does not hide the wall behind it: a terrain wall (the
 # contact is a room's corner) or a cell line of sight made visible. An unseen open cell hides it. [param side] is
 # always in bounds: its coordinates come from two in-bounds cells.
-static func _side_shown(dfloor: DungeonFloor, side: Vector2i, mask: PackedByteArray) -> bool:
+static func _side_shown(dfloor: WorldMap, side: Vector2i, mask: PackedByteArray) -> bool:
 	return mask[side.y * dfloor.width + side.x] != 0 or dfloor.terrain_blocks_sight(side)

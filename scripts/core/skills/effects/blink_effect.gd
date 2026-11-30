@@ -40,7 +40,7 @@ func check(ctx: EffectContext) -> String:
 ## Proposed addition: where [param mover] lands when it blinks to [param aim] on [param dfloor]: the free neighbour
 ## of the aim (Dir8.ALL8 order, the mover's own cell excluded) nearest to the mover, the first one winning ties;
 ## [constant NO_LANDING] when none is free.
-static func landing_cell(dfloor: DungeonFloor, mover: Entity, aim: Vector2i) -> Vector2i:
+static func landing_cell(dfloor: WorldMap, mover: Entity, aim: Vector2i) -> Vector2i:
 	var best := NO_LANDING
 	var best_distance := 1 << 30
 	for offset: Vector2i in Dir8.ALL8:

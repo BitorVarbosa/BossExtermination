@@ -12,6 +12,10 @@ extends Node
 ## nothing, a template wired into the wrong role (the run config's stairs, exit, hoard and pile, a table's
 ## chest), a text with a character the UI fonts cannot draw (UI_DESIGN 9.5) or an id spelt with DD's "armour" (BE
 ## phase A4, GDD §18.4) is reported with push_error and kept in [method errors].
+##
+## BE phase B0 (GDD §18.9): BE's content rules are plug-ins, one ContentChecks subclass per module of phase B
+## (scripts/game/checks/checks_<module>.gd), called for every resource and once over the loaded index. This file is
+## frozen for phase B (docs/build/CONTRACTS.md); the modules change only their own check scripts.
 
 ## Proposed: path of the root content resource (ARCHITECTURE §4.8).
 const CONFIG_PATH := "res://data/config/game_config.tres"
@@ -54,6 +58,11 @@ var _resources: Array[Resource] = []
 var _errors: PackedStringArray = []
 # The problems found by the check() in progress.
 var _found: PackedStringArray = []
+# BE phase B0 (GDD §18.9): the modules' content validators, one per module of phase B, called for every resource
+# (ContentChecks.check) and once over the loaded index (ContentChecks.check_content). This file is frozen for phase B:
+# the modules write their rules in their own scripts/game/checks/checks_<module>.gd.
+var _module_checks: Array[ContentChecks] = [ChecksHeroes.new(), ChecksCreatures.new(), ChecksWorld.new(),
+		ChecksPois.new(), ChecksBosses.new()]
 
 
 ## Proposed: (re)loads [constant CONFIG_PATH] and every definition under [constant DATA_ROOT], rebuilds the id
@@ -91,6 +100,10 @@ func load_from(data_root: String, config_path: String) -> bool:
 	for res: Resource in _resources:
 		for problem: String in check(res):
 			_error(res.resource_path, problem)
+	# BE phase B0: the modules' content-wide rules, after every resource passed its own.
+	for module_checks: ContentChecks in _module_checks:
+		for problem: String in module_checks.check_content(self):
+			_error(module_checks.module_name(), problem)
 	return _errors.is_empty()
 
 
@@ -124,6 +137,31 @@ func body(id: StringName) -> BodyDef:
 ## The dungeon run configuration with this id (a RunSelection's config_id), or null.
 func run_config(id: StringName) -> DungeonRunConfig:
 	return get_def(id) as DungeonRunConfig
+
+
+## BE phase B0: the character with this id ([code]&"character.warden"[/code]), or null.
+func character(id: StringName) -> CharacterDef:
+	return get_def(id) as CharacterDef
+
+
+## BE phase B0: the hunt boss with this id ([code]&"boss.morvath"[/code]), or null.
+func hunt_boss(id: StringName) -> BossDef:
+	return get_def(id) as BossDef
+
+
+## BE phase B0: the world configuration with this id ([code]&"world.standard"[/code]), or null.
+func world_config(id: StringName) -> WorldConfig:
+	return get_def(id) as WorldConfig
+
+
+## BE phase B0: the quest with this id ([code]&"quest.thin_owlbears"[/code]), or null.
+func quest(id: StringName) -> QuestDef:
+	return get_def(id) as QuestDef
+
+
+## BE phase B0: the POI with this id ([code]&"poi.fountain"[/code]), or null.
+func poi(id: StringName) -> PoiDef:
+	return get_def(id) as PoiDef
 
 
 ## Every loaded definition whose class is [param type_name] (its global class name, e.g. [code]&"ItemDef"[/code],
@@ -249,8 +287,8 @@ func _validate(res: Resource) -> void:
 			_problem("the gold ward needs its gold item")
 	elif res is BiomeDef:
 		_check_biome(res as BiomeDef)
-	elif res is StructureDef:
-		_check_structure(res as StructureDef)
+	elif res is SetPieceDef:
+		_check_structure(res as SetPieceDef)
 	elif res is DungeonRunConfig:
 		_check_run_config(res as DungeonRunConfig)
 	elif res is RaceDef:
@@ -285,6 +323,10 @@ func _validate(res: Resource) -> void:
 		_check_champion_name(res as ChampionNameDef)
 	elif res is GameConfig:
 		_check_game_config(res as GameConfig)
+	# BE phase B0 (GDD §18.9): every module's rules for this resource.
+	for module_checks: ContentChecks in _module_checks:
+		for problem: String in module_checks.check(res):
+			_problem(problem)
 
 
 # BE phase A4 (GDD §18.4, §18.11): an id never uses DD's spelling RETIRED_SPELLING, in any case. Every resource
@@ -623,18 +665,18 @@ func _check_spawn_table(table: SpawnTable) -> void:
 	if table.chests_per_floor > 0 and table.chest_template == null:
 		_problem("chests per floor without a chest template")
 	_check_role(table.chest_template, Enums.InteractKind.CHEST, "chest")
-	for entry: StructureEntry in table.structures:
+	for entry: SetPieceEntry in table.structures:
 		if entry == null or entry.structure == null:
 			_problem("a structure entry references nothing")
 	if table.structure_chance_per_room < 0.0 or table.structure_chance_per_room > 1.0:
 		_problem("structure chance outside 0..1")
 
 
-func _check_structure(structure: StructureDef) -> void:
+func _check_structure(structure: SetPieceDef) -> void:
 	if structure.cells.is_empty():
 		_problem("the structure has no cells")
 	var offsets: Array[Vector2i] = []
-	for cell: StructureCell in structure.cells:
+	for cell: SetPieceCell in structure.cells:
 		if cell == null:
 			_problem("a null structure cell")
 		elif offsets.has(cell.offset):

@@ -20,7 +20,7 @@ static func rules_of(run: RunSession) -> ChampionRules:
 ## Spawns [param room]'s champion on its centre of [param dfloor] (CH8, CH9, CH23): its health ×hp_percent, its
 ## damage factor, each power's passive and condition; sets Entity.champion and
 ## ChampionRoom.champion_id. Null without rules, a template or a factory.
-static func make_champion(run: RunSession, dfloor: DungeonFloor, room: ChampionRoom) -> Entity:
+static func make_champion(run: RunSession, dfloor: WorldMap, room: ChampionRoom) -> Entity:
 	var rules := rules_of(run)
 	if rules == null or room == null or room.template == null or run.factory == null:
 		return null

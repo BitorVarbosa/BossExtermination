@@ -1,7 +1,7 @@
 class_name SkillsRealWorld
 extends RefCounted
 ## A run for the skill integration tests (tests/test_skills_integration.gd) made of the real neighbours instead of
-## the skills_* fakes: M5's EntityRegistry, VisualRecorder, EntityFactory and DungeonFloor, M6's DamageService,
+## the skills_* fakes: M5's EntityRegistry, VisualRecorder, EntityFactory and WorldMap, M6's DamageService,
 ## DeathService and Experience (with the StatsComponent, ConditionsComponent and HookRegistry the factory builds), and
 ## the shipped content of DB.config. So a contract change in a neighbour (what the pipeline records, how the factory
 ## flags a summon, how a death leaves a corpse) fails a skill test. The run is assembled field by field on
@@ -14,7 +14,7 @@ var run: RunSession
 ## The shipped content root (DB.config).
 var game: GameConfig
 ## The floor (run.current_floor).
-var dfloor: DungeonFloor
+var dfloor: WorldMap
 
 
 ## A run on [param rows] ("#" wall, anything else floor) whose combat stream is the run seed [param run_seed]'s
@@ -35,7 +35,7 @@ static func create(rows: Array[String] = SkillsWorld.OPEN_ROOM, run_seed: int = 
 	session.deaths = DeathService.new(session)
 	session.experience = Experience.new(session)
 	session.factory = EntityFactory.new(session)
-	session.current_floor = DungeonFloor.from_text(rows)
+	session.current_floor = WorldMap.from_text(rows)
 	world.run = session
 	world.dfloor = session.current_floor
 	return world

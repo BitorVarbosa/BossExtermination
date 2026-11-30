@@ -1,7 +1,7 @@
 class_name EntitiesWorldRun
 extends RunSession
 ## A RunSession wired for the entities_world tests (M5) against the real neighbours: the real EntityRegistry,
-## VisualRecorder, EntityFactory and Scheduler (through the TurnSystem) on a DungeonFloor drawn as text, the shipped
+## VisualRecorder, EntityFactory and Scheduler (through the TurnSystem) on a WorldMap drawn as text, the shipped
 ## content of DB.config, the real Experience (M6) over a fresh level-1 PlayerProfile, the real RunTracker (M10: what
 ## the run summary lists as found) and the real Inventory (M8) as the hero's bag. Only the descend command
 ## is overridden, so the tests pin the RunSession contract InteractAction and DescendAction rely on (ARCHITECTURE
@@ -12,7 +12,7 @@ extends RunSession
 var fake_descend_allowed: bool = true
 
 
-## A run on the floor drawn by [param rows] ("#" walls, anything else floor; DungeonFloor.from_text), with the shipped
+## A run on the floor drawn by [param rows] ("#" walls, anything else floor; WorldMap.from_text), with the shipped
 ## GameConfig and its default run config (for the pile template). Experience has multiplier 1 (no selection).
 static func make(rows: Array[String]) -> EntitiesWorldRun:
 	var fake := EntitiesWorldRun.new()
@@ -24,7 +24,7 @@ static func make(rows: Array[String]) -> EntitiesWorldRun:
 	fake.recorder = VisualRecorder.new()
 	fake.factory = EntityFactory.new(fake)
 	fake.turns = TurnSystem.new(fake)
-	fake.current_floor = DungeonFloor.from_text(rows)
+	fake.current_floor = WorldMap.from_text(rows)
 	fake.experience = Experience.new(fake)
 	fake.tracker = RunTracker.new()
 	return fake

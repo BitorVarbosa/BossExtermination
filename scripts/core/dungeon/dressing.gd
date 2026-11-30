@@ -44,7 +44,7 @@ const NO_CELL := Vector2i(-1, -1)
 # The state of one room's dressing.
 class _Room extends RefCounted:
 	var run: RunSession
-	var dfloor: DungeonFloor
+	var dfloor: WorldMap
 	var room: Rect2i
 	var biome: BiomeDef
 	var rng: SeededRng
@@ -57,7 +57,7 @@ class _Room extends RefCounted:
 
 ## Places the decorations of [param dfloor] through run.factory, drawing on [param rng] (dressing:<f>); returns them in
 ## placement order.
-static func place(run: RunSession, dfloor: DungeonFloor, rng: SeededRng) -> Array[Entity]:
+static func place(run: RunSession, dfloor: WorldMap, rng: SeededRng) -> Array[Entity]:
 	var out: Array[Entity] = []
 	if run == null or run.factory == null or dfloor == null or rng == null:
 		return out
@@ -94,7 +94,7 @@ static func count_for(room: Rect2i, biome: BiomeDef, rng: SeededRng) -> int:
 
 
 ## The cells of [param room] a decoration may take now, in row order ([method placeable]).
-static func placement_cells(dfloor: DungeonFloor, room: Rect2i) -> Array[Vector2i]:
+static func placement_cells(dfloor: WorldMap, room: Rect2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for y in range(room.position.y, room.end.y):
 		for x in range(room.position.x, room.end.x):
@@ -106,7 +106,7 @@ static func placement_cells(dfloor: DungeonFloor, room: Rect2i) -> Array[Vector2
 
 ## True when a decoration may stand on [param c] (the class description's placement cell; the room's connectivity is
 ## [method keeps_room_open]'s).
-static func placeable(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func placeable(dfloor: WorldMap, c: Vector2i) -> bool:
 	if not dfloor.is_walkable(c) or Spawner.is_reserved(dfloor, c) or not dfloor.occupancy.at(c).is_empty():
 		return false
 	var index := dfloor.room_at(c)
@@ -123,7 +123,7 @@ static func placeable(dfloor: DungeonFloor, c: Vector2i) -> bool:
 
 ## True when [param c], a cell of [param room], is a doorway (FR4): orthogonally beside a walkable cell outside the
 ## room's rectangle.
-static func is_doorway(dfloor: DungeonFloor, room: Rect2i, c: Vector2i) -> bool:
+static func is_doorway(dfloor: WorldMap, room: Rect2i, c: Vector2i) -> bool:
 	for d: Vector2i in Dir8.CARDINAL4:
 		var n := c + d
 		if not room.has_point(n) and dfloor.is_walkable(n):
@@ -133,8 +133,8 @@ static func is_doorway(dfloor: DungeonFloor, room: Rect2i, c: Vector2i) -> bool:
 
 ## True when a fixed blocker on [param c] would leave the open cells of [param room] and its one-cell ring as connected
 ## as they are now (FR4): no part of them is cut from another. Open: walkable and free of fixed blockers (living
-## creatures do not block); moves are 8-way without cutting wall corners (DungeonFloor.corner_ok).
-static func keeps_room_open(dfloor: DungeonFloor, room: Rect2i, c: Vector2i) -> bool:
+## creatures do not block); moves are 8-way without cutting wall corners (WorldMap.corner_ok).
+static func keeps_room_open(dfloor: WorldMap, room: Rect2i, c: Vector2i) -> bool:
 	return _open_parts(dfloor, room, c) <= _open_parts(dfloor, room, NO_CELL)
 
 
@@ -257,7 +257,7 @@ static func _spawn(job: _Room, template: EntityTemplate, cell: Vector2i) -> void
 
 # The connected parts of the open cells of [param room] grown by one cell (in bounds), [param closed] counted as
 # blocked (NO_CELL: none): open = [method _open]; 8-way moves without cutting wall corners.
-static func _open_parts(dfloor: DungeonFloor, room: Rect2i, closed: Vector2i) -> int:
+static func _open_parts(dfloor: WorldMap, room: Rect2i, closed: Vector2i) -> int:
 	var area := room.grow(1)
 	var seen := {}
 	var parts := 0
@@ -286,7 +286,7 @@ static func _open_parts(dfloor: DungeonFloor, room: Rect2i, closed: Vector2i) ->
 # Open for the room's connectivity (FR4): walkable, not [param closed], and holding no blocker or one that moves. A
 # creature that never moves (a plant) is a wall here, so no path depends on killing it; placeable keeps its
 # neighbours clear, so it stays reachable.
-static func _open(dfloor: DungeonFloor, c: Vector2i, closed: Vector2i) -> bool:
+static func _open(dfloor: WorldMap, c: Vector2i, closed: Vector2i) -> bool:
 	if c == closed or not dfloor.is_walkable(c):
 		return false
 	var blocker := dfloor.occupancy.blocker_at(c)

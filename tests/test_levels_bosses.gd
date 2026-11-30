@@ -36,7 +36,7 @@ func _daily(day_seed: int, game: GameConfig = null) -> RunFixture:
 
 
 # Builds floor index 8 (floor 9) of [param run] apart from its current floor.
-func _floor_nine(run: RunSession) -> DungeonFloor:
+func _floor_nine(run: RunSession) -> WorldMap:
 	var dfloor := FloorBuilder.build(run, 8)
 	assert_not_null(dfloor, "floor 9 builds")
 	return dfloor
@@ -50,14 +50,14 @@ func _descend_to_nine(run: RunSession) -> void:
 
 
 # The boss of [param dfloor] (registered in [param run]).
-func _boss(run: RunSession, dfloor: DungeonFloor) -> Entity:
+func _boss(run: RunSession, dfloor: WorldMap) -> Entity:
 	if dfloor == null or dfloor.boss == null:
 		return null
 	return run.registry.get_entity(dfloor.boss.boss_id)
 
 
 # The hostile combatants of [param dfloor] (no summons).
-static func _monsters(dfloor: DungeonFloor) -> Array[Entity]:
+static func _monsters(dfloor: WorldMap) -> Array[Entity]:
 	var out: Array[Entity] = []
 	for e: Entity in dfloor.occupancy.entities():
 		if e != null and e.stats != null and e.faction == Enums.Faction.MONSTER and not e.is_summon:
@@ -136,12 +136,12 @@ func test_the_boss_pool_is_the_elites_of_its_band() -> void:
 
 
 func test_the_largest_room_is_never_the_entrance_and_ties_go_to_the_lower_index() -> void:
-	var dfloor := DungeonFloor.new(8, 40, 40)
+	var dfloor := WorldMap.new(8, 40, 40)
 	dfloor.rooms.assign([Rect2i(1, 1, 10, 10), Rect2i(15, 1, 6, 5), Rect2i(25, 1, 5, 6), Rect2i(15, 15, 4, 4)])
 	assert_eq(Bosses.largest_room(dfloor), 1, "room 0 is larger but the entrance; 30 cells tie, the lower index")
 	dfloor.rooms.append(Rect2i(25, 20, 7, 5))
 	assert_eq(Bosses.largest_room(dfloor), 4, "35 cells")
-	var lone := DungeonFloor.new(8, 20, 20)
+	var lone := WorldMap.new(8, 20, 20)
 	lone.rooms.assign([Rect2i(1, 1, 10, 10)])
 	assert_eq(Bosses.largest_room(lone), -1, "no room but the entrance")
 	assert_null(Bosses.open_room(lone, 50))
@@ -553,7 +553,7 @@ func test_the_leave_xp_of_floor_nine_reads_its_band() -> void:
 # --- helpers -------------------------------------------------------------------------------------------------------
 
 
-func _boss_print(dfloor: DungeonFloor) -> String:
+func _boss_print(dfloor: WorldMap) -> String:
 	var room := dfloor.boss
 	if room == null:
 		return ""
@@ -566,7 +566,7 @@ func _boss_print(dfloor: DungeonFloor) -> String:
 	return " ".join(parts)
 
 
-func _with_template(dfloor: DungeonFloor, template: EntityTemplate) -> Array[Entity]:
+func _with_template(dfloor: WorldMap, template: EntityTemplate) -> Array[Entity]:
 	var out: Array[Entity] = []
 	for e: Entity in dfloor.occupancy.entities():
 		if e.template == template:

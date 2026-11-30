@@ -39,8 +39,8 @@ func _profile_at(level: int) -> PlayerProfile:
 
 
 # Builds floors 1 .. the run's last (floor 0 is the started run's) and returns every floor, floor 0 first.
-func _all_floors(run: RunSession) -> Array[DungeonFloor]:
-	var floors: Array[DungeonFloor] = [run.current_floor]
+func _all_floors(run: RunSession) -> Array[WorldMap]:
+	var floors: Array[WorldMap] = [run.current_floor]
 	for f in range(1, run.floor_count()):
 		var dfloor := FloorBuilder.build(run, f)
 		assert_not_null(dfloor, "floor %d builds" % (f + 1))
@@ -50,7 +50,7 @@ func _all_floors(run: RunSession) -> Array[DungeonFloor]:
 
 
 # The hostile combatants the floor's build spawned (no summons, no props).
-static func _monsters(dfloor: DungeonFloor) -> Array[Entity]:
+static func _monsters(dfloor: WorldMap) -> Array[Entity]:
 	var out: Array[Entity] = []
 	for e: Entity in dfloor.occupancy.entities():
 		if e != null and e.stats != null and e.faction == Enums.Faction.MONSTER and not e.is_summon:
@@ -124,7 +124,7 @@ func test_every_spawn_takes_a_level_in_its_band_and_its_range_and_the_guardian_t
 	for day: int in [WEEKDAY, SATURDAY]:
 		_daily(day)
 		var floors := _all_floors(_fx.run)
-		for dfloor: DungeonFloor in floors:
+		for dfloor: WorldMap in floors:
 			var band := _fx.run.band(dfloor.index)
 			var monsters := _monsters(dfloor)
 			assert_true(not monsters.is_empty(), "floor %d of %d has enemies" % [dfloor.index + 1, day])
@@ -181,7 +181,7 @@ func test_each_floor_draws_its_own_biome_among_those_covering_its_band() -> void
 	for day: int in [WEEKDAY, SATURDAY, SUNDAY]:
 		_daily(day)
 		var floors := _all_floors(_fx.run)
-		for dfloor: DungeonFloor in floors:
+		for dfloor: WorldMap in floors:
 			var biome := dfloor.biomes[0]
 			assert_not_null(biome)
 			if dfloor.boss != null:

@@ -63,7 +63,7 @@ static func far_to_near(origin: Vector2i, targets: Array[Entity]) -> Array[Entit
 	return result
 
 
-func _push(ctx: EffectContext, dfloor: DungeonFloor, caster: Entity, victim: Entity) -> void:
+func _push(ctx: EffectContext, dfloor: WorldMap, caster: Entity, victim: Entity) -> void:
 	if not victim.is_combatant() or not victim.pushable:
 		return
 	var direction := Dir8.sign_dir(victim.cell - caster.cell)

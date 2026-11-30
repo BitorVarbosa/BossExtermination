@@ -1,7 +1,7 @@
 class_name EmptyCellPredicate
 extends TargetPredicate
 ## Accepts cells free for standing under the one free-cell rule (walkable terrain, no blocking entity:
-## [method DungeonFloor.is_free]; DECISIONS G17, fixing skills spec S-54), for placement skills: a corpse, a pile, the
+## [method WorldMap.is_free]; DECISIONS G17, fixing skills spec S-54), for placement skills: a corpse, a pile, the
 ## stairs or the exit door leave a cell free, the caster's own cell is not. It accepts no entity.
 
 

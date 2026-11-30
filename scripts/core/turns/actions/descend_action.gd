@@ -38,7 +38,7 @@ func ends_round() -> bool:
 
 ## Proposed: true when [param actor] stands on the stairs of [param dfloor]: a living stairs entity on its cell, or
 ## the floor's stairs cell when it has one.
-static func on_stairs(dfloor: DungeonFloor, actor: Entity) -> bool:
+static func on_stairs(dfloor: WorldMap, actor: Entity) -> bool:
 	if dfloor == null or actor == null:
 		return false
 	var feature := dfloor.occupancy.feature_at(actor.cell)

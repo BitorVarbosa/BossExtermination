@@ -54,8 +54,8 @@ func _champion_run(template_id: StringName = &"enemy.goblin", power_ids: Array[S
 	var dfloor := _fx.run.current_floor
 	for y in range(room.interior.position.y, room.interior.end.y):
 		for x in range(room.interior.position.x, room.interior.end.x):
-			dfloor.set_terrain(Vector2i(x, y), DungeonFloor.TERRAIN_FLOOR)
-	dfloor.set_terrain(DOOR, DungeonFloor.TERRAIN_FLOOR)
+			dfloor.set_terrain(Vector2i(x, y), WorldMap.TERRAIN_FLOOR)
+	dfloor.set_terrain(DOOR, WorldMap.TERRAIN_FLOOR)
 	var champion := Champions.make_champion(_fx.run, dfloor, room)
 	if champion != null and champion.brain != null:
 		champion.brain.alert_to(_fx.run.player.cell)

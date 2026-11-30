@@ -1,16 +1,25 @@
-class_name DungeonFloor
+class_name WorldMap
 extends RefCounted
-## One generated floor: static terrain, biomes, rooms and landmarks, the entities standing on it (occupancy) and the
-## player's memory and field of view (ARCHITECTURE §5.2). Every movement, sight and placement rule asks it, so the
-## free-cell rule (DECISIONS G17) and the no-corner-cutting rule (G13) are written once, here, replacing Unity's two
-## competing "free cell" notions (README D9) and its corner-cutting diagonals (A13). FloorBuilder builds it; its
-## terrain never changes afterwards (BE phase A2 removed DD's one exception, a champion room carved when its door
-## opened). Arrays are row-major: index = y * width + x (y-down, DECISIONS T2).
+## The map of a run: static terrain, biomes (and BE's regions), the entities standing on it (occupancy) and the
+## player's memory and field of view (ARCHITECTURE §5.2; GDD §18.3). Every movement, sight and placement rule asks it,
+## so the free-cell rule (DECISIONS G17) and the no-corner-cutting rule (G13) are written once, here, replacing Unity's
+## two competing "free cell" notions (README D9) and its corner-cutting diagonals (A13). Its terrain never changes
+## once played (BE phase A2 removed DD's one exception, a champion room carved when its door opened). Arrays are
+## row-major: index = y * width + x (y-down, DECISIONS T2).
+##
+## BE phase B0 moved DD's DungeonFloor here as WorldMap (GDD §18.4). DD's FloorBuilder still builds it as one floor of
+## the dungeon run until B7 retires that run; BE's WorldBuilder (B4) builds the island into the same class: the five
+## terrain ids of Enums.Terrain (DD's wall and floor bytes are its ROCK and GROUND), the per-cell region and biome
+## indexes, the regions and the 13 × 13 view box of GDD §18.8. B4 owns this file from then on.
 
-## Proposed: the terrain byte of a wall cell.
-const TERRAIN_WALL := 0
-## Proposed: the terrain byte of a floor cell.
-const TERRAIN_FLOOR := 1
+## Proposed: the terrain byte of a wall cell (BE: Enums.Terrain.ROCK).
+const TERRAIN_WALL := Enums.Terrain.ROCK
+## Proposed: the terrain byte of a floor cell (BE: Enums.Terrain.GROUND).
+const TERRAIN_FLOOR := Enums.Terrain.GROUND
+## BE phase B0 (GDD §10.3): the region index of a cell outside every region (the sea, and every cell of DD's floors).
+const NO_REGION := 255
+## BE phase B0 (GDD §4.10, §18.8): the hero's field-of-view radius; the view box is (2 × radius + 1) cells square.
+const VIEW_RADIUS := 6
 
 ## Floor number, 0-based.
 var index: int = 0
@@ -57,9 +66,20 @@ var tile_overrides: Dictionary[Vector2i, Texture2D] = {}
 ## (Spawner.quality_stream) and shared in order by every gear drop rolled for the floor (its chests, the boss's
 ## hoard, the encounter, the champion's hoard). Run state: never saved.
 var quality_rng: SeededRng = null
+## BE phase B0 (GDD §10.3): the region of each cell, an index into [member regions], or [constant NO_REGION] (the sea;
+## every cell of DD's floors). The WorldBuilder's regions step writes it; the lair and structure patches relabel it.
+var region_index: PackedByteArray = PackedByteArray()
+## BE phase B0 (GDD §10.3): the island's regions in id order (R0 "The Heartland" first); empty on DD's floors.
+var regions: Array[WorldRegion] = []
+## BE phase B0 (GDD §10.1): the campfire's cell, the island's center (48, 48 on Standard).
+var center: Vector2i = Vector2i.ZERO
+## BE phase B0 (GDD §18.8): the cells the last [method apply_view_box] covered (the hero's 13 × 13 field-of-view
+## box); an empty rect before the first one.
+var view_box: Rect2i = Rect2i()
 
 
 ## Proposed: a [param w] x [param h] floor number [param idx]: all walls, biome index 0, nothing explored or visible.
+## BE phase B0: every cell outside every region ([constant NO_REGION]).
 func _init(idx: int = 0, w: int = 0, h: int = 0) -> void:
 	index = idx
 	width = maxi(w, 0)
@@ -73,17 +93,19 @@ func _init(idx: int = 0, w: int = 0, h: int = 0) -> void:
 	explored.fill(0)
 	visible.resize(cell_count)
 	visible.fill(0)
+	region_index.resize(cell_count)
+	region_index.fill(NO_REGION)
 
 
 ## Proposed: a floor drawn as text, one String per row (row 0 is the top, DECISIONS T2): "#" is a wall, every other
 ## character is floor. The width is the longest row; shorter rows end in walls. Tests, tools and fixtures use it;
 ## the generator builds floors from a RawMap instead. (Not named from_rows: a test helper subclass already uses that
 ## name with another signature.)
-static func from_text(rows: Array[String], idx: int = 0) -> DungeonFloor:
+static func from_text(rows: Array[String], idx: int = 0) -> WorldMap:
 	var w := 0
 	for row: String in rows:
 		w = maxi(w, row.length())
-	var dfloor := DungeonFloor.new(idx, w, rows.size())
+	var dfloor := WorldMap.new(idx, w, rows.size())
 	for y in rows.size():
 		var row := rows[y]
 		for x in row.length():
@@ -113,23 +135,34 @@ func cell_at(cell_idx: int) -> Vector2i:
 	return Vector2i(cell_idx % width, cell_idx / width)
 
 
-## Proposed: sets the terrain byte of [param c] ([constant TERRAIN_WALL] or [constant TERRAIN_FLOOR]); ignored out of
-## bounds. Only the floor's builder (and fixtures) may call it: terrain is immutable once the floor is played.
+## Proposed: sets the terrain byte of [param c] (an Enums.Terrain value: DD's [constant TERRAIN_WALL] is ROCK, its
+## [constant TERRAIN_FLOOR] GROUND); ignored out of bounds. Only the builder (and fixtures) may call it: terrain is
+## immutable once the map is played.
 func set_terrain(c: Vector2i, code: int) -> void:
 	var i := cell_index(c)
 	if i >= 0 and i < terrain.size():
 		terrain[i] = code
 
 
-## True when [param c] is in bounds and floor terrain (entities are ignored).
+## BE phase B0 (GDD §10.5): the terrain id (Enums.Terrain) of [param c]; ROCK out of bounds.
+func terrain_at(c: Vector2i) -> int:
+	var i := cell_index(c)
+	if i < 0 or i >= terrain.size():
+		return Enums.Terrain.ROCK
+	return terrain[i]
+
+
+## True when [param c] is in bounds and GROUND, the only walkable terrain (entities are ignored).
 func is_walkable(c: Vector2i) -> bool:
 	var i := cell_index(c)
 	return i >= 0 and i < terrain.size() and terrain[i] == TERRAIN_FLOOR
 
 
-## True when the terrain of [param c] blocks sight: walls, and every out-of-bounds cell.
+## True when the terrain of [param c] blocks sight: ROCK and TREE (DD's walls are ROCK), and every out-of-bounds
+## cell. BE phase B0 (GDD §10.5): BUSH and WATER never block sight.
 func terrain_blocks_sight(c: Vector2i) -> bool:
-	return not is_walkable(c)
+	var t := terrain_at(c)
+	return t == Enums.Terrain.ROCK or t == Enums.Terrain.TREE
 
 
 ## True when [param c] blocks sight: its terrain, or a living sight-blocking entity on it (pillars, the Cyclops). A
@@ -232,3 +265,88 @@ func apply_view(mask: PackedByteArray) -> void:
 	for e: Entity in occupancy.entities():
 		if not e.seen and is_visible(e.cell) and not e.lurking:
 			e.seen = true
+
+
+# --- BE phase B0: regions, biomes and the view box (GDD §10.3, §18.6, §18.8). B4 owns them from here on. -----------
+
+## BE phase B0 (GDD §10.1): true when [param c] is land: inside the grid and in a region (the sea and DD's floors have
+## no region).
+func is_land(c: Vector2i) -> bool:
+	return region_index_at(c) != NO_REGION
+
+
+## BE phase B0 (GDD §10.3): the index of [param c]'s region in [member regions], or [constant NO_REGION] for the sea,
+## an out-of-bounds cell or any cell of a DD floor.
+func region_index_at(c: Vector2i) -> int:
+	var i := cell_index(c)
+	if i < 0 or i >= region_index.size():
+		return NO_REGION
+	return region_index[i]
+
+
+## BE phase B0 (GDD §10.3): the region of [param c], or null outside every region.
+func region_of(c: Vector2i) -> WorldRegion:
+	var r := region_index_at(c)
+	if r < 0 or r >= regions.size():
+		return null
+	return regions[r]
+
+
+## BE phase B0 (GDD §10.2): the ring of [param c] (0 = R0 the Heartland), or -1 outside every region. A lair or
+## structure patch keeps the ring of the region its cells were relabelled to.
+func ring_of(c: Vector2i) -> int:
+	var region := region_of(c)
+	return region.ring if region != null else -1
+
+
+## BE phase B0 (GDD §10.3): the index of [param c]'s biome in [member biomes], or -1 out of bounds.
+func biome_index_at(c: Vector2i) -> int:
+	var i := cell_index(c)
+	if i < 0 or i >= biome_index.size():
+		return -1
+	return biome_index[i]
+
+
+## BE phase B0 (GDD §10.3, §18.6): the biome of [param c] (a structure patch's exclusive biome included), or null:
+## [method biome_at] under the name the GDD gives it.
+func biome_of(c: Vector2i) -> BiomeDef:
+	return biome_at(c)
+
+
+## BE phase B0 (GDD §18.8): the hero's field-of-view box around [param origin]: (2 × [param radius] + 1) cells square,
+## clipped to the map. Fov.compute_box (B4) computes sight inside it only.
+func view_box_around(origin: Vector2i, radius: int = VIEW_RADIUS) -> Rect2i:
+	var box := Rect2i(origin - Vector2i(radius, radius), Vector2i(2 * radius + 1, 2 * radius + 1))
+	return box.intersection(Rect2i(0, 0, width, height))
+
+
+## BE phase B0 (GDD §18.3 step 8, §18.8): applies a field of view computed only inside [param box]: [param mask] holds
+## box.size.x × box.size.y bytes in the box's own row-major order (1 = visible). Clears [member visible] in the
+## previous [member view_box], writes the new box, ORs it into [member explored], marks the entities standing on its
+## visible cells as seen (lurkers excepted, as [method apply_view]) and remembers the box. Returns the entities seen
+## for the first time, in occupancy order within row-major cell order, for MapMarkers.note_seen and first-sight lines.
+## A reference implementation written by B0; B4 owns it and may make it cheaper, keeping the contract.
+func apply_view_box(box: Rect2i, mask: PackedByteArray) -> Array[Entity]:
+	var first_seen: Array[Entity] = []
+	if visible.size() != width * height:
+		visible.resize(width * height)
+		visible.fill(0)
+	var old := view_box.intersection(Rect2i(0, 0, width, height))
+	for y in range(old.position.y, old.end.y):
+		for x in range(old.position.x, old.end.x):
+			visible[y * width + x] = 0
+	var clipped := box.intersection(Rect2i(0, 0, width, height))
+	for y in range(clipped.position.y, clipped.end.y):
+		for x in range(clipped.position.x, clipped.end.x):
+			var k := (y - box.position.y) * box.size.x + (x - box.position.x)
+			if k < 0 or k >= mask.size() or mask[k] == 0:
+				continue
+			var i := y * width + x
+			visible[i] = 1
+			explored[i] = 1
+			for e: Entity in occupancy.at(Vector2i(x, y)):
+				if not e.seen and not e.lurking:
+					e.seen = true
+					first_seen.append(e)
+	view_box = clipped
+	return first_seen

@@ -10,8 +10,8 @@ extends RefCounted
 
 
 ## A floor drawn as text, one String per row (row 0 on top, DECISIONS T2): "#" is a wall, any other character floor.
-static func floor_from_rows(rows: Array[String], index: int = 0) -> DungeonFloor:
-	return DungeonFloor.from_text(rows, index)
+static func floor_from_rows(rows: Array[String], index: int = 0) -> WorldMap:
+	return WorldMap.from_text(rows, index)
 
 
 ## The cell of the first [param marker] character in [param rows], or (-1, -1).
@@ -25,7 +25,7 @@ static func find(rows: Array[String], marker: String) -> Vector2i:
 
 ## A RunSession holding only what the AI and the builders read: default GameRules, a registry, a recorder, a turn
 ## system (round 0), a seed service, the real EntityFactory and [param dfloor] as the current floor.
-static func make_run(dfloor: DungeonFloor = null, run_seed: int = 1) -> RunSession:
+static func make_run(dfloor: WorldMap = null, run_seed: int = 1) -> RunSession:
 	var run := RunSession.new()
 	run.game = GameConfig.new()
 	run.game.rules = GameRules.new()
@@ -69,7 +69,7 @@ static func port_config() -> DungeonRunConfig:
 
 ## A [method make_build_run] run with the real combat services too (the combat stream, DamageService, DeathService,
 ## Experience, SkillPoints, RunTracker and a profile), so the actions the brains decide can be executed.
-static func make_real_run(run_seed: int, dfloor: DungeonFloor = null) -> RunSession:
+static func make_real_run(run_seed: int, dfloor: WorldMap = null) -> RunSession:
 	var run := make_build_run(run_seed)
 	run.profile = PlayerProfile.new()
 	run.profile.name = "Tester"

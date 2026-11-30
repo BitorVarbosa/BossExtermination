@@ -361,7 +361,7 @@ func _enemy_use(ref: Dictionary) -> Array:
 			share = holder.weight / total
 		var where: Array = names if not names.is_empty() else [table.resource_path.get_file().get_basename()]
 		return ["biome", where, share]
-	if source is StructureDef:
+	if source is SetPieceDef:
 		return ["guardian", "Structure: %s" % _name_of(source)]
 	if source is EncounterDef:
 		return ["other", "Encounter: %s" % _name_of(source)]

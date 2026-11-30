@@ -205,16 +205,16 @@ static func biome_entry(biome: BiomeDef, weight: float) -> BiomeEntry:
 
 
 ## A weighted structure of a spawn table.
-static func structure_entry(structure: StructureDef, weight: float) -> StructureEntry:
-	var entry := StructureEntry.new()
+static func structure_entry(structure: SetPieceDef, weight: float) -> SetPieceEntry:
+	var entry := SetPieceEntry.new()
 	entry.structure = structure
 	entry.weight = weight
 	return entry
 
 
 ## One cell of a structure.
-static func structure_cell(offset: Vector2i, template: EntityTemplate) -> StructureCell:
-	var cell := StructureCell.new()
+static func structure_cell(offset: Vector2i, template: EntityTemplate) -> SetPieceCell:
+	var cell := SetPieceCell.new()
 	cell.offset = offset
 	cell.template = template
 	return cell

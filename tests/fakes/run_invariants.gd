@@ -106,7 +106,7 @@ static func log_line_problem(text: String) -> String:
 	return ""
 
 
-static func _check_occupancy(run: RunSession, dfloor: DungeonFloor, problems: PackedStringArray, where: String) -> void:
+static func _check_occupancy(run: RunSession, dfloor: WorldMap, problems: PackedStringArray, where: String) -> void:
 	var blockers: Dictionary[Vector2i, int] = {}
 	for e: Entity in dfloor.occupancy.entities():
 		if e.life == Enums.LifeState.REMOVED:
@@ -132,7 +132,7 @@ static func _check_occupancy(run: RunSession, dfloor: DungeonFloor, problems: Pa
 		last_id = e.id
 
 
-static func _check_piles(dfloor: DungeonFloor, problems: PackedStringArray, where: String) -> void:
+static func _check_piles(dfloor: WorldMap, problems: PackedStringArray, where: String) -> void:
 	var piles: Dictionary[Vector2i, int] = {}
 	for e: Entity in dfloor.occupancy.entities():
 		if not e.is_pile():
@@ -168,7 +168,7 @@ static func _check_pools(run: RunSession, problems: PackedStringArray, where: St
 			problems.append("%s: the corpse #%d %s has HP %.3f" % [where, e.id, e.display_name(), hp.current])
 
 
-static func _check_scheduler(run: RunSession, dfloor: DungeonFloor, problems: PackedStringArray,
+static func _check_scheduler(run: RunSession, dfloor: WorldMap, problems: PackedStringArray,
 		where: String) -> void:
 	var takers := 0
 	for e: Entity in run.registry.live():

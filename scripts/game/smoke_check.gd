@@ -574,7 +574,7 @@ static func _frontier_cell(run: RunSession) -> Vector2i:
 	return NO_CELL
 
 
-static func _borders_unexplored(dfloor: DungeonFloor, c: Vector2i) -> bool:
+static func _borders_unexplored(dfloor: WorldMap, c: Vector2i) -> bool:
 	for d: Vector2i in Dir8.ALL8:
 		var n := c + d
 		if dfloor.in_bounds(n) and dfloor.is_walkable(n) and not dfloor.is_explored(n):

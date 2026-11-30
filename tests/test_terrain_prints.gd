@@ -66,6 +66,6 @@ func test_the_weekday_dailies_terrain_holds() -> void:
 
 
 # A floor's terrain alone: its size, its cells, its rooms, the spawn and the exit.
-static func _terrain_text(dfloor: DungeonFloor) -> String:
+static func _terrain_text(dfloor: WorldMap) -> String:
 	return "%dx%d|%s|%s|%s %s" % [dfloor.width, dfloor.height, dfloor.terrain.hex_encode(), var_to_str(dfloor.rooms),
 		dfloor.spawn, dfloor.exit]

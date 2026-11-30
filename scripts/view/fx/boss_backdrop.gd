@@ -63,7 +63,7 @@ func shown_key() -> StringName:
 
 ## The backdrop [param dfloor] calls for: its boss's kind's key, or &"" (no floor, no boss, no backdrop, or a key with
 ## no shader).
-static func key_of(dfloor: DungeonFloor) -> StringName:
+static func key_of(dfloor: WorldMap) -> StringName:
 	if dfloor == null or dfloor.boss == null or dfloor.boss.template == null:
 		return &""
 	var key := dfloor.boss.template.backdrop

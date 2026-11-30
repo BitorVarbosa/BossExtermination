@@ -9,7 +9,7 @@ extends AoeShape
 
 
 ## Every in-bounds cell within [member radius] of [param aim] on [param dfloor], row by row (y, then x).
-func cells(aim: Vector2i, dfloor: DungeonFloor) -> Array[Vector2i]:
+func cells(aim: Vector2i, dfloor: WorldMap) -> Array[Vector2i]:
 	return square(aim, radius, dfloor)
 
 
@@ -23,7 +23,7 @@ func describe() -> String:
 
 ## Proposed addition: the Chebyshev square of [param r] around [param center], row by row (y, then x), clipped to
 ## [param dfloor]'s bounds (no clipping without a floor). The corpse explosion shares it.
-static func square(center: Vector2i, r: int, dfloor: DungeonFloor) -> Array[Vector2i]:
+static func square(center: Vector2i, r: int, dfloor: WorldMap) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if r < 0:
 		return result

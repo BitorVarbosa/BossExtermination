@@ -148,8 +148,8 @@ static func _props(ctx: Ctx) -> void:
 
 # Unity's Structure_GuardedShrine, child order = spawn order (content spec §4.20).
 static func _shrine(ctx: Ctx) -> void:
-	var shrine := StructureDef.new()
-	shrine.id = &"structure.shrine"
+	var shrine := SetPieceDef.new()
+	shrine.id = &"setpiece.shrine"
 	shrine.display_name = "Guarded Shrine"
 	shrine.description = "A chest between two pillars, watched over by an ogre."
 	var chest := ctx.template(&"prop.chest")
@@ -218,7 +218,7 @@ static func _table(ctx: Ctx, key: String, rel_path: String, entries: Array) -> S
 	table.max_enemies = 8
 	table.chest_template = ctx.template(&"prop.chest")
 	table.chests_per_floor = 1
-	table.structures.assign([F.structure_entry(ctx.get_def(&"structure.shrine") as StructureDef, 1.0)])
+	table.structures.assign([F.structure_entry(ctx.get_def(&"setpiece.shrine") as SetPieceDef, 1.0)])
 	table.structure_chance_per_room = STRUCTURE_CHANCE
 	ctx.save_extra(table, key, rel_path)
 	return table

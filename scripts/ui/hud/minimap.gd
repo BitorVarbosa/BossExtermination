@@ -257,7 +257,7 @@ func _shown_cell(e: Entity) -> Vector2i:
 	return e.cell
 
 
-func _floor() -> DungeonFloor:
+func _floor() -> WorldMap:
 	return _ctx.run.current_floor if _ctx != null and _ctx.run != null else null
 
 

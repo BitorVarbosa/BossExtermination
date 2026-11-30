@@ -113,7 +113,7 @@ static func view(run: RunSession, prop: Entity) -> Dictionary:
 
 
 ## Logs the discovery line (EN18) of [param dfloor]'s encounter the first time its prop is seen.
-static func note_seen(run: RunSession, dfloor: DungeonFloor) -> void:
+static func note_seen(run: RunSession, dfloor: WorldMap) -> void:
 	if run == null or dfloor == null or dfloor.encounter == null or dfloor.encounter.discovered:
 		return
 	var encounter := dfloor.encounter

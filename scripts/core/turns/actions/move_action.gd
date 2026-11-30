@@ -37,7 +37,7 @@ func _init(p_to: Vector2i) -> void:
 func validate(run: RunSession, actor: Entity) -> String:
 	if actor == null or not actor.is_alive() or not actor.can_move:
 		return STUCK_REASON
-	var dfloor: DungeonFloor = run.current_floor if run != null else null
+	var dfloor: WorldMap = run.current_floor if run != null else null
 	if dfloor == null:
 		return STUCK_REASON
 	if not Dir8.is_adjacent(actor.cell, to):

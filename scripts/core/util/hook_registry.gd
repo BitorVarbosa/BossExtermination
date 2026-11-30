@@ -40,6 +40,29 @@ const DID_DEAL_DAMAGE := &"did_deal_damage"
 ## Addition (DECISIONS CU24): kind dispatched on a living combatant at its start-of-turn tick, after its conditions
 ## ticked (TurnSystem), with the RunSession as the context (observers only: RegenPassive heals here).
 const TURN_STARTED := &"turn_started"
+## BE phase B0 (GDD §7.2 stage 9, §7.12): kind dispatched on the victim when a hit's final amount (after Armor and
+## resistance) would empty its HP, just before the commit, with the DamageContext. A handler that saves it sets
+## DamageContext.survive_hp (DeathWardPassive: 1; Morvath's Undying: 50 % of Max HP); it must not change HP itself.
+## Bands: MODIFY for wards; the first ward that sets survive_hp wins (later ones see it set and stand down).
+const WILL_TAKE_LETHAL := &"will_take_lethal"
+## BE phase B0 (GDD §7.13; §18.4 "DeathService: drops, quest and on-kill hooks"): kind dispatched on the killer (the
+## lethal request's attacker, when it is alive and not the victim) after the victim's rewards, with the DeathContext
+## (observers only: OnKillPassive's Bloodlust and Trophies).
+const DID_KILL := &"did_kill"
+## BE phase B0 (GDD §7.13): run-wide kind (RunSession.hooks) dispatched when a combatant dies, before its rewards, with
+## the DeathContext. MODIFY handlers set what the death pays (DeathContext.xp, pays_reward, dd_drop): the XP rules
+## of summons (×0.5), director spawns (×0.5) and Illuminated creatures (×1.5).
+const ENTITY_DYING := &"entity_dying"
+## BE phase B0 (GDD §7.13, §12.2, §13.3): run-wide kind dispatched after a death's rewards (XP, DD's drop), before the
+## body leaves, with the DeathContext; the victim is still registered on its cell. OBSERVE handlers: drops (B2's
+## DropTable roll), quest kill credit (B5), the boss win and its crumbling summons (B6; DeathContext.run_end), the
+## structure count and Lair Intel (B6).
+const ENTITY_DIED := &"entity_died"
+## BE phase B0 (GDD §7.2 stage 11, §11.1; §18.5 "DamageService._alert_victim → alert_to"): run-wide kind dispatched
+## after the hero's hit or dodged cast alerted its victim (a cancelled hit alerts nobody), with an AlertContext.
+## OBSERVE handlers: group alerts and provocation (B3), structure guardians answering a hit on their structure (B6).
+## The victim may have no brain (a structure).
+const VICTIM_ALERTED := &"victim_alerted"
 
 
 # One registered handler.

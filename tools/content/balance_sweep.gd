@@ -357,7 +357,7 @@ static func _date(days: int) -> String:
 
 
 # The default biome's name of [param dfloor] ("" without one).
-static func _biome_name(dfloor: DungeonFloor) -> String:
+static func _biome_name(dfloor: WorldMap) -> String:
 	if dfloor.biomes.is_empty() or dfloor.biomes[0] == null:
 		return ""
 	var biome: BiomeDef = dfloor.biomes[0]

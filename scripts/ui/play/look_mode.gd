@@ -340,7 +340,7 @@ func _take_from_pointer() -> void:
 	_pointer_origin = get_viewport().get_mouse_position() if is_inside_tree() else Vector2(INF, INF)
 
 
-func _floor() -> DungeonFloor:
+func _floor() -> WorldMap:
 	return _ctx.run.current_floor if _ctx != null and _ctx.run != null else null
 
 

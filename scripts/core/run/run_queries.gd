@@ -618,7 +618,7 @@ func encounter_near() -> Entity:
 
 # --- private -------------------------------------------------------------------------------------------------------
 
-func _floor() -> DungeonFloor:
+func _floor() -> WorldMap:
 	return _run.current_floor if _run != null else null
 
 
@@ -635,7 +635,7 @@ func _entity(entity_id: int) -> Entity:
 
 
 # The first living combatant on [param cell] hostile to [param hero] (G16: a bump attacks only hostiles).
-static func _hostile_at(dfloor: DungeonFloor, hero: Entity, cell: Vector2i) -> Entity:
+static func _hostile_at(dfloor: WorldMap, hero: Entity, cell: Vector2i) -> Entity:
 	for e: Entity in dfloor.occupancy.at(cell):
 		if e.is_combatant() and hero.is_hostile_to(e):
 			return e
@@ -644,7 +644,7 @@ static func _hostile_at(dfloor: DungeonFloor, hero: Entity, cell: Vector2i) -> E
 
 # The first living chest on [param cell]: what a bump opens (the stairs and the exit door are stepped
 # onto instead).
-static func _bump_interactable_at(dfloor: DungeonFloor, cell: Vector2i) -> Entity:
+static func _bump_interactable_at(dfloor: WorldMap, cell: Vector2i) -> Entity:
 	for e: Entity in dfloor.occupancy.at(cell):
 		if e.is_alive() and e.interact == Enums.InteractKind.CHEST:
 			return e
@@ -652,7 +652,7 @@ static func _bump_interactable_at(dfloor: DungeonFloor, cell: Vector2i) -> Entit
 
 
 # The travel blocker rule of travel_path: unexplored, or a blocker the player knows about.
-static func _travel_blocked(dfloor: DungeonFloor, hero: Entity, c: Vector2i) -> bool:
+static func _travel_blocked(dfloor: WorldMap, hero: Entity, c: Vector2i) -> bool:
 	if not dfloor.is_explored(c):
 		return true
 	var now := dfloor.is_visible(c)

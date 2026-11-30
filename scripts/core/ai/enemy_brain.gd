@@ -19,7 +19,7 @@ extends RefCounted
 ## blink) only while it perceives the player. These popups and lines are the only events the brain records; its
 ## actions record the rest.
 ##
-## Every move primitive obeys the free-cell and corner rules of DungeonFloor.can_step (G13, G17) and gives no move
+## Every move primitive obeys the free-cell and corner rules of WorldMap.can_step (G13, G17) and gives no move
 ## for an entity that cannot walk ([member Entity.can_move] false: MoveAction refuses it), and every cast check goes
 ## through CastValidator (G18), so a decision built from these primitives validates.
 ##
@@ -63,7 +63,7 @@ var self_entity: Entity
 ## The entity it aims at, refreshed at the start of [method decide] (and by [method refresh]): the run's player.
 var player: Entity
 ## The floor it stands on, refreshed at the start of [method decide] (and by [method refresh]).
-var current_floor: DungeonFloor
+var current_floor: WorldMap
 ## The run.
 var run: RunSession
 ## The Chebyshev distance to the player, refreshed at the start of [method decide] and by [method refresh]
@@ -531,7 +531,7 @@ func _can_walk() -> bool:
 
 
 # The floor of this decision (the run's current floor before the first decision).
-func _floor() -> DungeonFloor:
+func _floor() -> WorldMap:
 	if current_floor != null:
 		return current_floor
 	return run.current_floor if run != null else null

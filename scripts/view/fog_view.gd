@@ -1,7 +1,7 @@
 class_name FogView
 extends Node2D
 ## The fog of war (DECISIONS G15; ARCHITECTURE §7.11, §9; UI_DESIGN 8.1 step 5, 9.3): unexplored cells in void, explored
-## cells out of view dimmed by fog_seen, from DungeonFloor.explored and visible. The simulation updates the field of
+## cells out of view dimmed by fog_seen, from WorldMap.explored and visible. The simulation updates the field of
 ## view at the end of a round; the replay cross-fades the fog to it over 0.12 s from the batch's first beat, so the
 ## picture never shows the future early.
 ##
@@ -17,7 +17,7 @@ extends Node2D
 ## Pixels per cell.
 const CELL := 32
 
-var _floor: DungeonFloor = null
+var _floor: WorldMap = null
 var _width: int = 0
 var _height: int = 0
 # The state shown before and after the current cross-fade (copies of explored / visible).
@@ -41,7 +41,7 @@ func _ready() -> void:
 
 
 ## Proposed: Starts showing [param dfloor] (its current explored and visible cells).
-func build(dfloor: DungeonFloor) -> void:
+func build(dfloor: WorldMap) -> void:
 	_ensure_layers()
 	_kill_fade()
 	_floor = dfloor

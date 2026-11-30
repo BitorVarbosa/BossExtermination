@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="StructureDef" format=3]
+[gd_resource type="Resource" script_class="SetPieceDef" format=3]
 
-[ext_resource type="Script" path="res://scripts/core/defs/structure_cell.gd" id="1_k13am"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_cell.gd" id="1_k13am"]
 [ext_resource type="Resource" path="res://data/entities/prop_chest.tres" id="2_r7mai"]
 [ext_resource type="Resource" path="res://data/entities/prop_pillar.tres" id="3_mpcdw"]
 [ext_resource type="Resource" path="res://data/entities/enemy_ogre2.tres" id="4_ihpi3"]
-[ext_resource type="Script" path="res://scripts/core/defs/structure_def.gd" id="5_gi33h"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_def.gd" id="5_gi33h"]
 
 [sub_resource type="Resource" id="Resource_5brlx"]
 script = ExtResource("1_k13am")
@@ -28,6 +28,6 @@ template = ExtResource("4_ihpi3")
 [resource]
 script = ExtResource("5_gi33h")
 cells = Array[ExtResource("1_k13am")]([SubResource("Resource_5brlx"), SubResource("Resource_uwjh8"), SubResource("Resource_bb25l"), SubResource("Resource_n4q0v")])
-id = &"structure.shrine"
+id = &"setpiece.shrine"
 display_name = "Guarded Shrine"
 description = "A chest between two pillars, watched over by an ogre."

@@ -398,7 +398,7 @@ func _assert_listed(entries: Array[BiomeEntry], id: StringName, weight: String, 
 # holds (a creature that never moves is one): the stairs, every feature and every creature (from a neighbour) and every
 # walkable cell free of fixed blockers anywhere on the floor stay reachable (FR4: a decoration inside a clump may have
 # no free neighbour, but no free cell is ever sealed, and a plant is never walled in).
-func _assert_open(dfloor: DungeonFloor, where: String) -> void:
+func _assert_open(dfloor: WorldMap, where: String) -> void:
 	var seen := {dfloor.spawn: true}
 	var queue: Array[Vector2i] = [dfloor.spawn]
 	while not queue.is_empty():

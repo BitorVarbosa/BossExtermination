@@ -405,7 +405,7 @@ func test_threat_shows_only_on_explored_cells() -> void:
 	# Wave-4 screenshot run_danger_map: the danger map filled an enemy's reach down an unexplored corridor, over the
 	# void, tracing its shape. The fills and the step numbers keep to the explored cells, as the fog does.
 	var rows: Array[String] = ["#######", "#.....#", "#.....#", "#######"]
-	var dfloor := DungeonFloor.from_text(rows)
+	var dfloor := WorldMap.from_text(rows)
 	var seen := Vector2i(1, 1)
 	var near := Vector2i(2, 1)
 	var corridor := Vector2i(4, 2)

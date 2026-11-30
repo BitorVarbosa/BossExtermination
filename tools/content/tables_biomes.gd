@@ -144,8 +144,8 @@ static func _table_of(ctx: TablesContext, word: String, base: SpawnTable, where:
 		table.chest_template = base.chest_template
 		table.chests_per_floor = base.chests_per_floor
 		table.structure_chance_per_room = base.structure_chance_per_room
-		for entry: StructureEntry in base.structures:
-			var copy := StructureEntry.new()
+		for entry: SetPieceEntry in base.structures:
+			var copy := SetPieceEntry.new()
 			copy.structure = entry.structure
 			copy.weight = entry.weight
 			table.structures.append(copy)

@@ -79,7 +79,7 @@ func describe() -> String:
 ## Where [param mover] lands on [param dfloor] within [param max_distance]: the free cell (G17) farthest from the
 ## nearest living hostile of the mover, ties to the first in row order (CU26); [constant NO_LANDING] when no cell is
 ## free. Without a hostile on the floor every cell ties, so the first free cell in row order wins.
-static func landing(dfloor: DungeonFloor, mover: Entity, max_distance: int) -> Vector2i:
+static func landing(dfloor: WorldMap, mover: Entity, max_distance: int) -> Vector2i:
 	var hostiles: Array[Vector2i] = []
 	for e: Entity in dfloor.occupancy.entities():
 		if e != mover and e.is_alive() and e.is_combatant() and mover.is_hostile_to(e):

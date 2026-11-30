@@ -27,7 +27,7 @@ func after_each() -> void:
 
 
 func test_a_line_runs_from_the_caster_past_the_aim_and_stops_at_a_wall() -> void:
-	var dfloor := DungeonFloor.from_text(ROOM)
+	var dfloor := WorldMap.from_text(ROOM)
 	var line := LineAoe.new()
 	line.length = 6
 	assert_eq(line.cells_from(Vector2i(2, 2), Vector2i(4, 2), dfloor),
@@ -48,7 +48,7 @@ func test_a_line_runs_from_the_caster_past_the_aim_and_stops_at_a_wall() -> void
 
 
 func test_a_cone_is_the_quarter_facing_the_aim_in_sight() -> void:
-	var dfloor := DungeonFloor.from_text(ROOM)
+	var dfloor := WorldMap.from_text(ROOM)
 	var cone := ConeAoe.new()
 	cone.radius = 2
 	var east := cone.cells_from(Vector2i(4, 3), Vector2i(9, 3), dfloor)
@@ -68,7 +68,7 @@ func test_a_cone_is_the_quarter_facing_the_aim_in_sight() -> void:
 
 
 func test_target_resolver_starts_lines_from_the_caster() -> void:
-	var dfloor := DungeonFloor.from_text(ROOM)
+	var dfloor := WorldMap.from_text(ROOM)
 	var skill := SkillsWorld.make_skill("Beam", Enums.TargetMode.ENTITY, 6, true, _line(4), [] as Array[SkillEffect])
 	assert_eq(TargetResolver.cells(skill, 0, Vector2i(5, 2), dfloor), [Vector2i(5, 2)] as Array[Vector2i],
 		"without a caster's cell the shape has the aim only")

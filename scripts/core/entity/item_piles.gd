@@ -25,7 +25,7 @@ const KEY_COUNT := "count"
 ## stand there; then the nearest cell that is free (G17) and holds no feature, found by a breadth-first search over
 ## walkable terrain (8-way, no corner cutting, Dir8.ALL8 order, so the choice is deterministic). Items pass blocked
 ## cells while rolling but never land on one. With no such cell reachable: the origin (items are never destroyed).
-static func landing_cell(dfloor: DungeonFloor, origin: Vector2i) -> Vector2i:
+static func landing_cell(dfloor: WorldMap, origin: Vector2i) -> Vector2i:
 	if dfloor == null or dfloor.occupancy.feature_at(origin) == null:
 		return origin
 	var visited: Dictionary[Vector2i, bool] = {origin: true}

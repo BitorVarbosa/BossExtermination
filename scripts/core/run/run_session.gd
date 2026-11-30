@@ -81,7 +81,7 @@ var box_rng: SeededRng
 ## Every entity of the run, by id.
 var registry: EntityRegistry
 ## The floor being played.
-var current_floor: DungeonFloor
+var current_floor: WorldMap
 ## 0-based index of [member current_floor].
 var floor_index: int = 0
 ## The player entity (the same object for the whole run).
@@ -92,6 +92,11 @@ var turns: TurnSystem
 var damage: DamageService
 ## Death handling.
 var deaths: DeathService
+## BE phase B0 (GDD §18.3): the run's own hooks, for run-wide notifications that are no one combatant's:
+## ENTITY_DYING and ENTITY_DIED (DeathService, with a DeathContext) and VICTIM_ALERTED (DamageService, with an
+## AlertContext). Modules register their handlers on it (WorldSession, B7, installs them); DD registers none. Its
+## ordinals come from [method next_ordinal], like every combatant's hooks.
+var hooks: HookRegistry = HookRegistry.new(next_ordinal)
 ## Spawns entities and owns the one despawn routine.
 var factory: EntityFactory
 ## Records the current round's visual events.
@@ -409,6 +414,9 @@ func dispose() -> void:
 		points.dispose()
 	if queries != null:
 		queries.dispose()
+	if hooks != null:
+		hooks.dispose()
+	hooks = null
 	player = null
 	current_floor = null
 	registry = null
@@ -477,7 +485,7 @@ func can_descend() -> bool:
 
 
 ## Proposed: recomputes the floor's visible cells from the player's cell and adds them to the explored memory
-## (§7.11) through DungeonFloor.apply_view, which also marks the entities standing there as seen (§16); the turn
+## (§7.11) through WorldMap.apply_view, which also marks the entities standing there as seen (§16); the turn
 ## system calls it at the end of every round and RunSession after every floor build. The radius is rules.fov_radius
 ## and [constant REVEAL_WALLS] applies.
 func update_fov() -> void:
@@ -621,7 +629,7 @@ func _dungeon_name() -> String:
 	return config.display_name if not config.display_name.is_empty() else String(config.id)
 
 
-static func _biome_name(dfloor: DungeonFloor) -> String:
+static func _biome_name(dfloor: WorldMap) -> String:
 	var biome: BiomeDef = dfloor.biomes[0] if not dfloor.biomes.is_empty() else null
 	if biome == null:
 		return "unknown depths"

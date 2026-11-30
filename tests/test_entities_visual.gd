@@ -42,6 +42,9 @@ func test_every_kind_has_a_constructor() -> void:
 		VisualEvent.level_up(4, 1),
 		VisualEvent.cast(1, Vector2i(1, 1), Vector2i(5, 1), &"skill.fireball", Color.ORANGE, 2, true),
 		VisualEvent.impact(1, &"skill.fireball", [Vector2i(5, 1), Vector2i(6, 1)] as Array[Vector2i]),
+		# BE phase B0 (GDD §18.3): the two appended kinds.
+		VisualEvent.announce(&"stage", "Morvath's shadow spreads."),
+		VisualEvent.convert_beat(5, 6, Vector2i(7, 7)),
 	]
 	var kinds: Array[int] = []
 	for ev: VisualEvent in built:
@@ -78,6 +81,14 @@ func test_every_kind_has_a_constructor() -> void:
 	assert_eq([cast.entity_id, cast.from, cast.to, cast.tag, cast.color, cast.target_id, cast.int_value],
 		[1, Vector2i(1, 1), Vector2i(5, 1), &"skill.fireball", Color.ORANGE, 2, 1], "the CAST fields (review addition)")
 	assert_eq(VisualEvent.cast(1, Vector2i.ZERO, Vector2i.ZERO, &"skill.guard").int_value, 0, "a direct cast")
+	var announce := built[22]
+	assert_eq([announce.entity_id, announce.tag, announce.text], [0, &"stage", "Morvath's shadow spreads."],
+		"the ANNOUNCE fields (BE phase B0)")
+	var conversion := built[23]
+	assert_eq([conversion.entity_id, conversion.target_id, conversion.to], [5, 6, Vector2i(7, 7)],
+		"the CONVERT fields (BE phase B0)")
+	for ev: VisualEvent in built:
+		assert_true(ev.seen, "%s: a beat counts as seen until the round's close stamps it (BE phase B0)" % ev)
 
 
 func test_additional_fields() -> void:

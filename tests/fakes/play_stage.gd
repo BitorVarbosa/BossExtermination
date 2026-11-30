@@ -74,7 +74,7 @@ static func make(tree: SceneTree, run_seed: int = RunFixture.SEED, instant: bool
 
 ## Replaces the floor by [param rows] ("#" walls) with the hero on [param hero_cell] (RunFixture.arena), then redraws
 ## the world and gives every entity its view.
-func arena(rows: Array[String], hero_cell: Vector2i) -> DungeonFloor:
+func arena(rows: Array[String], hero_cell: Vector2i) -> WorldMap:
 	finish_replay()
 	var dfloor := fx.arena(rows, hero_cell)
 	redraw()
@@ -82,7 +82,7 @@ func arena(rows: Array[String], hero_cell: Vector2i) -> DungeonFloor:
 
 
 ## An open [param width] x [param height] arena with the hero on [param hero_cell].
-func open_arena(width: int, height: int, hero_cell: Vector2i) -> DungeonFloor:
+func open_arena(width: int, height: int, hero_cell: Vector2i) -> WorldMap:
 	var rows: Array[String] = []
 	for y in height:
 		var row := ""

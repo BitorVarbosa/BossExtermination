@@ -5,7 +5,7 @@ extends AoeShape
 
 
 ## [param aim] when it is in bounds on [param dfloor] (always without a floor), else nothing.
-func cells(aim: Vector2i, dfloor: DungeonFloor) -> Array[Vector2i]:
+func cells(aim: Vector2i, dfloor: WorldMap) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if dfloor == null or dfloor.in_bounds(aim):
 		result.append(aim)

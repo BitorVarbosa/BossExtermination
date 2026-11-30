@@ -22,7 +22,12 @@ const SKILL_ICONS_ROOT := "res://assets/icons/skills/"
 const FOLDERS := {
 	&"StatDef": "stats", &"ElementDef": "stats", &"StatBlockDef": "stats", &"ConditionDef": "conditions",
 	&"SkillDef": "skills", &"ItemDef": "items", &"PassiveDef": "passives", &"EntityTemplate": "entities",
-	&"EntityKindDef": "entities", &"TerrainDef": "dungeon", &"BiomeDef": "dungeon", &"StructureDef": "dungeon",
+	&"EntityKindDef": "entities", &"TerrainDef": "dungeon", &"BiomeDef": "dungeon", &"SetPieceDef": "dungeon",
+	# BE phase B0 (GDD §18.2, §18.6; docs/build/CONTRACTS.md): BE's types and the BE folders DD's types may also use. A
+	# list names every allowed folder; a type missing here must live in one of BeContent.BE_FOLDERS.
+	&"CharacterDef": "characters", &"BossDef": "bosses", &"WorldConfig": "world", &"StructureDef": "structures",
+	&"DirectorRule": "director", &"DropTable": "drops", &"LootPool": "drops", &"PoiDef": "pois", &"NpcDef": "npcs",
+	&"TraderDef": "traders", &"QuestDef": "quests", &"QuestRules": "quests",
 	&"DungeonRunConfig": "config", &"PlayerLoadout": "config", &"BodyDef": "bodies",
 	# BE phase A3: the focus builds moved to heroes/ when the guild (archetypes, traits, names, contracts), the pets,
 	# stealth and the traps went.
@@ -37,6 +42,15 @@ const FOLDERS := {
 	&"BossTheme": "levels",
 	# Milestone 22 step 4 (ARCHITECTURE §41.1, M8: data/items/gear_rules.tres).
 	&"GearRules": "items",
+}
+## BE phase B0: DD's types whose BE content may also live in a BE folder (the type's FOLDERS entry stays allowed).
+const BE_EXTRA_FOLDERS := {
+	&"EntityTemplate": ["pois", "bosses", "structures", "world", "creatures", "characters"],
+	&"EntityKindDef": ["pois", "bosses", "structures", "world", "creatures", "characters"],
+	&"StatBlockDef": ["bosses", "structures", "creatures", "characters"],
+	&"BiomeDef": ["biomes"], &"TerrainDef": ["biomes"], &"SetPieceDef": ["world"],
+	&"FocusBuildDef": ["characters"], &"PropertyDef": ["affixes"], &"SmithRules": ["affixes"],
+	&"SpawnTable": ["biomes", "creatures"], &"BiomeTiles": ["biomes"], &"EnemyBehavior": ["creatures", "bosses"],
 }
 ## The folder of each non-definition resource type.
 const EXTRA_FOLDERS := {
@@ -83,9 +97,13 @@ func test_ids_are_unique_and_name_their_files() -> void:
 			assert_false(seen.has(def.id), "duplicate id %s in %s and %s" % [def.id, path, seen.get(def.id, "")])
 			seen[def.id] = path
 			assert_eq(path.get_file(), String(def.id).replace(".", "_") + ".tres", "file name of %s" % def.id)
-			assert_eq(path.get_base_dir().get_file(), _folder_of(def, FOLDERS), "folder of %s" % def.id)
+			var allowed := _folders_of(def, FOLDERS)
+			assert_true(allowed.has(path.get_base_dir().get_file()), "folder of %s: %s, one of %s" % [def.id,
+					path.get_base_dir().get_file(), allowed])
 		else:
-			assert_eq(path.get_base_dir().get_file(), _folder_of(res, EXTRA_FOLDERS), "folder of %s" % path)
+			var allowed_extra := _folders_of(res, EXTRA_FOLDERS)
+			assert_true(allowed_extra.has(path.get_base_dir().get_file()), "folder of %s: one of %s" % [path,
+					allowed_extra])
 
 
 func test_no_definition_or_shared_resource_is_embedded() -> void:
@@ -107,9 +125,16 @@ func test_every_texture_is_an_existing_dcss_tile() -> void:
 	assert_true(textures.size() > 150, "expected well over 150 distinct textures, got %d" % textures.size())
 	for texture_path: String in textures:
 		var texture := textures[texture_path] as Texture2D
+		assert_true(FileAccess.file_exists(texture_path) or ResourceLoader.exists(texture_path),
+				"%s does not exist" % texture_path)
+		# BE phase B0 (GDD §17.1): BE's own art: world sprites are 128 × 128; icons keep their own sizes (the art lint).
+		if texture_path.begins_with(BeContent.BE_SPRITES_ROOT):
+			assert_eq(texture.get_size(), Vector2(128, 128), "%s is not a 128x128 BE sprite" % texture_path)
+			continue
+		if texture_path.begins_with(BeContent.BE_ICONS_ROOT) and not texture_path.begins_with(SKILL_ICONS_ROOT):
+			continue
 		assert_true(texture_path.begins_with(DCSS_ROOT) or texture_path.begins_with(SKILL_ICONS_ROOT),
 				"%s is neither DCSS art nor a hero skill's icon (DECISIONS SI4)" % texture_path)
-		assert_true(FileAccess.file_exists(texture_path), "%s does not exist" % texture_path)
 		assert_eq(texture.get_size(), Vector2(32, 32), "%s is not a 32x32 tile" % texture_path)
 
 
@@ -316,11 +341,12 @@ func test_validator_catches_wrong_roles_and_bad_rules() -> void:
 	assert_eq(DB.check(InventoryLimits.new()), PackedStringArray(), "the default limits are valid")
 
 
-# The port's hand-owned content; milestone 16's generated rows are counted by test_content_tables.gd.
+# The port's hand-owned content; milestone 16's generated rows are counted by test_content_tables.gd. BE phase B0:
+# BE's content (BeContent.is_be) is never counted here; each module pins its own in its own tests.
 func test_counts() -> void:
 	var counts := {}
 	for def: Definition in _definitions():
-		if _is_generated(def):
+		if _is_generated(def) or BeContent.is_be(def):
 			continue
 		var key := _class_of(def)
 		counts[key] = int(counts.get(key, 0)) + 1
@@ -345,17 +371,22 @@ func test_counts() -> void:
 	assert_eq(counts.get(&"FocusBuildDef", 0), 10, "focus builds (kept as a lift)")
 	assert_eq(counts.get(&"BiomeDef", 0), 4, "biomes: three dungeon biomes and the arena (CO4)")
 	assert_eq(counts.get(&"TerrainDef", 0), 2, "terrains")
-	assert_eq(counts.get(&"StructureDef", 0), 1, "structures")
+	assert_eq(counts.get(&"SetPieceDef", 0), 1, "structures")
 	assert_eq(counts.get(&"DungeonRunConfig", 0), 1, "run configs: Basic Ruins (BE phase A2 removed the bout's and the Abyss's)")
 	assert_eq(counts.get(&"BodyDef", 0), 10, "bodies: the 3 Unity ids and 7 more DCSS bases")
 	assert_eq(counts.get(&"PlayerLoadout", 0), 1, "loadouts")
-	assert_eq(_enemies().filter(func(e: EntityTemplate) -> bool: return not _is_generated(e)).size(), 24,
+	var port_enemies := _enemies().filter(func(e: EntityTemplate) -> bool:
+		return not _is_generated(e) and not BeContent.is_be(e))
+	assert_eq(port_enemies.size(), 24,
 			"bestiary enemies (the port's; step 5 on, test_enemy_kinds.gd counts the tables' kinds)")
 	var behaviors := 0
 	var tables := 0
 	var tiles := 0
 	for path: String in _paths():
 		var res := _res(path)
+		# BE phase B0: BE's behaviours, tables and tiles live in BE folders and are not counted here.
+		if BeContent.BE_FOLDERS.has(path.get_base_dir().get_file()):
+			continue
 		behaviors += int(res is EnemyBehavior and not _is_generated_path(path))
 		tables += int(res is SpawnTable and not _is_generated_path(path))
 		tiles += int(res is BiomeTiles and not _is_generated_path(path))
@@ -402,11 +433,14 @@ func test_every_skill_has_effects_and_an_icon() -> void:
 
 
 func test_art_is_never_shared_by_two_items_or_two_enemies() -> void:
-	_assert_distinct(_typed(&"ItemDef"), func(d: Definition) -> Texture2D: return (d as ItemDef).icon, "item icon")
+	# BE phase B0: DD's art rules hold among DD's content; BE's variants may reuse a DD drawing (BeContent).
+	_assert_distinct(_dd(_typed(&"ItemDef")), func(d: Definition) -> Texture2D: return (d as ItemDef).icon,
+			"item icon")
 	# DECISIONS CU53: the port's items keep a doll layer each, which no other item wears; milestone 16's bases share
 	# their family's layers among themselves (there are fewer layers than drawings).
 	var port_items: Array[Definition] = []
-	port_items.assign(_typed(&"ItemDef").filter(func(d: Definition) -> bool: return not _is_generated(d)))
+	port_items.assign(_typed(&"ItemDef").filter(func(d: Definition) -> bool:
+		return not _is_generated(d) and not BeContent.is_be(d)))
 	_assert_distinct(port_items, func(d: Definition) -> Texture2D: return (d as ItemDef).doll_texture, "doll layer")
 	var port_layers := {}
 	for def: Definition in port_items:
@@ -417,12 +451,12 @@ func test_art_is_never_shared_by_two_items_or_two_enemies() -> void:
 		if _is_generated(def) and layer != null:
 			assert_false(port_layers.has(layer.resource_path), "%s wears %s's layer %s" % [def.id,
 				port_layers.get(layer.resource_path, ""), layer.resource_path])
-	_assert_distinct(_typed(&"SkillDef"), func(d: Definition) -> Texture2D: return d.icon, "skill icon")
-	_assert_distinct(_typed(&"ConditionDef"), func(d: Definition) -> Texture2D: return d.icon, "condition icon")
+	_assert_distinct(_dd(_typed(&"SkillDef")), func(d: Definition) -> Texture2D: return d.icon, "skill icon")
+	_assert_distinct(_dd(_typed(&"ConditionDef")), func(d: Definition) -> Texture2D: return d.icon, "condition icon")
 	_assert_distinct(_typed(&"ElementDef"), func(d: Definition) -> Texture2D: return d.icon, "element icon")
 	_assert_distinct(_typed(&"BodyDef"), func(d: Definition) -> Texture2D: return (d as BodyDef).texture, "body")
 	var enemies: Array[Definition] = []
-	enemies.assign(_enemies())
+	enemies.assign(_dd(_enemies_as_defs()))
 	_assert_distinct(enemies, func(d: Definition) -> Texture2D: return (d as EntityTemplate).texture, "enemy sprite")
 
 
@@ -583,6 +617,22 @@ func _typed(type_name: StringName) -> Array[Definition]:
 	return found
 
 
+# BE phase B0: [param defs] without BE's content (BeContent.is_be), for the rules that pin DD's port.
+func _dd(defs: Array[Definition]) -> Array[Definition]:
+	var found: Array[Definition] = []
+	for def: Definition in defs:
+		if not BeContent.is_be(def):
+			found.append(def)
+	return found
+
+
+# BE phase B0: [method _enemies] as definitions.
+func _enemies_as_defs() -> Array[Definition]:
+	var found: Array[Definition] = []
+	found.assign(_enemies())
+	return found
+
+
 # True for a file of milestone 16's content tables (tools/content/build_tables.gd marks its second line).
 static func _is_generated(def: Definition) -> bool:
 	return _is_generated_path(def.resource_path)
@@ -673,3 +723,21 @@ func _folder_of(obj: Object, table: Dictionary) -> String:
 		if table.has(type_name):
 			return String(table[type_name])
 	return ""
+
+
+# BE phase B0: every folder [param obj] may live in: its type's entry in [param table] plus the BE folders
+# BE_EXTRA_FOLDERS allows for it; a Definition type with no entry may live in any of BeContent.BE_FOLDERS.
+func _folders_of(obj: Object, table: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	var main := _folder_of(obj, table)
+	if not main.is_empty():
+		out.append(main)
+	for type_name: StringName in _class_chain(obj):
+		if BE_EXTRA_FOLDERS.has(type_name):
+			for folder: String in BE_EXTRA_FOLDERS[type_name]:
+				out.append(folder)
+			break
+	if main.is_empty() and obj is Definition:
+		for folder: String in BeContent.BE_FOLDERS:
+			out.append(folder)
+	return out

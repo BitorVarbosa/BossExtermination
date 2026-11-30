@@ -15,7 +15,7 @@ static func pick(rng: SeededRng, weights: PackedFloat64Array) -> int:
 	return rng.pick_weighted(weights)
 
 
-## Proposed: the [code]weight[/code] of every entry of [param entries] (SpawnEntry, BiomeEntry, StructureEntry), in
+## Proposed: the [code]weight[/code] of every entry of [param entries] (SpawnEntry, BiomeEntry, SetPieceEntry), in
 ## order; a null entry weighs 0. An entry without a numeric [code]weight[/code] property is a programmer error and
 ## weighs 0.
 static func weights_of(entries: Array) -> PackedFloat64Array:

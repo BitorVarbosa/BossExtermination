@@ -76,7 +76,7 @@ const CHAMPION_KI_RATE := 0.35
 const LOOT_KI_RATES: Array[float] = [0.0, 0.35, 0.5, 0.65, 0.8]
 
 var _run: RunSession = null
-var _floor: DungeonFloor = null
+var _floor: WorldMap = null
 # Milestone 22 step 3: the boss floor's storm (BossStorm).
 var _storm: BossStorm = null
 # Roadmap milestone 24 (DECISIONS TB4): a boss floor's backdrop (the Unspeakable's and Ereshkigal's).
@@ -179,7 +179,7 @@ func bound_run() -> RunSession:
 ## Builds the terrain and the fog of [param dfloor], frees every entity view, sets the camera's map bounds and the biome
 ## tint, then emits floor_rebuilt. The replay calls it at run start and behind the fade of a floor change; the views of
 ## the floor come from its SPAWN events, never from here.
-func rebuild(dfloor: DungeonFloor) -> void:
+func rebuild(dfloor: WorldMap) -> void:
 	_floor = dfloor
 	_clear_views()
 	_terrain.build(dfloor)
@@ -206,7 +206,7 @@ func rebuild(dfloor: DungeonFloor) -> void:
 ## Addition (DECISIONS CH11; ARCHITECTURE §33.7): redraws the terrain of [param dfloor] after a champion room was
 ## carved (its door opened). The entity views, the fog (the round's view reveals the room), the overlays and the
 ## camera stay as they are.
-func redraw_terrain(dfloor: DungeonFloor) -> void:
+func redraw_terrain(dfloor: WorldMap) -> void:
 	if dfloor == null:
 		return
 	_floor = dfloor
@@ -317,7 +317,7 @@ func spawn_view(entity: Entity, at_cell: Vector2i) -> EntityView:
 ## Addition (DECISIONS CU30; ARCHITECTURE §35.6): the drawing [param entity] wears on [param dfloor] in place of its
 ## template's: the stairs down and the exit door take the floor's default biome's stairs and exit drawings; null for
 ## anything else, or when the biome has none.
-static func biome_look(entity: Entity, dfloor: DungeonFloor) -> Texture2D:
+static func biome_look(entity: Entity, dfloor: WorldMap) -> Texture2D:
 	if entity == null or dfloor == null or dfloor.biomes.is_empty() or dfloor.biomes[0] == null:
 		return null
 	match entity.interact:
@@ -880,7 +880,7 @@ func _sweep_glints() -> void:
 
 
 ## Addition: the floor shown (null before the first rebuild).
-func current_floor() -> DungeonFloor:
+func current_floor() -> WorldMap:
 	return _floor
 
 

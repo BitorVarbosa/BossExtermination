@@ -9,7 +9,7 @@ extends RefCounted
 var def: EncounterDef
 ## The floor it was rolled on (0-based).
 var floor_index: int = 0
-## The room it stands in (DungeonFloor.rooms index).
+## The room it stands in (WorldMap.rooms index).
 var room: int = -1
 ## The cell of its prop.
 var cell: Vector2i = Vector2i(-1, -1)

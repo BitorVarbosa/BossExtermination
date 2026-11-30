@@ -16,7 +16,7 @@ extends RefCounted
 
 ## The floor's encounter drawn from [param rng] (encounter:<f>), or null (the chance missed, no kind can appear, no
 ## room is eligible, or the run has no encounter rules). Places nothing: [method place] spawns its prop.
-static func roll(run: RunSession, dfloor: DungeonFloor, rng: SeededRng) -> Encounter:
+static func roll(run: RunSession, dfloor: WorldMap, rng: SeededRng) -> Encounter:
 	var rules := rules_of(run)
 	if rules == null or dfloor == null or rng == null:
 		return null
@@ -40,8 +40,8 @@ static func roll(run: RunSession, dfloor: DungeonFloor, rng: SeededRng) -> Encou
 
 
 ## Spawns [param encounter]'s prop on its cell of [param dfloor] through run.factory, sets Entity.encounter and
-## DungeonFloor.encounter, and returns the prop (null without a template or a factory).
-static func place(run: RunSession, dfloor: DungeonFloor, encounter: Encounter) -> Entity:
+## WorldMap.encounter, and returns the prop (null without a template or a factory).
+static func place(run: RunSession, dfloor: WorldMap, encounter: Encounter) -> Entity:
 	if run == null or run.factory == null or dfloor == null or encounter == null or encounter.def == null \
 			or encounter.def.template == null:
 		return null
@@ -62,7 +62,7 @@ static func rules_of(run: RunSession) -> EncounterRules:
 
 ## The kinds [param run]'s floor [param dfloor] can roll (EN4), in the rules' order: the merchant needs the Market's
 ## goods.
-static func kinds_for(run: RunSession, _dfloor: DungeonFloor, rules: EncounterRules) -> Array[EncounterDef]:
+static func kinds_for(run: RunSession, _dfloor: WorldMap, rules: EncounterRules) -> Array[EncounterDef]:
 	var out: Array[EncounterDef] = []
 	if rules == null:
 		return out
@@ -79,7 +79,7 @@ static func kinds_for(run: RunSession, _dfloor: DungeonFloor, rules: EncounterRu
 
 ## The rooms an encounter can take (EN6), in room order: every room but room 0 and the goal room that has a placement
 ## cell.
-static func eligible_rooms(dfloor: DungeonFloor) -> PackedInt32Array:
+static func eligible_rooms(dfloor: WorldMap) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var goal_room := dfloor.room_at(FloorBuilder.goal_cell(dfloor))
 	for i in range(1, dfloor.rooms.size()):
@@ -94,7 +94,7 @@ static func eligible_rooms(dfloor: DungeonFloor) -> PackedInt32Array:
 ## the room's centre (the centre, then each ring's 8 straight-out cells in Dir8.ALL8 order, then its other cells
 ## row-major), inside the room, that holds nothing, is free for standing, is neither a corridor cell nor a chokepoint
 ## nor reserved, and has no fixed prop among its 8 neighbours. FloorBuilder.NO_CELL when none qualifies.
-static func placement_cell(dfloor: DungeonFloor, room: int) -> Vector2i:
+static func placement_cell(dfloor: WorldMap, room: int) -> Vector2i:
 	if room < 0 or room >= dfloor.rooms.size():
 		return FloorBuilder.NO_CELL
 	var rect := dfloor.rooms[room]
@@ -118,7 +118,7 @@ static func price_of(def: ItemDef, rules: EncounterRules) -> int:
 
 # The merchant's wares (EN5, EN11): each a rarity pick over the Market's goods pool without repeats, then its
 # properties; priced from the rolled item's value.
-static func _roll_wares(run: RunSession, dfloor: DungeonFloor, rng: SeededRng, rules: EncounterRules,
+static func _roll_wares(run: RunSession, dfloor: WorldMap, rng: SeededRng, rules: EncounterRules,
 		encounter: Encounter) -> void:
 	var taken := {}
 	for _ware in maxi(0, rules.merchant_wares):
@@ -136,7 +136,7 @@ static func _roll_wares(run: RunSession, dfloor: DungeonFloor, rng: SeededRng, r
 
 
 # EN6's test for one cell of the room [param rect].
-static func _placeable(dfloor: DungeonFloor, rect: Rect2i, c: Vector2i) -> bool:
+static func _placeable(dfloor: WorldMap, rect: Rect2i, c: Vector2i) -> bool:
 	if not rect.has_point(c) or not dfloor.is_free(c) or not dfloor.occupancy.at(c).is_empty():
 		return false
 	if dfloor.is_corridor(c) or Spawner.is_choke(dfloor, c) or Spawner.is_reserved(dfloor, c):

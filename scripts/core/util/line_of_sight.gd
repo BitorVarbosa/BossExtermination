@@ -12,9 +12,9 @@ extends RefCounted
 
 
 ## True when [param a] and [param b] see each other on [param dfloor]: both in bounds and [method trace] is clear in
-## at least one direction. An intermediate cell blocks when DungeonFloor.blocks_sight is true (its terrain, or a
+## at least one direction. An intermediate cell blocks when WorldMap.blocks_sight is true (its terrain, or a
 ## living sight-blocking entity). A null floor sees nothing.
-static func visible(dfloor: DungeonFloor, a: Vector2i, b: Vector2i) -> bool:
+static func visible(dfloor: WorldMap, a: Vector2i, b: Vector2i) -> bool:
 	if dfloor == null or not dfloor.in_bounds(a) or not dfloor.in_bounds(b):
 		return false
 	return visible_with(a, b, dfloor.blocks_sight)
@@ -23,7 +23,7 @@ static func visible(dfloor: DungeonFloor, a: Vector2i, b: Vector2i) -> bool:
 ## Proposed: Unity's one-way Bresenham trace (foundation spec §3.6 has the golden traces): true when no intermediate
 ## cell from [param from_cell] to [param to_cell] blocks sight; false when either end is out of bounds; true when
 ## both are the same cell.
-static func trace(dfloor: DungeonFloor, from_cell: Vector2i, to_cell: Vector2i) -> bool:
+static func trace(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	if dfloor == null or not dfloor.in_bounds(from_cell) or not dfloor.in_bounds(to_cell):
 		return false
 	return trace_with(from_cell, to_cell, dfloor.blocks_sight)

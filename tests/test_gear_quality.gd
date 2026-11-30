@@ -414,7 +414,7 @@ static func _prop_ids(def: ItemDef) -> PackedStringArray:
 
 
 # Every item in the chests of [param dfloor], in spawn order.
-func _chest_loot(dfloor: DungeonFloor) -> Array:
+func _chest_loot(dfloor: WorldMap) -> Array:
 	var out := []
 	for e: Entity in dfloor.occupancy.entities():
 		if e != null:

@@ -376,7 +376,7 @@ func test_fog_hides_living_things_and_remembers_the_rest() -> void:
 
 func test_fog_states_from_explored_and_visible() -> void:
 	var rows: Array[String] = ["#####", "#...#", "#####"]
-	var dfloor := DungeonFloor.from_text(rows)
+	var dfloor := WorldMap.from_text(rows)
 	var fog := FogView.new()
 	tree.root.add_child(fog)
 	var a := Vector2i(1, 1)

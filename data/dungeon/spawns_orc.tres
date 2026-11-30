@@ -46,8 +46,8 @@
 [ext_resource type="Resource" path="res://data/entities/enemy_iron_troll.tres" id="43"]
 [ext_resource type="Resource" path="res://data/entities/enemy_moon_troll.tres" id="44"]
 [ext_resource type="Resource" path="res://data/entities/prop_chest.tres" id="45"]
-[ext_resource type="Script" path="res://scripts/core/defs/structure_entry.gd" id="46"]
-[ext_resource type="Resource" path="res://data/dungeon/structure_shrine.tres" id="47"]
+[ext_resource type="Script" path="res://scripts/core/defs/set_piece_entry.gd" id="46"]
+[ext_resource type="Resource" path="res://data/dungeon/setpiece_shrine.tres" id="47"]
 [ext_resource type="Script" path="res://scripts/core/defs/spawn_table.gd" id="48"]
 
 [sub_resource type="Resource" id="Resource_1"]

@@ -41,7 +41,7 @@ func _init(session: RunSession = null) -> void:
 ## template): copies the template's flags and faction, builds the components it asks for (class doc), registers it,
 ## adds it to the floor's occupancy, registers its turn when it has a brain, records SPAWN and emits
 ## [signal entity_spawned]. The caller picks a free cell (DECISIONS G17).
-## [param opts] keys (String or StringName): [code]dfloor[/code] (the DungeonFloor to place it on, default the run's
+## [param opts] keys (String or StringName): [code]dfloor[/code] (the WorldMap to place it on, default the run's
 ## current floor; FloorBuilder passes the floor it is building), [code]faction[/code] (an Enums.Faction override),
 ## [code]summoner_id[/code] (marks a summon, DECISIONS G28), [code]is_summon[/code] (bool), [code]pile[/code] and
 ## [code]loot[/code] (Array of ItemStack contents, taken over), [code]body[/code] (the player's BodyDef) and
@@ -78,7 +78,7 @@ func spawn(template: EntityTemplate, cell: Vector2i, opts: Dictionary = {}) -> E
 	MonsterLevels.on_spawn(e, template, opts, _run)
 
 	var floor_value: Variant = opts.get("dfloor")
-	var dfloor: DungeonFloor = floor_value if floor_value is DungeonFloor else null
+	var dfloor: WorldMap = floor_value if floor_value is WorldMap else null
 	if dfloor == null and _run != null:
 		dfloor = _run.current_floor
 	if _run != null and _run.registry != null:
