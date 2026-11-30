@@ -1,0 +1,5 @@
+/* Screen 12 · Fountain dialog (classes fn-*; the dialog shell is screen 10's qg-* kit). */
+.fn-sparkle { position: absolute; left: 0; top: 0; width: 64px; height: 64px; pointer-events: none; }
+.fn-sparkle > i { position: absolute; background: var(--vfx-glint); box-shadow: 0 0 0 1px var(--vfx-glint-halo); }
+.fn-cool.bar { margin: 1px 0 1px 0; }
+.fn-refusal { white-space: normal; }

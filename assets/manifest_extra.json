@@ -1,0 +1,218 @@
+[
+    {
+        "id":  "npc.huntmaster",
+        "path":  "assets/sprites/npcs/huntmaster.png",
+        "kind":  "npc",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south rotation kept) + local selective-outline pass",
+        "generations":  3,
+        "notes":  "PixelLab character 3b5f3a6b-8483-4d12-94fe-d965b6d13401, 1st attempt. Faces the viewer (NPCs never flip). Box 76x122 at x26-101, y3-124 (bottom y=124), 60 colors, binary alpha. Burly grizzled older hunter, bare head (no hood), iron-gray hair and beard, wolf/gray fur pelts over the shoulders, leather jerkin, necklace of big teeth, skinning knife, bow and quiver on the back (the bow came out strung). Silhouette test: older, bulkier and hoodless, earthy browns, so it reads apart from the moss-green hooded Ranger. v3 drew a full #000000 outline; the same local pass as Elder Maren recolored each silhouette-edge line pixel to the darkest shade of the neighbouring material\u0027s ramp from the sprite\u0027s own palette (#1A1418 on dark materials) and every other pure-black line pixel to #1A1418 (section 17.1)."
+    },
+    {
+        "id":  "npc.old_miner",
+        "path":  "assets/sprites/npcs/old_miner.png",
+        "kind":  "npc",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south rotation kept) + local selective-outline pass",
+        "generations":  3,
+        "notes":  "PixelLab character 7225cb54-ba14-46fe-ab62-2aee18b2f98d, 1st attempt. Faces the viewer. Box 85x122 at x15-99, y3-124 (bottom y=124), 55 colors, binary alpha. Old human miner: tanned, soot-smudged skin, white mustache and beard, leather helmet with a brass lamp, ochre shirt, brown apron and trousers, pickaxe on the shoulder. Silhouette test: human skin, ochre clothes and lamp helmet, so it reads apart from the pale pink Troglodyte. v3 drew a full #000000 outline; the same local pass as Elder Maren recolored each silhouette-edge line pixel to the darkest shade of the neighbouring material\u0027s ramp from the sprite\u0027s own palette (#1A1418 on dark materials) and every other pure-black line pixel to #1A1418 (section 17.1)."
+    },
+    {
+        "id":  "npc.priestess",
+        "path":  "assets/sprites/npcs/priestess.png",
+        "kind":  "npc",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south rotation kept) + local selective-outline pass",
+        "generations":  3,
+        "notes":  "PixelLab character 83e97965-9c83-4a5b-a41f-034e8997e9a2, 1st attempt. Faces the viewer. Box 72x117 at x23-94, y5-121 (bottom y=121), 61 colors, binary alpha. White hooded robes with pale-blue and brass trim, brass sun pendant, brass censer on a chain with a gray smoke wisp. No glow or gold aura (Priestess != Illuminated); the brass trim is thin. v3 drew a full #000000 outline; the same local pass as Elder Maren recolored each silhouette-edge line pixel to the darkest shade of the neighbouring material\u0027s ramp from the sprite\u0027s own palette (#1A1418 on dark materials) and every other pure-black line pixel to #1A1418 (section 17.1)."
+    },
+    {
+        "id":  "structure.frost_obelisk",
+        "path":  "assets/sprites/structures/frost_obelisk.png",
+        "kind":  "structure",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand runes + re-frame",
+        "generations":  1,
+        "notes":  "PixelLab object 7bee30e4-c75c-4cc8-8e5c-f0030dd549d8, 1st attempt. Tall ice crystal pillar with cracked facets and a cyan core on a frosted base of snow and blue ice chunks. Frost cyan is its meaning (Glacius structure), so it covers most of it. The generator drew no runes, so three small abstract carved marks (diamond, up-arrow, triangle; no letters) were added by hand down the front facet in #1D6C98 with a #D8FAFF glint on each cut\u0027s lower-right lip. Moved up 2 px (it touched y=125). Box 87x122 at x20-106, y2-123 (bottom y=123), 45 colors, binary alpha. Not very jagged: a straight prism."
+    },
+    {
+        "id":  "prop.shattered_ice_totem",
+        "path":  "assets/sprites/props/shattered_ice_totem.png",
+        "kind":  "prop (Glacius clue site)",
+        "source":  "generated",
+        "tool":  "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + hand color pass + re-frame",
+        "generations":  2,
+        "notes":  "Kept attempt 2 (object 001edeac-e717-4f6a-accf-248bf6fdca31): a snapped-off slab of ice on gray standing stones, the carved ice lizard broken off and lying among ice shards (section 12.8: a lizard coiled around three standing stones). Attempt 1 (da2fae85-bc33-4dbd-99b3-18ac3ad04829) was an intact coiled ice serpent with red eyes that read as a living creature, so it was rejected. By hand: the fallen lizard\u0027s 2 red eye pixels became dark ice (#274B5E) so it reads as a carving; the cyan-teal ice (hue 182-205, 21 % frost-cyan-like and 11 % Morvath-teal-like pixels) was turned to a clear blue (h\u0027 = 206 + (h - 192) / 2, saturation x0.95), keeping only the near-white glints (#D2F9FA, #E9F4FC, about 7 % of pixels) as the frost-cyan accent. Two of the three stones are visible. Re-framed to bottom y=117 like the fountain. Box 98x106 at x15-112, y12-117 (bottom y=117), 36 colors, binary alpha."
+    },
+    {
+        "id":  "prop.loot_sack",
+        "path":  "assets/sprites/props/loot_sack.png",
+        "kind":  "prop (item pile)",
+        "source":  "generated",
+        "tool":  "create_map_object (96x96, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  1,
+        "notes":  "PixelLab object cc9d44ce-d28b-4023-9dd2-55ae04be5c29, 1st attempt. Tied burlap sack lying on its side with a hilt and a small glass flask poking out of the open top (brief: about 70x60). Padded without rescaling, centered. Box 76x62 at x26-101, y55-116 (bottom y=116), 34 colors, binary alpha."
+    },
+    {
+        "id":  "item.mace",
+        "path":  "assets/sprites/items/mace.png",
+        "kind":  "item (gear)",
+        "source":  "generated",
+        "tool":  "create_map_object (96x96, high top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  2,
+        "notes":  "Kept attempt 2 (object 8f0aa4a2-d493-4b45-bfdc-5ecbf64ed388): a round steel head ringed with short spikes on a long wooden haft with a round pommel, lying on the diagonal. It came out spiked rather than flanged, but reads as a mace. Attempt 1 (d175f74d-56da-4cc4-9426-dff0af358e20) was a war hammer and was rejected. Box 85x83 at x21-105, y34-116 (bottom y=116), 25 colors, binary alpha."
+    },
+    {
+        "id":  "item.plate_armor",
+        "path":  "assets/sprites/items/plate_armor.png",
+        "kind":  "item (gear)",
+        "source":  "generated",
+        "tool":  "create_map_object (96x96, high top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  1,
+        "notes":  "PixelLab object da8c1608-b8d3-4669-9cf1-7e6b677af95b, 1st attempt. Bright polished full plate: smooth cuirass, big rounded pauldrons, gorget and tassets, brass trim and rivets. Much lighter and smoother than the dark segmented Scale Mail, so the two read apart. Box 84x89 at x22-105, y28-116 (bottom y=116), 41 colors, binary alpha."
+    },
+    {
+        "id":  "item.iron_ore",
+        "path":  "assets/sprites/items/iron_ore.png",
+        "kind":  "item (quest)",
+        "source":  "generated",
+        "tool":  "create_map_object (80x80, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  1,
+        "notes":  "PixelLab object f6c6a2e4-5ed7-431a-9068-4135287d5a5f, 1st attempt. Lumpy dark gray rock with rusty red-brown iron veins and silver glints. Box 66x57 at x31-96, y60-116 (bottom y=116), 39 colors, binary alpha."
+    },
+    {
+        "id":  "item.cheese",
+        "path":  "assets/sprites/items/cheese.png",
+        "kind":  "item (food)",
+        "source":  "generated",
+        "tool":  "create_map_object (80x80, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  1,
+        "notes":  "PixelLab object e1c1ea6a-05ed-4a4d-937a-883d26ac20fc, 1st attempt. Yellow cheese wedge with round holes and an orange rind. Box 60x51 at x34-93, y66-116 (bottom y=116), 20 colors, binary alpha."
+    },
+    {
+        "id":  "item.honeycomb",
+        "path":  "assets/sprites/items/honeycomb.png",
+        "kind":  "item (food)",
+        "source":  "generated",
+        "tool":  "create_map_object (80x80, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  2,
+        "notes":  "Kept attempt 2 (object cb5310f1-7212-40af-b52e-7d088409682d): a block of golden comb with open cells on top and a pool of amber honey running down the front. The cells came out square-ish, not hexagonal. Attempt 1 (5de70f99-acf1-4a43-b191-45645bd53de6) was a glazed honey cake with no visible cells and was rejected. Box 65x59 at x31-95, y58-116 (bottom y=116), 31 colors, binary alpha."
+    },
+    {
+        "id":  "item.meat_ration",
+        "path":  "assets/sprites/items/meat_ration.png",
+        "kind":  "item (food)",
+        "source":  "generated",
+        "tool":  "create_map_object (80x80, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  1,
+        "notes":  "PixelLab object a88ea71c-bddb-4d9f-8262-2a5c6aa0e294, 1st attempt. A bundle of dark red-brown dried meat strips tied with a cream cloth band, lying on a cloth wrap. It is darker and browner than Raw Meat\u0027s red haunch. Box 76x56 at x26-101, y61-116 (bottom y=116), 43 colors, binary alpha."
+    },
+    {
+        "id":  "item.apple",
+        "path":  "assets/sprites/items/apple.png",
+        "kind":  "item (food)",
+        "source":  "generated",
+        "tool":  "create_map_object (80x80, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128 + hand leaf color",
+        "generations":  1,
+        "notes":  "PixelLab object 047996ed-7c88-4467-a388-ab4abdd16920, 1st attempt. Shiny red apple with a brown stem. The leaf came out flat white (#FEFDFD), so it was painted by hand: a dark-green selective outline (#3F7426 / #2A4F1B), a lit upper half #7FBF45 with a #B3DE6C top-left highlight, lower half #5A9A33 and a #3F7426 midrib. The apple\u0027s white specular glint is unchanged. Box 56x68 at x36-91, y49-116 (bottom y=116), 28 colors, binary alpha."
+    },
+    {
+        "id":  "item.coin_sack",
+        "path":  "assets/sprites/items/coin_sack.png",
+        "kind":  "item (loot)",
+        "source":  "generated",
+        "tool":  "create_map_object (80x80, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128 + hand edit",
+        "generations":  1,
+        "notes":  "PixelLab object 9d6e26bc-0277-4d77-84a1-3450a1979a17, 1st attempt. Dark plum sack (matching the sack the Coin Goblin hugs) tied with twine and sealed with a gold coin, with gold coins beside it. The generator stamped a dollar sign on the seal coin and the front coin. That counts as lettering, so it was removed by hand: the seal\u0027s face was repainted from its own golds as a plain bevelled coin, and the front coin\u0027s sign pixels were filled with the face\u0027s highlight golds. Box 59x66 at x34-92, y51-116 (bottom y=116), 19 colors, binary alpha."
+    },
+    {
+        "id":  "item.scroll_of_magic_mapping",
+        "path":  "assets/sprites/items/scroll_of_magic_mapping.png",
+        "kind":  "item (consumable)",
+        "source":  "generated",
+        "tool":  "create_map_object (96x96, low top-down, selective outline, detailed shading, high detail) + transparent pad to 128",
+        "generations":  2,
+        "notes":  "The one scroll drawing (section 17.5: one parchment, ribbon recolor). Kept attempt 2 (object 3fbceae5-9f66-4dfa-9210-ed0fec4bc9c5): a tightly rolled tan parchment lying on the diagonal, tied with a crimson ribbon bow and tails; blank, no writing. Magic Mapping keeps the crimson ribbon. Attempt 1 (8e5281f8-e740-4478-9d2f-7c9f6982598b) was a flat, half-unrolled pale sheet (11 colors) and was rejected. Box 78x54 at x25-102, y63-116 (bottom y=116), 27 colors, binary alpha."
+    },
+    {
+        "id":  "item.scroll_of_recall",
+        "path":  "assets/sprites/items/scroll_of_recall.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of scroll_of_magic_mapping (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Same drawing as scroll_of_magic_mapping. The ribbon (hue 340-5, HSV saturation \u003e= 0.5) is recoloured royal blue: h\u0027 = 226 - 2 x (h - 357), saturation x0.92, value x1.12. Parchment unchanged. Box 78x54 at x25-102, y63-116 (bottom y=116), 27 colors, binary alpha."
+    },
+    {
+        "id":  "item.greater_health_potion",
+        "path":  "assets/sprites/items/greater_health_potion.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e deep ruby (HSV 347, 0.88, 0.64); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled (shadows lean violet, lights lean yellow). Rune: a bold 11x11 plus in #FFD3DA (the Health Potion\u0027s family, darker liquid plus the cross), centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 38 colors. Not referenced by the mockups yet; made because it costs nothing and completes section 17.5\u0027s 8 recolors."
+    },
+    {
+        "id":  "item.restoration_draught",
+        "path":  "assets/sprites/items/restoration_draught.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e orchid magenta (HSV 312, 0.70, 0.80); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled (shadows lean violet, lights lean yellow). Rune: a filled drop in #6A1367, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 38 colors."
+    },
+    {
+        "id":  "item.potion_of_might",
+        "path":  "assets/sprites/items/potion_of_might.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e dark amber (HSV 38, 0.88, 0.76); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled (shadows lean violet, lights lean yellow). Rune: two stacked up-chevrons in #652F00, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 38 colors. Its value is kept below Legendary orange #FF991A and it is browner than the Fire Resistance orange."
+    },
+    {
+        "id":  "item.potion_of_agility",
+        "path":  "assets/sprites/items/potion_of_agility.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e emerald (HSV 148, 0.78, 0.66); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled and mirrored, so shadows lean violet and lights lean yellow. Rune: two right-pointing chevrons in #08583A, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 38 colors. Kept away from Uncommon green #4DCC4D (hue 120) and poison #8BE36B. Not referenced by the mockups yet; made because it costs nothing."
+    },
+    {
+        "id":  "item.potion_of_curing",
+        "path":  "assets/sprites/items/potion_of_curing.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e milky pearl cream (HSV 40, 0.14, 0.94); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled (shadows lean violet, lights lean yellow). Rune: a four-point sparkle in #7D7063, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 38 colors. Not referenced by the mockups yet."
+    },
+    {
+        "id":  "item.potion_of_cold_resistance",
+        "path":  "assets/sprites/items/potion_of_cold_resistance.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e bright ice blue (HSV 194, 0.72, 0.93); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled and mirrored, so shadows lean violet and lights lean yellow. Rune: a snowflake in #13527B, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 38 colors. The cold color carries its meaning (section 17.3). It is more saturated than the pale glass and lighter and greener than the cobalt Tonic."
+    },
+    {
+        "id":  "item.potion_of_fire_resistance",
+        "path":  "assets/sprites/items/potion_of_fire_resistance.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e flame orange (HSV 22, 0.82, 1.00); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled (shadows lean violet, lights lean yellow). Rune: a flame in #852006, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 38 colors. The fire color carries its meaning (section 17.3)."
+    },
+    {
+        "id":  "item.respec_potion",
+        "path":  "assets/sprites/items/respec_potion.png",
+        "kind":  "item (consumable)",
+        "source":  "derived",
+        "tool":  "palette swap of docs/sprites/Monster_17.PNG (PowerShell System.Drawing)",
+        "generations":  0,
+        "notes":  "Every liquid pixel of Monster_17 (hue 318-5, HSL saturation \u003e= 0.25; 3,328 px incl. the liquid-tinted bubbles and rim glints; the cork, glass and semi-transparent glass are untouched, per-pixel alpha kept) is remapped in HSV: main tone #DB2C42 -\u003e seven prismatic bands top to bottom (hue 0, 48, 97, 145, 193, 242, 290; S 0.62, V 0.88); saturation and value scaled by the same ratio, the source ramp\u0027s own hue offsets doubled (shadows lean violet, lights lean yellow). Rune: a sync mark (two arcs with arrowheads, no letter shape) in #FFF8FF, centred at (64, 74), drawn only over liquid pixels. Frame = Monster_17\u0027s: box 85x93, bottom y=106, 666 semi-transparent glass px, 79 colors. Unique among the potions, since it resets attribute points."
+    }
+]

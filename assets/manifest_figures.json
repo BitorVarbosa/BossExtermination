@@ -1,0 +1,317 @@
+[
+    {
+        "id":  "enemy.coin_goblin",
+        "path":  "assets/sprites/creatures/coin_goblin.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_1.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.skeleton_spearman",
+        "path":  "assets/sprites/creatures/skeleton_spearman.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_2.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.ogre_brute",
+        "path":  "assets/sprites/creatures/ogre_brute.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_3.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.living_armor",
+        "path":  "assets/sprites/creatures/living_armor.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_4.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.owlbear",
+        "path":  "assets/sprites/creatures/owlbear.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_5.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.fire_imp",
+        "path":  "assets/sprites/creatures/fire_imp.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_6.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.rat_king",
+        "path":  "assets/sprites/creatures/rat_king.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_7.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.troglodyte_miner",
+        "path":  "assets/sprites/creatures/troglodyte_miner.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_8.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.zombie",
+        "path":  "assets/sprites/creatures/zombie.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_9.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.skull_spider",
+        "path":  "assets/sprites/creatures/skull_spider.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_10.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.red_wizard",
+        "path":  "assets/sprites/creatures/red_wizard.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_11.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.miner_brute",
+        "path":  "assets/sprites/creatures/miner_brute.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_12.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.shadow_wraith",
+        "path":  "assets/sprites/creatures/shadow_wraith.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_13.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.porcelain_marionette",
+        "path":  "assets/sprites/creatures/porcelain_marionette.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_14.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.pixie_flask",
+        "path":  "assets/sprites/creatures/pixie_flask.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_15.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.mimic",
+        "path":  "assets/sprites/creatures/mimic.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_16.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.frost_owlbear",
+        "path":  "assets/sprites/creatures/frost_owlbear.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_21.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.rat_king_illuminated",
+        "path":  "assets/sprites/creatures/rat_king_illuminated.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_22.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.troglodyte_miner_illuminated",
+        "path":  "assets/sprites/creatures/troglodyte_miner_illuminated.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_23.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.zombie_illuminated",
+        "path":  "assets/sprites/creatures/zombie_illuminated.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_24.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.red_wizard_illuminated",
+        "path":  "assets/sprites/creatures/red_wizard_illuminated.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_25.PNG (section 17.2)."
+    },
+    {
+        "id":  "enemy.miner_brute_illuminated",
+        "path":  "assets/sprites/creatures/miner_brute_illuminated.png",
+        "kind":  "creature",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_26.PNG (section 17.2)."
+    },
+    {
+        "id":  "boss.pyraxis",
+        "path":  "assets/sprites/bosses/pyraxis.png",
+        "kind":  "boss",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/boss_1.png."
+    },
+    {
+        "id":  "boss.glacius",
+        "path":  "assets/sprites/bosses/glacius.png",
+        "kind":  "boss",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/boss_2.png."
+    },
+    {
+        "id":  "boss.morvath",
+        "path":  "assets/sprites/bosses/morvath.png",
+        "kind":  "boss",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/boss_3.png."
+    },
+    {
+        "id":  "boss.gleaming_one",
+        "path":  "assets/sprites/bosses/gleaming_one.png",
+        "kind":  "boss",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/boss_4.png."
+    },
+    {
+        "id":  "item.healthpotion",
+        "path":  "assets/sprites/items/health_potion.png",
+        "kind":  "item",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_17.PNG; base of the 8 potion recolors."
+    },
+    {
+        "id":  "item.tonic_original",
+        "path":  "assets/sprites/items/tonic_original.png",
+        "kind":  "item",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_18.PNG (rose liquid); the cobalt Tonic fix is a separate derived file, not made here."
+    },
+    {
+        "id":  "prop.chest",
+        "path":  "assets/sprites/props/chest.png",
+        "kind":  "prop",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_19.PNG; also the disguised mimic."
+    },
+    {
+        "id":  "prop.big_chest_original",
+        "path":  "assets/sprites/props/big_chest_original.png",
+        "kind":  "prop",
+        "source":  "copied",
+        "tool":  "Copy-Item",
+        "generations":  0,
+        "notes":  "Byte-identical copy of docs/sprites/Monster_20.PNG; the brass-trim fix is a separate derived file, not made here."
+    },
+    {
+        "id":  "character.warden",
+        "path":  "assets/sprites/characters/warden.png",
+        "kind":  "character",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south-east rotation kept)",
+        "generations":  3,
+        "notes":  "PixelLab character 76e7c75f-3c47-487f-8f62-503eb5e3c929, 1st attempt. Box 84x118 at x21-104, y5-122 (feet y122), 62 colors, binary alpha. Only local fix: pure-black line pixels (max channel \u003c= 8) mapped to the spec outline #1A1418. Open-faced kettle helm, scarred grey-bearded face, navy tabard, scale mail, round navy shield with white tower emblem: not the Living Armor. In the south-east view the shield is seen at an angle, so its circle dominates less than the brief asks; the south rotation shows it full-face if preferred."
+    },
+    {
+        "id":  "character.ranger",
+        "path":  "assets/sprites/characters/ranger.png",
+        "kind":  "character",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south-east rotation kept)",
+        "generations":  3,
+        "notes":  "PixelLab character 6d247648-6e6d-49f7-8e0a-6119b6ddd73b, 1st attempt. Box 113x122 at x11-123, y3-124 (feet y124), 63 colors, binary alpha. Pure-black line pixels mapped to #1A1418. Full draw with the bow level toward the viewer\u0027s right (the brief\u0027s \u0027half-draw, bow diagonal\u0027 came out as a level full draw); deep moss hood, face scarf, eyes visible, quiver with bone fletching and one red feather, trailing cloak tails."
+    },
+    {
+        "id":  "character.pyromancer",
+        "path":  "assets/sprites/characters/pyromancer.png",
+        "kind":  "character",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south-east rotation kept)",
+        "generations":  3,
+        "notes":  "PixelLab character 709da579-ca76-4add-923d-7e3f2f5a7883, 1st attempt. Box 84x114 at x25-108, y10-123 (feet y123), 63 colors, binary alpha. Pure-black line pixels mapped to #1A1418. Hooded ash-grey robe over charcoal, ember runes on the hem, staff with a brass ember-cage, flame floating over the raised left palm; no red robe and no hat (not the Red Wizard). Ember orange/gold only on flame, runes and cage (about 4 % of pixels). The flame plume is smaller than the brief\u0027s \u0027bright plume\u0027 but reads at 64 px."
+    },
+    {
+        "id":  "npc.elder_maren",
+        "path":  "assets/sprites/npcs/elder_maren.png",
+        "kind":  "npc",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south rotation kept)",
+        "generations":  3,
+        "notes":  "PixelLab character eb24c3bf-7787-495b-be7e-9e92f94a698f, 1st attempt. Faces the viewer (south rotation: NPCs never flip; the south-east view was only 77 px wide). Box 82x120 at x22-103, y4-123, 60 colors, binary alpha. Old woman, white braid, olive hunter\u0027s cloak with fur collar, gnarled staff, lantern. v3 drew a full black outline; a local pass recolored the silhouette edge to a dark shade of the neighbouring material (selective outline, section 17.1), and #1A1418 on dark materials and interior lines."
+    },
+    {
+        "id":  "npc.trader",
+        "path":  "assets/sprites/npcs/trader.png",
+        "kind":  "npc",
+        "source":  "generated",
+        "tool":  "create_character (v3, 128, low top-down; south rotation kept)",
+        "generations":  3,
+        "notes":  "PixelLab character c0c5bdaa-af46-4d0e-94ec-895e9cc84c2c, 1st attempt. Faces the viewer (south rotation; the south-east view was 79 px wide). Box 86x122 at x21-106, y3-124, 65 colors, binary alpha. Stout merchant in a wide-brimmed hat and ochre scarf under a tall pack frame hung with copper kettles, a pan, rolled rugs and sheathed blades; coin purse on the belt; young, gender-neutral face for every trader name. Same local selective-outline pass as Elder Maren. Copper pots are small accents near the hostile red / Pyraxis orange (under 4 % of pixels)."
+    }
+]

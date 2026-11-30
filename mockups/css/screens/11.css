@@ -1,0 +1,55 @@
+/* Screen 11 · Trader panel: the Character window's TRADE tab (classes tr-*). Rects: GDD §15.4 (content 470 x 372). */
+.tr-window { pointer-events: auto; }
+.tr-content { position: absolute; }
+
+/* header (0, 0, 470, 15): the stall, the bag header at 242, the purse at the right */
+.tr-header { position: absolute; }
+.tr-header > span { position: absolute; top: 0; }
+.tr-bagcount { white-space: nowrap; }
+.tr-carry { right: 0; white-space: nowrap; }
+.tr-purse { font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; display: inline-block; }
+
+/* ware and supply rows: 36-px slots at pitch 38 over 13-px price chips */
+.tr-row { position: absolute; }
+.tr-price { position: absolute; height: 13px; text-align: center; white-space: nowrap; overflow: hidden;
+  font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 12px; text-transform: uppercase; color: var(--gold);
+  background: var(--inset); box-shadow: inset 0 0 0 1px var(--border-lo); }
+.tr-price.danger { color: var(--danger); }
+.tr-price.BadgeSold { background: none; box-shadow: none; padding: 0; color: var(--text-muted); }
+.tr-sold > .icon { opacity: 0.4; filter: grayscale(0.6); }
+
+/* rumor (0, 125, 228, 36) */
+.tr-rumor { position: absolute; }
+.tr-rumorslot { position: absolute; }
+.tr-rumorslot > .icon { left: 6px; top: 6px; width: 24px; height: 24px; }
+.tr-rumortext { white-space: nowrap; }
+
+/* details (0, 166, 228, 150) and the sell box (242, 214, 228, 102) */
+.tr-details, .tr-sell { position: absolute; padding: 3px 6px; overflow: hidden; }
+.tr-dname { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.tr-dsub { margin-bottom: 2px; white-space: nowrap; }
+.tr-dhead { margin: 1px 0 1px 0; }
+.tr-eq { display: flex; align-items: center; height: 15px; white-space: nowrap; }
+.tr-eq > .stat-icon { width: 14px; height: 14px; margin-right: 3px; }
+.tr-use { white-space: normal; }
+.tr-pricerow { position: absolute; left: 6px; bottom: 28px; white-space: nowrap; }
+.tr-buy, .tr-sellbtn { position: absolute; right: 5px; bottom: 5px; min-width: 96px; }
+.tr-buy.tr-blocked { color: var(--danger); }
+.tr-sname { white-space: nowrap; }
+.tr-sellsfor { margin-top: 3px; }
+.tr-warn { white-space: nowrap; }
+.tr-empty { position: absolute; left: 0; right: 0; top: 50%; margin-top: -6px; text-align: center; }
+
+/* bag grid (242, 19, 228, 190) */
+.tr-grid { position: absolute; }
+
+/* sold this visit (0, 322, 470, 50) */
+.tr-sold-strip { position: absolute; }
+.tr-soldhead { position: absolute; display: flex; justify-content: space-between; }
+.tr-soldhint { font-family: 'Silkscreen'; color: var(--text-dim); }
+.tr-back { position: absolute; right: 2px; bottom: 2px; height: 9px; padding: 0 1px; background: var(--key-chip); color: var(--gold);
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 9px; }
+.tr-eq > span + span { margin-left: 5px; }
+.tr-flyer { position: absolute; z-index: 30; pointer-events: none; }
+.tr-otherpage { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 40px; }
+.tr-otherpage > div { white-space: normal; }

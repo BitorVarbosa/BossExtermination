@@ -1,0 +1,25 @@
+/* Screen 17 · Pause (S7). Classes prefixed ps-. */
+.ps-screen > .be-scrim { z-index: 100; }
+.ps-panel { position: absolute; z-index: 101; display: flex; flex-direction: column; gap: 4px; }
+.ps-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+.ps-head { display: flex; gap: 8px; align-items: center; }
+.ps-well { width: 34px; height: 34px; padding: 0; flex: none; position: relative; }
+.ps-well > .art { position: absolute; left: 1px; top: 1px; }
+.ps-names { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ps-bossname { white-space: nowrap; color: var(--hunt); }
+.ps-chips { display: flex; gap: 4px; }
+.ps-turn { white-space: nowrap; }
+.ps-seed { display: flex; gap: 6px; align-items: center; }
+.ps-seedval { letter-spacing: 1px; }
+.ps-copy { margin-left: auto; min-width: 54px; }
+.ps-sep { margin: 2px 0; }
+.ps-buttons { display: flex; flex-direction: column; gap: 6px; }
+.ps-btn { width: 100%; text-align: left; padding-left: 10px; }
+.ps-key { position: absolute; right: 6px; top: 4px; }
+.ps-foot { display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+.ps-screen > .be-scrim.ps-scrim2 { z-index: 102; }
+.ps-confirm { position: absolute; z-index: 103; display: flex; flex-direction: column; gap: 4px; }
+.ps-cbody { white-space: normal; margin-bottom: 6px; }
+.ps-crow { display: flex; justify-content: flex-end; gap: 8px; }
+.ps-hold { min-width: 120px; }
+.ps-chint { text-align: right; margin-top: 2px; }

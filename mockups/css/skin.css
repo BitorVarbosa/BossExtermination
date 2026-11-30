@@ -1,0 +1,613 @@
+/* =====================================================================================================================
+   Boss Extermination mockups: DD's Torchlit Stone skin as CSS.
+   One class per DD theme variation (DD ui/README.md, docs/UI_DESIGN.md 9-11 and 31, tools/theme/theme_recipes.gd):
+   textures from assets/skin/styles/<Variation>/<state>.png, drawn with border-image using DD's NINE_SLICE margins,
+   STRETCH_MODES (tile -> repeat) and EXPAND_MARGINS (-> border-image-outset); padding = the recipe's content margins.
+   Variations without a texture keep DD's flat recipe (scrims, rows, slot rings...).
+   States: :hover / :active / :focus-visible / :disabled, or the classes .hover .pressed .focus .disabled .selected
+   (screens force a state with a class, since a screenshot has no pointer).
+   SHARED FILE: screen agents never edit it; ask for changes in your result.
+   ===================================================================================================================== */
+
+:root {
+  /* --- DD UiPalette 9.1 / 31.2 --- */
+  --void: #0C0B10; --panel: #1B181F; --panel-raised: #1D1A22; --panel-hover: #37313F; --inset: #0F0D12;
+  --border: #3A3443; --border-hi: #5B5363; --border-lo: #07060A; --stone-lo: #24202A; --silhouette: #000000;
+  --brass: #B88A3E; --brass-hi: #F0CF7C; --brass-lo: #6A4719; --title-text: #E9C97E;
+  --text: #EDE4D0; --text-muted: #A89F92; --text-dim: #6E665F; --glow: #FF9A3C;
+  --accent: #F2C14E; --accent-bg: #F2C14E2E; --success: #7BD66A; --warning: #F0943C; --danger: #E25544; --info: #8FC8FF;
+  --hp: #D8463C; --hp-back: #4A1A1A; --hp-ghost: #F08A70; --hp-threat: #FFD2C8;
+  --mana: #4A86E8; --mana-back: #172748; --mana-pip: #9CC2FF; --mana-cost: #C2D7FF;
+  --xp: #B693FF; --xp-back: #241F33; --gold: #FFE27A; --guard: #66B3FF; --heal: #66FF66;
+  --tip-stat: #9CC9FF; --tip-skill: #CDB4FF; --tip-passive: #FFCB80; --tip-use: #9CFF9C;
+  --range: #4D99FF2E; --range-edge: #8FC8FFCC; --threat: #FF3B302E;
+  --mm-floor: #2B2838; --mm-floor-lit: #3E3A50; --mm-wall: #575069; --mm-wall-lit: #7A7290; --mm-player: #FFFFFF;
+  --mm-enemy: #E25544; --mm-chest: #FFE27A; --mm-item: #E9E5D9;
+  --epic-back: #2A1838; --epic-text: #C98BEB; --accent-tile: #2A2512; --sneak: #9AA8E6; --suspicious: #D8C25A;
+  --gap-trivial: #A89F92; --gap-easy: #7BD66A; --gap-even: #E8DC3C; --gap-hard: #F0943C; --gap-deadly: #E25544;
+  /* literal fills of 9.1 / 10 */
+  --tip-bg: #0F0D12F5; --menu-bg: #15131AFA; --scrim: #0C0B10B3; --scrim-dark: #0C0B10D9; --toast-bg: #1B181FF2;
+  --chip-bg: #1B181FEB; --hint-bg: #0C0B10D9; --key-chip: #0C0B10CC; --veil: #0C0B1099; --mana-veil: #1727488C;
+  --bar-back: #0C0B1099; --drop-valid-bg: #7BD66A1F; --drop-invalid-bg: #E255441F; --hold-fill: #E2554499;
+  --primary-bg: #3A3016; --primary-hover: #4A3D1A; --primary-pressed: #2A230F;
+  --danger-bg: #3B1216; --danger-hover: #4E171C; --danger-pressed: #2A0D10; --danger-text: #FFB3AA;
+  --badge-daily: #4E4219; --badge-online: #1E4A26; --badge-offline: #2B2838; --badge-random: #1C3150;
+  --badge-practice: #4A3415; --badge-summoned: #33223D; --badge-summoned-text: #D9B8FF;
+  /* Torchlit Stone literal colours (31.2, 31.3) */
+  --grain-light: #211E26; --grain-dark: #151318; --frame-inner: #0D0B10; --inset-shadow: #060508; --inset-light: #2A2630;
+  --button-fill: #2B2731; --button-bevel-hi: #4A4353; --button-bevel-lo: #17151B; --button-pressed: #1C1A21;
+  /* rarity (9.2 / §17.3) */
+  --r-common: #B3B3B3; --r-uncommon: #4DCC4D; --r-rare: #4D8CF2; --r-epic: #B359E6; --r-legendary: #FF991A;
+  /* element text (UiPalette.ELEMENT_TEXT) and flash colours (§16.4) */
+  --el-slashing: #D9D4CA; --el-fire: #FF5B3D; --el-cold: #80CCFF; --el-lightning: #FFE24D; --el-poison: #7BDB55;
+  --el-shadow: #B08CF0; --el-holy: #FFF0A8;
+  --flash-fire: #FF8A3D; --flash-cold: #8FD3FF; --flash-poison: #8BE36B; --flash-holy: #F0CF7C; --flash-shadow: #B08CF0;
+  /* stat text colours (UiPalette.STATS) */
+  --st-attack: #FF9466; --st-str: #FF7A52; --st-dex: #8EDB6A; --st-int: #6CC4FF; --st-wil: #B79BFF; --st-vit: #B8E05C;
+  --st-maxhp: #FF6B60; --st-maxmana: #8AA8FF; --st-spell-power: #E08CFF; --st-armour: #C9C4BA; --st-evasion: #CFE6EE;
+  --st-crit: #FFD45C; --st-crit-damage: #FFAE4A; --st-mana-regen: #9CC2FF; --st-hp-regen: #8EE08E; --st-gold-find: #FFE27A;
+
+  /* --- BE tokens (§15.1, §17.6) --- */
+  --energy: #E8B03A; --energy-back: #3A2A0E;
+  --boss-morvath: #3BA7B5; --boss-glacius: #8FE6FF; --boss-pyraxis: #FF7A1F; --boss-gleaming: #F7D25C;
+  --boss-gleaming-accent: #9A6BFF;
+  --hunt: var(--boss-glacius); --hunt-accent: var(--boss-glacius);
+  --disp-hostile: #E25544; --disp-passive: #E8DC3C; --disp-flee: #7BD66A;
+  --chilled: #8FD3FF; --nourished: #8BD66A; --illuminated: #F7D25C; --plate-hero: #F4ECD8;
+  --school-fire: #FF801A; --school-martial: #C8C2B8; --school-arcane: #D27DFF;
+  --cond-burn: #FF801A; --cond-poisoned: #73D94D; --cond-chilled: #8FD3FF; --cond-nourished: #8BD66A;
+  --cond-stunned: #F0943C; --cond-agility: #8EDB6A; --cond-might: #FF9466; --cond-second-wind: #FFE27A;
+  --cond-weakened: #C7A86E; --cond-guarded: #66B3FF;
+  /* white and VFX tokens: flashes and pulses (DD flash_white), glints, the flight shadow (§16, §17.8) */
+  --white: #FFFFFF; --vfx-glint: #EAF8FF; --vfx-glint-halo: #8FE6FF59; --vfx-shadow: #07060A8C;
+
+  --skin: url(../assets/skin/styles);
+}
+/* the current hunt (§15.1: `hunt` = the BossDef colour); put one on any container */
+.hunt-morvath  { --hunt: var(--boss-morvath);  --hunt-accent: var(--boss-morvath); }
+.hunt-glacius  { --hunt: var(--boss-glacius);  --hunt-accent: var(--boss-glacius); }
+.hunt-pyraxis  { --hunt: var(--boss-pyraxis);  --hunt-accent: var(--boss-pyraxis); }
+.hunt-gleaming { --hunt: var(--boss-gleaming); --hunt-accent: var(--boss-gleaming-accent); }
+
+/* =============================== Type tokens (UI_DESIGN 9.4 / 31.4) ================================================ */
+.t-body        { font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; }
+.t-micro       { font-family: 'Silkscreen'; font-size: 8px; line-height: 11px; text-transform: uppercase; }
+.t-micro-bold  { font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; text-transform: uppercase; }
+.t-micro-bold-2x { font-family: 'Silkscreen Bold'; font-size: 16px; line-height: 21px; text-transform: uppercase; }
+.t-heading     { font-family: 'Jersey 10'; font-size: 19px; line-height: 22px; }
+.t-title       { font-family: 'Jersey 10'; font-size: 37px; line-height: 40px; }
+.t-display     { font-family: 'Jersey 10'; font-size: 56px; line-height: 60px; }
+/* exactly 1-px text outline in border_lo (DD outline_size 2/3) */
+.outline { text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo),
+  1px 1px 0 var(--border-lo), -1px -1px 0 var(--border-lo), 1px -1px 0 var(--border-lo), -1px 1px 0 var(--border-lo); }
+
+/* colour helpers (.c-text ... .c-legendary): at the END of this file, so 'TitleLabel c-hunt' takes the helper's colour */
+
+/* =============================== Labels (theme_recipes _labels) ===================================================== */
+.BodyLabel, .MutedLabel, .DimLabel, .AccentLabel, .SuccessLabel, .WarningLabel, .DangerLabel, .GoldLabel, .XpLabel,
+.InfoLabel, .HuntLabel, .MutedOutlinedLabel { font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; }
+.BodyLabel { color: var(--text); } .MutedLabel { color: var(--text-muted); } .DimLabel { color: var(--text-dim); }
+.AccentLabel { color: var(--accent); } .SuccessLabel { color: var(--success); } .WarningLabel { color: var(--warning); }
+.DangerLabel { color: var(--danger); } .GoldLabel { color: var(--gold); } .XpLabel { color: var(--xp); }
+.InfoLabel { color: var(--info); } .HuntLabel { color: var(--hunt); }
+.MutedOutlinedLabel { color: var(--text-muted); }
+.MicroLabel, .MicroDimLabel, .MicroGoldLabel, .MicroAccentLabel, .MicroSuccessLabel, .MicroDangerLabel, .MicroWarningLabel,
+.MicroInfoLabel, .MicroHuntLabel, .TipSubtitle, .TipFooter, .MenuHint, .RequirementMetLabel, .RequirementUnmetLabel {
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 11px; text-transform: uppercase; }
+.MicroLabel { color: var(--text-muted); } .MicroDimLabel { color: var(--text-dim); } .MicroGoldLabel { color: var(--gold); }
+.MicroAccentLabel { color: var(--accent); } .MicroSuccessLabel { color: var(--success); } .MicroDangerLabel { color: var(--danger); }
+.MicroWarningLabel { color: var(--warning); } .MicroInfoLabel { color: var(--info); } .MicroHuntLabel { color: var(--hunt); }
+.TipSubtitle, .TipFooter, .MenuHint, .RequirementMetLabel { color: var(--text-muted); } .RequirementUnmetLabel { color: var(--danger); }
+.MicroBoldLabel, .CardTitle, .WindowTitleLabel, .WindowTitleLabelFocused { font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; text-transform: uppercase; }
+.MicroBoldLabel { color: var(--text); } .CardTitle { color: var(--text-muted); }
+.WindowTitleLabel { color: var(--brass); } .WindowTitleLabelFocused { color: var(--title-text); }
+.MicroBold2xLabel { font-family: 'Silkscreen Bold'; font-size: 16px; line-height: 21px; text-transform: uppercase; color: var(--text); }
+.HeadingLabel, .TipTitle, .GoldHeadingLabel { font-family: 'Jersey 10'; font-size: 19px; line-height: 22px; color: var(--text); }
+.GoldHeadingLabel { color: var(--gold); }
+.TitleLabel { font-family: 'Jersey 10'; font-size: 37px; line-height: 40px; color: var(--text); }
+.DisplayLabel { font-family: 'Jersey 10'; font-size: 56px; line-height: 60px; color: var(--text); }
+.GapLabelTrivial { color: var(--gap-trivial); } .GapLabelEasy { color: var(--gap-easy); } .GapLabelEven { color: var(--gap-even); }
+.GapLabelHard { color: var(--gap-hard); } .GapLabelDeadly { color: var(--gap-deadly); }
+
+/* =============================== Common 9-slice base ================================================================ */
+.WindowPanel, .DialogPanel, .DialogPanelDanger, .PromptPanel, .QuantityPanel, .WindowTitleBar, .WindowTitleBarFocused,
+.InsetPanel, .CardPanel, .SectionHeader, .CastPanel, .TargetCard, .FloorBannerPanel, .MinimapFrame, .TipPanel,
+.TipComparePanel, .TooltipPanel, .MenuPanel, .PopupMenu, .ToastPanel, .HintChip, .StripeBox, .StripeBoxDanger, .BoutStrip,
+.PayrollBox, .PayrollBoxShort, .TombstonePanel, .tab, .ActionButton, .Button, .PrimaryButton, .DangerButton, .HoldButton,
+.FeatureChip, .OrderWhoCell, .PartyStripChip, .CommandButton, .StepperButton, .IconButtonSmall, .MainMenuButton,
+.MainMenuButtonAlly, .OptionButton, .PixelOptionButton, .ProfileCard, .ApplicantCard, .PartyCard, .RosterTile,
+.RosterTileDashed, .GoodsTile, .GoodsTileDashed, .KeyCap, .KeyCapAccent, .KeyCapDim, .ConditionChip, .ThreatChip,
+.ThreatChipMuted, .ThreatChipSuspicious, .LethalChip, .LethalChipCrit, .SneakChip, .LevelBadge, .LevelBadgeTrivial,
+.LevelBadgeEasy, .LevelBadgeHard, .LevelBadgeDeadly, .LevelBadgeUnknown, .BossBadge, .CountBadge, .DangerBadge, .AllyBadge,
+.BadgeDaily, .BadgeOnline, .BadgeOffline, .BadgeRandom, .BadgeIronman, .BadgeDone, .BadgeNew, .BadgePractice,
+.BadgeSummoned, .BadgeEpic, .BadgeQuiet, .BadgeSold, .BadgeNovice, .BadgeVeteran, .BadgeChampion, .BadgeBout,
+.BadgeSpouse, .BadgeAbyss, .BadgeWeekend, .OrderChip, .OrderChipFollow, .OrderChipHold, .OrderChipAttack,
+.OrderChipRegroup, .OrderChipScout, .PixelLineEdit, .PixelLineEditError, .QuantityField, .LineEdit, .ListRow, .ListRowCompact,
+.TipSeparator, .MenuSeparator, .HSeparator, .HScrollBar, .VScrollBar, .ListScrollBar, .ListScrollBarH, .HpBar, .MpBar, .XpBar,
+.HpBarLow, .bar {
+  border-style: solid; border-width: 0; box-sizing: border-box; image-rendering: pixelated;
+}
+button.ActionButton, button.Button, button.PrimaryButton, button.DangerButton, button.HoldButton, button.FeatureChip,
+button.CommandButton, button.StepperButton, button.IconButtonSmall, button.MainMenuButton, button.OptionButton,
+button.PixelOptionButton, button.tab, button.ListRow, button.ListRowCompact, button.MenuRow, button.ProfileCard,
+button.WindowCloseButton, button.HotbarWaitButton, button.BodyThumb {
+  background-color: transparent; margin: 0; outline: none; cursor: inherit;
+}
+
+/* =============================== Panels and frames (10.2, 31.3) ===================================================== */
+/* The carved frame: 51x51, 9-slice 8/8/11/11 tiled, expand 0/0/3/3 (its hard 3-px shadow outside the rect). */
+.WindowPanel, .DialogPanel, .DialogPanelDanger, .PromptPanel, .QuantityPanel {
+  border-image: url(../assets/skin/styles/WindowPanel/panel.png) 8 11 11 8 fill / 8px 11px 11px 8px / 0 3px 3px 0 repeat;
+  padding: 5px; color: var(--text);
+}
+.DialogPanel { border-image-source: url(../assets/skin/styles/DialogPanel/panel.png); padding: 10px 12px; }
+.DialogPanelDanger { border-image-source: url(../assets/skin/styles/DialogPanelDanger/panel.png); padding: 10px 12px; }
+.PromptPanel { border-image-source: url(../assets/skin/styles/PromptPanel/panel.png); padding: 10px 12px; }
+.QuantityPanel { border-image-source: url(../assets/skin/styles/QuantityPanel/panel.png); padding: 10px 12px; }
+/* WindowBody: 5 on every side inside the frame's own 5 (content keeps its rect, 31.3) */
+.WindowBody { padding: 5px; }
+
+.WindowTitleBar, .WindowTitleBarFocused {
+  border-image: url(../assets/skin/styles/WindowTitleBar/panel.png) 4 fill / 4px repeat stretch;
+  height: 16px; padding: 1px 4px 4px 6px;
+}
+.WindowTitleBarFocused { border-image-source: url(../assets/skin/styles/WindowTitleBarFocused/panel.png); }
+
+/* Tab bars: WindowTabs, WindowTabsFocused, SettingsTabs, TabBar. Each tab: <button class="tab">; states as classes. */
+.WindowTabs, .WindowTabsFocused, .SettingsTabs, .TabBar { display: flex; align-items: flex-end; height: 20px; }
+.tab {
+  position: relative; height: 20px; min-width: 46px; padding: 2px 8px 3px 8px; white-space: nowrap;
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; color: var(--text-muted);
+  border-image: url(../assets/skin/styles/WindowTabs/tab_unselected.png) 4 4 2 4 fill / 4px 4px 2px 4px stretch;
+}
+.tab:hover, .tab.hover { color: var(--text); border-image-source: url(../assets/skin/styles/WindowTabs/tab_hovered.png); }
+.tab.disabled, .tab:disabled { color: var(--text-dim); border-image-source: url(../assets/skin/styles/WindowTabs/tab_disabled.png); }
+.tab.selected { color: var(--text-muted); border-image-source: url(../assets/skin/styles/WindowTabs/tab_selected.png); border-image-repeat: repeat; }
+.WindowTabsFocused .tab { border-image-source: url(../assets/skin/styles/WindowTabsFocused/tab_unselected.png); }
+.WindowTabsFocused .tab:hover, .WindowTabsFocused .tab.hover { border-image-source: url(../assets/skin/styles/WindowTabsFocused/tab_hovered.png); }
+.WindowTabsFocused .tab.selected { color: var(--text); border-image-source: url(../assets/skin/styles/WindowTabsFocused/tab_selected.png); }
+.SettingsTabs .tab { border-image-source: url(../assets/skin/styles/SettingsTabs/tab_unselected.png); }
+.SettingsTabs .tab:hover, .SettingsTabs .tab.hover { border-image-source: url(../assets/skin/styles/SettingsTabs/tab_hovered.png); }
+.SettingsTabs .tab.selected { color: var(--text); border-image-source: url(../assets/skin/styles/SettingsTabs/tab_selected.png); }
+.TabBar .tab { border-image-source: url(../assets/skin/styles/TabBar/tab_unselected.png); }
+.TabBar .tab:hover, .TabBar .tab.hover { border-image-source: url(../assets/skin/styles/TabBar/tab_hovered.png); }
+.TabBar .tab.selected { color: var(--text); border-image-source: url(../assets/skin/styles/TabBar/tab_selected.png); }
+.tab.focus::after, .tab:focus-visible::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  border-style: solid; border-width: 0; border-image: url(../assets/skin/styles/WindowTabs/tab_focus.png) 4 4 2 4 fill / 4px 4px 2px 4px stretch; }
+
+.WindowCloseButton { position: relative; width: 12px; height: 12px; padding: 0; border: 0; image-rendering: pixelated;
+  background: url(../assets/skin/styles/WindowCloseButton/normal.png) 0 0 / 12px 12px no-repeat; color: var(--text-muted); }
+.WindowCloseButton:hover, .WindowCloseButton.hover { background-image: url(../assets/skin/styles/WindowCloseButton/hover.png); color: var(--danger); }
+.WindowCloseButton:active, .WindowCloseButton.pressed { background-image: url(../assets/skin/styles/WindowCloseButton/pressed.png); color: var(--danger); }
+.WindowCloseButton.disabled, .WindowCloseButton:disabled { background-image: url(../assets/skin/styles/WindowCloseButton/disabled.png); color: var(--text-dim); }
+.WindowCloseButton > .glyph { position: absolute; left: 2px; top: 2px; }
+
+.InsetPanel { border-image: url(../assets/skin/styles/InsetPanel/panel.png) 3 fill / 3px stretch; padding: 3px 4px; }
+.LineEdit, .PixelLineEdit, .QuantityField { height: 21px; padding: 3px 5px; color: var(--text);
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px;
+  border-image: url(../assets/skin/styles/PixelLineEdit/normal.png) 3 fill / 3px stretch; }
+.PixelLineEditError { height: 21px; padding: 3px 5px; color: var(--text); font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px;
+  border-image: url(../assets/skin/styles/PixelLineEditError/normal.png) 3 fill / 3px stretch; }
+.PixelLineEdit.readonly, .LineEdit.readonly { color: var(--text-muted); border-image-source: url(../assets/skin/styles/PixelLineEdit/read_only.png); }
+.PixelLineEdit.focus, .LineEdit.focus, .QuantityField.focus { position: relative; }
+.PixelLineEdit.focus::after, .LineEdit.focus::after, .QuantityField.focus::after, .PixelLineEditError.focus::after {
+  content: ''; position: absolute; inset: 0; border-style: solid; border-width: 0; pointer-events: none;
+  border-image: url(../assets/skin/styles/PixelLineEdit/focus.png) 3 fill / 3px stretch; }
+.PixelLineEditError.focus { position: relative; }
+.PixelLineEditError.focus::after { border-image-source: url(../assets/skin/styles/PixelLineEditError/focus.png); }
+.QuantityField { width: 48px; text-align: center; }
+.placeholder-text { color: var(--text-dim); }
+
+.CardPanel { border-image: url(../assets/skin/styles/CardPanel/panel.png) 4 fill / 4px repeat; padding: 6px 8px; color: var(--text); }
+.SectionHeader { height: 13px; padding: 0 0 2px 0; color: var(--title-text);
+  font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; text-transform: uppercase;
+  border-image: url(../assets/skin/styles/SectionHeader/normal.png) 0 8 0 0 fill / 0 8px 0 0 stretch; }
+.ModalScrim { background: var(--scrim); } .ModalScrimDark { background: var(--scrim-dark); }
+.CastPanel { border-image: url(../assets/skin/styles/CastPanel/panel.png) 4 fill / 4px repeat; padding: 2px 4px; }
+.TargetCard { border-image: url(../assets/skin/styles/TargetCard/panel.png) 4 fill / 4px repeat; padding: 6px 8px; }
+.FloorBannerPanel { border-image: url(../assets/skin/styles/FloorBannerPanel/panel.png) 2 0 fill / 2px 0 stretch; padding: 6px 12px; }
+.MinimapFrame { border-image: url(../assets/skin/styles/MinimapFrame/panel.png) 2 fill / 2px stretch; padding: 1px; }
+.TipPanel, .TooltipPanel { border-image: url(../assets/skin/styles/TipPanel/panel.png) 4 fill / 4px repeat; padding: 6px 8px; color: var(--text); }
+.TipComparePanel { border-image: url(../assets/skin/styles/TipComparePanel/panel.png) 4 fill / 4px repeat; padding: 6px 8px; color: var(--text); }
+.MenuPanel, .PopupMenu { border-image: url(../assets/skin/styles/MenuPanel/panel.png) 3 fill / 3px repeat; padding: 2px; }
+.MenuRow { display: block; height: 19px; padding: 2px 8px; color: var(--text); border: 0; white-space: nowrap;
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; }
+.MenuRow:hover, .MenuRow.hover, .MenuRowSelected { background: var(--panel-hover); box-shadow: inset 2px 0 0 var(--accent); }
+.MenuRow.disabled { color: var(--text-dim); }
+/* Toasts: the kind's colour is drawn over the frame's 3-px left stripe. */
+.ToastPanel { position: relative; border-image: url(../assets/skin/styles/ToastPanel/panel.png) 3 3 3 6 fill / 3px 3px 3px 6px repeat;
+  padding: 3px 8px 3px 10px; color: var(--text); --stripe: var(--info); }
+.ToastPanel::before { content: ''; position: absolute; left: 1px; top: 1px; bottom: 1px; width: 3px; background: var(--stripe); }
+.ToastInfo { --stripe: var(--info); } .ToastSuccess { --stripe: var(--success); } .ToastWarning { --stripe: var(--warning); }
+.ToastDanger { --stripe: var(--danger); } .ToastTip { --stripe: var(--accent); } .ToastHunt { --stripe: var(--hunt); }
+.HintChip { display: inline-block; height: 13px; padding: 0 3px 2px 3px; color: var(--text);
+  font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; text-transform: uppercase;
+  border-image: url(../assets/skin/styles/HintChip/panel.png) 3 fill / 3px stretch; }
+.StripeBox { border-image: url(../assets/skin/styles/StripeBox/panel.png) 1 1 1 4 fill / 1px 1px 1px 4px stretch; padding: 5px 8px; }
+.StripeBoxDanger { border-image: url(../assets/skin/styles/StripeBoxDanger/panel.png) 1 1 1 4 fill / 1px 1px 1px 4px stretch; padding: 5px 8px; }
+.BoutStrip { border-image: url(../assets/skin/styles/BoutStrip/panel.png) 4 fill / 4px repeat; padding: 2px 6px; }
+.PayrollBox { border-image: url(../assets/skin/styles/PayrollBox/panel.png) 4 fill / 4px repeat; }
+.PayrollBoxShort { border-image: url(../assets/skin/styles/PayrollBoxShort/panel.png) 4 fill / 4px repeat; }
+.TombstonePanel { border-image: url(../assets/skin/styles/TombstonePanel/panel.png) 48 40 6 40 fill / 48px 40px 6px 40px repeat; padding: 22px 16px 10px 16px; }
+/* Sidebar: the 5-px carved left edge with a brass rivet every 120 px (tiled from the top, as Godot tiles). */
+/* (texture split in assets/skin/derived: the 5-px edge and the 32x120 grained fill, both tiled from the top-left) */
+.SidebarPanel { image-rendering: pixelated;
+  background: url(../assets/skin/derived/sidebar_edge.png) 0 0 / 5px 120px repeat-y, url(../assets/skin/derived/sidebar_fill.png) 5px 0 / 32px 120px repeat; }
+
+/* Separators: the 3-px groove across the whole width on rows 2-4 of the 7-px line, a 3x3 brass diamond in the middle. */
+.TipSeparator, .MenuSeparator, .HSeparator { position: relative; height: 7px; }
+.TipSeparator::before, .MenuSeparator::before, .HSeparator::before { content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 3px;
+  background: url(../assets/skin/styles/TipSeparator/separator.png) 0 0 / 16px 3px repeat-x; image-rendering: pixelated; }
+.TipSeparator::after, .MenuSeparator::after, .HSeparator::after { content: ''; position: absolute; left: calc(50% - 1px); top: 2px; width: 3px; height: 3px;
+  background: url(../assets/skin/icons/TipSeparator/ornament.png) 0 0 / 3px 3px no-repeat; image-rendering: pixelated; }
+.MenuSeparator::before { background-image: url(../assets/skin/styles/MenuSeparator/separator.png); }
+.HSeparator::before { background-image: url(../assets/skin/styles/HSeparator/separator.png); }
+
+/* Scrollbars (ListScrollBar is the one a skin draws; 6 wide, grabber >= 16) */
+.ListScrollBar, .VScrollBar { width: 6px; position: relative; border-image: url(../assets/skin/styles/ListScrollBar/scroll.png) 4 2 fill / 4px 2px stretch; }
+.ListScrollBar > .grabber, .VScrollBar > .grabber { position: absolute; left: 0; right: 0; min-height: 16px; border-style: solid; border-width: 0;
+  border-image: url(../assets/skin/styles/ListScrollBar/grabber.png) 4 2 fill / 4px 2px stretch repeat; }
+.ListScrollBar > .grabber.hover { border-image-source: url(../assets/skin/styles/ListScrollBar/grabber_highlight.png); }
+.ListScrollBarH, .HScrollBar { height: 6px; position: relative; border-image: url(../assets/skin/styles/ListScrollBarH/scroll.png) 2 4 fill / 2px 4px stretch; }
+
+/* =============================== Buttons and rows (10.3, 31.3) ==================================================== */
+/* The 21-px stone button: 16x21 textures, 9-slice 4/4/4/4 stretched; content 8/3/8/3; the focus box over the state box. */
+.ActionButton, .Button, .PrimaryButton, .DangerButton, .HoldButton, .FeatureChip, .OrderWhoCell, .PartyStripChip {
+  position: relative; display: inline-block; height: 21px; min-width: 48px; padding: 3px 8px; white-space: nowrap;
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; color: var(--text); text-align: center;
+  border-image: url(../assets/skin/styles/ActionButton/normal.png) 4 fill / 4px stretch;
+}
+.ActionButton:hover, .ActionButton.hover { border-image-source: url(../assets/skin/styles/ActionButton/hover.png); }
+.ActionButton:active, .ActionButton.pressed { border-image-source: url(../assets/skin/styles/ActionButton/pressed.png); }
+.ActionButton:active:hover, .ActionButton.pressed.hover { border-image-source: url(../assets/skin/styles/ActionButton/hover_pressed.png); }
+.Button { border-image-source: url(../assets/skin/styles/Button/normal.png); }
+.Button:hover, .Button.hover { border-image-source: url(../assets/skin/styles/Button/hover.png); }
+.Button:active, .Button.pressed { border-image-source: url(../assets/skin/styles/Button/pressed.png); }
+.PrimaryButton { color: var(--accent); border-image-source: url(../assets/skin/styles/PrimaryButton/normal.png); }
+.PrimaryButton:hover, .PrimaryButton.hover { border-image-source: url(../assets/skin/styles/PrimaryButton/hover.png); }
+.PrimaryButton:active, .PrimaryButton.pressed { border-image-source: url(../assets/skin/styles/PrimaryButton/pressed.png); }
+.PrimaryButton:active:hover, .PrimaryButton.pressed.hover { border-image-source: url(../assets/skin/styles/PrimaryButton/hover_pressed.png); }
+.DangerButton { color: var(--danger-text); border-image-source: url(../assets/skin/styles/DangerButton/normal.png); }
+.DangerButton:hover, .DangerButton.hover { border-image-source: url(../assets/skin/styles/DangerButton/hover.png); }
+.DangerButton:active, .DangerButton.pressed { border-image-source: url(../assets/skin/styles/DangerButton/pressed.png); }
+.HoldButton { color: var(--danger-text); border-image-source: url(../assets/skin/styles/HoldButton/normal.png); overflow: hidden; }
+.HoldButton:hover, .HoldButton.hover { border-image-source: url(../assets/skin/styles/HoldButton/hover.png); }
+.HoldButton:active, .HoldButton.pressed { border-image-source: url(../assets/skin/styles/HoldButton/pressed.png); }
+/* hold_fill: danger at 60 %, growing left to right over the button (set --hold: 0..1) */
+.HoldButton > .hold-fill { position: absolute; left: 1px; top: 1px; bottom: 1px; width: calc((100% - 2px) * var(--hold, 0)); background: var(--hold-fill); pointer-events: none; }
+.HoldButton > .label { position: relative; }
+.FeatureChip { padding: 3px 8px 3px 4px; text-align: left; border-image-source: url(../assets/skin/styles/FeatureChip/normal.png); }
+.FeatureChip:hover, .FeatureChip.hover { border-image-source: url(../assets/skin/styles/FeatureChip/hover.png); }
+.FeatureChip:active, .FeatureChip.pressed { border-image-source: url(../assets/skin/styles/FeatureChip/pressed.png); }
+.FeatureChip.disabled { color: var(--text-muted); border-image-source: url(../assets/skin/styles/FeatureChip/disabled.png); }
+/* disabled look for the whole family */
+.ActionButton:disabled, .ActionButton.disabled, .Button.disabled, .PrimaryButton:disabled, .PrimaryButton.disabled,
+.DangerButton:disabled, .DangerButton.disabled, .HoldButton:disabled, .HoldButton.disabled {
+  color: var(--text-dim); border-image-source: url(../assets/skin/styles/ActionButton/disabled.png); }
+.PrimaryButton:disabled, .PrimaryButton.disabled { border-image-source: url(../assets/skin/styles/PrimaryButton/disabled.png); }
+.DangerButton:disabled, .DangerButton.disabled { border-image-source: url(../assets/skin/styles/DangerButton/disabled.png); }
+.HoldButton:disabled, .HoldButton.disabled { border-image-source: url(../assets/skin/styles/HoldButton/disabled.png); }
+/* pressed: the label 1 px lower (31.2) */
+.ActionButton:active > *, .ActionButton.pressed > .label, .PrimaryButton.pressed > .label, .DangerButton.pressed > .label,
+.HoldButton.pressed > .label, .MainMenuButton.pressed > .label, .CommandButton.pressed > .label { position: relative; top: 1px; }
+/* focus: the state's focus texture drawn over it */
+.ActionButton.focus::after, .ActionButton:focus-visible::after, .Button.focus::after, .FeatureChip.focus::after,
+.PrimaryButton.focus::after, .PrimaryButton:focus-visible::after, .DangerButton.focus::after, .DangerButton:focus-visible::after,
+.HoldButton.focus::after, .HoldButton:focus-visible::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-style: solid; border-width: 0;
+  border-image: url(../assets/skin/styles/ActionButton/focus.png) 4 fill / 4px stretch; }
+.PrimaryButton.focus::after, .PrimaryButton:focus-visible::after { border-image-source: url(../assets/skin/styles/PrimaryButton/focus.png); }
+.DangerButton.focus::after, .DangerButton:focus-visible::after { border-image-source: url(../assets/skin/styles/DangerButton/focus.png); }
+.HoldButton.focus::after, .HoldButton:focus-visible::after { border-image-source: url(../assets/skin/styles/HoldButton/focus.png); }
+.FeatureChip.focus::after { border-image-source: url(../assets/skin/styles/FeatureChip/focus.png); }
+
+/* Command button 40x28 (BE: 34x28 in the sidebar): label at y 2, key at y 14; pressed = its window is open. */
+.CommandButton { position: relative; display: inline-block; width: 40px; height: 28px; padding: 2px; text-align: center; color: var(--text);
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px;
+  border-image: url(../assets/skin/styles/CommandButton/normal.png) 4 fill / 4px stretch; }
+.CommandButton:hover, .CommandButton.hover { border-image-source: url(../assets/skin/styles/CommandButton/hover.png); }
+.CommandButton:active, .CommandButton.pressed { border-image-source: url(../assets/skin/styles/CommandButton/pressed.png); }
+.CommandButton.pressed.hover { border-image-source: url(../assets/skin/styles/CommandButton/hover_pressed.png); }
+.CommandButton.disabled { color: var(--text-dim); border-image-source: url(../assets/skin/styles/CommandButton/disabled.png); }
+.CommandButton.focus::after { content: ''; position: absolute; inset: 0; border-style: solid; border-width: 0; pointer-events: none;
+  border-image: url(../assets/skin/styles/CommandButton/focus.png) 4 fill / 4px stretch; }
+.CommandButton > .label { position: absolute; left: 0; right: 0; top: 0; text-align: center; }
+.CommandButton > .key { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'Silkscreen'; font-size: 8px; line-height: 11px;
+  text-transform: uppercase; color: var(--text-muted); }
+
+.StepperButton, .IconButtonSmall { position: relative; display: inline-block; width: 16px; height: 16px; padding: 0; color: var(--text);
+  border-image: url(../assets/skin/styles/StepperButton/normal.png) 2 fill / 2px stretch; }
+.StepperButton:hover, .StepperButton.hover { border-image-source: url(../assets/skin/styles/StepperButton/hover.png); }
+.StepperButton:active, .StepperButton.pressed { border-image-source: url(../assets/skin/styles/StepperButton/pressed.png); }
+.StepperButton.disabled { color: var(--text-dim); border-image-source: url(../assets/skin/styles/StepperButton/disabled.png); }
+.StepperButton.focus::after, .IconButtonSmall.focus::after { content: ''; position: absolute; inset: 0; border-style: solid; border-width: 0;
+  border-image: url(../assets/skin/styles/StepperButton/focus.png) 2 fill / 2px stretch; }
+.IconButtonSmall { border-image-source: url(../assets/skin/styles/IconButtonSmall/normal.png); }
+.IconButtonSmall:hover, .IconButtonSmall.hover { border-image-source: url(../assets/skin/styles/IconButtonSmall/hover.png); }
+.IconButtonSmall:active, .IconButtonSmall.pressed { border-image-source: url(../assets/skin/styles/IconButtonSmall/pressed.png); }
+.StepperButton > .glyph, .IconButtonSmall > .glyph { position: absolute; left: calc(50% - 4px); top: calc(50% - 4px); }
+
+/* The main-menu tablet: 260x36, a 76x36 texture sliced 40/4/4/4 and tiled across; heading font; label at x 40.
+   Focus: the accent frame with the gold pointer 10 px left of the button and the warm glow (219x36, 207/4/4/4, expand 10/0/0/0). */
+.MainMenuButton, .MainMenuButtonAlly { position: relative; display: block; width: 260px; height: 36px; padding: 7px 8px 7px 40px;
+  font-family: 'Jersey 10'; font-size: 19px; line-height: 22px; color: var(--text); text-align: left; white-space: nowrap;
+  border-image: url(../assets/skin/styles/MainMenuButton/normal.png) 4 4 4 40 fill / 4px 4px 4px 40px repeat stretch; }
+.MainMenuButton:hover, .MainMenuButton.hover { border-image-source: url(../assets/skin/styles/MainMenuButton/hover.png); }
+.MainMenuButton:active, .MainMenuButton.pressed { border-image-source: url(../assets/skin/styles/MainMenuButton/pressed.png); }
+.MainMenuButton.pressed.hover { border-image-source: url(../assets/skin/styles/MainMenuButton/hover_pressed.png); }
+.MainMenuButton.disabled, .MainMenuButton:disabled { color: var(--text-dim); border-image-source: url(../assets/skin/styles/MainMenuButton/disabled.png); }
+.MainMenuButton.focus::before, .MainMenuButton:focus-visible::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  border-style: solid; border-width: 0;
+  border-image: url(../assets/skin/styles/MainMenuButton/focus.png) 4 4 4 207 fill / 4px 4px 4px 207px / 0 0 0 10px repeat stretch; }
+.MainMenuButton > .label { position: relative; }
+.MainMenuButton > .well { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.MainMenuButtonAlly { border-image-source: url(../assets/skin/styles/MainMenuButtonAlly/normal.png); }
+
+.OptionButton, .PixelOptionButton { position: relative; display: inline-block; height: 21px; padding: 3px 16px 3px 8px; color: var(--text);
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; white-space: nowrap;
+  border-image: url(../assets/skin/styles/PixelOptionButton/normal.png) 4 16 4 4 fill / 4px 16px 4px 4px stretch; }
+.OptionButton:hover, .OptionButton.hover, .PixelOptionButton:hover, .PixelOptionButton.hover { border-image-source: url(../assets/skin/styles/PixelOptionButton/hover.png); }
+.OptionButton.pressed, .PixelOptionButton.pressed { border-image-source: url(../assets/skin/styles/PixelOptionButton/pressed.png); }
+.OptionButton.disabled, .PixelOptionButton.disabled { color: var(--text-dim); border-image-source: url(../assets/skin/styles/PixelOptionButton/disabled.png); }
+.OptionButton > .glyph, .PixelOptionButton > .glyph { position: absolute; right: 4px; top: 6px; }
+.PixelOptionButton.focus::after { content: ''; position: absolute; inset: 0; border-style: solid; border-width: 0;
+  border-image: url(../assets/skin/styles/PixelOptionButton/focus.png) 4 16 4 4 fill / 4px 16px 4px 4px stretch; }
+
+/* Rows: ListRow (34), ListRowCompact (21, settings rows); pressed = selected (accent_bg + 2-px accent bar). */
+.ListRow, .ListRowCompact { position: relative; display: block; height: 34px; padding: 0 4px; color: var(--text); text-align: left;
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; }
+.ListRowCompact { height: 21px; padding: 3px 6px; }
+.ListRow:hover, .ListRow.hover { border-image: url(../assets/skin/styles/ListRow/hover.png) 2 fill / 2px stretch; }
+.ListRowCompact:hover, .ListRowCompact.hover { border-image: url(../assets/skin/styles/ListRowCompact/hover.png) 2 fill / 2px stretch; }
+.ListRow.selected, .ListRowCompact.selected { background: var(--accent-bg); box-shadow: inset 2px 0 0 var(--accent); border-image: none; }
+.ListRow.disabled, .ListRowCompact.disabled { color: var(--text-dim); }
+.ListRow.focus, .ListRowCompact.focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.InViewRow { position: relative; display: block; width: 224px; height: 16px; color: var(--text); }
+.InViewRow:hover, .InViewRow.hover { background: var(--panel-hover); }
+.InViewRowAimed { background: var(--accent-bg); }
+
+/* Cards and tiles (32x32, 4/4/4/4 tiled); pressed = selected. */
+.ProfileCard, .ApplicantCard, .PartyCard, .RosterTile, .RosterTileDashed, .GoodsTile, .GoodsTileDashed {
+  position: relative; display: block; color: var(--text); border-image: url(../assets/skin/styles/ProfileCard/normal.png) 4 fill / 4px repeat; }
+.ProfileCard:hover, .ProfileCard.hover { border-image-source: url(../assets/skin/styles/ProfileCard/hover.png); }
+.ProfileCard.selected, .ProfileCard.pressed { border-image-source: url(../assets/skin/styles/ProfileCard/pressed.png); }
+.ProfileCard.selected.hover { border-image-source: url(../assets/skin/styles/ProfileCard/hover_pressed.png); }
+.ProfileCard.disabled { border-image-source: url(../assets/skin/styles/ProfileCard/disabled.png); color: var(--text-dim); }
+.ProfileCard.focus::after { content: ''; position: absolute; inset: 0; border-style: solid; border-width: 0; pointer-events: none;
+  border-image: url(../assets/skin/styles/ProfileCard/focus.png) 4 fill / 4px repeat; }
+.GoodsTile { border-image-source: url(../assets/skin/styles/GoodsTile/normal.png); }
+.GoodsTile:hover, .GoodsTile.hover { border-image-source: url(../assets/skin/styles/GoodsTile/hover.png); }
+.GoodsTile.selected { border-image-source: url(../assets/skin/styles/GoodsTile/pressed.png); }
+.GoodsTileDashed { border-image-source: url(../assets/skin/styles/GoodsTileDashed/normal.png); }
+.RosterTile { border-image-source: url(../assets/skin/styles/RosterTile/normal.png); }
+.RosterTileDashed { border-image-source: url(../assets/skin/styles/RosterTileDashed/normal.png); }
+.BodyThumb { position: relative; width: 36px; height: 36px; padding: 2px; border: 0; image-rendering: pixelated;
+  background: url(../assets/skin/styles/BodyThumb/normal.png) 0 0 / 36px 36px no-repeat; }
+.BodyThumb:hover, .BodyThumb.hover { background-image: url(../assets/skin/styles/BodyThumb/hover.png); }
+.BodyThumb.selected { background-image: url(../assets/skin/styles/BodyThumb/pressed.png); }
+
+/* =============================== Slots (10.4, 31.3) ================================================================ */
+/* ItemSlot / EquipSlot 36x36: the well (empty.png), the icon at (2,2), the rarity frame (normal.png, white, tinted by
+   --rarity through a mask), then the state rings. Markup (BE.ui.slot): .ItemSlot > .icon, .frame, .count, .new-dot... */
+.ItemSlot, .EquipSlot { position: relative; display: inline-block; width: 36px; height: 36px; image-rendering: pixelated;
+  background: url(../assets/skin/styles/ItemSlot/empty.png) 0 0 / 36px 36px no-repeat; --rarity: transparent; }
+.EquipSlot { background-image: url(../assets/skin/styles/EquipSlot/empty.png); }
+.ItemSlot > .frame, .EquipSlot > .frame { position: absolute; inset: 0; pointer-events: none; background: var(--rarity);
+  -webkit-mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAGJJREFUWIXt2DkOgDAMBVHClXMOzvzpUZIREouLeaWrkSU3bkmyjfXJ/CnHcLoI+lyS7H9HXBlESga9fU139JIbKsUgYhAxiBhEDCIGEYOIQcQgYhApF+SzgRhEygW1ai+9EyEbGxHiO1cMAAAAAElFTkSuQmCC) 0 0 / 36px 36px no-repeat;
+          mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAAAXNSR0IArs4c6QAAAGJJREFUWIXt2DkOgDAMBVHClXMOzvzpUZIREouLeaWrkSU3bkmyjfXJ/CnHcLoI+lyS7H9HXBlESga9fU139JIbKsUgYhAxiBhEDCIGEYOIQcQgYhApF+SzgRhEygW1ai+9EyEbGxHiO1cMAAAAAElFTkSuQmCC) 0 0 / 36px 36px no-repeat; }
+.ItemSlot.r-common { --rarity: var(--r-common); } .ItemSlot.r-uncommon { --rarity: var(--r-uncommon); } .ItemSlot.r-rare { --rarity: var(--r-rare); }
+.ItemSlot.r-epic { --rarity: var(--r-epic); } .ItemSlot.r-legendary { --rarity: var(--r-legendary); }
+.EquipSlot.r-common { --rarity: var(--r-common); } .EquipSlot.r-uncommon { --rarity: var(--r-uncommon); } .EquipSlot.r-rare { --rarity: var(--r-rare); }
+.EquipSlot.r-epic { --rarity: var(--r-epic); } .EquipSlot.r-legendary { --rarity: var(--r-legendary); }
+.ItemSlot > .icon, .EquipSlot > .icon { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; }
+.HotbarSlot > .icon { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; }
+.ItemSlot > .ring, .EquipSlot > .ring, .HotbarSlot > .ring { position: absolute; inset: 0; pointer-events: none; }
+.ItemSlot.hover > .ring, .ItemSlot:hover > .ring, .EquipSlot.hover > .ring, .EquipSlot:hover > .ring { box-shadow: inset 0 0 0 1px var(--border-hi); }
+.ItemSlot.focus > .ring, .EquipSlot.focus > .ring, .ItemSlot.selected > .ring, .EquipSlot.selected > .ring { box-shadow: inset 0 0 0 2px var(--accent); }
+.ItemSlot.drop-valid > .ring, .EquipSlot.drop-valid > .ring, .HotbarSlot.drop-valid > .ring { background: var(--drop-valid-bg); box-shadow: inset 0 0 0 2px var(--success); }
+.ItemSlot.drop-invalid > .ring, .EquipSlot.drop-invalid > .ring, .HotbarSlot.drop-invalid > .ring { background: var(--drop-invalid-bg); box-shadow: inset 0 0 0 2px var(--danger); }
+.ItemSlot.disabled > .ring { box-shadow: inset 0 0 0 1px var(--border); }
+.EquipSlot.blocked { background: var(--panel); box-shadow: inset 0 0 0 1px var(--border); }
+.ItemSlot.drag-source > .icon, .EquipSlot.drag-source > .icon { opacity: 0.4; }
+/* HotbarSlot 40x40: the recessed well with its 2-px frame (empty.png), the icon at (4,4), the frame (normal.png) over it. */
+.HotbarSlot { position: relative; display: inline-block; width: 40px; height: 40px; image-rendering: pixelated;
+  background: url(../assets/skin/styles/HotbarSlot/empty.png) 0 0 / 40px 40px no-repeat; }
+.HotbarSlot > .frame { position: absolute; inset: 0; pointer-events: none; background: url(../assets/skin/styles/HotbarSlot/normal.png) 0 0 / 40px 40px no-repeat; image-rendering: pixelated; }
+.HotbarSlot.empty > .frame { background-image: url(../assets/skin/styles/HotbarSlotEmpty/normal.png); }
+.HotbarSlot.hover > .ring, .HotbarSlot:hover > .ring { box-shadow: inset 0 0 0 2px var(--border-hi); }
+.HotbarSlot.active > .ring { box-shadow: inset 0 0 0 2px var(--accent); }
+.HotbarSlot.queued > .ring { box-shadow: inset 0 0 0 1px var(--accent); }
+.HotbarSlot.focus > .ring { box-shadow: inset 0 0 0 2px var(--accent); }
+.HotbarWaitButton { position: relative; width: 40px; height: 40px; padding: 0; border: 0; text-align: center; image-rendering: pixelated;
+  background: url(../assets/skin/styles/HotbarWaitButton/normal.png) 0 0 / 40px 40px no-repeat; color: var(--text-muted);
+  font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 40px; text-transform: uppercase; }
+.HotbarWaitButton:hover, .HotbarWaitButton.hover { background-image: url(../assets/skin/styles/HotbarWaitButton/hover.png); color: var(--text); }
+.HotbarWaitButton.pressed { background-image: url(../assets/skin/styles/HotbarWaitButton/pressed.png); color: var(--text); }
+.HotbarWaitButton.disabled { background-image: url(../assets/skin/styles/HotbarWaitButton/disabled.png); color: var(--text-dim); }
+/* slot overlays (SlotView): key chip, count chip, cost, cooldown veil + sweep + digit, new dot, no-resource veil */
+.slot-key { position: absolute; left: 2px; top: 2px; height: 9px; padding: 0 1px; background: var(--key-chip); color: var(--text);
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 9px; text-transform: uppercase; }
+.HotbarSlot > .slot-key { left: 3px; top: 3px; }
+.slot-count { position: absolute; right: 2px; bottom: 2px; height: 9px; padding: 0 1px; background: var(--key-chip); color: var(--text);
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 9px; }
+.HotbarSlot > .slot-count { right: 3px; bottom: 3px; }
+.slot-cost { position: absolute; right: 3px; top: 3px; height: 9px; padding: 0 1px; background: var(--key-chip); color: var(--mana);
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 9px; }
+.slot-cost.energy { color: var(--energy); } .slot-cost.bad { color: var(--danger); }
+.slot-veil { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; background: var(--veil); }
+.slot-veil.mana { background: var(--mana-veil); }
+.slot-sweep { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px;
+  background: conic-gradient(from 0deg, transparent 0 calc(var(--done, 0) * 360deg), var(--veil) 0); }
+.slot-cd { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; text-align: center; color: var(--text);
+  font-family: 'Jersey 10'; font-size: 19px; line-height: 32px; }
+.slot-new { position: absolute; right: 3px; top: 3px; width: 3px; height: 3px; background: var(--accent); box-shadow: 0 0 0 1px var(--border-lo); }
+.slot-caption { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; color: var(--text-dim);
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 9px; text-transform: uppercase; }
+
+/* =============================== Bars (10.4, 31.3) ================================================================= */
+/* .bar = the frame and brass end caps (HpBar background texture, 9-slice 4/2/4/2, expand 3/1/3/1); .bar > .back paints
+   the bar's own back colour (with DD's 1-px inner shadow), .fill = DD's fill rows (+38 %, +14 %, colour, -12 %, -32 %),
+   a 25 %-darker tick every 22 px from its left and a bright leading edge: all from --fill, so any colour works. */
+.bar { position: relative; display: block; width: 224px; height: 15px; --fill: var(--hp); --back: var(--hp-back);
+  border-image: url(../assets/skin/styles/HpBar/background.png) 2 4 fill / 2px 4px / 1px 3px stretch; }
+.bar.h13 { height: 13px; border-image-source: url(../assets/skin/styles/XpBar/background.png); }
+.bar.nocaps { border-image: none; box-shadow: inset 0 0 0 1px var(--border-lo); }
+.bar > .back { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--back), black 46%) 0 1px, var(--back) 1px); }
+.bar > .fill, .bar > .ghost, .bar > .gain { position: absolute; left: 1px; top: 1px; bottom: 1px; width: calc((100% - 2px) * var(--v, 1)); }
+.bar > .fill {
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), color-mix(in srgb, var(--fill), white 45%) calc(100% - 1px)),
+    repeating-linear-gradient(to right, transparent 0 21px, rgba(0,0,0,0.25) 21px 22px) 1px 1px / calc(100% - 2px) calc(100% - 2px) no-repeat,
+    linear-gradient(to bottom, color-mix(in srgb, var(--fill), white 38%) 0 1px, color-mix(in srgb, var(--fill), white 14%) 1px 2px,
+      var(--fill) 2px calc(100% - 2px), color-mix(in srgb, var(--fill), black 12%) calc(100% - 2px) calc(100% - 1px),
+      color-mix(in srgb, var(--fill), black 32%) calc(100% - 1px));
+}
+.bar > .ghost { background: var(--ghost, var(--hp-ghost)); }
+.bar > .gain { background: var(--heal); opacity: 0.6; }
+/* cost ghost (Mana/Energy): the part a hovered cast would spend, striped over the fill's end */
+.bar > .cost { position: absolute; top: 1px; bottom: 1px; left: calc(1px + (100% - 2px) * var(--from, 0)); width: calc((100% - 2px) * var(--w, 0));
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--fill), white 55%) 0 2px, color-mix(in srgb, var(--fill), black 10%) 2px 4px); }
+/* threat stripes (HP): the 4x4 stripes tile tinted by --threat */
+.bar > .threat { position: absolute; top: 1px; bottom: 1px; left: calc(1px + (100% - 2px) * var(--from, 0)); width: calc((100% - 2px) * var(--w, 0));
+  background: var(--hp-threat);
+  -webkit-mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAAXNSR0IArs4c6QAAABpJREFUCJlj+A8FDDCAzPn///9/RmwSDMjaAO6hG+Z39uhlAAAAAElFTkSuQmCC) 0 0 / 4px 4px repeat;
+          mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAAXNSR0IArs4c6QAAABpJREFUCJlj+A8FDDCAzPn///9/RmwSDMjaAO6hG+Z39uhlAAAAAElFTkSuQmCC) 0 0 / 4px 4px repeat; }
+.bar > .text { position: absolute; left: 0; right: 0; top: 0; text-align: center; color: var(--text); white-space: nowrap;
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px;
+  text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo),
+  1px 1px 0 var(--border-lo), -1px -1px 0 var(--border-lo), 1px -1px 0 var(--border-lo), -1px 1px 0 var(--border-lo); }
+.bar.h13 > .text { font-family: 'Silkscreen'; font-size: 8px; line-height: 13px; text-transform: uppercase; }
+.bar > .text.left { text-align: left; left: 5px; } .bar > .text.right { text-align: right; right: 5px; }
+.bar.hp { --fill: var(--hp); --back: var(--hp-back); }
+.bar.mana { --fill: var(--mana); --back: var(--mana-back); --ghost: var(--mana-cost); }
+.bar.energy { --fill: var(--energy); --back: var(--energy-back); --ghost: #F6D98E; }
+.bar.xp { --fill: var(--xp); --back: var(--xp-back); }
+.bar.hunt { --fill: var(--hunt); --back: color-mix(in srgb, var(--hunt), var(--void) 82%); }
+.bar.low { border-image-source: url(../assets/skin/styles/HpBarLow/background.png); }
+.bar.mini { width: 44px; height: 5px; border-image: none; box-shadow: inset 0 0 0 1px var(--border-lo); --back: var(--bar-back); }
+.bar.mini > .back { background: var(--back); }
+.bar.mini > .fill { background: linear-gradient(to bottom, color-mix(in srgb, var(--fill), white 30%) 0 1px, var(--fill) 1px 2px, color-mix(in srgb, var(--fill), black 30%) 2px); }
+/* the regeneration strip (224x2 by default): .regen > i.lit / i */
+.regen { position: relative; display: flex; gap: 2px; height: 2px; }
+.regen > i { flex: 1; background: var(--mana-back); } .regen > i.lit { background: var(--mana-pip); }
+.regen.energy > i { background: var(--energy-back); } .regen.energy > i.lit { background: #F6D98E; }
+
+/* =============================== Chips, badges, key caps (10.5, 31.3) ============================================= */
+/* 9x13 textures, 9-slice 3/3/3/3; content 4/0/4/2 (badges), 3/0/3/2 (caps, threat); micro (caps) or micro_bold. */
+.KeyCap, .KeyCapAccent, .KeyCapDim, .ConditionChip, .ThreatChip, .ThreatChipMuted, .ThreatChipSuspicious, .LethalChip,
+.LethalChipCrit, .SneakChip, .LevelBadge, .LevelBadgeTrivial, .LevelBadgeEasy, .LevelBadgeHard, .LevelBadgeDeadly,
+.LevelBadgeUnknown, .BossBadge, .CountBadge, .DangerBadge, .AllyBadge, .BadgeDaily, .BadgeOnline, .BadgeOffline, .BadgeRandom,
+.BadgeIronman, .BadgeDone, .BadgeNew, .BadgePractice, .BadgeSummoned, .BadgeEpic, .BadgeQuiet, .BadgeSold, .BadgeNovice,
+.BadgeVeteran, .BadgeChampion, .BadgeBout, .BadgeSpouse, .BadgeAbyss, .BadgeWeekend, .OrderChip, .OrderChipFollow,
+.OrderChipHold, .OrderChipAttack, .OrderChipRegroup, .OrderChipScout {
+  position: relative; display: inline-block; height: 13px; padding: 0 4px 2px 4px; white-space: nowrap; vertical-align: top;
+  font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; text-transform: uppercase;
+  border-image: url(../assets/skin/styles/BadgeDone/normal.png) 3 fill / 3px stretch;
+}
+.KeyCap, .KeyCapAccent, .KeyCapDim { padding: 0 3px 2px 3px; font-family: 'Silkscreen'; color: var(--text);
+  border-image-source: url(../assets/skin/styles/KeyCap/normal.png); }
+.KeyCapAccent { color: var(--accent); border-image-source: url(../assets/skin/styles/KeyCapAccent/normal.png); }
+.KeyCapDim { color: var(--text-dim); border-image-source: url(../assets/skin/styles/KeyCapDim/normal.png); }
+.ThreatChip { padding: 0 3px 2px 3px; color: var(--danger); border-image-source: url(../assets/skin/styles/ThreatChip/normal.png); }
+.ThreatChipMuted { padding: 0 3px 2px 3px; color: var(--text-muted); border-image-source: url(../assets/skin/styles/ThreatChipMuted/normal.png); }
+.ThreatChipSuspicious { padding: 0 3px 2px 3px; color: var(--suspicious); border-image-source: url(../assets/skin/styles/ThreatChipSuspicious/normal.png); }
+.LethalChip { padding: 0 3px 2px 3px; color: var(--text); border-image-source: url(../assets/skin/styles/LethalChip/normal.png); }
+.LethalChipCrit { padding: 0 3px 2px 3px; color: var(--void); border-image-source: url(../assets/skin/styles/LethalChipCrit/normal.png); }
+.SneakChip { color: var(--sneak); border-image-source: url(../assets/skin/styles/SneakChip/normal.png); }
+.LevelBadge { padding: 0 3px 2px 3px; font-family: 'Silkscreen'; color: var(--gap-even); border-image-source: url(../assets/skin/styles/LevelBadge/normal.png); }
+.LevelBadgeTrivial { padding: 0 3px 2px 3px; font-family: 'Silkscreen'; color: var(--gap-trivial); border-image-source: url(../assets/skin/styles/LevelBadgeTrivial/normal.png); }
+.LevelBadgeEasy { padding: 0 3px 2px 3px; font-family: 'Silkscreen'; color: var(--gap-easy); border-image-source: url(../assets/skin/styles/LevelBadgeEasy/normal.png); }
+.LevelBadgeHard { padding: 0 3px 2px 3px; font-family: 'Silkscreen'; color: var(--gap-hard); border-image-source: url(../assets/skin/styles/LevelBadgeHard/normal.png); }
+.LevelBadgeDeadly { padding: 0 3px 2px 3px; font-family: 'Silkscreen'; color: var(--gap-deadly); border-image-source: url(../assets/skin/styles/LevelBadgeDeadly/normal.png); }
+.LevelBadgeUnknown { padding: 0 3px 2px 3px; font-family: 'Silkscreen'; color: var(--gap-deadly); border-image-source: url(../assets/skin/styles/LevelBadgeUnknown/normal.png); }
+.BossBadge { color: var(--danger-text); border-image-source: url(../assets/skin/styles/BossBadge/normal.png); }
+.CountBadge { color: var(--accent); border-image-source: url(../assets/skin/styles/CountBadge/normal.png); }
+.DangerBadge { color: var(--danger-text); border-image-source: url(../assets/skin/styles/DangerBadge/normal.png); }
+.AllyBadge { color: #5ED6C2; border-image-source: url(../assets/skin/styles/AllyBadge/normal.png); }
+.BadgeDaily { color: var(--gold); border-image-source: url(../assets/skin/styles/BadgeDaily/normal.png); }
+.BadgeOnline { color: var(--success); border-image-source: url(../assets/skin/styles/BadgeOnline/normal.png); }
+.BadgeOffline { color: var(--text-muted); border-image-source: url(../assets/skin/styles/BadgeOffline/normal.png); }
+.BadgeRandom { color: var(--info); border-image-source: url(../assets/skin/styles/BadgeRandom/normal.png); }
+.BadgeIronman { color: #FFD0C8; border-image-source: url(../assets/skin/styles/BadgeIronman/normal.png); }
+.BadgeDone { color: var(--success); border-image-source: url(../assets/skin/styles/BadgeDone/normal.png); }
+.BadgeNew { color: var(--success); border-image-source: url(../assets/skin/styles/BadgeNew/normal.png); }
+.BadgePractice { color: var(--warning); border-image-source: url(../assets/skin/styles/BadgePractice/normal.png); }
+.BadgeSummoned { color: var(--badge-summoned-text); border-image-source: url(../assets/skin/styles/BadgeSummoned/normal.png); }
+.BadgeEpic { color: var(--epic-text); border-image-source: url(../assets/skin/styles/BadgeEpic/normal.png); }
+.BadgeQuiet { color: var(--text-muted); border-image-source: url(../assets/skin/styles/BadgeQuiet/normal.png); }
+.BadgeSold { color: var(--text); border-image-source: url(../assets/skin/styles/BadgeSold/normal.png); }
+.BadgeNovice { color: var(--success); border-image-source: url(../assets/skin/styles/BadgeNovice/normal.png); }
+.BadgeVeteran { color: var(--info); border-image-source: url(../assets/skin/styles/BadgeVeteran/normal.png); }
+.BadgeChampion { color: var(--epic-text); border-image-source: url(../assets/skin/styles/BadgeChampion/normal.png); }
+.BadgeBout { color: var(--danger-text); border-image-source: url(../assets/skin/styles/BadgeBout/normal.png); }
+.BadgeSpouse { color: #FF8FD0; border-image-source: url(../assets/skin/styles/BadgeSpouse/normal.png); }
+.BadgeAbyss { color: var(--xp); border-image-source: url(../assets/skin/styles/BadgeAbyss/normal.png); }
+.BadgeWeekend { color: var(--warning); border-image-source: url(../assets/skin/styles/BadgeWeekend/normal.png); }
+.OrderChip, .OrderChipFollow { color: #5ED6C2; border-image-source: url(../assets/skin/styles/OrderChip/normal.png); }
+.OrderChipHold { color: var(--info); border-image-source: url(../assets/skin/styles/OrderChipHold/normal.png); }
+.OrderChipAttack { color: var(--danger-text); border-image-source: url(../assets/skin/styles/OrderChipAttack/normal.png); }
+.OrderChipRegroup { color: var(--gold); border-image-source: url(../assets/skin/styles/OrderChipRegroup/normal.png); }
+.OrderChipScout { color: var(--warning); border-image-source: url(../assets/skin/styles/OrderChipScout/normal.png); }
+/* ConditionChip: drawn white, tinted (multiplied) by --tint; text in --tint. Markup: .ConditionChip > span */
+.ConditionChip { color: var(--tint, var(--text)); border-image-source: url(../assets/skin/styles/ConditionChip/normal.png); isolation: isolate; }
+.ConditionChip::after { content: ''; position: absolute; inset: 0; background: var(--tint, #fff); mix-blend-mode: multiply; pointer-events: none; }
+.ConditionChip > span { position: relative; z-index: 1; }
+.ConditionChip.burn { --tint: var(--cond-burn); } .ConditionChip.chilled { --tint: var(--cond-chilled); }
+.ConditionChip.nourished { --tint: var(--cond-nourished); } .ConditionChip.poisoned { --tint: var(--cond-poisoned); }
+.ConditionChip.stunned { --tint: var(--cond-stunned); } .ConditionChip.agility { --tint: var(--cond-agility); }
+.ConditionChip.might { --tint: var(--cond-might); } .ConditionChip.second-wind { --tint: var(--cond-second-wind); }
+.ConditionChip.illuminated { --tint: var(--illuminated); } .ConditionChip.hunt { --tint: var(--hunt); }
+/* BE chips built on the DD badge frame: disposition chips (word + colour, §15.1), the hunt chip (WARDED, gate chips) */
+.DispositionChip { --tint: var(--disp-hostile); }
+.DispositionChip.hostile { --tint: var(--disp-hostile); } .DispositionChip.passive { --tint: var(--disp-passive); } .DispositionChip.flee { --tint: var(--disp-flee); }
+.HuntChip { --tint: var(--hunt); }
+
+/* =============================== Toggles (PixelCheckBox) =========================================================== */
+.PixelCheckBox { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 15px; color: var(--text);
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; white-space: nowrap; }
+.PixelCheckBox.disabled { color: var(--text-dim); }
+.PixelCheckBox.focus { box-shadow: 0 0 0 1px var(--accent); }
+
+/* =============================== UiGlyphs (11.4): white 1-px symbols tinted by currentColor ======================== */
+.glyph { display: inline-block; width: 8px; height: 8px; background: currentColor; vertical-align: middle; flex: none;
+  -webkit-mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAAgCAYAAADaInAlAAAAAXNSR0IArs4c6QAAAoxJREFUeJztWltywyAMhExOnN7DV3Z/zIwi67HC0LGL9scOrB4WIAFtKQT7vu/FwM5gcVGds7mIzxG7I31DdMz2+YUaLKWUesBSyOVrrXVGgLkfng3PdyvQGiJ6IqA6pPhJ399r+yUJWoo045b8yEnQO/iIfYmjfWvPAEj9Wuypfuo/Ev8IToH0Vknrb+9exvDkPfuIjGXfk5d0eJweHZo8HXBp8LkOdOJJNiz/VCLSx3mIHsqx0qvEj9r0vkOyi8oieqzvQ+2jcbD8k/DyKfG0Y3GlrMH5SGZA7SH2UT09/ZotKSMgK3/Gnkp0ymq7ot+a7d7qHO2LZXeU7lm6pk2CxFoQNwreBoLzJA66CaJ93kbIKwVSP+L/yniXcg6cVHO0fitFaRytj7+PGqBRZ+b/CGgT6J1D6wH+3vitncpEB0DbBfP9gbZf0OQ1PavgpQWOB0LKBA3SAKAOaKvcKkNWOdHaLf9XxlcGQOqrNDG89yav6faOgR4Qec3/1RG6B/CCKLVHVqjF9/yjspYflj+8fK2ArwkgBY6XBKtE0KfUp/2Otls2rBK1ap1PJFTMrIk/M5TWWrf2Hik5Qe7HstvLvSXQCRBJnQf1FBiF+4lwqQ3NNtJmcEVfpPYI97YYOQHYUXDYBGj95An/1S7IhfyIcu+M9yhFs0oJDyRylqcnFe0+gW4aj/YfL3XXWrfmDytFH8qh3LuXA+gYyMEHWwp2p14+2KdgX9AN/9dTUK/o81PQNQFKOR8HR52febq/+wp6OromAL9wGTX4bbBz8P8O3Rngys2do3ejz4F6L103G3o36/ft8cRjYJ4CBuKJE6DZ0GwjbQZ3qXuAvAmUuevcBCYSiUQikUgk1sMvqR2kAuOrqHUAAAAASUVORK5CYII=) 0 0 / 128px 32px no-repeat;
+          mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAAgCAYAAADaInAlAAAAAXNSR0IArs4c6QAAAoxJREFUeJztWltywyAMhExOnN7DV3Z/zIwi67HC0LGL9scOrB4WIAFtKQT7vu/FwM5gcVGds7mIzxG7I31DdMz2+YUaLKWUesBSyOVrrXVGgLkfng3PdyvQGiJ6IqA6pPhJ399r+yUJWoo045b8yEnQO/iIfYmjfWvPAEj9Wuypfuo/Ev8IToH0Vknrb+9exvDkPfuIjGXfk5d0eJweHZo8HXBp8LkOdOJJNiz/VCLSx3mIHsqx0qvEj9r0vkOyi8oieqzvQ+2jcbD8k/DyKfG0Y3GlrMH5SGZA7SH2UT09/ZotKSMgK3/Gnkp0ymq7ot+a7d7qHO2LZXeU7lm6pk2CxFoQNwreBoLzJA66CaJ93kbIKwVSP+L/yniXcg6cVHO0fitFaRytj7+PGqBRZ+b/CGgT6J1D6wH+3vitncpEB0DbBfP9gbZf0OQ1PavgpQWOB0LKBA3SAKAOaKvcKkNWOdHaLf9XxlcGQOqrNDG89yav6faOgR4Qec3/1RG6B/CCKLVHVqjF9/yjspYflj+8fK2ArwkgBY6XBKtE0KfUp/2Otls2rBK1ap1PJFTMrIk/M5TWWrf2Hik5Qe7HstvLvSXQCRBJnQf1FBiF+4lwqQ3NNtJmcEVfpPYI97YYOQHYUXDYBGj95An/1S7IhfyIcu+M9yhFs0oJDyRylqcnFe0+gW4aj/YfL3XXWrfmDytFH8qh3LuXA+gYyMEHWwp2p14+2KdgX9AN/9dTUK/o81PQNQFKOR8HR52febq/+wp6OromAL9wGTX4bbBz8P8O3Rngys2do3ejz4F6L103G3o36/ft8cRjYJ4CBuKJE6DZ0GwjbQZ3qXuAvAmUuevcBCYSiUQikUgk1sMvqR2kAuOrqHUAAAAASUVORK5CYII=) 0 0 / 128px 32px no-repeat; }
+.glyph.box { width: 11px; height: 11px; }
+.glyph.x2 { zoom: 2; }
+/* Row y 0, 8x8 cells */
+.g-arrow_n { -webkit-mask-position: 0 0; mask-position: 0 0; } .g-arrow_ne { -webkit-mask-position: -8px 0; mask-position: -8px 0; }
+.g-arrow_e { -webkit-mask-position: -16px 0; mask-position: -16px 0; } .g-arrow_se { -webkit-mask-position: -24px 0; mask-position: -24px 0; }
+.g-arrow_s { -webkit-mask-position: -32px 0; mask-position: -32px 0; } .g-arrow_sw { -webkit-mask-position: -40px 0; mask-position: -40px 0; }
+.g-arrow_w { -webkit-mask-position: -48px 0; mask-position: -48px 0; } .g-arrow_nw { -webkit-mask-position: -56px 0; mask-position: -56px 0; }
+.g-tri_right { -webkit-mask-position: -64px 0; mask-position: -64px 0; } .g-tri_down { -webkit-mask-position: -72px 0; mask-position: -72px 0; }
+.g-tri_left { -webkit-mask-position: -80px 0; mask-position: -80px 0; } .g-tri_up { -webkit-mask-position: -88px 0; mask-position: -88px 0; }
+.g-check { -webkit-mask-position: -96px 0; mask-position: -96px 0; } .g-cross { -webkit-mask-position: -104px 0; mask-position: -104px 0; }
+.g-plus { -webkit-mask-position: -112px 0; mask-position: -112px 0; } .g-minus { -webkit-mask-position: -120px 0; mask-position: -120px 0; }
+/* Row y 8 */
+.g-lock { -webkit-mask-position: 0 -8px; mask-position: 0 -8px; } .g-hourglass { -webkit-mask-position: -8px -8px; mask-position: -8px -8px; }
+.g-skull { -webkit-mask-position: -16px -8px; mask-position: -16px -8px; } .g-coin { -webkit-mask-position: -24px -8px; mask-position: -24px -8px; }
+.g-heart { -webkit-mask-position: -32px -8px; mask-position: -32px -8px; } .g-drop { -webkit-mask-position: -40px -8px; mask-position: -40px -8px; }
+.g-star { -webkit-mask-position: -48px -8px; mask-position: -48px -8px; } .g-dice { -webkit-mask-position: -56px -8px; mask-position: -56px -8px; }
+.g-dot { -webkit-mask-position: -64px -8px; mask-position: -64px -8px; }
+/* Row y 16, 11x11 cells */
+.g-checkbox_off { -webkit-mask-position: 0 -16px; mask-position: 0 -16px; } .g-checkbox_on { -webkit-mask-position: -11px -16px; mask-position: -11px -16px; }
+.g-checkbox_off_disabled { -webkit-mask-position: -22px -16px; mask-position: -22px -16px; } .g-checkbox_on_disabled { -webkit-mask-position: -33px -16px; mask-position: -33px -16px; }
+.g-radio_off { -webkit-mask-position: -44px -16px; mask-position: -44px -16px; } .g-radio_on { -webkit-mask-position: -55px -16px; mask-position: -55px -16px; }
+.g-radio_off_disabled { -webkit-mask-position: -66px -16px; mask-position: -66px -16px; } .g-radio_on_disabled { -webkit-mask-position: -77px -16px; mask-position: -77px -16px; }
+
+/* DD stat icons (14 px, assets/icons/stats/<name>.png) */
+.stat-icon { display: inline-block; width: 14px; height: 14px; image-rendering: pixelated; vertical-align: middle; flex: none; }
+
+/* =============================== Cursors (12.1): DD's PNG set, enlarged by the scale (app.css picks the folder) ===== */
+.cur-arrow { cursor: var(--cur-arrow), default; } .cur-hand { cursor: var(--cur-hand), pointer; }
+
+/* =============================== Colour helpers: last, so they override the label classes' own colour ============== */
+.c-text { color: var(--text); } .c-muted { color: var(--text-muted); } .c-dim { color: var(--text-dim); }
+.c-accent { color: var(--accent); } .c-success { color: var(--success); } .c-warning { color: var(--warning); }
+.c-danger { color: var(--danger); } .c-info { color: var(--info); } .c-gold { color: var(--gold); } .c-xp { color: var(--xp); }
+.c-hunt { color: var(--hunt); } .c-energy { color: var(--energy); } .c-mana { color: var(--mana); } .c-title { color: var(--title-text); }
+.c-brass { color: var(--brass); } .c-hostile { color: var(--disp-hostile); } .c-passive { color: var(--disp-passive); }
+.c-flee { color: var(--disp-flee); } .c-illuminated { color: var(--illuminated); } .c-heal { color: var(--heal); }
+.c-common { color: var(--r-common); } .c-uncommon { color: var(--r-uncommon); } .c-rare { color: var(--r-rare); }
+.c-epic { color: var(--r-epic); } .c-legendary { color: var(--r-legendary); }

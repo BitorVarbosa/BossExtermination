@@ -1,0 +1,61 @@
+/* Screen 2 · Boss Selection (S3). Classes prefixed bs-. Colours only from the skin's variables. */
+.bs-titlebar { color: var(--title-text); white-space: nowrap; }
+.bs-mode { position: absolute; }
+
+/* a card: a plain container (springs, flights) holding the DD ProfileCard frame as a child, so a flight can fade it */
+.bs-card { position: absolute; }
+.bs-frame { position: absolute; inset: 0; pointer-events: none; }
+.bs-port { position: absolute; border: 2px solid var(--hunt); padding: 0; overflow: hidden;
+  background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--hunt), var(--inset) 72%) 0 38%, color-mix(in srgb, var(--hunt), var(--inset) 88%) 38% 58%, var(--inset) 58%);
+  box-shadow: 0 0 0 1px var(--border-lo); }
+.bs-port > .art { position: absolute; left: 0; top: 0; }
+.bs-random .bs-port > .art { left: 16px; top: 0; }
+.bs-style, .bs-ribbon { position: absolute; z-index: 2; }
+.bs-name { text-align: center; color: var(--text); white-space: nowrap; }
+.bs-title { text-align: center; white-space: nowrap; overflow: hidden; }
+.bs-gate { position: absolute; padding: 1px 4px 2px 6px; min-height: 13px; color: var(--hunt);
+  font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; text-transform: uppercase; text-align: center;
+  background: color-mix(in srgb, var(--hunt), var(--inset) 84%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hunt), var(--inset) 40%); }
+.bs-gate.gold { color: var(--gold); background: color-mix(in srgb, var(--gold), var(--inset) 86%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold), var(--inset) 45%); }
+.bs-timer { white-space: nowrap; text-align: center; }
+.bs-ticks { position: relative; display: flex; gap: 1px; height: 5px; padding: 1px; background: var(--border-lo); }
+.bs-ticks > i { flex: 1; background: linear-gradient(to bottom, color-mix(in srgb, var(--hunt), white 35%) 0 1px, var(--hunt) 1px 2px, color-mix(in srgb, var(--hunt), black 30%) 2px); }
+.bs-lore { white-space: normal; text-align: center; }
+.bs-lore .MutedLabel, .bs-lore .WarningLabel, .bs-lore .MicroWarningLabel { white-space: normal; }
+.bs-lore-text { white-space: normal; color: var(--text-muted); }
+/* the selected card's pulsing frame (opacity breathed by BE.motion.breathe) */
+.bs-selframe { position: absolute; inset: -3px; display: none; pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 1px var(--border-lo); }
+.bs-card.selected > .bs-selframe { display: block; }
+
+/* the detail panel */
+.bs-detail-body { position: absolute; inset: 0; }
+.bs-col { position: absolute; display: flex; flex-direction: column; gap: 2px; }
+.bs-col > .SectionHeader { margin-bottom: 3px; flex: none; }
+.bs-headrow { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.bs-wrap { white-space: normal; }
+.bs-quote { margin-bottom: 2px; }
+.bs-sub { margin-top: 2px; }
+.bs-keys { margin-top: 6px; }
+.bs-kv { display: flex; justify-content: space-between; align-items: baseline; height: 15px; white-space: nowrap; }
+.bs-col > .bs-ticks { margin: 2px 0 3px; flex: none; }
+.bs-rec { display: flex; gap: 6px; align-items: flex-start; min-height: 36px; }
+.bs-thumb { flex: none; }
+.bs-thumb > .art { position: absolute; left: 2px; top: 2px; }
+.bs-rec-text { white-space: normal; padding-top: 2px; }
+.bs-hard { white-space: normal; margin-top: 2px; }
+.bs-note { margin-top: 2px; }
+.bs-gamble { display: flex; gap: 5px; align-items: center; margin-top: 3px; }
+
+/* the first-hunt hint and the footer */
+.bs-hint { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.bs-footer { position: absolute; }
+.bs-toggle { position: absolute; display: flex; gap: 6px; align-items: center; }
+.bs-btns { position: absolute; display: flex; gap: 8px; }
+.bs-btnkey { margin-left: 6px; vertical-align: 1px; }
+.bs-seed { position: absolute; }
+.bs-seedbtn { display: flex; gap: 6px; align-items: center; width: 150px; color: var(--text-muted); text-align: left; cursor: var(--cur-hand), pointer; }
+.bs-seedbtn:hover { color: var(--text); }
+.bs-seedopen { display: flex; gap: 6px; align-items: center; }
+#stage input.bs-seedin { width: 96px; outline: none; font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; background: transparent; letter-spacing: 1px; }
+#stage input.bs-seedin.bs-bad { color: var(--warning); }

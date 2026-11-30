@@ -1,0 +1,20 @@
+/* Screen 27 · Banners and confirmations (bc-*). Banners, toasts, shakes come from screen 14's kit (lu-*). */
+
+/* ---- the stage change: the dark ripple frames, the passed tick's pulse ---- */
+.bc-ripple { position: absolute; pointer-events: none; }
+.bc-ripple-f { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.bar.corruption > .stage-tick.bc-pulse { background: var(--white); opacity: 1; box-shadow: 0 0 0 1px var(--hunt); }
+
+/* ---- the region row's cross-fade (H4) ---- */
+.bc-x { position: absolute; left: 0; top: 0; white-space: nowrap; }
+
+/* ---- the Lair Intel ping on the boss tracker's diamond, the minimap overlay ---- */
+.bc-ping { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 3; }
+.bc-mm { pointer-events: none; }
+
+/* ---- the quit dialog (DD danger dialog over the dimmed run; above the HUD's layers) ---- */
+.be-dialog-group.bc-quit { z-index: 100; }
+.bc-dialog .modal-title { margin-bottom: 6px; }
+.bc-dialog .modal-body { margin-bottom: 14px; }
+.bc-key { margin-left: 6px; vertical-align: 1px; }
+.bc-closed { position: absolute; inset: 0; z-index: 200; background: var(--void); display: flex; align-items: center; justify-content: center; opacity: 0; }

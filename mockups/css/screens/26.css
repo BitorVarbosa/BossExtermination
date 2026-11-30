@@ -1,0 +1,14 @@
+/* Screen 26 · Messages window (P): its own styles (prefix ms-). */
+.ms-win .win-title { display: flex; align-items: flex-start; gap: 4px; }
+.ms-win .win-title > .KeyCap { flex: none; }
+.ms-counter { margin-left: auto; margin-right: 15px; white-space: nowrap; }
+.ms-content { position: absolute; }
+.ms-view { position: absolute; overflow: hidden; }
+.ms-body { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+.ms-sep, .ms-line { white-space: normal; overflow-wrap: break-word; }
+.ms-sep { text-align: left; }
+.ms-sb { position: absolute; }
+.ms-sb > .grabber { left: 0; right: 0; }
+.ms-new { position: absolute; display: flex; align-items: center; gap: 1px; cursor: var(--cur-hand), pointer; pointer-events: auto; }
+.ms-new > .glyph { margin-top: 1px; }
+.ms-foot { position: absolute; text-align: right; white-space: nowrap; overflow: hidden; }

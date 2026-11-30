@@ -1,0 +1,7 @@
+/* Screen 13 · Chest and pile tooltips (§15.6, §16.6): world occupants over the in-run HUD. Classes pt-*. */
+.pt-ent > .pt-glow { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.pt-ring { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.pt-note { position: absolute; text-align: center; white-space: nowrap; }
+/* a missing pile or chest drawing: a smaller see-through placeholder, so the glow under it reads */
+.pt-ent > .art.missing > .art-ph { left: 12px !important; top: 20px !important; width: 40px !important; height: 32px !important; background: #0C0B1080; }
+.pt-note > .HintChip { display: inline-block; }

@@ -1,0 +1,104 @@
+/* Screen 21 · Run Summary (S12). Classes prefixed rs-. DD CardPanel cards over the dimmed night camp. */
+
+.rs-panel { position: absolute; }
+.rs-fxlayer { position: absolute; pointer-events: none; }
+.rs-confetti { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.rs-prev { z-index: 0; }
+
+/* ---- the headline band ---- */
+.rs-head { position: absolute; pointer-events: none; }
+.rs-title { position: absolute; text-align: center; white-space: nowrap;
+  text-shadow: 0 2px 0 var(--border-lo), 0 3px 0 var(--border-lo), 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo),
+    1px 1px 0 var(--border-lo), -1px 1px 0 var(--border-lo), 1px 2px 0 var(--border-lo), -1px 2px 0 var(--border-lo), 1px 3px 0 var(--border-lo), -1px 3px 0 var(--border-lo); }
+.rs-sub { position: absolute; text-align: center; white-space: nowrap; color: var(--text);
+  text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo); }
+.rs-sub.rs-sub2 { color: var(--danger); }
+.rs-big { position: absolute; display: flex; align-items: center; gap: 6px; }
+.rs-big-n { font-family: 'Jersey 10'; font-size: 56px; line-height: 60px; white-space: nowrap; min-width: 40px; text-align: right;
+  text-shadow: 0 2px 0 var(--border-lo), 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo), 1px 2px 0 var(--border-lo), -1px 2px 0 var(--border-lo); }
+.rs-big-n.rs-success { color: var(--success); } .rs-big-n.rs-danger { color: var(--danger); } .rs-big-n.rs-muted { color: var(--text-muted); }
+.rs-big-l { display: flex; flex-direction: column; }
+.rs-big-l > .MicroBoldLabel { color: var(--text-muted); }
+.rs-r-victory .rs-big-l > .MicroBoldLabel { color: var(--success); }
+
+/* ---- the result stamp: the word in Jersey 37 inside a double frame of its colour ---- */
+.rs-stamp { position: absolute; height: 48px; padding: 0 12px; display: flex; align-items: center; z-index: 5;
+  background: color-mix(in srgb, var(--stamp) 12%, rgba(12, 11, 16, 0.7));
+  box-shadow: inset 0 0 0 1px var(--border-lo), inset 0 0 0 3px var(--stamp), inset 0 0 0 4px var(--border-lo), inset 0 0 0 5px color-mix(in srgb, var(--stamp) 45%, transparent), 0 0 0 1px var(--border-lo); }
+.rs-stamp-word { font-family: 'Jersey 10'; font-size: 37px; line-height: 40px; white-space: nowrap;
+  text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo), 0 2px 0 var(--border-lo); }
+.rs-dust { position: absolute; background: var(--text-muted); pointer-events: none; z-index: 6; }
+
+/* ---- cards ---- */
+.rs-card { position: absolute; }
+.rs-card > * { position: absolute; }
+.rs-card-right { right: 8px; top: 6px; white-space: nowrap; }
+.rs-lab { white-space: nowrap; }
+.rs-val { text-align: right; white-space: nowrap; pointer-events: none; }
+.rs-val.rs-muted { color: var(--text-muted); }
+.rs-inline { display: flex; align-items: center; gap: 0; white-space: nowrap; }
+.rs-inline > .glyph { margin-right: 4px; }
+.rs-chips { display: flex; gap: 4px; align-items: center; }
+.rs-well { padding: 1px; }
+.rs-well > .art { position: absolute; left: 1px; top: 1px; }
+.rs-name { white-space: nowrap; }
+.rs-vs { color: var(--text-dim); }
+.rs-diff { display: flex; gap: 6px; align-items: center; }
+.rs-skulls { display: inline-flex; gap: 2px; }
+
+/* THE CLOCK */
+.rs-legend { display: inline-flex; align-items: center; gap: 3px; }
+.rs-legend > span:not(.rs-mi):not(.glyph):not(.intel-pips) { margin-right: 5px; }
+.rs-legend .rs-mi { position: relative; }
+.rs-legend .art.rs-mi { width: 12px !important; height: 12px !important; }
+.rs-cval { white-space: nowrap; }
+.rs-mark { width: 0; height: 15px; }
+.rs-mark > .rs-mi { position: absolute; }
+.rs-mark > .intel-pips.rs-mi { left: -3px; top: 3px; }
+.rs-mark > .art.rs-mi { left: -6px; top: 0; }
+.rs-mark > .glyph.rs-mi { left: -4px; top: 2px; }
+.rs-mark > .rs-mark-tick { position: absolute; left: 0; top: 12px; width: 1px; height: 3px; background: var(--text-muted); }
+.rs-mark-level > .rs-mark-tick { top: 0; height: 3px; background: var(--xp); }
+.rs-mark-lv { position: absolute; top: 2px; left: -7px; width: 14px; text-align: center; color: var(--xp); }
+.rs-mi-level { display: inline-block; width: 3px; height: 7px; background: var(--xp); }
+.rs-cbar > .text { opacity: 0.9; }
+
+/* THE HERO */
+.rs-abil { display: flex; gap: 4px; }
+.rs-abil-icon { position: relative; width: 32px; height: 32px; }
+.rs-abil-icon.locked { opacity: 0.45; }
+.rs-attrs { display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.rs-attr { display: inline-flex; align-items: center; gap: 2px; }
+.rs-attr > .stat-icon { width: 14px; height: 14px; }
+
+/* THE WORLD */
+.rs-thumb { padding: 0; }
+.rs-thumb-cv { position: absolute; image-rendering: pixelated; }
+
+/* THE BOSS */
+.rs-headwell { padding: 0; }
+.rs-headwell > .art { position: absolute; left: 1px; top: 1px; }
+.rs-fight { white-space: nowrap; }
+
+/* FOUND */
+.rs-names { height: 30px; overflow: hidden; white-space: normal; font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; }
+
+/* SEED and the buttons */
+.rs-seed > * { position: absolute; }
+.rs-seedval { letter-spacing: 1px; }
+.rs-copy { min-width: 54px; }
+.rs-buttons { position: absolute; display: flex; gap: 8px; }
+.rs-btn { position: relative; }
+.rs-btn > .rs-btnkey { margin-left: 6px; vertical-align: 1px; }
+.rs-forced-tip { z-index: 40; }
+
+/* the result word on the Hunter's Curtain (Victory / Defeat → Run Summary), shared by screens 19-20 */
+.rs-emblem { display: flex; flex-direction: column; align-items: center; }
+.rs-emblem-word { white-space: nowrap;
+  text-shadow: 0 2px 0 var(--border-lo), 0 3px 0 var(--border-lo), 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo); }
+.rs-emblem-line { color: var(--text-muted); margin-top: 2px; }
+.rs-val > .rs-inline { justify-content: flex-end; }
+/* the curtain's result word wears the summary's stamp frame (it becomes the stamp that slams on the summary) */
+.rs-emblem-stamp { padding: 2px 16px 0 16px; background: color-mix(in srgb, var(--stamp) 10%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border-lo), inset 0 0 0 3px var(--stamp), inset 0 0 0 4px var(--border-lo), inset 0 0 0 5px color-mix(in srgb, var(--stamp) 45%, transparent), 0 0 0 1px var(--border-lo); }
+.rs-emblem-line { margin-top: 8px; }

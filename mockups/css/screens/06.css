@@ -1,0 +1,66 @@
+/* Screen 06 · Character window (§15.4): the RIGHT-docked window over the in-run HUD. Classes cw-*.
+   Content rects are §15.4's (376 x 372, content-relative); text only in DD's label classes. */
+.cw-window { pointer-events: auto; }
+.cw-page { position: absolute; }
+.cw-page > * { position: absolute; }
+.cw-sh { white-space: nowrap; overflow: hidden; }
+
+/* ---- BAG ---- */
+.cw-baghead > * { position: absolute; }
+.cw-gold { display: inline-flex; align-items: center; gap: 3px; height: 15px; }
+.cw-dollcol > .EquipSlot { position: absolute; }
+.cw-cap { position: absolute; left: 0; top: 0; width: 36px; height: 36px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1px; line-height: 8px; pointer-events: none; }
+.cw-cap > span { display: block; height: 8px; }
+.cw-doll > * { position: absolute; }
+.cw-doll > canvas { image-rendering: pixelated; }
+.cw-bagrow > .ItemSlot { position: absolute; }
+.ItemSlot.cw-refused > .icon { opacity: 0.45; }
+.ItemSlot.cw-refused > .ring { box-shadow: inset 0 0 0 1px var(--danger); opacity: 0.6; }
+.cw-caption > div { height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-caption > .cw-cap2.MicroDimLabel { height: 13px; line-height: 13px; margin-top: 1px; }
+.cw-caption > .cw-cap2.cw-dim { color: var(--text-dim); }
+.cw-strip { border-top: 1px solid var(--border); padding-top: 0; }
+.cw-srow { position: absolute; display: flex; align-items: center; gap: 4px; height: 15px; white-space: nowrap;
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; color: var(--text); }
+.cw-srow > .stat-icon { width: 14px; height: 14px; flex: none; }
+.cw-srow > .cw-slab { width: 44px; flex: none; }
+.cw-strip > .cw-srow:nth-child(n+5) > .cw-slab { width: 62px; }
+
+/* ---- STATS ---- */
+.cw-head { white-space: nowrap; }
+.cw-autorow { display: flex; align-items: center; height: 21px; white-space: nowrap; }
+.cw-autorow > .cw-toggle { flex: none; }
+.cw-focus, .cw-next { white-space: nowrap; }
+.cw-ptstext { white-space: nowrap; }
+.cw-attr > * { position: absolute; white-space: nowrap; }
+.cw-attr > .stat-icon { width: 14px; height: 14px; }
+.cw-aval { text-align: right; }
+.cw-aval:hover, .cw-aval.cw-rowhover { color: var(--accent); }
+.cw-dcol > .cw-drow { position: absolute; }
+.cw-drow { display: flex; justify-content: space-between; align-items: center; height: 14px; padding: 0 2px; box-sizing: border-box; }
+.cw-drow > span { line-height: 14px; white-space: nowrap; }
+.cw-dval { font-family: 'Pixeloid Sans'; font-size: 9px; color: var(--text); }
+.cw-dval.c-dim { color: var(--text-dim); }
+.cw-drow:hover, .cw-drow.cw-rowhover { box-shadow: inset 0 0 0 1px var(--border-hi); background: #FFFFFF08; }
+.cw-dfull { color: var(--text-muted); }
+.cw-resists { display: flex; align-items: center; height: 13px; white-space: nowrap; }
+.cw-active > div { position: absolute; white-space: nowrap; line-height: 13px; }
+.cw-respec { white-space: nowrap; line-height: 13px; }
+
+/* ---- SKILLS ---- */
+.cw-skrow > * { position: absolute; }
+button.ListRow.cw-skrow { position: absolute; }
+.cw-basic { }
+.cw-skicon { width: 32px; height: 32px; }
+.cw-skicon > * { position: absolute; left: 0; top: 0; }
+.cw-sk1 { display: flex; align-items: center; gap: 6px; height: 15px; white-space: nowrap; }
+.cw-sk1 > .KeyCap, .cw-sk1 > .KeyCapDim { flex: none; }
+.cw-sk2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 15px; }
+.cw-skchip { right: 4px; top: 4px; }
+.cw-locked .cw-skname { color: var(--text-dim); }
+.cw-locked .cw-sk2 { color: var(--text-dim); }
+.cw-locked .cw-skicon { opacity: 0.7; }
+.cw-next { text-align: right; white-space: nowrap; }
+.cw-rsep { margin: 0 4px; }
+.cw-focus { margin-left: 4px; }

@@ -1,0 +1,12 @@
+/* Screen 01_main_menu: its own styles. */
+.mm-screen .mm-panel { z-index: 2; }
+.mm-screen .mm-buttons > .MainMenuButton { position: absolute; }
+.mm-icon { display: block; width: 16px; height: 16px; background: currentColor; color: var(--text-muted);
+  -webkit-mask-size: 16px 16px; mask-size: 16px 16px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; image-rendering: pixelated; }
+.MainMenuButton:hover .mm-icon, .MainMenuButton.hover .mm-icon { color: var(--text); }
+.MainMenuButton.focus .mm-icon { color: var(--accent); }
+.MainMenuButton.pressed .mm-icon { color: var(--accent); transform: translateY(1px); }
+.mm-version { text-align: right; }
+.mm-hint { display: flex; align-items: center; gap: 0; }
+.mm-hint .MicroDimLabel { white-space: pre; }
+.mm-quit { z-index: 50; background: var(--void); display: flex; align-items: center; justify-content: center; }

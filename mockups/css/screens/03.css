@@ -1,0 +1,51 @@
+/* Screen 3 · Character Selection (S4). Classes prefixed cs-. */
+.cs-title { color: var(--title-text); white-space: nowrap; }
+
+/* the boss strip: the chip carried from S3 */
+.cs-chip { position: absolute; border: 2px solid var(--hunt); overflow: hidden;
+  background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--hunt), var(--inset) 74%) 0 40%, var(--inset) 62%);
+  box-shadow: 0 0 0 1px var(--border-lo); }
+.cs-chip > .art { position: absolute; left: 0; top: 0; }
+.cs-chip.cs-random { --hunt: var(--boss-gleaming); }
+.cs-chip.cs-random > .art { left: 8px; }
+.cs-bossname { white-space: nowrap; color: var(--text); }
+.cs-bosschips { position: absolute; display: flex; gap: 4px; white-space: nowrap; }
+.cs-bossline { white-space: nowrap; }
+
+/* character cards: a container holding the DD ProfileCard frame */
+.cs-card { position: absolute; }
+.cs-frame { position: absolute; inset: 0; pointer-events: none; }
+.cs-port { position: absolute; overflow: hidden; background: radial-gradient(circle at 50% 66%, #2A2630 0 34%, #1B181F 34% 52%, var(--inset) 52%);
+  box-shadow: inset 0 0 0 1px var(--border-lo); }
+.cs-port > .art { position: absolute; left: 0; top: 0; }
+.cs-fantasy { white-space: normal; }
+.cs-skulls { display: inline-flex; gap: 2px; align-items: center; }
+.cs-carddiff { position: absolute; }
+.cs-selframe { position: absolute; inset: -3px; display: none; pointer-events: none; box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 1px var(--border-lo); }
+.cs-card.selected > .cs-selframe { display: block; }
+
+/* the detail panel */
+.cs-detail-body { position: absolute; inset: 0; }
+.cs-detail-body > * { white-space: nowrap; }
+.cs-namerow { display: flex; gap: 8px; align-items: baseline; }
+.cs-diff { display: flex; gap: 6px; align-items: center; }
+.cs-attrs { display: flex; gap: 12px; align-items: center; height: 16px; }
+.cs-attr { display: inline-flex; gap: 3px; align-items: center; }
+.cs-match { display: flex; gap: 6px; align-items: center; height: 15px; }
+.cs-sec { width: 640px; }
+.cs-abrow { position: absolute; display: flex; align-items: center; gap: 6px; height: 32px; padding-right: 4px; }
+.cs-abrow.hover, .cs-abrow:hover { background: var(--panel-hover); }
+.cs-abrow.focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.cs-lv { width: 36px; flex: none; display: inline-flex; justify-content: center; }
+.cs-abname { width: 84px; flex: none; }
+.cs-type { width: 54px; flex: none; display: inline-flex; }
+.cs-short { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.cs-kit { display: flex; gap: 2px; }
+.cs-focus { display: flex; gap: 4px; align-items: baseline; }
+.cs-autorow { display: flex; }
+
+/* footer */
+.cs-footer { position: absolute; }
+.cs-btns { position: absolute; display: flex; gap: 8px; }
+.cs-btnkey { margin-left: 6px; vertical-align: 1px; }
+.cs-emblem { display: flex; flex-direction: column; align-items: center; }

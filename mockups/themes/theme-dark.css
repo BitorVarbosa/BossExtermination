@@ -1,0 +1,163 @@
+/* Themes D-I, v2: six dark themes with pixel fonts, a little texture (64-px code-made tiles in tex/) and plain
+   frames (a 1-px pixel bevel plus one small signature each). Shared base on body.dk, driven by variables.
+   v1 (smooth fonts, flat panels) is kept in theme-dark-v1.css for reference. */
+
+/* ---------------- shared base ---------------- */
+.dk #stage { background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(0, 0, 0, .55) 100%), var(--tex-stage); color: var(--text); }
+.dk .display { font-family: var(--f-display); font-size: var(--fs-display); font-weight: var(--w-display, 400); line-height: 1; color: var(--title);
+  letter-spacing: var(--ls-display, 0); text-transform: var(--tt-display, none); text-shadow: 0 2px 0 rgba(0, 0, 0, .8); }
+.dk .head { font-family: var(--f-head, var(--f-display)); font-size: var(--fs-head); font-weight: var(--w-head, 400); line-height: 1.1; color: var(--title); letter-spacing: var(--ls-head, 0); }
+.dk .tile-name { font-size: var(--fs-tile, var(--fs-head)); }
+.dk .body { font-family: var(--f-body); font-size: var(--fs-body); font-weight: var(--w-body, 400); line-height: 1.4; }
+.dk .micro { font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-micro); font-weight: var(--w-micro, 400); text-transform: uppercase;
+  letter-spacing: var(--ls-micro, .5px); line-height: 1.25; color: var(--text-dim); }
+.dk .num { font-family: var(--f-num, var(--f-body)); }
+
+.dk .frame, .dk .card { background: var(--tex-panel); border: var(--bw, 1px) var(--bs, solid) var(--line); border-radius: var(--radius, 0);
+  box-shadow: inset 1px 1px 0 var(--bevel-hi), inset -1px -1px 0 var(--bevel-lo), var(--frame-fx, 0 0 0 transparent); color: var(--text); padding: 8px 10px; }
+.dk .frame-inset { background: var(--inset); border: 1px solid var(--line-2); border-radius: var(--radius-s, 0); color: var(--text);
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .55), inset -1px -1px 0 var(--bevel-hi); }
+.dk .chip { padding: 1px 5px; border: 1px solid currentColor; border-radius: var(--radius-s, 0); color: var(--text);
+  font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-chip, var(--fs-micro)); font-weight: var(--w-micro, 400); text-transform: uppercase; letter-spacing: .4px; line-height: 1.3; }
+.dk .chip.hunt { color: var(--hunt); }
+.dk .chip.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.dk .chip.passive { color: #e8dc3c; } .dk .chip.good { color: #8bd66a; } .dk .chip.cold { color: #8fd3ff; } .dk .chip.dim { color: var(--text-dim); }
+.dk .chip.lv { color: var(--accent); }
+.dk .key { padding: 0 3px; border: 1px solid var(--line-2); border-radius: var(--radius-s, 0); color: var(--text-dim); font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-chip, var(--fs-micro)); line-height: 1.3; }
+.dk .btn { background: var(--tex-panel); border: var(--bw, 1px) solid var(--line); border-radius: var(--radius, 0); color: var(--text);
+  box-shadow: inset 1px 1px 0 var(--bevel-hi), inset -1px -1px 0 var(--bevel-lo); }
+.dk .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .35), inset -1px -1px 0 rgba(0, 0, 0, .35); }
+.dk .btn.primary .key { color: var(--on-accent); border-color: currentColor; opacity: .75; }
+
+/* boss selection */
+.dk .card-tag { background: var(--panel); top: -7px; }
+.dk .card-lore { font-size: var(--fs-lore, var(--fs-body)); }
+.dk .card.selected, .dk .tile.selected { border-color: var(--hunt-or-accent, var(--hunt)); box-shadow: inset 1px 1px 0 var(--bevel-hi), inset -1px -1px 0 var(--bevel-lo), 0 0 0 1px var(--hunt-or-accent, var(--hunt)), 0 0 12px color-mix(in srgb, var(--hunt-or-accent, var(--hunt)) 30%, transparent); }
+.dk .d-sec, .dk .cs-sec { color: var(--accent); }
+.dk .d-quote { color: var(--text-dim); }
+.dk .ticks i { background: var(--hunt); opacity: .55; }
+.dk .rec b { color: var(--accent); font-weight: inherit; }
+.dk .bs-hint { color: var(--accent); }
+.dk .toggle .box { border: 1px solid var(--line); background: var(--inset); color: var(--accent); }
+.dk .seed { color: var(--text-dim); padding: 3px 8px; }
+
+/* character selection */
+.dk .tile { --hunt-or-accent: var(--accent); }
+.dk .tile.hovered { border-color: var(--text-dim); }
+.dk .cs-grid .tile:nth-child(1) .skulls, .dk .cs-diff .skulls { color: #7bd66a; }
+.dk .cs-grid .tile:nth-child(2) .skulls { color: #e8dc3c; }
+.dk .cs-grid .tile:nth-child(3) .skulls { color: #e25544; }
+.dk .cs-scroll { background: var(--inset); } .dk .cs-scroll b { background: var(--line); }
+.dk .cs-unlock { color: var(--text-dim); } .dk .cs-unlock b { color: var(--text); font-weight: inherit; }
+.dk .cs-fantasy, .dk .cs-focus, .dk .cs-keys { color: var(--text-dim); }
+.dk .ab-d { color: var(--text-dim); }
+.dk .plate { background: var(--inset); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 0 8px rgba(200, 194, 184, .18); }
+.dk .plate.round { box-shadow: inset 0 0 0 1px var(--line-2), inset 0 0 8px rgba(232, 220, 60, .2); }
+.dk .kslot .cnt { color: var(--text); font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-chip, var(--fs-micro)); }
+
+/* bars */
+.dk .bar { background: var(--track); border: 1px solid var(--line-2); border-radius: var(--radius-s, 0); color: var(--text);
+  font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-bar, var(--fs-micro)); text-transform: uppercase; letter-spacing: .3px; text-shadow: 1px 1px 0 #000; }
+.dk .bar > b { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -1px 0 rgba(0, 0, 0, .3); }
+.dk .bar.hp b { background-color: var(--hp); } .dk .bar.en b { background-color: var(--en); } .dk .bar.xp b { background-color: var(--xp); }
+.dk .bar.corr b { background: var(--hunt); opacity: .42; }
+.dk .bar .tk { background: rgba(255, 255, 255, .22); }
+.dk .sb-regen { background: var(--track); } .dk .sb-regen b { background: var(--accent); }
+
+/* in-run */
+.dk .sidebar { background: linear-gradient(rgba(0, 0, 0, .22), rgba(0, 0, 0, .22)), var(--tex-panel); box-shadow: inset 1px 0 0 var(--line), inset 2px 0 0 rgba(0, 0, 0, .6), inset 3px 0 0 var(--bevel-hi); color: var(--text); }
+.dk .sb-boss-name { color: var(--hunt); }
+.dk .sb-region, .dk .sb-caption, .dk .iv-head { color: var(--text-dim); }
+.dk .slot .sk { font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-chip, var(--fs-micro)); color: var(--text-dim); }
+.dk .slot .cnt { font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-chip, var(--fs-micro)); color: var(--text); }
+.dk .slot.cd::after { background: rgba(0, 0, 0, .62); }
+.dk .slot .cdn { font-family: var(--f-display); font-size: var(--fs-cd, 14px); color: var(--accent); top: 9px; }
+.dk .cmd { font-size: var(--fs-chip, var(--fs-micro)); }
+.dk .iv-row .mini { background: var(--track); } .dk .iv-row .mini b { background: var(--hp); }
+.dk .sb-log p { color: var(--text); } .dk .sb-log p.old { color: var(--text-dim); }
+.dk .sb-log p.warn { color: var(--warn); } .dk .sb-log p.bad { color: var(--danger); }
+.dk .tr-row { background: linear-gradient(90deg, var(--tracker), transparent); border-left: 2px solid var(--line); color: var(--text); }
+.dk .tr-row.hunt { color: var(--hunt); border-left-color: var(--hunt); }
+.dk .tr-row.ready { color: var(--accent); }
+.dk .passive-line { color: #e8dc3c; }
+.dk .tt-line.dim { color: var(--text-dim); }
+.dk .tt-foot { border-top: 1px solid var(--line-2); color: var(--accent); }
+.dk .hover-bracket { border: 1px solid var(--accent); border-radius: var(--radius-s, 0); }
+.dk .feature { padding: 4px 10px; background: var(--tex-panel); border: 1px solid var(--line); border-radius: var(--radius-s, 0); color: var(--text); }
+
+/* ---------------- D · Iron & Ash: brushed gunmetal, chamfered corners, rust ---------------- */
+.theme-iron { --tex-panel: url(tex/iron_panel.png) #17191c; --tex-stage: url(tex/iron_stage.png) #0d0e10; --panel: #17191c; --inset: #0b0c0e; --tracker: rgba(14, 16, 18, .9);
+  --line: #4c535c; --line-2: #2b2f34; --bevel-hi: #5f666f; --bevel-lo: #0a0b0c;
+  --text: #d6d3cd; --text-dim: #8a8781; --title: #ece6dc; --accent: #d26a2c; --on-accent: #150903; --danger: #e2593f; --warn: #e0a040;
+  --track: #0a0b0d; --hp: #b9463a; --en: #d3a13a; --xp: #7d8fa3;
+  --f-display: 'Bitcount Grid Double', monospace; --w-display: 600; --fs-display: 26px; --fs-head: 12px; --w-head: 600; --fs-tile: 10px;
+  --f-body: 'Workbench', monospace; --fs-body: 8px; --fs-micro: 7px; --fs-lore: 8px; }
+.theme-iron .frame, .theme-iron .card, .theme-iron .btn, .theme-iron .tile { clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); }
+.theme-iron .card-tag { top: 3px; left: 8px; }
+
+/* ---------------- E · Deep Moss: lichen-flecked green-black, a quiet double rule ---------------- */
+.theme-moss { --tex-panel: url(tex/moss_panel.png) #0f1611; --tex-stage: url(tex/moss_stage.png) #090d0a; --panel: #0f1611; --inset: #090d0a; --tracker: rgba(10, 15, 11, .9);
+  --line: #3e5c38; --line-2: #213220; --bevel-hi: #2b4228; --bevel-lo: #050806; --frame-fx: inset 0 0 0 2px #0a0f0b, inset 0 0 0 3px #1e2e1c;
+  --text: #dcd8c6; --text-dim: #8c8a7b; --title: #ebe5cd; --accent: #bcd47c; --on-accent: #10160b; --danger: #e0614f; --warn: #e3c35a;
+  --track: #080c09; --hp: #b74a3e; --en: #d6b44c; --xp: #7fae8a;
+  --f-display: 'Jacquarda Bastarda 9', serif; --fs-display: 36px; --fs-head: 18px; --fs-tile: 18px;
+  --f-body: 'Tiny5', monospace; --fs-body: 8px; --fs-micro: 8px; --fs-lore: 8px; }
+
+/* ---------------- F · Blood Moon: grained black-maroon, thin crimson line, corner squares ---------------- */
+.theme-moon { --tex-panel: url(tex/moon_panel.png) #140a0c; --tex-stage: url(tex/moon_stage.png) #0a0506; --panel: #140a0c; --inset: #0b0506; --tracker: rgba(14, 6, 8, .9);
+  --line: #5e1c23; --line-2: #391317; --bevel-hi: #3a1418; --bevel-lo: #050203;
+  --text: #eadfd0; --text-dim: #9b8b82; --title: #f4e8d8; --accent: #e2474b; --on-accent: #1a0406; --danger: #ff6a5c; --warn: #eab060;
+  --track: #0a0405; --hp: #c9403a; --en: #e0a24a; --xp: #b08ad8;
+  --f-display: 'Jacquard 12', serif; --fs-display: 36px; --fs-head: 24px; --fs-tile: 12px;
+  --f-body: 'DotGothic16', monospace; --fs-body: 8px; --fs-micro: 8px; --fs-lore: 8px; --fs-cd: 24px; }
+.theme-moon .frame, .theme-moon .card {
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / 3px 3px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 0 / 3px 3px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 3px 3px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 3px 3px no-repeat, var(--tex-panel); }
+.theme-moon .card-name { line-height: .9; }
+
+/* ---------------- G · Amber Terminal: phosphor amber on an aperture grille, dashed rules, scanlines ---------------- */
+.theme-amber { --tex-panel: url(tex/amber_panel.png) #0d0a06; --tex-stage: url(tex/amber_stage.png) #080604; --panel: #0d0a06; --inset: #070503; --tracker: rgba(10, 8, 4, .92);
+  --line: rgba(255, 176, 0, .55); --line-2: rgba(255, 176, 0, .22); --bevel-hi: rgba(255, 176, 0, .14); --bevel-lo: #000; --bs: dashed;
+  --text: #ffb000; --text-dim: #a06c0c; --title: #ffca48; --accent: #ffb000; --on-accent: #120c00; --danger: #ff6a3a; --warn: #ffe080;
+  --track: #060402; --hp: #ff6a3a; --en: #ffb000; --xp: #e8d07a;
+  --f-display: 'Sixtyfour', monospace; --fs-display: 16px; --fs-head: 8px; --fs-tile: 8px;
+  --f-body: 'Doto', monospace; --w-body: 800; --fs-body: 9px; --w-micro: 800; --fs-micro: 7.5px; --fs-lore: 8.5px; --fs-cd: 12px; }
+.theme-amber #stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 20; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); }
+.theme-amber .card.selected, .theme-amber .tile.selected { border-style: solid; }
+.theme-amber .card-name { margin-top: 8px; }
+.theme-amber .bar { color: #000; text-shadow: none; } .theme-amber .bar > span.r, .theme-amber .bar > span.c { color: var(--text); text-shadow: 1px 1px 0 #000; }
+
+/* ---------------- H · Abyss Tide: speckled deep blue-black, rounded hairlines, faint glow ---------------- */
+.theme-abyss { --tex-panel: url(tex/abyss_panel.png) #08131c; --tex-stage: url(tex/abyss_stage.png) #050b11; --panel: #08131c; --inset: #040b11; --tracker: rgba(5, 12, 18, .9);
+  --line: #1e4855; --line-2: #12303a; --bevel-hi: rgba(94, 240, 200, .14); --bevel-lo: #02060a; --radius: 4px; --radius-s: 2px;
+  --frame-fx: inset 0 0 16px rgba(94, 240, 200, .06);
+  --text: #cfe6ea; --text-dim: #6f8f98; --title: #e4f6f5; --accent: #5ef0c8; --on-accent: #03120d; --danger: #f0646e; --warn: #f0c46a;
+  --track: #030a10; --hp: #e0606a; --en: #e9c46a; --xp: #7aa6ff;
+  --f-display: 'Rubik Pixels', sans-serif; --fs-display: 28px; --fs-head: 13px; --fs-tile: 11px;
+  --f-body: 'Bitcount Prop Single', monospace; --fs-body: 9px; --fs-micro: 7.5px; --fs-lore: 8.5px; }
+
+/* ---------------- I · Sumi Ink: fibred charcoal paper, ink-black rule, one vermilion seal colour ---------------- */
+.theme-sumi { --tex-panel: url(tex/sumi_panel.png) #161513; --tex-stage: url(tex/sumi_stage.png) #0e0d0c; --panel: #161513; --inset: #0d0c0b; --tracker: rgba(14, 13, 12, .9);
+  --line: #050505; --line-2: #34302b; --bevel-hi: #3c3832; --bevel-lo: #000; --bw: 2px;
+  --text: #e4dccd; --text-dim: #8f877a; --title: #f0e8d8; --accent: #d8452f; --on-accent: #fff2ea; --danger: #e8553e; --warn: #e2b558;
+  --track: #0a0908; --hp: #c9402e; --en: #d6a443; --xp: #9aa7b5;
+  --f-display: 'Micro 5', monospace; --fs-display: 40px; --fs-head: 20px; --fs-tile: 20px;
+  --f-body: 'Handjet', sans-serif; --fs-body: 10.5px; --f-micro: 'Handjet', sans-serif; --w-micro: 600; --fs-micro: 8.5px; --fs-lore: 10px; --fs-cd: 20px; }
+.theme-sumi .chip.hunt { color: #0e0d0c; background: var(--hunt); border-color: var(--hunt); }
+.theme-sumi .bs-title::after, .theme-sumi .cs-title::after { content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 10px; background: var(--accent); vertical-align: middle; }
+.dk .toggle.on .box { background: var(--accent); box-shadow: inset 0 0 0 2px var(--inset); }
+
+/* Character window pieces (shared by every dark theme) */
+.dk .tab { background: var(--inset); border: 1px solid var(--line-2); border-bottom: 0; color: var(--text-dim); border-radius: var(--radius-s, 0) var(--radius-s, 0) 0 0; }
+.dk .tab.on { background: var(--tex-panel); color: var(--title); border-color: var(--line); box-shadow: inset 1px 1px 0 var(--bevel-hi); }
+.dk .tab .badge { color: var(--accent); }
+.dk .win-x { color: var(--text-dim); }
+.dk .win-tabs { border-bottom: 1px solid var(--line); }
+.dk .bs.hov { outline-color: var(--accent); }
+.dk .bag-stats { border-top: 1px solid var(--line-2); }
+.dk .bag-stats b { font-weight: inherit; }
+.dk .win-foot, .dk .bag-cap { color: var(--text-dim); }
+.dk .bag-cap b { font-weight: inherit; }
+.dk .tt-sec { color: var(--accent); }
+.dk .bs.quest { box-shadow: inset 0 0 0 1px var(--accent) !important; }

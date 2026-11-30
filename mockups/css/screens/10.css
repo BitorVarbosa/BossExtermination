@@ -1,0 +1,56 @@
+/* Screen 10 · Quest-giver dialog, and the POI dialog kit shared by screens 12, 22 and 23 (classes qg-*).
+   DD EncounterWindow shell (§15.4): DialogPanel 10/12 padding, 68 x 68 portrait well, Jersey 19 name, micro subtitle,
+   body blocks, buttons right-aligned with 8-px gaps. */
+
+/* ---- the group on the window layer (20): the map-area scrim takes every click (exclusive window, §15.1) ---- */
+.qg-group { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.qg-scrim { pointer-events: auto; }
+.qg-dlg { pointer-events: auto; display: flex; flex-direction: column; }
+.qg-head { position: relative; margin-bottom: 6px; }
+.qg-well { position: relative; }
+.qg-portrait { position: relative; }
+.qg-portrait.qg-dim > img { filter: brightness(0.55) saturate(0.55); }   /* the inspected look: a shader dim (§17) */
+.qg-names { min-width: 0; gap: 1px; }
+.qg-name { white-space: nowrap; }
+.qg-sub { white-space: nowrap; }
+
+/* ---- body blocks ---- */
+.qg-part { margin-bottom: 6px; }
+.qg-line { white-space: normal; }
+.qg-line > .glyph { vertical-align: 0; }
+.qg-line > .intel-pips { vertical-align: 0; margin-right: 1px; }
+.qg-story { color: var(--text); }
+.qg-sec { display: flex; flex-direction: column; }
+.qg-sec-head { margin-bottom: 2px; }
+.qg-foot { margin: 0 0 6px 0; }
+.qg-qtitle { display: flex; align-items: baseline; gap: 6px; }
+.qg-qglyph { font-family: 'Jersey 10'; font-size: 19px; line-height: 22px; color: var(--gold); width: 8px; text-align: center; }
+.qg-qglyph.muted { color: var(--text-muted); }
+.qg-qname { font-family: 'Jersey 10'; font-size: 19px; line-height: 22px; color: var(--accent); }
+
+/* the quest progress: "Owlbears slain 2/3" + the 60 x 4 bar (accent; success when complete) */
+.qg-prog { display: flex; align-items: center; gap: 8px; }
+.qg-pbar { position: relative; width: 60px; height: 4px; background: var(--bar-back, #1B181F); box-shadow: inset 0 0 0 1px var(--border-lo); }
+.qg-pbar > i { position: absolute; left: 1px; top: 1px; height: 2px; background: var(--accent); }
+.qg-pbar.done > i { background: var(--success); }
+
+/* reward wells (36 x 36, 8 apart) and the picked item's name */
+.qg-choose { margin-top: 3px; }
+.qg-wells { display: flex; gap: 8px; margin: 3px 0 2px 0; }
+.qg-wellslot { flex: none; }
+.qg-pickname { white-space: nowrap; }
+
+/* buttons: the primary last; a refusal "in place of Complete" sits where the button would */
+.qg-row { align-items: center; }
+.qg-btn { min-width: 64px; }
+.qg-refusal { white-space: nowrap; height: 21px; padding: 3px 2px; }
+
+/* the "COMPLETE" stamp (§16.6 quest reward): success-framed Silkscreen Bold 16, top right of the dialog head; dust puffs */
+.qg-stamp { position: absolute; right: 0; top: 0; display: flex; gap: 5px; align-items: center; height: 21px; padding: 0 6px 0 5px;
+  font-family: 'Silkscreen Bold'; font-size: 16px; line-height: 16px; text-transform: uppercase; color: var(--success);
+  background: color-mix(in srgb, var(--success), var(--void) 84%); box-shadow: inset 0 0 0 1px var(--success); pointer-events: none; }
+.qg-stamp > .glyph { flex: none; }
+.qg-puff { position: absolute; background: var(--text-dim); pointer-events: none; }
+
+/* a POI drawn beside the hero */
+.qg-poi { pointer-events: auto; }

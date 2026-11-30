@@ -1,0 +1,4 @@
+/* Screen 25_boot: its own styles. */
+.boot-screen { background: var(--void); }
+.boot-row { display: flex; align-items: flex-start; gap: 6px; white-space: nowrap; }
+.boot-row .be-spinner { height: 15px; }

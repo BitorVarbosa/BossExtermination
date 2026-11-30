@@ -1,0 +1,23 @@
+/* Screen 24 · Help (S9). Classes prefixed hp-. */
+.hp-screen > .be-scrim { z-index: 100; }
+.hp-panel { position: absolute; z-index: 101; }
+.hp-bar { display: flex; align-items: center; gap: 6px; }
+.hp-bar > .WindowTitleLabelFocused { flex: 1; }
+.hp-close { position: relative; }
+.hp-tabs { position: absolute; }
+.hp-tabs > .tab.hp-on { color: var(--text); }
+.hp-tabs > .tab > .label { position: relative; z-index: 2; }
+/* the selected-tab plate (S21), DD's focused-window selected tab, sliding on 300/10 */
+.hp-plate { position: absolute; top: 0; height: 20px; z-index: 1; pointer-events: none; border-style: solid; border-width: 0;
+  border-image: url(../../assets/skin/styles/WindowTabsFocused/tab_selected.png) 4 4 2 4 fill / 4px 4px 2px 4px stretch; image-rendering: pixelated; }
+.hp-area { position: absolute; overflow: hidden; }
+.hp-page { position: absolute; }
+.hp-col { position: absolute; display: flex; flex-direction: column; }
+.hp-col > .SectionHeader { margin-bottom: 2px; flex: none; }
+.hp-row { display: flex; align-items: center; height: 15px; gap: 4px; }
+.hp-name { width: 124px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-caps { display: flex; gap: 3px; align-items: center; white-space: nowrap; }
+.hp-note { white-space: normal; }
+.hp-gap { height: 6px; flex: none; }
+.hp-p { white-space: normal; margin-bottom: 2px; }
+.hp-foot { position: absolute; display: flex; justify-content: space-between; align-items: center; }

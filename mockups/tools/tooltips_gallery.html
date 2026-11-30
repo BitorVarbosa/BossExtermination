@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- every relative URL resolves from mockups/, exactly like index.html (css, js, assets/skin, ../assets art) -->
+  <base href="../">
+  <title>Boss Extermination - tooltip gallery (BE.tips, GDD 15.5-15.6)</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/skin.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .tg-label { white-space: nowrap; }
+    .tg-cell { outline: none; }
+    .tg-cell:focus-visible { box-shadow: 0 0 0 1px var(--accent); }
+    .tg-grid { background:
+      linear-gradient(to right, #24202A 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(to bottom, #24202A 1px, transparent 1px) 0 0 / 64px 64px, #15131A; }
+  </style>
+</head>
+<body>
+  <!--
+    Hidden test page for js/tooltips.js (not linked from index.html). Every template of GDD 15.6 at once, page by page
+    ([ ] or the navigator), with the S11 pop on R; the "Live presenter" state hovers for real (0.40-s delay, warm sweep,
+    Shift compares). Screenshots: Edge headless on tools/tooltips_gallery.html?shot=1&static=1#s=98&st=<state>.
+  -->
+  <script>
+    // With <base href="../">, history.replaceState('#s=..') would resolve to another file path (a SecurityError on file://):
+    // keep this document's own path.
+    (function () {
+      var rs = history.replaceState.bind(history);
+      history.replaceState = function (s, t, u) {
+        try { rs(s, t, typeof u === 'string' && u.charAt(0) === '#' ? location.href.split('#')[0] + u : u); } catch (e) { /* ignore */ }
+      };
+      if (!/s=/.test(location.hash)) history.replaceState(null, '', '#s=98&st=0');
+    })();
+  </script>
+  <script src="js/core.js"></script>
+  <script src="js/springs.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/backdrops.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/tooltips.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var h = BE.h, U = BE.ui, T = BE.tips, M = BE.motion;
+    var COL_W = 318, X0 = 6, TOP = 16, COLS = 3;
+
+    // a masonry page of samples: items [{id, label, extra, col}]; a Shift pair spans as many columns as it needs
+    function page(title, items) {
+      return function (root, ctx) {
+        root.style.background = 'var(--void)';
+        root.appendChild(BE.at(h('div.MicroLabel', { text: 'BE.tips · ' + title }), 6, 3));
+        var ys = [], tips = [];
+        for (var q = 0; q < COLS; q++) ys.push(TOP);
+        items.forEach(function (it) {
+          var made = T.sample(it.id, it.extra);
+          if (!made) return;
+          var pair = made.main ? made : { main: made, compare: null };
+          root.appendChild(pair.main); BE.at(pair.main, -1000, 0);
+          if (pair.compare) { root.appendChild(pair.compare); BE.at(pair.compare, -1000, 0); }
+          var w = pair.main.offsetWidth + (pair.compare ? 4 + pair.compare.offsetWidth : 0);
+          var span = Math.max(1, Math.min(COLS, Math.ceil((w + 2) / COL_W)));
+          var c = it.col != null ? it.col : bestCol(ys, span);
+          var y = Math.max.apply(null, ys.slice(c, c + span)), x = X0 + c * COL_W;
+          root.appendChild(BE.at(h('div.MicroDimLabel.tg-label', { text: it.label || it.id }), x + 2, y));
+          BE.at(pair.main, x, y + 11);
+          var bottom = y + 11 + pair.main.offsetHeight;
+          if (pair.compare) { BE.at(pair.compare, x + pair.main.offsetWidth + 4, y + 11); bottom = Math.max(bottom, y + 11 + pair.compare.offsetHeight); }
+          for (var k = c; k < c + span; k++) ys[k] = bottom + 6;
+          if (bottom > ctx.H) BE.warn('gallery: ' + it.id + ' overflows the page (' + bottom + ')');
+          pair.main.side = 'below';   // as if anchored above: S11 pivots on the top edge (the pair grows as one picture)
+          tips.push(pair);
+        });
+        root._tips = tips;
+      };
+    }
+    function bestCol(ys, span) {
+      var best = 0, bestY = 1e9;
+      for (var c = 0; c + span <= ys.length; c++) { var y = Math.max.apply(null, ys.slice(c, c + span)); if (y < bestY - 0.5) { bestY = y; best = c; } }
+      return best;
+    }
+    // S11 for every panel, 0.04 s apart (R replays it)
+    function popAll(ctx) { (ctx.root._tips || []).forEach(function (t, i) { ctx.after(i * 0.04, function () { T.pop(t); }); }); }
+
+    /* ------------------------------------------------------------------ the live presenter page */
+    function livePage(root, ctx) {
+      root.style.background = 'var(--void)';
+      root.appendChild(BE.at(h('div.MicroLabel', { text: 'BE.tips · live presenter (hover, Tab focus, hold Shift) · scenario A' }), 6, 3));
+      // a world strip of 64-px cells (world placement: right, left, above, below)
+      var world = BE.at(h('div.tg-grid'), 8, 18, 448, 192); root.appendChild(world);
+      function cell(cx, cy, art, model, opts) {
+        var box = BE.at(h('div.tg-cell', { attrs: { tabindex: '0' } }), 8 + cx * 64, 18 + cy * 64, 64, 64);
+        box.appendChild(BE.art(art, { size: 64, short: (opts && opts.short) || null }));
+        root.appendChild(box);
+        T.attach(box, function (shift) { return T.sample(model, { shift: shift }); }, { placement: 'world' });
+        return box;
+      }
+      cell(1, 1, 'owlbear', 'owlbear'); cell(3, 0, 'ogre_brute', 'ogre_brute'); cell(5, 2, 'chest', 'chest'); cell(6, 0, 'fountain_ready', 'fountain_ready');
+      cell(0, 2, 'skull_spider', 'skull_spider'); cell(4, 2, 'frost_obelisk', 'frost_obelisk', { short: 'OBELISK' }); cell(2, 2, 'loot_sack', 'pile_rare');
+      cell(6, 2, 'campfire', 'campfire'); cell(0, 0, 'glacius', 'glacius_a');
+      // a bag row (menu placement) and the hotbar (hotbar placement: left, above, below)
+      var y = 222;
+      root.appendChild(BE.at(h('div.SectionHeader', { text: 'BAG' }), 8, y, 230));
+      [['short_bow', 'keen_short_bow', 'rare'], ['mace', 'sharp_mace', 'rare'], ['round_shield', 'frostward_aegis', 'legendary'], ['raw_meat', 'raw_meat', null, 3],
+        ['health_potion', 'health_potion_full', null, 3], ['scroll_of_recall', 'scroll_of_recall', null, 1]].forEach(function (s, i) {
+        var slot = BE.at(U.slot({ kind: 'bag', art: s[0], rarity: s[2], count: s[3] }), 8 + i * 38, y + 16);
+        slot.setAttribute('tabindex', '0');
+        root.appendChild(slot);
+        T.attach(slot, function (shift) { return T.sample(s[1], { shift: shift }); }, { placement: 'menu' });
+      });
+      y = 290;
+      root.appendChild(BE.at(h('div.SectionHeader', { text: 'HOTBAR' }), 8, y, 230));
+      [[{ ability: 'shield_bash', key: 1, cost: 2, costKind: 'energy' }, 'shield_bash'], [{ ability: 'charge', key: 2, cost: 3, costKind: 'energy', cooldown: { turns: 2, done: 0.5 } }, 'charge'],
+        [{ art: 'bread', key: 8, count: 2 }, 'bread_hotbar'], [{ art: 'health_potion', key: 9, count: 3 }, 'health_potion']].forEach(function (s, i) {
+        var slot = BE.at(U.slot(BE.tips.merge({ kind: 'hotbar' }, s[0])), 8 + i * 46, y + 16);
+        slot.setAttribute('tabindex', '0');
+        root.appendChild(slot);
+        T.attach(slot, function (shift) { return T.sample(s[1], { shift: shift }); }, { placement: 'menu' });
+      });
+      // conditions, HUD rows, tracker rows
+      y = 366;
+      var chips = [['CHILLED 2', 'chilled', 'chilled_a'], ['NOURISHED 3', 'nourished', 'nourished']];
+      chips.forEach(function (c, i) {
+        var chip = BE.at(U.chip(c[0], { kind: 'condition', id: c[1] }), 8 + i * 70, y);
+        chip.setAttribute('tabindex', '0'); root.appendChild(chip);
+        T.attach(chip, function () { return T.sample(c[2]); }, { placement: 'menu' });
+      });
+      var bar = BE.at(U.corruptionBar({ turn: 412, maxTurns: 1200, stage: 3 }), 8, y + 22); bar.setAttribute('tabindex', '0'); root.appendChild(bar);
+      T.attach(bar, function () { return T.sample('hud_corruption'); }, { placement: 'menu' });
+      var hp = BE.at(U.bar({ kind: 'hp', value: 71, max: 108, text: 'HP 71/108', threat: 9 }), 8, y + 42); hp.setAttribute('tabindex', '0'); root.appendChild(hp);
+      T.attach(hp, function () { return T.sample('hud_hp'); }, { placement: 'menu' });
+      var xp = BE.at(U.bar({ kind: 'xp', value: 45, max: 75, text: 'XP 45/75' }), 8, y + 62); xp.setAttribute('tabindex', '0'); root.appendChild(xp);
+      T.attach(xp, function () { return T.sample('hud_xp'); }, { placement: 'menu' });
+      [['◆ Shatter the Frost Obelisks 1/3', 'HuntLabel', 'hud_boss_tracker'], ['? Return to Huntmaster Kessa', 'GoldLabel', 'quest_owlbears_ready'], ['Iron Ore 2/4', 'BodyLabel', 'quest_ore']].forEach(function (r, i) {
+        var row = BE.at(h('div.' + r[1], { text: r[0], attrs: { tabindex: '0' } }), 248, 222 + i * 16); root.appendChild(row);
+        T.attach(row, function () { return T.sample(r[2]); }, { placement: 'menu' });
+      });
+      root.appendChild(BE.at(h('div.MutedLabel', { text: 'Hover: 0.40-s delay (0 s within 0.30 s of the last hide), S11 pop from the edge facing the anchor. Shift: the comparison panel and the formula rows. Any press hides.' }), 8, 452, 450));
+      // the screenshot (static mode only): the Keen Short Bow hovered with Shift held (§15.9 screen 6)
+      if (ctx.static) {
+        var bow = root.querySelector('.ItemSlot');
+        root._tips = [T.show(root, T.sample('keen_short_bow', { shift: true }), BE.rectIn(bow, root), 'menu', { pop: false })];
+      }
+    }
+
+    // ?tiptest=1 (live, not static): drives T.attach with synthetic events and reports through the console
+    function liveTest(ctx) {
+      if (!/tiptest=1/.test(location.search) || ctx.static) return;
+      var root = ctx.root, fails = [];
+      var slots = root.querySelectorAll('.ItemSlot'), bow = slots[0], meat = slots[3], owl = root.querySelectorAll('.tg-cell')[0];
+      function tips() { return root.querySelectorAll('.be-tip.tt').length; }
+      function compares() { return root.querySelectorAll('.TipComparePanel.be-tip').length; }
+      function check(cond, what) { if (!cond) fails.push(what); document.body.setAttribute('data-tiptest', (cond ? 'ok: ' : 'FAIL: ') + what + ' @' + BE.clock.t.toFixed(2)); }
+      document.body.setAttribute('data-tiptest', 'started @' + BE.clock.t.toFixed(2));
+      function ev(el, type) { el.dispatchEvent(new Event(type, { bubbles: false })); }
+      function key(type, k) { document.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true })); }
+      // the motion clock is stepped by hand (1/60 s), so the test does not depend on requestAnimationFrame
+      var steps = [];
+      function at(dt, fn) { steps.push([dt, fn]); }
+      function advance(s) { var n = Math.round(s * 60); for (var i = 0; i < n; i++) BE.tick(1 / 60); }
+      setTimeout(function () { steps.forEach(function (s) { advance(s[0]); s[1](); }); }, 50);
+      at(0, function () { ev(bow, 'pointerenter'); });
+      at(0.2, function () { check(tips() === 0, 'no tooltip before the 0.40-s delay'); });
+      at(0.3, function () { check(tips() === 1, 'the tooltip after 0.40 s'); check(compares() === 0, 'no comparison without Shift'); key('keydown', 'Shift'); });
+      at(0.05, function () { check(compares() === 1, 'Shift shows the comparison'); check(tips() === 2, 'main + comparison'); key('keyup', 'Shift'); });
+      at(0.05, function () { check(compares() === 0, 'releasing Shift hides the comparison'); ev(bow, 'pointerleave'); check(tips() === 0, 'pointer exit hides'); ev(meat, 'pointerenter'); });
+      at(0.05, function () { check(tips() === 1, 'warm sweep: 0 s within 0.30 s of the last hide'); document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); check(tips() === 0, 'any press hides'); });
+      at(0.5, function () { ev(meat, 'pointerleave'); owl.focus(); ev(owl, 'focus'); check(tips() === 1, 'keyboard focus is instant'); var tp = root.querySelector('.be-tip.tt'); check(tp && tp.side === 'right', 'world placement: right of the cell (got ' + (tp && tp.side) + ')'); });
+      at(0.5, function () {
+        ev(owl, 'blur');
+        var verdict = fails.length ? 'TIPTEST FAIL: ' + fails.join(' | ') : 'TIPTEST OK: delay, Shift compare, exit, warm sweep, press, focus, world side';
+        document.body.setAttribute('data-tiptest', verdict);
+        if (fails.length) console.error(verdict); else console.log(verdict);
+        BE.tips.presenter.shift = true; ev(bow, 'pointerenter');   // leave the bow hovered with Shift for the screenshot
+      });
+    }
+
+    /* ------------------------------------------------------------------ S11 mid-pop (frozen at 0.10 s: x1.126) */
+    function popPage(root, ctx) {
+      root.style.background = 'var(--void)';
+      root.appendChild(BE.at(h('div.MicroLabel', { text: 'BE.tips · S11 pop frozen at 0.10 s (×1.126), pivot on the edge facing the anchor' }), 6, 3));
+      var world = BE.at(h('div.tg-grid'), 16, 232, 256, 192); root.appendChild(world);
+      var cellBox = BE.at(h('div'), 80, 296, 64, 64); cellBox.appendChild(BE.art('owlbear', { size: 64 })); root.appendChild(cellBox);
+      var owl = T.show(root, T.sample('owlbear'), { x: 80, y: 296, w: 64, h: 64 }, 'world', { pop: false });
+      var slot = BE.at(U.slot({ kind: 'bag', art: 'short_bow', rarity: 'rare', state: 'hover' }), 900, 24); root.appendChild(slot);
+      var pair = T.show(root, T.sample('keen_short_bow', { shift: true }), { x: 900, y: 24, w: 36, h: 36 }, 'rightDock', { pop: false });
+      root._pops = [owl, pair];
+    }
+    function popEnter(ctx) { (ctx.root._pops || []).forEach(function (t) { T.pop(t); }); }
+
+    BE.screen({
+      num: 98, slug: 'tooltips_gallery', title: 'Tooltip gallery (BE.tips, §15.5-15.6)', ref: true,
+      states: [
+        { id: 'creatures_a', label: 'Creatures: scenario A in view', caption: '§15.6 creature template: Owlbear verbatim (Passive, Lv 7, 101 HP, Maul 9 → 8), the hunting Ogre Brute (Strong), the searching Skull Spider; Illuminated (§11.9) and Provoked.',
+          build: page('creatures (scenario A)', [{ id: 'owlbear', label: 'OWLBEAR · A · CALM PASSIVE (§15.6)' }, { id: 'ogre_brute', label: 'OGRE BRUTE · A · HUNTING' }, { id: 'skull_spider', label: 'SKULL SPIDER · A · SEARCHING' },
+            { id: 'illuminated_owlbear', label: 'ILLUMINATED OWLBEAR (§11.9)' }, { id: 'owlbear_provoked', label: 'OWLBEAR · PROVOKED' }]), enter: popAll },
+        { id: 'creature_states', label: 'Creatures: states, champion, dispositions', caption: '§11.11 header words and threat lines: UNAWARE, EVADING, FLEEING, CORNERED, calm Skittish; a champion (§11.8) with its badge, power lines and loot footer.',
+          build: page('creature states', [{ id: 'champion_ogre', label: 'CHAMPION (§11.8) · HARD GAP' }, { id: 'coin_goblin', label: 'TIMID · FLEEING' }, { id: 'stag_cornered', label: 'SKITTISH · CORNERED' },
+            { id: 'red_wizard_unaware', label: 'HOSTILE · UNAWARE' }, { id: 'shadow_wraith_evading', label: 'EVADING' }, { id: 'stag_calm', label: 'SKITTISH · CALM' }]), enter: popAll },
+        { id: 'bosses', label: 'Bosses, structure, rubble', caption: '§15.6 boss: Glacius verbatim (stage 5, L13 hero), A\'s warded Glacius, the sleeping Pyraxis; the Frost Obelisk structure and its rubble.',
+          build: page('bosses and structures', [{ id: 'glacius', label: 'GLACIUS · §15.6 (L13 HERO)' }, { id: 'pyraxis_asleep', label: 'PYRAXIS · ASLEEP (§12.9)' }, { id: 'frost_obelisk', label: 'FROST OBELISK · A (§15.6)' },
+            { id: 'glacius_a', label: 'GLACIUS · A (STAGE 3, L7 WARDEN)' }, { id: 'frost_obelisk_rubble', label: 'RUBBLE' }]), enter: popAll },
+        { id: 'item_bow', label: 'Item: Keen Short Bow + Shift compare', caption: '§15.6 item verbatim for A\'s Warden: rarity title, item level, base stats, PROPERTIES, IF EQUIPPED, requirement, footer; Shift adds the formula row and the EQUIPPED · RIGHT HAND panel side by side.',
+          build: page('items: the Keen Short Bow', [{ id: 'keen_short_bow', label: 'KEEN SHORT BOW · BAG · SHIFT HELD', extra: { shift: true }, col: 0 }, { id: 'keen_short_bow', label: 'KEEN SHORT BOW · BAG', col: 2 }]), enter: popAll },
+        { id: 'items_trade', label: 'Items: trader, sell, buy back, Legendary', caption: '§15.6 trader lines: PRICE 31 · you carry 137, an unaffordable ware, SELLS FOR 9, BUY BACK FOR 9; a Legendary with the gold LEGENDARY block and an unmet requirement.',
+          build: page('items: trading', [{ id: 'trader_sword', label: 'WARE · PRICE 31 (§13.6)', col: 0 }, { id: 'trader_mace_unaffordable', label: 'WARE · UNAFFORDABLE', col: 1 },
+            { id: 'bag_sword_sell', label: 'BAG AT A STALL · SELLS FOR 9', col: 2 }, { id: 'buyback_sword', label: 'SOLD THIS VISIT · BUY BACK', col: 0 }]), enter: popAll },
+        { id: 'items_legendary', label: 'Items: Legendary, Shift on a ware', caption: 'A Legendary with the gold LEGENDARY block, its unmet requirement (no IF EQUIPPED, no equip verb) and SELLS FOR 1,102; a trader ware compared with Shift.',
+          build: page('items: Legendary and Shift on a ware', [{ id: 'frostward_aegis', label: 'LEGENDARY · REQUIRES 11 · A', col: 0 },
+            { id: 'trader_sword', label: 'WARE · SHIFT HELD', extra: { shift: true }, col: 1 }, { id: 'kit_sword', label: 'SWORD · EQUIPPED (PAPERDOLL)', col: 1 }]), enter: popAll },
+        { id: 'pile_chests', label: 'Pile (ALSO HERE + compare), chests', caption: '§15.6 / §9.14 pile: the rarest item\'s full tooltip, ALSO HERE in rarity colours, the step line and the travel footer, Shift compare; chest near and far, big chest.',
+          build: page('pile and chests', [{ id: 'pile_rare', label: 'RARE PILE · 3 STEPS · SHIFT HELD', extra: { shift: true }, col: 0 }, { id: 'chest', label: 'CHEST · ADJACENT (R1)', col: 2 },
+            { id: 'chest_far', label: 'CHEST · 6 STEPS', col: 2 }, { id: 'big_chest', label: 'BIG CHEST (R2)', col: 2 }]), enter: popAll },
+        { id: 'consumables', label: 'Consumables and food', caption: '§15.6 food (Raw Meat ×3 verbatim), A\'s hotbar Bread and Health Potion, a refusal at full health, the Scroll of Recall refused while the Ogre hunts you.',
+          build: page('consumables and food', [{ id: 'raw_meat', label: 'RAW MEAT ×3 · BAG (§15.6)' }, { id: 'bread_hotbar', label: 'BREAD ×2 · HOTBAR 8 · A' }, { id: 'health_potion', label: 'HEALTH POTION ×3 · HOTBAR 9 · A' },
+            { id: 'scroll_of_recall', label: 'SCROLL OF RECALL · REFUSED' }, { id: 'health_potion_full', label: 'HEALTH POTION · FULL HP' }]), enter: popAll },
+        { id: 'abilities', label: 'Abilities', caption: '§8.11 line order: A\'s Shield Bash (ready, Shift formula), Charge (cooldown), Cleave locked (dimmed header, unlock line); Fireball verbatim; Second Wind locked and ready; Bloodthirst.',
+          build: page('abilities (scenario A Warden)', [{ id: 'shield_bash', label: 'SHIELD BASH · READY · SHIFT', extra: { shift: true } }, { id: 'charge', label: 'CHARGE · COOLDOWN 2 · A' }, { id: 'cleave_locked', label: 'CLEAVE · LOCKED · A' },
+            { id: 'second_wind_locked', label: 'SECOND WIND · LOCKED · A' }, { id: 'bloodthirst', label: 'BLOODTHIRST · PASSIVE' }]), enter: popAll },
+        { id: 'abilities_more', label: 'Abilities: Fireball (§8.11), Second Wind ready', caption: '§8.11 example verbatim: Fireball with Shift (formula row), the area line and "Not enough mana"; the §8.11 passive example ready; Shield Bash without Shift.',
+          build: page('abilities (§8.11 examples)', [{ id: 'fireball', label: 'FIREBALL · §8.11 · SHIFT', extra: { shift: true } }, { id: 'second_wind_ready', label: 'SECOND WIND · READY (§8.11)' },
+            { id: 'shield_bash', label: 'SHIELD BASH · NO SHIFT' }]), enter: popAll },
+        { id: 'conditions', label: 'Conditions and a stat', caption: '§15.6 condition lines (Chilled 3, Nourished, the Second Wind chip), A\'s Chilled 2, and the Armor 3 stat breakdown.',
+          build: page('conditions and stats', [{ id: 'chilled', label: 'CHILLED 3 (§15.6)' }, { id: 'nourished', label: 'NOURISHED (§15.6)' }, { id: 'second_wind_chip', label: 'SECOND WIND CHIP' },
+            { id: 'armor_stat', label: 'ARMOR 3 · STAT (§15.6)' }, { id: 'chilled_a', label: 'CHILLED 2 · A' }]), enter: popAll },
+        { id: 'pois', label: 'POIs', caption: '§15.6 POI table: trader (adjacent and 12 steps away), quest giver (offer and ready), fountain READY / COOLING 87 / SCORCHED, clue site (uninspected and inspected), campfire.',
+          build: page('POIs', [{ id: 'trader', label: 'TRADER · ADJACENT' }, { id: 'quest_giver', label: 'QUEST GIVER · OFFER' }, { id: 'fountain_ready', label: 'FOUNTAIN · READY' }, { id: 'clue_site', label: 'CLUE SITE (§15.6)' },
+            { id: 'trader_far', label: 'TRADER · 12 STEPS' }, { id: 'quest_giver_ready', label: 'QUEST GIVER · READY · A' }, { id: 'fountain_cooling', label: 'FOUNTAIN · COOLING' }, { id: 'clue_site_inspected', label: 'CLUE SITE · INSPECTED' },
+            { id: 'campfire', label: 'CAMPFIRE' }, { id: 'fountain_scorched', label: 'FOUNTAIN · SCORCHED' }, { id: 'clue_site_a', label: 'CLUE SITE · A (GLACIUS)' }]), enter: popAll },
+        { id: 'quests_hud', label: 'Quests and HUD tooltips', caption: '§15.6 quest (in progress, A\'s ready one, A\'s Iron Ore, a clue quest with +1 Lair Intel) and the HUD tooltips: corruption bar, boss tracker, HP, XP, Wait.',
+          build: page('quests and HUD', [{ id: 'quest_owlbears', label: 'QUEST · 2/3 (§15.6)' }, { id: 'quest_owlbears_ready', label: 'QUEST · READY · A' }, { id: 'quest_ore', label: 'QUEST · IRON ORE 2/4 · A' }, { id: 'quest_clue', label: 'CLUE QUEST · +1 INTEL' },
+            { id: 'hud_corruption', label: 'H1 CORRUPTION · A' }, { id: 'hud_boss_tracker', label: 'H2 BOSS TRACKER · A' }, { id: 'hud_hp', label: 'H7 HP · A' }, { id: 'hud_xp', label: 'H10 XP · A' }, { id: 'hud_wait', label: 'WAIT SLOT' }]), enter: popAll },
+        { id: 'live', label: 'Live presenter (hover)', caption: 'T.attach on cells, slots, chips, bars and tracker rows: 0.40-s delay, warm sweep, keyboard focus instant, Shift compare, any press hides. The screenshot shows the bow hovered with Shift.',
+          build: livePage, enter: liveTest },
+        { id: 'pop_mid', label: 'S11 pop at 0.10 s', caption: 'The S11 pop frozen at its 0.10-s peak (×1.126): the Owlbear tooltip pivots on its left edge (right of its cell), the bow pair on the edges facing the slot.',
+          at: 0.10, build: popPage, enter: popEnter }
+      ]
+    });
+    BE.start();
+  })();
+  </script>
+</body>
+</html>

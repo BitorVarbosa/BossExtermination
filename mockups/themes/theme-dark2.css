@@ -1,0 +1,64 @@
+/* Themes J-O: six more dark themes on the shared .dk base (theme-dark.css): pixel fonts, a light code-made texture,
+   plain frames with one small signature each. */
+.dk .tile-name { font-family: var(--f-tile, var(--f-head, var(--f-display))); }
+
+/* ---------------- J · Plum & Brass: velvet plum-black, brass corner brackets ---------------- */
+.theme-plum { --tex-panel: url(tex/plum_panel.png) #160e18; --tex-stage: url(tex/plum_stage.png) #0c070d; --panel: #160e18; --inset: #0b070c; --tracker: rgba(14, 8, 15, .9);
+  --line: #4a3346; --line-2: #2a1c2b; --bevel-hi: #34233a; --bevel-lo: #050305;
+  --text: #e6dccd; --text-dim: #9a8c95; --title: #f2e6cf; --accent: #c9a24a; --on-accent: #1a1206; --danger: #e0574f; --warn: #e0b45a;
+  --track: #090509; --hp: #c0453f; --en: #d6a443; --xp: #9a86c8;
+  --f-display: 'Jacquard 24', serif; --fs-display: 48px; --fs-head: 24px; --f-tile: 'Workbench', monospace; --fs-tile: 9px;
+  --f-body: 'Workbench', monospace; --fs-body: 8px; --fs-micro: 7px; --fs-lore: 8px; --fs-cd: 24px; }
+.theme-plum .frame, .theme-plum .card {
+  background:
+    linear-gradient(var(--accent), var(--accent)) left 3px top 3px / 7px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) left 3px top 3px / 1px 7px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 3px top 3px / 7px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) right 3px top 3px / 1px 7px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left 3px bottom 3px / 7px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) left 3px bottom 3px / 1px 7px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 3px bottom 3px / 7px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) right 3px bottom 3px / 1px 7px no-repeat,
+    var(--tex-panel); }
+.theme-plum .card-name { line-height: .95; }
+
+/* ---------------- K · Umber Hollow: layered umber stone, a pale ledge on top, sand accent ---------------- */
+.theme-umber { --tex-panel: url(tex/umber_panel.png) #17120e; --tex-stage: url(tex/umber_stage.png) #0d0a07; --panel: #17120e; --inset: #0c0906; --tracker: rgba(15, 11, 8, .9);
+  --line: #4d3f30; --line-2: #2c241b; --bevel-hi: #3b3024; --bevel-lo: #060403;
+  --text: #e3d9c6; --text-dim: #958a76; --title: #f1e7d2; --accent: #d9c39a; --on-accent: #17120c; --danger: #e05a48; --warn: #e2b458;
+  --track: #0a0705; --hp: #c24a3c; --en: #d8a645; --xp: #93a6c4;
+  --f-display: 'Bitcount Prop Double', monospace; --w-display: 600; --fs-display: 28px; --fs-head: 13px; --w-head: 600; --fs-tile: 11px;
+  --f-body: 'Tiny5', monospace; --fs-body: 8px; --fs-micro: 8px; --fs-lore: 8px; }
+.theme-umber .frame, .theme-umber .card, .theme-umber .btn { border-top: 2px solid #8a7658; }
+
+/* ---------------- L · Nightrose: starry indigo-black, a rose bookmark stripe on the left ---------------- */
+.theme-rose { --tex-panel: url(tex/rose_panel.png) #0f0e1b; --tex-stage: url(tex/rose_stage.png) #08070f; --panel: #0f0e1b; --inset: #08070f; --tracker: rgba(10, 9, 18, .9);
+  --line: #34304f; --line-2: #1f1c33; --bevel-hi: #2a2742; --bevel-lo: #040308;
+  --text: #e2dcea; --text-dim: #8d87a0; --title: #f2ecf6; --accent: #e08ea0; --on-accent: #1d0a10; --danger: #ef5d55; --warn: #e8b65e;
+  --track: #06050c; --hp: #cc4a48; --en: #dba64a; --xp: #8fa3d8;
+  --f-display: 'Geo', sans-serif; --fs-display: 36px; --fs-head: 16px; --fs-tile: 14px;
+  --f-body: 'DotGothic16', monospace; --fs-body: 8px; --fs-micro: 8px; --fs-lore: 8px; --fs-cd: 18px; }
+.theme-rose .frame, .theme-rose .card { box-shadow: inset 3px 0 0 var(--accent), inset 4px 1px 0 var(--bevel-hi), inset -1px -1px 0 var(--bevel-lo); }
+
+/* ---------------- M · Ivory Woodcut: black and ivory, a thick rule and an offset print shadow ---------------- */
+.theme-ivory { --tex-panel: url(tex/ivory_panel.png) #121110; --tex-stage: url(tex/ivory_stage.png) #090908; --panel: #121110; --inset: #0a0a09; --tracker: rgba(10, 10, 9, .92);
+  --line: #d9d0b8; --line-2: #3a3732; --bevel-hi: #2a2824; --bevel-lo: #000; --bw: 2px; --frame-fx: 3px 3px 0 #000;
+  --text: #e8dfc8; --text-dim: #8f897c; --title: #fff6df; --accent: #e8dfc8; --on-accent: #121110; --danger: #e8553e; --warn: #e2b558;
+  --track: #050505; --hp: #c94a3e; --en: #d9b04a; --xp: #9aa7b5;
+  --f-display: 'Jacquarda Bastarda 9', serif; --fs-display: 36px; --fs-head: 18px; --fs-tile: 18px;
+  --f-body: 'Bitcount Grid Single', monospace; --fs-body: 8.5px; --fs-micro: 7.5px; --fs-lore: 8px; }
+.theme-ivory .frame-inset { border-color: #4a463e; }
+.theme-ivory .card.selected { border-color: var(--hunt); }
+
+/* ---------------- N · Witchmire: blotched olive-black, a stitched magenta line inside ---------------- */
+.theme-mire { --tex-panel: url(tex/mire_panel.png) #12140c; --tex-stage: url(tex/mire_stage.png) #0a0b06; --panel: #12140c; --inset: #0a0b06; --tracker: rgba(12, 13, 8, .9);
+  --line: #4a4a2a; --line-2: #25261a; --bevel-hi: #2e3020; --bevel-lo: #040402;
+  --text: #dcd8c2; --text-dim: #8d8a72; --title: #ece6c8; --accent: #d07ac2; --on-accent: #1a0818; --danger: #e45a4a; --warn: #e0b85a;
+  --track: #070805; --hp: #c4483e; --en: #d6b04a; --xp: #8fb08a;
+  --f-display: 'Doto', monospace; --w-display: 900; --fs-display: 30px; --fs-head: 13px; --w-head: 900; --fs-tile: 11px;
+  --f-body: 'Handjet', sans-serif; --fs-body: 10.5px; --f-micro: 'Handjet', sans-serif; --w-micro: 600; --fs-micro: 8.5px; --fs-lore: 10px; --fs-cd: 16px; }
+.theme-mire .frame, .theme-mire .card { outline: 1px dotted color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -5px; }
+
+/* ---------------- O · Storm Steel: rain-streaked blue steel, rounded plates, silver accent ---------------- */
+.theme-storm { --tex-panel: url(tex/storm_panel.png) #101419; --tex-stage: url(tex/storm_stage.png) #080a0d; --panel: #101419; --inset: #090b0e; --tracker: rgba(9, 11, 14, .9);
+  --line: #55606c; --line-2: #262d35; --bevel-hi: rgba(255, 255, 255, .2); --bevel-lo: #020304; --radius: 3px; --radius-s: 2px; --frame-fx: inset 0 -2px 0 rgba(0, 0, 0, .35);
+  --text: #dfe6ee; --text-dim: #8590a0; --title: #f4f8fc; --accent: #dfe6ee; --on-accent: #0d1117; --danger: #ef5a50; --warn: #e6b65a;
+  --track: #05070a; --hp: #d0504a; --en: #e0b04e; --xp: #8fa3d8;
+  --f-display: 'Rubik Pixels', sans-serif; --fs-display: 28px; --fs-head: 13px; --fs-tile: 11px;
+  --f-body: 'Micro 5', monospace; --fs-body: 10px; --fs-micro: 10px; --fs-lore: 10px; --fs-chip: 10px; }

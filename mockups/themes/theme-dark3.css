@@ -1,0 +1,42 @@
+/* Abyss Tide variants: H's construction (speckled texture, rounded hairlines, faint inner glow) recoloured green and red,
+   set in Witchmire's fonts (Doto heavy for titles, Handjet for text). Shared base: theme-dark.css (.dk). */
+.theme-abyssg, .theme-abyssr { --radius: 4px; --radius-s: 2px;
+  --f-display: 'Doto', monospace; --w-display: 900; --fs-display: 30px; --fs-head: 13px; --w-head: 900; --fs-tile: 11px;
+  --f-body: 'Handjet', sans-serif; --fs-body: 10.5px; --f-micro: 'Handjet', sans-serif; --w-micro: 600; --fs-micro: 8.5px; --fs-lore: 10px; --fs-cd: 16px; }
+
+/* P · Abyss Tide, green: bottle-green deep water, mint glow */
+.theme-abyssg { --tex-panel: url(tex/abyssg_panel.png) #08160f; --tex-stage: url(tex/abyssg_stage.png) #040c08; --panel: #08160f; --inset: #040d08; --tracker: rgba(4, 14, 9, .9);
+  --line: #1f5236; --line-2: #12321f; --bevel-hi: rgba(130, 240, 160, .14); --bevel-lo: #020604;
+  --frame-fx: inset 0 0 16px rgba(130, 240, 160, .06);
+  --text: #d3eadb; --text-dim: #6f9880; --title: #e6f6ea; --accent: #8ef0a8; --on-accent: #03140a; --danger: #f0646e; --warn: #f0c46a;
+  --track: #020a05; --hp: #e0606a; --en: #e9c46a; --xp: #8fa6ff; }
+
+/* Q · Abyss Tide, red: blood-dark deep water, coral glow */
+.theme-abyssr { --tex-panel: url(tex/abyssr_panel.png) #18090c; --tex-stage: url(tex/abyssr_stage.png) #0c0406; --panel: #18090c; --inset: #0e0407; --tracker: rgba(16, 5, 8, .9);
+  --line: #5c1f29; --line-2: #36121a; --bevel-hi: rgba(255, 130, 120, .14); --bevel-lo: #050102;
+  --frame-fx: inset 0 0 16px rgba(255, 100, 90, .07);
+  --text: #f0dcdc; --text-dim: #a07f84; --title: #fbecec; --accent: #ff6e66; --on-accent: #1a0405; --danger: #ff8a6a; --warn: #f0c060;
+  --track: #0a0304; --hp: #e8504e; --en: #e9b85a; --xp: #9aa0ff; }
+
+/* Green and red together, on Abyss Tide's construction, in Witchmire's fonts. */
+.theme-abyssgr, .theme-abyssrg { --radius: 4px; --radius-s: 2px;
+  --f-display: 'Doto', monospace; --w-display: 900; --fs-display: 30px; --fs-head: 13px; --w-head: 900; --fs-tile: 11px;
+  --f-body: 'Handjet', sans-serif; --fs-body: 10.5px; --f-micro: 'Handjet', sans-serif; --w-micro: 600; --fs-micro: 8.5px; --fs-lore: 10px; --fs-cd: 16px; }
+
+/* R · Kelp & Coral: green deep water, green hairlines and glow; coral-red highlights, buttons and section heads */
+.theme-abyssgr { --tex-panel: url(tex/abyssg_panel.png) #08160f; --tex-stage: url(tex/abyssg_stage.png) #040c08; --panel: #08160f; --inset: #040d08; --tracker: rgba(4, 14, 9, .9);
+  --line: #1f5236; --line-2: #12321f; --bevel-hi: rgba(130, 240, 160, .16); --bevel-lo: #020604;
+  --frame-fx: inset 0 0 16px rgba(130, 240, 160, .07);
+  --text: #d3eadb; --text-dim: #6f9880; --title: #e6f6ea; --accent: #ff6e66; --on-accent: #1a0405; --danger: #ff8a6a; --warn: #f0c46a;
+  --track: #020a05; --hp: #e0606a; --en: #e9c46a; --xp: #8fa6ff; --accent-2: #8ef0a8; }
+.theme-abyssgr .display, .theme-abyssgr .cs-title { color: var(--accent-2); }
+.theme-abyssgr .tab.on { color: var(--accent-2); }
+
+/* S · Ember & Kelp: red-dark water, red hairlines and glow; mint-green highlights, buttons and section heads */
+.theme-abyssrg { --tex-panel: url(tex/abyssr_panel.png) #18090c; --tex-stage: url(tex/abyssr_stage.png) #0c0406; --panel: #18090c; --inset: #0e0407; --tracker: rgba(16, 5, 8, .9);
+  --line: #5c1f29; --line-2: #36121a; --bevel-hi: rgba(255, 130, 120, .16); --bevel-lo: #050102;
+  --frame-fx: inset 0 0 16px rgba(255, 100, 90, .08);
+  --text: #f0dcdc; --text-dim: #a07f84; --title: #fbecec; --accent: #8ef0a8; --on-accent: #03140a; --danger: #ff6a5c; --warn: #f0c060;
+  --track: #0a0304; --hp: #e8504e; --en: #e9b85a; --xp: #9aa0ff; --accent-2: #ff6e66; }
+.theme-abyssrg .display, .theme-abyssrg .cs-title { color: var(--accent-2); }
+.theme-abyssrg .tab.on { color: var(--accent-2); }

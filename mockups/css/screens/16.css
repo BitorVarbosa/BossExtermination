@@ -1,0 +1,5 @@
+/* Screen 16 · Boss raid and entrance (br-*): the raid shadow (§17.7: boss_1's silhouette ×3, void at 35 %, dithered)
+   and the landing's red flash. Banners, motes and shakes come from screen 14's kit (lu-*). */
+.br-shadow { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.br-redflash { position: absolute; background: var(--danger); pointer-events: none; opacity: 0; }
+.br-carry { position: absolute; overflow: visible; pointer-events: none; }

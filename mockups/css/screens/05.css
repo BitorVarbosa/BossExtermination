@@ -1,0 +1,142 @@
+/* Screen 05 · In-run HUD: the styles of the shared in-run HUD (js/hud.js, classes hud-*) and of screen 5 (s5-*).
+   index.html links this file for every screen, so BE.hud works on any screen. (Core may move the hud-* block to
+   css/hud.css later.) Sizes: §15.2 rows, §15.3 map-area HUD, §16.4 world HP bars, DD UI_DESIGN 3.3-3.7. */
+
+/* ---------------------------------------------------------------- the frame and its layers (§15.1 numbering) */
+.hud-root { position: absolute; overflow: hidden; background: var(--void); }
+.hud-layer { position: absolute; pointer-events: none; }
+.hud-worldclip { overflow: hidden; isolation: isolate; background: var(--void); }
+.hud-cam { position: absolute; transform-origin: 0 0; }
+.hud-terrain { position: absolute; image-rendering: pixelated; }
+.hud-obstacles, .hud-entities { position: absolute; left: 0; top: 0; }
+.hud-tint { position: absolute; mix-blend-mode: multiply; pointer-events: none; }
+
+/* ---------------------------------------------------------------- world drawings (64 canvas px per cell) */
+.hud-obst, .hud-ent { position: absolute; width: 64px; height: 64px; }
+.hud-obst > .art, .hud-ent > .art { position: absolute; left: 0; top: 0; }
+.hud-obst.dim > .art { filter: brightness(0.54) saturate(0.85); }
+.hud-plate { position: absolute; pointer-events: none; }
+.hud-plate > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.hud-ki, .hud-shell { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.hud-ki { width: 96px; height: 96px; }
+/* the boss rim glow (DD BossKi): a crisp 1-px outline in the boss colour */
+.hud-sprite.hud-rim > img { filter: drop-shadow(1px 0 0 var(--hunt)) drop-shadow(-1px 0 0 var(--hunt)) drop-shadow(0 1px 0 var(--hunt)) drop-shadow(0 -1px 0 var(--hunt)); }
+/* the hit flash: white for 0.08 s (§16.4) */
+.hud-sprite.hud-flash > img { filter: brightness(0) invert(1); }
+.hud-qglyph { position: absolute; }
+
+/* ---------------------------------------------------------------- world overlays (layer 1) */
+.hud-wov { overflow: hidden; }
+.hud-wov > canvas { position: absolute; image-rendering: pixelated; }
+/* world HP bar: 60 x 6 at (2, 54) of the cell, hp on 60 % black, 1-px border_lo frame (§16.4) */
+.hud-whp { position: absolute; background: rgba(0, 0, 0, 0.6); box-shadow: inset 0 0 0 1px var(--border-lo); }
+.hud-whp > .fill { position: absolute; left: 1px; top: 1px; bottom: 1px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hp), white 30%) 0 1px, var(--hp) 1px 3px, color-mix(in srgb, var(--hp), black 30%) 3px); }
+.hud-whp.boss > .fill { --hp: var(--hunt); }
+/* brackets: four L corners (hover: 10 px, 2 px; aim targets: 6 px, 1 px) */
+.hud-bracket { position: absolute; pointer-events: none; }
+.hud-bracket > i { position: absolute; border-style: solid; border-color: var(--bc); box-sizing: border-box; }
+.hud-bracket > i.tl { left: 0; top: 0; border-right-width: 0 !important; border-bottom-width: 0 !important; }
+.hud-bracket > i.tr { right: 0; top: 0; border-left-width: 0 !important; border-bottom-width: 0 !important; }
+.hud-bracket > i.bl { left: 0; bottom: 0; border-right-width: 0 !important; border-top-width: 0 !important; }
+.hud-bracket > i.br { right: 0; bottom: 0; border-left-width: 0 !important; border-top-width: 0 !important; }
+.hud-bracket.hud-hover { filter: drop-shadow(1px 1px 0 var(--border-lo)); }
+/* word popups and numbers (§16.4): WARDED in hunt (Silkscreen Bold 16); hero hits in danger (Jersey 19 / crit 37) */
+.hud-word { position: absolute; color: var(--hunt); white-space: nowrap; pointer-events: none;
+  text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo), 1px 1px 0 var(--border-lo), -1px -1px 0 var(--border-lo), 1px -1px 0 var(--border-lo), -1px 1px 0 var(--border-lo); }
+.hud-num { position: absolute; font-family: 'Jersey 10'; font-size: 19px; line-height: 22px; color: var(--danger); white-space: nowrap; }
+.hud-num.crit { font-size: 37px; line-height: 40px; }
+.hud-pred { position: absolute; display: flex; gap: 2px; align-items: flex-start; white-space: nowrap; }
+.hud-pred-n { font-family: 'Jersey 10'; font-size: 19px; line-height: 15px; color: var(--el-fire); }
+.hud-pred .LethalChip { margin-top: 1px; }
+.hud-shard { position: absolute; background: #DFF7FF; box-shadow: 0 1px 0 #8FE6FF; pointer-events: none; }
+.hud-ripple { image-rendering: pixelated; }
+.hud-band { position: absolute; background: var(--danger); }
+.hud-vig { position: absolute; pointer-events: none; }
+
+/* ---------------------------------------------------------------- the sidebar (§15.2) */
+.hud-sidebar { overflow: hidden; }
+.hud-row { position: absolute; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-gold { display: flex; gap: 3px; align-items: center; }
+.hud-gold > .glyph { margin-right: 1px; }
+.hud-corr-pulse { position: absolute; left: -1px; top: -1px; right: -1px; bottom: -1px; pointer-events: none; box-shadow: 0 0 0 1px var(--warning); }
+.hud-corr-pulse.danger { box-shadow: 0 0 0 1px var(--danger), inset 0 0 0 1px color-mix(in srgb, var(--danger), transparent 50%); }
+.hud-bt { position: absolute; }
+.hud-bt-well { position: absolute; padding: 0; }
+.hud-bt-well > .art { position: absolute; }
+.hud-bt-l1, .hud-bt-l2 { position: absolute; display: flex; align-items: center; white-space: nowrap; }
+.hud-bt-l1 { gap: 4px; height: 15px; }
+.hud-bt-l2 { gap: 3px; height: 15px; }
+.hud-bt-l2 > .art { position: relative; }
+.bar > .text.right .hud-threat-n { color: var(--danger); }
+.hud-low-pulse { position: absolute; left: -2px; top: -2px; right: -2px; bottom: -2px; pointer-events: none; box-shadow: 0 0 0 1px var(--danger); }
+.hud-conds { position: absolute; display: flex; gap: 4px; }
+.hud-caption { line-height: 15px; }
+.hud-cast { padding: 1px 5px; }
+.hud-cast > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-cast > .MicroLabel { margin-top: 1px; }
+/* In-view (224 x 16 rows): stripe (0, 2, 3, 12), name (5, 0, 92, 15), chip (100, 1, <= 44, 13), mini bar (148, 6, 44, 5),
+   distance (196, 0, 28, 15) */
+.hud-iv { position: absolute; }
+.hud-iv-head { position: absolute; left: 0; top: 0; height: 13px; line-height: 13px; }
+.hud-iv-row { position: absolute; }
+.hud-iv-stripe { position: absolute; left: 0; top: 2px; width: 3px; height: 12px; background: var(--sc); }
+.hud-iv-stripe.dashed { background: repeating-linear-gradient(to bottom, var(--sc) 0 3px, transparent 3px 5px); }
+.hud-iv-stripe.dotted { background: repeating-linear-gradient(to bottom, var(--sc) 0 1px, transparent 1px 3px); }
+.hud-iv-name { position: absolute; left: 5px; top: 0; width: 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-iv-chip { position: absolute !important; left: 100px; top: 1px; }
+.hud-iv-chip.DispositionChip { padding: 0 2px 2px 2px; }
+.hud-iv-chip.hud-dim { opacity: 0.72; }
+.hud-iv-pred { position: absolute; left: 100px; top: 0; width: 24px; font-family: 'Jersey 10'; font-size: 19px; line-height: 15px; color: var(--el-fire); }
+.hud-iv-row .bar.mini { position: absolute; }
+.hud-iv-dist { position: absolute; left: 196px; top: 0; width: 28px; text-align: right; }
+.hud-iv-calm .hud-iv-name { color: var(--text-muted); }
+.hud-iv-more { position: absolute; left: 5px; top: 0; color: var(--text-muted); }
+/* the log: whole 15-px lines aligned to the bottom, older rounds at 65 % (DD 4.14) */
+.hud-log { position: absolute; padding: 0; }
+.hud-log-win { position: absolute; overflow: hidden; }
+.hud-log-body { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; }
+.hud-log-line { white-space: normal; width: 205px; }
+.hud-log-line.old { opacity: 0.65; }
+.hud-log-plus.IconButtonSmall { position: absolute; width: 13px; height: 13px; }
+.hud-log-plus > .glyph { position: absolute; left: 2px; top: 2px; }
+/* command buttons 34 x 28 with badges 8 px above (DD 3.3 S18) */
+.hud-cmd.CommandButton { width: 34px; padding: 2px 0; }
+.hud-cmd-badge { position: absolute !important; top: -8px; right: -3px; z-index: 2; }
+.hud-mm { position: absolute; padding: 0; }
+.hud-mm-cv { position: absolute; image-rendering: pixelated; }
+
+/* ---------------------------------------------------------------- the map-area HUD (§15.3) */
+.hud-tracker { position: absolute; pointer-events: auto; }
+.hud-tr-row { height: 16px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-tr-row.HuntLabel { white-space: normal; height: auto; min-height: 16px; }
+.hud-bossbar { position: absolute; pointer-events: auto; }
+.hud-bb-top { position: absolute; left: 0; right: 0; top: 0; height: 13px; display: flex; justify-content: space-between; align-items: center; }
+.hud-bb-name { color: var(--hunt); text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo); }
+.hud-bb-chips { display: flex; gap: 3px; }
+.hud-bb-bar { position: absolute !important; left: 0; top: 13px; }
+.hud-bb-tick { position: absolute; top: 1px; bottom: 1px; width: 1px; background: var(--border-lo); z-index: 1; }
+/* the HP numbers sit at the bar's right end (as the sidebar's HP row), clear of the phase ticks (Frenzy 50 %, Expert
+   Rime Shell 66 / 33 %) that ran through the centred "484/484" */
+.hud-bb-bar > .text { z-index: 2; left: auto; right: 5px; text-align: right; }
+.hud-feature.FeatureChip { position: absolute; height: 21px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; pointer-events: auto; }
+.hud-feature > .KeyCap { flex: none; }
+.hud-feature.danger { color: var(--danger); }
+.hud-toaststack { position: absolute; display: flex; flex-direction: column; gap: 4px; align-items: center; transform: translateX(-50%); width: max-content; }
+.hud-toaststack > .be-toast { white-space: normal; }
+.hud-arrow { position: absolute; pointer-events: auto; }
+.hud-arrow-g { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.hud-arrow-g > .glyph { filter: drop-shadow(1px 0 0 var(--border-lo)) drop-shadow(-1px 0 0 var(--border-lo)) drop-shadow(0 1px 0 var(--border-lo)) drop-shadow(0 -1px 0 var(--border-lo)); }
+.hud-arrow.danger .glyph { color: var(--danger); }
+.hud-arrow.warning .glyph { color: var(--warning); }
+.hud-arrow > .ThreatChip, .hud-arrow > .ThreatChipMuted { position: absolute; }
+.hud-tcard { position: absolute; display: flex; flex-direction: column; }
+.hud-tc-head { display: flex; justify-content: space-between; gap: 6px; }
+.hud-tc-n { font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; color: var(--el-fire); }
+.hud-banner { position: absolute; }
+.hud-hint { position: absolute; white-space: nowrap; }
+.hud-tip { pointer-events: none; }
+.hud-tip .tip-line .bar.mini { margin-right: 2px; }
+
+/* ---------------------------------------------------------------- screen 5 (s5-*) */
+.s5-note { position: absolute; }

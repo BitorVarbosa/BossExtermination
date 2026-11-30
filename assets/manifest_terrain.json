@@ -1,0 +1,209 @@
+[
+  {
+    "id": "terrain.heartland_meadow_ground_a",
+    "path": "assets/sprites/terrain/heartland_meadow_ground_a.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro (128 px, square_topdown, top-down, segmentation) + local seam stitch",
+    "generations": 3,
+    "notes": "Grass and white/yellow wildflowers, clover tufts. Hue +10 deg toward map #6F8A3E. Made seamless locally (min-error cut stitch of rolled copies, no rescale). V mean 0.51, S p95 0.34, 27 colors. Shares its outer ~10-30 px frame with variant b, so a/b tile with each other in any order."
+  },
+  {
+    "id": "terrain.heartland_meadow_ground_b",
+    "path": "assets/sprites/terrain/heartland_meadow_ground_b.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro (same call as _a) + local seam stitch",
+    "generations": 2,
+    "notes": "Grass with pink/blue wildflowers and a clover patch in the centre; mean-matched to _a; frame identical to _a. 48 colors (joint palette with _a)."
+  },
+  {
+    "id": "terrain.stonebarrow_highlands_ground_a",
+    "path": "assets/sprites/terrain/stonebarrow_highlands_ground_a.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro + local seam stitch",
+    "generations": 4,
+    "notes": "Dry brown heather with pebbles; hue +20 deg toward map #857762. V mean 0.45, S p95 0.22. Includes 1 generation for a discarded create_image_pixen retry (darker, outlined stones; the tiles_pro version was better)."
+  },
+  {
+    "id": "terrain.stonebarrow_highlands_ground_b",
+    "path": "assets/sprites/terrain/stonebarrow_highlands_ground_b.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro + local seam stitch",
+    "generations": 2,
+    "notes": "Grey-brown scree with small mauve heather clumps (the largest clump is about 26 px, slightly over the 24 px rule). Frame shared with _a."
+  },
+  {
+    "id": "terrain.necropolis_ground_a",
+    "path": "assets/sprites/terrain/necropolis_ground_a.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro + local seam stitch",
+    "generations": 4,
+    "notes": "WEAKEST TILE. Grey-violet ash with broken flagstone fragments; contrast lowered (V x0.6). The source has distinct slabs, so the seam stitch repeats a narrow strip of them and the slab edges are fairly straight; busier than the 'quiet' rule wants. Both attempts were used (tiles_pro and a create_image_pixen retry, which looked like a black-outlined cobble floor), so the better one was kept. Candidate for a redraw later."
+  },
+  {
+    "id": "terrain.necropolis_ground_b",
+    "path": "assets/sprites/terrain/necropolis_ground_b.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro + local seam stitch",
+    "generations": 2,
+    "notes": "Ash over a softened patch of cracked flagstones (crack contrast reduced, V x0.55). Slabs are about 40 px, over the 24 px feature rule, though low-contrast. Frame shared with _a."
+  },
+  {
+    "id": "terrain.frozen_wastes_ground_a",
+    "path": "assets/sprites/terrain/frozen_wastes_ground_a.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro (second call) + local seam stitch",
+    "generations": 6,
+    "notes": "Blue-grey snow with soft drift swirls and tiny ice glints. Value scaled x0.88, mean 0.72, max 0.72 (never white, <= 75 %). Includes 1 generation for the first attempt (near-white, hole-like ice blobs), which was discarded."
+  },
+  {
+    "id": "terrain.frozen_wastes_ground_b",
+    "path": "assets/sprites/terrain/frozen_wastes_ground_b.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro (second call) + local seam stitch",
+    "generations": 6,
+    "notes": "Blue-grey snow with pale blue ice patches showing through (pale steel blue, not Glacius frost cyan). Value clamped to 0.75. Frame shared with _a. Includes 1 generation for the discarded first attempt."
+  },
+  {
+    "id": "terrain.ember_peaks_ground_a",
+    "path": "assets/sprites/terrain/ember_peaks_ground_a.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro + local seam stitch",
+    "generations": 4,
+    "notes": "Black-brown ash with scattered dull dark-red cinders (not glowing). Value x1.25 to reach mean 0.27 (rule floor 0.25); hue about 11 deg near map #423838."
+  },
+  {
+    "id": "terrain.ember_peaks_ground_b",
+    "path": "assets/sprites/terrain/ember_peaks_ground_b.png",
+    "kind": "ground_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro + local seam stitch",
+    "generations": 4,
+    "notes": "Charcoal ash with tiny cinder pebbles and soot, mean-matched to _a (the generated tile was blue-grey). Frame shared with _a."
+  },
+  {
+    "id": "terrain.water_fresh",
+    "path": "assets/sprites/terrain/water_fresh.png",
+    "kind": "water_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro + local seam stitch",
+    "generations": 4,
+    "notes": "Shared fresh water: flat medium blue (#4E718F mean, hue 208 like map #4F86B8) with sparse soft ripple marks. Only 4 colors, so it is very plain; biome tints and shore masks do the rest."
+  },
+  {
+    "id": "terrain.sea",
+    "path": "assets/sprites/terrain/sea.png",
+    "kind": "water_tile",
+    "source": "generated",
+    "tool": "create_tiles_pro (second call) + local seam stitch",
+    "generations": 6,
+    "notes": "Deep sea: uniform navy, mean color matched to #20406A, with scattered tiny wave glints. Quiet on purpose, because the shader adds the brightness wave. Includes 1 generation for the discarded first attempt (continuous horizontal wave stripes)."
+  },
+  {
+    "id": "terrain.heartland_meadow_tree",
+    "path": "assets/sprites/terrain/heartland_meadow_tree.png",
+    "kind": "obstacle_tree",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail) + local tone/reframe/shadow",
+    "generations": 1,
+    "notes": "Lone oak with a gnarled trunk. Canopy hue pulled toward the map green #3E5A2B and lifted (S x1.4, V x1.35). Box 111x119, base y 121, top y 4. Baked contact shadow: Bayer-dithered #1A1418 ellipse (density 62 % at the centre, 18 % at the rim), 9 px tall, drawn only on empty pixels. Alpha is binary."
+  },
+  {
+    "id": "terrain.heartland_meadow_rock",
+    "path": "assets/sprites/terrain/heartland_meadow_rock.png",
+    "kind": "obstacle_rock",
+    "source": "generated",
+    "tool": "create_map_object (144x144 canvas, cropped/re-framed to 128, no rescale) + local tone/shadow",
+    "generations": 2,
+    "notes": "Rounded boulder with moss patches. Moss desaturated (x0.72); stone tinted toward the warm grey #7E7B69. 2nd attempt (the 1st had slime-like dripping moss). Box 123x110 (margins 2/3 px), base y 120."
+  },
+  {
+    "id": "terrain.heartland_meadow_bush",
+    "path": "assets/sprites/terrain/heartland_meadow_bush.png",
+    "kind": "obstacle_bush",
+    "source": "generated",
+    "tool": "create_map_object + local tone/reframe/shadow",
+    "generations": 2,
+    "notes": "WEAK: a round leafy shrub rather than a true hedge, and small (75x77 box) for a 128 cell. It is the 1st attempt, desaturated toward #58783A. The 2nd attempt (a wide dark hedge) was cruder, 126x128 px and too big for the cell without rescaling, so it was not used. Candidate for a redraw."
+  },
+  {
+    "id": "terrain.stonebarrow_highlands_tree",
+    "path": "assets/sprites/terrain/stonebarrow_highlands_tree.png",
+    "kind": "obstacle_tree",
+    "source": "generated",
+    "tool": "create_map_object + local reframe/shadow",
+    "generations": 1,
+    "notes": "Wind-bent Scots pine: curved red-brown trunk, swept dark green crown. 1 px of the tip and the 2 lowest root rows (10 px) were trimmed so it fits y 4-124 without rescaling. Narrow (69 px box), as pines are. Leans more than it reads 'wind-swept'."
+  },
+  {
+    "id": "terrain.stonebarrow_highlands_rock",
+    "path": "assets/sprites/terrain/stonebarrow_highlands_rock.png",
+    "kind": "obstacle_rock",
+    "source": "generated",
+    "tool": "create_map_object + local tone/reframe/shadow",
+    "generations": 1,
+    "notes": "Boulder field: a cluster of pale granite boulders. Hue pulled to a warm grey (45 deg) toward map #9C978A. Box 121x66, base y 120."
+  },
+  {
+    "id": "terrain.stonebarrow_highlands_bush",
+    "path": "assets/sprites/terrain/stonebarrow_highlands_bush.png",
+    "kind": "obstacle_bush",
+    "source": "generated",
+    "tool": "create_map_object + local tone/reframe/shadow",
+    "generations": 2,
+    "notes": "Mound of dusty mauve-pink heather on a straw base, saturation x0.6 toward #7A5B72. 2nd attempt (the 1st was saturated violet spikes that read like the Gleaming Rift crystals). Still a little spiky."
+  },
+  {
+    "id": "terrain.necropolis_tree",
+    "path": "assets/sprites/terrain/necropolis_tree.png",
+    "kind": "obstacle_tree",
+    "source": "generated",
+    "tool": "create_map_object + local tone/reframe/shadow",
+    "generations": 1,
+    "notes": "Dead, leafless, twisted tree. Violet pulled toward the muted plum #3A3138 (hue toward 315, S x0.5) so it stays clear of The Gleaming One's violet. Box 102x109."
+  },
+  {
+    "id": "terrain.necropolis_bush",
+    "path": "assets/sprites/terrain/necropolis_bush.png",
+    "kind": "obstacle_bush",
+    "source": "generated",
+    "tool": "create_map_object + local reframe/shadow",
+    "generations": 2,
+    "notes": "Headstone row: three cracked grey headstones on a strip of dark earth with dead grass. 2nd attempt (the 1st had cream halos baked behind the stones). Box 119x88 (with shadow), base y 120."
+  },
+  {
+    "id": "terrain.frozen_wastes_tree",
+    "path": "assets/sprites/terrain/frozen_wastes_tree.png",
+    "kind": "obstacle_tree",
+    "source": "generated",
+    "tool": "create_map_object + local reframe/shadow",
+    "generations": 1,
+    "notes": "Frosted conical pine, blue-green needles under snow. Snow highlights capped at V 0.92. Box 81x98, base y 120."
+  },
+  {
+    "id": "terrain.frozen_wastes_rock",
+    "path": "assets/sprites/terrain/frozen_wastes_rock.png",
+    "kind": "obstacle_rock",
+    "source": "generated",
+    "tool": "create_map_object + local tone/reframe/shadow",
+    "generations": 1,
+    "notes": "Jagged blue-grey rock with a thick snow cap. Saturation x0.55 toward map #8EA2AE. Box 122x114, base y 120."
+  },
+  {
+    "id": "terrain.ember_peaks_rock",
+    "path": "assets/sprites/terrain/ember_peaks_rock.png",
+    "kind": "obstacle_rock",
+    "source": "generated",
+    "tool": "create_map_object + local tone/reframe/shadow",
+    "generations": 1,
+    "notes": "Basalt crag: tall columnar black rock over a scree of blocks. The generated violet-black was re-hued toward warm brown-black (#5C4B49 family, S x0.5, V x1.2). Box 115x119, top y 4, base y 121."
+  }
+]

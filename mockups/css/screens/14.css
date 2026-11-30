@@ -1,0 +1,24 @@
+/* Screen 14 · Level-up moment, and the in-run moment kit shared by screens 15, 16 and 27 (classes lu-*). */
+
+/* ---- FX canvases, the flights layer (DD layer 11), floating texts ---- */
+.lu-layer { pointer-events: none; }
+.lu-fx { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.lu-float { position: absolute; white-space: nowrap; pointer-events: none; z-index: 5; }
+.lu-num { font-family: 'Jersey 10'; font-size: 19px; line-height: 22px; }
+.lu-el-slashing { color: var(--el-slashing); }
+.lu-xp { color: var(--xp); }
+/* "Level 8!" (§16.7: Jersey 37 in `xp`) */
+.lu-levelup { font-family: 'Jersey 10'; font-size: 37px; line-height: 40px; color: var(--xp); }
+
+/* ---- entity effects ---- */
+.lu-dissolve { position: absolute; left: 0; top: 0; width: 64px; height: 64px; image-rendering: pixelated; pointer-events: none; }
+
+/* ---- flights and the hotbar "New" sparkle ---- */
+.lu-flyer { position: absolute; z-index: 2; pointer-events: none; filter: drop-shadow(1px 2px 0 var(--vfx-shadow)); }
+.lu-sparkle { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 3; }
+.HotbarSlot > .slot-new.lu-new-hb { right: auto; top: auto; left: 4px; bottom: 4px; }
+
+/* ---- banners: 2-line banners centred in the 90-px DD floor banner; boss-coloured lines ---- */
+.hud-banner.lu-banner { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.hud-banner .lu-hunt { color: var(--hunt); }
+.hud-banner .lu-title { color: var(--title-text); }

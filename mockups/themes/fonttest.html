@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Monofett&family=Sixtyfour+Convergence&family=Bitcount+Prop+Double:wght@400;600&family=Bitcount+Grid+Single:wght@400;600&family=Geo&family=Iceland&family=Micro+5+Charted&family=Jacquard+24&family=Nova+Square&family=Doto:wght@900&display=swap" rel="stylesheet">
+<style>
+body { margin: 0; background: #111; color: #e8e0d0; }
+#s { zoom: 2; padding: 4px; width: 950px; }
+.row { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #333; padding: 2px 0; white-space: nowrap; overflow: hidden; }
+.n { font: 7px sans-serif; color: #888; width: 86px; flex: none; }
+span.t { flex: none; }
+</style></head><body><div id="s"></div>
+<script>
+var fonts = ['Monofett', 'Sixtyfour Convergence', 'Bitcount Prop Double', 'Bitcount Grid Single', 'Geo', 'Iceland', 'Micro 5 Charted', 'Jacquard 24', 'Nova Square', 'Doto'];
+var sizes = [7, 8, 10, 12, 16, 24];
+var h = '';
+fonts.forEach(function (f) {
+  h += '<div class="row"><span class="n">' + f + '</span>';
+  sizes.forEach(function (z) { h += '<span class="t" style="font-family:\'' + f + '\';font-size:' + z + 'px">' + z + ' Glacius 71/108 Wq</span>'; });
+  h += '</div>';
+});
+document.getElementById('s').innerHTML = h;
+</script></body></html>

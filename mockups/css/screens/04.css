@@ -1,0 +1,43 @@
+/* Screen 4 · Hunt start (S5). Classes prefixed hs-. */
+.hs-screen { background: var(--void); overflow: hidden; }
+.hs-world { position: absolute; overflow: hidden; }
+.hs-wscale { position: absolute; }
+.hs-ground { image-rendering: pixelated; }
+.hs-shadow { position: absolute; border-radius: 50%; background: #0C0B1066; }
+.hs-glow { position: absolute; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 45%, #FF9A3C33 0 18%, #FF9A3C1C 18% 34%, #FF9A3C0C 34% 52%, transparent 52%); }
+.hs-quest { position: absolute; width: 8px; text-align: center; color: var(--gold); font-family: 'Jersey 10'; font-size: 19px; line-height: 22px;
+  text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo); }
+.hs-dim { position: absolute; z-index: 80; background: var(--void); pointer-events: none; }
+.hs-mark { position: absolute; z-index: 80; padding: 1px 5px; border: 1px dashed var(--text-dim); background: #0C0B10CC; color: var(--text-muted);
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 11px; text-transform: uppercase; white-space: nowrap; }
+
+/* the stand-in sidebar */
+.hs-sidebar { position: absolute; }
+.hs-well { padding: 0; }
+.hs-well > .art { position: absolute; left: 1px; top: 1px; }
+.hs-trk1 { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.hs-trk2 { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.hs-gold { display: flex; gap: 4px; align-items: center; }
+.hs-minimap > canvas { display: block; image-rendering: pixelated; }
+.hs-caption { white-space: nowrap; }
+.hs-log { overflow: hidden; }
+.hs-logline { white-space: normal; }
+
+/* the map-area HUD */
+.hs-tracker { position: absolute; }
+.hs-trkrow { white-space: nowrap; text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo); }
+.hs-banner { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.hs-bchips { display: flex; gap: 6px; justify-content: center; margin-top: 3px; }
+
+/* the Random reveal card */
+.hs-rev { position: absolute; z-index: 85; }
+.hs-revframe { position: absolute; inset: 0; }
+.hs-back, .hs-face { position: absolute; inset: 0; }
+.hs-port { position: absolute; border: 2px solid var(--hunt); overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--hunt), var(--inset) 70%) 0 40%, var(--inset) 62%); box-shadow: 0 0 0 1px var(--border-lo); }
+.hs-port > .art { position: absolute; }
+.hs-center { text-align: center; white-space: nowrap; }
+.hs-gamble { display: flex; justify-content: center; }
+.hs-motes { position: absolute; }
+.hs-motes > i { position: absolute; left: -1px; top: -1px; width: 3px; height: 3px; box-shadow: 0 0 0 1px #0C0B1080; }

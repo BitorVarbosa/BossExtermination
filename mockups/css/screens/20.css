@@ -1,0 +1,26 @@
+/* Screen 20 · Defeat (S11a YOU DIED, S11b CORRUPTED). Classes prefixed de-. The run view is BE.hud (css/screens/05.css). */
+
+.de-dark { position: absolute; background: var(--void); opacity: 0; pointer-events: none; }
+.de-vig { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.de-barflash { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; background: var(--white); pointer-events: none; }
+.de-words { position: absolute; pointer-events: none; }
+.de-block { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.de-block > div { white-space: nowrap; }
+
+/* the words: DD's 1-px border_lo outline plus a 2-px drop so they read over any world */
+.de-youdied, .de-l1 {
+  text-shadow: 0 2px 0 var(--border-lo), 0 3px 0 var(--border-lo), 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo),
+    1px 1px 0 var(--border-lo), -1px 1px 0 var(--border-lo), 1px 2px 0 var(--border-lo), -1px 2px 0 var(--border-lo), 1px 3px 0 var(--border-lo), -1px 3px 0 var(--border-lo); }
+.de-youdied { color: var(--danger); }
+.de-l1 { color: var(--hunt); }
+.de-cause, .de-l2, .de-l3 {
+  text-shadow: 1px 0 0 var(--border-lo), -1px 0 0 var(--border-lo), 0 1px 0 var(--border-lo), 0 -1px 0 var(--border-lo),
+    1px 1px 0 var(--border-lo), -1px 1px 0 var(--border-lo), 1px -1px 0 var(--border-lo), -1px -1px 0 var(--border-lo); }
+.de-cause { color: var(--text); margin-top: 2px; }
+.de-l2 { color: var(--text); margin-top: 2px; }
+.de-l3 { color: var(--danger); margin-top: 6px; }
+
+/* the boss portrait (128 x 128, §15.1) with the boss's 1-px rim and a dark outline */
+.de-portbox { position: absolute; }
+.de-portrait > img { filter: drop-shadow(1px 0 0 var(--hunt)) drop-shadow(-1px 0 0 var(--hunt)) drop-shadow(0 1px 0 var(--hunt)) drop-shadow(0 -1px 0 var(--hunt))
+  drop-shadow(1px 0 0 var(--border-lo)) drop-shadow(-1px 0 0 var(--border-lo)) drop-shadow(0 1px 0 var(--border-lo)) drop-shadow(0 -1px 0 var(--border-lo)); }

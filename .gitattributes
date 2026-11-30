@@ -1,0 +1,24 @@
+# Normalize EOL for all files Git considers text (Godot writes LF; the Git Bash tooling needs LF even with the
+# user's global core.autocrlf=true).
+* text=auto eol=lf
+
+# PowerShell and batch scripts keep CRLF for Windows tools.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.ico binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.exe binary
+*.pck binary
+*.zip binary
+*.res binary
+*.scn binary

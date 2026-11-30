@@ -1,0 +1,53 @@
+/* Screen 9 · Quest Log (§13.5, §15.4): its own styles (prefix ql-). */
+.ql-win .win-title { display: flex; align-items: flex-start; gap: 4px; }
+.ql-win .win-title > .KeyCap { flex: none; }
+.ql-counter { margin-left: auto; margin-right: 15px; white-space: nowrap; }
+.ql-content { position: absolute; }
+.ql-list { position: absolute; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.ql-foot { position: absolute; text-align: right; white-space: nowrap; overflow: hidden; }
+
+/* section headers */
+.ql-sec { flex: none; display: flex; align-items: flex-start; gap: 4px; margin-top: 3px; }
+.ql-sec:first-child { margin-top: 0; }
+.ql-q { color: var(--gold); }
+.ql-hcount { color: var(--text-muted); font-family: 'Silkscreen'; }
+.ql-done-head { cursor: var(--cur-hand), pointer; }
+.ql-tri { display: inline-block; width: 8px; height: 11px; padding-top: 1px; }
+
+/* THE HUNT */
+.ql-hunt { flex: none; display: flex; flex-direction: column; cursor: var(--cur-hand), pointer; padding: 1px 0 2px 0; }
+.ql-htop { display: flex; gap: 4px; align-items: flex-start; height: 34px; }
+.ql-well { width: 34px; height: 34px; padding: 0; flex: none; position: relative; }
+.ql-well > .art { position: absolute; left: 1px; top: 1px; }
+.ql-hcol { display: flex; flex-direction: column; min-width: 0; padding-top: 1px; }
+.ql-hl1 { display: flex; align-items: center; gap: 4px; height: 15px; white-space: nowrap; }
+.ql-hl2 { display: flex; align-items: center; gap: 3px; height: 15px; margin-top: 1px; white-space: nowrap; }
+.ql-ic { position: relative; display: inline-block; width: 12px; height: 12px; flex: none; }
+.ql-ic > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.ql-obj { margin-top: 2px; white-space: nowrap; }
+.ql-next { white-space: normal; }
+.ql-src { white-space: normal; margin-top: 1px; }
+
+/* entries (DD ListRow, auto height) */
+.ListRow.ql-entry { height: auto; flex: none; padding: 2px 4px 3px 6px; cursor: var(--cur-hand), pointer; }
+.ql-title { display: flex; align-items: baseline; height: 15px; white-space: nowrap; }
+.ql-glyph { flex: none; }
+.ql-giver { height: 11px; white-space: nowrap; overflow: hidden; }
+.ql-task { display: flex; align-items: center; gap: 4px; height: 15px; white-space: nowrap; }
+.ql-pbar { position: relative; display: inline-block; width: 60px; height: 4px; flex: none; background: var(--bar-back); box-shadow: 0 0 0 1px var(--border-lo); }
+.ql-pfill { position: absolute; left: 1px; top: 1px; height: 2px; background: var(--accent); }
+.ql-pbar.full > .ql-pfill { background: var(--success); }
+.ql-num { flex: none; }
+.ql-det { display: flex; flex-direction: column; }
+.ql-hint { white-space: normal; }
+.ql-rw { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-height: 15px; }
+.ql-reward { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.ql-reward > .glyph { margin-right: 1px; }
+.ql-badge { display: inline-flex; }
+.ql-btnrow { display: flex; justify-content: flex-end; margin-top: 2px; }
+.ql-entry.done .ql-pbar { opacity: 0.5; }
+.ql-title > .ql-glyph { margin-right: 4px; }
+.ql-title > .ql-tname { flex: 1 1 auto; overflow: hidden; }
+.ql-title > .ql-badge { flex: none; margin-left: 4px; align-self: center; }
+.ql-det > .ql-rw { flex-wrap: nowrap; justify-content: space-between; height: 21px; margin-top: 1px; }
+.ql-rw > .ql-map { flex: none; }

@@ -1,0 +1,26 @@
+/* Screen 07 · Inspect (§15.4): the LEFT-docked window over the in-run HUD. Classes ins-*.
+   The 172-px text column scrolls inside a 180 x (content − footer) view with a 6-px ListScrollBar. */
+.ins-window { pointer-events: auto; }
+.ins-view { position: absolute; overflow: hidden; }
+.ins-content { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; }
+.ins-portrait { display: flex; gap: 4px; align-items: flex-start; margin-bottom: 4px; }
+.ins-well { position: relative; width: 68px; height: 68px; flex: none; padding: 0; box-sizing: border-box; }
+.ins-well > .art { position: absolute; left: 2px; top: 2px; }
+.ins-names { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 1px; }
+.ins-name { white-space: normal; line-height: 16px; overflow-wrap: break-word; }
+.ins-lvrow { display: flex; align-items: center; gap: 4px; height: 13px; }
+.ins-lvrow > .tt-badge { margin-top: 0; }
+.ins-rank { line-height: 13px; }
+.ins-chips { display: flex; gap: 2px; flex-wrap: wrap; }
+.ins-state { line-height: 11px; white-space: nowrap; }
+.ins-dist { line-height: 13px; white-space: nowrap; }
+.ins-block { display: flex; flex-direction: column; }
+.ins-hp { margin: 3px 0 2px 0; flex: none; }
+.ins-sec { margin-top: 5px; }
+.ins-sh { margin-bottom: 2px; }
+.ins-sb { position: absolute; }
+.ins-sb > .grabber { top: 0; }
+.ins-look { z-index: 5; }
+/* the title bar: "INSPECT" + the V key cap (as the Quest Log, Messages and World Map title bars) */
+.ins-window .win-title { display: flex; align-items: flex-start; gap: 4px; }
+.ins-window .win-title > .KeyCap { flex: none; }

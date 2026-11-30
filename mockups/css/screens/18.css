@@ -1,0 +1,52 @@
+/* Screen 18 · Settings (S8). Classes prefixed st-. */
+.st-screen > .be-scrim { z-index: 100; }
+.st-panel { position: absolute; z-index: 101; }
+.st-title { color: var(--title-text); white-space: nowrap; }
+.st-sub { white-space: nowrap; }
+.st-tabs { position: absolute; }
+.st-tabs > .tab.st-on { color: var(--text); }
+.st-tabs > .tab > .label { position: relative; z-index: 2; }
+/* the selected-tab plate (S21): DD's selected-tab texture drawn over the tab, under its label, sliding on 300/10 */
+.st-plate { position: absolute; top: 0; height: 20px; z-index: 1; pointer-events: none; border-style: solid; border-width: 0;
+  border-image: url(../../assets/skin/styles/SettingsTabs/tab_selected.png) 4 4 2 4 fill / 4px 4px 2px 4px stretch; image-rendering: pixelated; }
+.st-tabhint { position: absolute; white-space: nowrap; }
+.st-list { position: absolute; overflow: hidden; }
+.st-page { position: absolute; left: 0; top: 0; width: 100%; }
+.st-scroll { position: absolute; }
+
+/* a setting row (DD SettingRow: 21 tall, label 220, value 180, the note 12 px after) */
+.st-row { position: absolute; height: 21px; padding: 0; cursor: var(--cur-hand), pointer; }
+.st-row.focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.st-label { position: absolute; left: 6px; top: 3px; width: 208px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.st-value { position: absolute; left: 220px; top: 0; width: 180px; height: 21px; display: flex; align-items: center; }
+.st-value > .glyph.box { margin-right: 6px; }
+.st-arrow { width: 12px; display: inline-flex; align-items: center; }
+.st-arrow.r { margin-left: auto; justify-content: flex-end; }
+.st-choice { flex: 1; text-align: center; white-space: nowrap; }
+.st-vtext { white-space: nowrap; }
+.st-track { position: relative; width: 100px; height: 7px; margin-right: 6px; background: var(--bar-back); box-shadow: inset 0 0 0 1px var(--border-lo); }
+.st-track > i { position: absolute; left: 1px; top: 1px; bottom: 1px; display: block;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent), white 35%) 0 1px, var(--accent) 1px 4px, color-mix(in srgb, var(--accent), black 30%) 4px); }
+.st-pct { flex: 1; text-align: right; white-space: nowrap; }
+.st-note { position: absolute; left: 412px; top: 3px; right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-extra { position: absolute; left: 412px; top: 0; }
+.st-row .st-extra ~ .st-note { left: 512px; }
+
+/* the controls page */
+.st-chead { display: flex; gap: 4px; align-items: center; height: 13px; }
+.st-ccap { width: 120px; text-align: center; }
+.st-crow { position: absolute; display: flex; gap: 4px; align-items: center; height: 21px; }
+.st-clabel { width: 216px; white-space: nowrap; }
+.st-cell { width: 120px; height: 21px; text-align: center; color: var(--text); background: var(--inset); box-shadow: inset 0 0 0 1px var(--border); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.st-cell.st-empty { color: var(--text-dim); }
+.st-cell.disabled { color: var(--text-dim); }
+.st-cell.st-capture { color: var(--accent); background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent); }
+.st-cell.st-capture > .label { font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; }
+.st-cell.st-conflict { color: var(--warning); box-shadow: inset 0 0 0 1px var(--warning); }
+.st-cline { position: absolute; white-space: nowrap; }
+
+/* footer */
+.st-foot { position: absolute; display: flex; align-items: center; justify-content: space-between; }
+.st-hints { white-space: nowrap; }
+.st-fbtns { display: flex; gap: 8px; }
+.st-btnkey { margin-left: 6px; vertical-align: 1px; }

@@ -1,0 +1,515 @@
+[
+    {
+        "id":  "ability.shield_bash",
+        "path":  "assets/icons/abilities/shield_bash.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 0 of 64. Shows: round steel shield with a bright rim and an orange impact burst at its edge (brief: shield rim). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.charge",
+        "path":  "assets/icons/abilities/charge.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 4 of 64. Shows: armoured boot dashing right with white speed lines (brief: boot + speed lines). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.cleave",
+        "path":  "assets/icons/abilities/cleave.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 8 of 64. Shows: sword swinging through a wide white crescent (brief: arc slash; a sword, not DD's axe, to match the Warden). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.aimed_shot",
+        "path":  "assets/icons/abilities/aimed_shot.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 10 of 64. Shows: open eye above a straight arrow (brief: eye + arrow; DD's crossbow icon does not fit the Ranger's longbow). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.poison_arrow",
+        "path":  "assets/icons/abilities/poison_arrow.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 13 of 64. Shows: arrow whose head drips green poison (brief: dripping green head). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.volley",
+        "path":  "assets/icons/abilities/volley.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 16 of 64. Shows: three arrows falling diagonally (brief: three falling arrows). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.bloodthirst",
+        "path":  "assets/icons/abilities/bloodthirst.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 18 of 64. Shows: glossy red blood drop (brief: blood drop). Plate: steel #C8C2B8, round (passive). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.second_wind",
+        "path":  "assets/icons/abilities/second_wind.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 23 of 64. Shows: red heart with a white feathered wing (brief: heart + wing). Plate: steel #C8C2B8, round (passive). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.keen_eye",
+        "path":  "assets/icons/abilities/keen_eye.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 24 of 64. Shows: crosshair reticle with a red centre dot (brief: crosshair). Plate: steel #C8C2B8, round (passive). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.fleet_footed",
+        "path":  "assets/icons/abilities/fleet_footed.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 27 of 64. Shows: single white feather (brief: feather). Plate: steel #C8C2B8, round (passive). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.throw_flame",
+        "path":  "assets/icons/abilities/throw_flame.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 32 of 64. Shows: hand flicking a small fireball. Plate: fire #FF801A, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.fireball",
+        "path":  "assets/icons/abilities/fireball.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 35 of 64. Shows: blazing fireball with a white-hot core and a flame tail. Plate: fire #FF801A, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.flame_wall",
+        "path":  "assets/icons/abilities/flame_wall.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 36 of 64. Shows: row of tall flames standing on a line (brief: fire curtain). Plate: fire #FF801A, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.fire_storm",
+        "path":  "assets/icons/abilities/fire_storm.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 41 of 64. Shows: open spiral of flame (brief: fire spiral). Plate: fire #FF801A, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.kindling",
+        "path":  "assets/icons/abilities/kindling.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 42 of 64. Shows: four-pointed fire spark (brief: spark). Plate: fire #FF801A, round (passive). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.ember_skin",
+        "path":  "assets/icons/abilities/ember_skin.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 46 of 64. Shows: dark figure wreathed in flames (brief: burning silhouette). Plate: fire #FF801A, round (passive). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.blink",
+        "path":  "assets/icons/abilities/blink.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 48 of 64. Shows: violet vortex portal with sparkles. Plate: violet #D27DFF, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "ability.disengage",
+        "path":  "assets/icons/abilities/disengage.png",
+        "kind":  "ability_symbol",
+        "source":  "generated",
+        "tool":  "create_1_direction_object",
+        "generations":  0.5556,
+        "notes":  "Candidate 63 of 64. Shows: violet arrow arcing up and over (brief: arc jump). Plate: violet #D27DFF, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+    },
+    {
+        "id":  "map_icon.you",
+        "path":  "assets/icons/map/you.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Arrow pointing north (bone #F4ECD8, lit left half). Code rotates it by 90-degree steps for N/E/S/W; use you_diagonal for the diagonals. The accent ring is drawn in code."
+    },
+    {
+        "id":  "map_icon.you_diagonal",
+        "path":  "assets/icons/map/you_diagonal.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Extra: the same arrow drawn pointing north-east, so the 8 step directions stay pixel-exact (rotate it by 90-degree steps for NW, SW, SE)."
+    },
+    {
+        "id":  "map_icon.travel_flag",
+        "path":  "assets/icons/map/travel_flag.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. White pennant on a wooden pole with a gold finial."
+    },
+    {
+        "id":  "map_icon.hunters_camp",
+        "path":  "assets/icons/map/hunters_camp.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Tan tent with a dark doorway and a small campfire at its right (Traders category)."
+    },
+    {
+        "id":  "map_icon.trader",
+        "path":  "assets/icons/map/trader.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Gold coin balance: beam, two pans, post and base (Traders). The \"new wares\" dot is drawn in code."
+    },
+    {
+        "id":  "map_icon.quest_giver",
+        "path":  "assets/icons/map/quest_giver.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Hooded brown figure (Quests). The !, ... or ? glyph is overlaid in code; \"done\" = this figure dimmed in code."
+    },
+    {
+        "id":  "map_icon.quest_offered",
+        "path":  "assets/icons/map/quest_offered.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. The \"!\" glyph, white so code can tint it: accent gold for a normal quest, the boss colour for a clue quest. Also used above the NPC in the world (48 cell px)."
+    },
+    {
+        "id":  "map_icon.quest_accepted",
+        "path":  "assets/icons/map/quest_accepted.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. The \"...\" glyph on the baseline (rows 8-11, aligned with the dots of ! and ?), white so code can tint it muted grey, or the boss colour for a clue quest."
+    },
+    {
+        "id":  "map_icon.quest_ready",
+        "path":  "assets/icons/map/quest_ready.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. The \"?\" glyph, white so code can tint it gold, or the boss colour for a clue quest."
+    },
+    {
+        "id":  "map_icon.fountain_ready",
+        "path":  "assets/icons/map/fountain_ready.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Bright blue water drop."
+    },
+    {
+        "id":  "map_icon.fountain_cooling",
+        "path":  "assets/icons/map/fountain_cooling.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Grey-blue drop with a small clock pip at the bottom right."
+    },
+    {
+        "id":  "map_icon.fountain_scorched",
+        "path":  "assets/icons/map/fountain_scorched.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Charcoal drop with glowing ember cracks."
+    },
+    {
+        "id":  "map_icon.chest",
+        "path":  "assets/icons/map/chest.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Small wooden chest with iron bands and a lock plate (a disguised mimic uses it too)."
+    },
+    {
+        "id":  "map_icon.big_chest",
+        "path":  "assets/icons/map/big_chest.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Full-width chest with brass trim and a gold lock."
+    },
+    {
+        "id":  "map_icon.guarded_shrine",
+        "path":  "assets/icons/map/guarded_shrine.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Small chest between two stone pillars under a lintel; \"dim once opened\" is a code dim."
+    },
+    {
+        "id":  "map_icon.item_pile",
+        "path":  "assets/icons/map/item_pile.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Small burlap sack tied at the neck."
+    },
+    {
+        "id":  "map_icon.structure_grave",
+        "path":  "assets/icons/map/structure_grave.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Morvath's Cursed Graveyard: headstone with an engraved cross on a mound. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code."
+    },
+    {
+        "id":  "map_icon.structure_obelisk",
+        "path":  "assets/icons/map/structure_obelisk.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Glacius's Frost Obelisk: tall obelisk with a rune and ice shards at the base. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code."
+    },
+    {
+        "id":  "map_icon.structure_eye",
+        "path":  "assets/icons/map/structure_eye.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. The Gleaming One's Anchor Eye: big eye on a short stalk. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code."
+    },
+    {
+        "id":  "map_icon.structure_destroyed",
+        "path":  "assets/icons/map/structure_destroyed.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Destroyed boss structure: a grey rubble X in stone greys; not tinted, never pulses."
+    },
+    {
+        "id":  "map_icon.rumored_structure",
+        "path":  "assets/icons/map/rumored_structure.png",
+        "kind":  "map_icon",
+        "source":  "derived",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e); copy of quest_ready",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. The '?' shown inside a rumored structure's radius-4 circle (the circle is drawn in code). Pixel-identical to quest_ready; it is a separate file only so the ids map 1:1. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code."
+    },
+    {
+        "id":  "map_icon.boss_lair",
+        "path":  "assets/icons/map/boss_lair.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Stone gateway with a crowned skull in its dark doorway. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code."
+    },
+    {
+        "id":  "map_icon.dragons_hoard",
+        "path":  "assets/icons/map/dragons_hoard.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Pyraxis's Dragon's Hoard: heap of coins. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code. (In practice always Pyraxis orange.)"
+    },
+    {
+        "id":  "map_icon.clue_site",
+        "path":  "assets/icons/map/clue_site.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Magnifying glass with a '?' in the lens. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code."
+    },
+    {
+        "id":  "map_icon.clue_inspected",
+        "path":  "assets/icons/map/clue_inspected.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Check mark overlaid on an inspected clue site (the site icon itself is dimmed in code). White/grey, so it can stay neutral or take the boss colour."
+    },
+    {
+        "id":  "map_icon.radiant_tendril",
+        "path":  "assets/icons/map/radiant_tendril.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "12x12, 1-px #1A1418 outline, at most 8 colours, binary alpha. Radiant Tendril: S-curved stalk rising from a crack, with two loose sparkle pixels (deliberate). Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code. (Gold #F7D25C for The Gleaming One.)"
+    },
+    {
+        "id":  "map_icon.boss_skull",
+        "path":  "assets/icons/map/boss_skull.png",
+        "kind":  "map_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing 3ceaf973-57df-457d-934c-059d114abc6e)",
+        "generations":  0,
+        "notes":  "14x14, 1-px #1A1418 outline, at most 8 colours, binary alpha. 14x14 crowned skull for the boss's creature dot. Hunt category: drawn in white/greys (#FFFFFF, #CFCFD8, #8E8E9E, #5E5E6E) with the #1A1418 outline so the game tints it with the boss colour at runtime (modulate by BossDef.color: Morvath #3BA7B5, Glacius #8FE6FF, Pyraxis #FF7A1F, The Gleaming One #F7D25C); the pulse ring is drawn in code."
+    },
+    {
+        "id":  "glyph.chilled_badge",
+        "path":  "assets/icons/glyphs/chilled_badge.png",
+        "kind":  "condition_badge",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "World condition badge in DD's misc/brands format (ConditionDef.badge): a 32x32 transparent canvas with a small black-outlined mark in one corner, drawn over the entity. Chilled: pale-cyan snowflake (#8FD3FF, the chilled token) in the bottom-right corner, like DD's Frozen ice mark. The chip/tooltip status icon (ConditionDef.icon) is not drawn here; DD uses DCSS gui art for those."
+    },
+    {
+        "id":  "glyph.nourished_badge",
+        "path":  "assets/icons/glyphs/nourished_badge.png",
+        "kind":  "condition_badge",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "World condition badge in DD's misc/brands format (ConditionDef.badge): a 32x32 transparent canvas with a small black-outlined mark in one corner, drawn over the entity. Nourished: green apple (#8BD66A, the nourished token) in the bottom-left corner, a corner DD's brands leave free, so it can show together with Chilled."
+    },
+    {
+        "id":  "glyph.illuminated_badge",
+        "path":  "assets/icons/glyphs/illuminated_badge.png",
+        "kind":  "condition_badge",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "World condition badge in DD's misc/brands format (ConditionDef.badge): a 32x32 transparent canvas with a small black-outlined mark in one corner, drawn over the entity. Illuminated: gold sun (#F7D25C) with a violet eye in the top-left corner, The Gleaming One's mark."
+    },
+    {
+        "id":  "glyph.energy",
+        "path":  "assets/icons/glyphs/energy.png",
+        "kind":  "stat_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "14x14 stat icon in DD's style (hue-dark outline, no black): amber orb (#E8B03A, the energy token) with a light bolt. Pairs with DD's max_mana drop."
+    },
+    {
+        "id":  "glyph.energy_regen",
+        "path":  "assets/icons/glyphs/energy_regen.png",
+        "kind":  "stat_icon",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "14x14 stat icon: a smaller energy orb with a green plus at the bottom right, the same convention as DD's hp_regen (heart + green plus)."
+    },
+    {
+        "id":  "glyph.disp_hostile",
+        "path":  "assets/icons/glyphs/disp_hostile.png",
+        "kind":  "disposition_chip",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "12x12 chip: angry face in disp_hostile #E25544. The face tells the disposition apart without colour (angry / calm / scared)."
+    },
+    {
+        "id":  "glyph.disp_passive",
+        "path":  "assets/icons/glyphs/disp_passive.png",
+        "kind":  "disposition_chip",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "12x12 chip: calm face with a flat mouth in disp_passive #E8DC3C (fights back if attacked)."
+    },
+    {
+        "id":  "glyph.disp_flee",
+        "path":  "assets/icons/glyphs/disp_flee.png",
+        "kind":  "disposition_chip",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "12x12 chip: scared face with wide eyes and an open mouth in disp_flee #7BD66A (Timid and Skittish creatures flee)."
+    },
+    {
+        "id":  "glyph.intel_pip",
+        "path":  "assets/icons/glyphs/intel_pip.png",
+        "kind":  "ui_glyph",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "12x12 Lair Intel pip: open eye, white so the IntelPip variation can tint it with the hunt (boss) colour."
+    },
+    {
+        "id":  "glyph.intel_pip_empty",
+        "path":  "assets/icons/glyphs/intel_pip_empty.png",
+        "kind":  "ui_glyph",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "Extra: the empty Intel pip, a closed eye with lashes, white/tint-ready, for the hollow pips of \"LAIR INTEL 2/3\"."
+    },
+    {
+        "id":  "glyph.rumor_note",
+        "path":  "assets/icons/glyphs/rumor_note.png",
+        "kind":  "ui_glyph",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "12x12 folded parchment note with a red wax seal (the trader's rumor)."
+    },
+    {
+        "id":  "glyph.gamble_die",
+        "path":  "assets/icons/glyphs/gamble_die.png",
+        "kind":  "ui_glyph",
+        "source":  "hand",
+        "tool":  "pixelart_workbench (draw, grid recipe; drawing b6d2488b-5ab6-49f3-94e0-e2d471adc721)",
+        "generations":  0,
+        "notes":  "12x12 ivory die showing five dark-red pips, for the Hunter's Gamble chip."
+    }
+]

@@ -1,0 +1,14 @@
+/* Screen 23 · Campfire dialog (classes cf-*; the dialog shell is screen 10's qg-* kit). */
+.cf-corr.bar { margin: 1px 0 3px 0; }
+.cf-stage { white-space: nowrap; }
+.cf-intel { display: flex; align-items: center; }
+.cf-intel > .intel-pips > .pip { width: 7px; height: 7px; }
+.cf-frow { display: flex; align-items: center; height: 16px; gap: 0; }
+.cf-ficon { width: 12px; height: 12px; margin-right: 5px; }
+.cf-fname { white-space: nowrap; }
+.cf-freg { white-space: nowrap; flex: 1 1 auto; overflow: hidden; }
+.cf-fstate { flex: none; margin-left: 6px; }
+.cf-rest { display: flex; align-items: center; gap: 0; }
+.cf-rest > .glyph { margin-right: 4px; }
+.cf-embers { position: absolute; left: 0; top: 0; width: 64px; height: 64px; pointer-events: none; }
+.cf-embers > i { position: absolute; width: 1px; height: 1px; }

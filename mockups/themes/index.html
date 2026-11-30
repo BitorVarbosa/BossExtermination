@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss Extermination - UI theme test</title>
+<!-- Fonts (all OFL, Google Fonts). None of them is DailyDungeon's (Pixeloid Sans, Silkscreen, Jersey 10). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Spectral:wght@500;700&family=Grenze+Gotisch:wght@500;700&family=Grenze:wght@400;600&family=Faculty+Glyphic&family=Tiny5&family=Handjet:wght@400;600&display=swap" rel="stylesheet">
+<!-- Pixel fonts for the dark themes D-I (OFL, Google Fonts; none is DailyDungeon's) -->
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@400;600&family=Workbench&family=Jacquarda+Bastarda+9&family=Tiny5&family=Jacquard+12&family=DotGothic16&family=Sixtyfour&family=Doto:wght@600;800&family=Rubik+Pixels&family=Bitcount+Prop+Single:wght@400;600&family=Micro+5&family=Handjet:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="theme-ledger.css">
+<link rel="stylesheet" href="theme-bone.css">
+<link rel="stylesheet" href="theme-chart.css">
+<link rel="stylesheet" href="theme-dark.css">
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Double:wght@400;600&family=Bitcount+Grid+Single:wght@400;600&family=Geo&family=Doto:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-dark2.css">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Handjet:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-dark3.css">
+</head>
+<body class="theme-ledger screen-boss">
+
+<div id="toolbar">
+  <span class="tb-label">Theme</span>
+  <button data-theme="ledger">A · Hunter's Ledger</button>
+  <button data-theme="bone">B · Bone &amp; Ember</button>
+  <button data-theme="chart">C · Night Chart</button>
+  <button data-theme="iron">D · Iron &amp; Ash</button>
+  <button data-theme="moss">E · Deep Moss</button>
+  <button data-theme="moon">F · Blood Moon</button>
+  <button data-theme="amber">G · Amber Terminal</button>
+  <button data-theme="abyss">H · Abyss Tide</button>
+  <button data-theme="sumi">I · Sumi Ink</button>
+  <button data-theme="plum">J · Plum &amp; Brass</button>
+  <button data-theme="umber">K · Umber Hollow</button>
+  <button data-theme="rose">L · Nightrose</button>
+  <button data-theme="ivory">M · Ivory Woodcut</button>
+  <button data-theme="mire">N · Witchmire</button>
+  <button data-theme="storm">O · Storm Steel</button>
+  <button data-theme="abyssg">P · Abyss Tide (green)</button>
+  <button data-theme="abyssr">Q · Abyss Tide (red)</button>
+  <button data-theme="abyssgr">R · Abyss: Kelp &amp; Coral</button>
+  <button data-theme="abyssrg">S · Abyss: Ember &amp; Kelp</button>
+  <span class="tb-gap"></span>
+  <span class="tb-label">Screen</span>
+  <button data-screen="boss">Boss Selection</button>
+  <button data-screen="char">Character Selection</button>
+  <button data-screen="hud">In-run HUD</button>
+  <span class="tb-gap"></span>
+  <span class="tb-hint">keys: 1-9 and J-S theme · B / C / H screen</span>
+</div>
+
+<div id="viewport"><div id="stage">
+
+<!-- ================= SCREEN 1: BOSS SELECTION ================= -->
+<section id="boss" class="screen">
+  <div class="bs-bg"></div>
+  <h1 class="bs-title display">Choose your Quarry</h1>
+  <div class="bs-mode chip">Standard Hunt · 1,200 turns</div>
+
+  <div class="bs-cards">
+    <div class="card" style="--hunt:#3BA7B5">
+      <div class="card-tag chip hunt">Swarm</div>
+      <div class="card-art"><img src="../../assets/sprites/bosses/morvath.png" alt=""></div>
+      <div class="card-name head">Morvath</div>
+      <div class="card-sub micro">The Lich King</div>
+      <div class="card-gate chip hunt">Fight anytime</div>
+      <div class="card-turns micro">1,200 turns · 6 stages</div>
+      <div class="card-lore body">A king who would not stay buried. His graves keep giving up soldiers.</div>
+    </div>
+    <div class="card selected" style="--hunt:#8FE6FF">
+      <div class="card-tag chip hunt">Fortress</div>
+      <div class="card-art"><img src="../../assets/sprites/bosses/glacius.png" alt=""></div>
+      <div class="card-name head">Glacius</div>
+      <div class="card-sub micro">The Rimeback</div>
+      <div class="card-gate chip hunt">Invulnerable until 3 obelisks fall</div>
+      <div class="card-turns micro">1,200 turns · 6 stages</div>
+      <div class="card-lore body">Little blood under a great deal of ice. The cold walks a step ahead of it.</div>
+    </div>
+    <div class="card" style="--hunt:#FF7A1F">
+      <div class="card-tag chip hunt">Greed</div>
+      <div class="card-art"><img src="../../assets/sprites/bosses/pyraxis.png" alt=""></div>
+      <div class="card-name head">Pyraxis</div>
+      <div class="card-sub micro">The Hoard Tyrant</div>
+      <div class="card-gate chip hunt">Sleeps on its hoard</div>
+      <div class="card-turns micro">1,200 turns · 6 stages</div>
+      <div class="card-lore body">It sleeps on a hoard scattered across the island, and it counts every coin.</div>
+    </div>
+    <div class="card" style="--hunt:#F7D25C">
+      <div class="card-tag chip hunt">Spread</div>
+      <div class="card-art"><img src="../../assets/sprites/bosses/gleaming_one.png" alt=""></div>
+      <div class="card-name head">The Gleaming One</div>
+      <div class="card-sub micro">The Gleaming Rift</div>
+      <div class="card-gate chip hunt">Appears when 3 eyes fall</div>
+      <div class="card-turns micro">1,200 turns · 6 stages</div>
+      <div class="card-lore body">A star fell and opened an eye. Whatever its light touches, it keeps.</div>
+    </div>
+    <div class="card random" style="--hunt:#C9B48A">
+      <div class="card-tag chip hunt">Random</div>
+      <div class="card-art"><img src="../../assets/ui/random_card_back.png" alt=""></div>
+      <div class="card-name head">Random</div>
+      <div class="card-sub micro">Let fate pick your quarry</div>
+      <div class="card-gate chip hunt">Hunter's Gamble: +10 % XP and gold</div>
+      <div class="card-turns micro">1,200 turns · 6 stages</div>
+      <div class="card-lore body">The boss is drawn when the hunt begins and revealed by a card flip.</div>
+    </div>
+  </div>
+
+  <div class="bs-detail frame" style="--hunt:#8FE6FF">
+    <div class="d-col d-main">
+      <div class="d-name"><span class="head">Glacius, the Rimeback</span> <span class="chip hunt">Fortress</span></div>
+      <div class="d-quote body">"Little blood under a great deal of ice. The cold walks a step ahead of it."</div>
+      <div class="d-sec micro">The map</div>
+      <div class="body">The Frozen Wastes. Invulnerable until 3 Frost Obelisks fall (Chilled aura, 2 Frost Owlbear guards each). Its scales harden every stage.</div>
+    </div>
+    <div class="d-col d-hunt">
+      <div class="d-sec micro">The hunt</div>
+      <div class="kv body"><span>Boss level</span><b class="num">15</b></div>
+      <div class="kv body"><span>Expected length</span><b class="num">30-45 min</b></div>
+      <div class="kv body"><span>Corruption</span><b class="num">1,200 turns</b></div>
+      <div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="d-col d-rec">
+      <div class="d-sec micro">Recommended</div>
+      <div class="rec body"><img src="../../assets/sprites/characters/pyromancer.png" alt=""><span><b>Pyromancer:</b> fire ignores Armor and hits its weakness</span></div>
+      <div class="rec body"><img src="../../assets/sprites/characters/ranger.png" alt=""><span><b>Ranger:</b> big shots beat Guard; range avoids Cold Presence</span></div>
+      <div class="rec-hard body"><span class="chip danger">Hard matchup</span> Warden: all-physical damage into Armor 10 + Guard</div>
+    </div>
+  </div>
+
+  <div class="bs-footer">
+    <div class="bs-hint body">★ First hunt? Try Morvath with the Warden.</div>
+    <label class="toggle body"><span class="box"></span>Expert Hunt <span class="key">X</span></label>
+    <div class="seed body frame-inset">Seed: random</div>
+    <div class="bs-buttons">
+      <button class="btn body">Back <span class="key">Esc</span></button>
+      <button class="btn primary body">Choose Character <span class="key">Enter</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREEN 3: CHARACTER SELECTION (roster for any number of hunters) ================= -->
+<section id="char" class="screen">
+  <div class="bs-bg"></div>
+  <div class="cs-boss" style="--hunt:#8FE6FF">
+    <div class="well frame-inset"><img src="../../assets/sprites/bosses/glacius.png" alt=""></div>
+    <div class="cs-boss-text">
+      <div><span class="head">Glacius, the Rimeback</span> <span class="chip hunt">Fortress</span> <span class="chip">Standard</span></div>
+      <div class="micro">The Frozen Wastes · 1,200 turns · Boss Lv 15 · 30-45 min</div>
+    </div>
+  </div>
+  <h1 class="cs-title display">Choose your Hunter</h1>
+
+  <div class="cs-roster frame">
+    <div class="micro cs-roster-head">Hunters 3 / 9</div>
+    <div class="cs-grid">
+      <div class="tile frame-inset selected"><img src="../../assets/sprites/characters/warden.png" alt=""><div class="tile-name head">Warden</div><div class="skulls"><i class="on"></i><i></i><i></i></div></div>
+      <div class="tile frame-inset"><img src="../../assets/sprites/characters/ranger.png" alt=""><div class="tile-name head">Ranger</div><div class="skulls"><i class="on"></i><i class="on"></i><i></i></div></div>
+      <div class="tile frame-inset"><img src="../../assets/sprites/characters/pyromancer.png" alt=""><div class="tile-name head">Pyromancer</div><div class="skulls"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <div class="tile frame-inset locked hovered"><img src="../../assets/sprites/npcs/huntmaster.png" alt=""><div class="tile-name head">Trapper</div><span class="chip dim">Locked</span></div>
+      <div class="tile frame-inset locked"><img src="../../assets/sprites/npcs/priestess.png" alt=""><div class="tile-name head">Oracle</div><span class="chip dim">Locked</span></div>
+      <div class="tile frame-inset locked"><img src="../../assets/sprites/npcs/old_miner.png" alt=""><div class="tile-name head">Delver</div><span class="chip dim">Locked</span></div>
+      <div class="tile frame-inset locked mystery"><div class="q display">?</div><div class="tile-name head">???</div><span class="chip dim">Locked</span></div>
+      <div class="tile frame-inset locked mystery"><div class="q display">?</div><div class="tile-name head">???</div><span class="chip dim">Locked</span></div>
+      <div class="tile frame-inset locked mystery"><div class="q display">?</div><div class="tile-name head">???</div><span class="chip dim">Locked</span></div>
+    </div>
+    <div class="cs-scroll"><b></b></div>
+    <div class="cs-unlock body"><b>Trapper</b> · Unlock: slay Pyraxis with the Ranger</div>
+  </div>
+
+  <div class="cs-detail frame">
+    <div class="cs-d-head">
+      <span class="head cs-name">Warden</span><span class="body cs-fantasy">a shield-bearing veteran who outlasts</span>
+      <span class="cs-diff"><span class="micro">Difficulty</span><span class="skulls"><i class="on"></i><i></i><i></i></span><span class="micro">Easy</span></span>
+    </div>
+    <div class="body cs-line">Forgiving: tough, heals by fighting, survives one killing blow.</div>
+    <div class="cs-attrs"><span class="chip">STR 7</span><span class="chip">DEX 5</span><span class="chip">INT 5</span><span class="chip">WIL 5</span><span class="chip">VIT 8</span><span class="chip good">Attack +4</span></div>
+    <div class="body cs-line"><b class="num">HP 73</b> · <b class="num">Energy 15</b> (+5.5 per 10 turns) · +2.5 HP and +0.5 Energy a level · Basic attack: Sword (melee)</div>
+    <div class="body cs-line"><span class="chip danger">Hard matchup</span> vs Glacius: all-physical damage into Armor 10 + Guard</div>
+    <div class="micro cs-sec">Abilities · in unlock order</div>
+    <div class="cs-abil">
+      <div class="ab"><span class="chip lv">Lv 1</span><span class="plate"><img src="../../assets/icons/abilities/shield_bash.png" alt=""></span><span class="body ab-n">Shield Bash</span><span class="chip">Active</span><span class="body ab-d">strike + Stunned 1</span><span class="chip good">Start</span></div>
+      <div class="ab"><span class="chip lv">Lv 3</span><span class="plate round"><img src="../../assets/icons/abilities/bloodthirst.png" alt=""></span><span class="body ab-n">Bloodthirst</span><span class="chip passive">Passive</span><span class="body ab-d">heal on basic hits</span><span></span></div>
+      <div class="ab"><span class="chip lv">Lv 5</span><span class="plate"><img src="../../assets/icons/abilities/charge.png" alt=""></span><span class="body ab-n">Charge</span><span class="chip">Active</span><span class="body ab-d">dash up to 4 cells in a line and strike</span><span></span></div>
+      <div class="ab"><span class="chip lv">Lv 8</span><span class="plate round"><img src="../../assets/icons/abilities/second_wind.png" alt=""></span><span class="body ab-n">Second Wind</span><span class="chip passive">Passive</span><span class="body ab-d">first lethal hit leaves you at 1 HP</span><span></span></div>
+      <div class="ab"><span class="chip lv">Lv 11</span><span class="plate"><img src="../../assets/icons/abilities/cleave.png" alt=""></span><span class="body ab-n">Cleave</span><span class="chip">Active</span><span class="body ab-d">strike every adjacent hostile</span><span></span></div>
+    </div>
+    <div class="cs-kit">
+      <span class="micro">Kit</span>
+      <div class="kslot frame-inset"><img src="../../assets/sprites/items/sword.png" alt=""></div>
+      <div class="kslot frame-inset"><img src="../../assets/sprites/items/round_shield.png" alt=""></div>
+      <div class="kslot frame-inset"><img src="../../assets/sprites/items/scale_mail.png" alt=""></div>
+      <div class="kslot frame-inset"><img src="../../assets/sprites/items/health_potion.png" alt=""><span class="cnt num">2</span></div>
+      <div class="kslot frame-inset"><img src="../../assets/sprites/items/bread.png" alt=""><span class="cnt num">2</span></div>
+      <div class="cs-focus body">Focus: STR 2 : DEX 1 : VIT 2</div>
+      <label class="toggle body on"><span class="box"></span>Auto-assign attribute points</label>
+    </div>
+  </div>
+
+  <div class="cs-footer">
+    <div class="micro cs-keys">Arrows choose · Tab abilities · Space auto-assign</div>
+    <div class="bs-buttons">
+      <button class="btn body">Back <span class="key">Esc</span></button>
+      <button class="btn primary body">Begin Hunt <span class="key">Enter</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREEN 2: IN-RUN HUD (scenario A, turn 412) ================= -->
+<section id="hud" class="screen">
+  <div class="world">
+    <div class="tiles" id="tiles"></div>
+    <div class="ent obstacle" style="--c:1;--r:1"><img src="../../assets/sprites/terrain/stonebarrow_highlands_tree.png" alt=""></div>
+    <div class="ent obstacle" style="--c:3;--r:0"><img src="../../assets/sprites/terrain/stonebarrow_highlands_rock.png" alt=""></div>
+    <div class="ent obstacle" style="--c:7;--r:1"><img src="../../assets/sprites/terrain/stonebarrow_highlands_bush.png" alt=""></div>
+    <div class="ent obstacle" style="--c:10;--r:3"><img src="../../assets/sprites/terrain/stonebarrow_highlands_rock.png" alt=""></div>
+    <div class="ent obstacle" style="--c:0;--r:5"><img src="../../assets/sprites/terrain/stonebarrow_highlands_rock.png" alt=""></div>
+    <div class="ent obstacle" style="--c:8;--r:6"><img src="../../assets/sprites/terrain/stonebarrow_highlands_tree.png" alt=""></div>
+    <div class="ent obstacle" style="--c:4;--r:7"><img src="../../assets/sprites/terrain/stonebarrow_highlands_bush.png" alt=""></div>
+    <div class="ent obstacle" style="--c:10;--r:7"><img src="../../assets/sprites/terrain/stonebarrow_highlands_rock.png" alt=""></div>
+    <div class="ent creature" style="--c:9;--r:2;--plate:#E25544"><i class="plate"></i><img src="../../assets/sprites/creatures/skull_spider.png" alt=""></div>
+    <div class="ent creature" style="--c:2;--r:5;--plate:#E8DC3C"><i class="plate"></i><img src="../../assets/sprites/creatures/owlbear.png" alt=""></div>
+    <div class="ent creature" style="--c:6;--r:4;--plate:#E25544"><i class="plate double"></i><img src="../../assets/sprites/creatures/ogre_brute.png" alt=""><div class="hpbar"><b style="width:100%"></b></div></div>
+    <div class="ent hero" style="--c:5;--r:4;--plate:#F4ECD8"><i class="plate"></i><img src="../../assets/sprites/characters/warden.png" alt=""></div>
+    <div class="hover-bracket" style="--c:2;--r:5"></div>
+  </div>
+
+  <div class="tracker">
+    <div class="tr-row hunt body" style="--hunt:#8FE6FF">◆ Shatter the Frost Obelisks <b class="num">1/3</b></div>
+    <div class="tr-row ready body">? Return to Huntmaster Kessa</div>
+    <div class="tr-row body">Iron Ore <b class="num">2/4</b></div>
+  </div>
+
+  <div class="tooltip frame creature-tip" style="left:180px; top:312px;">
+    <div class="tt-head"><img src="../../assets/sprites/creatures/owlbear.png" alt=""><div><div class="head">Owlbear</div><div class="micro">Level 7 · Standard</div></div><span class="chip passive">Passive</span></div>
+    <div class="tt-line passive-line body">Passive: fights back if attacked.</div>
+    <div class="tt-bar"><div class="bar hp"><b style="width:100%"></b><span class="num">101 / 101</span></div></div>
+    <div class="tt-line body">Maul · melee · <b class="num">8</b> Slashing</div>
+    <div class="tt-line body">Enrage: at half health, +4 Attack for good</div>
+    <div class="tt-line dim body">Drops: Raw Meat 90% · Honeycomb 15% · gold 60% · gear 8%</div>
+    <div class="tt-foot micro">Click: attack · provokes it · 3 cells</div>
+  </div>
+
+  <!-- Character window, BAG tab (RIGHT dock, 396 x 412, GDD §15.4), with the hovered Keen Short Bow -->
+  <div class="win frame">
+    <div class="win-tabs"><span class="tab on micro">Bag · I</span><span class="tab micro">Stats · C <b class="badge">2</b></span><span class="tab micro">Skills · S</span><span class="win-x micro">×</span></div>
+    <div class="win-body">
+      <div class="doll">
+        <div class="eq frame-inset" style="--x:0;--y:0"><span class="sil micro">Head</span></div>
+        <div class="eq frame-inset" style="--x:0;--y:1"><span class="sil micro">Cape</span></div>
+        <div class="eq frame-inset" style="--x:0;--y:2;--r:#B3B3B3"><img src="../../assets/sprites/items/sword.png" alt=""></div>
+        <div class="eq frame-inset" style="--x:0;--y:3"><span class="sil micro">Hands</span></div>
+        <div class="eq frame-inset" style="--x:0;--y:4"><span class="sil micro">Ring</span></div>
+        <div class="eq frame-inset" style="--x:1;--y:0"><span class="sil micro">Neck</span></div>
+        <div class="eq frame-inset" style="--x:1;--y:1;--r:#B3B3B3"><img src="../../assets/sprites/items/scale_mail.png" alt=""></div>
+        <div class="eq frame-inset" style="--x:1;--y:2;--r:#B3B3B3"><img src="../../assets/sprites/items/round_shield.png" alt=""></div>
+        <div class="eq frame-inset" style="--x:1;--y:3"><span class="sil micro">Feet</span></div>
+        <div class="eq frame-inset" style="--x:1;--y:4"><span class="sil micro">Ring</span></div>
+        <img class="doll-hero" src="../../assets/sprites/characters/warden.png" alt="">
+      </div>
+      <div class="bag-head"><span class="micro">Bag <b class="num">14/30</b></span><span class="body"><span class="coin"></span><b class="num">137</b></span><span class="btn sm micro">Sort</span></div>
+      <div class="bag">
+        <div class="bs frame-inset hov" style="--r:#4D8CF2"><img src="../../assets/sprites/items/short_bow.png" alt=""><i class="new"></i></div>
+        <div class="bs frame-inset" style="--r:#4DCC4D"><img src="../../assets/sprites/items/mace.png" alt=""></div>
+        <div class="bs frame-inset" style="--r:#B3B3B3"><img src="../../assets/sprites/items/leather_armor.png" alt=""></div>
+        <div class="bs frame-inset" style="--r:#4DCC4D"><img src="../../assets/sprites/items/cloak.png" alt=""></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/energy_tonic.png" alt=""><span class="cnt num">2</span></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/potion_of_curing.png" alt=""></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/scroll_of_recall.png" alt=""></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/raw_meat.png" alt=""><span class="cnt num">3</span></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/cheese.png" alt=""></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/honeycomb.png" alt=""></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/apple.png" alt=""><span class="cnt num">2</span></div>
+        <div class="bs frame-inset quest"><img src="../../assets/sprites/items/iron_ore.png" alt=""><span class="cnt num">2</span></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/coin_sack.png" alt=""></div>
+        <div class="bs frame-inset"><img src="../../assets/sprites/items/respec_potion.png" alt=""></div>
+        <div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div>
+        <div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div>
+        <div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div>
+        <div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div><div class="bs frame-inset"></div>
+      </div>
+      <div class="bag-cap body"><b class="rare">Keen Short Bow</b> · Rare short bow · item level 7 · double-click to equip</div>
+      <div class="bag-stats">
+        <span class="body">HP <b class="num">71/108</b> <b class="num worse">» 104</b></span><span class="body">Energy <b class="num">9/18</b></span><span class="body">Attack <b class="num">11</b> <b class="num better">» 20</b></span><span class="body">Armor <b class="num">3</b> <b class="num worse">» 2</b></span>
+        <span class="body">STR <b class="num">12</b></span><span class="body">DEX <b class="num">5</b> <b class="num better">» 13</b></span><span class="body">INT <b class="num">5</b></span><span class="body">Crit <b class="num">10%</b> <b class="num better">» 18%</b></span>
+      </div>
+      <div class="win-foot micro">Double-click equip · Shift compare · Drag to hotbar · I close</div>
+    </div>
+  </div>
+
+  <div class="tooltip frame item-tip">
+    <div class="tt-head"><img src="../../assets/sprites/items/short_bow.png" alt=""><div><div class="head rare">Keen Short Bow</div><div class="micro">Rare short bow · right hand · item level 7</div></div></div>
+    <div class="tt-line body"><b class="num">+10</b> Attack · <b class="num">+3</b> Dexterity</div>
+    <div class="tt-line dim body">Dexterity weapon · grade A</div>
+    <div class="tt-line body">Basic attack: Shoot · range 5 · 5 Slashing · crit 5%</div>
+    <div class="micro tt-sec">Properties</div>
+    <div class="tt-line body">Keen: +2 Attack, +2 Dexterity</div>
+    <div class="tt-line body">of the Fox: +3 Dexterity</div>
+    <div class="micro tt-sec">If equipped</div>
+    <div class="tt-line body">Attack <b class="num">11 » 20</b> <b class="better num">+9</b> · Dexterity <b class="num">5 » 13</b> <b class="better num">+8</b></div>
+    <div class="tt-line body">Max Health <b class="num">108 » 104</b> <b class="worse num">−4</b> · Armor <b class="num">3 » 2</b> <b class="worse num">−1</b></div>
+    <div class="tt-line body">Basic hit <b class="num">25 » 41</b> <b class="better num">+16</b> (Sword Strike » Shoot)</div>
+    <div class="tt-line dim body">Requires level 5</div>
+    <div class="tt-foot micro">Double-click: equip · Shift: compare with Sword</div>
+  </div>
+
+  <div class="feature chip">Resume travel: 23 steps <span class="key">&gt;</span></div>
+
+  <aside class="sidebar">
+    <div class="sb-corr">
+      <div class="bar corr" style="--hunt:#8FE6FF"><b style="width:34.3%"></b><i class="tk" style="left:16.6%"></i><i class="tk" style="left:33.3%"></i><i class="tk" style="left:50%"></i><i class="tk" style="left:66.6%"></i><i class="tk" style="left:83.3%"></i><span class="num l">Corruption 412/1200</span><span class="num r">Stage 3/6</span></div>
+    </div>
+    <div class="sb-boss" style="--hunt:#8FE6FF">
+      <div class="well frame-inset"><img src="../../assets/sprites/bosses/glacius.png" alt=""></div>
+      <div class="sb-boss-name head">Glacius</div>
+      <div class="sb-boss-gate"><span class="chip hunt">Warded</span></div>
+    </div>
+    <div class="sb-minimap frame-inset"><canvas id="minimap" width="80" height="80"></canvas></div>
+    <div class="sb-char body"><b>Warden</b> · Level <b class="num">7</b></div>
+    <div class="sb-region body">Stonewatch Fells</div>
+    <div class="sb-gold body"><span class="coin"></span><b class="num">137</b> · Turn <b class="num">412</b></div>
+
+    <div class="sb-hp"><div class="bar hp"><b style="width:65.7%"></b><span class="num l">HP</span><span class="num r">71/108</span></div></div>
+    <div class="sb-en"><div class="bar en"><b style="width:50%"></b><span class="num l">Energy</span><span class="num r">9/18</span></div></div>
+    <div class="sb-regen"><b style="width:40%"></b></div>
+    <div class="sb-xp"><div class="bar xp"><b style="width:60%"></b><span class="num c">XP 45/75</span></div></div>
+    <div class="sb-cond"><span class="chip good">Nourished 3</span><span class="chip cold">Chilled 2</span></div>
+
+    <div class="sb-hotbar">
+      <div class="slot frame-inset" style="--k:0;--row:0"><img src="../../assets/icons/abilities/shield_bash.png" alt=""><span class="sk num">1</span></div>
+      <div class="slot frame-inset cd" style="--k:1;--row:0"><img src="../../assets/icons/abilities/charge.png" alt=""><span class="sk num">2</span><span class="cdn num">2</span></div>
+      <div class="slot frame-inset" style="--k:2;--row:0"><span class="sk num">3</span></div>
+      <div class="slot frame-inset" style="--k:3;--row:0"><span class="sk num">4</span></div>
+      <div class="slot frame-inset" style="--k:4;--row:0"><span class="sk num">5</span></div>
+      <div class="slot frame-inset" style="--k:0;--row:1"><span class="sk num">6</span></div>
+      <div class="slot frame-inset" style="--k:1;--row:1"><span class="sk num">7</span></div>
+      <div class="slot frame-inset" style="--k:2;--row:1"><img class="item" src="../../assets/sprites/items/bread.png" alt=""><span class="sk num">8</span><span class="cnt num">2</span></div>
+      <div class="slot frame-inset" style="--k:3;--row:1"><img class="item" src="../../assets/sprites/items/health_potion.png" alt=""><span class="sk num">9</span><span class="cnt num">3</span></div>
+      <div class="slot wait frame-inset micro" style="--k:4;--row:1">Wait</div>
+    </div>
+    <div class="sb-caption micro">1-9 cast · drag skills or items here</div>
+
+    <div class="sb-inview">
+      <div class="iv-head micro">In view 3</div>
+      <div class="iv-row body" style="--s:#E25544"><i></i><span>Ogre Brute</span><span class="chip danger">ATK 9</span><span class="mini"><b style="width:100%"></b></span></div>
+      <div class="iv-row body" style="--s:#9a8f80"><i class="dot"></i><span>Skull Spider</span><span class="chip dim">?</span><span class="mini"><b style="width:100%"></b></span></div>
+      <div class="iv-row body" style="--s:#E8DC3C"><i class="dash"></i><span>Owlbear</span><span class="chip passive">Passive</span><span class="mini"><b style="width:100%"></b></span></div>
+    </div>
+
+    <div class="sb-log body">
+      <p class="old">You pick up 2 Iron Ore. (Iron Ore 2/4)</p>
+      <p class="old">You slay a Giant Rat. (+3 XP)</p>
+      <p>You stop: an Ogre Brute comes into view.</p>
+      <p class="warn">The Ogre Brute notices you!</p>
+      <p>The Skull Spider loses track of you.</p>
+      <p class="bad">The Ogre Brute's Slam hits you for 9.</p>
+    </div>
+
+    <div class="sb-cmds">
+      <button class="cmd frame-inset micro">Bag<span>I</span></button>
+      <button class="cmd frame-inset micro">Stats<span>C</span></button>
+      <button class="cmd frame-inset micro">Skill<span>S</span></button>
+      <button class="cmd frame-inset micro">Quest<span>L</span></button>
+      <button class="cmd frame-inset micro">Map<span>M</span></button>
+      <button class="cmd frame-inset micro">Menu<span>Esc</span></button>
+    </div>
+  </aside>
+</section>
+
+</div></div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var shot = q.get('shot') === '1';
+  var THEMES = ['ledger', 'bone', 'chart', 'iron', 'moss', 'moon', 'amber', 'abyss', 'sumi', 'plum', 'umber', 'rose', 'ivory', 'mire', 'storm', 'abyssg', 'abyssr', 'abyssgr', 'abyssrg'];
+  function setTheme(t) {
+    document.body.className = document.body.className.replace(/theme-\w+/, 'theme-' + t);
+    document.body.classList.toggle('dk', THEMES.indexOf(t) >= 3);   // the six code-drawn dark themes share theme-dark.css's base
+    mark();
+  }
+  function setScreen(s) { document.body.className = document.body.className.replace(/screen-\w+/, 'screen-' + s); mark(); }
+  function mark() {
+    document.querySelectorAll('#toolbar button').forEach(function (b) {
+      var on = (b.dataset.theme && document.body.classList.contains('theme-' + b.dataset.theme)) ||
+               (b.dataset.screen && document.body.classList.contains('screen-' + b.dataset.screen));
+      b.classList.toggle('on', !!on);
+    });
+  }
+  setTheme(q.get('theme') || 'ledger'); setScreen(q.get('screen') || 'boss');
+  if (shot) document.body.classList.add('shot');
+  document.querySelectorAll('#toolbar button').forEach(function (b) {
+    b.addEventListener('click', function () { if (b.dataset.theme) setTheme(b.dataset.theme); else setScreen(b.dataset.screen); });
+  });
+  addEventListener('keydown', function (e) {
+    var k = e.key.toLowerCase();
+    if (k >= '1' && k <= '9') setTheme(THEMES[+k - 1]);
+    else if ('jklmnopqrs'.indexOf(k) >= 0 && k.length === 1) setTheme(THEMES[9 + 'jklmnopqrs'.indexOf(k)]);
+    else if (k === 'b') setScreen('boss'); else if (k === 'c') setScreen('char'); else if (k === 'h') setScreen('hud');
+  });
+  // Integer zoom of the 960 x 540 stage.
+  function fit() {
+    var bar = shot ? 0 : document.getElementById('toolbar').offsetHeight;
+    var z = Math.max(1, Math.floor(Math.min(innerWidth / 960, (innerHeight - bar) / 540)));
+    if (q.get('scale')) z = +q.get('scale');
+    document.getElementById('stage').style.zoom = z;
+  }
+  addEventListener('resize', fit); fit();
+  // Terrain: Stonebarrow Highlands ground, a/b by cell hash.
+  var tiles = document.getElementById('tiles'), html = '';
+  for (var r = 0; r < 9; r++) for (var c = 0; c < 16; c++) {
+    var v = ((c * 73856093) ^ (r * 19349663)) & 1 ? 'b' : 'a';
+    html += '<img style="--c:' + c + ';--r:' + r + '" src="../../assets/sprites/terrain/stonebarrow_highlands_ground_' + v + '.png" alt="">';
+  }
+  tiles.innerHTML = html;
+  // Minimap: a rough island blob with explored cells and the hero dot.
+  var m = document.getElementById('minimap').getContext('2d');
+  for (var y = 0; y < 80; y += 2) for (var x = 0; x < 80; x += 2) {
+    var dx = (x - 40) / 36, dy = (y - 40) / 34, d = dx * dx + dy * dy + 0.12 * Math.sin(x * 0.3) * Math.cos(y * 0.25);
+    if (d < 1) { var ex = Math.hypot(x - 46, y - 38) < 22; m.fillStyle = ex ? (d < 0.35 ? '#6F8A3E' : '#857762') : '#2d2833'; m.fillRect(x, y, 2, 2); }
+  }
+  m.fillStyle = '#F4ECD8'; m.fillRect(45, 37, 3, 3);
+  m.fillStyle = '#8FE6FF'; m.fillRect(18, 16, 3, 3);
+})();
+</script>
+</body>
+</html>

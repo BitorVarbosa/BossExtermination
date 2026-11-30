@@ -1,0 +1,182 @@
+[
+  {
+    "id": "prop.fountain_ready",
+    "path": "assets/sprites/props/fountain_ready.png",
+    "kind": "prop",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail)",
+    "generations": 1,
+    "notes": "PixelLab object c4bdec92-6b3b-4d37-9c1f-081ad56046e6. Carved grey stone basin on a fluted pedestal with a spout and clear sparkling water. Two light water tints were hand-shifted a few degrees toward blue (#77E8FB -> #7CCBF4, #B5ECF0 -> #B8E0F0) so the water stays clear of Glacius frost cyan #8FE6FF. Box 93x107, bottom y=117, 27 colors, binary alpha."
+  },
+  {
+    "id": "prop.fountain_cooling",
+    "path": "assets/sprites/props/fountain_cooling.png",
+    "kind": "prop",
+    "source": "derived",
+    "tool": "edit_image_pixen (from the unedited fountain_ready object)",
+    "generations": 1,
+    "notes": "Job d986ea5f-a558-4f46-9c87-de7383a337b2. The jets are gone and the water is still and dark blue-grey with a faint ripple ring. The stone silhouette is identical to fountain_ready; only the 33 px of falling water jets are missing. Box 93x107, bottom y=117."
+  },
+  {
+    "id": "prop.fountain_scorched",
+    "path": "assets/sprites/props/fountain_scorched.png",
+    "kind": "prop",
+    "source": "derived",
+    "tool": "edit_image_pixen (from the unedited fountain_ready object) + hand mask",
+    "generations": 1,
+    "notes": "Job a064b8c5-0fc0-4e3c-8c66-7128089496ee. Dry, cracked, soot-blackened basin with no water. The edit added a burnt sprig above the spout, so 32 px outside fountain_ready's silhouette were cleared to keep the silhouette the same. Box 93x107, bottom y=117."
+  },
+  {
+    "id": "prop.campfire",
+    "path": "assets/sprites/props/campfire.png",
+    "kind": "prop",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down, selective outline, detailed shading, high detail)",
+    "generations": 1,
+    "notes": "PixelLab object 81d613bf-09e8-4f0f-b76e-03c8ea01e3f3. Ring of slate stones around crossed split logs with a static orange-yellow flame (embers and light are VFX). Fire colors carry their meaning, so they are allowed near the fire and Pyraxis tones. Box 109x109, bottom y=113, no baked shadow."
+  },
+  {
+    "id": "terrain.camp_tent",
+    "path": "assets/sprites/terrain/camp_tent.png",
+    "kind": "terrain (ROCK look, camp only)",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down) + hand cleanup",
+    "generations": 1,
+    "notes": "PixelLab object 0d7ad474-b519-4313-9960-3f37d172e7d6. A-frame tan canvas tent with poles and an open flap. By hand: removed the generated grass patch and its orphaned near-black rim, swapped the near-black silhouette outline for a selective outline (the darkest shade of the neighbouring material), moved the art down 4 px so the base sits at y=118, and baked a soft contact shadow (#000000, ordered Bayer dither at 75/50/25 %, tilted ellipse, visible rows 102-120 = 19 px). Box 113x107 including the shadow."
+  },
+  {
+    "id": "terrain.camp_crates",
+    "path": "assets/sprites/terrain/camp_crates.png",
+    "kind": "terrain (BUSH look, camp only)",
+    "source": "generated",
+    "tool": "create_map_object (128x128, low top-down) + hand cleanup",
+    "generations": 1,
+    "notes": "PixelLab object 83e35c99-182f-43ee-81d0-f6a681371aa4. Two iron-cornered wooden supply crates stacked in one column, with a burlap sack beside them. The generator ignored the request for 2 bottom crates and 1 on top. Same hand cleanup as the tent: grass removed, selective outline, base at y=115, and a dithered contact shadow on rows 106-120. Box 101x106 including the shadow."
+  },
+  {
+    "id": "item.sword",
+    "path": "assets/sprites/items/sword.png",
+    "kind": "gear (kit: Warden)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, high top-down) + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object 97d7055e-9c80-4583-8216-fb6cf2370421. Steel arming sword lying on the diagonal, with a brass guard and pommel and a leather grip. Padded without rescaling, centered, bottom y=116. Box 87x85."
+  },
+  {
+    "id": "item.round_shield",
+    "path": "assets/sprites/items/round_shield.png",
+    "kind": "gear (kit: Warden)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, low top-down) + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object 737d87d3-6aa1-4f0a-b834-b6f91bab783c. Navy-painted plank shield with a riveted steel rim and a domed boss. It is seen almost face-on rather than tilted. Bottom y=116. Box 81x84."
+  },
+  {
+    "id": "item.scale_mail",
+    "path": "assets/sprites/items/scale_mail.png",
+    "kind": "gear (kit: Warden)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, high top-down) + transparent pad to 128",
+    "generations": 2,
+    "notes": "Kept attempt 1 (object 8c2146e1-460d-4c09-ab4b-c744549c7672): a crisp steel armor shirt with leather trim and belt. It reads more like segmented plate than small scales. Attempt 2 (bfb7ba93-6768-4fae-82ad-135cfc5ea832) had real scale texture, but it was noisy dither that blurs at slot size, so it was rejected. Bottom y=116. Box 90x83."
+  },
+  {
+    "id": "item.short_bow",
+    "path": "assets/sprites/items/short_bow.png",
+    "kind": "gear (kit: Ranger)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, side view) + hand edit",
+    "generations": 2,
+    "notes": "Both attempts were weak. Attempt 1 (da554fbd-8146-4918-9220-b7c345a30b8d) was a stick with no string. Attempt 2 (858a4816-e833-4804-af1e-b728d47066cd) was a lopsided longbow. The kept version is attempt 2, rebuilt by hand: the wood was warmed and lightened, the string recolored bone-white, and the curved upper limb mirrored exactly across the grip axis (a pixel-exact transpose, which keeps the top-left light) to make a symmetric recurve bow with the string running tip to tip. It is still thin and the weakest item silhouette. Box 93x93, bottom y=116."
+  },
+  {
+    "id": "item.leather_armor",
+    "path": "assets/sprites/items/leather_armor.png",
+    "kind": "gear (kit: Ranger)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, high top-down) + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object d78fae08-67ed-4b7e-a000-9131a32b2b20. Brown hardened-leather cuirass with shoulder guards and brass studs. Bottom y=116. Box 66x82."
+  },
+  {
+    "id": "item.cloak",
+    "path": "assets/sprites/items/cloak.png",
+    "kind": "gear (kit: Ranger)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, high top-down) + palette shift",
+    "generations": 2,
+    "notes": "Kept attempt 1 (6e5fb22d-4977-48ff-87c6-e04bb043930d): a hooded cloak with a brass clasp, recolored from saturated green to the Ranger's moss green (#4B6838 mid tone, hue remapped to about 96, saturation x0.72). It drapes upright instead of lying flat. It is green, but its empty hood still echoes the Shadow Wraith's look. Attempt 2 (90b92477-3a55-4a03-a8b7-60c98405ffe0) is a flat folded olive bundle that follows the 'lying' brief but reads as a blanket at slot size, so it was not used. It is still in PixelLab if the lying look is preferred. Box 94x88, bottom y=116."
+  },
+  {
+    "id": "item.magic_staff",
+    "path": "assets/sprites/items/magic_staff.png",
+    "kind": "gear (kit: Pyromancer)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, high top-down) + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object 21ef29ed-795c-4de7-8fae-255c7abd30eb. Dark wooden staff whose head is a brass prong cage holding an ember crystal. The ember orange stays on the small crystal only. Box 88x85, bottom y=116."
+  },
+  {
+    "id": "item.robe",
+    "path": "assets/sprites/items/robe.png",
+    "kind": "gear (kit: Pyromancer)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, high top-down) + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object b0120398-553b-4184-9e31-6845855603c3. Ash-grey robe with wide sleeves, ember-orange rune trim on the hem and cuffs, a crimson sash and tassels. It is laid out flat in front view rather than folded. Box 68x79, bottom y=116, 16 colors."
+  },
+  {
+    "id": "item.wizard_hat",
+    "path": "assets/sprites/items/wizard_hat.png",
+    "kind": "gear (kit: Pyromancer)",
+    "source": "generated",
+    "tool": "create_map_object (96x96, low top-down) + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object 8a78a8fb-42de-498c-952c-be10d3104d1f. Dark slate-blue felt hat (hue 203, value 0.39) with a bent tip, a leather band and a brass buckle. It is deliberately not purple, to stay apart from the Red Wizard's hat and Epic purple, and darker and bluer than Morvath #3BA7B5. Box 79x80, bottom y=116, 10 colors."
+  },
+  {
+    "id": "item.bread",
+    "path": "assets/sprites/items/bread.png",
+    "kind": "food",
+    "source": "generated",
+    "tool": "create_map_object (80x80, low top-down) + transparent pad to 128",
+    "generations": 1,
+    "notes": "PixelLab object f1163c98-ad7a-4eed-a79b-76578d914f65. Warm golden-brown round loaf with two scored cuts and flour dust. Box 74x56 (within 80x80), bottom y=116."
+  },
+  {
+    "id": "item.raw_meat",
+    "path": "assets/sprites/items/raw_meat.png",
+    "kind": "food",
+    "source": "generated",
+    "tool": "create_map_object (80x80, low top-down) + hand color pass",
+    "generations": 2,
+    "notes": "Kept attempt 2 (e4f4acd0-d0cd-4bdd-8560-23cfdec2e606): a raw haunch with marbled fat and a bone knob. By hand: reds made more saturated and warmer (s x1.2, hue +4), fat and bone shifted to cream, and the near-black outline swapped for a selective outline. Attempt 1 (d6e2bea7-8989-411e-8e06-afc8de972cb1) was a steak on a bone that looked like an ice-cream bar. Box 72x62 (within 80x80), bottom y=116."
+  },
+  {
+    "id": "ui.random_card_back",
+    "path": "assets/ui/random_card_back.png",
+    "kind": "ui",
+    "source": "generated",
+    "tool": "create_image_pixen (96x128, transparent) + hand-built card body",
+    "generations": 1,
+    "notes": "Job b46579ea-1897-4107-9507-455576ae7b42 supplied the ornate champagne-brass filigree frame and the crimson wax seal with a brass question-mark sigil, but left the card interior transparent. The card body was built by hand under it: a rounded rectangle (r=5) filling 94x126 with a void #0C0B10 outline, a rim lit from the top-left (#4A4253 / #2B2633), a stone-dark diamond lattice (#1A1620 / #262130 / #352E40, DD UI tokens), and a faint dithered crimson halo around the seal. Fully opaque inside, transparent corners, no text, no logo."
+  },
+  {
+    "id": "item.energy_tonic",
+    "path": "assets/sprites/items/energy_tonic.png",
+    "kind": "consumable",
+    "source": "derived",
+    "tool": "palette swap (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "From docs/sprites/Monster_18.PNG, §17.2 fix 2. Every liquid pixel (hue 295-360, saturation >= 0.06; 3,328 px) is remapped to cobalt: the main tone #E23A6E becomes #3F6FE0 (hue 222). The hue is mirrored (h' = 563 - h), so shadows lean violet and lights lean cyan, and saturation and value are scaled to match. The rune, glass, cork and the semi-transparent glass pixels are unchanged; the original's per-pixel alpha is kept."
+  },
+  {
+    "id": "prop.big_chest",
+    "path": "assets/sprites/props/big_chest.png",
+    "kind": "prop",
+    "source": "derived",
+    "tool": "palette swap (PowerShell System.Drawing)",
+    "generations": 0,
+    "notes": "From docs/sprites/Monster_20.PNG, §17.2 fix 1. The blue-grey iron (hue 200-275, saturation < 0.5) is remapped by value onto a 9-step brass ramp (#2A1C10 to #E0C67C) outside the lock-plate rectangle x44-61, y54-73, and onto a 9-step gold ramp (#3A2410 to #FFEDA4) inside it. The plate's orange emblem became garnet enamel (#5E1418 / #84201F / #A8302A) so it still reads on gold. The wood and the coins are unchanged (1,180 px recolored). Box 100x75, same as the original."
+  }
+]

@@ -1,0 +1,179 @@
+/* =====================================================================================================================
+   Boss Extermination mockups: the page, the stage and its layers, the navigator, and component layout helpers.
+   SHARED FILE: screen agents put their own CSS in css/screens/NN.css (already linked for all 27 screens).
+   ===================================================================================================================== */
+html, body { margin: 0; padding: 0; background: #0C0B10; overflow: hidden; height: 100%; }
+body { font-family: system-ui, 'Segoe UI', sans-serif; color: #EDE4D0; }
+
+/* ---- the stage: 960 x 540 logical px (800 x 450 option), enlarged by an integer CSS zoom ---- */
+#be-host { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--void); }
+#stage { position: relative; overflow: hidden; background: var(--void); color: var(--text); image-rendering: pixelated;
+  will-change: transform; /* grayscale text AA (no colour fringes) */
+  font-family: 'Pixeloid Sans'; font-size: 9px; line-height: 15px; cursor: var(--cur-arrow), default;
+  -webkit-user-select: none; user-select: none; }
+#stage * { box-sizing: border-box; }
+#stage img { image-rendering: pixelated; }
+:where(#stage) button { font: inherit; color: inherit; cursor: var(--cur-hand), pointer; }
+#stage button:focus { outline: none; }
+#stage [tabindex] { outline: none; }
+.be-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#be-backdrop { z-index: 0; overflow: hidden; }
+#be-screens { z-index: 10; }
+/* the overlay layer itself never takes clicks (the base screen stays clickable when no popup is open); a popup root
+   (a full-size .be-screen) still blocks the screen underneath */
+#be-overlay { z-index: 50; pointer-events: none; }
+#be-overlay > * { pointer-events: auto; }
+#be-flight { z-index: 70; pointer-events: none; }
+#be-curtain { z-index: 90; pointer-events: none; }
+.be-screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.be-screen.passive { pointer-events: none; }
+/* an underlaid screen (ctx.underlay) is its own stacking context, so its internal layers (the HUD's z 10-70) stay
+   under the popup's scrim and panel drawn above it */
+.be-underlay { z-index: 0; isolation: isolate; }
+
+/* the Hunter's Curtain */
+.be-curtain-layer { position: absolute; top: 0; will-change: transform; }
+.be-curtain-emblem { position: absolute; top: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.be-curtain-fade { position: absolute; inset: 0; background: var(--void); }
+
+/* letters (S18) and the shine overlay (background-clip: text over the letter's own shadows) */
+.ltr { display: inline-block; position: relative; white-space: pre; }
+.ltr.clip-text::after { content: attr(data-ch); position: absolute; left: 0; top: 0; color: transparent; text-shadow: none;
+  background-image: var(--fill-img); background-size: var(--fill-size); background-position: var(--fill-pos); background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text; }
+
+/* the game title (BE.ui.gameTitle): DD wordmark styling on Jersey 10 at 56 (the line box 60, capitals rows 15-44) */
+.be-title { position: absolute; white-space: nowrap; color: #F6C64A; }
+.be-title .ltr.gold { color: #F6C64A; text-shadow: 0 1px 0 #8A4614, 0 2px 0 #62300D, 0 3px 0 #3D1D08,
+  1px 0 0 #07060A, -1px 0 0 #07060A, 0 -1px 0 #07060A, 1px -1px 0 #07060A, -1px -1px 0 #07060A, 1px 1px 0 #07060A, -1px 1px 0 #07060A,
+  1px 2px 0 #07060A, -1px 2px 0 #07060A, 1px 3px 0 #07060A, -1px 3px 0 #07060A, 1px 4px 0 #07060A, -1px 4px 0 #07060A, 0 4px 0 #07060A; }
+.be-title .ltr.stone { color: #E6DFD0; text-shadow: 0 1px 0 #5D5664, 0 2px 0 #433D4A, 0 3px 0 #2A2630,
+  1px 0 0 #07060A, -1px 0 0 #07060A, 0 -1px 0 #07060A, 1px -1px 0 #07060A, -1px -1px 0 #07060A, 1px 1px 0 #07060A, -1px 1px 0 #07060A,
+  1px 2px 0 #07060A, -1px 2px 0 #07060A, 1px 3px 0 #07060A, -1px 3px 0 #07060A, 1px 4px 0 #07060A, -1px 4px 0 #07060A, 0 4px 0 #07060A; }
+.be-title .ltr.space { width: 14px; }
+
+/* ---- art ---- */
+.art { position: relative; display: inline-block; flex: none; }
+.art > img { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.art.crop { overflow: hidden; }
+.art.flip > img { transform: scaleX(-1); }
+.art-ph { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 1px dashed #6E665F; background: repeating-linear-gradient(135deg, #1B181F80 0 4px, #24202A80 4px 8px); overflow: hidden;
+  font-family: 'Silkscreen'; font-size: 8px; line-height: 9px; text-transform: uppercase; color: #A89F92; padding: 2px; }
+.art-ph.small { font-size: 8px; letter-spacing: -1px; }
+.ability-icon { position: relative; display: inline-block; width: 32px; height: 32px; background-size: 32px 32px; image-rendering: pixelated; flex: none; }
+.ability-icon > .symbol { position: absolute; left: 3px; top: 3px; }
+.ability-icon > .symbol .art-ph { border-color: transparent; background: none; color: var(--text); font-family: 'Silkscreen Bold'; }
+.ability-icon.locked { filter: grayscale(1) brightness(0.6); }
+.intel-pips { display: inline-flex; gap: 1px; vertical-align: middle; }
+.intel-pips > .pip { width: 7px; height: 7px; }
+.be-fake-cursor { position: absolute; z-index: 999; pointer-events: none; }
+
+/* ---- spinner (DD UiSpinner: three 2x2 squares, 2 apart, centred in a 13-px line) ---- */
+.be-spinner { display: inline-flex; gap: 2px; align-items: center; height: 13px; vertical-align: top; }
+.be-spinner > i { display: block; width: 2px; height: 2px; background: var(--border); }
+.be-spinner > i.lit { background: var(--text-muted); }
+
+/* ---- buttons: labels transform as a block; the "1 TURN" chip inside a button ---- */
+#stage button > .label, .PixelCheckBox > .glyph, .HotbarWaitButton > .label { display: inline-block; }
+.btn-chip { display: inline-block; margin-left: 6px; height: 11px; padding: 0 3px; vertical-align: 1px;
+  font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 11px; text-transform: uppercase; color: inherit; box-shadow: inset 0 0 0 1px currentColor; opacity: 0.85; }
+.be-stepper { display: inline-flex; align-items: center; gap: 4px; }
+.be-stepper .value { min-width: 14px; text-align: center; }
+
+/* ---- bars: corruption ticks and notches ---- */
+.bar.corruption > .stage-tick { position: absolute; top: 1px; bottom: 1px; width: 1px; background: var(--border-lo); opacity: 0.8; }
+.bar.corruption > .stage-tick.passed { background: color-mix(in srgb, var(--hunt), white 50%); opacity: 1; }
+.bar.corruption > .notch { position: absolute; bottom: -4px; width: 1px; height: 3px; background: var(--danger); }
+.bar.corruption > .notch::after { content: ''; position: absolute; left: -1px; top: 1px; width: 3px; height: 1px; background: var(--danger); }
+.bar.corruption > .text.left { left: 5px; text-align: left; } .bar.corruption > .text.right { right: 5px; left: auto; text-align: right; }
+.bar.corruption > .corr-text { font-family: 'Silkscreen Bold'; font-size: 8px; line-height: 15px; text-transform: uppercase; }
+.bar.corruption > .corr-text.warning { color: var(--warning); } .bar.corruption > .corr-text.danger { color: var(--danger); }
+
+/* ---- windows ---- */
+.be-window > .win-title { position: absolute; left: 5px; top: 5px; right: 5px; }
+.be-window > .win-tabs { position: absolute; left: 5px; top: 5px; right: 5px; }
+.be-window > .tab-close { position: absolute; right: 7px; top: 9px; z-index: 2; }
+.WindowTitleBar > .bar-close, .WindowTitleBarFocused > .bar-close { position: absolute; right: 2px; top: 2px; }
+.WindowTitleBar, .WindowTitleBarFocused { position: relative; }
+.win-body { overflow: hidden; }
+.win-footer { position: absolute; left: 5px; right: 5px; bottom: 5px; text-align: right; }
+
+/* ---- dialogs ---- */
+.be-dialog-group { position: absolute; inset: 0; }
+.be-scrim { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--void); }
+.poi-dialog, .modal-dialog { position: absolute; }
+.poi-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.poi-well { width: 68px; height: 68px; padding: 1px; flex: none; display: flex; align-items: center; justify-content: center; }
+.poi-names { display: flex; flex-direction: column; }
+.poi-body { margin-bottom: 8px; }
+.poi-refusal { margin-bottom: 6px; }
+.poi-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.modal-title { margin-bottom: 4px; }
+.modal-body { margin-bottom: 10px; }
+
+/* ---- toasts, banners ---- */
+.be-toast-stack { position: absolute; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.be-toast { display: inline-flex; gap: 6px; align-items: baseline; min-width: 120px; max-width: 360px; white-space: nowrap; }
+.toast-merge { color: var(--text-muted); }
+.be-banner { position: absolute; text-align: center; }
+
+/* ---- tooltips ---- */
+.be-tip { position: absolute; min-width: 96px; max-width: 248px; z-index: 30; }
+.tip-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.tip-head .TipTitle { white-space: normal; }
+.tip-head > span:last-child:not(.TipTitle) { margin-top: 4px; }
+.tip-line { display: flex; gap: 4px; align-items: center; }
+.tip-line > .stat-icon { margin-right: 1px; }
+.tip-right { margin-left: auto; }
+.tip-sec-head { margin-top: 1px; }
+.tip-compare-head { margin: -2px 0 4px 0; }
+
+/* ---- the TODO stub ---- */
+.be-todo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: repeating-linear-gradient(135deg, #0C0B10 0 6px, #100E14 6px 12px); }
+.todo-card { width: 420px; display: flex; flex-direction: column; gap: 3px; }
+.todo-caption { white-space: normal; }
+.todo-note { margin-top: 4px; }
+.todo-flow { display: flex; gap: 8px; align-items: center; }
+
+/* ---- the error collector (read by tools/shot.ps1 through --dump-dom) ---- */
+#be-errors { display: none; }
+
+/* =============================== the navigator (outside the stage; never in screenshots) =========================== */
+#be-nav { position: fixed; right: 0; top: 0; bottom: 0; width: 330px; z-index: 1000; display: flex; flex-direction: column;
+  background: #121017F2; border-left: 1px solid #3A3443; font: 12px/1.35 system-ui, 'Segoe UI', sans-serif; color: #D8D0C0;
+  box-shadow: -6px 0 18px #0008; transition: transform 0.18s ease; }
+#be-nav.collapsed { transform: translateX(306px); }
+#be-nav .nav-toggle { position: absolute; left: 0; top: 0; bottom: 0; width: 24px; border: 0; border-right: 1px solid #3A3443;
+  background: #1B181F; color: #A89F92; cursor: pointer; font: 12px system-ui; writing-mode: vertical-rl; letter-spacing: 1px; padding: 0; }
+#be-nav .nav-toggle:hover { color: #F2C14E; }
+#be-nav .nav-main { margin-left: 24px; display: flex; flex-direction: column; min-height: 0; flex: 1; }
+#be-nav .nav-head { padding: 10px 12px 8px; border-bottom: 1px solid #2A2630; }
+#be-nav .nav-title { font-weight: 700; color: #E9C97E; letter-spacing: 0.5px; }
+#be-nav .nav-sub { color: #8A8276; font-size: 11px; }
+#be-nav .nav-controls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+#be-nav .nav-controls button { background: #24202A; color: #EDE4D0; border: 1px solid #3A3443; border-radius: 3px; padding: 3px 7px;
+  font: 11px system-ui; cursor: pointer; }
+#be-nav .nav-controls button:hover { border-color: #F2C14E; }
+#be-nav .nav-controls button.on { background: #3A3016; border-color: #F2C14E; color: #F2C14E; }
+#be-nav .nav-current { padding: 8px 12px; border-bottom: 1px solid #2A2630; background: #17141C; }
+#be-nav .nav-current .cur-screen { color: #F2C14E; font-weight: 700; }
+#be-nav .nav-current .cur-state { color: #EDE4D0; }
+#be-nav .nav-current .cur-caption { margin-top: 4px; color: #B8AF9F; font-size: 11.5px; }
+#be-nav .nav-list { overflow-y: auto; flex: 1; padding: 4px 0 12px; }
+#be-nav .nav-screen { padding: 3px 12px; cursor: pointer; display: flex; gap: 6px; align-items: baseline; }
+#be-nav .nav-screen:hover { background: #1F1B25; }
+#be-nav .nav-screen .num { color: #6E665F; width: 20px; text-align: right; flex: none; }
+#be-nav .nav-screen .ttl { flex: 1; }
+#be-nav .nav-screen .tag { font-size: 10px; color: #6E665F; border: 1px solid #3A3443; border-radius: 2px; padding: 0 3px; }
+#be-nav .nav-screen.todo .ttl { color: #8A8276; }
+#be-nav .nav-screen.active { background: #2A2512; }
+#be-nav .nav-screen.active .ttl { color: #F2C14E; }
+#be-nav .nav-states { padding: 0 12px 4px 38px; }
+#be-nav .nav-state { cursor: pointer; padding: 1px 4px; color: #A89F92; border-radius: 2px; }
+#be-nav .nav-state:hover { color: #EDE4D0; background: #1F1B25; }
+#be-nav .nav-state.active { color: #0C0B10; background: #F2C14E; }
+#be-nav .nav-keys { padding: 6px 12px; border-top: 1px solid #2A2630; color: #8A8276; font-size: 11px; }
+#be-nav .nav-errors { padding: 4px 12px; color: #E25544; font-size: 11px; white-space: pre-wrap; max-height: 80px; overflow: auto; }
+#be-nav .nav-errors:empty { display: none; }

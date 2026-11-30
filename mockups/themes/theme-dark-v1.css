@@ -1,0 +1,125 @@
+/* Themes D-I: six dark themes with plain, code-drawn frames (no textures). They share one base (body.dk) driven by
+   variables; each theme sets its palette, fonts and one small frame signature. */
+
+/* ---------------- shared base ---------------- */
+.dk #stage { background: var(--stage); color: var(--text); }
+.dk .display { font-family: var(--f-display); font-size: var(--fs-display); font-weight: var(--w-display, 400); line-height: 1; color: var(--title);
+  letter-spacing: var(--ls-display, 0); text-transform: var(--tt-display, none); }
+.dk .head { font-family: var(--f-head, var(--f-display)); font-size: var(--fs-head); font-weight: var(--w-head, 400); line-height: 1.1; color: var(--title);
+  letter-spacing: var(--ls-head, 0); text-transform: var(--tt-head, none); }
+.dk .body { font-family: var(--f-body); font-size: var(--fs-body); line-height: 1.35; }
+.dk .micro { font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-micro); font-weight: var(--w-micro, 700); text-transform: uppercase;
+  letter-spacing: var(--ls-micro, .8px); line-height: 1.2; color: var(--text-dim); }
+.dk .num { font-family: var(--f-num, var(--f-body)); font-weight: var(--w-num, 600); }
+
+.dk .frame, .dk .card { background: var(--panel); border: var(--bw, 1px) var(--bs, solid) var(--line); border-radius: var(--radius, 0);
+  box-shadow: var(--frame-fx, none); color: var(--text); padding: 8px 10px; }
+.dk .frame-inset { background: var(--inset); border: 1px solid var(--line-2); border-radius: var(--radius-s, 0); color: var(--text); }
+.dk .chip { padding: 1px 6px; border: 1px solid currentColor; border-radius: var(--radius-s, 0); color: var(--text);
+  font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-chip, 7.5px); font-weight: var(--w-micro, 700); text-transform: uppercase; letter-spacing: .6px; line-height: 1.3; }
+.dk .chip.hunt { color: var(--hunt); }
+.dk .chip.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.dk .chip.passive { color: #e8dc3c; } .dk .chip.good { color: #8bd66a; } .dk .chip.cold { color: #8fd3ff; } .dk .chip.dim { color: var(--text-dim); }
+.dk .key { padding: 0 3px; border: 1px solid var(--line-2); border-radius: var(--radius-s, 0); color: var(--text-dim); font-family: var(--f-micro, var(--f-body)); font-size: 7px; line-height: 1.4; }
+.dk .btn { background: var(--btn); border: var(--bw, 1px) solid var(--line); border-radius: var(--radius, 0); color: var(--text); box-shadow: inset 0 1px 0 var(--hi); }
+.dk .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+.dk .btn.primary .key { color: var(--on-accent); border-color: currentColor; opacity: .7; }
+
+.dk .card-tag { background: var(--panel); top: -7px; }
+.dk .card-lore { font-size: calc(var(--fs-body) * .92); }
+.dk .card.selected { border-color: var(--hunt); box-shadow: var(--frame-fx, 0 0 0 transparent), 0 0 0 1px var(--hunt), 0 0 14px color-mix(in srgb, var(--hunt) 30%, transparent); }
+.dk .d-sec { color: var(--accent); }
+.dk .d-quote { color: var(--text-dim); font-style: var(--quote-style, italic); }
+.dk .ticks i { background: var(--hunt); opacity: .55; }
+.dk .rec b { color: var(--accent); }
+.dk .bs-hint { color: var(--accent); }
+.dk .toggle .box { border: 1px solid var(--line); background: var(--inset); }
+.dk .seed { color: var(--text-dim); padding: 3px 8px; }
+
+.dk .bar { background: var(--track); border: 1px solid var(--line-2); border-radius: var(--radius-s, 0); color: var(--text);
+  font-family: var(--f-micro, var(--f-body)); font-size: var(--fs-bar, 8px); font-weight: var(--w-micro, 700); text-transform: uppercase; letter-spacing: .4px; text-shadow: 0 1px 0 #000; }
+.dk .bar.hp b { background: var(--hp); } .dk .bar.en b { background: var(--en); } .dk .bar.xp b { background: var(--xp); }
+.dk .bar.corr b { background: var(--hunt); opacity: .42; }
+.dk .bar .tk { background: rgba(255, 255, 255, .22); }
+.dk .sb-regen { background: var(--track); } .dk .sb-regen b { background: var(--accent); }
+
+.dk .sidebar { background: var(--side); box-shadow: inset 1px 0 0 var(--line), inset 2px 0 0 rgba(0, 0, 0, .6); color: var(--text); }
+.dk .sb-boss-name { color: var(--hunt); }
+.dk .sb-region, .dk .sb-caption, .dk .iv-head { color: var(--text-dim); }
+.dk .slot .sk { font-family: var(--f-micro, var(--f-body)); font-size: 7px; color: var(--text-dim); }
+.dk .slot .cnt { font-family: var(--f-num, var(--f-body)); font-size: 8px; font-weight: 700; color: var(--text); }
+.dk .slot.cd::after { background: rgba(0, 0, 0, .62); }
+.dk .slot .cdn { font-family: var(--f-num, var(--f-body)); font-weight: 700; font-size: 13px; color: var(--accent); top: 10px; }
+.dk .cmd { font-size: 7px; }
+.dk .iv-row .mini { background: var(--track); } .dk .iv-row .mini b { background: var(--hp); }
+.dk .sb-log p { color: var(--text); } .dk .sb-log p.old { color: var(--text-dim); }
+.dk .sb-log p.warn { color: var(--warn); } .dk .sb-log p.bad { color: var(--danger); }
+.dk .tr-row { background: var(--tracker); border-left: 2px solid var(--line); color: var(--text); }
+.dk .tr-row.hunt { color: var(--hunt); border-left-color: var(--hunt); }
+.dk .tr-row.ready { color: var(--accent); }
+.dk .passive-line { color: #e8dc3c; }
+.dk .tt-line.dim { color: var(--text-dim); }
+.dk .tt-foot { border-top: 1px solid var(--line-2); color: var(--accent); }
+.dk .hover-bracket { border: 1px solid var(--accent); border-radius: var(--radius-s, 0); }
+.dk .feature { padding: 4px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-s, 0); color: var(--text); }
+
+/* ---------------- D · Iron & Ash: gunmetal plates with chamfered corners, rust accent ---------------- */
+.theme-iron { --stage: linear-gradient(#15171a, #0b0c0e); --panel: #17191c; --inset: #0e1012; --btn: #1f2226; --side: #131517; --tracker: rgba(14, 16, 18, .85);
+  --line: #474d55; --line-2: #2b2f34; --hi: #5f666f; --frame-fx: inset 0 1px 0 #5f666f;
+  --text: #d6d3cd; --text-dim: #8a8781; --title: #ece6dc; --accent: #d26a2c; --on-accent: #150903; --danger: #e2593f; --warn: #e0a040;
+  --track: #0a0b0d; --hp: #b9463a; --en: #d3a13a; --xp: #7d8fa3;
+  --f-display: 'Saira Stencil One', sans-serif; --fs-display: 40px; --ls-display: 1px; --fs-head: 17px;
+  --f-body: 'Handjet', sans-serif; --fs-body: 12px; --f-micro: 'Handjet', sans-serif; --fs-micro: 9px; --fs-chip: 9px; --fs-bar: 10px; --w-micro: 600; --ls-micro: 1px; }
+.theme-iron .frame, .theme-iron .card, .theme-iron .btn { clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px); }
+.theme-iron .card { overflow: visible; } .theme-iron .card-tag { top: 3px; left: 8px; }
+
+/* ---------------- E · Deep Moss: green-black, a quiet double rule, lichen accent ---------------- */
+.theme-moss { --stage: radial-gradient(ellipse at 50% 20%, #17241a 0%, #090d0a 75%); --panel: #0f1611; --inset: #0a0f0b; --btn: #142019; --side: #0d130f; --tracker: rgba(10, 15, 11, .85);
+  --line: #3e5c38; --line-2: #213220; --hi: #2f4a2c; --frame-fx: inset 0 0 0 2px #0a0f0b, inset 0 0 0 3px #1e2e1c;
+  --text: #dcd8c6; --text-dim: #8c8a7b; --title: #ebe5cd; --accent: #bcd47c; --on-accent: #10160b; --danger: #e0614f; --warn: #e3c35a;
+  --track: #080c09; --hp: #b74a3e; --en: #d6b44c; --xp: #7fae8a;
+  --f-display: 'Metamorphous', serif; --fs-display: 34px; --fs-head: 15px;
+  --f-body: 'Gentium Book Plus', serif; --fs-body: 10px; --fs-micro: 7.5px; --fs-bar: 7.5px; }
+.theme-moss .card { padding: 10px 8px 8px; }
+
+/* ---------------- F · Blood Moon: black-maroon, thin crimson line, small corner squares ---------------- */
+.theme-moon { --stage: radial-gradient(ellipse at 50% -10%, #3a0f14 0%, #140709 45%, #070304 100%); --panel: #140a0c; --inset: #0c0506; --btn: #1d0d10; --side: #110809; --tracker: rgba(14, 6, 8, .85);
+  --line: #5e1c23; --line-2: #391317; --hi: #4a1a1f; --frame-fx: 0 0 0 transparent;
+  --text: #eadfd0; --text-dim: #9b8b82; --title: #f4e8d8; --accent: #e2474b; --on-accent: #1a0406; --danger: #ff6a5c; --warn: #eab060;
+  --track: #0a0405; --hp: #c9403a; --en: #e0a24a; --xp: #b08ad8;
+  --f-display: 'Bodoni Moda', serif; --fs-display: 40px; --w-display: 700; --fs-head: 17px; --w-head: 700;
+  --f-body: 'Sorts Mill Goudy', serif; --fs-body: 10.5px; --fs-micro: 7.5px; --fs-bar: 7.5px; --ls-display: .5px; }
+.theme-moon .frame, .theme-moon .card {
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / 3px 3px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 0 / 3px 3px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 3px 3px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 3px 3px no-repeat, var(--panel); }
+
+/* ---------------- G · Amber Terminal: monochrome phosphor amber, dashed rules, scanlines ---------------- */
+.theme-amber { --stage: #0a0805; --panel: #0d0a06; --inset: #080604; --btn: #120d06; --side: #0b0805; --tracker: rgba(10, 8, 4, .88);
+  --line: rgba(255, 176, 0, .55); --line-2: rgba(255, 176, 0, .22); --hi: rgba(255, 176, 0, .18); --bs: dashed;
+  --text: #ffb000; --text-dim: #a06c0c; --title: #ffca48; --accent: #ffb000; --on-accent: #120c00; --danger: #ff6a3a; --warn: #ffe080;
+  --track: #060402; --hp: #ff6a3a; --en: #ffb000; --xp: #e8d07a;
+  --f-display: 'Sixtyfour', monospace; --fs-display: 24px; --fs-head: 9.5px; --ls-head: 0;
+  --f-body: 'Martian Mono', monospace; --fs-body: 8px; --fs-micro: 6.5px; --fs-chip: 6.5px; --fs-bar: 7px; --ls-micro: .4px; --quote-style: normal; }
+.theme-amber #stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 20;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); }
+.theme-amber .card.selected { border-style: solid; }
+.theme-amber .card-name { margin-top: 8px; }
+
+/* ---------------- H · Abyss Tide: deep blue-black, rounded hairlines, faint inner glow ---------------- */
+.theme-abyss { --stage: radial-gradient(ellipse at 50% 110%, #0e2a36 0%, #071119 50%, #04080c 100%); --panel: #08131c; --inset: #050d14; --btn: #0b1b26; --side: #071019; --tracker: rgba(5, 12, 18, .85);
+  --line: #1e4855; --line-2: #12303a; --hi: rgba(94, 240, 200, .12); --radius: 4px; --radius-s: 2px;
+  --frame-fx: inset 0 0 16px rgba(94, 240, 200, .06), inset 0 1px 0 rgba(94, 240, 200, .14);
+  --text: #cfe6ea; --text-dim: #6f8f98; --title: #e4f6f5; --accent: #5ef0c8; --on-accent: #03120d; --danger: #f0646e; --warn: #f0c46a;
+  --track: #030a10; --hp: #e0606a; --en: #e9c46a; --xp: #7aa6ff;
+  --f-display: 'Tenor Sans', sans-serif; --fs-display: 30px; --tt-display: uppercase; --ls-display: 4px; --fs-head: 14px; --ls-head: 1px;
+  --f-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', sans-serif; --fs-body: 9.5px; --fs-micro: 7px; --fs-bar: 7.5px; }
+
+/* ---------------- I · Sumi Ink: charcoal and ink-black rules, one vermilion seal colour ---------------- */
+.theme-sumi { --stage: linear-gradient(180deg, #1a1816 0%, #0d0c0b 100%); --panel: #161513; --inset: #0e0d0c; --btn: #1c1a18; --side: #121110; --tracker: rgba(14, 13, 12, .86);
+  --line: #050505; --line-2: #34302b; --hi: #3c3832; --bw: 2px; --frame-fx: inset 0 0 0 1px #3c3832;
+  --text: #e4dccd; --text-dim: #8f877a; --title: #f0e8d8; --accent: #d8452f; --on-accent: #fff2ea; --danger: #e8553e; --warn: #e2b558;
+  --track: #0a0908; --hp: #c9402e; --en: #d6a443; --xp: #9aa7b5;
+  --f-display: 'Zen Antique Soft', serif; --fs-display: 36px; --fs-head: 16px;
+  --f-body: 'Zen Kaku Gothic New', sans-serif; --fs-body: 9.5px; --fs-micro: 7px; --fs-bar: 7.5px; }
+.theme-sumi .chip.hunt { color: #0e0d0c; background: var(--hunt); border-color: var(--hunt); }
+.theme-sumi .bs-title::after { content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 10px; background: var(--accent); vertical-align: middle; }

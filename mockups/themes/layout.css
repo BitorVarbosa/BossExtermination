@@ -1,0 +1,198 @@
+/* Shared layout for the theme test: positions only. Every colour, font and frame lives in theme-*.css. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: #0b0a0d; color: #ddd; overflow: hidden; font-family: sans-serif; }
+img { image-rendering: pixelated; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+#toolbar { display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: #18161c; color: #bbb; font: 13px system-ui, sans-serif; }
+#toolbar button { padding: 4px 10px; border: 1px solid #3a3640; border-radius: 4px; background: #222028; color: #ddd; font: 13px system-ui, sans-serif; }
+#toolbar button.on { background: #e8c170; color: #1a1410; border-color: #e8c170; }
+#toolbar .tb-gap { width: 18px; } #toolbar .tb-hint { margin-left: auto; opacity: .6; }
+body.shot #toolbar { display: none; }
+#viewport { display: flex; justify-content: center; }
+#stage { position: relative; width: 960px; height: 540px; overflow: hidden; }
+
+.screen { position: absolute; inset: 0; display: none; }
+body.screen-boss #boss, body.screen-char #char, body.screen-hud #hud { display: block; }
+.num { font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; align-items: center; white-space: nowrap; }
+.key { display: inline-block; margin-left: 6px; }
+
+/* ---------- Boss Selection ---------- */
+.bs-bg { position: absolute; inset: 0; }
+.bs-title { position: absolute; left: 28px; top: 10px; }
+.bs-mode { position: absolute; right: 28px; top: 22px; }
+.bs-cards { position: absolute; left: 28px; right: 28px; top: 62px; height: 236px; display: flex; gap: 12px; }
+.card { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 14px 8px 8px; text-align: center; }
+.card-tag { position: absolute; left: 6px; top: -6px; z-index: 2; }
+.card-art { width: 128px; height: 112px; overflow: hidden; display: flex; justify-content: center; }
+.card-art img { width: 128px; height: 128px; margin-top: -10px; }
+.card.random .card-art img { width: 84px; height: 112px; margin-top: 0; }
+.card-name { margin-top: 4px; }
+.card-sub { margin-top: 1px; }
+.card-gate { margin-top: 5px; max-width: 100%; white-space: normal; justify-content: center; text-align: center; line-height: 1.25; }
+.card-turns { margin-top: 5px; }
+.card-lore { margin-top: 4px; }
+.card.selected { transform: translateY(-4px); }
+
+.bs-detail { position: absolute; left: 28px; right: 28px; top: 308px; height: 160px; display: flex; gap: 18px; }
+.d-col { display: flex; flex-direction: column; gap: 3px; }
+.d-main { flex: 1.35; } .d-hunt { flex: .75; } .d-rec { flex: 1.1; }
+.d-name { display: flex; align-items: center; gap: 8px; }
+.d-sec { margin-top: 6px; }
+.kv { display: flex; justify-content: space-between; }
+.ticks { display: flex; gap: 2px; margin-top: 4px; } .ticks i { flex: 1; height: 5px; }
+.rec { display: flex; align-items: center; gap: 6px; }
+.rec img { width: 32px; height: 32px; object-fit: cover; object-position: 50% 15%; flex: none; }
+.rec-hard { margin-top: 4px; }
+
+.bs-footer { position: absolute; left: 28px; right: 28px; top: 478px; height: 50px; display: flex; align-items: center; gap: 14px; }
+.bs-hint { position: absolute; left: 0; top: -2px; }
+.toggle { display: flex; align-items: center; gap: 6px; margin-top: 22px; }
+.toggle .box { width: 11px; height: 11px; display: inline-block; }
+.seed { margin-top: 22px; padding: 2px 8px; width: 130px; }
+.bs-buttons { margin-left: auto; display: flex; gap: 10px; margin-top: 14px; }
+.btn { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; }
+
+/* ---------- In-run HUD ---------- */
+.world { position: absolute; left: 0; top: 0; width: 720px; height: 540px; overflow: hidden; }
+.tiles img, .ent, .hover-bracket { position: absolute; left: calc(var(--c) * 64px - 20px); top: calc(var(--r) * 64px - 14px); width: 64px; height: 64px; }
+.ent img { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+.ent .plate { position: absolute; left: 8px; top: 47px; width: 48px; height: 14px; border-radius: 50%; border: 2px solid var(--plate); opacity: .9; }
+.ent .plate.double { box-shadow: inset 0 0 0 1px rgba(0,0,0,.4), 0 0 0 2px var(--plate); }
+.ent .hpbar { position: absolute; left: 12px; top: -4px; width: 40px; height: 4px; background: #200; }
+.ent .hpbar b { display: block; height: 100%; background: #E25544; }
+.hover-bracket { border: 2px solid transparent; }
+
+.tracker { position: absolute; left: 8px; top: 8px; width: 210px; display: flex; flex-direction: column; gap: 2px; }
+.tr-row { padding: 1px 6px; }
+.tooltip { position: absolute; width: 230px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; z-index: 5; }
+.tt-head { display: flex; align-items: center; gap: 6px; }
+.tt-head img { width: 32px; height: 32px; flex: none; }
+.tt-head > div { flex: 1; }
+.tt-bar .bar { height: 11px; }
+.tt-foot { margin-top: 3px; padding-top: 3px; }
+.feature { position: absolute; left: 360px; transform: translateX(-50%); bottom: 12px; }
+
+.sidebar { position: absolute; left: 720px; top: 0; width: 240px; height: 540px; }
+.sidebar > div, .sidebar > aside { position: absolute; }
+.sb-corr { left: 8px; top: 8px; width: 224px; height: 15px; }
+.sb-boss { left: 8px; top: 30px; width: 132px; height: 34px; }
+.sb-boss .well { position: absolute; left: 0; top: 0; width: 34px; height: 34px; overflow: hidden; }
+.sb-boss .well img { width: 64px; height: 64px; margin: -12px 0 0 -15px; }
+.sb-boss-name { position: absolute; left: 40px; top: 0; }
+.sb-boss-gate { position: absolute; left: 40px; top: 19px; }
+.sb-minimap { left: 146px; top: 30px; width: 86px; height: 86px; padding: 3px; }
+.sb-minimap canvas { width: 80px; height: 80px; image-rendering: pixelated; display: block; }
+.sb-char { left: 8px; top: 68px; } .sb-region { left: 8px; top: 83px; } .sb-gold { left: 8px; top: 98px; }
+.coin { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f2c14e; margin-right: 4px; }
+.sb-hp { left: 8px; top: 122px; width: 224px; height: 15px; }
+.sb-en { left: 8px; top: 140px; width: 224px; height: 15px; }
+.sb-regen { left: 8px; top: 156px; width: 224px; height: 2px; } .sb-regen b { display: block; height: 100%; }
+.sb-xp { left: 8px; top: 161px; width: 224px; height: 13px; }
+.sb-cond { left: 8px; top: 179px; display: flex; gap: 4px; }
+
+.bar { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.bar > b { position: absolute; left: 0; top: 0; bottom: 0; }
+.bar > span { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; z-index: 1; }
+.bar > span.l { left: 5px; } .bar > span.r { right: 5px; } .bar > span.c { left: 0; right: 0; text-align: center; }
+.bar .tk { position: absolute; top: 0; bottom: 0; width: 1px; z-index: 1; }
+
+.sb-hotbar { left: 8px; top: 198px; width: 224px; height: 86px; }
+.slot { position: absolute; left: calc(var(--k) * 46px); top: calc(var(--row) * 46px); width: 40px; height: 40px; }
+.slot img { position: absolute; left: 7px; top: 7px; width: 26px; height: 26px; }
+.slot img.item { left: 4px; top: 4px; width: 32px; height: 32px; }
+.slot .sk { position: absolute; left: 3px; top: 1px; } .slot .cnt { position: absolute; right: 3px; bottom: 1px; }
+.slot .cdn { position: absolute; left: 0; right: 0; top: 11px; text-align: center; z-index: 2; }
+.slot.cd::after { content: ''; position: absolute; inset: 4px; z-index: 1; }
+.slot.wait { display: flex; align-items: center; justify-content: center; }
+.sb-caption { left: 8px; top: 288px; }
+.sb-inview { left: 8px; top: 304px; width: 224px; }
+.iv-head { margin-bottom: 2px; }
+.iv-row { display: grid; grid-template-columns: 4px 92px 56px 44px; gap: 6px; align-items: center; height: 16px; }
+.iv-row i { width: 3px; height: 12px; background: var(--s); }
+.iv-row .mini { height: 5px; } .iv-row .mini b { display: block; height: 100%; }
+.sb-log { left: 8px; top: 376px; width: 224px; height: 120px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; }
+.sb-cmds { left: 8px; top: 504px; width: 224px; display: flex; gap: 4px; }
+.cmd { width: 34px; height: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.cmd span { margin-top: 2px; opacity: .7; }
+
+/* ---------- Character Selection ---------- */
+.cs-boss { position: absolute; left: 24px; top: 14px; height: 44px; display: flex; gap: 10px; align-items: center; }
+.cs-boss .well { width: 44px; height: 44px; overflow: hidden; flex: none; position: relative; }
+.cs-boss .well img { position: absolute; width: 64px; height: 64px; left: -11px; top: -6px; }
+.cs-boss-text { display: flex; flex-direction: column; gap: 4px; }
+.cs-boss-text > div:first-child { display: flex; align-items: center; gap: 6px; }
+.cs-title { position: absolute; right: 26px; top: 16px; }
+.cs-roster { position: absolute; left: 24px; top: 72px; width: 300px; height: 400px; }
+.cs-roster-head { margin-bottom: 6px; }
+.cs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-right: 8px; }
+.tile { position: relative; height: 112px; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+.tile img { width: 64px; height: 64px; }
+.tile-name { margin-top: 2px; white-space: nowrap; }
+.tile .chip { margin-top: 3px; }
+.tile.locked img { filter: brightness(0); opacity: .55; }
+.skulls { display: flex; gap: 3px; margin-top: 4px; }
+.skulls i { width: 8px; height: 8px; display: inline-block; border: 1px solid currentColor; opacity: .35; }
+.skulls i.on { opacity: 1; background: currentColor; }
+.cs-scroll { position: absolute; right: 8px; top: 30px; bottom: 50px; width: 3px; }
+.cs-scroll b { display: block; height: 70%; }
+.cs-unlock { position: absolute; left: 12px; right: 12px; bottom: 14px; }
+.cs-detail { position: absolute; left: 336px; top: 72px; width: 600px; height: 400px; display: flex; flex-direction: column; gap: 5px; }
+.cs-d-head { display: flex; align-items: baseline; gap: 10px; }
+.cs-diff { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.cs-diff .skulls { margin-top: 0; }
+.cs-attrs { display: flex; gap: 4px; flex-wrap: wrap; }
+.cs-sec { margin-top: 4px; }
+.cs-abil { display: flex; flex-direction: column; gap: 3px; }
+.ab { display: grid; grid-template-columns: 40px 30px 104px 58px 1fr 40px; gap: 6px; align-items: center; height: 30px; }
+.ab .chip { justify-content: center; }
+.plate { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: #2a2724; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 0 8px rgba(200,194,184,.25); }
+.plate.round { border-radius: 50%; }
+.plate img { width: 26px; height: 26px; }
+.cs-kit { margin-top: auto; display: flex; align-items: center; gap: 6px; }
+.kslot { position: relative; width: 34px; height: 34px; }
+.kslot img { position: absolute; left: 1px; top: 1px; width: 32px; height: 32px; }
+.kslot .cnt { position: absolute; right: 2px; bottom: 0; font-size: 8px; }
+.cs-focus { margin-left: 10px; }
+.cs-kit .toggle { margin-top: 0; margin-left: auto; }
+.toggle.on .box { background: currentColor; box-shadow: inset 0 0 0 2px #000; }
+.cs-footer { position: absolute; left: 24px; right: 24px; top: 484px; height: 40px; display: flex; align-items: center; }
+.cs-footer .bs-buttons { margin-top: 0; }
+.cs-grid { max-height: 316px; overflow: hidden; }
+.tile .q { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; opacity: .35; }
+.cs-scroll b { height: 62%; }
+.ab { grid-template-columns: 40px 30px 84px 58px 1fr 40px; }
+
+/* ---------- Character window (BAG tab) on the HUD: GDD §15.4 rects ---------- */
+#hud .creature-tip, #hud .tracker, #hud .feature { display: none; }   /* the bag window is open: the tracker hides under 400 px of free width */
+.win { position: absolute; left: 316px; top: 8px; width: 396px; height: 412px; padding: 0 !important; z-index: 4; }
+.win-tabs { position: absolute; left: 6px; right: 6px; top: 4px; height: 20px; display: flex; gap: 3px; align-items: stretch; }
+.tab { display: flex; align-items: center; padding: 0 8px; gap: 4px; }
+.tab .badge { font-weight: normal; padding: 0 3px; }
+.win-x { margin-left: auto; display: flex; align-items: center; padding: 0 6px; }
+.win-body { position: absolute; left: 10px; top: 30px; width: 376px; height: 372px; }
+.doll { position: absolute; left: 0; top: 0; width: 144px; height: 215px; }
+.eq { position: absolute; left: calc(var(--x) * 108px); top: calc(25px + var(--y) * 38px); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+.eq img, .bs img { width: 32px; height: 32px; }
+.eq[style*="--r"], .bs[style*="--r"] { box-shadow: inset 0 0 0 1px var(--r) !important; }
+.sil { opacity: .4; font-size: 6px !important; }
+.doll-hero { position: absolute; left: 40px; top: 87px; width: 64px; height: 64px; }
+.bag-head { position: absolute; left: 148px; top: 0; width: 228px; height: 20px; display: flex; align-items: center; gap: 10px; }
+.bag-head .btn.sm { margin-left: auto; height: 16px; padding: 0 6px; }
+.bag { position: absolute; left: 148px; top: 25px; width: 228px; display: grid; grid-template-columns: repeat(6, 36px); gap: 2px; }
+.bs { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+.bs .cnt { position: absolute; right: 2px; bottom: 0; }
+.bs .new { position: absolute; right: 3px; top: 3px; width: 4px; height: 4px; background: #f2c14e; }
+.bs.hov { outline: 1px solid; outline-offset: 1px; }
+.bag-cap { position: absolute; left: 0; top: 221px; width: 376px; height: 30px; }
+.bag-stats { position: absolute; left: 0; top: 257px; width: 376px; height: 60px; display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 4px; column-gap: 6px; align-content: start; padding-top: 6px; }
+.win-foot { position: absolute; left: 0; bottom: 4px; }
+.item-tip { left: 62px; top: 40px; width: 250px; z-index: 6; }
+.tt-sec { margin-top: 4px; }
+.rare { color: #4D8CF2 !important; }
+.better { color: #8bd66a; } .worse { color: #e2574f; }
+/* The bag window docks right, so the camera keeps the hero in the free rect (GDD §15.8 "Keep the hero visible beside windows"). */
+#hud .tiles img, #hud .ent, #hud .hover-bracket { margin-left: -192px; }
+.item-tip { top: 8px; }

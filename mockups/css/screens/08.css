@@ -1,0 +1,70 @@
+/* Screen 8 · World Map (§14): its own styles (prefix wm-). */
+.wm-scrim { position: absolute; background: var(--void); opacity: 0.85; pointer-events: auto; }
+.wm-win .win-title { display: flex; align-items: flex-start; gap: 4px; }
+.wm-win .win-title > .KeyCap { flex: none; }
+.wm-counter { margin-left: auto; margin-right: 15px; white-space: nowrap; }
+.wm-step > span { display: inline; }
+.wm-content { position: absolute; }
+
+/* the viewport and its drawing stack */
+.wm-vp { position: absolute; overflow: hidden; background: var(--void); }
+.wm-stack { position: absolute; }
+.wm-cv, .wm-cover, .wm-ring, .wm-selring, .wm-cursor, .wm-ping { position: absolute; image-rendering: pixelated; pointer-events: none; }
+.wm-vp-frame { position: absolute; pointer-events: none; box-shadow: inset 0 0 0 1px var(--border-lo), inset 0 0 0 2px var(--border); }
+.wm-labels { position: absolute; pointer-events: none; }
+.wm-label { position: absolute; white-space: nowrap; color: var(--title-text); }
+.wm-label.excl { color: var(--hunt); }
+.wm-labels.wm-dim-soft { opacity: 0.45; }
+.wm-marks { position: absolute; }
+
+/* markers: 12 x 12 icons */
+.wm-mk { position: absolute; width: 12px; height: 12px; pointer-events: auto; cursor: var(--cur-hand), pointer; }
+.wm-ic { position: relative; display: inline-block; vertical-align: top; flex: none; }
+.wm-ic > canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.wm-mk > .wm-ic, .wm-giver { position: absolute; left: 0; top: 0; width: 12px; height: 12px; }
+.wm-giver > .wm-ic { position: absolute; left: 0; top: 0; }
+.wm-giver > .wm-glyph { left: 6px; top: -7px; }
+.wm-giver.done > .wm-ic { opacity: 0.45; }
+.wm-dimmed { opacity: 0.5; }
+.wm-dot { position: absolute; right: -2px; top: -2px; width: 4px; height: 4px; background: var(--accent); box-shadow: 0 0 0 1px var(--border-lo); }
+.wm-turns { position: absolute; left: 13px; top: 1px; color: var(--warning) !important; white-space: nowrap; }
+.wm-mk.wm-dim > .wm-ic, .wm-mk.wm-dim > .wm-giver { opacity: 0.3; filter: grayscale(0.7); }
+.wm-cv.wm-dim { opacity: 0.35; }
+.wm-hint { position: absolute; white-space: nowrap; }
+
+/* the legend column */
+.wm-legend { position: absolute; display: flex; flex-direction: column; gap: 2px; }
+.wm-sec { flex: none; margin-top: 3px; }
+.wm-sec:first-child { margin-top: 0; }
+.wm-hunt-top { display: flex; gap: 6px; align-items: flex-start; margin-top: 1px; }
+.wm-well { width: 68px; height: 68px; padding: 1px; flex: none; display: flex; align-items: center; justify-content: center; }
+.wm-names { display: flex; flex-direction: column; min-width: 0; padding-top: 2px; }
+.wm-names > .HeadingLabel { line-height: 19px; }
+.wm-biome { margin-top: 3px; white-space: normal; }
+.wm-intel { display: flex; align-items: center; gap: 2px; height: 13px; margin-top: 2px; }
+.wm-intel .intel-pips { margin: 0 1px; }
+.wm-obj { white-space: normal; }
+.wm-obj > .ConditionChip { vertical-align: 1px; }
+.wm-next, .wm-src { white-space: normal; }
+.wm-row { position: relative; display: flex; align-items: center; gap: 4px; height: 17px; padding: 0 2px; cursor: var(--cur-hand), pointer; }
+.wm-row:hover, .wm-row.hover { background: var(--panel-hover); }
+.wm-row.off > .wm-ic, .wm-row.off > .wm-rname, .wm-row.off > .wm-rcount { opacity: 0.4; }
+.wm-check { display: inline-block; width: 11px; height: 11px; flex: none; }
+.wm-rname { flex: 1 1 auto; white-space: nowrap; overflow: hidden; }
+.wm-rcount { flex: none; text-align: right; }
+.wm-always { white-space: normal; margin-top: 1px; }
+.wm-zoom { flex: none; }
+.wm-foot { position: absolute; text-align: right; white-space: nowrap; overflow: hidden; }
+
+/* recall: destinations */
+.wm-dest.ListRowCompact { display: flex; align-items: center; gap: 6px; height: 26px; padding: 2px 4px; flex: none; }
+.wm-dest > .wm-ic, .wm-dest > .wm-giver { position: relative; }
+.wm-dest.wm-dim { opacity: 0.45; }
+.wm-dcol { display: flex; flex-direction: column; min-width: 0; }
+.wm-dname { line-height: 12px; white-space: nowrap; }
+.wm-dcol > .MicroLabel, .wm-dcol > .MicroInfoLabel, .wm-dcol > .MicroWarningLabel, .wm-dcol > .MicroDangerLabel { line-height: 10px; white-space: nowrap; }
+.wm-rsep { flex: none; margin: 2px 0; }
+.wm-scroll { display: flex; gap: 6px; align-items: center; flex: none; }
+.wm-rbtns { display: flex; flex-direction: column; gap: 6px; margin-top: auto; flex: none; }
+.wm-bkey { margin-left: 5px; vertical-align: 0; }
+.wm-scorch { position: absolute; left: -10px; top: 12px; color: var(--danger) !important; white-space: nowrap; opacity: 0.8; }
