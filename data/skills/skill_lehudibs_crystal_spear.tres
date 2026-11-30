@@ -42,5 +42,5 @@ school = "Earth"
 circle = 4
 id = &"skill.lehudibs_crystal_spear"
 display_name = "Lehudib's Crystal Spear"
-description = "A spear of crystal that punches through armour."
+description = "A spear of crystal that punches through armor."
 icon = ExtResource("8")

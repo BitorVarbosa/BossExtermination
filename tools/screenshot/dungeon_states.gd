@@ -728,7 +728,7 @@ func s_run_stats_tooltip(s: ShotSession) -> String:
 	return ""
 
 
-## Milestone 17 (UI_DESIGN 29.1, 29.6): the Stats tab with every row filled: the hero gets Armour, Evasion, Crit
+## Milestone 17 (UI_DESIGN 29.1, 29.6): the Stats tab with every row filled: the hero gets Armor, Evasion, Crit
 ## Chance, Crit Damage, Spell Power, Health Regen, Gold Find, a Poison resistance and a Holy weakness (as
 ## gear and races will give them), is Guarded, has two points to spend and plans one on Strength (Right on the first
 ## row).
@@ -739,7 +739,7 @@ func s_stats_tab_five(s: ShotSession) -> String:
 	var ctx := _context(s)
 	var hero := ctx.run.player
 	var game := ctx.run.game
-	for pair: Array in [[game.stat_armour, 3.0], [game.stat_evasion, 0.08], [game.stat_crit, 0.04],
+	for pair: Array in [[game.stat_armor, 3.0], [game.stat_evasion, 0.08], [game.stat_crit, 0.04],
 			[game.stat_crit_damage, 0.5], [game.stat_spell_power, 2.0], [game.stat_hp_regen, 2.0],
 			[game.stat_gold_find, 0.1]]:
 		hero.stats.stat(pair[0] as StatDef).add_modifier(StatModifier.new(float(pair[1])))

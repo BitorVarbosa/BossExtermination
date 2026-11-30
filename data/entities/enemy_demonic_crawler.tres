@@ -27,4 +27,4 @@ level_min = 17
 level_max = 21
 id = &"enemy.demonic_crawler"
 display_name = "Demonic Crawler"
-description = "A many-legged armoured demon."
+description = "A many-legged armored demon."

@@ -8,7 +8,7 @@
 script = ExtResource("2")
 kind_tag = &"enemy"
 portrait = ExtResource("1")
-lore = "Old armour falls to rust in its lair."
+lore = "Old armor falls to rust in its lair."
 family = &"spiders"
 tier = 4
 id = &"kind.entropy_weaver"

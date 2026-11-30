@@ -17,7 +17,7 @@ const TABLE := "properties.tsv"
 const AFFIXES := {"prefix": PropertyDef.Affix.PREFIX, "suffix": PropertyDef.Affix.SUFFIX}
 ## Words of the `rolls_on` column (the Market categories, SM2).
 const ROLLS_ON := {
-	"weapons": Enums.ItemCategory.WEAPON, "armour": Enums.ItemCategory.ARMOUR,
+	"weapons": Enums.ItemCategory.WEAPON, "armor": Enums.ItemCategory.ARMOR,
 	"jewellery": Enums.ItemCategory.JEWELLERY,
 }
 ## Words of the `min_rarity` column (empty = common).
@@ -60,7 +60,7 @@ static func property_of(ctx: TablesContext, row: Dictionary) -> PropertyDef:
 	for word: String in Reader.cell(row, "rolls_on").split(",", false):
 		var key := word.strip_edges()
 		if not ROLLS_ON.has(key):
-			ctx.errors.append("%s: rolls_on takes weapons, armour and jewellery, not '%s'" % [where, key])
+			ctx.errors.append("%s: rolls_on takes weapons, armor and jewellery, not '%s'" % [where, key])
 			continue
 		categories.append(int(ROLLS_ON[key]))
 	if categories.is_empty():

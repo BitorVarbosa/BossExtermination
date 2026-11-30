@@ -27,4 +27,4 @@ level_min = 12
 level_max = 16
 id = &"enemy.skeletal_warrior"
 display_name = "Skeletal Warrior"
-description = "An armoured skeleton with a heavy blade."
+description = "An armored skeleton with a heavy blade."

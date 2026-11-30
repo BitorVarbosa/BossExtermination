@@ -63,7 +63,7 @@ var maximum: float = 0.0
 ## Not part of the visual log's pins.
 var weapon_class: StringName = &""
 ## Addition (JU5): SHAKE, FLASH and DEATH: the victim's body family, which hit and death the replay plays
-## (VisualFacts.body_of: [code]&"flesh"[/code], [code]&"humanoid"[/code], [code]&"armour"[/code], [code]&"bone"[/code],
+## (VisualFacts.body_of: [code]&"flesh"[/code], [code]&"humanoid"[/code], [code]&"armor"[/code], [code]&"bone"[/code],
 ## [code]&"soft"[/code], [code]&"insect"[/code], [code]&"big"[/code]).
 var body: StringName = &""
 ## Addition (JU5): CAST and IMPACT: the skill's element; SHAKE: the hit's element (VisualFacts.element_key:

@@ -6,12 +6,12 @@ extends RefCounted
 ## scenario test (tests/test_levels_scenarios.gd). It reads the shipped content (DB.config) and
 ## changes no shared resource: every profile, record and run is new. No class_name: it lives with the sweep.
 ##
-## **On-level gear** (LV2's reference hero: Uncommon gear of its level's quality): the class's weapon and a full armour
+## **On-level gear** (LV2's reference hero: Uncommon gear of its level's quality): the class's weapon and a full armor
 ## set of its main attribute (Strength: plate, a helmet, a shield, gauntlets, greaves; Dexterity: leather or mail, a cap,
 ## gloves, boots, a cloak; Intellect: a robe, a wizard's hat), each of the wanted rarity at the level's quality, stepped
 ## down a quality at a time until the wearer's base attributes meet it (DD's CompanionKit.set_kit_quality rule), with its
 ## rarity's affixes rolled on the scenario's own stream and its smith level. Six worn pieces of a Strength set sum the
-## reference armour's Max Health (28 × (5 + L) ÷ 6 against 22 + 4.4 L).
+## reference armor's Max Health (28 × (5 + L) ÷ 6 against 22 + 4.4 L).
 
 ## The class bot (milestone 17 step 4): RunPlayBot with focus points, the hero's attack skills and mana potions.
 const SweepBot := preload("res://tools/content/sweep_bot.gd")
@@ -31,7 +31,7 @@ const CLASS_FOCUS := {
 	"cleric": [1, 0, 0, 1, 1],
 	"warlock": [0, 0, 3, 1, 0],
 }
-## The armour slots a full set fills, by the set's attribute (Enums.Scaling).
+## The armor slots a full set fills, by the set's attribute (Enums.Scaling).
 const SET_SLOTS := {
 	Enums.Scaling.STRENGTH: [Enums.SlotCategory.CHEST, Enums.SlotCategory.HEAD, Enums.SlotCategory.OFF_HAND,
 		Enums.SlotCategory.GLOVES, Enums.SlotCategory.BOOTS],
@@ -46,7 +46,7 @@ const POTION := "item.healthpotion"
 
 
 ## A gear spec (the scenarios' "Fine gear", "Mythic Epic +5"): [param quality] (-1: the wearer's level's), [param
-## rarity] (-1: the kit's own), [param plus] (the smith level), [param full_set] (a full armour set of the wearer's
+## rarity] (-1: the kit's own), [param plus] (the smith level), [param full_set] (a full armor set of the wearer's
 ## attribute), [param affixes] (roll the rarity's properties). A [param plus] of -1 is the on-level smith level: half
 ## the levels the wearer is past its gear's quality, at most the smith's highest (a level-39 wearer of Masterwork is
 ## +4): the smith bridging two qualities as the reference hero's gear of its own level assumes (LV2, LV19).
@@ -89,7 +89,7 @@ static func hero(class_key: String, level: int, spec: Dictionary = {}, seed_valu
 
 ## Dresses [param equipment] (save records {slot, item, ...}) of a wearer of [param level] with base
 ## [param attributes] by [param spec] ([method gear]): each worn gear piece takes the spec's rarity (a base of the
-## same type, slot, attribute and weight: [method base_like]), a full set adds the missing armour of the wearer's
+## same type, slot, attribute and weight: [method base_like]), a full set adds the missing armor of the wearer's
 ## weapon's attribute, every piece takes the spec's quality (or its level's) stepped down until wearable, its
 ## rarity's affixes rolled on [param rng] and the smith level. Changes the records in place.
 static func dress(equipment: Array, level: int, attributes: Dictionary, spec: Dictionary, rng: SeededRng) -> void:
@@ -115,7 +115,7 @@ static func dress(equipment: Array, level: int, attributes: Dictionary, spec: Di
 						and worn_def.equippable().requirement_attribute == main:
 					continue
 				equipment.erase(worn)
-			var piece := armour_for(category, main, maxi(0, rarity))
+			var piece := armor_for(category, main, maxi(0, rarity))
 			if piece != null:
 				equipment.append({"slot": slot, "item": String(piece.id)})
 				taken[slot] = true
@@ -168,9 +168,9 @@ static func base_like(def: ItemDef, rarity: int) -> ItemDef:
 	return best
 
 
-## The armour base of [param category] needing [param attribute] at [param rarity] with the most Max Health (a plain
+## The armor base of [param category] needing [param attribute] at [param rarity] with the most Max Health (a plain
 ## one first, then by id): the full set's pieces. Null when none exists (a Dexterity set's off hand).
-static func armour_for(category: int, attribute: int, rarity: int) -> ItemDef:
+static func armor_for(category: int, attribute: int, rarity: int) -> ItemDef:
 	var best: ItemDef = null
 	for other: ItemDef in _items():
 		var of := other.equippable()

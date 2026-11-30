@@ -34,7 +34,7 @@ const TIERS := 5
 
 ## Prefix or suffix.
 @export var affix: Affix = Affix.PREFIX
-## The Enums.ItemCategory values it rolls on (WEAPON, ARMOUR, JEWELLERY).
+## The Enums.ItemCategory values it rolls on (WEAPON, ARMOR, JEWELLERY).
 @export var categories: PackedInt32Array = PackedInt32Array()
 ## What it does.
 @export var effect: Effect = Effect.STAT

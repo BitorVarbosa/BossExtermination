@@ -7,7 +7,7 @@
 # daggers add Crit Chance 2..6 %, axes Crit Damage 10..30 % (side stats: the attack band counts Attack only).
 # Milestone 22 step 4 (DECISIONS LV16 to LV18): `weight` (a striking type's Attack factor: its Attack at each rarity is
 # GearRules' Basic number, the cells above only place the value), `requires` (the attribute a worn type needs),
-# `grades` (LV18's families; blowguns DEX B) and `health` (an armour type's Max Health basis, its former Uncommon number).
+# `grades` (LV18's families; blowguns DEX B) and `health` (an armor type's Max Health basis, its former Uncommon number).
 # Milestone 22 step 5 (DECISIONS LV22): launchers are weapons: their `weight` sets their Attack (bows medium, crossbows
 # heavy "with more Attack", slings light and the greatsling medium, blowguns light), which their shot adds; `spell`
 # (`yes`: a magic staff) makes a type's first Spell Power its quality's Attack (3 at Basic), not the rarity cell's.
@@ -43,29 +43,29 @@ hand_crossbow	Crossbow	main	weapon	launcher	skill.bolt_shot	dex	dex:1	dex:2	dex:
 sling	Sling	main	weapon	launcher	skill.sling_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		light	dex	dex:C; str:D	-
 greatsling	Sling	two	weapon	launcher	skill.sling_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		medium	dex	dex:C; str:D	-
 blowgun	Blowgun	main	weapon	launcher	skill.needle_shot	dex	dex:1	dex:2	dex:3	dex:4; str:1	dex:5; str:2		light	dex	dex:B	-
-# Armour (step 3 slice 2): body armour by weight (Max Health in the chest band; robes trade it for Intellect and Max
-# Mana), the other pieces in the armour band with Dexterity, Attack or Strength beside it; wizard hats by Intellect.
-# Milestone 17 step 2 (AT16): Armour by weight (robes 0, light 1/1/2/2/3, mail and dragon scales 2/2/3/3/4, heavy
+# Armor (step 3 slice 2): body armor by weight (Max Health in the chest band; robes trade it for Intellect and Max
+# Mana), the other pieces in the armor band with Dexterity, Attack or Strength beside it; wizard hats by Intellect.
+# Milestone 17 step 2 (AT16): Armor by weight (robes 0, light 1/1/2/2/3, mail and dragon scales 2/2/3/3/4, heavy
 # 3/3/4/4/5; bucklers, helmets and greaves 1, shields 1 then 2, tower shields 2), paid for in Max Health (the chest and
-# armour bands count a point as 2); Evasion 2..6 % instead of the Dexterity point on light armour, cloaks, boots and
-# bucklers, -3 % instead of -1 Dexterity on heavy armour and tower shields; robes and wizard hats add Spell Power,
+# armor bands count a point as 2); Evasion 2..6 % instead of the Dexterity point on light armor, cloaks, boots and
+# bucklers, -3 % instead of -1 Dexterity on heavy armor and tower shields; robes and wizard hats add Spell Power,
 # robes Mana Regen (side stats: the mind band counts Intellect only).
-robe	Robe	chest	armour	mind	-	-	maxhp:3; int:1; maxmana:3; manareg:0.5	maxhp:5; int:2; maxmana:5; spell:1; manareg:1	maxhp:8; int:3; maxmana:8; spell:2; manareg:1	maxhp:10; int:4; maxmana:10; spell:3; manareg:1.5	maxhp:14; int:5; maxmana:12; spell:4; manareg:2		-	int	-	5
-light_armour	Armour	chest	armour	chest	-	-	maxhp:3; armour:1; evasion:0.02	maxhp:8; armour:1; evasion:0.03	maxhp:12; armour:2; evasion:0.04	maxhp:18; armour:2; evasion:0.05	maxhp:22; armour:3; evasion:0.06		-	dex	-	8
-mail	Armour	chest	armour	chest	-	-	maxhp:2; armour:2	maxhp:8; armour:2	maxhp:13; armour:3	maxhp:19; armour:3	maxhp:23; armour:4		-	dex	-	8
-heavy_armour	Armour	chest	armour	chest	-	-	maxhp:2; armour:3; evasion:-0.03	maxhp:8; armour:3; evasion:-0.03	maxhp:14; armour:4; evasion:-0.03	maxhp:20; armour:4; evasion:-0.03	maxhp:24; armour:5; evasion:-0.03		-	str	-	8
-dragon_armour	Armour	chest	armour	chest	-	-	maxhp:1; armour:2	maxhp:6; armour:2	maxhp:10; armour:3	maxhp:16; armour:3	maxhp:20; armour:4		-	dex	-	6
-cap	Hat	head	armour	armour	-	-	maxhp:2; dex:1	maxhp:4; dex:1	maxhp:6; dex:2	maxhp:8; dex:2	maxhp:12; dex:3		-	dex	-	4
-wizard_hat	Hat	head	armour	mind	-	-	int:1; maxmana:2	int:2; maxmana:3; spell:1	int:3; maxmana:5; spell:2	int:4; maxmana:6; spell:2	int:5; maxmana:8; spell:3		-	int	-	-
-helmet	Helmet	head	armour	armour	-	-	maxhp:2; armour:1	maxhp:4; armour:1	maxhp:6; armour:1	maxhp:8; armour:1	maxhp:12; armour:1		-	str	-	4
-buckler	Shield	off	armour	armour	-	-	armour:1; evasion:0.02	maxhp:2; armour:1; evasion:0.03	maxhp:4; armour:1; evasion:0.04	maxhp:6; armour:1; evasion:0.05	maxhp:10; armour:1; evasion:0.06		-	str	-	2
-shield	Shield	off	armour	armour	-	-	maxhp:2; armour:1	maxhp:4; attack:1; armour:1	maxhp:6; attack:1; armour:1	maxhp:6; attack:2; armour:2	maxhp:10; attack:3; armour:2		-	str	-	4
-tower_shield	Shield	off	armour	armour	-	-	maxhp:1; armour:2; evasion:-0.03	maxhp:4; armour:2; evasion:-0.03	maxhp:6; attack:1; armour:2; evasion:-0.03	maxhp:8; attack:1; armour:2; evasion:-0.03	maxhp:12; attack:2; armour:2; evasion:-0.03		-	str	-	4
-cloak	Cloak	cape	armour	armour	-	-	maxhp:2; evasion:0.02	maxhp:4; evasion:0.03	maxhp:6; evasion:0.04	maxhp:8; evasion:0.05	maxhp:12; evasion:0.06		-	dex	-	4
-gloves	Gloves	gloves	armour	armour	-	-	maxhp:2; dex:1	maxhp:4; dex:1	maxhp:6; dex:2	maxhp:8; dex:2	maxhp:12; dex:3		-	dex	-	4
-gauntlets	Gauntlets	gloves	armour	armour	-	-	maxhp:2; attack:1	maxhp:4; attack:1	maxhp:6; attack:2	maxhp:8; attack:2	maxhp:12; attack:3		-	str	-	4
-boots	Boots	boots	armour	armour	-	-	maxhp:2; evasion:0.02	maxhp:4; evasion:0.03	maxhp:6; evasion:0.04	maxhp:8; evasion:0.05	maxhp:12; evasion:0.06		-	dex	-	4
-greaves	Boots	boots	armour	armour	-	-	maxhp:2; armour:1	maxhp:4; armour:1	maxhp:6; str:1; armour:1	maxhp:8; str:1; armour:1	maxhp:12; str:2; armour:1		-	str	-	4
+robe	Robe	chest	armor	mind	-	-	maxhp:3; int:1; maxmana:3; manareg:0.5	maxhp:5; int:2; maxmana:5; spell:1; manareg:1	maxhp:8; int:3; maxmana:8; spell:2; manareg:1	maxhp:10; int:4; maxmana:10; spell:3; manareg:1.5	maxhp:14; int:5; maxmana:12; spell:4; manareg:2		-	int	-	5
+light_armor	Armor	chest	armor	chest	-	-	maxhp:3; armor:1; evasion:0.02	maxhp:8; armor:1; evasion:0.03	maxhp:12; armor:2; evasion:0.04	maxhp:18; armor:2; evasion:0.05	maxhp:22; armor:3; evasion:0.06		-	dex	-	8
+mail	Armor	chest	armor	chest	-	-	maxhp:2; armor:2	maxhp:8; armor:2	maxhp:13; armor:3	maxhp:19; armor:3	maxhp:23; armor:4		-	dex	-	8
+heavy_armor	Armor	chest	armor	chest	-	-	maxhp:2; armor:3; evasion:-0.03	maxhp:8; armor:3; evasion:-0.03	maxhp:14; armor:4; evasion:-0.03	maxhp:20; armor:4; evasion:-0.03	maxhp:24; armor:5; evasion:-0.03		-	str	-	8
+dragon_armor	Armor	chest	armor	chest	-	-	maxhp:1; armor:2	maxhp:6; armor:2	maxhp:10; armor:3	maxhp:16; armor:3	maxhp:20; armor:4		-	dex	-	6
+cap	Hat	head	armor	armor	-	-	maxhp:2; dex:1	maxhp:4; dex:1	maxhp:6; dex:2	maxhp:8; dex:2	maxhp:12; dex:3		-	dex	-	4
+wizard_hat	Hat	head	armor	mind	-	-	int:1; maxmana:2	int:2; maxmana:3; spell:1	int:3; maxmana:5; spell:2	int:4; maxmana:6; spell:2	int:5; maxmana:8; spell:3		-	int	-	-
+helmet	Helmet	head	armor	armor	-	-	maxhp:2; armor:1	maxhp:4; armor:1	maxhp:6; armor:1	maxhp:8; armor:1	maxhp:12; armor:1		-	str	-	4
+buckler	Shield	off	armor	armor	-	-	armor:1; evasion:0.02	maxhp:2; armor:1; evasion:0.03	maxhp:4; armor:1; evasion:0.04	maxhp:6; armor:1; evasion:0.05	maxhp:10; armor:1; evasion:0.06		-	str	-	2
+shield	Shield	off	armor	armor	-	-	maxhp:2; armor:1	maxhp:4; attack:1; armor:1	maxhp:6; attack:1; armor:1	maxhp:6; attack:2; armor:2	maxhp:10; attack:3; armor:2		-	str	-	4
+tower_shield	Shield	off	armor	armor	-	-	maxhp:1; armor:2; evasion:-0.03	maxhp:4; armor:2; evasion:-0.03	maxhp:6; attack:1; armor:2; evasion:-0.03	maxhp:8; attack:1; armor:2; evasion:-0.03	maxhp:12; attack:2; armor:2; evasion:-0.03		-	str	-	4
+cloak	Cloak	cape	armor	armor	-	-	maxhp:2; evasion:0.02	maxhp:4; evasion:0.03	maxhp:6; evasion:0.04	maxhp:8; evasion:0.05	maxhp:12; evasion:0.06		-	dex	-	4
+gloves	Gloves	gloves	armor	armor	-	-	maxhp:2; dex:1	maxhp:4; dex:1	maxhp:6; dex:2	maxhp:8; dex:2	maxhp:12; dex:3		-	dex	-	4
+gauntlets	Gauntlets	gloves	armor	armor	-	-	maxhp:2; attack:1	maxhp:4; attack:1	maxhp:6; attack:2	maxhp:8; attack:2	maxhp:12; attack:3		-	str	-	4
+boots	Boots	boots	armor	armor	-	-	maxhp:2; evasion:0.02	maxhp:4; evasion:0.03	maxhp:6; evasion:0.04	maxhp:8; evasion:0.05	maxhp:12; evasion:0.06		-	dex	-	4
+greaves	Boots	boots	armor	armor	-	-	maxhp:2; armor:1	maxhp:4; armor:1	maxhp:6; str:1; armor:1	maxhp:8; str:1; armor:1	maxhp:12; str:2; armor:1		-	str	-	4
 # Jewellery (step 3 slice 3): one stat from Common, a second from Rare (CU56); warding, shielding and mending jewels
 # grant a little Max Health and carry their passive or stat (items.tsv), so they have no band. Milestone 17 step 2
 # (AT16): the jewels of Vitality grant Vitality (the vitality band) instead of Max Health.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exports the Windows builds of Boss Extermination (the two presets of export_presets.cfg) through godot_locked.sh, checks
-# what went into each PCK and, on request, runs each exported build: the DD_SMOKE=1 self-check
+# what went into each PCK and, on request, runs each exported build: the BE_SMOKE=1 self-check
 # (scripts/game/smoke_check.gd) and a normal launch closed after a few seconds. Run it from Git Bash, piped through cat.
 # Details, sizes and timings: docs/status/integration_build.md.
 #
@@ -11,10 +11,10 @@
 #                 (builds/ is gitignored except builds/.gdignore, which is created when missing).
 #   --only ARCH   only this architecture (x86_64 or arm64).
 #   --no-export   skip the export: check the builds already there (with --smoke / --launch).
-#   --smoke       run each build with DD_SMOKE=1 DD_AUTOMATED=1, windowed off-screen at 1920x1080, with APPDATA in a
+#   --smoke       run each build with BE_SMOKE=1 BE_AUTOMATED=1, windowed off-screen at 1920x1080, with APPDATA in a
 #                 fresh temporary folder (the real save is never touched): it must print "SMOKE OK", exit 0 and log no
 #                 engine error.
-#   --launch      launch each build normally (no DD_SMOKE, same APPDATA isolation) for LAUNCH_SECONDS, then close
+#   --launch      launch each build normally (no BE_SMOKE, same APPDATA isolation) for LAUNCH_SECONDS, then close
 #                 its window (WM_CLOSE, as the X button does): it must still run, quit by itself with exit code 0 and
 #                 log no engine error. The window opens maximised (project setting), so it shows on the screen.
 #   --shots DIR   captures go to DIR (an existing folder outside the project): smoke_<arch>.png (the smoke check's
@@ -283,7 +283,7 @@ if [ "$DO_EXPORT" -eq 1 ]; then
     log="$LOG_DIR/export_$arch.log"
     started=$(date +%s)
     if [ -n "$EXPORT_APPDATA" ]; then
-      DD_APPDATA="$EXPORT_APPDATA" bash "$WRAPPER" --timeout "$EXPORT_TIMEOUT" --headless --path "$(to_mixed "$PROJECT")" \
+      BE_APPDATA="$EXPORT_APPDATA" bash "$WRAPPER" --timeout "$EXPORT_TIMEOUT" --headless --path "$(to_mixed "$PROJECT")" \
           --export-release "$preset" "$(to_mixed "$out")" > "$log" 2>&1
     else
       bash "$WRAPPER" --timeout "$EXPORT_TIMEOUT" --headless --path "$(to_mixed "$PROJECT")" \
@@ -335,7 +335,7 @@ for target in "${TARGETS[@]}"; do
     shot=""
     [ -n "$SHOTS" ] && shot="$(to_windows "$SHOTS/smoke_$arch.png")" && rm -f "$SHOTS/smoke_$arch.png"
     started=$(date +%s)
-    APPDATA="$(to_windows "$appdata")" DD_SMOKE=1 DD_AUTOMATED=1 DD_SMOKE_SHOT="$shot" timeout "$SMOKE_TIMEOUT" \
+    APPDATA="$(to_windows "$appdata")" BE_SMOKE=1 BE_AUTOMATED=1 BE_SMOKE_SHOT="$shot" timeout "$SMOKE_TIMEOUT" \
         "$exe" --resolution 1920x1080 --position -10000,-10000 > "$log" 2>&1
     code=$?
     seconds=$(( $(date +%s) - started ))

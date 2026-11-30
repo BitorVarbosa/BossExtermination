@@ -73,7 +73,7 @@ func test_the_run_feeds_the_tracker() -> void:
 	assert_true(fx.submit(MoveAction.new(Vector2i(1, 2))).accepted)
 	assert_true(run.tracker.items_found.has(DB.item(&"it.ringhp").display_name), "chest loot is found once taken")
 	var hits_before := run.tracker.recent_hits.size()
-	# 3, so 2.85 after the kit vest's Armour 1 (5 % a point since milestone 17 step 4; DECISIONS AT8, AT16).
+	# 3, so 2.85 after the kit vest's Armor 1 (5 % a point since milestone 17 step 4; DECISIONS AT8, AT16).
 	run.damage.apply(DamageRequest.make(0, run.player.id, 3.0, DB.config.element_physical))
 	assert_eq(run.tracker.recent_hits.size(), hits_before + 1, "DamageService reports the hero's hits")
 	assert_true(run.tracker.damage_taken >= 2.0)

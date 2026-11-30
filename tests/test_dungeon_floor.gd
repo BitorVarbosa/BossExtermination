@@ -60,11 +60,14 @@ const TWO_ROOMS_RECTS: Array[Rect2i] = [Rect2i(1, 1, 4, 4), Rect2i(7, 3, 2, 3)]
 # Re-pinned 2026-11-30 for BE phase A2: DD's stash chest no longer stands beside floor 0's spawn, so the three floor 0
 # prints lose it (and every later entity id shifts by one); the floor 1 prints, the terrain and every other spawn are
 # unchanged (no golden floor held a champion room's door).
+# Re-pinned 2026-11-30 for BE phase A4 (GDD §18.4): Armour became Armor, and floor 20261022:1 holds an item whose id
+# carries the word (the print lists every spawn's loot ids). With "armor" spelt "armour" again its print hashes to the
+# old pin, 038fbf048fb4eb7d7d1928c9b973f1af; nothing else moved.
 const GOLDEN_FLOORS: Dictionary = {
 	"12345:0": "42f8cf759e9fb9d7196f574493ae25ac",
 	"12345:1": "d11fd97975fd0fb6173ddc99fcecbb4b",
 	"20261022:0": "bb80ba22fe5cbe2306b178740c971755",
-	"20261022:1": "038fbf048fb4eb7d7d1928c9b973f1af",
+	"20261022:1": "9a077b1f435da27ddd29ab076e7c855e",
 	"4242:0": "1b13dd45799dc9b91ae652d778e08054",
 }
 

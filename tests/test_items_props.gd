@@ -62,7 +62,7 @@ func test_only_gear_rolls_and_jewellery_is_not_upgraded() -> void:
 	assert_false(SmithRules.is_gear(_item(&"it.heal")), "supplies")
 	assert_false(SmithRules.is_gear(_item(&"it.gem")), "valuables")
 	assert_false(SmithRules.is_gear(_item(&"item.gold")))
-	assert_true(SmithRules.upgradable(_item(&"it.shield")), "shields are armour")
+	assert_true(SmithRules.upgradable(_item(&"it.shield")), "shields are armor")
 	assert_false(SmithRules.upgradable(_item(&"it.ringstr")))
 	var rng := SeededRng.new(99)
 	var before := SeededRng.new(99).next_u32()

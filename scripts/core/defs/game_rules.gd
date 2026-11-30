@@ -16,11 +16,11 @@ extends Resource
 @export var int_pct: float = 0.04
 ## Crit chance added per Dexterity point (0.01 = +1 %, AT10).
 @export var dex_crit_pct: float = 0.01
-## Addition (DECISIONS AT8, as tuned by milestone 17 step 4): the share of a physical hit each Armour point takes
-## (0.05 = 5 %), up to [member armour_cap].
-@export var armour_pct: float = 0.05
-## Addition (AT8, step 4): the largest share of a physical hit Armour takes (0.5 = half).
-@export var armour_cap: float = 0.5
+## Addition (DECISIONS AT8, as tuned by milestone 17 step 4): the share of a physical hit each Armor point takes
+## (0.05 = 5 %), up to [member armor_cap].
+@export var armor_pct: float = 0.05
+## Addition (AT8, step 4): the largest share of a physical hit Armor takes (0.5 = half).
+@export var armor_cap: float = 0.5
 ## Addition (AT6; replaces int_heal_pct): heal bonus per Willpower point of every healing skill, the hero's Heal
 ## included (0.04 = +4 %); item uses (potions, food) do not scale.
 @export var wil_heal_pct: float = 0.04

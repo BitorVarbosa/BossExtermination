@@ -42,5 +42,5 @@ category = 1
 facets = Array[ExtResource("2")]([SubResource("Resource_3")])
 id = &"it.fine_dagger"
 display_name = "Fine Dagger"
-description = "A balanced dagger that seems to find the gaps in armour by itself."
+description = "A balanced dagger that seems to find the gaps in armor by itself."
 icon = ExtResource("9")

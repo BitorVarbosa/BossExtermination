@@ -28,7 +28,7 @@ const SLOT_HINTS := {
 	Enums.EquipSlot.RIGHT_HAND: "Accepts one-handed weapons and staves.",
 	Enums.EquipSlot.LEFT_HAND: "Accepts shields and staves.",
 	Enums.EquipSlot.HEAD: "Accepts helmets and hats.",
-	Enums.EquipSlot.CHEST: "Accepts body armour and robes.",
+	Enums.EquipSlot.CHEST: "Accepts body armor and robes.",
 	Enums.EquipSlot.CAPE: "Accepts cloaks.",
 	Enums.EquipSlot.NECKLACE: "Accepts amulets.",
 	Enums.EquipSlot.LEFT_RING: "Accepts rings.",
@@ -60,7 +60,7 @@ static func type_word(def: ItemDef) -> String:
 			Enums.SlotCategory.HEAD:
 				return "Helmet"
 			Enums.SlotCategory.CHEST:
-				return "Armour"
+				return "Armor"
 			Enums.SlotCategory.CAPE:
 				return "Cloak"
 			Enums.SlotCategory.NECKLACE:

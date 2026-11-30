@@ -17,7 +17,7 @@ skill.freeze	Freeze	Ice	minor	1	-	-	res://assets/icons/skills/skill_freeze.png	-
 skill.freezing_cloud	Freezing Cloud	Ice	standard	2	-	-	res://assets/icons/skills/skill_freezing_cloud.png	-	effect/cloud_cold_1.png	cell	6	yes	blast:1	6	2	0.05	-	-	-	dmg:9:cold	A cloud of freezing vapour.
 skill.ozocubus_refrigeration	Ozocubu's Refrigeration	Ice	major	3	-	-	res://assets/icons/skills/skill_ozocubus_refrigeration.png	-	effect/cloud_cold_2.png	self	0	no	blast:3	8	4	0.05	-	-	-	dmg:11:cold	Draws the heat out of everything around you.
 skill.ice_storm	Ice Storm	Ice	grand	4	-	-	res://assets/icons/skills/skill_ice_storm.png	-	effect/cloud_blue_smoke.png	cell	6	yes	blast:2	11	5	0.05	-	-	-	dmg:16:cold; cond:cond.frozen:1	A howling storm of hail and ice.
-skill.ozocubus_armour	Ozocubu's Armour	Ice	-	2	-	-	res://assets/icons/skills/skill_ozocubus_armour.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.ozocubus_armour:6:self	Wraps you in a mail of thick ice.
+skill.ozocubus_armor	Ozocubu's Armor	Ice	-	2	-	-	res://assets/icons/skills/skill_ozocubus_armor.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.ozocubus_armor:6:self	Wraps you in a mail of thick ice.
 skill.ensorcelled_hibernation	Ensorcelled Hibernation	Ice	-	2	-	-	res://assets/icons/skills/skill_ensorcelled_hibernation.png	-	-	entity	5	yes	-	5	3	0	-	-	-	cond:cond.asleep:3	Sends a foe into a cold, enchanted sleep.
 skill.freezing_aura	Freezing Aura	Ice	-	2	-	-	res://assets/icons/skills/skill_freezing_aura.png	-	-	self	0	no	-	5	6	0	-	-	-	cond:cond.frost_brand:5:self	Rimes your weapon with killing frost.
 skill.metabolic_englaciation	Metabolic Englaciation	Ice	standard	2	-	-	res://assets/icons/skills/skill_metabolic_englaciation.png	-	effect/cloud_rain_2.png	self	0	no	blast:2	6	2	0	-	-	-	dmg:7:cold:crit=no; cond:cond.slowed:3	A chill that slows the blood of everything near.
@@ -33,7 +33,7 @@ skill.insulation	Insulation	Air	-	1	-	-	res://assets/icons/skills/skill_insulati
 skill.sandblast	Sandblast	Earth	minor	1	-	-	res://assets/icons/skills/skill_sandblast.png	-	effect/sandblast_0.png	entity	2	yes	cone:2	3	0	0.05	-	-	-	dmg:6:slashing	A blast of stinging grit.
 skill.stone_arrow	Stone Arrow	Earth	standard	2	-	-	res://assets/icons/skills/skill_stone_arrow.png	effect/stone_0_new.png	-	entity	6	yes	-	5	1	0.05	-	-	-	proj; dmg:9:slashing	A sharp shard of stone.
 skill.iron_shot	Iron Shot	Earth	major	3	-	-	res://assets/icons/skills/skill_iron_shot.png	effect/sling_bullet_0_new.png	-	entity	6	yes	-	8	3	0.05	-	-	-	proj; dmg:13:slashing	A slug of iron hurled hard enough to crack bone.
-skill.lehudibs_crystal_spear	Lehudib's Crystal Spear	Earth	grand	4	-	-	res://assets/icons/skills/skill_lehudibs_crystal_spear.png	effect/javelin_1.png	-	entity	6	yes	-	11	4	0.1	-	-	-	proj; dmg:16:slashing	A spear of crystal that punches through armour.
+skill.lehudibs_crystal_spear	Lehudib's Crystal Spear	Earth	grand	4	-	-	res://assets/icons/skills/skill_lehudibs_crystal_spear.png	effect/javelin_1.png	-	entity	6	yes	-	11	4	0.1	-	-	-	proj; dmg:16:slashing	A spear of crystal that punches through armor.
 skill.shatter	Shatter	Earth	major	3	-	-	res://assets/icons/skills/skill_shatter.png	-	effect/cloud_calc_dust_0.png	self	0	no	blast:2	8	4	0.05	-	-	-	dmg:13:slashing	The ground and everything near you shakes apart.
 skill.petrify	Petrify	Earth	-	3	-	-	res://assets/icons/skills/skill_petrify.png	-	effect/cloud_calc_dust_1.png	entity	5	yes	-	7	3	0	-	-	-	cond:cond.petrified:2	Turns a foe to stone for a while.
 skill.statue_form	Statue Form	Earth	-	3	-	-	res://assets/icons/skills/skill_statue_form.png	-	-	self	0	no	-	7	6	0	-	-	-	cond:cond.statue_form:6:self	Your body becomes living stone.
@@ -207,10 +207,10 @@ skill.e.shadow_dart	Shadow Dart	-	-	-	-	-	gui/spells/necromancy/haunt_old.png	ef
 skill.e.throw_axe	Throwing Axe	-	-	-	-	-	gui/spells/translocation/portal_projectile_old.png	effect/tomahawk_2.png	-	entity	5	yes	-	0	1	0.05	-	-	-	proj; dmg:6:slashing	A hand axe sent spinning end over end.
 skill.e.arrow	Arrow	-	-	-	-	-	gui/spells/translocation/portal_projectile_new.png	effect/magic_dart_2.png	-	entity	6	yes	-	0	1	0.1	-	-	-	proj; dmg:5:slashing	A feathered arrow loosed from a short bow.
 skill.e.throw_spear	Throw Spear	-	-	-	-	-	gui/spells/translocation/apportation_new.png	-	effect/sandblast_1.png	entity	5	yes	-	0	2	0.05	-	-	-	dmg:7:slashing	A barbed spear hurled hard.
-skill.e.acid_splash	Acid Splash	-	-	-	-	-	gui/spells/transmutation/polymorph_other.png	-	effect/cloud_acid_0.png	entity	4	yes	-	0	2	0.05	-	-	-	dmg:5:poison; cond:cond.corroded:1	A splash of acid that eats armour.
+skill.e.acid_splash	Acid Splash	-	-	-	-	-	gui/spells/transmutation/polymorph_other.png	-	effect/cloud_acid_0.png	entity	4	yes	-	0	2	0.05	-	-	-	dmg:5:poison; cond:cond.corroded:1	A splash of acid that eats armor.
 skill.e.enfeeble	Enfeeble	-	-	-	-	-	gui/spells/necromancy/dispel_undead_old.png	-	effect/cloud_gloom_new.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.weakened:2	A curse that turns muscles to water.
 skill.e.slow	Slow	-	-	-	-	-	gui/spells/enchantment/mass_confusion_old.png	-	effect/cloud_magic_trail_1.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.slowed:3	A heaviness settles on every limb.
-skill.e.corrode	Corrode	-	-	-	-	-	gui/spells/transmutation/hydra_form.png	-	effect/cloud_acid_1.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.corroded:2	A hiss of rot that eats weapons and armour.
+skill.e.corrode	Corrode	-	-	-	-	-	gui/spells/transmutation/hydra_form.png	-	effect/cloud_acid_1.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.corroded:2	A hiss of rot that eats weapons and armor.
 skill.e.expose	Expose	-	-	-	-	-	gui/spells/enchantment/cause_fear_new.png	-	effect/eye_filled_portal.png	entity	5	yes	-	0	3	0	-	-	-	cond:cond.vulnerable:3	An evil eye that finds every weak spot.
 skill.e.fire_bolt	Fire Bolt	-	-	-	-	-	gui/spells/fire/bolt_of_magma_old.png	effect/searing_ray_3.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:8:fire	A roaring bolt of flame.
 skill.e.cold_bolt	Cold Bolt	-	-	-	-	-	gui/spells/ice/freezing_cloud_old.png	effect/magic_bolt_7.png	-	entity	6	yes	-	0	2	0.05	-	-	-	proj; dmg:8:cold	A bolt of bitter cold.

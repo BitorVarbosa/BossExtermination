@@ -5,8 +5,8 @@ extends ItemFacet
 ## per equipped item and revoked exactly (items spec §2.10, §3.9; fixing README F17). Equipment reads the grants from
 ## here; the category's slots are [method slots_for].
 
-## Addition (UI_DESIGN 29.3): the stats of milestone 17 whose item line names the stat first ("Armour +2").
-const NAME_FIRST_STATS: Array[StringName] = [&"stat.wil", &"stat.vit", &"stat.spell_power", &"stat.armour",
+## Addition (UI_DESIGN 29.3): the stats of milestone 17 whose item line names the stat first ("Armor +2").
+const NAME_FIRST_STATS: Array[StringName] = [&"stat.wil", &"stat.vit", &"stat.spell_power", &"stat.armor",
 	&"stat.evasion", &"stat.crit", &"stat.crit_damage", &"stat.mana_regen", &"stat.hp_regen",
 	&"stat.gold_find"]
 ## Addition (UI_DESIGN 29.3): the stats whose values are fractions shown as percents ("Evasion +3%").
@@ -15,7 +15,7 @@ const PERCENT_STATS: Array[StringName] = [&"stat.evasion", &"stat.crit", &"stat.
 const REGEN_STATS: Array[StringName] = [&"stat.mana_regen", &"stat.hp_regen"]
 ## Addition (UI_DESIGN 29.3): the order of an item's stat lines, after which any other stat follows in grant order.
 const LINE_ORDER: Array[StringName] = [&"stat.attack", &"stat.str", &"stat.dex", &"stat.int", &"stat.wil",
-	&"stat.vit", &"stat.maxhp", &"stat.maxmana", &"stat.spell_power", &"stat.armour", &"stat.evasion", &"stat.crit",
+	&"stat.vit", &"stat.maxhp", &"stat.maxmana", &"stat.spell_power", &"stat.armor", &"stat.evasion", &"stat.crit",
 	&"stat.crit_damage", &"stat.mana_regen", &"stat.hp_regen", &"stat.gold_find"]
 
 ## Slot category: decides the legal equipment slots (G23).
@@ -43,12 +43,12 @@ const LINE_ORDER: Array[StringName] = [&"stat.attack", &"stat.str", &"stat.dex",
 ## Addition (LV16; GearRules.Weight): a striking weapon's weight class (light, medium, heavy: its Attack's factor);
 ## NONE for anything else. Its first Attack grant is the quality's (ItemQuality.attack_for).
 @export var weight_class: int = 0
-## Addition (LV16, LV19): an armour piece's Max Health at Basic and Common (its type's), the basis its first Max Health
+## Addition (LV16, LV19): an armor piece's Max Health at Basic and Common (its type's), the basis its first Max Health
 ## grant grows from (ItemQuality.health_for); 0 for anything else.
 @export var health_basis: float = 0.0
 ## Addition (milestone 22 step 5, DECISIONS LV22; ARCHITECTURE §41.3): true for a magic staff: its first Spell Power
 ## grant is its quality's Attack (ItemQuality.attack_for at a medium weight and its rarity: 3 at Basic, 42 at Exalted),
-## as a weapon's Attack is. Robes', hats' and jewellery's Spell Power stay their base's (side stats, as armour's Attack).
+## as a weapon's Attack is. Robes', hats' and jewellery's Spell Power stay their base's (side stats, as armor's Attack).
 @export var spell_power_main: bool = false
 
 
@@ -179,12 +179,12 @@ static func category_rule(slot_category: int) -> String:
 
 ## Addition: one stat grant as tooltip text (UI_DESIGN 5.5): flat "+4 Attack" / "-1 Dexterity", additive percent
 ## "+20% Strength", multiplicative "×1.2 Strength" (the factor 1 + value); amended by UI_DESIGN 29.3: milestone 17's
-## stats name the stat first ("Armour +2", "Evasion -3%", "Mana Regen +1/10 turns").
+## stats name the stat first ("Armor +2", "Evasion -3%", "Mana Regen +1/10 turns").
 static func stat_grant_text(grant: StatGrant) -> String:
 	if grant == null or grant.stat == null:
 		return ""
 	var stat_name := _name_of(grant.stat)
-	# UI_DESIGN 29.3: milestone 17's stats name the stat first ("Armour +2", "Evasion +3%", "Mana Regen +1/10 turns").
+	# UI_DESIGN 29.3: milestone 17's stats name the stat first ("Armor +2", "Evasion +3%", "Mana Regen +1/10 turns").
 	if NAME_FIRST_STATS.has(grant.stat.id):
 		match grant.mod_type:
 			Enums.StatModType.PERCENT_ADD:

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Boss Extermination"
-config/description="A turn-based grid roguelike: a new seeded dungeon every day, plus random dungeons."
+config/description="A turn-based grid roguelike boss hunt: grow a hero on one seeded island and kill a world-ending boss before its corruption swallows the world."
 config/version="0.1.0"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/use_custom_user_dir=true

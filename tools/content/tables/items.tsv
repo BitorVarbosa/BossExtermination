@@ -5,7 +5,7 @@ id	name	type	rarity	make	icon	doll	stats	passives	value	description	skill	mana
 # Step 3 slice 1, weapons. Short blades.
 it.knife	Knife	dagger	common	-	item/weapon/knife.png	player/hand_right/knife.png	-	-	-	A plain working knife, sharp enough to settle an argument.
 it.steel_dagger	Steel Dagger	dagger	uncommon	-	item/weapon/dagger_3.png	player/hand_right/dagger_slant_new.png	-	-	-	A slim steel dagger with a needle point.
-it.fine_dagger	Fine Dagger	dagger	rare	-	item/weapon/dagger_6.png	player/hand_right/dagger_slant_2.png	-	-	-	A balanced dagger that seems to find the gaps in armour by itself.
+it.fine_dagger	Fine Dagger	dagger	rare	-	item/weapon/dagger_6.png	player/hand_right/dagger_slant_2.png	-	-	-	A balanced dagger that seems to find the gaps in armor by itself.
 it.masterwork_dagger	Masterwork Dagger	dagger	epic	-	item/weapon/dagger_7.png	player/hand_right/dagger_slant_old.png	-	-	-	A master's dagger, light as a feather and twice as quick.
 it.orcish_dagger	Orcish Dagger	dagger	common	orcish	item/weapon/orcish_dagger.png	player/hand_right/dagger_old.png	-	-	-	A crude, heavy blade hammered out in an orc forge.
 it.elven_dagger	Elven Dagger	dagger	uncommon	elven	item/weapon/elven_dagger.png	player/hand_right/enchantress_dagger.png	-	-	-	A leaf-shaped dagger of pale elven steel.
@@ -142,7 +142,7 @@ it.great_flail	Great Flail	great_flail	rare	-	item/weapon/great_flail_1.png	play
 it.masterwork_great_flail	Masterwork Great Flail	great_flail	epic	-	item/weapon/great_flail_2.png	player/hand_right/flail_great_2.png	-	-	-	A master's great flail, its head as big as a man's chest.
 it.hammer	Hammer	hammer	common	-	item/weapon/hammer_1_new.png	player/hand_right/hammer_new.png	-	-	-	A one-handed war hammer with a square face.
 it.steel_hammer	Steel Hammer	hammer	uncommon	-	item/weapon/hammer_2_new.png	player/hand_right/hammer_2_new.png	-	-	-	A steel hammer with a spike on its back.
-it.fine_hammer	Fine Hammer	hammer	rare	-	item/weapon/hammer_3.png	player/hand_right/hammer_old.png	-	-	-	A fine hammer that rings like a bell on armour.
+it.fine_hammer	Fine Hammer	hammer	rare	-	item/weapon/hammer_3.png	player/hand_right/hammer_old.png	-	-	-	A fine hammer that rings like a bell on armor.
 it.war_hammer	War Hammer	great_hammer	uncommon	-	item/weapon/war_hammer.png	player/hand_right/hammer_3.png	-	-	-	A maul with a head of solid iron, swung with both hands.
 it.lucern_hammer	Lucern Hammer	great_hammer	rare	-	item/weapon/lucern_hammer.png	player/hand_right/hook.png	-	-	-	A long pole topped with a hammer, a spike and a hook.
 it.giant_club	Giant Club	great_club	common	-	item/weapon/giant_club_new.png	player/hand_right/giant_club.png	-	-	-	A tree trunk with the branches knocked off.
@@ -212,7 +212,7 @@ it.greatsling	Greatsling	greatsling	uncommon	-	item/weapon/ranged/greatsling.png
 it.fine_greatsling	Fine Greatsling	greatsling	rare	-	item/weapon/ranged/greatsling_2.png	player/hand_right/greatsling.png	-	-	-	A fine greatsling with a cup of tooled leather.
 it.blowgun	Blowgun	blowgun	common	-	item/weapon/ranged/blowgun_1.png	player/hand_right/blowgun.png	-	-	-	A hollow reed that spits poisoned needles.
 it.fine_blowgun	Fine Blowgun	blowgun	uncommon	-	item/weapon/ranged/blowgun_2.png	player/hand_right/dart.png	-	-	-	A blowgun of carved bone, silent and deadly.
-# Step 3 slice 2, shields and armour. Body armour: robes, leathers and hides.
+# Step 3 slice 2, shields and armor. Body armor: robes, leathers and hides.
 it.acolytes_robe	Acolyte's Robe	robe	common	-	item/armor/torso/robe_1_old.png	player/body/robe_white.png	-	-	-	A plain white robe for those just starting on the path.
 it.cloth_robe	Cloth Robe	robe	common	-	item/armor/torso/robe_1_new.png	player/body/robe_brown.png	-	-	-	A simple robe of undyed wool.
 it.novices_robe	Novice's Robe	robe	uncommon	-	item/armor/torso/robe_2_old.png	player/body/robe_gray_2.png	-	-	-	A grey robe stitched with the first runes an apprentice learns.
@@ -221,16 +221,16 @@ it.mages_robe	Mage's Robe	robe	rare	-	item/armor/torso/robe_3.png	player/body/ro
 it.embroidered_robe	Embroidered Robe	robe	rare	-	item/armor/torso/robe_ego_1.png	player/body/robe_green_gold.png	-	-	-	A robe embroidered with golden sigils of warding.
 it.arcane_robe	Arcane Robe	robe	epic	-	item/armor/torso/robe_ego_2.png	player/body/robe_black_gold.png	-	-	-	A black robe that drinks the light and gives back power.
 it.starry_robe	Starry Robe	robe	epic	-	item/armor/torso/robe_art_1.png	player/body/robe_clouds.png	-	-	-	A robe woven with the night sky, its stars slowly turning.
-it.animal_skin	Animal Skin	light_armour	common	-	item/armor/torso/animal_skin_1_new.png	player/body/animal_skin.png	-	-	-	A rough hide tied on with thongs.
-it.wolf_pelt	Wolf Pelt	light_armour	common	-	item/armor/torso/animal_skin_2_new.png	player/body/leather_short.png	-	-	-	A grey wolf's pelt worn over the shoulders.
-it.bear_pelt	Bear Pelt	light_armour	uncommon	-	item/armor/torso/animal_skin_3.png	player/body/leather_jacket.png	-	-	-	A heavy bearskin that turns teeth and claws.
-it.orcish_leather_armour	Orcish Leather Armour	light_armour	common	orcish	item/armor/torso/orcish_leather_armor.png	player/body/leather_red.png	-	-	-	Leather armour cured badly and worn proudly.
-it.boiled_leather_armour	Boiled Leather Armour	light_armour	uncommon	-	item/armor/torso/leather_armor_2.png	player/body/leather_armor_2.png	-	-	-	Leather boiled in wax until it is hard as wood.
-it.elven_leather_armour	Elven Leather Armour	light_armour	uncommon	elven	item/armor/torso/elven_leather_armor.png	player/body/leather_green.png	-	-	-	Supple green leather that makes no sound at all.
-it.studded_leather_armour	Studded Leather Armour	light_armour	rare	-	item/armor/torso/studded_leather_armor.png	player/body/leather_stud.png	-	-	-	Leather armour set with rows of steel studs.
-it.masterwork_leather_armour	Masterwork Leather Armour	light_armour	epic	-	item/armor/torso/leather_armor_3.png	player/body/leather_armor_3.png	-	-	-	A master armourer's leathers, light as cloth and tough as mail.
-it.troll_hide	Troll Hide	light_armour	uncommon	-	item/armor/torso/troll_hide.png	player/body/troll_hide.png	hpreg:1.25	-	-	A troll's hide that still knits itself together.
-it.troll_leather_armour	Troll Leather Armour	light_armour	rare	-	item/armor/torso/troll_leather_armor.png	player/body/leather_heavy.png	hpreg:1.67	-	-	Armour cut from troll hide; its wearer's wounds close as it does.
+it.animal_skin	Animal Skin	light_armor	common	-	item/armor/torso/animal_skin_1_new.png	player/body/animal_skin.png	-	-	-	A rough hide tied on with thongs.
+it.wolf_pelt	Wolf Pelt	light_armor	common	-	item/armor/torso/animal_skin_2_new.png	player/body/leather_short.png	-	-	-	A grey wolf's pelt worn over the shoulders.
+it.bear_pelt	Bear Pelt	light_armor	uncommon	-	item/armor/torso/animal_skin_3.png	player/body/leather_jacket.png	-	-	-	A heavy bearskin that turns teeth and claws.
+it.orcish_leather_armor	Orcish Leather Armor	light_armor	common	orcish	item/armor/torso/orcish_leather_armor.png	player/body/leather_red.png	-	-	-	Leather armor cured badly and worn proudly.
+it.boiled_leather_armor	Boiled Leather Armor	light_armor	uncommon	-	item/armor/torso/leather_armor_2.png	player/body/leather_armor_2.png	-	-	-	Leather boiled in wax until it is hard as wood.
+it.elven_leather_armor	Elven Leather Armor	light_armor	uncommon	elven	item/armor/torso/elven_leather_armor.png	player/body/leather_green.png	-	-	-	Supple green leather that makes no sound at all.
+it.studded_leather_armor	Studded Leather Armor	light_armor	rare	-	item/armor/torso/studded_leather_armor.png	player/body/leather_stud.png	-	-	-	Leather armor set with rows of steel studs.
+it.masterwork_leather_armor	Masterwork Leather Armor	light_armor	epic	-	item/armor/torso/leather_armor_3.png	player/body/leather_armor_3.png	-	-	-	A master armorer's leathers, light as cloth and tough as mail.
+it.troll_hide	Troll Hide	light_armor	uncommon	-	item/armor/torso/troll_hide.png	player/body/troll_hide.png	hpreg:1.25	-	-	A troll's hide that still knits itself together.
+it.troll_leather_armor	Troll Leather Armor	light_armor	rare	-	item/armor/torso/troll_leather_armor.png	player/body/leather_heavy.png	hpreg:1.67	-	-	Armor cut from troll hide; its wearer's wounds close as it does.
 # Mail.
 it.orcish_ring_mail	Orcish Ring Mail	mail	common	orcish	item/armor/torso/orcish_ringmail.png	player/body/leather_metal.png	-	-	-	Iron rings sewn unevenly onto an orc's jerkin.
 it.bronze_ring_mail	Bronze Ring Mail	mail	common	-	item/armor/torso/ring_mail_2_new.png	player/body/mesh_black.png	-	-	-	A jerkin covered in bronze rings.
@@ -245,37 +245,37 @@ it.orcish_chain_mail	Orcish Chain Mail	mail	common	orcish	item/armor/torso/orcis
 it.steel_chain_mail	Steel Chain Mail	mail	uncommon	-	item/armor/torso/chain_mail_2.png	player/body/chainmail_3.png	-	-	-	A long shirt of steel links.
 it.fine_chain_mail	Fine Chain Mail	mail	rare	-	item/armor/torso/chain_mail_3.png	player/body/green_chain.png	-	-	-	Chain mail of tiny links, light enough to sleep in.
 # Banded, splint and plate.
-it.bronze_plate_armour	Bronze Plate Armour	heavy_armour	common	-	item/armor/torso/plate_1.png	player/body/half_plate_3.png	-	-	-	A bronze breastplate and backplate from an older army.
-it.banded_mail	Banded Mail	heavy_armour	uncommon	-	item/armor/torso/banded_mail_1.png	player/body/banded.png	-	-	-	Bands of steel riveted over a coat of mail.
-it.splint_mail	Splint Mail	heavy_armour	uncommon	-	item/armor/torso/splint_mail_1.png	player/body/half_plate.png	-	-	-	Long steel splints strapped over leather.
-it.orcish_plate_armour	Orcish Plate Armour	heavy_armour	uncommon	orcish	item/armor/torso/orcish_platemail.png	player/body/plate_black.png	-	-	-	Black iron plates hammered to fit an orc warlord.
-it.fine_banded_mail	Fine Banded Mail	heavy_armour	rare	-	item/armor/torso/banded_mail_2.png	player/body/banded_2.png	-	-	-	Fine banded mail whose bands slide over each other without a sound.
-it.orcish_war_plate	Orcish War Plate	heavy_armour	rare	orcish	item/armor/torso/orcish_plate_2.png	player/body/bplate_metal_1.png	-	-	-	A spiked suit of plate worn by orc champions.
-it.masterwork_splint_mail	Masterwork Splint Mail	heavy_armour	epic	-	item/armor/torso/splint_mail_2.png	player/body/half_plate_2.png	-	-	-	A master's splint mail that moves like a second skin.
-it.masterwork_plate_armour	Masterwork Plate Armour	heavy_armour	epic	-	item/armor/torso/plate_mail_2.png	player/body/plate_2.png	-	-	-	A suit of plate fitted to its owner by a master.
-it.crystal_plate_armour	Crystal Plate Armour	heavy_armour	epic	-	item/armor/torso/crystal_plate_mail.png	player/body/crystal_plate.png	-	resist:all:0.05	-	Plate grown from living crystal, harder than any steel.
-# Dragon scales (the raw hides, Rare) and the armour made of them (Epic), each resisting its dragon's element.
-it.blue_dragon_scales	Blue Dragon Scales	dragon_armour	rare	-	item/armor/torso/blue_dragon_scales_new.png	player/body/dragon_scale_blue_new.png	-	resist:lightning:0.2	-	The scales of a storm dragon, crackling faintly.
-it.blue_dragon_scale_mail	Blue Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/blue_dragon_scale_mail_new.png	player/body/dragon_armor_blue_new.png	-	resist:lightning:0.3	-	Mail of storm dragon scales that drinks the lightning.
-it.gold_dragon_hide	Gold Dragon Hide	dragon_armour	rare	-	item/armor/torso/gold_dragon_hide_new.png	player/body/dragon_scale_gold_new.png	-	resist:all:0.1	-	The hide of a golden dragon, proof against flame, frost and venom.
-it.gold_dragon_armour	Gold Dragon Armour	dragon_armour	epic	-	item/armor/torso/gold_dragon_armor_new.png	player/body/dragon_armor_gold_new.png	-	resist:all:0.12	-	Armour of golden dragon scale that shrugs off every element.
-it.green_dragon_scales	Green Dragon Scales	dragon_armour	rare	-	item/armor/torso/green_dragon_scales.png	player/body/dragon_scale_green.png	-	resist:poison:0.2	-	The scales of a swamp-breathing green dragon.
-it.green_dragon_scale_mail	Green Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/green_dragon_scale_mail.png	player/body/dragon_armor_green.png	-	resist:poison:0.3	-	Mail of green dragon scale that no venom can pass.
-it.ice_dragon_hide	Ice Dragon Hide	dragon_armour	rare	-	item/armor/torso/ice_dragon_hide_new.png	player/body/dragon_scale_cyan_new.png	-	resist:cold:0.2	-	An ice dragon's hide, always cold to the touch.
-it.ice_dragon_armour	Ice Dragon Armour	dragon_armour	epic	-	item/armor/torso/ice_dragon_armor_new.png	player/body/dragon_armor_cyan_new.png	-	resist:cold:0.3	-	Armour of ice dragon scale that laughs at the frost.
-it.mottled_dragon_hide	Mottled Dragon Hide	dragon_armour	rare	-	item/armor/torso/mottled_dragon_hide_new.png	player/body/dragon_scale_magenta_new.png	-	resist:fire:0.2	-	The blotched hide of a fire-spitting mottled dragon.
-it.mottled_dragon_armour	Mottled Dragon Armour	dragon_armour	epic	-	item/armor/torso/mottled_dragon_armor_new.png	player/body/dragon_armor_magenta_new.png	-	resist:fire:0.3	-	Armour of mottled dragon scale, scorched but never burnt.
-it.pearl_dragon_hide	Pearl Dragon Hide	dragon_armour	rare	-	item/armor/torso/pearl_dragon_hide.png	player/body/dragon_scale_pearl.png	-	resist:holy:0.2	-	The lustrous hide of a pearl dragon, a creature of pure light.
-it.pearl_dragon_armour	Pearl Dragon Armour	dragon_armour	epic	-	item/armor/torso/pearl_dragon_armor.png	player/body/dragon_armor_pearl.png	-	resist:holy:0.3	-	Armour of pearl dragon scale that gleams like the moon.
-it.quicksilver_dragon_scales	Quicksilver Dragon Scales	dragon_armour	rare	-	item/armor/torso/quicksilver_dragon_scales.png	player/body/dragon_scale_quicksilver.png	-	resist:slashing:0.1	-	Shifting silver scales that turn a blade aside.
-it.quicksilver_dragon_scale_mail	Quicksilver Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/quicksilver_dragon_scale_mail.png	player/body/dragon_armor_quicksilver.png	-	resist:slashing:0.15	-	Mail of quicksilver scale that flows like water around a blow.
-it.shadow_dragon_scales	Shadow Dragon Scales	dragon_armour	rare	-	item/armor/torso/shadow_dragon_scales.png	player/body/dragon_scale_shadow.png	-	resist:shadow:0.2	-	Scales as dark as a moonless night.
-it.shadow_dragon_scale_mail	Shadow Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/shadow_dragon_scale_mail.png	player/body/dragon_armor_shadow.png	-	resist:shadow:0.3	-	Mail of shadow dragon scale in which its wearer seems to vanish.
-it.shimmering_dragon_scales	Shimmering Dragon Scales	dragon_armour	rare	-	item/armor/torso/shimmering_dragon_scales.png	player/body/faerie_dragon_armor.png	-	resist:all:0.08	-	The rainbow scales of a faerie dragon, warded against everything a little.
-it.silver_dragon_scales	Silver Dragon Scales	dragon_armour	rare	-	item/armor/torso/silver_dragon_scales_new.png	player/body/dragon_scale_white_new.png	-	resist:fire:0.15; resist:cold:0.15	-	Bright silver scales that neither burn nor freeze.
-it.silver_dragon_scale_mail	Silver Dragon Scale Mail	dragon_armour	epic	-	item/armor/torso/silver_dragon_scale_mail_new.png	player/body/dragon_armor_white_new.png	-	resist:fire:0.2; resist:cold:0.2	-	Mail of silver dragon scale, cool in fire and warm in ice.
-it.swamp_dragon_hide	Swamp Dragon Hide	dragon_armour	rare	-	item/armor/torso/swamp_dragon_hide_new.png	player/body/dragon_scale_brown_new.png	-	resist:poison:0.2	-	The reeking hide of a swamp dragon.
-it.swamp_dragon_armour	Swamp Dragon Armour	dragon_armour	epic	-	item/armor/torso/swamp_dragon_armor_new.png	player/body/dragon_armor_brown_new.png	-	resist:poison:0.3	-	Armour of swamp dragon scale, slick and foul and very hard to pierce.
+it.bronze_plate_armor	Bronze Plate Armor	heavy_armor	common	-	item/armor/torso/plate_1.png	player/body/half_plate_3.png	-	-	-	A bronze breastplate and backplate from an older army.
+it.banded_mail	Banded Mail	heavy_armor	uncommon	-	item/armor/torso/banded_mail_1.png	player/body/banded.png	-	-	-	Bands of steel riveted over a coat of mail.
+it.splint_mail	Splint Mail	heavy_armor	uncommon	-	item/armor/torso/splint_mail_1.png	player/body/half_plate.png	-	-	-	Long steel splints strapped over leather.
+it.orcish_plate_armor	Orcish Plate Armor	heavy_armor	uncommon	orcish	item/armor/torso/orcish_platemail.png	player/body/plate_black.png	-	-	-	Black iron plates hammered to fit an orc warlord.
+it.fine_banded_mail	Fine Banded Mail	heavy_armor	rare	-	item/armor/torso/banded_mail_2.png	player/body/banded_2.png	-	-	-	Fine banded mail whose bands slide over each other without a sound.
+it.orcish_war_plate	Orcish War Plate	heavy_armor	rare	orcish	item/armor/torso/orcish_plate_2.png	player/body/bplate_metal_1.png	-	-	-	A spiked suit of plate worn by orc champions.
+it.masterwork_splint_mail	Masterwork Splint Mail	heavy_armor	epic	-	item/armor/torso/splint_mail_2.png	player/body/half_plate_2.png	-	-	-	A master's splint mail that moves like a second skin.
+it.masterwork_plate_armor	Masterwork Plate Armor	heavy_armor	epic	-	item/armor/torso/plate_mail_2.png	player/body/plate_2.png	-	-	-	A suit of plate fitted to its owner by a master.
+it.crystal_plate_armor	Crystal Plate Armor	heavy_armor	epic	-	item/armor/torso/crystal_plate_mail.png	player/body/crystal_plate.png	-	resist:all:0.05	-	Plate grown from living crystal, harder than any steel.
+# Dragon scales (the raw hides, Rare) and the armor made of them (Epic), each resisting its dragon's element.
+it.blue_dragon_scales	Blue Dragon Scales	dragon_armor	rare	-	item/armor/torso/blue_dragon_scales_new.png	player/body/dragon_scale_blue_new.png	-	resist:lightning:0.2	-	The scales of a storm dragon, crackling faintly.
+it.blue_dragon_scale_mail	Blue Dragon Scale Mail	dragon_armor	epic	-	item/armor/torso/blue_dragon_scale_mail_new.png	player/body/dragon_armor_blue_new.png	-	resist:lightning:0.3	-	Mail of storm dragon scales that drinks the lightning.
+it.gold_dragon_hide	Gold Dragon Hide	dragon_armor	rare	-	item/armor/torso/gold_dragon_hide_new.png	player/body/dragon_scale_gold_new.png	-	resist:all:0.1	-	The hide of a golden dragon, proof against flame, frost and venom.
+it.gold_dragon_armor	Gold Dragon Armor	dragon_armor	epic	-	item/armor/torso/gold_dragon_armor_new.png	player/body/dragon_armor_gold_new.png	-	resist:all:0.12	-	Armor of golden dragon scale that shrugs off every element.
+it.green_dragon_scales	Green Dragon Scales	dragon_armor	rare	-	item/armor/torso/green_dragon_scales.png	player/body/dragon_scale_green.png	-	resist:poison:0.2	-	The scales of a swamp-breathing green dragon.
+it.green_dragon_scale_mail	Green Dragon Scale Mail	dragon_armor	epic	-	item/armor/torso/green_dragon_scale_mail.png	player/body/dragon_armor_green.png	-	resist:poison:0.3	-	Mail of green dragon scale that no venom can pass.
+it.ice_dragon_hide	Ice Dragon Hide	dragon_armor	rare	-	item/armor/torso/ice_dragon_hide_new.png	player/body/dragon_scale_cyan_new.png	-	resist:cold:0.2	-	An ice dragon's hide, always cold to the touch.
+it.ice_dragon_armor	Ice Dragon Armor	dragon_armor	epic	-	item/armor/torso/ice_dragon_armor_new.png	player/body/dragon_armor_cyan_new.png	-	resist:cold:0.3	-	Armor of ice dragon scale that laughs at the frost.
+it.mottled_dragon_hide	Mottled Dragon Hide	dragon_armor	rare	-	item/armor/torso/mottled_dragon_hide_new.png	player/body/dragon_scale_magenta_new.png	-	resist:fire:0.2	-	The blotched hide of a fire-spitting mottled dragon.
+it.mottled_dragon_armor	Mottled Dragon Armor	dragon_armor	epic	-	item/armor/torso/mottled_dragon_armor_new.png	player/body/dragon_armor_magenta_new.png	-	resist:fire:0.3	-	Armor of mottled dragon scale, scorched but never burnt.
+it.pearl_dragon_hide	Pearl Dragon Hide	dragon_armor	rare	-	item/armor/torso/pearl_dragon_hide.png	player/body/dragon_scale_pearl.png	-	resist:holy:0.2	-	The lustrous hide of a pearl dragon, a creature of pure light.
+it.pearl_dragon_armor	Pearl Dragon Armor	dragon_armor	epic	-	item/armor/torso/pearl_dragon_armor.png	player/body/dragon_armor_pearl.png	-	resist:holy:0.3	-	Armor of pearl dragon scale that gleams like the moon.
+it.quicksilver_dragon_scales	Quicksilver Dragon Scales	dragon_armor	rare	-	item/armor/torso/quicksilver_dragon_scales.png	player/body/dragon_scale_quicksilver.png	-	resist:slashing:0.1	-	Shifting silver scales that turn a blade aside.
+it.quicksilver_dragon_scale_mail	Quicksilver Dragon Scale Mail	dragon_armor	epic	-	item/armor/torso/quicksilver_dragon_scale_mail.png	player/body/dragon_armor_quicksilver.png	-	resist:slashing:0.15	-	Mail of quicksilver scale that flows like water around a blow.
+it.shadow_dragon_scales	Shadow Dragon Scales	dragon_armor	rare	-	item/armor/torso/shadow_dragon_scales.png	player/body/dragon_scale_shadow.png	-	resist:shadow:0.2	-	Scales as dark as a moonless night.
+it.shadow_dragon_scale_mail	Shadow Dragon Scale Mail	dragon_armor	epic	-	item/armor/torso/shadow_dragon_scale_mail.png	player/body/dragon_armor_shadow.png	-	resist:shadow:0.3	-	Mail of shadow dragon scale in which its wearer seems to vanish.
+it.shimmering_dragon_scales	Shimmering Dragon Scales	dragon_armor	rare	-	item/armor/torso/shimmering_dragon_scales.png	player/body/faerie_dragon_armor.png	-	resist:all:0.08	-	The rainbow scales of a faerie dragon, warded against everything a little.
+it.silver_dragon_scales	Silver Dragon Scales	dragon_armor	rare	-	item/armor/torso/silver_dragon_scales_new.png	player/body/dragon_scale_white_new.png	-	resist:fire:0.15; resist:cold:0.15	-	Bright silver scales that neither burn nor freeze.
+it.silver_dragon_scale_mail	Silver Dragon Scale Mail	dragon_armor	epic	-	item/armor/torso/silver_dragon_scale_mail_new.png	player/body/dragon_armor_white_new.png	-	resist:fire:0.2; resist:cold:0.2	-	Mail of silver dragon scale, cool in fire and warm in ice.
+it.swamp_dragon_hide	Swamp Dragon Hide	dragon_armor	rare	-	item/armor/torso/swamp_dragon_hide_new.png	player/body/dragon_scale_brown_new.png	-	resist:poison:0.2	-	The reeking hide of a swamp dragon.
+it.swamp_dragon_armor	Swamp Dragon Armor	dragon_armor	epic	-	item/armor/torso/swamp_dragon_armor_new.png	player/body/dragon_armor_brown_new.png	-	resist:poison:0.3	-	Armor of swamp dragon scale, slick and foul and very hard to pierce.
 # Headgear: caps and hoods, wizard hats, helmets.
 it.leather_cap	Leather Cap	cap	common	-	item/armor/headgear/cap_1.png	player/head/hood_ybrown.png	-	-	-	A soft leather cap with flaps for the ears.
 it.red_hood	Red Hood	cap	uncommon	-	item/armor/headgear/cap_2.png	player/head/hood_red.png	-	-	-	A deep red hood that hides the face in shadow.
@@ -487,7 +487,7 @@ it.rod_of_flame	Rod of Flame	rod	uncommon	-	item/rod/rod_0_new.png	player/hand_l
 it.rod_of_frost	Rod of Frost	rod	uncommon	-	item/rod/rod_1_new.png	player/hand_left/misc/light_blue.png	-	-	-	A rod that breathes a cold mist over its bearer's weapon.	skill.freezing_aura	-
 it.rod_of_venom	Rod of Venom	rod	uncommon	-	item/rod/rod_2_new.png	player/hand_left/misc/fire_green.png	-	-	-	A green rod that leaves its bearer's blade slick with venom.	skill.poison_brand	-
 it.rod_of_pain	Rod of Pain	rod	rare	-	item/rod/rod_3_new.png	player/hand_left/misc/fire_dark.png	-	-	-	A rod of black iron that makes every wound it touches worse.	skill.excruciating_wounds	-
-it.rod_of_ice_armour	Rod of Ice Armour	rod	uncommon	-	item/rod/rod_4_new.png	player/hand_left/misc/fire_cyan.png	-	-	-	A rod that wraps its bearer in a hard shell of ice.	skill.ozocubus_armour	-
+it.rod_of_ice_armor	Rod of Ice Armor	rod	uncommon	-	item/rod/rod_4_new.png	player/hand_left/misc/fire_cyan.png	-	-	-	A rod that wraps its bearer in a hard shell of ice.	skill.ozocubus_armor	-
 it.rod_of_stone	Rod of Stone	rod	rare	-	item/rod/rod_5_new.png	player/hand_left/misc/fire_white_2.png	-	-	-	A grey rod that turns its bearer's flesh to living stone.	skill.statue_form	-
 it.rod_of_renewal	Rod of Renewal	rod	rare	-	item/rod/rod_6_new.png	player/hand_left/misc/light_yellow.png	-	-	-	A warm rod that knits its bearer's wounds while they fight.	skill.regeneration	-
 it.rod_of_the_sure_blade	Rod of the Sure Blade	rod	common	-	item/rod/rod_7_new.png	player/hand_left/misc/spark.png	-	-	-	A rod that steadies the sword hand of whoever holds it.	skill.sure_blade	-
@@ -655,13 +655,13 @@ it.gyre_and_gimble	Gyre and Gimble	dagger	legendary	-	item/weapon/artefact/urand
 it.hellfire	Hellfire	crossbow	legendary	-	item/weapon/artefact/urand_hellfire.png	player/hand_right/artefact/crossbow_fire.png	-	resist:fire:0.2; factor:115	-	An arbalest whose bolts burn with the fires of hell.	-	-
 it.holy_avenger	Holy Avenger	sword	legendary	-	item/weapon/artefact/urand_jihad_new.png	player/hand_right/artefact/jihad.png	-	brand:holy:4; resist:shadow:0.2	-	A blessed sword sworn to hunt down every unholy thing.	-	-
 it.ronin_katana	Ronin's Katana	sword	legendary	-	item/weapon/artefact/urand_katana.png	player/hand_right/katana_slant.png	dex:2	factor:115	-	The katana of a masterless warrior, sharper than regret.	-	-
-it.knife_of_accuracy	Knife of Accuracy	dagger	legendary	-	item/weapon/artefact/urand_knife_of_accuracy.png	player/hand_right/artefact/knife_of_accuracy.png	dex:4	factor:110	-	A knife that always finds the gap in the armour.	-	-
+it.knife_of_accuracy	Knife of Accuracy	dagger	legendary	-	item/weapon/artefact/urand_knife_of_accuracy.png	player/hand_right/artefact/knife_of_accuracy.png	dex:4	factor:110	-	A knife that always finds the gap in the armor.	-	-
 it.krishna	Krishna	whip	legendary	-	item/weapon/artefact/urand_krishna_new.png	player/hand_right/artefact/krishna.png	hpreg:2.5	brand:holy:3	-	A sacred scourge that heals the hand that wields it.	-	-
 it.leech	Leech	spear	legendary	-	item/weapon/artefact/urand_leech.png	player/hand_right/artefact/leech.png	-	vampiric:2	-	A demon trident that drinks deep from every wound.	-	-
 it.morg	Morg	dagger	legendary	-	item/weapon/artefact/urand_morg.png	player/hand_right/artefact/morg.png	int:2	brand:shadow:2	-	A dagger of the mage Boris, cold with his old spite.	-	-
 it.trident_of_the_octopus_king	Trident of the Octopus King	spear	legendary	-	item/weapon/artefact/urand_octopus_king.png	player/hand_right/artefact/trident_octopus_king.png	-	brand:cold:2; resist:cold:0.2	-	The trident of a sea king, still dripping with brine.	-	-
 it.lajatang_of_order	Lajatang of Order	polearm	legendary	-	item/weapon/artefact/urand_order.png	player/hand_right/artefact/order.png	-	guard:1; resist:all:0.08	-	A lajatang of perfect symmetry that keeps chaos at bay.	-	-
-it.piercer	Piercer	spear	legendary	-	item/weapon/artefact/urand_piercer_new.png	player/hand_right/artefact/dire_lajatang.png	-	factor:115	-	A long spear that runs through armour as if it were cloth.	-	-
+it.piercer	Piercer	spear	legendary	-	item/weapon/artefact/urand_piercer_new.png	player/hand_right/artefact/dire_lajatang.png	-	factor:115	-	A long spear that runs through armor as if it were cloth.	-	-
 it.plutonium_sword	Plutonium Sword	great_sword	legendary	-	item/weapon/artefact/urand_plutonium_new.png	player/hand_right/artefact/plutonium_sword_new.png	-	brand:poison:4	-	A sword of glowing green metal that sickens everything it cuts.	-	-
 it.punk	Punk	greatsling	legendary	-	item/weapon/artefact/urand_punk.png	player/hand_right/artefact/punk.png	str:2	factor:110	-	A greatsling with a bad attitude and a worse aim, which hardly matters.	-	-
 it.serpent_scourge	Serpent Scourge	whip	legendary	-	item/weapon/artefact/urand_serpent_scourge.png	player/hand_right/artefact/serpent_scourge.png	-	brand:cond=cond.poisoned:2; resist:poison:0.2	-	A whip of living snakes that bite whatever it strikes.	-	-
@@ -673,7 +673,7 @@ it.spriggans_knife	Spriggan's Knife	dagger	legendary	-	item/weapon/artefact/uran
 it.storm_bow	Storm Bow	long_bow	legendary	-	item/weapon/artefact/urand_storm_bow.png	player/hand_right/bow_3.png	-	resist:lightning:0.2	-	A bow strung with a thread of lightning.	skill.lightning_bolt	-
 it.undead_hunter	Undead Hunter	heavy_mace	legendary	-	item/weapon/artefact/urand_undeadhunter.png	player/hand_right/artefact/undeadhunter.png	-	brand:holy:5	-	A great mace blessed to send the dead back to their graves.	-	-
 it.wyrmbane	Wyrmbane	spear	legendary	-	item/weapon/artefact/urand_wyrmbane_new.png	player/hand_right/artefact/wyrmbane.png	-	factor:115; resist:fire:0.15	-	A dragon-slayer's lance, scarred by dragonfire.	-	-
-# Legendary armour.
+# Legendary armor.
 it.hat_of_the_alchemist	Hat of the Alchemist	wizard_hat	legendary	-	item/armor/artefact/urand_alchemist.png	player/head/turban_purple.png	-	resist:poison:0.25; resist:fire:0.15	-	A purple hood stained by a lifetime of spilled potions.	-	-
 it.bearskin_cap	Bearskin Cap	cap	legendary	-	item/armor/artefact/urand_bear.png	player/head/bear.png	str:2; hpreg:2	-	-	A cap of bear fur that lends its wearer the bear's endurance.	-	-
 it.mask_of_the_dragon	Mask of the Dragon	helmet	legendary	-	item/armor/artefact/urand_dragonmask.png	player/head/art_dragonhelm.png	-	resist:fire:0.25	-	A helm shaped like a dragon's head, cool even in dragonfire.	-	-
@@ -685,17 +685,17 @@ it.hat_of_pondering	Hat of Pondering	wizard_hat	legendary	-	item/armor/artefact/
 it.boots_of_the_assassin	Boots of the Assassin	boots	legendary	-	item/armor/artefact/urand_assassin.png	player/boots/mesh_black.png	dex:2	factor:110	-	Soft black boots that never make a sound.	-	-
 it.robe_of_augmentation	Robe of Augmentation	robe	legendary	-	item/armor/artefact/urand_augmentation.png	player/body/robe_white_blue.png	str:2; dex:2; hpreg:1.67	-	-	A white robe that makes its wearer a little more of everything.	-	-
 it.robe_of_clouds	Robe of Clouds	robe	legendary	-	item/armor/artefact/urand_clouds.png	player/body/robe_blue_white.png	dex:2	resist:lightning:0.3	-	A robe the colour of a storm sky, light as a cloud.	-	-
-it.dragon_kings_armour	Dragon King's Armour	dragon_armour	legendary	-	item/armor/artefact/urand_dragon_king.png	player/body/gil-galad.png	-	resist:all:0.12; guard:1	-	The golden scale armour of a king who ruled the dragons.	-	-
-it.faerie_dragon_scales	Faerie Dragon Scales	dragon_armour	legendary	-	item/armor/artefact/urand_faerie.png	player/body/robe_rainbow.png	hpreg:1.67	resist:all:0.1	-	Scales that shimmer with every colour of the rainbow.	-	-
+it.dragon_kings_armor	Dragon King's Armor	dragon_armor	legendary	-	item/armor/artefact/urand_dragon_king.png	player/body/gil-galad.png	-	resist:all:0.12; guard:1	-	The golden scale armor of a king who ruled the dragons.	-	-
+it.faerie_dragon_scales	Faerie Dragon Scales	dragon_armor	legendary	-	item/armor/artefact/urand_faerie.png	player/body/robe_rainbow.png	hpreg:1.67	resist:all:0.1	-	Scales that shimmer with every colour of the rainbow.	-	-
 it.robe_of_folly	Robe of Folly	robe	legendary	-	item/armor/artefact/urand_folly.png	player/body/robe_jester.png	maxmana:6	resist:holy:0.2	-	A red robe that only a fool or a genius would wear.	-	-
 it.lears_hauberk	Lear's Hauberk	mail	legendary	-	item/armor/artefact/urand_lear.png	player/body/lears_chain_mail.png	-	guard:2	-	A golden hauberk that covers its wearer from head to toe.	-	-
-it.lightning_scales	Lightning Scales	dragon_armour	legendary	-	item/armor/artefact/urand_lightning_scales.png	player/body/plate_and_cloth.png	-	resist:lightning:0.3; brand:lightning:2	-	Scales that crackle with stored lightning.	-	-
-it.maxwells_patent_armour	Maxwell's Patent Armour	heavy_armour	legendary	-	item/armor/artefact/urand_maxwell.png	player/body/maxwell_new.png	-	guard:2; resist:all:0.05	-	A patented suit of green plate, guaranteed against everything.	-	-
+it.lightning_scales	Lightning Scales	dragon_armor	legendary	-	item/armor/artefact/urand_lightning_scales.png	player/body/plate_and_cloth.png	-	resist:lightning:0.3; brand:lightning:2	-	Scales that crackle with stored lightning.	-	-
+it.maxwells_patent_armor	Maxwell's Patent Armor	heavy_armor	legendary	-	item/armor/artefact/urand_maxwell.png	player/body/maxwell_new.png	-	guard:2; resist:all:0.05	-	A patented suit of green plate, guaranteed against everything.	-	-
 it.robe_of_misfortune	Robe of Misfortune	robe	legendary	-	item/armor/artefact/urand_misfortune.png	player/body/robe_misfortune.png	dex:3	resist:shadow:0.2	-	A white robe that brings misfortune to everyone but its wearer.	-	-
 it.robe_of_night	Robe of Night	robe	legendary	-	item/armor/artefact/urand_night_new.png	player/body/robe_of_night.png	dex:2	resist:shadow:0.25	-	A robe of starry darkness that hides its wearer in shadow.	-	-
-it.orange_crystal_plate	Orange Crystal Plate	heavy_armour	legendary	-	item/armor/artefact/urand_orange_crystal.png	player/body/orange_crystal.png	-	resist:fire:0.2; resist:holy:0.2	-	Plate armour of glowing orange crystal.	-	-
-it.salamander_hide	Salamander Hide	light_armour	legendary	-	item/armor/artefact/urand_salamander.png	player/body/china_red.png	-	resist:fire:0.3; brand:fire:2	-	The scaly red hide of a great salamander, still warm.	-	-
-it.skin_of_zhor	Skin of Zhor	light_armour	legendary	-	item/armor/artefact/urand_zhor.png	player/body/zhor.png	hpreg:2	resist:cold:0.3	-	The thick red skin of the ice beast Zhor.	-	-
+it.orange_crystal_plate	Orange Crystal Plate	heavy_armor	legendary	-	item/armor/artefact/urand_orange_crystal.png	player/body/orange_crystal.png	-	resist:fire:0.2; resist:holy:0.2	-	Plate armor of glowing orange crystal.	-	-
+it.salamander_hide	Salamander Hide	light_armor	legendary	-	item/armor/artefact/urand_salamander.png	player/body/china_red.png	-	resist:fire:0.3; brand:fire:2	-	The scaly red hide of a great salamander, still warm.	-	-
+it.skin_of_zhor	Skin of Zhor	light_armor	legendary	-	item/armor/artefact/urand_zhor.png	player/body/zhor.png	hpreg:2	resist:cold:0.3	-	The thick red skin of the ice beast Zhor.	-	-
 it.bullseye	Bullseye	shield	legendary	-	item/armor/artefact/urand_bullseye.png	player/hand_left/shield_round_7.png	attack:1	factor:110	-	A round red shield painted like a target, which only makes its bearer angrier.	-	-
 it.gong	Gong	shield	legendary	-	item/armor/artefact/urand_gong.png	player/hand_left/gong.png	-	guard:2	-	A great bronze gong carried as a shield. It rings with every blow.	-	-
 it.shield_of_ignorance	Shield of Ignorance	tower_shield	legendary	-	item/armor/artefact/urand_ignorance.png	player/hand_left/shield_of_ignorance.png	maxhp:6	guard:1	-	A huge wooden shield its bearer hides behind and never looks over.	-	-

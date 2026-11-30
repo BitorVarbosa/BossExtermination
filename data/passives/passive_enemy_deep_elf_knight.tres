@@ -8,4 +8,4 @@ script = ExtResource("1")
 amount = 1
 id = &"passive.enemy_deep_elf_knight"
 display_name = "Hard to hurt"
-description = "A deep elf in pale enamelled armour."
+description = "A deep elf in pale enamelled armor."

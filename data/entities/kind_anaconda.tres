@@ -8,7 +8,7 @@
 script = ExtResource("2")
 kind_tag = &"enemy"
 portrait = ExtResource("1")
-lore = "It swallows its prey whole, armour and all."
+lore = "It swallows its prey whole, armor and all."
 family = &"snakes"
 tier = 3
 id = &"kind.anaconda"

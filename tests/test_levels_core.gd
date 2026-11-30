@@ -69,7 +69,7 @@ func test_the_reference_hero_reads_the_player_block_and_the_progression() -> voi
 	assert_near(ReferenceHero.main_attribute(10, game, rules), 15.0)
 	assert_near(ReferenceHero.vitality(10, game, rules), 5.0 + 20.0 / 3.0, 0.001)
 	assert_near(ReferenceHero.hit(10, game, rules), (8.0 + 4.0 + 12.0 * 1.05) * 1.6, 0.001)
-	# Its health: 30 + Strength × 1 + Vitality × 3 + the armour's (22 + 4.4 × 10) × 1.05.
+	# Its health: 30 + Strength × 1 + Vitality × 3 + the armor's (22 + 4.4 × 10) × 1.05.
 	var expected := 30.0 + 15.0 + (5.0 + 20.0 / 3.0) * 3.0 + (22.0 + 44.0) * 1.05
 	assert_near(ReferenceHero.health(10, game, rules), expected, 0.001)
 	# A small config without content reads today's player block.

@@ -30,8 +30,8 @@ const DERIVED_MAX_MANA := &"max_mana"
 const DERIVED_MANA_REGEN := &"mana_regen"
 ## Addition (AT11): Health Regen.
 const DERIVED_HP_REGEN := &"hp_regen"
-## Addition (AT8): Armour.
-const DERIVED_ARMOUR := &"armour"
+## Addition (AT8): Armor.
+const DERIVED_ARMOR := &"armor"
 ## Addition (AT9): Evasion.
 const DERIVED_EVASION := &"evasion"
 ## Proposed: Guard (G8).
@@ -55,7 +55,7 @@ const DERIVED_RESISTS := &"resists"
 const ATTRIBUTES: Array[StringName] = [STAT_STRENGTH, STAT_DEXTERITY, STAT_INTELLECT, STAT_WILLPOWER, STAT_VITALITY]
 ## Addition (UI_DESIGN 29.1): the DERIVED left column, top to bottom.
 const LEFT_DERIVED: Array[StringName] = [DERIVED_MAX_HEALTH, DERIVED_MAX_MANA, DERIVED_MANA_REGEN, DERIVED_HP_REGEN,
-	DERIVED_ARMOUR, DERIVED_EVASION, DERIVED_GUARD]
+	DERIVED_ARMOR, DERIVED_EVASION, DERIVED_GUARD]
 ## Addition (UI_DESIGN 29.1): the DERIVED right column, top to bottom.
 const RIGHT_DERIVED: Array[StringName] = [DERIVED_ATTACK, DERIVED_SPELL_POWER, DERIVED_BASIC_HIT, DERIVED_CRIT,
 	DERIVED_CRIT_DAMAGE, DERIVED_GOLD_FIND]
@@ -346,9 +346,9 @@ static func derived_text_of(_run: RunSession, e: Entity, key: StringName, pendin
 			return _regen_text(planned_stat_of(e, game.stat_mana_regen, pending))
 		DERIVED_HP_REGEN:
 			return _regen_text(planned_stat_of(e, game.stat_hp_regen, pending))
-		DERIVED_ARMOUR:
-			var armour := CombatFormulas.armour(e)
-			return _or_dash(armour, UiFormat.number(armour))
+		DERIVED_ARMOR:
+			var armor := CombatFormulas.armor(e)
+			return _or_dash(armor, UiFormat.number(armor))
 		DERIVED_EVASION:
 			var evasion := CombatFormulas.evasion(e)
 			return _or_dash(evasion, UiFormat.percent(evasion))
@@ -384,8 +384,8 @@ static func derived_name(key: StringName) -> String:
 			return "Mana Regen"
 		DERIVED_HP_REGEN:
 			return "Health Regen"
-		DERIVED_ARMOUR:
-			return "Armour"
+		DERIVED_ARMOR:
+			return "Armor"
 		DERIVED_EVASION:
 			return "Evasion"
 		DERIVED_GUARD:
@@ -627,7 +627,7 @@ static func _derived(tip: TooltipContent, key: StringName, run: RunSession, pend
 	var hero := run.player
 	var game := run.game
 	match key:
-		DERIVED_MAX_HEALTH, DERIVED_MAX_MANA, DERIVED_MANA_REGEN, DERIVED_HP_REGEN, DERIVED_ARMOUR, DERIVED_SPELL_POWER, \
+		DERIVED_MAX_HEALTH, DERIVED_MAX_MANA, DERIVED_MANA_REGEN, DERIVED_HP_REGEN, DERIVED_ARMOR, DERIVED_SPELL_POWER, \
 				DERIVED_ATTACK, DERIVED_GOLD_FIND, DERIVED_EVASION:
 			var def := _def_of(game, key)
 			tip.titled("%s %s" % [derived_name(key), derived_text(run, key)], TooltipContent.DEFAULT_COLOR, "Derived")
@@ -715,8 +715,8 @@ static func _def_of(game: GameConfig, key: StringName) -> StatDef:
 			return game.stat_mana_regen
 		DERIVED_HP_REGEN:
 			return game.stat_hp_regen
-		DERIVED_ARMOUR:
-			return game.stat_armour
+		DERIVED_ARMOR:
+			return game.stat_armor
 		DERIVED_EVASION:
 			return game.stat_evasion
 		DERIVED_SPELL_POWER:
@@ -771,10 +771,10 @@ static func _rule_of(run: RunSession, key: StringName) -> String:
 					else ".")
 		DERIVED_HP_REGEN:
 			return "Health regained every 10 turns; resting waits for it."
-		DERIVED_ARMOUR:
-			var armour := CombatFormulas.armour(run.player)
-			return "Each physical hit you take: -%s (never below 1)." % UiFormat.number(armour) if armour > 0.0 \
-					else "Takes points off every physical hit; armour and shields grant it."
+		DERIVED_ARMOR:
+			var armor := CombatFormulas.armor(run.player)
+			return "Each physical hit you take: -%s (never below 1)." % UiFormat.number(armor) if armor > 0.0 \
+					else "Takes points off every physical hit; armor and shields grant it."
 		DERIVED_EVASION:
 			return "The chance to avoid an attack or spell aimed at you alone (at most %s); areas always land." % \
 					UiFormat.percent(run.game.stat_evasion.max_value if run.game.stat_evasion != null else 0.5)

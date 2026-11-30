@@ -88,7 +88,7 @@ func test_every_spell_has_its_power_band_s_circle() -> void:
 	# school without any, circle 2).
 	assert_eq(_skill(&"skill.fire_brand").circle, 3, "Fire's usual circle is 3")
 	assert_eq(_skill(&"skill.swiftness").circle, 1, "Air's ties to the lower: 1")
-	assert_eq(_skill(&"skill.ozocubus_armour").circle, 2, "Ice's: 2")
+	assert_eq(_skill(&"skill.ozocubus_armor").circle, 2, "Ice's: 2")
 	assert_eq(_skill(&"skill.magic_mapping").circle, 2, "a school without rated spells: 2")
 	assert_eq(_skill(&"skill.lesser_healing").circle, 2, "Holy's ties to the lower: 2")
 	# The port's spells by their mana (Frost Bolt is LV22's worked circle-1 spell).

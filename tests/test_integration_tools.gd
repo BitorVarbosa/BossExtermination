@@ -87,10 +87,10 @@ const EXPORT_VERDICTS: Array[Dictionary] = [
 ## The fake Godot: prints the file named by its third argument (after the wrapper's "--path <folder>") and exits with
 ## the fourth, as the editor binary does when it crashes at exit after the tool's output.
 const FAKE_GODOT := "#!/usr/bin/env bash\ncat \"$3\"\nexit \"$4\"\n"
-## Runs the wrapper ($1) with GODOT_EXE = the fake ($2) and DD_APPDATA = $3, for the project folder $4 (its lock);
+## Runs the wrapper ($1) with GODOT_EXE = the fake ($2) and BE_APPDATA = $3, for the project folder $4 (its lock);
 ## the fake prints the file $5 and exits with $6.
 const LAUNCHER := ("#!/usr/bin/env bash\n"
-		+ "GODOT_EXE=\"$2\" DD_APPDATA=\"$3\" exec bash \"$1\" --timeout 60 --path \"$4\" \"$5\" \"$6\"\n")
+		+ "GODOT_EXE=\"$2\" BE_APPDATA=\"$3\" exec bash \"$1\" --timeout 60 --path \"$4\" \"$5\" \"$6\"\n")
 
 
 ## The wrapper's pattern knows every tool's result line, and none of their other lines.

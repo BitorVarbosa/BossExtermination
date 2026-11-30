@@ -13,9 +13,9 @@ extends RefCounted
 ## Emitted once after every successful change (notify-only: the bag and stash windows rebuild from it).
 signal changed
 
-## Sort groups of [method sort], in display order (UI_DESIGN 4.9: weapons, armour, jewellery, consumables, books,
+## Sort groups of [method sort], in display order (UI_DESIGN 4.9: weapons, armor, jewellery, consumables, books,
 ## valuables).
-enum SortGroup { WEAPON, ARMOUR, JEWELLERY, CONSUMABLE, BOOK, VALUABLE }
+enum SortGroup { WEAPON, ARMOR, JEWELLERY, CONSUMABLE, BOOK, VALUABLE }
 
 ## Number of slots, fixed at construction.
 var capacity: int = 0
@@ -162,7 +162,7 @@ func split(slot: int, count: int, to_slot: int = -1) -> bool:
 
 
 ## Merges partial stacks of the same item (later stacks pour into earlier ones, which keep their uid), then packs the
-## stacks into the first slots in this order: [enum SortGroup] (weapons, armour, jewellery, consumables, books,
+## stacks into the first slots in this order: [enum SortGroup] (weapons, armor, jewellery, consumables, books,
 ## valuables), rarity from the highest, display name (case-insensitive), id, larger count first, then the previous
 ## slot. Empty slots come last. The order is total, so the result never depends on the sort algorithm. Free
 ## (DECISIONS G20); emits [signal changed] once when anything moved or merged.
@@ -416,8 +416,8 @@ static func same_item(a: ItemDef, b: ItemDef) -> bool:
 
 
 ## Addition: the [enum SortGroup] of [param def], from its facets in item-use precedence (equippable > teaches >
-## respec > usable): weapons are main-hand, either-hand and two-handed gear; shields and the other armour slots are
-## armour; rings and necklaces jewellery; usable and respec items consumables; books teach; everything else
+## respec > usable): weapons are main-hand, either-hand and two-handed gear; shields and the other armor slots are
+## armor; rings and necklaces jewellery; usable and respec items consumables; books teach; everything else
 ## (currency, gems) is a valuable.
 static func sort_group(def: ItemDef) -> int:
 	if def == null:
@@ -430,7 +430,7 @@ static func sort_group(def: ItemDef) -> int:
 			Enums.SlotCategory.RING, Enums.SlotCategory.NECKLACE:
 				return SortGroup.JEWELLERY
 			_:
-				return SortGroup.ARMOUR
+				return SortGroup.ARMOR
 	var teaches := def.facet(TeachesSkillFacet) as TeachesSkillFacet
 	if teaches != null and teaches.skill != null:
 		return SortGroup.BOOK

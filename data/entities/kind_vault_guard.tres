@@ -13,4 +13,4 @@ family = &"humans"
 tier = 3
 id = &"kind.vault_guard"
 display_name = "Vault Guard"
-description = "A grim guard in full armour."
+description = "A grim guard in full armor."

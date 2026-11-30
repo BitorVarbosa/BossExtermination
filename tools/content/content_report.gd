@@ -76,9 +76,9 @@ func _run() -> int:
 	var sprites := _sprites_data()
 	var date := Time.get_date_string_from_system()
 	var pages := [
-		["enemies.html", "Enemy Bestiary", "Every enemy kind of Daily Dungeon: rank, tier, levels, stats, attacks "
+		["enemies.html", "Enemy Bestiary", "Every enemy kind of Boss Extermination: rank, tier, levels, stats, attacks "
 				+ "and where it appears.", "enemies.js", enemies],
-		["skills.html", "Skill Compendium", "Every skill of Daily Dungeon: spells, techniques, attacks, item uses "
+		["skills.html", "Skill Compendium", "Every skill of Boss Extermination: spells, techniques, attacks, item uses "
 				+ "and enemy skills, with their numbers and users.", "skills.js", skills],
 		["sprites.html", "Sprite Usage", "Every DCSS sprite in assets/dcss: used or not, and where the game uses it.",
 				"sprites.js", sprites],
@@ -375,7 +375,7 @@ func _enemy_use(ref: Dictionary) -> Array:
 
 
 func _block_data(block: StatBlockDef, game: GameConfig, d: Dictionary) -> void:
-	d["armour"] = 0.0
+	d["armor"] = 0.0
 	d["evasion"] = 0.0
 	var stats: Array = []
 	var resists: Array = []
@@ -383,8 +383,8 @@ func _block_data(block: StatBlockDef, game: GameConfig, d: Dictionary) -> void:
 		for entry: StatEntry in block.stats:
 			if entry == null or entry.stat == null or entry.stat == block.max_health_stat:
 				continue
-			if entry.stat == game.stat_armour:
-				d["armour"] = entry.value
+			if entry.stat == game.stat_armor:
+				d["armor"] = entry.value
 			elif entry.stat == game.stat_evasion:
 				d["evasion"] = entry.value
 			elif not is_zero_approx(entry.value):

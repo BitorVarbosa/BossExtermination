@@ -25,7 +25,7 @@ const FALLBACK_POINTS := 2
 
 
 ## The reference hero's basic hit at [param level] (LV2): (the reference skill's base + its block's Attack + its
-## weapon's Attack) × (1 + Strength × the Strength percent), before any crit or the victim's Armour.
+## weapon's Attack) × (1 + Strength × the Strength percent), before any crit or the victim's Armor.
 static func hit(level: int, game: GameConfig, rules: LevelRules) -> float:
 	if rules == null:
 		return 0.0
@@ -36,7 +36,7 @@ static func hit(level: int, game: GameConfig, rules: LevelRules) -> float:
 
 
 ## The reference hero's Max Health at [param level] (LV2): its block's Max Health, what its Strength and Vitality
-## derive, and its armour's Max Health.
+## derive, and its armor's Max Health.
 static func health(level: int, game: GameConfig, rules: LevelRules) -> float:
 	if rules == null:
 		return 0.0

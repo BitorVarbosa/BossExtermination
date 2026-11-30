@@ -8,4 +8,4 @@ script = ExtResource("1")
 amount = 1
 id = &"passive.enemy_warrior_angel"
 display_name = "Hard to hurt"
-description = "An armoured angel with a heavy mace."
+description = "An armored angel with a heavy mace."

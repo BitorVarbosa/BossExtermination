@@ -17,7 +17,7 @@ const RARE_ONLY: Array[StringName] = [
 	&"prop.holy", &"prop.regenerating", &"prop.resistance", &"prop.burning", &"prop.frost", &"prop.venom",
 	&"prop.slaying",
 ]
-## The specials that grant a stat since milestone 17 step 2 (AT16: Armour, Health Regen) and keep their weight 4.
+## The specials that grant a stat since milestone 17 step 2 (AT16: Armor, Health Regen) and keep their weight 4.
 const SPECIAL_STATS: Array[StringName] = [&"prop.guarding", &"prop.regenerating", &"prop.protection"]
 ## Milestone 17 step 2's properties (AT16), after the 43 in table order (BE phase A3 removed the Cat, Sneak Damage).
 const MILESTONE_17: Array[String] = ["prop.hale", "prop.devout", "prop.elusive", "prop.deadly", "prop.mystic",
@@ -74,7 +74,7 @@ func test_every_property_has_its_tiers_category_glyph_and_weight() -> void:
 		assert_eq(prop.values.size(), PropertyDef.TIERS, "%s's tier values" % id)
 		assert_false(prop.categories.is_empty(), "%s rolls on something" % id)
 		for category: int in prop.categories:
-			assert_true(category in [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOUR,
+			assert_true(category in [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOR,
 				Enums.ItemCategory.JEWELLERY], "%s rolls on gear" % id)
 		assert_not_null(prop.icon, "%s's glyph" % id)
 		if prop.icon != null:
@@ -116,8 +116,8 @@ func test_the_lines_of_the_new_kinds() -> void:
 	assert_eq(_prop(&"prop.flaming").line(4), "Hits burn +4 Fire")
 	assert_eq(_prop(&"prop.holy").line(3), "Hits smite +3 Holy")
 	assert_eq(_prop(&"prop.venom").line(5), "Hits poison x3")
-	assert_eq(_prop(&"prop.guarding").line(5), "Armour +3", "AT16: Guarding grants Armour")
-	assert_eq(_prop(&"prop.protection").line(1), "Armour +1")
+	assert_eq(_prop(&"prop.guarding").line(5), "Armor +3", "AT16: Guarding grants Armor")
+	assert_eq(_prop(&"prop.protection").line(1), "Armor +1")
 	assert_eq(_prop(&"prop.regenerating").line(5), "Health Regen +3.33/10 turns", "1 every 3 turns, AT16")
 	assert_eq(_prop(&"prop.regenerating").line(1), "Health Regen +2/10 turns", "1 every 5 turns")
 	assert_eq(_prop(&"prop.elusive").line(3), "Evasion +4%")

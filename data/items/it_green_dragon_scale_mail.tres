@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="4"]
 [ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="5"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="6"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="6"]
 [ext_resource type="Script" path="res://scripts/core/combat/passives/passive_def.gd" id="7"]
 [ext_resource type="Resource" path="res://data/passives/passive_it_green_dragon_scale_mail.tres" id="8"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/green_dragon_scale_mail.png" id="9"]
@@ -33,7 +33,7 @@ health_basis = 6.0
 [resource]
 script = ExtResource("10")
 rarity = 3
-type_name = "Armour"
+type_name = "Armor"
 doll_texture = ExtResource("1")
 value = 240
 category = 2

@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_vfct0"]
 [ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_83t8h"]
 [ext_resource type="Resource" path="res://data/stats/stat_attack.tres" id="7_mpj5q"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="m17_armor"]
 [ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="m17_evasion"]
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_lifhp"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/armor/shields/large_shield_1_new.png" id="9_btte3"]
@@ -25,7 +25,7 @@ value = 1.0
 
 [sub_resource type="Resource" id="Resource_m17a"]
 script = ExtResource("5_vfct0")
-stat = ExtResource("m17_armour")
+stat = ExtResource("m17_armor")
 value = 2.0
 
 [sub_resource type="Resource" id="Resource_m17b"]

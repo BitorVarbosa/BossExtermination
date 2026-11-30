@@ -27,4 +27,4 @@ level_min = 31
 level_max = 35
 id = &"enemy.deep_dwarf_death_knight"
 display_name = "Deep Dwarf Death Knight"
-description = "A deep dwarf in black armour, sworn to death itself."
+description = "A deep dwarf in black armor, sworn to death itself."

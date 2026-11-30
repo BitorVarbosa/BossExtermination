@@ -33,5 +33,5 @@ cast_color = Color(0.6901961, 0.7529412, 0.2509804, 1)
 impact = ExtResource("6")
 id = &"skill.e.corrode"
 display_name = "Corrode"
-description = "A hiss of rot that eats weapons and armour."
+description = "A hiss of rot that eats weapons and armor."
 icon = ExtResource("7")

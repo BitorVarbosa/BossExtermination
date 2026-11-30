@@ -21,5 +21,5 @@ color = Color(0.6901961, 0.7529412, 0.2509804, 1)
 badge = ExtResource("4")
 id = &"cond.corroded"
 display_name = "Corroded"
-description = "Arms and armour eaten away."
+description = "Arms and armor eaten away."
 icon = ExtResource("5")

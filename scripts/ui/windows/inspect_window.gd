@@ -285,7 +285,7 @@ func _rebuild() -> void:
 		_hp_bar.custom_minimum_size = Vector2(TEXT_WIDTH, 15)
 		_lines.add_child(_hp_bar)
 		_update_hp_bar()
-		# UI_DESIGN 29.3: "Armour 3 · Evasion 10%" under its health when it has either.
+		# UI_DESIGN 29.3: "Armor 3 · Evasion 10%" under its health when it has either.
 		var defence := EntityTooltips.defence_text(entity)
 		if not defence.is_empty():
 			_lines.add_child(_label(defence, &"MutedLabel"))

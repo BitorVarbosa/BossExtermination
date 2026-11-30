@@ -38,7 +38,7 @@ static func of_passive(passive: PassiveDef) -> Dictionary:
 	if passive is VampiricPassive:
 		return {"color": UiPalette.stat(&"stat.maxhp"), "icon": StatIcons.of_stat(&"stat.maxhp")}
 	if passive is ThornsPassive or passive is GuardPassive:
-		return {"color": UiPalette.stat(&"stat.armour"), "icon": StatIcons.of_stat(&"stat.armour")}
+		return {"color": UiPalette.stat(&"stat.armor"), "icon": StatIcons.of_stat(&"stat.armor")}
 	if passive is GoldWardPassive:
 		return {"color": UiPalette.GOLD, "icon": StatIcons.GOLD}
 	if passive is DamageFactorPassive or passive is FrenzyPassive:

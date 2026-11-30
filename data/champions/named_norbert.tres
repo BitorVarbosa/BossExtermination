@@ -10,4 +10,4 @@ family = &"humans"
 texture = ExtResource("1")
 id = &"named.norbert"
 display_name = "Norbert"
-description = "A knight in battered armour who has never once retreated."
+description = "A knight in battered armor who has never once retreated."

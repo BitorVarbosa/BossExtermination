@@ -68,7 +68,7 @@ static func _starting_kit(ctx: Ctx, ward: PassiveDef) -> void:
 		[F.usable(fireball, false), F.mana_cost(5)]))
 	_save(ctx, _item(ctx, &"item.bookheal", "Book of Heal", "Book", "item/book/manual_1.png", Enums.Rarity.UNCOMMON,
 		"A healer's manual, its margins crowded with notes.", [F.teaches(ctx.skill(&"skill.heal"))]))
-	_wearable(ctx, &"item.armor", "Ironweave Vest", "Armour", "item/armor/torso/chain_mail_1.png",
+	_wearable(ctx, &"item.armor", "Ironweave Vest", "Armor", "item/armor/torso/chain_mail_1.png",
 		"player/body/chainmail.png", Enums.Rarity.RARE,
 		"Fine mail woven from iron thread. It moves with you instead of against you.",
 		F.equippable(Enums.SlotCategory.CHEST, [], [F.percent(str_stat, 0.2), F.percent(dex_stat, 0.1)]))
@@ -115,15 +115,15 @@ static func _catalog(ctx: Ctx) -> void:
 		"An ancient blade etched with runes that glow in the dark.", F.equippable(main,
 			[ctx.skill(&"skill.swordbasic")], [F.flat(atk, 7.0), F.percent(str_stat, 0.15), F.percent(dex_stat, 0.1)]))
 
-	# Armour.
+	# Armor.
 	var chest := Enums.SlotCategory.CHEST
-	_catalog_wearable(ctx, &"it.leather", "Leather Armour", "Armour", "item/armor/torso/leather_armor_1.png",
+	_catalog_wearable(ctx, &"it.leather", "Leather Armor", "Armor", "item/armor/torso/leather_armor_1.png",
 		"player/body/leather_armor.png", Enums.Rarity.COMMON, "Supple boiled leather, light and quiet.",
 		F.equippable(chest, [], [F.flat(hp, 6.0)]))
-	_catalog_wearable(ctx, &"it.ringmail", "Ring Mail", "Armour", "item/armor/torso/ring_mail_1_new.png",
+	_catalog_wearable(ctx, &"it.ringmail", "Ring Mail", "Armor", "item/armor/torso/ring_mail_1_new.png",
 		"player/body/ringmail.png", Enums.Rarity.UNCOMMON, "Leather backed with rows of iron rings.",
 		F.equippable(chest, [], [F.flat(hp, 12.0)]))
-	_catalog_wearable(ctx, &"it.plate", "Plate Armour", "Armour", "item/armor/torso/plate_mail_1.png",
+	_catalog_wearable(ctx, &"it.plate", "Plate Armor", "Armor", "item/armor/torso/plate_mail_1.png",
 		"player/body/plate.png", Enums.Rarity.RARE,
 		"Heavy steel plates: superb protection, at the cost of some agility.",
 		F.equippable(chest, [], [F.flat(hp, 22.0), F.flat(dex_stat, -1.0)]))

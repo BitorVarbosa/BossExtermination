@@ -1,7 +1,8 @@
 extends TestCase
-## The boot screen (UI_DESIGN 4.1): it lays the splash out by the design's formulas and shows the content-error dialog
-## (BE phase A2 removed DD's save notices: the save recovery and an unclean ironman exit). The menu scene is pointed at
-## a missing path, so the boot never leaves the test runner.
+## The boot screen (UI_DESIGN 4.1, GDD §2 S1): it lays the splash out by the design's formulas and shows the
+## content-error dialog (BE phase A2 removed DD's save notices: the save recovery and an unclean ironman exit; A4 put
+## the title as text in place of DD's logo and tagline). The menu scene is pointed at a missing path, so the boot never
+## leaves the test runner.
 
 const BootScene := preload("res://scenes/boot/boot.tscn")
 const BootScript := preload("res://scripts/game/boot.gd")
@@ -40,16 +41,16 @@ func test_the_splash_follows_the_design_layout() -> void:
 	var splash := _boot.get_node("%Splash") as Control
 	var canvas := splash.size
 	var middle := floorf(canvas.y / 2.0)
-	# Milestone 18 step 3 (UI_DESIGN 31.5): the painted logo, its 285×60 box placed as the DisplayLabel was, the texture
-	# 1 px beyond the box all round.
-	var title := _boot.get_node("%Title") as TextureRect
+	# BE phase A4 (GDD §2 S1): the title as text in the display font until a logo is supplied, where DD's painted
+	# wordmark was (its box at floor(H / 2) - 46), and no tagline.
+	var title := _boot.get_node("%Title") as Label
 	assert_not_null(title)
-	assert_eq(title.texture.resource_path, "res://ui/skin/logo.png", "the painted wordmark")
-	assert_eq(title.size, Vector2(287, 62))
-	assert_eq(title.position.y + 1.0, middle - 46.0, "the logo's box at floor(H / 2) - 46")
-	assert_eq(title.position.x + 1.0, floorf((canvas.x - 285.0) / 2.0), "centred by floor")
-	var tagline := _boot.get_node("%Subtitle") as Label
-	assert_eq(tagline.position.y, middle + 20.0, "tagline at floor(H / 2) + 20")
+	assert_eq(title.text, "BOSS EXTERMINATION")
+	assert_eq(title.theme_type_variation, &"DisplayLabel")
+	assert_eq(title.size, title.get_combined_minimum_size(), "the title's own size")
+	assert_eq(title.position.y, middle - 46.0, "the title at floor(H / 2) - 46")
+	assert_eq(title.position.x, floorf((canvas.x - title.size.x) / 2.0), "centred by floor")
+	assert_null(_boot.get_node_or_null("%Subtitle"), "DD's tagline went")
 	var status := _boot.get_node("%Status") as Label
 	assert_eq(status.position.y, canvas.y - 40.0, "status line at H - 40")
 	assert_eq(status.theme_type_variation, &"MicroLabel")
@@ -63,7 +64,7 @@ func test_the_content_error_dialog() -> void:
 		return
 	await _run_boot()
 	_boot.set("_errors", PackedStringArray(["res://data/a.tres: broken", "b", "c"]))
-	# Under DD_AUTOMATED=1 the dialog does not wait for a decision, so the call returns at once.
+	# Under BE_AUTOMATED=1 the dialog does not wait for a decision, so the call returns at once.
 	_boot.call("_report_content_errors")
 	assert_eq((_boot.get_node("%ErrorText") as Label).text, "res://data/a.tres: broken\n(and 2 more)",
 			"the first validator message and the count of the others")

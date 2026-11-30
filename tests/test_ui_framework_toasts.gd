@@ -45,7 +45,7 @@ func test_toasts_stack_upward_from_the_region_bottom() -> void:
 
 
 func test_a_long_toast_wraps_at_360() -> void:
-	overlay.toast("Your bag is full: Plate Armour stays on the floor. Make room and pick it up again later.")
+	overlay.toast("Your bag is full: Plate Armor stays on the floor. Make room and pick it up again later.")
 	await wait_frames(2)
 	var toast := overlay.toast_stack().toasts()[0]
 	assert_eq(toast.size.x, ToastStack.MAX_WIDTH)
@@ -89,7 +89,7 @@ func test_a_toast_is_a_21_px_strip_at_once_and_stays_one() -> void:
 	assert_near(toast.size.y, 21.0, 0.01, "and a frame later")
 	await wait_seconds(ToastStack.IN_SECONDS + 0.05)
 	assert_eq(toast.position.y, bottom - 21.0, "H - 16")
-	overlay.toast("Your bag is full: Plate Armour stays on the floor. Make room and pick it up again later.",
+	overlay.toast("Your bag is full: Plate Armor stays on the floor. Make room and pick it up again later.",
 			&"danger")
 	var long_toast := overlay.toast_stack().toasts()[1]
 	assert_near(long_toast.size.y, 36.0, 0.01, "two lines: 15 + 15 + 3 + 3")

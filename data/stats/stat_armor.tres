@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/defs/stat_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+short_name = "ARM"
+min_value = 0.0
+id = &"stat.armor"
+display_name = "Armor"
+description = "Each point cuts a share off every physical hit you take, at most half of it, and never its last point."

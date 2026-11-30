@@ -8,4 +8,4 @@ script = ExtResource("1")
 percent = 115
 id = &"passive.it_piercer"
 display_name = "Piercer"
-description = "A long spear that runs through armour as if it were cloth."
+description = "A long spear that runs through armor as if it were cloth."

@@ -24,4 +24,4 @@ level_min = 14
 level_max = 18
 id = &"enemy.crocodile"
 display_name = "Crocodile"
-description = "A crocodile, all teeth and armoured hide."
+description = "A crocodile, all teeth and armored hide."

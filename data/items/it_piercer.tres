@@ -39,5 +39,5 @@ category = 1
 facets = Array[ExtResource("2")]([SubResource("Resource_2")])
 id = &"it.piercer"
 display_name = "Piercer"
-description = "A long spear that runs through armour as if it were cloth."
+description = "A long spear that runs through armor as if it were cloth."
 icon = ExtResource("10")

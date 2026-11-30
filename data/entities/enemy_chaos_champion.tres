@@ -27,4 +27,4 @@ level_min = 46
 level_max = 50
 id = &"enemy.chaos_champion"
 display_name = "Chaos Champion"
-description = "A demonspawn knight of chaos in shifting armour."
+description = "A demonspawn knight of chaos in shifting armor."

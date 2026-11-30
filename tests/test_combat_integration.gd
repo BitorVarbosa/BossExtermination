@@ -139,7 +139,7 @@ func test_a_max_health_ring_heals_its_bonus_and_clamps_on_removal() -> void:
 		changes[0] += 1
 	hp.changed.connect(count)
 	_hero.equipment.equip(DB.item(&"it.ringhp"), Enums.EquipSlot.LEFT_RING)
-	assert_near(hp.maximum(), 58.0, 0.0001, "the ring's Max Health 8 beside its Armour 1 (AT16)")
+	assert_near(hp.maximum(), 58.0, 0.0001, "the ring's Max Health 8 beside its Armor 1 (AT16)")
 	assert_near(hp.current, 56.0, 0.0001, "+8 max HP heals 8 (G10)")
 	assert_eq(changes[0], 1, "one HP change for the equip (the run records one HP event)")
 	_hero.equipment.unequip(Enums.EquipSlot.LEFT_RING)

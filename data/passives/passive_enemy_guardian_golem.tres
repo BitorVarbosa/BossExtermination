@@ -8,4 +8,4 @@ script = ExtResource("1")
 amount = 2
 id = &"passive.enemy_guardian_golem"
 display_name = "Hard to hurt"
-description = "A gleaming armoured golem."
+description = "A gleaming armored golem."

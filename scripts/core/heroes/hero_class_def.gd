@@ -10,7 +10,7 @@ extends Definition
 ## Attribute bonuses (Strength, Dexterity, Intellect, Willpower, Vitality), added to their base values (+5 in all for
 ## the offered classes, none for the Adventurer).
 @export var attributes: Array[StatEntry] = []
-## Other stat bonuses (Attack, Armour, Evasion as a fraction...), added to their base values like a race's
+## Other stat bonuses (Attack, Armor, Evasion as a fraction...), added to their base values like a race's
 ## ([member RaceDef.stats]): the Warrior's and the Rogue's Attack (DECISIONS AT28).
 @export var stats: Array[StatEntry] = []
 ## Max Health a level after the first.

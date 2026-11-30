@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_nhxw2"]
 [ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="6_441de"]
 [ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7_5p41f"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="m17_armor"]
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_nmc83"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/chain_mail_1.png" id="9_epdly"]
 [ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_n4ruu"]
@@ -26,7 +26,7 @@ mod_type = 200
 
 [sub_resource type="Resource" id="Resource_m17a"]
 script = ExtResource("5_nhxw2")
-stat = ExtResource("m17_armour")
+stat = ExtResource("m17_armor")
 value = 1.0
 
 [sub_resource type="Resource" id="Resource_2v467"]
@@ -38,7 +38,7 @@ granted_stats = Array[ExtResource("5_nhxw2")]([SubResource("Resource_akcf1"), Su
 [resource]
 script = ExtResource("10_n4ruu")
 rarity = 2
-type_name = "Armour"
+type_name = "Armor"
 category = 2
 value = 115
 doll_texture = ExtResource("1_nt23l")

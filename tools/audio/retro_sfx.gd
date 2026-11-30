@@ -54,7 +54,7 @@ const RECIPES := {
 	# --- hits ---
 	"hit_flesh": [{"wave": "noise", "f": 6000, "f1": 1500, "len": 0.12, "fall": 2.0, "lp": 4000, "vol": 0.9},
 			{"wave": "square", "f": 190, "f1": 60, "len": 0.1, "duty": 0.5, "fall": 2.0, "vol": 0.5}],
-	"hit_armour": [{"wave": "square", "f": 1400, "f1": 1250, "len": 0.16, "duty": 0.25, "fall": 3.0, "vol": 0.4},
+	"hit_armor": [{"wave": "square", "f": 1400, "f1": 1250, "len": 0.16, "duty": 0.25, "fall": 3.0, "vol": 0.4},
 			{"wave": "square", "f": 2100, "len": 0.1, "duty": 0.125, "fall": 3.0, "vol": 0.25},
 			{"wave": "noise", "f": 14000, "len": 0.05, "fall": 2.0, "hp": 2000, "vol": 0.7}],
 	"hit_bone": [{"wave": "noise", "f": 11000, "len": 0.06, "fall": 2.0, "hp": 1500, "vol": 0.85},

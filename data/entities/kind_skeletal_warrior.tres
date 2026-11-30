@@ -14,4 +14,4 @@ family = &"undead"
 tier = 3
 id = &"kind.skeletal_warrior"
 display_name = "Skeletal Warrior"
-description = "An armoured skeleton with a heavy blade."
+description = "An armored skeleton with a heavy blade."

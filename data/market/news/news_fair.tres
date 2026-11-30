@@ -4,12 +4,12 @@
 
 [resource]
 script = ExtResource("1_news")
-short_name = "Armourers' fair"
+short_name = "Armorers' fair"
 weight = 10.0
 percent = -15
 categories = PackedInt32Array(2)
 extra_slot = false
-effect = "armour -15%"
+effect = "armor -15%"
 id = &"news.fair"
-display_name = "Armourers' fair"
-description = "The armourers hold their fair: armour is cheaper today, and the Market pays less for it."
+display_name = "Armorers' fair"
+description = "The armorers hold their fair: armor is cheaper today, and the Market pays less for it."

@@ -1,7 +1,7 @@
 class_name ItemQuality
 extends RefCounted
 ## An item's quality and what follows from it (DECISIONS LV16, LV17, LV19, LV20; ARCHITECTURE §41.4, M8): the name and
-## level of each of the ten qualities, a weapon's Attack and an armour piece's Max Health at a quality, the attribute
+## level of each of the ten qualities, a weapon's Attack and an armor piece's Max Health at a quality, the attribute
 ## bonus of a quality, an item's requirement, its value factor, a drop's quality from a band or a level and the drop's
 ## draw. The quality itself lives on the item's ItemMods ([code]q[/code] in its save record, LV32); content items are
 ## Basic. Static and pure; every number comes from GearRules (null rules: everything Basic, no draw). Never
@@ -69,7 +69,7 @@ static func attack_for(q: int, weight: int, rarity: int, gear: GearRules) -> int
 	return int(floor(amount + 0.5))
 
 
-## An armour piece's Max Health at quality [param q] from its Basic Common basis [param basis] (LV16, LV19):
+## An armor piece's Max Health at quality [param q] from its Basic Common basis [param basis] (LV16, LV19):
 ## round(basis × the rarity's factor × [method health_growth]), half up.
 static func health_for(q: int, basis: float, rarity: int, gear: GearRules) -> int:
 	if gear == null or basis <= 0.0:

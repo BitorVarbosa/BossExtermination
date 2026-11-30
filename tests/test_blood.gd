@@ -284,7 +284,7 @@ func test_heavy_hits_splatter_behind_and_paint_the_wall() -> void:
 	var jelly := _victim(Vector2i(9, 6))
 	world.bleed(jelly.id, &"soft", Vector2.RIGHT, 0.9, true, false, false)
 	world.bleed(jelly.id, &"bone", Vector2.RIGHT, 0.9, true, false, false)
-	world.bleed(jelly.id, &"armour", Vector2.RIGHT, 0.9, true, false, false)
+	world.bleed(jelly.id, &"armor", Vector2.RIGHT, 0.9, true, false, false)
 	assert_eq(blood.splat_count(Vector2i(10, 6)) + blood.splat_count(jelly.cell), 0,
 			"globs, chips and sparks splatter nothing")
 	world.bleed(jelly.id, &"flesh", Vector2.ZERO, 0.9, false, true, false)
@@ -312,7 +312,7 @@ func test_a_hit_s_droplets_become_dots_on_the_floor() -> void:
 	_run_for(world.blood_bursts(), 1.2)
 	assert_eq(world.blood().dot_sizes()[world.blood().dot_count() - 1], 1, "1-px bone dust")
 	var before := world.blood().dot_count()
-	world.bleed(bones.id, &"armour", Vector2.LEFT, 0.5, true, false, true)
+	world.bleed(bones.id, &"armor", Vector2.LEFT, 0.5, true, false, true)
 	assert_eq(world.blood_bursts().world_count(), 0, "metal does not bleed")
 	_run_for(world.blood_bursts(), 1.2)
 	assert_eq(world.blood().dot_count(), before)
@@ -353,7 +353,7 @@ func test_a_corpse_s_pool_spreads_and_gushes_along_the_killing_blow() -> void:
 	assert_true(BloodView.GREEN.has(blood.drawings_at(jelly.cell)[0].resource_path), "a jelly's ichor")
 	var skeleton := _victim(Vector2i(11, 6))
 	world.add_blood(skeleton.id, &"bone", Vector2.RIGHT, 0.6, true)
-	world.add_blood(skeleton.id, &"armour", Vector2.RIGHT, 0.6, true)
+	world.add_blood(skeleton.id, &"armor", Vector2.RIGHT, 0.6, true)
 	assert_eq(blood.splat_count(skeleton.cell), 0, "the undead and constructs leave no pool")
 	# A pool beside a wall keeps CU32's splash; green blood paints no wall.
 	var walled := _victim(Vector2i(12, 7))

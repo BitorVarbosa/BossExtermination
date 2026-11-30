@@ -17,4 +17,4 @@ stat_block = ExtResource("6_vaxtd")
 basic_skill = ExtResource("1_x200m")
 id = &"player.default"
 display_name = "Adventurer"
-description = "A delver of the daily dungeon."
+description = "A hunter of world-ending bosses."

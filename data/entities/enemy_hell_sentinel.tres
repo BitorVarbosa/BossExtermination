@@ -32,4 +32,4 @@ level_min = 44
 level_max = 48
 id = &"enemy.hell_sentinel"
 display_name = "Hell Sentinel"
-description = "A huge armoured demon standing guard at a gate of the Hells."
+description = "A huge armored demon standing guard at a gate of the Hells."

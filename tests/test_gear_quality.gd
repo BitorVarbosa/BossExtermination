@@ -1,6 +1,6 @@
 extends TestCase
 ## Gear (roadmap milestone 22, step 4; DECISIONS LV16 to LV20, LV32, LV33; ARCHITECTURE §41.3, 41.4, 41.8, 41.9): the
-## ten qualities and their levels, a weapon's Attack and an armour piece's Max Health by quality, requirements on the
+## ten qualities and their levels, a weapon's Attack and an armor piece's Max Health by quality, requirements on the
 ## base attributes and every refusal (changing nothing), worn items left alone, grades at the strike, rarity's table
 ## (base stats, three affixes, the better grade, the caps, the extra need), flat affixes as shares, a Legendary's
 ## powers, the smith's percent, a drop's quality on its own stream, the champions' and the boss's hoards, and the
@@ -162,7 +162,7 @@ func test_requirements_follow_the_quality_and_the_rarity() -> void:
 	assert_eq([fine["level"], fine["attribute"], fine["amount"]], [10, Enums.Scaling.STRENGTH, 15],
 		"Fine Uncommon: level 10, Strength 13 + 2")
 	var mail := ItemQuality.requirement(ItemForge.with_quality(_item(&"it.scale_mail"), 2, _smith()), gear)
-	assert_eq([mail["attribute"], mail["amount"]], [Enums.Scaling.DEXTERITY, 20], "medium armour: Dexterity")
+	assert_eq([mail["attribute"], mail["amount"]], [Enums.Scaling.DEXTERITY, 20], "medium armor: Dexterity")
 	var ring := ItemQuality.requirement(ItemForge.with_quality(_item(&"it.ringstr"), 3, _smith()), gear)
 	assert_eq([ring["level"], ring["attribute"]], [30, Enums.Scaling.NONE], "jewellery: the level only")
 	var dagger := _item(&"it.knife").equippable()

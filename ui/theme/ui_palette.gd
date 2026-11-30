@@ -341,7 +341,7 @@ const STATS := {
 	&"stat.maxhp": Color("#FF6B60"),
 	&"stat.maxmana": Color("#8AA8FF"),
 	&"stat.spell_power": Color("#E08CFF"),
-	&"stat.armour": Color("#C9C4BA"),
+	&"stat.armor": Color("#C9C4BA"),
 	&"stat.evasion": Color("#CFE6EE"),
 	&"stat.crit": Color("#FFD45C"),
 	&"stat.crit_damage": Color("#FFAE4A"),

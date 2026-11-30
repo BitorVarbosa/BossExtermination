@@ -130,7 +130,7 @@ func test_a_guard_passive_cuts_every_hit_taken_and_the_preview_knows() -> void:
 	var hero := fx.spawn_player(Vector2i(2, 2))
 	var ogre := fx.spawn_monster(Vector2i(3, 2), 100.0, {}, "Ogre")
 	var guarding := _passive_prop("Guarding", PropertyDef.Affix.PREFIX, GuardPassive.new(), [1, 2, 3, 4, 5],
-		[Enums.ItemCategory.ARMOUR])
+		[Enums.ItemCategory.ARMOR])
 	var mail := _forge(&"it.ringmail", [[guarding, 2]])
 	hero.equipment = Equipment.new(hero)
 	hero.equipment.equip(mail)
@@ -233,7 +233,7 @@ func test_a_passive_property_copies_its_template_with_the_tiers_numbers() -> voi
 	var fire := _element(&"element.fire")
 	var template := _resist(fire, 0.0)
 	var fireproof := _passive_prop("Fireproof", PropertyDef.Affix.PREFIX, template, [0.1, 0.15, 0.2, 0.3, 0.4],
-		[Enums.ItemCategory.ARMOUR, Enums.ItemCategory.JEWELLERY])
+		[Enums.ItemCategory.ARMOR, Enums.ItemCategory.JEWELLERY])
 	var mail := _forge(&"it.ringmail", [[fireproof, 4]])
 	var copies: Array[ResistPassive] = []
 	for passive: PassiveDef in mail.equippable().granted_passives:

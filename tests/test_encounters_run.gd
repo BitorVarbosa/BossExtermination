@@ -39,12 +39,15 @@ extends TestCase
 ## Re-pinned for BE phase A3 (2026-11-30): the prisoner and the altar left the floor's draw (EncounterRoll's kinds are
 ## the merchant and the fountain, so the weighted pick and every later draw of encounter:<f> moved) and the print lost
 ## their fields; the traps, which came after the encounter, went too. Nothing else of a floor draws on encounter:<f>.
+## Re-pinned for BE phase A4 (2026-11-30, GDD §18.4): Armour became Armor, and two merchants sell a ware named with
+## the word (20261027's Rod of Ice Armor, 20261029's Fine Bronze Plate Armor). With "Armor" spelt "Armour" again both
+## prints hash to their old pins (1fb317098e2d0564add04bc871aef041, 6b3ac14579b8a4ea9521e4410146f7d8); nothing else moved.
 
 const ENCOUNTER_PRINTS := {
 	20261026: "27a09aa71ff62dbc0449be8fca04945a",  # floors 1 and 2: fountains (the altars before A3)
-	20261027: "1fb317098e2d0564add04bc871aef041",  # floors 1 and 2: merchants
+	20261027: "f807b13d81cbe66c36b64791aa429dcb",  # floors 1 and 2: merchants
 	20261028: "942ddd6ac925336edf86caf82114423f",  # floor 4: a fountain (an altar before A3)
-	20261029: "6b3ac14579b8a4ea9521e4410146f7d8",  # floors 0 and 1: merchants (floor 1 a prisoner before A3)
+	20261029: "a210227531638685d1e41f1f8ff6d84a",  # floors 0 and 1: merchants (floor 1 a prisoner before A3)
 	20261030: "2ab7b34700789c146969abd01eed3a5d",  # floor 5: a merchant
 	20261102: "b0bbc2b03dc644b840169233124e360f",  # floor 5: a merchant
 	20261113: "3276a16b92d7ed337501faf6d9b5e2bb",  # floor 2: a merchant; floor 5: a fountain (an altar before A3)

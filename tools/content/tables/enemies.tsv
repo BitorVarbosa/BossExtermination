@@ -1,7 +1,7 @@
 # The enemy kinds of the content update (DECISIONS CU4, CU8, CU9, CU64). Columns and syntax: README.md in this folder.
 # Each row writes three files: the template (data/entities/enemy_<name>.tres), its kind (kind_<name>) and its stat
 # block (data/stats/statblock_<name>.tres). Tiers come from the XP (CU4); step 5 wrote tiers 1 to 3, step 6 tiers 4 to 6.
-id	name	family	role	xp	level	rank	hp	armour	evasion	sprite	basic	skills	resists	passives	flags	description	lore	tall
+id	name	family	role	xp	level	rank	hp	armor	evasion	sprite	basic	skills	resists	passives	flags	description	lore	tall
 #
 # Vermin and small beasts.
 enemy.grey_rat	Grey Rat	vermin	brute	4	-	minion	7	-	-	monster/animals/grey_rat.png	skill.e.nip	-	-	-	-	A scrawny grey rat with a nasty bite.	It eats anything, and down here anything includes adventurers.
@@ -31,7 +31,7 @@ enemy.giant_mosquito	Giant Mosquito	vermin	wanderer	6	-	minion	7	-	-	monster/ani
 enemy.giant_blowfly	Giant Blowfly	vermin	wanderer	5	-	minion	7	-	-	monster/animals/giant_blowfly.png	skill.e.nip	-	-	-	init=1	A buzzing fly the size of a fist.	Where it lands, rot follows.
 enemy.giant_firefly	Giant Firefly	vermin	skirmisher	5	-	minion	6	-	-	monster/animals/giant_firefly.png	skill.e.nip	skill.e.ember	fire:0.3	-	init=1	A glowing beetle that spits sparks.	Its light draws other things out of the dark.
 enemy.giant_centipede	Giant Centipede	vermin	brute	10	-	-	14	-	-	monster/animals/giant_centipede.png	skill.e.venom_bite	-	-	-	init=1	A centipede longer than a spear.	Its many legs make a sound like rain.
-enemy.boring_beetle	Boring Beetle	vermin	brute	11	-	-	20	-	-	monster/animals/boring_beetle.png	skill.e.pincers	-	slashing:0.2	-	-	A beetle that drills through stone.	It bores through anything, armour included.
+enemy.boring_beetle	Boring Beetle	vermin	brute	11	-	-	20	-	-	monster/animals/boring_beetle.png	skill.e.pincers	-	slashing:0.2	-	-	A beetle that drills through stone.	It bores through anything, armor included.
 enemy.giant_beetle	Giant Beetle	vermin	brute	14	-	-	26	-	-	monster/animals/giant_beetle.png	skill.e.pincers	-	slashing:0.3	-	-	A beetle with a shell like black iron.	Arrows skitter off its back.
 enemy.boulder_beetle	Boulder Beetle	vermin	brute	16	-	-	30	-	-	monster/animals/boulder_beetle.png	skill.e.maul	-	slashing:0.3	guard:1	-	A grey beetle that rolls into a ball of stone.	It comes bowling down the corridors.
 enemy.butterfly	Butterfly	vermin	wanderer	4	-	minion	6	-	-	monster/animals/butterfly_new.png	skill.e.nip	-	-	-	init=1	A butterfly with wings like stained glass.	Harmless, mostly. It is still a monster down here.
@@ -63,7 +63,7 @@ enemy.black_mamba	Black Mamba	snakes	brute	20	-	-	22	-	-	monster/animals/black_m
 enemy.sea_snake	Sea Snake	snakes	brute	18	-	-	24	-	-	monster/animals/sea_snake_new.png	skill.e.toxic_bite	-	poison:0.6	-	-	A banded snake of the salt shallows.	Its venom is the strongest of all serpents.
 enemy.mana_viper	Mana Viper	snakes	caster	20	-	-	22	-	-	monster/animals/mana_viper.png	skill.e.toxic_bite	skill.e.enfeeble	poison:0.5	-	-	A violet snake that hums with stolen magic.	It feeds on the power of wizards and leaves them weak.
 enemy.shock_serpent	Shock Serpent	snakes	caster	22	-	-	26	-	-	monster/animals/shock_serpent.png	skill.e.lash	skill.e.lightning_lash	lightning:0.8	-	-	A snake crackling with blue sparks.	The air tastes of metal around it.
-enemy.anaconda	Anaconda	snakes	brute	24	-	-	46	-	-	monster/animals/anaconda_new.png	skill.e.crush	-	-	-	-	A vast snake as thick as a tree.	It swallows its prey whole, armour and all.
+enemy.anaconda	Anaconda	snakes	brute	24	-	-	46	-	-	monster/animals/anaconda_new.png	skill.e.crush	-	-	-	-	A vast snake as thick as a tree.	It swallows its prey whole, armor and all.
 enemy.gila_monster	Gila Monster	snakes	brute	12	-	-	18	-	-	monster/animals/gila_monster.png	skill.e.venom_bite	-	poison:0.5	-	-	A beaded pink lizard with a venomous bite.	It bites and holds on, chewing its venom in.
 enemy.basilisk	Basilisk	snakes	caster	26	-	-	30	-	-	monster/animals/basilisk.png	skill.e.jaws	skill.e.slow	poison:0.3	-	-	A crowned lizard with a terrible stare.	Its gaze turns muscle stiff as stone.
 enemy.komodo_dragon	Komodo Dragon	snakes	brute	22	-	-	40	-	-	monster/animals/komodo_dragon.png	skill.e.toxic_bite	-	-	-	-	A huge monitor lizard with drooling jaws.	Its bite festers; it follows its prey until it falls.
@@ -100,7 +100,7 @@ enemy.elephant	Elephant	beasts	brute	28	-	-	40	-	-	monster/animals/elephant_new.
 enemy.turtle	Turtle	beasts	brute	10	-	-	20	-	-	monster/animals/turtle.png	skill.e.snap	-	-	guard:1	-	A big green turtle with a hard shell.	It pulls in its head and lets you tire yourself out.
 enemy.snapping_turtle	Snapping Turtle	beasts	brute	14	-	-	24	-	-	monster/animals/snapping_turtle_new.png	skill.e.maul	-	-	guard:1	-	A turtle with a hooked beak and a nasty temper.	Its snap can take off a finger.
 enemy.alligator_snapping_turtle	Alligator Snapping Turtle	beasts	brute	22	-	-	29	-	-	monster/animals/alligator_snapping_turtle_new.png	skill.e.jaws	-	-	guard:2	-	A huge turtle with a ridged shell and crushing jaws.	It lies on the bottom of pools with its mouth open.
-enemy.crocodile	Crocodile	beasts	brute	22	-	-	40	-	-	monster/animals/crocodile.png	skill.e.jaws	-	-	-	-	A crocodile, all teeth and armoured hide.	It lies still as a log until something comes close.
+enemy.crocodile	Crocodile	beasts	brute	22	-	-	40	-	-	monster/animals/crocodile.png	skill.e.jaws	-	-	-	-	A crocodile, all teeth and armored hide.	It lies still as a log until something comes close.
 enemy.alligator	Alligator	beasts	brute	24	-	-	42	-	-	monster/animals/alligator.png	skill.e.jaws	-	-	-	-	A broad-snouted alligator.	It drags its victims under and waits.
 enemy.baby_alligator	Baby Alligator	beasts	brute	7	-	-	10	-	-	monster/animals/alligator_baby.png	skill.e.snap	-	-	-	-	A young alligator, small but snappish.	Its mother is never far away.
 enemy.ice_beast	Ice Beast	beasts	brute	20	-	-	30	-	-	monster/animals/ice_beast.png	skill.e.freezing_touch	-	cold:0.8; fire:-0.5	-	-	A shaggy beast made of living ice.	It leaves frost on every stone it passes.
@@ -120,7 +120,7 @@ enemy.boggart	Boggart	goblinoids	blinker	12	-	-	14	-	-	monster/boggart_new.png	s
 enemy.gnome	Gnome	goblinoids	brute	5	-	-	10	-	-	monster/gnome.png	skill.e.strike	-	-	-	-	A stout little gnome in a pointed hat.	It mutters about the good old days of tunnelling.
 #
 # Orcs.
-enemy.orc	Orc	orcs	brute	10	-	-	18	-	-	monster/orc_new.png	skill.e.slash	-	-	-	-	A green-skinned brute in scavenged armour.	Orcs breed fast and fight dirty.
+enemy.orc	Orc	orcs	brute	10	-	-	18	-	-	monster/orc_new.png	skill.e.slash	-	-	-	-	A green-skinned brute in scavenged armor.	Orcs breed fast and fight dirty.
 enemy.orc_warrior	Orc Warrior	orcs	brute	15	-	-	26	1	-	monster/orc_warrior_new.png	skill.e.slash	-	-	-	-	A battle-scarred orc with a notched axe.	It has killed more adventurers than it can count, which is not many.
 enemy.orc_priest	Orc Priest	orcs	supporter	14	-	-	18	-	-	monster/orc_priest_new.png	skill.e.strike	skill.e.rally, skill.e.shadow_dart	-	-	-	An orc in a stained robe, chanting war prayers.	Its god listens only to the loud.
 enemy.orc_wizard	Orc Wizard	orcs	caster	13	-	-	14	-	-	monster/orc_wizard_new.png	skill.e.strike	skill.e.flame_bolt	-	-	-	An orc in a stolen wizard's robe.	Its spells are crude, loud and dangerous.
@@ -136,13 +136,13 @@ enemy.wizard	Wizard	humans	caster	24	-	-	20	-	-	monster/wizard.png	skill.e.thrus
 enemy.enchantress	Enchantress	humans	caster	22	-	-	18	-	-	monster/enchantress_human.png	skill.e.thrust	skill.e.slow, skill.e.shadow_dart	-	-	-	A sorceress in shimmering blue.	Her charms leave her victims slow and stupid.
 enemy.escaped_thrall	Escaped Thrall	humans	brute	5	-	-	12	-	-	monster/slave_freed.png	skill.e.scratch	-	-	-	-	A ragged figure with broken chains on its wrists.	Freedom has made it desperate, and dangerous.
 enemy.deformed_human	Deformed Human	humans	berserker	12	-	-	22	-	-	monster/vault/deformed_human.png	skill.e.maul	skill.e.enrage	-	-	-	A twisted, lumpen man.	Whatever was done to it, it wants to do to you.
-enemy.vault_guard	Vault Guard	humans	brute	24	-	-	40	2	-	monster/vault/vault_guard_new.png	skill.e.cleave	-	-	guard:1	-	A grim guard in full armour.	It guards what it was told to guard, long after its masters died.
+enemy.vault_guard	Vault Guard	humans	brute	24	-	-	40	2	-	monster/vault/vault_guard_new.png	skill.e.cleave	-	-	guard:1	-	A grim guard in full armor.	It guards what it was told to guard, long after its masters died.
 #
 # Elves.
 enemy.elf_scout	Elf Scout	elves	archer	12	-	-	16	-	-	monster/elf_new.png	skill.e.slash	skill.e.arrow	-	-	init=1	A lithe elf with a longbow.	It shoots, steps back and shoots again.
 enemy.deep_elf_fighter	Deep Elf Fighter	elves	brute	14	-	-	22	-	-	monster/deep_elf_fighter_new.png	skill.e.slash	-	-	-	init=1	A deep elf with a curved blade.	Deep elves are born to the sword and the spell.
 enemy.deep_elf_soldier	Deep Elf Soldier	elves	skirmisher	12	-	-	18	1	-	monster/deep_elf_soldier.png	skill.e.slash	skill.e.throw_spear	-	-	-	A deep elf soldier with a shield and spears.	It fights in disciplined ranks.
-enemy.deep_elf_knight	Deep Elf Knight	elves	caster	26	-	-	36	2	-	monster/deep_elf_knight_new.png	skill.e.cleave	skill.e.ice_shard	-	guard:1	-	A deep elf in pale enamelled armour.	Sword and spell come from the same hand.
+enemy.deep_elf_knight	Deep Elf Knight	elves	caster	26	-	-	36	2	-	monster/deep_elf_knight_new.png	skill.e.cleave	skill.e.ice_shard	-	guard:1	-	A deep elf in pale enamelled armor.	Sword and spell come from the same hand.
 enemy.deep_elf_summoner	Deep Elf Summoner	elves	summoner	24	-	-	22	-	-	monster/deep_elf_summoner.png	skill.e.thrust	skill.e.summon_ball_lightning, skill.e.shadow_dart	-	-	-	A deep elf in green robes, weaving storm-light.	It calls up crackling spheres to do its fighting.
 enemy.deformed_elf	Deformed Elf	elves	berserker	12	-	-	20	-	-	monster/vault/deformed_elf.png	skill.e.maul	skill.e.enrage	-	-	-	A warped and twisted elf.	Once it was beautiful. It remembers.
 #
@@ -160,7 +160,7 @@ enemy.deep_troll	Deep Troll	trolls	brute	26	-	strong	44	-	-	monster/deep_troll.p
 #
 # Nagas.
 enemy.naga	Naga	nagas	skirmisher	14	-	-	21	-	-	monster/naga.png	skill.e.slash	skill.e.poison_dart	poison:0.5	-	-	A woman's body on a serpent's coils.	Nagas spit venom and strike with steel.
-enemy.naga_warrior	Naga Warrior	nagas	brute	22	-	-	40	2	-	monster/naga_warrior.png	skill.e.cleave	-	poison:0.5	-	-	A white-haired naga in scale armour.	Its coils are as deadly as its blade.
+enemy.naga_warrior	Naga Warrior	nagas	brute	22	-	-	40	2	-	monster/naga_warrior.png	skill.e.cleave	-	poison:0.5	-	-	A white-haired naga in scale armor.	Its coils are as deadly as its blade.
 enemy.naga_mage	Naga Mage	nagas	summoner	22	-	-	26	-	-	monster/naga_mage.png	skill.e.thrust	skill.e.summon_snakes, skill.e.venom_bolt	poison:0.5	-	-	A naga in purple robes, coiled around a staff.	Snakes come when it hisses.
 enemy.naga_ritualist	Naga Ritualist	nagas	supporter	20	-	-	24	-	-	monster/naga_ritualist.png	skill.e.thrust	skill.e.ward, skill.e.poison_cloud	poison:0.5	-	-	A naga painted with ritual marks.	Its wards keep its kin alive.
 enemy.naga_sharpshooter	Naga Sharpshooter	nagas	archer	22	-	-	28	-	-	monster/naga_sharpshooter.png	skill.e.thrust	skill.e.longshot	poison:0.5	-	-	A naga with a great bow.	It never misses twice.
@@ -230,7 +230,7 @@ enemy.drowned_soul	Drowned Soul	undead	brute	12	-	-	18	-	-	monster/undead/drowne
 enemy.bog_body	Bog Body	undead	brute	14	-	-	26	-	-	monster/undead/bog_body.png	skill.e.cold_grasp	-	poison:0.5; shadow:0.5; holy:-0.5	-	-	A leathery corpse pulled from a peat bog.	The bog kept it, and something else woke it.
 enemy.mummy	Mummy	undead	brute	15	-	-	28	-	-	monster/undead/mummy.png	skill.e.rend	-	poison:0.5; shadow:0.5; holy:-0.5; fire:-0.3	-	-	A corpse wrapped in yellowed bandages.	It guards a tomb that was robbed long ago.
 enemy.death_cob	Death Cob	undead	brute	10	-	-	14	-	-	monster/undead/death_cob.png	skill.e.scratch	-	poison:0.5; shadow:0.5; holy:-0.5	-	-	An ear of corn that refused to stay dead.	Do not ask.
-enemy.skeletal_warrior	Skeletal Warrior	undead	brute	20	-	-	34	2	-	monster/undead/skeletal_warrior_new.png	skill.e.cleave	-	poison:0.5; shadow:0.5; holy:-0.5	guard:1	-	An armoured skeleton with a heavy blade.	It was a champion once, and it still fights like one.
+enemy.skeletal_warrior	Skeletal Warrior	undead	brute	20	-	-	34	2	-	monster/undead/skeletal_warrior_new.png	skill.e.cleave	-	poison:0.5; shadow:0.5; holy:-0.5	guard:1	-	An armored skeleton with a heavy blade.	It was a champion once, and it still fights like one.
 enemy.jiangshi	Jiangshi	undead	brute	22	-	-	36	-	-	monster/undead/jiangshi.png	skill.e.grave_touch	-	poison:0.5; shadow:0.5; holy:-0.5	-	init=1	A stiff, hopping corpse in a purple robe.	It hunts by the smell of breath.
 enemy.wight	Wight	undead	brute	24	-	-	34	-	-	monster/undead/wight_new.png	skill.e.grave_touch	-	poison:0.5; shadow:0.5; holy:-0.5; cold:0.5	-	-	A gaunt undead knight with burning eyes.	It drinks the warmth of the living.
 enemy.necrophage	Necrophage	undead	brute	22	-	-	30	-	-	monster/undead/necrophage_new.png	skill.e.savage_bite	-	poison:0.5; shadow:0.5; holy:-0.5	-	-	A hunched ghoul with a sickening mouth.	It eats the dead, and is not fussy about waiting.
@@ -271,7 +271,7 @@ enemy.clay_golem	Clay Golem	constructs	brute	18	-	strong	40	3	-	monster/nonlivin
 enemy.stone_golem	Stone Golem	constructs	brute	26	-	strong	46	-	-	monster/nonliving/stone_golem.png	skill.e.stomp	-	poison:1; slashing:0.3	guard:2	nocorpse	A giant of carved grey stone.	It does not tire, does not bleed and does not stop.
 enemy.flesh_golem	Flesh Golem	constructs	brute	20	-	strong	44	1	-	monster/nonliving/flesh_golem.png	skill.e.trample	-	poison:0.5	regen:1:4	nocorpse	A stitched giant of borrowed flesh.	Its maker is dead; it keeps itself together now.
 enemy.toenail_golem	Toenail Golem	constructs	brute	12	-	strong	24	2	-	monster/nonliving/toenail_golem.png	skill.e.scratch	-	poison:1	guard:1	nocorpse	A golem made of clipped toenails.	Somebody collected them for years. Somebody was very patient.
-enemy.guardian_golem	Guardian Golem	constructs	brute	24	-	strong	44	-	-	monster/nonliving/guardian_golem.png	skill.e.slam	-	poison:1; slashing:0.2	guard:2	nocorpse	A gleaming armoured golem.	It was built to guard a door, and it guards all of them.
+enemy.guardian_golem	Guardian Golem	constructs	brute	24	-	strong	44	-	-	monster/nonliving/guardian_golem.png	skill.e.slam	-	poison:1; slashing:0.2	guard:2	nocorpse	A gleaming armored golem.	It was built to guard a door, and it guards all of them.
 enemy.gargoyle	Gargoyle	constructs	brute	22	-	-	32	-	-	monster/nonliving/gargoyle.png	skill.e.jaws	-	poison:1; slashing:0.4	guard:1	nocorpse	A winged figure of carved stone.	It looks like a statue until it moves.
 enemy.ball_lightning	Ball Lightning	constructs	wanderer	10	-	-	12	-	-	monster/nonliving/ball_lightning.png	skill.e.shocking_touch	-	lightning:1; poison:1	-	nocorpse	A crackling sphere of lightning.	It drifts towards anything that conducts.
 enemy.wisp	Insubstantial Wisp	constructs	wanderer	9	-	-	8	-	-	monster/nonliving/insubstantial_wisp.png	skill.e.cold_grasp	-	slashing:0.5; poison:1	-	nocorpse	A faint, drifting wisp of mist.	It is hard to hurt what is barely there.
@@ -296,7 +296,7 @@ enemy.rust_devil	Rust Devil	demons	caster	20	-	-	32	-	-	monster/demons/rust_devi
 enemy.rotting_devil	Rotting Devil	demons	brute	18	-	-	28	-	-	monster/demons/rotting_devil.png	skill.e.toxic_bite	-	poison:0.8; holy:-0.5	-	nocorpse	A green, decaying devil.	It spreads rot wherever it walks.
 enemy.orange_demon	Orange Demon	demons	brute	24	-	-	36	-	-	monster/demons/orange_demon_new.png	skill.e.lash	-	fire:0.5; holy:-0.5	-	nocorpse	A many-limbed orange demon.	It lashes out with a dozen limbs at once.
 enemy.ynoxinul	Ynoxinul	demons	summoner	24	-	-	32	-	-	monster/demons/ynoxinul_new.png	skill.e.cleave	skill.e.summon_ufetubus, skill.e.cold_bolt	cold:0.5; holy:-0.5	-	nocorpse	A bat-winged demon with a cold stare.	Lesser demons answer when it calls.
-enemy.demonic_crawler	Demonic Crawler	demons	brute	26	-	-	40	-	-	monster/demons/demonic_crawler.png	skill.e.trample	-	fire:0.3; holy:-0.5	guard:1	nocorpse	A many-legged armoured demon.	It crawls out of the cracks between worlds.
+enemy.demonic_crawler	Demonic Crawler	demons	brute	26	-	-	40	-	-	monster/demons/demonic_crawler.png	skill.e.trample	-	fire:0.3; holy:-0.5	guard:1	nocorpse	A many-legged armored demon.	It crawls out of the cracks between worlds.
 enemy.ugly_thing	Ugly Thing	demons	brute	22	-	-	36	-	-	monster/demons/ugly_thing.png	skill.e.savage_bite	-	fire:0.3; holy:-0.5	-	nocorpse	A red, lumpy, horrible thing.	It is ugly. That is the whole name. That is enough.
 enemy.small_abomination	Small Abomination	demons	brute	20	-	-	34	-	-	monster/demons/abomination_small.png	skill.e.lash	-	fire:0.3; holy:-0.5	-	nocorpse	A mismatched mass of limbs and eyes.	A wizard's experiment, escaped.
 #
@@ -319,7 +319,7 @@ enemy.lava_snake	Lava Snake	snakes	brute	30	-	-	38	-	-	monster/aquatic/lava_snak
 enemy.emperor_scorpion	Emperor Scorpion	spiders	brute	40	-	-	54	-	-	monster/animals/emperor_scorpion.png	skill.e.deadly_sting	-	poison:0.5; slashing:0.2	guard:1	-	A black scorpion the size of a cart.	Its sting can drop an ox, and its shell turns blades.
 enemy.ghost_moth	Ghost Moth	spiders	caster	34	-	-	40	-	-	monster/animals/ghost_moth_new.png	skill.e.lash	skill.e.drain_life, skill.e.enfeeble	shadow:0.5	-	init=1	A pale moth whose wings glimmer like moonlight.	Its dust leaves the strongest arm feeble.
 enemy.moth_of_suppression	Moth of Suppression	spiders	caster	30	-	-	38	-	-	monster/moth_of_suppression.png	skill.e.lash	skill.e.doom, skill.e.slow	-	-	init=1	A grey moth that drinks the magic from the air.	Wards fail and blades dull where it flutters.
-enemy.entropy_weaver	Entropy Weaver	spiders	brute	32	-	-	42	-	-	monster/entropy_weaver.png	skill.e.corroding_touch	-	poison:0.5	venom:cond.corroded:1	-	A spider whose webs rot whatever they touch.	Old armour falls to rust in its lair.
+enemy.entropy_weaver	Entropy Weaver	spiders	brute	32	-	-	42	-	-	monster/entropy_weaver.png	skill.e.corroding_touch	-	poison:0.5	venom:cond.corroded:1	-	A spider whose webs rot whatever they touch.	Old armor falls to rust in its lair.
 # Big beasts.
 enemy.polar_bear	Polar Bear	beasts	brute	30	-	-	52	-	-	monster/animals/polar_bear.png	skill.e.tearing_claws	-	cold:0.5	-	-	A huge white bear from the frozen wastes.	It hunts by smell across the ice.
 enemy.death_yak	Death Yak	beasts	brute	31	-	-	56	-	-	monster/animals/death_yak_new.png	skill.e.horn_charge	-	-	-	-	A black yak with red eyes and a foul temper.	Herds of them trample anything that stands still.
@@ -334,7 +334,7 @@ enemy.sphinx	Sphinx	beasts	caster	62	-	-	72	-	-	monster/sphinx_new.png	skill.e.r
 # Orcs and humans.
 enemy.orc_warlord	Orc Warlord	orcs	supporter	56	-	-	72	2	-	monster/orc_warlord.png	skill.e.smash	skill.e.battle_cry	-	guard:1	-	A scarred orc in black plate with a great axe.	Warbands follow the loudest voice, and his is the loudest.
 enemy.vault_sentinel	Vault Sentinel	humans	archer	32	-	-	44	2	-	monster/vault/vault_sentinel.png	skill.e.cleave	skill.e.heavy_bolt	-	guard:1	-	A crossbowman in the livery of the vaults.	It shoots first and asks for papers after.
-enemy.hell_knight	Hell Knight	humans	caster	36	-	-	40	3	-	monster/hell_knight_new.png	skill.e.cleave	skill.e.sticky_flame, skill.e.flame_burst	fire:0.5	-	-	A knight in blackened armour who serves the Hells.	His oath burns hotter than his sword.
+enemy.hell_knight	Hell Knight	humans	caster	36	-	-	40	3	-	monster/hell_knight_new.png	skill.e.cleave	skill.e.sticky_flame, skill.e.flame_burst	fire:0.5	-	-	A knight in blackened armor who serves the Hells.	His oath burns hotter than his sword.
 enemy.ironheart_preserver	Ironheart Preserver	humans	supporter	40	-	-	48	2	-	monster/ironheart_preserver.png	skill.e.pummel	skill.e.stone_skin	-	guard:1	-	A stout priest with an iron heart on the breastplate.	Its blessing turns flesh to stone, for a while.
 enemy.ironbrand_convoker	Ironbrand Convoker	humans	summoner	44	-	-	50	-	-	monster/ironbrand_convoker.png	skill.e.pummel	skill.e.summon_golem	-	-	-	A smith-priest who hammers servants out of runes.	Every blow of the hammer rings up a new guard.
 enemy.vault_warden	Vault Warden	humans	skirmisher	54	-	-	68	3	-	monster/vault/vault_warden.png	skill.e.smash	skill.e.throw_net	-	guard:2	-	The master of a vault's guards, in heavy plate.	Thieves go into the nets, then into the cells.
@@ -351,7 +351,7 @@ enemy.deep_elf_sorcerer	Deep Elf Sorcerer	elves	summoner	66	-	-	60	-	-	monster/d
 enemy.deep_elf_annihilator	Deep Elf Annihilator	elves	summoner	96	-	-	92	-	-	monster/deep_elf_annihilator.png	skill.e.lightning_strike	skill.e.forge_servitor, skill.e.annihilating_orb, skill.e.lightning_storm	lightning:0.3	-	-	A deep elf whose robes smoke from spells half-cast.	Whole armies have been unmade by one of them.
 # Dwarves and giants.
 enemy.hill_giant	Hill Giant	giants	skirmisher	40	28-32	strong	60	-	-	monster/hill_giant_new.png	skill.e.pummel	skill.e.hurl_boulder	-	-	-	A dim, enormous giant from the hills.	It throws rocks at anything that moves, and at some things that do not.
-enemy.deep_dwarf_death_knight	Deep Dwarf Death Knight	giants	brute	54	-	-	68	-	-	monster/deep_dwarf_death_knight.png	skill.e.soul_rend	-	shadow:0.5	vampiric:2	-	A deep dwarf in black armour, sworn to death itself.	It feeds on the life of those it cuts down.
+enemy.deep_dwarf_death_knight	Deep Dwarf Death Knight	giants	brute	54	-	-	68	-	-	monster/deep_dwarf_death_knight.png	skill.e.soul_rend	-	shadow:0.5	vampiric:2	-	A deep dwarf in black armor, sworn to death itself.	It feeds on the life of those it cuts down.
 enemy.ettin	Ettin	giants	brute	58	-	strong	88	-	-	monster/ettin_new.png	skill.e.smash	-	-	-	-	A two-headed giant with a club in each hand.	Its heads argue constantly, but its arms agree.
 enemy.stone_giant	Stone Giant	giants	skirmisher	64	38-42	elite	86	-	-	monster/stone_giant_new.png	skill.e.smash	skill.e.great_boulder	slashing:0.3	-	-	A grey giant with skin like weathered granite.	It plays catch with boulders, and it never drops one.
 enemy.fire_giant	Fire Giant	giants	caster	70	40-44	elite	82	-	-	monster/fire_giant_new.png	skill.e.hellfire_claw	skill.e.inferno, skill.e.magma_bolt	fire:1; cold:-0.3	-	-	A giant with a beard of flame and a sword of black iron.	Its forges burn in the roots of the mountains.
@@ -369,7 +369,7 @@ enemy.guardian_naga	Guardian Naga	nagas	brute	38	-	-	46	-	-	monster/guardian_nag
 enemy.greater_naga	Greater Naga	nagas	summoner	60	-	-	56	-	-	monster/greater_naga.png	skill.e.serpent_fangs	skill.e.call_water_elemental, skill.e.thunderbolt, skill.e.frost_lance	poison:0.5	-	-	A naga noble wreathed in spells.	Lesser nagas bow as it passes.
 enemy.merfolk_avatar	Merfolk Avatar	merfolk	summoner	52	-	-	58	-	-	monster/merfolk_avatar.png	skill.e.frost_bite	skill.e.call_drowned, skill.e.frost_lance	cold:0.5	-	-	A merfolk singer whose song calls up the drowned.	Sailors hear its voice just before the end.
 enemy.tengu_reaver	Tengu Reaver	tengu	skirmisher	38	-	-	46	-	-	monster/tengu_reaver.png	skill.e.storm_strike	skill.e.lightning_lash	lightning:0.3	-	init=1	A tengu warlord with a crackling glaive.	It strikes from the sky and is gone.
-enemy.centaur_warrior	Centaur Warrior	centaurs	archer	32	-	-	44	-	-	monster/centaur_warrior.png	skill.e.trample	skill.e.javelin	-	-	-	A centaur in scale armour with a quiver of javelins.	It rides down what its javelins miss.
+enemy.centaur_warrior	Centaur Warrior	centaurs	archer	32	-	-	44	-	-	monster/centaur_warrior.png	skill.e.trample	skill.e.javelin	-	-	-	A centaur in scale armor with a quiver of javelins.	It rides down what its javelins miss.
 enemy.yaktaur_captain	Yaktaur Captain	centaurs	archer	36	-	-	48	-	-	monster/yaktaur_captain_new.png	skill.e.pummel	skill.e.heavy_bolt	-	-	-	A great ox-bodied archer with a captain's sash.	Its crossbow bolts punch through shields.
 enemy.minotaur	Minotaur	minotaurs	brute	40	-	strong	58	-	-	monster/minotaur.png	skill.e.horn_charge	-	-	-	-	A bull-headed brute with a double axe.	It knows every turn of its labyrinth.
 # Undead.
@@ -413,7 +413,7 @@ enemy.mummy_priest	Mummy Priest	undead	caster	60	-	-	64	-	-	monster/undead/mummy
 enemy.vampire_mage	Vampire Mage	undead	caster	60	-	-	62	-	-	monster/undead/vampire_mage_new.png	skill.e.vampiric_bite	skill.e.necrotic_bolt, skill.e.doom	poison:1; shadow:0.5; holy:-0.5	vampiric:2	-	A vampire who drank a wizard, and kept the spells.	Blood and sorcery are one hunger to it.
 enemy.hydra_skeleton	Hydra Skeleton	undead	caster	62	-	elite	80	-	-	monster/undead/skeletons/skeleton_hydra_5_new.png	skill.e.rake	skill.e.necrotic_bolt	poison:1; cold:0.5; slashing:0.2; holy:-0.5	-	-	The bones of a five-headed hydra, every jaw snapping.	It cannot grow new heads, and it does not need to.
 enemy.simulacrum_dragon	Dragon Simulacrum	undead	caster	64	38-42	elite	80	-	-	monster/undead/simulacra/simulacrum_dragon.png	skill.e.glacial_grip	skill.e.frost_breath	poison:1; cold:1; fire:-0.5	-	-	An ice copy of a dragon, breathing frost.	A dragon's shape, a dragon's breath, and no heart at all.
-enemy.vampire_knight	Vampire Knight	undead	brute	64	-	-	80	-	-	monster/undead/vampire_knight_new.png	skill.e.soul_rend	-	poison:1; shadow:0.5; holy:-0.5	vampiric:4	-	A vampire in the armour of a fallen order.	Its oath is now to thirst.
+enemy.vampire_knight	Vampire Knight	undead	brute	64	-	-	80	-	-	monster/undead/vampire_knight_new.png	skill.e.soul_rend	-	poison:1; shadow:0.5; holy:-0.5	vampiric:4	-	A vampire in the armor of a fallen order.	Its oath is now to thirst.
 enemy.spectral_dragon	Spectral Dragon	undead	caster	66	39-43	elite	76	-	-	monster/undead/spectrals/spectral_dragon_new.png	skill.e.soul_rend	skill.e.shadow_breath	poison:1; slashing:0.5; shadow:0.8; holy:-0.5	-	-	The ghost of a dragon, breathing darkness.	Its hoard is long gone, but it still guards the spot.
 enemy.dragon_skeleton	Dragon Skeleton	undead	caster	66	39-43	elite	88	-	-	monster/undead/skeletons/skeleton_dragon.png	skill.e.bone_crush	skill.e.necrotic_bolt	poison:1; cold:0.5; slashing:0.2; holy:-0.5	-	-	The bleached bones of a dragon, stalking on.	It has no breath, but it still has teeth.
 enemy.greater_mummy	Greater Mummy	undead	summoner	72	-	-	86	-	-	monster/undead/greater_mummy.png	skill.e.bone_crush	skill.e.raise_skeletons, skill.e.doom	poison:1; fire:-0.5; holy:-0.5	guard:1	-	A mummy king, wrapped in gold and spite.	Its servants rise again at its word.
@@ -475,7 +475,7 @@ enemy.tormentor	Tormentor	demons	summoner	60	-	-	64	-	-	monster/demons/tormentor
 enemy.blue_death	Blue Death	demons	caster	62	-	-	70	-	-	monster/demons/blue_death.png	skill.e.glacial_grip	skill.e.blizzard	cold:1; holy:-0.5	-	-	A blue demon of disease and cold.	Its breath is a winter fever.
 enemy.soul_eater	Soul Eater	demons	brute	62	-	-	72	-	-	monster/demons/soul_eater.png	skill.e.soul_rend	-	shadow:0.8; holy:-0.5	vampiric:4	-	A gaunt demon that feeds on souls.	It leaves its victims empty, and still walking.
 enemy.blizzard_demon	Blizzard Demon	demons	caster	64	-	-	68	-	-	monster/demons/blizzard_demon.png	skill.e.glacial_grip	skill.e.frost_lance	cold:1; holy:-0.5	-	-	A demon wrapped in a howling storm of snow.	The air turns to frost wherever it walks.
-enemy.hell_sentinel	Hell Sentinel	demons	sentry	90	-	-	140	-	-	monster/demons/hell_sentinel.png	skill.e.infernal_claw	skill.e.hellfire	fire:1; holy:-0.5	guard:2	still, fixed	A huge armoured demon standing guard at a gate of the Hells.	It does not move. It does not need to.
+enemy.hell_sentinel	Hell Sentinel	demons	sentry	90	-	-	140	-	-	monster/demons/hell_sentinel.png	skill.e.infernal_claw	skill.e.hellfire	fire:1; holy:-0.5	guard:2	still, fixed	A huge armored demon standing guard at a gate of the Hells.	It does not move. It does not need to.
 enemy.reaper	Reaper	demons	brute	100	-	-	120	-	-	monster/demons/reaper_new.png	skill.e.reap	-	shadow:1; holy:-0.5	-	-	A hooded demon with a great scythe.	It comes for everyone in the end.
 enemy.tentacled_monstrosity	Tentacled Monstrosity	demons	brute	100	-	-	150	-	-	monster/demons/tentacled_monstrosity.png	skill.e.crushing_coils	-	poison:0.5; holy:-0.5	-	-	A mass of tentacles with a beak in the middle.	It grabs everything in reach, and its reach is long.
 enemy.executioner	Executioner	demons	berserker	110	-	-	130	-	-	monster/demons/executioner.png	skill.e.reap	skill.e.enrage	fire:0.5; holy:-0.5	-	-	A hulking demon with a headsman's axe.	Its only joy is its work.
@@ -494,7 +494,7 @@ enemy.monstrous_demonspawn	Monstrous Demonspawn	demonspawn	brute	60	-	-	82	-	-	m
 enemy.blood_saint	Blood Saint	demonspawn	healer	92	-	-	100	-	-	monster/demonspawn/blood_saint.png	skill.e.abyssal_touch	skill.e.divine_heal, skill.e.torment	shadow:0.5; holy:-0.3	-	-	A demonspawn priest in robes stiff with blood.	It heals its allies with the blood of its foes.
 enemy.corrupter	Corrupter	demonspawn	caster	96	-	-	106	-	-	monster/demonspawn/corrupter.png	skill.e.abyssal_touch	skill.e.doom, skill.e.devastation	shadow:0.5; holy:-0.3	-	-	A demonspawn sorcerer whose touch spoils all it meets.	Good things wither in its presence.
 enemy.black_sun	Black Sun	demonspawn	summoner	100	-	-	110	-	-	monster/demonspawn/black_sun.png	skill.e.abyssal_touch	skill.e.summon_shadows, skill.e.torment, skill.e.doom	shadow:1; holy:-0.5	-	-	A demonspawn crowned with a ring of dark fire.	It worships the death of the light.
-enemy.chaos_champion	Chaos Champion	demonspawn	berserker	104	-	-	130	-	-	monster/demonspawn/chaos_champion.png	skill.e.infernal_claw	skill.e.enrage	fire:0.5; holy:-0.3	-	-	A demonspawn knight of chaos in shifting armour.	It fights for no lord but the fight.
+enemy.chaos_champion	Chaos Champion	demonspawn	berserker	104	-	-	130	-	-	monster/demonspawn/chaos_champion.png	skill.e.infernal_claw	skill.e.enrage	fire:0.5; holy:-0.3	-	-	A demonspawn knight of chaos in shifting armor.	It fights for no lord but the fight.
 enemy.warmonger	Warmonger	demonspawn	supporter	112	-	-	140	-	-	monster/demonspawn/warmonger.png	skill.e.titan_blow	skill.e.battle_cry	fire:0.3; holy:-0.3	guard:2	-	A demonspawn warlord in spiked plate.	Battle follows it like a faithful dog.
 # Dragons, hydras and draconians.
 enemy.brown_draconian	Brown Draconian	dragons	brute	30	-	-	52	-	-	monster/draconic/draconic_base-brown_new.png	skill.e.cleave	-	slashing:0.2	-	-	A brown-scaled draconian with a heavy blade.	It has no breath to speak of, and makes up for it.
@@ -527,14 +527,14 @@ enemy.golden_dragon	Golden Dragon	dragons	summoner	140	54-58	elite	160	-	-	monst
 enemy.paladin	Paladin	holy	healer	36	-	-	52	-	-	monster/holy/paladin.png	skill.e.holy_strike	skill.e.greater_mend	holy:1; shadow:0.3	guard:1	corpse	A knight in white and gold, sworn to a holy order.	It heals its friends and smites the wicked.
 enemy.shedu	Shedu	holy	brute	38	-	-	56	-	-	monster/holy/shedu_new.png	skill.e.horn_charge	-	holy:1; shadow:0.3	-	-	A winged bull with a bearded man's head.	It guards the gates of holy cities.
 enemy.centaur_paladin	Centaur Paladin	holy	archer	58	-	-	68	-	-	monster/holy/centaur_paladin.png	skill.e.blessed_blade	skill.e.master_shot	holy:1; shadow:0.3	-	corpse	A centaur knight of a holy order with a silver bow.	Its arrows fly true for the righteous.
-enemy.warrior_angel	Warrior Angel	holy	brute	62	-	-	80	-	-	monster/holy/angel_mace.png	skill.e.holy_strike	-	holy:1; shadow:0.5	guard:1	-	An armoured angel with a heavy mace.	It does not preach. It smites.
+enemy.warrior_angel	Warrior Angel	holy	brute	62	-	-	80	-	-	monster/holy/angel_mace.png	skill.e.holy_strike	-	holy:1; shadow:0.5	guard:1	-	An armored angel with a heavy mace.	It does not preach. It smites.
 enemy.angel	Angel	holy	caster	66	-	-	72	-	-	monster/holy/angel_new.png	skill.e.blessed_blade	skill.e.holy_flame	holy:1; shadow:0.5	-	-	A winged warrior shining with holy light.	It comes to cleanse, and cleanses thoroughly.
 enemy.phoenix	Phoenix	holy	caster	72	-	-	70	-	-	monster/phoenix.png	skill.e.flame_claw	skill.e.inferno	fire:1; holy:0.5	regen:2:3	-	A bird of golden fire.	It burns, and rises again from its ashes.
 enemy.ophan	Ophan	holy	caster	100	-	-	110	-	-	monster/holy/ophan.png	skill.e.judgement	skill.e.holy_breath	holy:1; fire:0.5	-	-	A wheel of fire covered in eyes.	It sees everything, and burns what it sees.
 enemy.grand_avatar	Grand Avatar	holy	supporter	100	-	-	110	-	-	monster/grand_avatar.png	skill.e.judgement	skill.e.battle_cry, skill.e.holy_wrath	holy:1; shadow:0.5	-	-	The towering avatar of a god of war.	It fights beside its chosen, and they do not lose.
 enemy.daeva	Daeva	holy	caster	110	-	-	120	-	-	monster/holy/daeva.png	skill.e.judgement	skill.e.holy_wrath	holy:1; shadow:0.5; fire:0.3	-	-	A radiant warrior of heaven with a flaming sword.	Demons flee at the sight of it.
 enemy.celestial_dragon	Celestial Dragon	holy	caster	120	50-54	elite	140	-	-	monster/holy/eastern_dragon.png	skill.e.lightning_strike	skill.e.holy_breath	holy:1; lightning:0.5	-	-	A long serpentine dragon of the heavens.	It brings rain to the faithful and storms to the rest.
-enemy.holy_dragon	Holy Dragon	holy	caster	130	52-56	elite	150	-	-	monster/holy/holy_dragon.png	skill.e.judgement	skill.e.holy_wrath	holy:1; shadow:0.5	-	-	A white dragon shining like the dawn.	Its scales are said to be the gods' own armour.
+enemy.holy_dragon	Holy Dragon	holy	caster	130	52-56	elite	150	-	-	monster/holy/holy_dragon.png	skill.e.judgement	skill.e.holy_wrath	holy:1; shadow:0.5	-	-	A white dragon shining like the dawn.	Its scales are said to be the gods' own armor.
 # Floating eyes.
 enemy.eye_of_draining	Eye of Draining	eyes	caster	30	-	-	38	-	-	monster/eyes/eye_of_draining.png	skill.e.lash	skill.e.drain_life	shadow:0.5	-	-	A bloodshot eye that drinks the life from what it sees.	It grows redder as it feeds.
 enemy.shining_eye	Shining Eye	eyes	caster	34	-	-	40	-	-	monster/eyes/shining_eye_new.png	skill.e.lash	skill.e.brain_feed	-	-	-	A glowing eye that pulses with strange light.	Its light leaves the mind muddled and weak.
@@ -576,7 +576,7 @@ enemy.serpent_of_gehenna	The Serpent of Gehenna	demons	brute	132	50-54	elite	150
 enemy.serpent_of_tartarus	The Serpent of Tartarus	demons	brute	132	50-54	elite	150	-	-	monster/unique/serpent_of_hell-tar_portrait.png	skill.e.abyssal_touch	skill.e.torment	shadow:1; holy:-0.5	-	bossonly	A great serpent of shadow with a deathly stare.	Where it slithers, the dead stir and the living grow cold.	monster/unique/serpent_of_hell-tar
 enemy.mnoleg	Mnoleg	demons	caster	136	52-56	elite	150	-	-	monster/unique/mnoleg_portrait.png	skill.e.crushing_coils	skill.e.annihilating_orb, skill.e.summon_eyeballs	shadow:0.8; holy:-0.5	-	bossonly	A lord of Pandemonium, a mass of eyes and tentacles.	It sees every path through the Abyss, and waits at the end of all of them.	monster/unique/mnoleg
 enemy.gloorx_vloq	Gloorx Vloq	demons	caster	140	53-57	elite	150	-	-	monster/unique/gloorx_vloq_portrait.png	skill.e.abyssal_touch	skill.e.torment, skill.e.summon_shadows	shadow:1; holy:-0.5	-	bossonly	A lord of Pandemonium wrapped in living shadow.	Its court is a darkness that swallows torches whole.	monster/unique/gloorx_vloq
-enemy.cerebov	Cerebov	demons	brute	140	53-57	elite	160	-	-	monster/unique/cerebov_portrait.png	skill.e.infernal_claw	skill.e.devastation, skill.e.call_fire_elemental	fire:1; holy:-0.5	-	bossonly	A lord of Pandemonium armoured in black flame.	Its forges burn at the heart of the Abyss, and its blade was quenched in blood.	monster/unique/cerebov
+enemy.cerebov	Cerebov	demons	brute	140	53-57	elite	160	-	-	monster/unique/cerebov_portrait.png	skill.e.infernal_claw	skill.e.devastation, skill.e.call_fire_elemental	fire:1; holy:-0.5	-	bossonly	A lord of Pandemonium armored in black flame.	Its forges burn at the heart of the Abyss, and its blade was quenched in blood.	monster/unique/cerebov
 enemy.dispater	Dispater	demons	caster	144	54-58	elite	155	-	-	monster/unique/dispater_portrait.png	skill.e.smash	skill.e.iron_shards, skill.e.demonic_horde	slashing:0.3; fire:0.5; holy:-0.5	-	bossonly	The iron lord of Dis, who rules a city of walls.	Every wall of his city was built by the souls it now keeps.	monster/unique/dispater
 enemy.asmodeus	Asmodeus	demons	caster	144	54-58	elite	155	-	-	monster/unique/asmodeus_portrait.png	skill.e.infernal_claw	skill.e.hellfire, skill.e.summon_greater_demon	fire:1; holy:-0.5	-	bossonly	A lord of the Hells, robed in flame and courtesy.	He bows before he burns you, and he always burns you.	monster/unique/asmodeus
 enemy.ereshkigal	Ereshkigal	demons	caster	150	54-58	elite	160	-	-	monster/unique/ereshkigal_portrait.png	skill.e.abyssal_touch	skill.e.glaciate, skill.e.torment, skill.e.summon_wraiths	cold:1; shadow:1; holy:-0.5	-	bossonly, backdrop=cosmos	The queen of a frozen hell, crowned with dead stars.	She keeps the souls of the dead beyond the last light of the sky.	monster/unique/ereshkigal

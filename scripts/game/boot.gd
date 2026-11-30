@@ -4,14 +4,15 @@ extends Node
 ## notices (the save recovery, an interrupted ironman run) and the daily date lookup (TimeService).
 ## Keeping this one-time startup work in its own scene keeps the menu scene re-entrant after every run.
 ##
-## Layout (UI_DESIGN 4.1, integer rects, centring by floor): the logo's box at y = floor(H / 2) - 46 (since milestone 18
-## step 3 the painted wordmark ui/skin/logo.png, UI_DESIGN 31.5, in place of the DisplayLabel text), the tagline at
-## floor(H / 2) + 20, the status line and its 3-dot spinner at H - 40. The splash stays at least
+## Layout (UI_DESIGN 4.1, integer rects, centring by floor): the title at y = floor(H / 2) - 46, the status line and
+## its 3-dot spinner at H - 40. BE phase A4 (GDD §2 S1): the title is "BOSS EXTERMINATION" as text in the display font
+## (DisplayLabel) until a logo is supplied, in place of DD's painted wordmark (ui/skin/logo.png), and DD's tagline
+## went. The splash stays at least
 ## [constant MIN_SPLASH_SECONDS]; a key or click after loading skips the rest. A content error replaces the status
 ## with a dialog ([Copy details] [Quit], focus on Quit): the game does not start on broken content, except under
-## DD_AUTOMATED=1, where the errors are printed and the boot goes on.
+## BE_AUTOMATED=1, where the errors are printed and the boot goes on.
 ##
-## With DD_SMOKE=1 it also starts the exported build's self-check (SmokeCheck, M17); otherwise nothing changes. The
+## With BE_SMOKE=1 it also starts the exported build's self-check (SmokeCheck, M17); otherwise nothing changes. The
 ## check is loaded by path, never named by its class: this is the main scene, and a class name only resolves once the
 ## editor or an --import has refreshed the global class cache. A copy edited outside the editor (or a cache not yet
 ## refreshed) made this script unparsable, and the game opened on a bare splash with no menu.
@@ -32,20 +33,18 @@ const STATUS_CHECKING := "CHECKING CONTENT"
 
 ## The smoke check's script and its environment flag (SmokeCheck.ENV_FLAG, repeated so the class is never named here).
 const _SMOKE_CHECK_PATH := "res://scripts/game/smoke_check.gd"
-const _SMOKE_ENV_FLAG := "DD_SMOKE"
-## The automation flag the wrapper tools/dev/godot_locked.sh sets (DD's TimeService.AUTOMATION_ENV before BE phase A2).
-const AUTOMATION_ENV := "DD_AUTOMATED"
+const _SMOKE_ENV_FLAG := "BE_SMOKE"
+## The automation flag the wrapper tools/dev/godot_locked.sh sets (DD_AUTOMATED, DD's TimeService.AUTOMATION_ENV,
+## before BE phases A2 and A4).
+const AUTOMATION_ENV := "BE_AUTOMATED"
 
-## The logo's box (UI_DESIGN 4.1: the old DisplayLabel's 285×60) and the border its texture adds all round (milestone
-## 18 step 3, UI_DESIGN 31.5: ui/skin/logo.png is the box with a 1-px border, so the letters keep their pixels).
-const _LOGO_SIZE := Vector2(285, 60)
-const _LOGO_BORDER := 1.0
+## The title's top, above the canvas's middle row (UI_DESIGN 4.1: the logo's box at floor(H / 2) - 46).
+const _TITLE_RISE := 46.0
 const _SPINNER_GAP := 6.0
 const _SPINNER_FRAMES: Array[String] = [".", "  .", "    ."]
 
 @onready var _splash: Control = %Splash
-@onready var _title: TextureRect = %Title
-@onready var _subtitle: Label = %Subtitle
+@onready var _title: Label = %Title
 @onready var _status: Label = %Status
 @onready var _spinner: Label = %Spinner
 @onready var _error_panel: PanelContainer = %ErrorPanel
@@ -182,12 +181,9 @@ func _on_quit_pressed() -> void:
 func _layout() -> void:
 	var canvas := _splash.size
 	var middle := floorf(canvas.y / 2.0)
-	_title.size = _LOGO_SIZE + Vector2(2.0 * _LOGO_BORDER, 2.0 * _LOGO_BORDER)
-	var box := Vector2(floorf((canvas.x - _LOGO_SIZE.x) / 2.0), middle - 46.0)
-	_title.position = box - Vector2(_LOGO_BORDER, _LOGO_BORDER)
-	var tagline := _subtitle.get_combined_minimum_size()
-	_subtitle.size = tagline
-	_subtitle.position = Vector2(floorf((canvas.x - tagline.x) / 2.0), middle + 20.0)
+	var title := _title.get_combined_minimum_size()
+	_title.size = title
+	_title.position = Vector2(floorf((canvas.x - title.x) / 2.0), middle - _TITLE_RISE)
 	var status := _status.get_combined_minimum_size()
 	var spinner := _spinner.get_combined_minimum_size()
 	var row := status.x + (_SPINNER_GAP + spinner.x if _spinner.visible else 0.0)

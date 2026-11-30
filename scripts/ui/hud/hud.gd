@@ -942,7 +942,7 @@ func _apply_feature() -> void:
 
 ## Proposed addition: The feature chip's content for the hero's cell (3.4): {text, action} or {}: the stairs ("Go down
 ## to floor 2", descend), the exit door ("Leave the dungeon", leave), a pile left by a full bag ("Pick up: Plate
-## Armour (bag full)", pick_up), an adjacent chest ("Open the chest", interact).
+## Armor (bag full)", pick_up), an adjacent chest ("Open the chest", interact).
 static func feature_for(run: RunSession) -> Dictionary:
 	if run == null or run.player == null or run.current_floor == null or not run.player.is_alive() or run.ended:
 		return {}

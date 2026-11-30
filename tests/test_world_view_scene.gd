@@ -760,18 +760,18 @@ func test_doll_view_try_on_keeps_the_dcss_order() -> void:
 	var weapon := PaperDoll.layer_for(equipment.item_in(Enums.EquipSlot.RIGHT_HAND), Enums.EquipSlot.RIGHT_HAND)
 	var chest := PaperDoll.layer_for(equipment.item_in(Enums.EquipSlot.CHEST), Enums.EquipSlot.CHEST)
 	assert_not_null(weapon, "the starting kit holds a weapon")
-	assert_not_null(chest, "and wears armour")
+	assert_not_null(chest, "and wears armor")
 	assert_null(equipment.item_in(Enums.EquipSlot.GLOVES), "but no gloves")
 	var gloves := DB.item(&"it.gloves").doll_texture
 	doll.set_try_on(gloves, Enums.EquipSlot.GLOVES)
 	var drawn := doll.drawn_textures()
 	assert_true(drawn.has(gloves))
 	assert_true(drawn.find(gloves) < drawn.find(weapon), "gloves tried on go under the held weapon")
-	assert_true(drawn.find(gloves) > drawn.find(chest), "and over the armour")
+	assert_true(drawn.find(gloves) > drawn.find(chest), "and over the armor")
 	var boots := DB.item(&"it.boots").doll_texture
 	doll.set_try_on(boots, Enums.EquipSlot.BOOTS)
 	drawn = doll.drawn_textures()
-	assert_true(drawn.find(boots) < drawn.find(chest), "boots go under the armour's hem")
+	assert_true(drawn.find(boots) < drawn.find(chest), "boots go under the armor's hem")
 	assert_true(drawn.find(boots) > drawn.find(doll.shown_body()), "and over the body")
 	doll.clear_try_on()
 	assert_eq(doll.drawn_textures(), PaperDoll.draw_order(doll.shown_body(), doll.shown_layers()),

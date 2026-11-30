@@ -24,7 +24,7 @@ const STATS := {
 	&"stat.maxhp": "max_health",
 	&"stat.maxmana": "max_mana",
 	&"stat.spell_power": "spell_power",
-	&"stat.armour": "armour",
+	&"stat.armor": "armor",
 	&"stat.evasion": "evasion",
 	&"stat.crit": "crit",
 	&"stat.crit_damage": "crit_damage",
@@ -48,7 +48,7 @@ const ELEMENTS := {
 const KEY_STATS := {
 	&"strength": &"stat.str", &"dexterity": &"stat.dex", &"intellect": &"stat.int", &"willpower": &"stat.wil",
 	&"vitality": &"stat.vit", &"max_health": &"stat.maxhp", &"max_mana": &"stat.maxmana",
-	&"mana_regen": &"stat.mana_regen", &"hp_regen": &"stat.hp_regen", &"armour": &"stat.armour",
+	&"mana_regen": &"stat.mana_regen", &"hp_regen": &"stat.hp_regen", &"armor": &"stat.armor",
 	&"evasion": &"stat.evasion", &"attack": &"stat.attack", &"spell_power": &"stat.spell_power",
 	&"basic_hit": &"stat.attack", &"crit": &"stat.crit", &"crit_damage": &"stat.crit_damage",
 	&"gold_find": &"stat.gold_find",
@@ -60,7 +60,7 @@ const WORD_STATS := [
 	["Crit Chance", &"stat.crit"], ["Crit Damage", &"stat.crit_damage"], ["Mana Regen", &"stat.mana_regen"],
 	["Health Regen", &"stat.hp_regen"], ["Gold Find", &"stat.gold_find"],
 	["Strength", &"stat.str"], ["Dexterity", &"stat.dex"], ["Intellect", &"stat.int"], ["Willpower", &"stat.wil"],
-	["Vitality", &"stat.vit"], ["Attack", &"stat.attack"], ["Armour", &"stat.armour"], ["Evasion", &"stat.evasion"],
+	["Vitality", &"stat.vit"], ["Attack", &"stat.attack"], ["Armor", &"stat.armor"], ["Evasion", &"stat.evasion"],
 	["Health", &"stat.maxhp"], ["Mana", &"stat.maxmana"],
 ]
 ## The gold coin (prices, the treasury, the purse).

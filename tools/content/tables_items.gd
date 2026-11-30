@@ -16,7 +16,7 @@ extends RefCounted
 ##
 ## Milestone 17 step 2 (DECISIONS AT16, ARCHITECTURE §36.7): a weapon type names the attribute its strikes scale with
 ## (`attribute`, EquippableFacet.attribute); the stat cells take milestone 17's keys (TablesContext.STAT_KEYS); a band
-## may measure several stats with weights (`maxhp; armour:2`, [method band_power]).
+## may measure several stats with weights (`maxhp; armor:2`, [method band_power]).
 
 ## The generator's shared state.
 const TablesContext := preload("res://tools/content/tables_context.gd")
@@ -54,7 +54,7 @@ const USE_WORDS: Array[String] = ["book", "wand", "potion", "scroll", "throw", "
 const STACKING_USES: Array[String] = ["potion", "scroll", "throw", "food", "valuable", "box"]
 ## Words of the `category` column of slots.tsv (the Market categories, MK2).
 const CATEGORIES := {
-	"weapon": Enums.ItemCategory.WEAPON, "armour": Enums.ItemCategory.ARMOUR,
+	"weapon": Enums.ItemCategory.WEAPON, "armor": Enums.ItemCategory.ARMOR,
 	"jewellery": Enums.ItemCategory.JEWELLERY, "arcana": Enums.ItemCategory.ARCANA,
 	"supply": Enums.ItemCategory.SUPPLY, "valuable": Enums.ItemCategory.VALUABLE,
 }
@@ -125,11 +125,11 @@ static func in_hoard_pool(item: ItemDef) -> bool:
 	return item.rarity >= Enums.Rarity.UNCOMMON
 
 
-## Whether [param item] joins the Market's goods pool: weapons, armour, jewels and arcana, never a Legendary; supplies
+## Whether [param item] joins the Market's goods pool: weapons, armor, jewels and arcana, never a Legendary; supplies
 ## keep the Market's five supply rows and valuables are only sold (CU16, X7).
 static func in_goods_pool(item: ItemDef) -> bool:
 	return item.rarity != Enums.Rarity.LEGENDARY and item.category in [Enums.ItemCategory.WEAPON,
-		Enums.ItemCategory.ARMOUR, Enums.ItemCategory.JEWELLERY, Enums.ItemCategory.ARCANA]
+		Enums.ItemCategory.ARMOR, Enums.ItemCategory.JEWELLERY, Enums.ItemCategory.ARCANA]
 
 
 # Registers [param item]'s pool appends (CU17: after the entries already there, in table order, never a reorder).
@@ -161,7 +161,7 @@ static func _join_pools(ctx: TablesContext, item: ItemDef, ids: Dictionary) -> v
 ## The three small tables every row reads: [code]{"types": {type: Dictionary}, "makes": {make: Array[Dictionary]},
 ## "bands": {band: {"stat": StatDef or null, "weights": Array, "ranges": Array[Vector2]}}, "dolls": {path: item
 ## id}}[/code]; a band's "stat" is the first stat it measures and "weights" every [code][StatDef, weight][/code]
-## pair (milestone 17 step 2: `maxhp; armour:2`); the dolls are the hand-owned items' layers, which the bases never
+## pair (milestone 17 step 2: `maxhp; armor:2`); the dolls are the hand-owned items' layers, which the bases never
 ## wear (CU53).
 static func read_setup(ctx: TablesContext) -> Dictionary:
 	var bands := {}
@@ -267,7 +267,7 @@ static func item_of(ctx: TablesContext, row: Dictionary, setup: Dictionary) -> I
 
 ## Addition (milestone 22 step 4, DECISIONS LV16, LV19; ARCHITECTURE §41.7): [param parts] with the type's main part
 ## replaced by its Basic number, first: a striking weapon type's Attack part by ItemQuality.attack_for at Basic (its
-## weight's and the rarity's factors: light 2 or 3, medium 3 or 4, heavy 4 or 5), an armour type's Max Health part by
+## weight's and the rarity's factors: light 2 or 3, medium 3 or 4, heavy 4 or 5), an armor type's Max Health part by
 ## ItemQuality.health_for of its `health` basis (the type's former Uncommon number, the step-1 reference gear) and the
 ## rarity's factor. A make's or a row's own part of the stat stays on top as a flat extra (summed into the same grant).
 ## The type's rarity cells still place the value ([method value_of]), so prices are unchanged. Step 5 (LV22): a
@@ -406,7 +406,7 @@ static func power_of(item: ItemDef, stat: StatDef) -> float:
 
 ## Addition (milestone 17 step 2, ARCHITECTURE §36.7): the power of [param item] by [param band] (a band of
 ## [method read_setup]): the sum of its flat grants of each stat the band measures times that stat's weight (a
-## chest piece's Max Health plus 2 a point of Armour), times [constant TWO_HANDED_POWER] when it takes both hands.
+## chest piece's Max Health plus 2 a point of Armor), times [constant TWO_HANDED_POWER] when it takes both hands.
 static func band_power(item: ItemDef, band: Dictionary) -> float:
 	var equip := item.equippable() if item != null else null
 	if equip == null:
@@ -648,7 +648,7 @@ static func _type_of(ctx: TablesContext, row: Dictionary, bands: Dictionary) -> 
 	elif not striker and not attribute_word.is_empty():
 		ctx.errors.append("%s: only a weapon type with a strike or a shot has an attribute" % where)
 	# Milestone 22 step 4 (DECISIONS LV16 to LV18): the weight of a weapon with a strike (step 5, LV22: a launcher's shot
-	# too, launchers being weapons), the attribute a worn type needs, a weapon's grades and an armour type's Max Health
+	# too, launchers being weapons), the attribute a worn type needs, a weapon's grades and an armor type's Max Health
 	# basis.
 	var weight_word := Reader.cell(row, "weight")
 	if not weight_word.is_empty() and not WEIGHTS.has(weight_word):
@@ -671,8 +671,8 @@ static func _type_of(ctx: TablesContext, row: Dictionary, bands: Dictionary) -> 
 		ctx.errors.append("%s: only a weapon type with a strike or a shot has grades" % where)
 	var health_text := Reader.cell(row, "health")
 	var health := ctx.num(health_text, where) if not health_text.is_empty() else 0.0
-	if health > 0.0 and int(CATEGORIES[category_word]) != Enums.ItemCategory.ARMOUR:
-		ctx.errors.append("%s: only an armour type has a Max Health basis" % where)
+	if health > 0.0 and int(CATEGORIES[category_word]) != Enums.ItemCategory.ARMOR:
+		ctx.errors.append("%s: only an armor type has a Max Health basis" % where)
 	return {"word": Reader.cell(row, "word"), "slot": SLOT_WORDS.get(slot_word, -1), "use": use,
 		"category": CATEGORIES[category_word], "band": band, "skills": skills, "stats": stats, "stack": stack,
 		"attribute": ATTRIBUTES.get(attribute_word, Enums.Scaling.AUTO), "weight": int(WEIGHTS.get(weight_word, 0)),

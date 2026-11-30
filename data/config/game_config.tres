@@ -34,7 +34,7 @@
 [ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="41_wil"]
 [ext_resource type="Resource" path="res://data/stats/stat_vit.tres" id="42_vit"]
 [ext_resource type="Resource" path="res://data/stats/stat_spell_power.tres" id="43_sp"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="44_arm"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="44_arm"]
 [ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="45_eva"]
 [ext_resource type="Resource" path="res://data/stats/stat_crit.tres" id="46_crit"]
 [ext_resource type="Resource" path="res://data/stats/stat_crit_damage.tres" id="47_cdmg"]
@@ -82,7 +82,7 @@ stat_intellect = ExtResource("24_cism1")
 stat_willpower = ExtResource("41_wil")
 stat_vitality = ExtResource("42_vit")
 stat_spell_power = ExtResource("43_sp")
-stat_armour = ExtResource("44_arm")
+stat_armor = ExtResource("44_arm")
 stat_evasion = ExtResource("45_eva")
 stat_crit = ExtResource("46_crit")
 stat_crit_damage = ExtResource("47_cdmg")

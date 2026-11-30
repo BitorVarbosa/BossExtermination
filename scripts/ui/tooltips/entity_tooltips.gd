@@ -192,13 +192,13 @@ static func resist_parts(entity: Entity) -> Array[Dictionary]:
 	return parts
 
 
-## Addition (UI_DESIGN 29.3; DECISIONS AT8, AT9): "Armour 3 · Evasion 10%" for an entity that has either (the
+## Addition (UI_DESIGN 29.3; DECISIONS AT8, AT9): "Armor 3 · Evasion 10%" for an entity that has either (the
 ## Inspect window's line under its health); "" otherwise.
 static func defence_text(entity: Entity) -> String:
 	var parts := PackedStringArray()
-	var armour := CombatFormulas.armour(entity)
-	if armour > 0.0:
-		parts.append("Armour %s" % UiFormat.number(armour))
+	var armor := CombatFormulas.armor(entity)
+	if armor > 0.0:
+		parts.append("Armor %s" % UiFormat.number(armor))
 	var evasion := CombatFormulas.evasion(entity)
 	if evasion > 0.0:
 		parts.append("Evasion %s" % UiFormat.percent(evasion))

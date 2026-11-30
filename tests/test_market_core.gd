@@ -5,7 +5,7 @@ extends TestCase
 
 ## The goods of two days, pinned (MarketStock's draw order; change only on purpose): [item id, jitter] per slot.
 ## Re-pinned for the content update's pools (2026-10-31, milestone 16 step 4, DECISIONS CU16, CU61): the goods pool grew
-## from 30 to every weapon, armour piece, jewel and arcana of the tables but the legendaries, so the same draws (the
+## from 30 to every weapon, armor piece, jewel and arcana of the tables but the legendaries, so the same draws (the
 ## same jitters, the same news) pick other goods; with the pool of the code before put back both days printed their old
 ## pins.
 ## Re-pinned for milestone 22's spells (2026-11-09, step 5, DECISIONS LV23, LV34, CU17, CU27): the ten manuals join the
@@ -64,12 +64,12 @@ func _step2() -> MarketRules:
 func test_the_market_content_is_loaded() -> void:
 	assert_not_null(_market)
 	assert_eq(_market.goods_slots, 8)
-	# The catalog's goods and the three bows (MK6), then milestone 16's weapons, armour, jewels and arcana in table
+	# The catalog's goods and the three bows (MK6), then milestone 16's weapons, armor, jewels and arcana in table
 	# order, never a Legendary (DECISIONS CU16, CU61).
 	assert_true(_market.goods_pool.size() > 30, "the pool grew")
 	assert_eq(_market.goods_pool[29].id, &"item.elvenbow", "the port's thirty first")
 	for def: ItemDef in _market.goods_pool:
-		assert_true([Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOUR, Enums.ItemCategory.JEWELLERY,
+		assert_true([Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOR, Enums.ItemCategory.JEWELLERY,
 			Enums.ItemCategory.ARCANA].has(int(def.category)), "%s is a good" % def.id)
 		assert_true(String(def.id).begins_with("it.") or def.id in [&"item.shortbow", &"item.longbow",
 			&"item.elvenbow"], "%s: catalog, bows or the tables' bases" % def.id)
@@ -86,10 +86,10 @@ func test_the_market_content_is_loaded() -> void:
 	assert_eq(news["news.quiet"], [30.0, 0, [], false])
 	assert_eq(news["news.strike"], [10.0, 20, [Enums.ItemCategory.WEAPON], false])
 	assert_eq(news["news.caravan"], [10.0, -20, [Enums.ItemCategory.JEWELLERY], false])
-	assert_eq(news["news.fair"], [10.0, -15, [Enums.ItemCategory.ARMOUR], false])
+	assert_eq(news["news.fair"], [10.0, -15, [Enums.ItemCategory.ARMOR], false])
 	assert_eq(news["news.tower"], [10.0, 25, [Enums.ItemCategory.ARCANA], false])
-	assert_eq(news["news.war"], [10.0, 15, [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOUR], false])
-	assert_eq(news["news.bandits"], [10.0, 10, [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOUR,
+	assert_eq(news["news.war"], [10.0, 15, [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOR], false])
+	assert_eq(news["news.bandits"], [10.0, 10, [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOR,
 		Enums.ItemCategory.JEWELLERY, Enums.ItemCategory.ARCANA], false])
 	assert_eq(news["news.estate"], [10.0, 0, [], true])
 	for item: MarketNewsDef in _market.news:

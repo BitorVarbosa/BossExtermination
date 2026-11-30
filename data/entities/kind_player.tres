@@ -9,4 +9,4 @@ kind_tag = &"player"
 portrait = ExtResource("1_60t8m")
 id = &"kind.player"
 display_name = "Adventurer"
-description = "A delver of the daily dungeon."
+description = "A hunter of world-ending bosses."

@@ -9,7 +9,7 @@ extends Definition
 ## Attribute bonuses (Strength, Dexterity, Intellect, Willpower, Vitality), added to their base values (a penalty is
 ## negative).
 @export var attributes: Array[StatEntry] = []
-## Other stat bonuses (Evasion as a fraction, Armour, Attack, Mana Regen, Health Regen...), added to their
+## Other stat bonuses (Evasion as a fraction, Armor, Attack, Mana Regen, Health Regen...), added to their
 ## base values.
 @export var stats: Array[StatEntry] = []
 ## Resistance bonuses (a fraction: 0.2 = 20 % less damage of that element), added to the base resistances.

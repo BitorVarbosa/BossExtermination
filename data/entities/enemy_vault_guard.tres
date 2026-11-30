@@ -27,4 +27,4 @@ level_min = 15
 level_max = 19
 id = &"enemy.vault_guard"
 display_name = "Vault Guard"
-description = "A grim guard in full armour."
+description = "A grim guard in full armor."

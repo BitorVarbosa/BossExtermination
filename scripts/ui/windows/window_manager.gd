@@ -419,7 +419,7 @@ func _on_window_closed(window: DungeonWindow) -> void:
 
 ## Addition (DECISIONS JU5; UI_DESIGN 32.2 "Use"): the world cue of the hero's [param action] on the items of
 ## [param run], read before the action runs (the item is still in the bag): drink for a potion drunk, read_scroll for
-## a scroll or a book read, equip_weapon or equip_armour for a weapon or an armour put on from the bag; empty for any
+## a scroll or a book read, equip_weapon or equip_armor for a weapon or an armor put on from the bag; empty for any
 ## other action, and when that cue has no sound yet (the caller then keeps ui_equip for an equip).
 static func use_cue(run: RunSession, action: Action) -> StringName:
 	if run == null or run.player == null or run.player.inventory == null:
@@ -445,14 +445,14 @@ static func use_cue(run: RunSession, action: Action) -> StringName:
 	return cue if cue_def != null and not cue_def.is_silent() else &""
 
 
-# The equip cue of [param def]: a weapon's or an armour's, else none (rings and amulets keep ui_equip).
+# The equip cue of [param def]: a weapon's or an armor's, else none (rings and amulets keep ui_equip).
 static func _equip_cue(def: ItemDef) -> StringName:
 	if def == null:
 		return &""
 	if def.category == Enums.ItemCategory.WEAPON:
 		return &"equip_weapon"
-	if ReplayCues.item_kind_of(def) == ReplayCues.ITEM_ARMOUR:
-		return &"equip_armour"
+	if ReplayCues.item_kind_of(def) == ReplayCues.ITEM_ARMOR:
+		return &"equip_armor"
 	return &""
 
 
@@ -462,7 +462,7 @@ func _on_action_submitting(action: Action) -> void:
 
 # UI_DESIGN 8.6 (P7): ui_equip sounds when the core accepts an equip, an unequip or a move between hands or rings,
 # whatever surface asked for it (the bag, the paperdoll, a drag, the w and t prompts, a buffered command when it runs).
-# A refusal already sounds ui_error through DungeonContext.reject. Addition (JU5): a weapon or an armour put on plays
+# A refusal already sounds ui_error through DungeonContext.reject. Addition (JU5): a weapon or an armor put on plays
 # its world cue instead, a potion drunk or a scroll read its own (use_cue, read as the action was submitted).
 func _on_action_submitted(action: Action, result: SubmitResult) -> void:
 	var cue := _submitting_cue

@@ -135,7 +135,7 @@ func test_the_table_maps_swings_hits_deaths_and_spells() -> void:
 	assert_eq(ReplayCues.cues_for(bow, facts), [&"bolt_fly"] as Array[StringName], "a spell's missile")
 	var hit := VisualEvent.shake(2, Vector2i.ZERO, Vector2i.RIGHT)
 	hit.target_id = 1
-	for body: StringName in [&"flesh", &"humanoid", &"armour", &"bone", &"soft", &"insect", &"big"]:
+	for body: StringName in [&"flesh", &"humanoid", &"armor", &"bone", &"soft", &"insect", &"big"]:
 		hit.body = body
 		assert_eq(ReplayCues.cue_for(hit, facts), ReplayCues.HITS[body], "a hit on %s" % body)
 	hit.int_value = 1
@@ -202,7 +202,7 @@ func test_the_table_maps_popups_pickups_and_the_party() -> void:
 	assert_eq(ReplayCues.item_kind_of(DB.item(&"item.healthpotion")), ReplayCues.ITEM_POTION)
 	assert_eq(ReplayCues.item_kind_of(DB.item(&"item.scrollfireball")), ReplayCues.ITEM_SCROLL)
 	assert_eq(ReplayCues.item_kind_of(DB.item(&"it.longsword")), ReplayCues.ITEM_OTHER)
-	assert_eq(ReplayCues.item_kind_of(DB.item(&"it.shield")), ReplayCues.ITEM_ARMOUR)
+	assert_eq(ReplayCues.item_kind_of(DB.item(&"it.shield")), ReplayCues.ITEM_ARMOR)
 	var hp := VisualEvent.hp(1, 40.0, 100.0)
 	var party := ReplayCues.Facts.new()
 	party.party = true
@@ -268,7 +268,7 @@ func test_every_cue_the_table_names_exists() -> void:
 		names.append(StringName("impact_" + str(word)))
 	names.append_array([&"pickup_gold_small", &"pickup_gold_big", &"jingle_death", &"jingle_victory",
 			&"jingle_daily", &"jingle_record", &"exit_door", &"drink", &"read_scroll", &"equip_weapon",
-			&"equip_armour", &"encounter_chime"])
+			&"equip_armor", &"encounter_chime"])
 	for cue: StringName in names:
 		assert_true(Audio.has_cue(cue), "%s has a cue" % cue)
 	for cue: StringName in [&"jingle_level_up", &"jingle_floor_clear", &"jingle_victory", &"jingle_death",

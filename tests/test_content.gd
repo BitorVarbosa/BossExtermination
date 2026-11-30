@@ -195,8 +195,8 @@ func test_validator_catches_broken_content() -> void:
 	var bare := ItemDef.new()
 	bare.display_name = "Bare"
 	_assert_flags(DB.check(bare), "missing texture: needs an icon", "an item without an icon")
-	var stacked_armour := _item_with(icon, [_equippable(), _stack(5)])
-	_assert_flags(DB.check(stacked_armour), "equipment cannot stack", "stackable equipment")
+	var stacked_armor := _item_with(icon, [_equippable(), _stack(5)])
+	_assert_flags(DB.check(stacked_armor), "equipment cannot stack", "stackable equipment")
 	var twice := _item_with(icon, [_stack(5), _stack(3)])
 	_assert_flags(DB.check(twice), "two StackableFacet facets", "a duplicated facet")
 	_assert_flags(DB.check(_item_with(icon, [ManaCostFacet.new()])), "a mana cost without a UsableFacet to pay for",
@@ -237,6 +237,36 @@ func test_validator_catches_broken_content() -> void:
 	_assert_flags(DB.check(kind), "missing texture: needs a portrait", "an enemy kind without a portrait")
 	_assert_flags(DB.check(EntityTemplate.new()), "missing texture: needs a texture", "a template without a sprite")
 	_assert_flags(DB.check(null), "null resource", "null")
+
+
+# BE phase A4 (GDD §18.4, §18.11): Armour became Armor. The DB rejects an id spelt with DD's "armour", in any case,
+# on a definition or any other resource with an id (a sound cue), check() and load_from() alike; no shipped file
+# under data/ keeps that spelling in its path.
+func test_validator_rejects_armour_ids() -> void:
+	var stat_def := StatDef.new()
+	stat_def.display_name = "Armor"
+	stat_def.id = &"stat.armor"
+	assert_eq(DB.check(stat_def), PackedStringArray(), "stat.armor is BE's id")
+	for id: StringName in [&"stat.armour", &"it.plate_ARMOUR", &"cond.ozocubus_Armour"]:
+		stat_def.id = id
+		_assert_flags(DB.check(stat_def), _armour_problem(id), String(id))
+	var cue := SoundCue.new()
+	cue.id = &"hit_armour"
+	_assert_flags(DB.check(cue), _armour_problem(cue.id), "a sound cue")
+	cue.id = &"hit_armor"
+	assert_eq(DB.check(cue), PackedStringArray(), "hit_armor is BE's cue")
+	var root := SCRATCH_PREFIX + str(Time.get_ticks_usec())
+	_save_scratch_stat(root, "stat_armour.tres", &"stat.armour")
+	var db := DBScript.new()
+	expect_errors(2)
+	assert_false(db.load_from(root, root.path_join("config/game_config.tres")), "the scratch content has errors")
+	var problems := db.errors()
+	assert_eq(problems.size(), 2, "the armour id and the missing root: %s" % "; ".join(problems))
+	_assert_flags_containing(problems, _armour_problem(&"stat.armour"))
+	db.free()
+	_remove_tree(root)
+	for path: String in _paths():
+		assert_false(path.to_lower().contains(DBScript.RETIRED_SPELLING), "%s keeps DD's spelling" % path)
 
 
 # Templates wired into the wrong role and invalid balancing values are reported, not left to fail in a run.
@@ -455,6 +485,11 @@ func test_game_config_root() -> void:
 
 func _assert_flags(problems: PackedStringArray, expected: String, what: String) -> void:
 	assert_true(problems.has(expected), "%s: expected <%s> in %s" % [what, expected, problems])
+
+
+# The DB's problem for an id spelt with DD's "armour" (BE phase A4).
+func _armour_problem(id: StringName) -> String:
+	return "the id %s is spelt with \"%s\": BE writes \"armor\" (GDD §18.4)" % [id, DBScript.RETIRED_SPELLING]
 
 
 # DB.errors() lines are "<path>: <problem>", so the scratch-folder test matches a fragment.

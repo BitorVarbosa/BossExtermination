@@ -10,8 +10,8 @@ extends Node
 ## Unity's silent failures (README J3, K1, K2): an empty or duplicate id, a file not named after its id, a missing
 ## texture, inconsistent item facets, a skill without effects, an invalid number, a spawn table that references
 ## nothing, a template wired into the wrong role (the run config's stairs, exit, hoard and pile, a table's
-## chest) or a text with a character the UI fonts cannot draw (UI_DESIGN 9.5) is reported with push_error and kept
-## in [method errors].
+## chest), a text with a character the UI fonts cannot draw (UI_DESIGN 9.5) or an id spelt with DD's "armour" (BE
+## phase A4, GDD §18.4) is reported with push_error and kept in [method errors].
 
 ## Proposed: path of the root content resource (ARCHITECTURE §4.8).
 const CONFIG_PATH := "res://data/config/game_config.tres"
@@ -26,6 +26,9 @@ const _Glyphs := preload("res://scripts/core/util/glyph_rule.gd")
 const KIND_ENEMY := &"enemy"
 ## Resource file extensions the scan loads.
 const RESOURCE_EXTENSIONS: Array[String] = ["tres", "res"]
+## BE phase A4 (GDD §18.4, §18.11): DD's spelling, which no content id may contain in any case (the stat is
+## [code]stat.armor[/code], the cues [code]hit_armor[/code], [code]equip_armor[/code] and [code]pickup_armor[/code]).
+const RETIRED_SPELLING := "armour"
 ## Proposed: the punctuation beyond Latin-1 that all four UI fonts draw (UI_DESIGN 9.5): ‹ › … — – ‘ ’ “ ” •. Content
 ## text may use them, printable ASCII, a line break, Latin-1 except [constant MISSING_LATIN1] and the letters
 ## Œ œ Š š Ÿ Ž ž. The table is GlyphRule's.
@@ -223,6 +226,7 @@ func _is_type(obj: Object, type_name: StringName) -> bool:
 func _validate(res: Resource) -> void:
 	if res is Definition and (res as Definition).display_name.strip_edges().is_empty():
 		_problem("%s has no display name" % (res as Definition).id)
+	_check_id_spelling(res)
 	_check_text(res, {})
 	if res is ItemDef:
 		_check_item(res as ItemDef)
@@ -281,6 +285,17 @@ func _validate(res: Resource) -> void:
 		_check_champion_name(res as ChampionNameDef)
 	elif res is GameConfig:
 		_check_game_config(res as GameConfig)
+
+
+# BE phase A4 (GDD §18.4, §18.11): an id never uses DD's spelling RETIRED_SPELLING, in any case. Every resource
+# with an id counts: a Definition, a SoundCue, a MusicTrack, a BurstDef...
+func _check_id_spelling(res: Resource) -> void:
+	var value: Variant = res.get(&"id")
+	if not (value is StringName or value is String):
+		return
+	var text := String(value)
+	if text.to_lower().contains(RETIRED_SPELLING):
+		_problem("the id %s is spelt with \"%s\": BE writes \"armor\" (GDD §18.4)" % [text, RETIRED_SPELLING])
 
 
 # Addition (ARCHITECTURE §35.5): an optional sprite (an impact, a badge) must be a 32x32 tile when set.
@@ -869,7 +884,7 @@ func _check_smith_rules(rules: SmithRules) -> void:
 		_problem("the smith's rarity tables need five entries, Common to Legendary")
 	if rules.level_gold_percent.size() != rules.max_level or rules.level_chance.size() != rules.max_level:
 		_problem("the smith's level tables need one entry per level")
-	if rules.weapon_stat == null or rules.armour_stat == null:
+	if rules.weapon_stat == null or rules.armor_stat == null:
 		_problem("the smith's level bonuses need their stats")
 
 
@@ -882,7 +897,7 @@ func _check_game_config(game: GameConfig) -> void:
 			or game.element_physical == null:
 		_problem("a stat or the physical element is missing")
 	# DECISIONS AT2, AT5: the milestone-17 stat roles.
-	for role: StatDef in [game.stat_willpower, game.stat_vitality, game.stat_spell_power, game.stat_armour,
+	for role: StatDef in [game.stat_willpower, game.stat_vitality, game.stat_spell_power, game.stat_armor,
 			game.stat_evasion, game.stat_crit, game.stat_crit_damage, game.stat_mana_regen, game.stat_hp_regen,
 			game.stat_gold_find]:
 		if role == null:

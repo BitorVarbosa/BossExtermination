@@ -152,7 +152,7 @@ $GL --timeout 3000 --headless --path "$P" res://tools/content/balance_sweep.tscn
 Milestone 22 step 7 (DECISIONS LV31, `docs/status/rebalance_balance.md`) extended it to levels 1 to 60 with on-level
 gear, full parties and LV31's scenarios. The harness is `levels_scenario.gd` (no `class_name`; the scenario test
 `tests/test_levels_scenarios.gd` preloads it too): heroes and members dressed in **on-level gear** (the class's weapon
-and a full armour set of its attribute, Uncommon, at the level's quality stepped down until wearable, its affixes
+and a full armor set of its attribute, Uncommon, at the level's quality stepped down until wearable, its affixes
 rolled, the smith at half the levels past the quality, at most +5), a fight in a Colosseum arena (the arenas in their
 order by seed, no board rolled, so a rules change never moves the arena), a floor of the daily ladder (the run goes
 straight down to it, the class bot explores and leaves by the exit door) and the parties' three extra Health Potions.
@@ -188,7 +188,7 @@ alike) and the shell, style and scripts in `report/`:
 
 | Page | What it shows |
 |---|---|
-| `enemies.html` | Every enemy kind: rank, tier, level range, Max Health and attack damage at both ends of the range (MonsterLevels), Armour, Evasion, resists, behaviour, passives, XP and gold, and where it appears (the biomes' spawn tables with its share of the weight, the Colosseum's pools, the boss kinds, the shrine guardians, pets, summons); the named champion forms; the champion powers, the ranks' factors and the boss rules |
+| `enemies.html` | Every enemy kind: rank, tier, level range, Max Health and attack damage at both ends of the range (MonsterLevels), Armor, Evasion, resists, behaviour, passives, XP and gold, and where it appears (the biomes' spawn tables with its share of the weight, the Colosseum's pools, the boss kinds, the shrine guardians, pets, summons); the named champion forms; the champion powers, the ranks' factors and the boss rules |
 | `skills.html` | Every SkillDef by category (spells, techniques, basic attacks, weapon skills, item uses, enemy attacks and skills), with its school, circle, elements (physical or magical), mana, cooldown, reach, effects and every content that uses it |
 | `sprites.html` | Every drawing under `assets/dcss/`: used, unused or excluded (`sprite_census.gd`'s rules, so the counts are the coverage report's), the exclusion group's reason, and each use (the definition and property naming it, or the script line) |
 

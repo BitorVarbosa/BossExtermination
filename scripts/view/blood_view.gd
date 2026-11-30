@@ -146,7 +146,7 @@ const MATTER_BONE := &"bone"
 const MATTER_NONE := &""
 ## Addition: the matter of each body family of VisualFacts (a body not listed bleeds red).
 const BODY_MATTER := {&"flesh": MATTER_RED, &"humanoid": MATTER_RED, &"big": MATTER_RED, &"insect": MATTER_GREEN,
-		&"soft": MATTER_ICHOR, &"bone": MATTER_BONE, &"armour": MATTER_NONE}
+		&"soft": MATTER_ICHOR, &"bone": MATTER_BONE, &"armor": MATTER_NONE}
 ## Addition: how far the distance from a pool's middle delays its pixels (0: an even dither everywhere).
 const POOL_SPREAD := 1.0
 ## Addition: the pool's spread, drawn through the dissolve's Bayer order from the drawing's middle.

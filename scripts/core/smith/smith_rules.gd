@@ -32,15 +32,15 @@ const ID := &"smith.rules"
 @export var weapon_stat: StatDef
 ## A weapon's bonus per level (SM8: +1 Attack).
 @export var weapon_per_level: float = 1.0
-## The stat an armour piece's level raises (Max Health).
-@export var armour_stat: StatDef
-## An armour piece's bonus per level (SM8: +2 Max Health).
-@export var armour_per_level: float = 2.0
+## The stat an armor piece's level raises (Max Health).
+@export var armor_stat: StatDef
+## An armor piece's bonus per level (SM8: +2 Max Health).
+@export var armor_per_level: float = 2.0
 ## Salvage's scrap by rarity, Common to Legendary (SM10).
 @export var salvage: PackedInt32Array = PackedInt32Array([1, 2, 3, 5, 8])
 ## Addition (milestone 22 step 4, DECISIONS LV19; ARCHITECTURE §41.3, **changed**): a smith level's bonus in percent
-## of the item's base stat at its quality (its Attack on a weapon, its Max Health on armour: ItemForge.main_of), +4 %
-## a level (+20 % at +5). 0 keeps SM8's flat [member weapon_per_level] and [member armour_per_level] (a test's small rules).
+## of the item's base stat at its quality (its Attack on a weapon, its Max Health on armor: ItemForge.main_of), +4 %
+## a level (+20 % at +5). 0 keeps SM8's flat [member weapon_per_level] and [member armor_per_level] (a test's small rules).
 @export var level_percent: float = 0.0
 ## Addition (LV16 to LV19): the gear's numbers (GameConfig.gear's resource), so ItemForge, handed these rules, scales an
 ## item by its quality, rarity and grades; null = no qualities (every number as before).
@@ -55,16 +55,16 @@ func property(property_id: StringName) -> PropertyDef:
 	return null
 
 
-## True for gear (SM2): an item with an EquippableFacet whose category is weapon, armour or jewellery. Only gear rolls
+## True for gear (SM2): an item with an EquippableFacet whose category is weapon, armor or jewellery. Only gear rolls
 ## properties and can be salvaged.
 static func is_gear(def: ItemDef) -> bool:
 	if def == null or def.equippable() == null:
 		return false
-	return def.category == Enums.ItemCategory.WEAPON or def.category == Enums.ItemCategory.ARMOUR \
+	return def.category == Enums.ItemCategory.WEAPON or def.category == Enums.ItemCategory.ARMOR \
 			or def.category == Enums.ItemCategory.JEWELLERY
 
 
-## True for gear the smith upgrades (SM8): a weapon or an armour piece (shields are armour), never jewellery.
+## True for gear the smith upgrades (SM8): a weapon or an armor piece (shields are armor), never jewellery.
 static func upgradable(def: ItemDef) -> bool:
 	return is_gear(def) and def.category != Enums.ItemCategory.JEWELLERY
 
@@ -140,7 +140,7 @@ func level_bonus(def: ItemDef) -> Array:
 		return [null, 0.0]
 	if def.category == Enums.ItemCategory.WEAPON:
 		return [weapon_stat, weapon_per_level]
-	return [armour_stat, armour_per_level]
+	return [armor_stat, armor_per_level]
 
 
 static func _at_int(list: PackedInt32Array, index: int, fallback: int) -> int:

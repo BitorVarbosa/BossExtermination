@@ -21,8 +21,8 @@ const WEAPON_THROW := &"throw"
 const BODY_FLESH := &"flesh"
 ## A creature that walks upright (goblins, orcs, humans, elves, giants...), the hero and the guild members.
 const BODY_HUMANOID := &"humanoid"
-## Constructs: golems, statues, animated armour.
-const BODY_ARMOUR := &"armour"
+## Constructs: golems, statues, animated armor.
+const BODY_ARMOR := &"armor"
 ## The undead.
 const BODY_BONE := &"bone"
 ## Jellies, oozes and fungi.
@@ -48,7 +48,7 @@ const ARROW_TAG := &"arrow"
 ## The body of each enemy family (tools/content/tables/families.tsv); a family not listed is flesh.
 const FAMILY_BODIES := {
 	&"undead": BODY_BONE,
-	&"constructs": BODY_ARMOUR,
+	&"constructs": BODY_ARMOR,
 	&"fungi": BODY_SOFT,
 	&"spiders": BODY_INSECT,
 	&"formicids": BODY_INSECT,

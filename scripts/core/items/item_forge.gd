@@ -18,7 +18,7 @@ extends RefCounted
 ##
 ## Addition (milestone 22 step 4, DECISIONS LV16 to LV19; ARCHITECTURE §41.4): with the smith's rules' GearRules, an
 ## item's numbers follow its quality (ItemMods.quality; the content item is its Basic form):
-## - a striking weapon's first Attack grant becomes ItemQuality.attack_for at the quality, and an armour piece's first
+## - a striking weapon's first Attack grant becomes ItemQuality.attack_for at the quality, and an armor piece's first
 ##   Max Health grant ItemQuality.health_for (each keeps what its make or row added on top at Basic, as a flat extra);
 ## - every positive attribute grant (Strength, Dexterity, Intellect, Willpower, Vitality) of the base and of its
 ##   properties gains ItemQuality.attribute_bonus (a point every two qualities);
@@ -31,7 +31,7 @@ extends RefCounted
 ## - a smith level adds SmithRules.level_percent of the base stat at the quality (the item's Attack or Max Health);
 ## - from step 5 (LV22), a magic staff's first Spell Power grant (EquippableFacet.spell_power_main) is the quality's
 ##   Attack at a medium weight ([method spell_power_at]); a launcher's Attack grows as a weapon's (its type's weight);
-## - everything else (armour points, Evasion, crits, resistances, regeneration, robes' and hats' Spell Power, every Max
+## - everything else (armor points, Evasion, crits, resistances, regeneration, robes' and hats' Spell Power, every Max
 ##   Mana) stays as the base has it.
 ## Without GearRules every number is as before (multiplied factors, SM8's flat level bonus).
 
@@ -261,14 +261,14 @@ static func legendary_lines(def: ItemDef, rules: SmithRules = null) -> PackedStr
 
 
 ## Addition (LV16, LV19): [param def]'s base stat at its quality before the smith: [code][StatDef, float][/code], its
-## Attack on a weapon, its Max Health on armour (its first grant of the stat the smith raises, SmithRules.level_bonus),
+## Attack on a weapon, its Max Health on armor (its first grant of the stat the smith raises, SmithRules.level_bonus),
 ## else the quality's unit; [code][null, 0.0][/code] for an item the smith does not upgrade.
 static func main_of(def: ItemDef, rules: SmithRules) -> Array:
 	if def == null or rules == null or not SmithRules.upgradable(def):
 		return [null, 0.0]
 	var origin := def.base()
 	var weapon := def.category == Enums.ItemCategory.WEAPON
-	var stat := rules.weapon_stat if weapon else rules.armour_stat
+	var stat := rules.weapon_stat if weapon else rules.armor_stat
 	var bases := _bases(origin.equippable(), origin, def.quality(), _gear_of(rules))
 	return [stat, bases.x if weapon else bases.y]
 
@@ -388,7 +388,7 @@ static func _probe(origin: ItemDef, mods: ItemMods) -> ItemDef:
 
 # The item's Attack and Max Health bases at quality [param q] (LV16, LV19): Vector2(attack, health). Its own Attack
 # when it is a striking weapon (ItemQuality.attack_for plus what its make or row added at Basic), else the quality's
-# Attack unit; its own Max Health when it is armour with a basis (ItemQuality.health_for plus the extra), else the
+# Attack unit; its own Max Health when it is armor with a basis (ItemQuality.health_for plus the extra), else the
 # quality's Max Health unit. Without rules: the base's own first grants (or 0).
 static func _bases(base_facet: EquippableFacet, origin: ItemDef, q: int, gear: GearRules) -> Vector2:
 	var attack := 0.0
@@ -514,12 +514,12 @@ static func _is_factor(prop: PropertyDef) -> bool:
 	return prop.effect == PropertyDef.Effect.PASSIVE and prop.passive is DamageFactorPassive
 
 
-# True when [param stat] is the stat the smith raises on a weapon ([param weapon]: Attack) or on armour (Max Health),
+# True when [param stat] is the stat the smith raises on a weapon ([param weapon]: Attack) or on armor (Max Health),
 # by the rules' stats or, without them, by id.
 static func _is_stat(stat: StatDef, rules: SmithRules, weapon: bool) -> bool:
 	var own: StatDef = null
 	if rules != null:
-		own = rules.weapon_stat if weapon else rules.armour_stat
+		own = rules.weapon_stat if weapon else rules.armor_stat
 	if own != null:
 		return stat == own or stat.id == own.id
 	return stat.id == (&"stat.attack" if weapon else &"stat.maxhp")

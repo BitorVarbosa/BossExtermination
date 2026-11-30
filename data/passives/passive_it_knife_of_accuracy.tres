@@ -8,4 +8,4 @@ script = ExtResource("1")
 percent = 110
 id = &"passive.it_knife_of_accuracy"
 display_name = "Knife of Accuracy"
-description = "A knife that always finds the gap in the armour."
+description = "A knife that always finds the gap in the armor."

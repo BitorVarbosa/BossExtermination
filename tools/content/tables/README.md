@@ -43,7 +43,7 @@ $GL --headless --path "$P" --script res://tools/content/build_tables.gd -- --che
   `element.fire` also works); conditions, stats and templates by their full ids.
 - **Stat keys** (a stat in any stat cell: the items', the makes', the bands', the properties' and the conditions'):
   `attack`, `str`, `dex`, `int`, `maxhp`, `maxmana`, and milestone 17's (DECISIONS AT5, ARCHITECTURE §36.7) `wil`,
-  `vit`, `spell` (Spell Power), `armour`, `evasion`, `crit` (Crit Chance), `critdmg` (Crit Damage), `manareg` (Mana
+  `vit`, `spell` (Spell Power), `armor`, `evasion`, `crit` (Crit Chance), `critdmg` (Crit Damage), `manareg` (Mana
   Regen), `hpreg` (Health Regen), `gold` (Gold Find; BE phase A3 removed `sneak`, Sneak Damage); a full `stat.` id also works
   (`TablesContext.STAT_KEYS`). Percent stats are written as fractions (`evasion:0.03` is 3 %, `critdmg:0.2` adds 0.2
   to the crit multiplier); the regenerations are amounts per 10 turns (`hpreg:2`: 1 every 5 turns).
@@ -168,7 +168,7 @@ checked kind by kind (`tests/test_enemy_kinds.gd`), so a skill shared by kinds o
 | `id` | `prop.<name>` (the file is `data/smith/props/prop_<name>.tres`) |
 | `name` | display name: a prefix ("Flaming") or a suffix ("of Venom"), as it reads in the item's name (SM16) |
 | `affix` | `prefix` or `suffix` (a two-property roll takes one of each, SM3) |
-| `rolls_on` | comma list of `weapons`, `armour`, `jewellery` (the Market categories, SM2; brands on weapons only) |
+| `rolls_on` | comma list of `weapons`, `armor`, `jewellery` (the Market categories, SM2; brands on weapons only) |
 | `min_rarity` | empty (Common) or `uncommon`, `rare`, `epic`, `legendary`: the least rarity of an item that rolls it (CU24) |
 | `weight` | the roll weight among the properties allowed on an item (stats 10, resistances 6, brands 4, specials 4) |
 | `effect` | what it does, below |
@@ -181,10 +181,10 @@ checked kind by kind (`tests/test_enemy_kinds.gd`), so a skill shared by kinds o
 
 | Effect | Builds | Example |
 |---|---|---|
-| `stat:<stat>[:<stat_2>]` | a STAT property: a flat grant of the tier's value (and of `values_2` for the second stat); milestone 17's keys too (`stat:evasion`, Guarding's `stat:armour`, Regenerating's `stat:hpreg`) | `stat:attack:str` |
+| `stat:<stat>[:<stat_2>]` | a STAT property: a flat grant of the tier's value (and of `values_2` for the second stat); milestone 17's keys too (`stat:evasion`, Guarding's `stat:armor`, Regenerating's `stat:hpreg`) | `stat:attack:str` |
 | `resist:<element>` or `resist:all` | `ResistPassive` (the tier's value is the fraction; `all`: every element) | `resist:fire` |
 | `brand:<element>` or `brand:cond=<condition>` | `BrandPassive` (the tier's value is the extra hit's damage, or the stacks of the condition each basic hit adds) | `brand:cond=cond.burn` |
-| `guard` | `GuardPassive` (each hit taken loses the tier's value; no row since milestone 17 step 2: Guarding and of Protection grant Armour, AT16) | `guard` |
+| `guard` | `GuardPassive` (each hit taken loses the tier's value; no row since milestone 17 step 2: Guarding and of Protection grant Armor, AT16) | `guard` |
 | `regen` | `RegenPassive` (heals the tier's value every `values_2` rounds; no row since milestone 17 step 2: Regenerating grants Health Regen) | `regen` |
 | `factor` | `DamageFactorPassive` (the tier's value is the percent: 115 = 15 % more damage) | `factor` |
 
@@ -231,7 +231,7 @@ type's row, not every base (DECISIONS CU13, CU16, CU53). Every base joins its po
 
 `slots.tsv`: one row a type. `type` (the key), `word` (the tooltip's type word, "Sword"), `slot` (`main`, `off`,
 `either`, `two`, `head`, `chest`, `cape`, `necklace`, `ring`, `gloves`, `boots`: the equipment category, G23),
-`category` (`weapon`, `armour`, `jewellery`: the Market's, MK2), `band` (a row of `bands.tsv`: what measures its power),
+`category` (`weapon`, `armor`, `jewellery`: the Market's, MK2), `band` (a row of `bands.tsv`: what measures its power),
 `skills` (comma list: a weapon's basic attack, C3, or a launcher's shot), `attribute` (milestone 17 step 2, DECISIONS
 AT6: `str` or `dex`, the attribute a worn weapon type's strikes scale with, `EquippableFacet.attribute`; required on a
 worn weapon type, `-` on every other type) and `common` to `legendary` (the stats every base of the type grants at
@@ -240,9 +240,9 @@ step 4 (DECISIONS LV16 to LV18, ARCHITECTURE §41.7) adds `weight` (`light`, `me
 strike, its Attack's factor; its Attack at each rarity is then the Basic number of GearRules, not the rarity cell's),
 `requires` (`str`, `dex`, `int`: the attribute a worn type needs; a weapon's is its first grade's; `-` for jewellery),
 `grades` (`str:B`, `str:C; dex:C`: a weapon type with a strike or a shot, one or two attributes at a letter S to E)
-and `health` (an armour type's Max Health at Basic and Common, the basis its Max Health grows from; its Max Health at
+and `health` (an armor type's Max Health at Basic and Common, the basis its Max Health grows from; its Max Health at
 each rarity is then that times the rarity's factor). The rarity cells' Attack (striking weapons) and Max Health
-(armour) still place each base's value in its band, so prices did not move. `items.tsv` may override a base's grades
+(armor) still place each base's value in its band, so prices did not move. `items.tsv` may override a base's grades
 in its own `grades` cell.
 Milestone 22 step 5 (DECISIONS LV22, LV23): a launcher type has a `weight` too (bows medium, crossbows heavy, slings
 light and the greatsling medium, blowguns light): its Attack at each rarity is GearRules' Basic number and its shot
@@ -267,11 +267,11 @@ lies in the rarity's value band by that cost.
 
 `bands.tsv`: one row a band, its `stat` and its range at each rarity (`14..24`). The `value` row is the value band
 (the proposal's §10.2); the others are power bands (`attack`: Attack; `launcher`: Dexterity; `chest`: a body
-armour's Max Health and Armour; `armour`: the other pieces' Max Health and Armour; `mind`: robes', wizard hats',
+armor's Max Health and Armor; `armor`: the other pieces' Max Health and Armor; `mind`: robes', wizard hats',
 staves' and Intellect jewels' Intellect; `might`, `agility`, `fury`, `mana`, `vitality`: the jewels' and rods'
 Strength, Dexterity, Attack, Max Mana and Vitality; `spell` (no stat): a tome's, a wand's or a curio's spell's mana
 cost; a type without a band, such as the warding jewels whose power is their passive, takes the value band's low end).
-The `stat` cell names one stat, or several with weights (milestone 17 step 2: `maxhp; armour:2`, a point of Armour
+The `stat` cell names one stat, or several with weights (milestone 17 step 2: `maxhp; armor:2`, a point of Armor
 counting as 2 Max Health; a weight left out is 1). A base's power is the sum of its flat grants of each of the band's
 stats times its weight, times 0.8 when it takes both hands, and its value is the value band's low end plus the band's
 width times where the power lies in the power band (clamped to the band). The test checks that every type's stats lie
@@ -301,7 +301,7 @@ tables (CU17).
 | `level` | (milestone 22 step 1, DECISIONS LV1, LV3) the kind's level range, `24-28` (five levels wide unless the row's flags say `wide`), or `-` for the range the generator places by the tier and the XP: its start goes in the tier's band as the gold does (T1 1-2, T2 4-8, T3 10-18, T4 20-28, T5 30-40, T6 42-54) and it spans five levels; written as `EntityTemplate.level_min` and `level_max` |
 | `rank` | (LV1) `minion`, `standard`, `strong`, `elite`, or `-` for standard (`EntityTemplate.rank`); `boss` is refused: bosses come from the boss rules (step 3) |
 | `hp` | Max Health (the test checks the tier's band: T1 6-18, T2 12-30, T3 14-50...) |
-| `armour` | Armour (DECISIONS AT8: a point off every physical hit, never its last one), or `-` for none; milestone 17 step 4 |
+| `armor` | Armor (DECISIONS AT8: a point off every physical hit, never its last one), or `-` for none; milestone 17 step 4 |
 | `evasion` | Evasion as a fraction (`0.1` = 10 %, at most 0.5; DECISIONS AT9), or `-` for none; milestone 17 step 4 |
 | `sprite` | the monster drawing (`monster/...`), its world sprite and portrait; no two enemies share one |
 | `basic` | its basic attack (a `basic` skill; the test checks its hit against the tier's basic band) |
@@ -315,7 +315,7 @@ tables (CU17).
 What the builder places: the **tier** from the XP; the **gold** dropped (the Gold item, G7) and the display
 **threat** placed in the tier's band by where the XP lies in the tier's XP band (gold T1 1-4, T2 4-8, T3 8-16, T4
 16-30, T5 30-50, T6 50-90; threat T1 2-3, T2 3-5, T3 4-9, T4 6-8, T5 6-9, T6 10-14); a stat block of Max Health, Max
-Mana 0 and Attack 0 (enemies hit with their skills' damage, G7), then Armour and Evasion when the row gives them; the
+Mana 0 and Attack 0 (enemies hit with their skills' damage, G7), then Armor and Evasion when the row gives them; the
 corpse rule from the family. (Milestone 22 step 1, DECISIONS LV5: with the level rules a kill drops its level's gold and
 gives its level's XP, so the placed gold and the XP only shape the range and the bestiary's order; the display threat
 is read by nothing after step 2.)
@@ -407,7 +407,7 @@ check mode reports a pool that lacks an entry. Each step's columns for its pools
 |---|---|---|
 | the loose chest's loot (the biomes' chests, the shrine's, so the altars' gear) | `data/entities/prop_chest.tres` | every base but a Legendary |
 | the hoard's loot | `data/entities/prop_hoard.tres` | every base of Uncommon and better, the legendaries included |
-| the Market's goods | `data/market/market_rules.tres` | weapons, armour, jewels and arcana, never a Legendary |
+| the Market's goods | `data/market/market_rules.tres` | weapons, armor, jewels and arcana, never a Legendary |
 
 The Library's items book reads the two chests' pools, so it needs no append of its own. A pool file the generator
 appended to is rewritten in the writer's format (its ids renumbered); hand edits to it stay (the hoard's

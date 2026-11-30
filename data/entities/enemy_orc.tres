@@ -24,4 +24,4 @@ level_min = 4
 level_max = 8
 id = &"enemy.orc"
 display_name = "Orc"
-description = "A green-skinned brute in scavenged armour."
+description = "A green-skinned brute in scavenged armor."

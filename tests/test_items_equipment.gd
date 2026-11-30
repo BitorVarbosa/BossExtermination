@@ -271,16 +271,16 @@ func test_max_health_gear_heals_through_the_stats() -> void:
 	hp.damage(2.0)
 	assert_near(hp.current, 48.0)
 	_equipment.equip(ItemsFixture.item(&"it.ringmail"))
-	assert_near(hp.maximum(), 58.0, 0.0001, "milestone 17 step 2: the Ring Mail's Max Health 8 beside its Armour 2")
+	assert_near(hp.maximum(), 58.0, 0.0001, "milestone 17 step 2: the Ring Mail's Max Health 8 beside its Armor 2")
 	assert_near(hp.current, 56.0, 0.0001, "+8 max HP heals 8 (G10)")
 	_equipment.unequip(Enums.EquipSlot.CHEST)
 	assert_near(hp.maximum(), 50.0)
 	assert_near(hp.current, 50.0, 0.0001, "a falling maximum clamps")
 
 
-func test_swapping_armour_changes_health_by_the_net_difference() -> void:
+func test_swapping_armor_changes_health_by_the_net_difference() -> void:
 	var hp := _player.stats.hp
-	# Milestone 22 step 4 (DECISIONS LV16, LV19): the Leather Armour's Basic Max Health is 8, the Rare Plate's 9.
+	# Milestone 22 step 4 (DECISIONS LV16, LV19): the Leather Armor's Basic Max Health is 8, the Rare Plate's 9.
 	_equipment.equip(ItemsFixture.item(&"it.leather"))
 	hp.damage(hp.current - 20.0)
 	assert_near(hp.current, 20.0)
@@ -289,7 +289,7 @@ func test_swapping_armour_changes_health_by_the_net_difference() -> void:
 	hp.changed.connect(func() -> void: notices[0] += 1)
 	_equipment.equip(ItemsFixture.item(&"it.plate"))
 	assert_near(hp.maximum(), 59.0)
-	assert_near(hp.current, 21.0, 0.0001, "+1 net: the old armour's -8 and the new +9 are one change")
+	assert_near(hp.current, 21.0, 0.0001, "+1 net: the old armor's -8 and the new +9 are one change")
 	assert_eq(notices[0], 1, "one batched change of the pool (the run records one HP event)")
 
 

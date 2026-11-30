@@ -112,7 +112,7 @@ function rowHtml(e) {
 	const atk = e.attacks.slice(0, 3).map((a) =>
 		`<b>${esc(a.name)}</b> ${esc(attackLine(a))}`).join(' · ') + (e.attacks.length > 3
 		? ` · +${e.attacks.length - 3}` : '');
-	const defence = [e.armour ? `Arm ${fmt(e.armour)}` : '', e.evasion ? `Eva ${pct(e.evasion)}` : '']
+	const defence = [e.armor ? `Arm ${fmt(e.armor)}` : '', e.evasion ? `Eva ${pct(e.evasion)}` : '']
 		.filter(Boolean).join(' · ') || '<span class="muted">—</span>';
 	return `<details class="row" id="${esc(e.id)}"><summary class="erow">
 		<span>${img(e.sprite, 40, e.name)}</span>
@@ -171,7 +171,7 @@ function detailHtml(e) {
 		<span>Level range</span><span>${e.level_max ? span(e.level_min, e.level_max) : '—'}</span>
 		<span>Max Health</span><span class="num">${span(e.hp[0], e.hp[1])} <span class="muted">(block ${fmt(e.hp_base)})</span></span>
 		<span>Damage factor</span><span class="num">×${span(e.dmg_factor[0], e.dmg_factor[1], 2)}</span>
-		<span>Armour</span><span class="num">${fmt(e.armour)}</span>
+		<span>Armor</span><span class="num">${fmt(e.armor)}</span>
 		<span>Evasion</span><span class="num">${pct(e.evasion)}</span>
 		${e.stats.map((s) => `<span>${esc(s.name)}</span><span class="num">${fmt(s.value, 2)}</span>`).join('')}
 		<span>Resists</span><span>${resists}</span>

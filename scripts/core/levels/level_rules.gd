@@ -40,10 +40,10 @@ const ID := &"levels.rules"
 @export var ref_attack_base: float = 2.0
 ## As built (step 1): the reference weapon's Attack per level (LV16: a quality's level adds as much).
 @export var ref_attack_per_level: float = 1.0
-## As built (step 1): the Max Health of the reference hero's armour at level 0, before [member ref_gear_factor]
+## As built (step 1): the Max Health of the reference hero's armor at level 0, before [member ref_gear_factor]
 ## (*first pass*, fitted so the reference hero has LV2's 81 HP at level 1).
 @export var ref_health_base: float = 22.0
-## As built (step 1): the armour's Max Health per level (*first pass*: LV2's table, 529 HP at level 60).
+## As built (step 1): the armor's Max Health per level (*first pass*: LV2's table, 529 HP at level 60).
 @export var ref_health_per_level: float = 4.4
 ## As built (step 1): the tiers' average Max Health today, T1 to T6 (CU4): a kind's health over its tier's average is
 ## its shape (LV1), so a brute stays high in health and the tables' tuning carries over.

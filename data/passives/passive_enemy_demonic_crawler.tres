@@ -8,4 +8,4 @@ script = ExtResource("1")
 amount = 1
 id = &"passive.enemy_demonic_crawler"
 display_name = "Hard to hurt"
-description = "A many-legged armoured demon."
+description = "A many-legged armored demon."

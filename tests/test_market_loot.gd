@@ -12,12 +12,12 @@ const VALUES := {
 	&"it.axe": [Enums.ItemCategory.WEAPON, 105], &"it.whip": [Enums.ItemCategory.WEAPON, 110],
 	&"item.elvenbow": [Enums.ItemCategory.WEAPON, 115], &"item.firestaff": [Enums.ItemCategory.WEAPON, 120],
 	&"it.runedsword": [Enums.ItemCategory.WEAPON, 240],
-	&"it.boots": [Enums.ItemCategory.ARMOUR, 14], &"it.helm": [Enums.ItemCategory.ARMOUR, 18],
-	&"it.leather": [Enums.ItemCategory.ARMOUR, 20], &"it.hat": [Enums.ItemCategory.ARMOUR, 42],
-	&"it.gloves": [Enums.ItemCategory.ARMOUR, 44], &"it.ringmail": [Enums.ItemCategory.ARMOUR, 45],
-	&"it.shield": [Enums.ItemCategory.ARMOUR, 50], &"it.cloak": [Enums.ItemCategory.ARMOUR, 100],
-	&"it.boots2": [Enums.ItemCategory.ARMOUR, 100], &"it.robe": [Enums.ItemCategory.ARMOUR, 110],
-	&"item.armor": [Enums.ItemCategory.ARMOUR, 115], &"it.plate": [Enums.ItemCategory.ARMOUR, 120],
+	&"it.boots": [Enums.ItemCategory.ARMOR, 14], &"it.helm": [Enums.ItemCategory.ARMOR, 18],
+	&"it.leather": [Enums.ItemCategory.ARMOR, 20], &"it.hat": [Enums.ItemCategory.ARMOR, 42],
+	&"it.gloves": [Enums.ItemCategory.ARMOR, 44], &"it.ringmail": [Enums.ItemCategory.ARMOR, 45],
+	&"it.shield": [Enums.ItemCategory.ARMOR, 50], &"it.cloak": [Enums.ItemCategory.ARMOR, 100],
+	&"it.boots2": [Enums.ItemCategory.ARMOR, 100], &"it.robe": [Enums.ItemCategory.ARMOR, 110],
+	&"item.armor": [Enums.ItemCategory.ARMOR, 115], &"it.plate": [Enums.ItemCategory.ARMOR, 120],
 	&"it.ringhp": [Enums.ItemCategory.JEWELLERY, 50], &"it.ringstr": [Enums.ItemCategory.JEWELLERY, 55],
 	&"it.ringint": [Enums.ItemCategory.JEWELLERY, 115], &"it.amuletvig": [Enums.ItemCategory.JEWELLERY, 125],
 	&"it.amuletmag": [Enums.ItemCategory.JEWELLERY, 250],
@@ -67,7 +67,7 @@ func test_every_item_has_its_value_and_category() -> void:
 
 
 func test_goods_values_follow_their_rarity() -> void:
-	var goods := [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOUR, Enums.ItemCategory.JEWELLERY,
+	var goods := [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOR, Enums.ItemCategory.JEWELLERY,
 		Enums.ItemCategory.ARCANA]
 	for id: StringName in VALUES:
 		var def := DB.item(id)

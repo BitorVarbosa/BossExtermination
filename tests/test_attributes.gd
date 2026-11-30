@@ -1,6 +1,6 @@
 extends TestCase
 ## Milestone 17's attributes and stats (DECISIONS AT2 to AT13, AT20; ARCHITECTURE §36.9): the derivations, the formula
-## by attribute, Spell Power, Crit Chance and Crit Damage, Armour's floor and order, the regeneration stores and
+## by attribute, Spell Power, Crit Chance and Crit Damage, Armor's floor and order, the regeneration stores and
 ## resting, Gold Find's rounding, two points a level over five attributes and the respec, and the five-way allocator
 ## kept as a lift (BE phase A3: Sneak Damage went with stealth, the member records with the guild).
 
@@ -199,13 +199,13 @@ func test_a_burn_scales_with_the_attribute_that_applied_it() -> void:
 	assert_near(plain.stats.hp.current, 98.0, 0.0001, "applied by nothing that scales: unscaled")
 
 
-# --- Armour (AT8) -----------------------------------------------------------------------------------------------------
+# --- Armor (AT8) -----------------------------------------------------------------------------------------------------
 
-func test_armour_cuts_a_share_of_physical_hits() -> void:
-	# Milestone 17 step 4 (AT8 as tuned): each point takes 5 % of a physical hit (GameRules.armour_pct).
-	var brute := _monster_with({_game().stat_armour: 3.0})
+func test_armor_cuts_a_share_of_physical_hits() -> void:
+	# Milestone 17 step 4 (AT8 as tuned): each point takes 5 % of a physical hit (GameRules.armor_pct).
+	var brute := _monster_with({_game().stat_armor: 3.0})
 	var slashing := _element(&"element.slashing")
-	assert_near(CombatFormulas.armour_cut(brute), 0.15, 0.0001, "3 points x 5 %")
+	assert_near(CombatFormulas.armor_cut(brute), 0.15, 0.0001, "3 points x 5 %")
 	_fx.run.damage.apply(CombatFixture.hit(null, brute, 10.0, slashing))
 	assert_near(brute.stats.hp.current, 91.5, 0.0001, "10 less 15 %")
 	_fx.run.damage.apply(CombatFixture.hit(null, brute, 0.5, slashing))
@@ -215,25 +215,25 @@ func test_armour_cuts_a_share_of_physical_hits() -> void:
 	var tick := CombatFixture.hit(null, brute, 10.0, slashing)
 	tick.is_dot = true
 	_fx.run.damage.apply(tick)
-	assert_near(brute.stats.hp.current, 71.0, 0.0001, "damage over time ignores Armour")
+	assert_near(brute.stats.hp.current, 71.0, 0.0001, "damage over time ignores Armor")
 	var sure := CombatFixture.hit(null, brute, 10.0, slashing)
 	sure.true_damage = true
 	_fx.run.damage.apply(sure)
-	assert_near(brute.stats.hp.current, 61.0, 0.0001, "true damage ignores Armour")
+	assert_near(brute.stats.hp.current, 61.0, 0.0001, "true damage ignores Armor")
 
 
-func test_armour_takes_at_most_half_a_hit_and_never_its_last_point() -> void:
-	var brute := _monster_with({_game().stat_armour: 20.0})
+func test_armor_takes_at_most_half_a_hit_and_never_its_last_point() -> void:
+	var brute := _monster_with({_game().stat_armor: 20.0})
 	var slashing := _element(&"element.slashing")
-	assert_near(CombatFormulas.armour_cut(brute), 0.5, 0.0001, "capped at half (GameRules.armour_cap)")
+	assert_near(CombatFormulas.armor_cut(brute), 0.5, 0.0001, "capped at half (GameRules.armor_cap)")
 	_fx.run.damage.apply(CombatFixture.hit(null, brute, 10.0, slashing))
 	assert_near(brute.stats.hp.current, 95.0, 0.0001, "10 less half")
 	_fx.run.damage.apply(CombatFixture.hit(null, brute, 1.5, slashing))
 	assert_near(brute.stats.hp.current, 94.0, 0.0001, "1.5 keeps its last point")
 
 
-func test_armour_comes_after_the_guard_and_before_the_resistance() -> void:
-	var brute := _monster_with({_game().stat_armour: 3.0})
+func test_armor_comes_after_the_guard_and_before_the_resistance() -> void:
+	var brute := _monster_with({_game().stat_armor: 3.0})
 	var slashing := _element(&"element.slashing")
 	brute.stats.resistance_stat(slashing).add_modifier(StatModifier.new(0.5))
 	_fx.condition(brute, &"cond.shield", 2)
@@ -245,7 +245,7 @@ func test_armour_comes_after_the_guard_and_before_the_resistance() -> void:
 	var sword := _skill(&"skill.swordbasic")
 	var preview := _fx.run.damage.preview(hero, sword, brute)
 	var hit := CombatFormulas.outgoing(hero, 6.0, sword, true)
-	assert_near(preview.x, (hit - guard) * 0.85 * 0.5, 0.0001, "the preview includes Armour (AT8)")
+	assert_near(preview.x, (hit - guard) * 0.85 * 0.5, 0.0001, "the preview includes Armor (AT8)")
 
 
 # --- Regeneration and resting (AT11) ----------------------------------------------------------------------------------

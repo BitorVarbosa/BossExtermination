@@ -84,7 +84,7 @@ retro/encounter_chime.ogg	tools/audio/retro_sfx.gd	recipe encounter_chime
 retro/fanfare_bout.ogg	tools/audio/retro_sfx.gd	recipe fanfare_bout
 retro/heal.ogg	tools/audio/retro_sfx.gd	recipe heal
 retro/heartbeat.ogg	tools/audio/retro_sfx.gd	recipe heartbeat
-retro/hit_armour.ogg	tools/audio/retro_sfx.gd	recipe hit_armour
+retro/hit_armor.ogg	tools/audio/retro_sfx.gd	recipe hit_armor
 retro/hit_bone.ogg	tools/audio/retro_sfx.gd	recipe hit_bone
 retro/hit_crit.ogg	tools/audio/retro_sfx.gd	recipe hit_crit
 retro/hit_flesh.ogg	tools/audio/retro_sfx.gd	recipe hit_flesh

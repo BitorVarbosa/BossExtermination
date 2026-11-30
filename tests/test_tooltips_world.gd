@@ -239,7 +239,7 @@ func test_stat_tooltips_explain_every_value() -> void:
 	assert_eq(_texts(StatTooltips.build(StatTooltips.DERIVED_ATTACK, run))[1], "Added to basic attacks only.")
 	for stat_key: StringName in [StatTooltips.STAT_DEXTERITY, StatTooltips.STAT_WILLPOWER, StatTooltips.STAT_VITALITY,
 			StatTooltips.DERIVED_MAX_MANA, StatTooltips.DERIVED_MANA_REGEN, StatTooltips.DERIVED_RESISTS,
-			StatTooltips.DERIVED_GUARD, StatTooltips.DERIVED_ARMOUR, StatTooltips.DERIVED_EVASION,
+			StatTooltips.DERIVED_GUARD, StatTooltips.DERIVED_ARMOR, StatTooltips.DERIVED_EVASION,
 			StatTooltips.DERIVED_SPELL_POWER, StatTooltips.DERIVED_CRIT_DAMAGE,
 			StatTooltips.DERIVED_GOLD_FIND, StatTooltips.DERIVED_HP_REGEN]:
 		var tip := StatTooltips.build(stat_key, run)
@@ -250,18 +250,18 @@ func test_stat_tooltips_explain_every_value() -> void:
 	assert_near(StatTooltips.crit_chance(run, {&"dexterity": 2}), 0.05 + 0.088, 0.0001)
 
 
-func test_armour_and_evasion_show_in_inspect_and_the_dodge_on_the_target_card() -> void:
-	# UI_DESIGN 29.3 (DECISIONS AT8, AT9): "Armour 3 · Evasion 10%" under an enemy's health in Inspect when it has
+func test_armor_and_evasion_show_in_inspect_and_the_dodge_on_the_target_card() -> void:
+	# UI_DESIGN 29.3 (DECISIONS AT8, AT9): "Armor 3 · Evasion 10%" under an enemy's health in Inspect when it has
 	# either; the targeting preview's card says "Goblin dodges 10%" for a one-cell hostile skill only.
 	await make_stage()
 	var goblin := fixture.spawn(&"enemy.goblin", Vector2i(8, 4))
 	assert_eq(EntityTooltips.defence_text(goblin), "", "nothing to say without either")
-	goblin.stats.stat(DB.config.stat_armour).add_modifier(StatModifier.new(3.0))
+	goblin.stats.stat(DB.config.stat_armor).add_modifier(StatModifier.new(3.0))
 	goblin.stats.stat(DB.config.stat_evasion).add_modifier(StatModifier.new(0.1))
-	assert_eq(EntityTooltips.defence_text(goblin), "Armour 3 · Evasion 10%")
+	assert_eq(EntityTooltips.defence_text(goblin), "Armor 3 · Evasion 10%")
 	manager.open_inspect(goblin.id, false)
 	var lines := manager.inspect().shown_lines()
-	assert_true(Array(lines).has("Armour 3 · Evasion 10%"), str(lines))
+	assert_true(Array(lines).has("Armor 3 · Evasion 10%"), str(lines))
 	assert_eq(TargetCard.dodge_text(goblin, hero().skills.basic_attack()), "Goblin dodges 10%")
 	assert_eq(TargetCard.dodge_text(goblin, DB.skill(&"skill.fireball")), "", "an area is never dodged (AT9)")
 	assert_eq(TargetCard.dodge_text(hero(), hero().skills.basic_attack()), "", "no Evasion, nothing to say")

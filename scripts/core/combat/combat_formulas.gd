@@ -22,7 +22,7 @@ static var _fallback_rules: GameRules = null
 
 
 ## Changed (DECISIONS AT6, AT7; ARCHITECTURE §36.4): the outgoing damage of a [param base] hit by [param attacker]
-## before the crit, the victim's hooks, Armour, resistance and clamp. [param skill_or_scaling] is the skill whose
+## before the crit, the victim's hooks, Armor, resistance and clamp. [param skill_or_scaling] is the skill whose
 ## effect deals it (its attribute resolved by [method resolve]) or an already resolved Enums.Scaling value (an
 ## int; AUTO reads as a spell's Intellect); null scales with nothing. [param is_basic] adds the Attack bonus
 ## (attack_to_basic x Attack, which may be negative); [param is_spell] lets Spell Power add to the base when the
@@ -49,7 +49,7 @@ static func outgoing(attacker: Entity, base: float, skill_or_scaling: Variant, i
 
 
 ## Addition (milestone 22 step 5, DECISIONS LV22, LV23; ARCHITECTURE §41.4): the damage of one hit of a damage effect of
-## base [param base] when [param skill] is cast by [param attacker], before the crit, the victim's hooks, Armour and
+## base [param base] when [param skill] is cast by [param attacker], before the crit, the victim's hooks, Armor and
 ## resistance: a technique's is the attacker's weapon strike ([method strike_damage]) times its
 ## SkillDef.technique_factor; an area spell's is [method outgoing] times its share (GameRules.area_percent, [method
 ## area_factor]); anything else [method outgoing] (Attack for a basic attack). A technique cast by someone without a
@@ -249,28 +249,28 @@ static func evasion(target: Entity) -> float:
 	return clampf(target.stats.value(game.stat_evasion), 0.0, 1.0)
 
 
-## Addition (AT8): the Armour of [param victim] (0 without stats or the stat).
-static func armour(victim: Entity) -> float:
+## Addition (AT8): the Armor of [param victim] (0 without stats or the stat).
+static func armor(victim: Entity) -> float:
 	var game := _game_of(victim)
-	if game == null or game.stat_armour == null:
+	if game == null or game.stat_armor == null:
 		return 0.0
-	return maxf(0.0, victim.stats.value(game.stat_armour))
+	return maxf(0.0, victim.stats.value(game.stat_armor))
 
 
-## Addition (AT8, as tuned by milestone 17 step 4): the share of a physical hit [param victim]'s Armour takes: its
-## Armour x GameRules.armour_pct, at most GameRules.armour_cap (0 without stats, the stat or Armour).
-static func armour_cut(victim: Entity) -> float:
+## Addition (AT8, as tuned by milestone 17 step 4): the share of a physical hit [param victim]'s Armor takes: its
+## Armor x GameRules.armor_pct, at most GameRules.armor_cap (0 without stats, the stat or Armor).
+static func armor_cut(victim: Entity) -> float:
 	var game := _game_of(victim)
 	if game == null:
 		return 0.0
 	var rules := _rules_of(game)
-	return clampf(armour(victim) * rules.armour_pct, 0.0, maxf(0.0, rules.armour_cap))
+	return clampf(armor(victim) * rules.armor_pct, 0.0, maxf(0.0, rules.armor_cap))
 
 
-## Addition (AT8, as tuned by milestone 17 step 4): [param amount] after an Armour cut of [param cut] (a share, from
-## [method armour_cut]) on a physical hit: a hit of at least 1 loses that share of itself but keeps at least 1; a
+## Addition (AT8, as tuned by milestone 17 step 4): [param amount] after an Armor cut of [param cut] (a share, from
+## [method armor_cut]) on a physical hit: a hit of at least 1 loses that share of itself but keeps at least 1; a
 ## smaller hit is untouched.
-static func after_armour(amount: float, cut: float) -> float:
+static func after_armor(amount: float, cut: float) -> float:
 	if cut <= 0.0 or amount < 1.0:
 		return amount
 	return amount - minf(amount * cut, amount - 1.0)

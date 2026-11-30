@@ -177,7 +177,7 @@ func test_doll_layer_order_follows_dcss() -> void:
 	var expected: Array[Texture2D] = [DB.item(&"it.cloak").doll_texture, DB.item(&"it.boots").doll_texture,
 		DB.item(&"it.plate").doll_texture, DB.item(&"it.gloves").doll_texture, DB.item(&"item.sword").doll_texture,
 		DB.item(&"it.shield").doll_texture, DB.item(&"it.helm").doll_texture]
-	assert_eq(layers, expected, "cloak, boots, armour, gloves, weapon, shield, helmet")
+	assert_eq(layers, expected, "cloak, boots, armor, gloves, weapon, shield, helmet")
 	var body := DB.body(&"body.human_m").texture
 	var drawn := PaperDoll.draw_order(body, layers)
 	assert_eq(drawn[0], DB.item(&"it.cloak").doll_texture, "the cloak is drawn behind the body")

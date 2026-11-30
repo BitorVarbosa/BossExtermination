@@ -270,7 +270,7 @@ static func _rank(ctx: TablesContext, row: Dictionary) -> int:
 
 
 # The stat block of a row: its Max Health, Max Mana 0 and Attack 0 (enemies hit with their skills' damage, G7), its
-# Armour and Evasion when the row gives them (milestone 17 step 4, DECISIONS AT15; ARCHITECTURE §36.7) and its
+# Armor and Evasion when the row gives them (milestone 17 step 4, DECISIONS AT15; ARCHITECTURE §36.7) and its
 # resistances ("fire:0.5; holy:-0.5").
 static func _stat_block(ctx: TablesContext, row: Dictionary, stem: String, title: String) -> StatBlockDef:
 	var where := Reader.where(row)
@@ -290,13 +290,13 @@ static func _stat_block(ctx: TablesContext, row: Dictionary, stem: String, title
 		entries.append(entry)
 	if entries[0].value <= 0.0:
 		ctx.errors.append("%s: hp must be above 0" % where)
-	var armour := ctx.number(row, "armour", 0.0)
+	var armor := ctx.number(row, "armor", 0.0)
 	var evasion := ctx.number(row, "evasion", 0.0)
-	if armour < 0.0:
-		ctx.errors.append("%s: armour must not be below 0" % where)
+	if armor < 0.0:
+		ctx.errors.append("%s: armor must not be below 0" % where)
 	if evasion < 0.0 or evasion > 0.5:
 		ctx.errors.append("%s: evasion must be a fraction from 0 to 0.5" % where)
-	for pair: Array in [["armour", armour], ["evasion", evasion]]:
+	for pair: Array in [["armor", armor], ["evasion", evasion]]:
 		if float(pair[1]) <= 0.0:
 			continue
 		var stat_def := ctx.stat(String(pair[0]), where)

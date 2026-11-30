@@ -23,7 +23,7 @@ func registry() -> Array[Dictionary]:
 	return [
 		{"id": "burst_hit_kill", "about": "Particles: the hero's crit kills a Goblin (blood, the humanoid death burst, XP "
 				+ "orbs flying to the XP bar)", "method": "s_burst_hit_kill"},
-		{"id": "burst_bodies", "about": "Particles: hits on armour, bone, a jelly and an insect (sparks, bone chips, "
+		{"id": "burst_bodies", "about": "Particles: hits on armor, bone, a jelly and an insect (sparks, bone chips, "
 				+ "slime, green blood)", "method": "s_burst_bodies"},
 		{"id": "burst_deaths", "about": "Particles: four vanishing deaths (undead wisps, a construct, a jelly, a "
 				+ "champion)", "method": "s_burst_deaths"},
@@ -65,7 +65,7 @@ func s_burst_bodies(s: ShotSession) -> String:
 	if d == null:
 		return s.failure
 	var hero := d.hero()
-	var bodies: Array[StringName] = [&"armour", &"bone", &"soft", &"insect"]
+	var bodies: Array[StringName] = [&"armor", &"bone", &"soft", &"insect"]
 	var victims := await _ring(d, bodies.size())
 	if victims.size() < bodies.size():
 		return "not enough free cells round the hero"
@@ -85,7 +85,7 @@ func s_burst_deaths(s: ShotSession) -> String:
 	if d == null:
 		return s.failure
 	var hero := d.hero()
-	var bodies: Array[StringName] = [&"bone", &"armour", &"soft", &"big"]
+	var bodies: Array[StringName] = [&"bone", &"armor", &"soft", &"big"]
 	var victims := await _ring(d, bodies.size())
 	if victims.size() < bodies.size():
 		return "not enough free cells round the hero"

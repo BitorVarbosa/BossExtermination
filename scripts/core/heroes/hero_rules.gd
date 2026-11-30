@@ -59,7 +59,7 @@ static func race_of(game: GameConfig, body_id: String) -> RaceDef:
 
 
 ## Adds [param race]'s attributes, stats and resistances to the base values of [param stats] (AT17): a stat the block
-## lacks is created at 0 first, so an Elf's Evasion or a Dwarf's Armour appears; the derivations follow (AT4).
+## lacks is created at 0 first, so an Elf's Evasion or a Dwarf's Armor appears; the derivations follow (AT4).
 static func add_race(stats: StatsComponent, race: RaceDef) -> void:
 	if stats == null or race == null:
 		return

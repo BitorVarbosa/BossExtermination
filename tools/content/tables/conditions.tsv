@@ -22,8 +22,8 @@ cond.frost_brand	Frost Brand	gui/spells/components/ice_spear.png	misc/brands/bot
 cond.venom_brand	Venom Brand	gui/spells/poison/spider_form.png	misc/brands/bottom_right/i-venom_new.png	#60d040	10	turn	no	no	brand:cond=cond.poisoned	A weapon dripping venom.	wielding a venom brand
 cond.draining_brand	Draining Brand	gui/spells/components/corpse.png	misc/brands/top_right/deaths_door.png	#9070c0	10	turn	no	no	brand:shadow:1	A weapon that drinks the life it touches.	wielding a draining brand
 cond.statue_form	Statue Form	gui/spells/components/stones.png	misc/brands/top_right/petrifying.png	#b0a898	10	turn	no	no	stat:maxhp:2; guard:0.5	A body of living stone.	in statue form
-cond.ozocubus_armour	Ozocubu's Armour	gui/spells/ice/ozocubus_armor_old.png	misc/brands/top_left/i-warding_new.png	#a0e0ff	10	turn	no	no	guard:1; resist:cold:0.05	A mail of thick ice.	wrapped in Ozocubu's Armour
-cond.corroded	Corroded	gui/spells/components/hand_4.png	misc/brands/top_left/i-r-corrosion_new.png	#b0c040	3	turn	yes	no	stat:attack:-1	Arms and armour eaten away.	-
+cond.ozocubus_armor	Ozocubu's Armor	gui/spells/ice/ozocubus_armor_old.png	misc/brands/top_left/i-warding_new.png	#a0e0ff	10	turn	no	no	guard:1; resist:cold:0.05	A mail of thick ice.	wrapped in Ozocubu's Armor
+cond.corroded	Corroded	gui/spells/components/hand_4.png	misc/brands/top_left/i-r-corrosion_new.png	#b0c040	3	turn	yes	no	stat:attack:-1	Arms and armor eaten away.	-
 cond.shrouded	Shrouded	gui/spells/components/person_1.png	misc/brands/top_left/i-spirit_new.png	#c090f0	10	turn	no	no	guard:1	Wrapped in a shroud that turns blows aside.	-
 cond.divine_shield	Divine Shield	gui/spells/components/pentagram_vertical.png	misc/brands/top_left/i-faith_new.png	#fff0b0	10	turn	no	no	guard:1; resist:shadow:0.05	A shield of holy light.	shielded by the divine
 cond.blade_hands	Blade Hands	gui/spells/components/hand_2.png	misc/brands/top_left/animated_weapon_new.png	#d0d0e0	10	turn	no	no	stat:attack:1	Hands grown into blades.	armed with blade hands

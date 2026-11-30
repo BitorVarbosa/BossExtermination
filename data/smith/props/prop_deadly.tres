@@ -12,5 +12,5 @@ stat = ExtResource("1")
 values = PackedFloat64Array(0.1, 0.15, 0.2, 0.25, 0.3)
 id = &"prop.deadly"
 display_name = "Deadly"
-description = "Made to find the gaps in any armour."
+description = "Made to find the gaps in any armor."
 icon = ExtResource("2")

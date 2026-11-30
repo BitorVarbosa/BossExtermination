@@ -457,7 +457,7 @@ func test_clear_and_dispose_empty_the_slots() -> void:
 func test_sort_groups_follow_the_use_precedence() -> void:
 	assert_eq(Inventory.sort_group(_sword), Inventory.SortGroup.WEAPON)
 	assert_eq(Inventory.sort_group(ItemsFixture.item(&"item.firestaff")), Inventory.SortGroup.WEAPON)
-	assert_eq(Inventory.sort_group(ItemsFixture.item(&"it.shield")), Inventory.SortGroup.ARMOUR)
+	assert_eq(Inventory.sort_group(ItemsFixture.item(&"it.shield")), Inventory.SortGroup.ARMOR)
 	assert_eq(Inventory.sort_group(ItemsFixture.item(&"it.amuletmag")), Inventory.SortGroup.JEWELLERY)
 	assert_eq(Inventory.sort_group(ItemsFixture.item(&"it.bread")), Inventory.SortGroup.CONSUMABLE)
 	assert_eq(Inventory.sort_group(ItemsFixture.item(&"it.respec2")), Inventory.SortGroup.CONSUMABLE)

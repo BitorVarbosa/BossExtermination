@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="3_neju5"]
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="4_oord4"]
 [ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="5_bysu8"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="m17_armor"]
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="6_mrx1v"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/ring/ring_sapphire.png" id="7_ilael"]
 [ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="8_rhj6y"]
@@ -17,7 +17,7 @@ value = 8.0
 
 [sub_resource type="Resource" id="Resource_m17a"]
 script = ExtResource("4_oord4")
-stat = ExtResource("m17_armour")
+stat = ExtResource("m17_armor")
 value = 1.0
 
 [sub_resource type="Resource" id="Resource_crffe"]

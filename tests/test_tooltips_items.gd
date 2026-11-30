@@ -61,8 +61,8 @@ func test_summary_lines_of_4_9() -> void:
 		&"it.longsword": "Sword · right hand · +3 Attack",
 		# Milestone 22 step 5 (DECISIONS LV22): a staff's Spell Power is its quality's Attack (3 at Basic).
 		&"item.firestaff": "Staff · either hand · +3 Intellect · Spell Power +3 · grants Fireball · Gold Fire Ward",
-		&"it.shield": "Shield · left hand · +4 Max Health · +1 Attack · Armour +2 · Evasion -3%",
-		&"it.ringmail": "Armour · +8 Max Health · Armour +2",
+		&"it.shield": "Shield · left hand · +4 Max Health · +1 Attack · Armor +2 · Evasion -3%",
+		&"it.ringmail": "Armor · +8 Max Health · Armor +2",
 		&"it.ringstr": "Ring · either ring slot · +15% Strength",
 		&"it.amuletmag": "Amulet · +25% Intellect · +15 Max Mana",
 		&"item.healthpotion": "Potion · heals 30% HP",
@@ -88,7 +88,7 @@ func test_summary_lines_of_4_9() -> void:
 
 func test_type_words_are_derived_from_the_facets_when_the_content_has_none() -> void:
 	var cases := {&"item.sword": "Weapon", &"item.firestaff": "Staff", &"it.shield": "Shield", &"it.helm": "Helmet",
-		&"it.plate": "Armour", &"it.cloak": "Cloak", &"it.amuletvig": "Amulet", &"it.ringhp": "Ring",
+		&"it.plate": "Armor", &"it.cloak": "Cloak", &"it.amuletvig": "Amulet", &"it.ringhp": "Ring",
 		&"it.gloves": "Gloves", &"it.boots": "Boots", &"item.bookheal": "Book", &"item.respec": "Potion",
 		&"item.healthpotion": "Potion", &"it.bread": "Food", &"item.scrollfireball": "Scroll",
 		&"item.wandfireball": "Wand", &"item.gold": "Currency", &"it.gem": "Valuable"}
@@ -185,7 +185,7 @@ func test_if_equipped_names_an_empty_slot_and_the_g10_heal() -> void:
 	var tip := ItemTooltips.build(stack.def, run, 1, ItemTooltips.CONTEXT_BAG, stack.uid)
 	assert_eq(_headers(tip)[1], "IF EQUIPPED")
 	assert_true(_texts(tip).has("Max Health  55.2 » 63.2  +8  (heals 8)"), str(_texts(tip)))
-	assert_true(_texts(tip).has("Armour  1 » 2  +1"), "milestone 17 step 2: the ring adds to the vest's Armour")
+	assert_true(_texts(tip).has("Armor  1 » 2  +1"), "milestone 17 step 2: the ring adds to the vest's Armor")
 	assert_null(tip.compare, "nothing to compare with in an empty slot")
 	assert_eq(tip.footer, "DOUBLE-CLICK/ENTER: EQUIP (1 TURN)\nRIGHT-CLICK: MORE")
 
@@ -334,7 +334,7 @@ func test_the_new_stats_have_their_lines_and_order() -> void:
 	var game := DB.config
 	var facet := EquippableFacet.new()
 	facet.category = Enums.SlotCategory.CHEST
-	for pair: Array in [[game.stat_gold_find, 0.1], [game.stat_evasion, -0.03], [game.stat_armour, 2.0],
+	for pair: Array in [[game.stat_gold_find, 0.1], [game.stat_evasion, -0.03], [game.stat_armor, 2.0],
 			[game.stat_mana_regen, 1.0], [game.stat_willpower, 2.0], [game.stat_attack, 1.0], [game.stat_crit, 0.04],
 			[game.stat_crit_damage, 0.2], [game.stat_spell_power, 2.0], [game.stat_hp_regen, 2.0],
 			[game.stat_vitality, 2.0]]:
@@ -348,19 +348,19 @@ func test_the_new_stats_have_their_lines_and_order() -> void:
 	var texts := _texts(tip)
 	# BE phase A3 removed Sneak Damage (it stood before Gold Find).
 	assert_eq(texts.slice(0, 11), PackedStringArray(["+1 Attack", "Willpower +2", "Vitality +2", "Spell Power +2",
-			"Armour +2", "Evasion -3%", "Crit Chance +4%", "Crit Damage +20%", "Mana Regen +1/10 turns",
+			"Armor +2", "Evasion -3%", "Crit Chance +4%", "Crit Damage +20%", "Mana Regen +1/10 turns",
 			"Health Regen +2/10 turns", "Gold Find +10%"]), str(texts))
 	var colors: Array[Color] = []
 	for row: Dictionary in _rows(tip):
 		colors.append(row.get("color", Color.WHITE))
 	assert_eq(colors[5], UiPalette.DANGER, "a penalty in danger")
 	# DECISIONS UL3: each stat in its own colour, behind its own icon.
-	assert_eq(colors[4], UiPalette.stat(&"stat.armour"))
+	assert_eq(colors[4], UiPalette.stat(&"stat.armor"))
 	assert_eq(colors[10], UiPalette.stat(&"stat.gold_find"))
 	var icons := PackedStringArray()
 	for row: Dictionary in _rows(tip).slice(0, 11):
 		icons.append(str(row.get("icon", "")))
-	assert_eq(icons, PackedStringArray(["attack", "willpower", "vitality", "spell_power", "armour", "evasion", "crit",
+	assert_eq(icons, PackedStringArray(["attack", "willpower", "vitality", "spell_power", "armor", "evasion", "crit",
 			"crit_damage", "mana_regen", "hp_regen", "gold_find"]))
 	for icon: String in icons:
 		assert_not_null(StatIcons.texture(icon), "the %s icon exists" % icon)
@@ -378,7 +378,7 @@ func test_a_weapon_says_what_it_scales_with() -> void:
 	assert_true(bow.has("Scaling: DEX A") and not bow.has("Dexterity weapon"), str(bow))
 	assert_false(_texts(ItemTooltips.build(DB.item(&"item.firestaff"), run, 1, ItemTooltips.CONTEXT_EQUIPPED))
 			.has("Strength weapon"), "a staff without a strike names none")
-	assert_eq(ItemTooltips.weapon_line(DB.item(&"item.armor").equippable()), "", "armour is no weapon")
+	assert_eq(ItemTooltips.weapon_line(DB.item(&"item.armor").equippable()), "", "armor is no weapon")
 
 
 # DECISIONS UL3 (the user's item 3, 2026-11-14: "fire resistance needs to be written in red"): a resistance line takes

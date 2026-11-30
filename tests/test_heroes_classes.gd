@@ -140,7 +140,7 @@ func test_the_kits_are_the_proposal_s() -> void:
 	var expected := {
 		&"class.warrior": [["item.sword", "it.round_shield", "it.scale_mail"], ["skill.guard", "skill.shieldbash"]],
 		&"class.archer": [["it.hunting_bow", "it.animal_skin", "it.leather_cloak"], ["skill.aimedshot"]],
-		&"class.rogue": [["it.knife", "it.orcish_leather_armour", "it.leather_cloak"], ["skill.backstab"]],
+		&"class.rogue": [["it.knife", "it.orcish_leather_armor", "it.leather_cloak"], ["skill.backstab"]],
 		&"class.mage": [["item.firestaff", "it.cloth_robe", "it.pointed_hat"], ["skill.throw_flame", "skill.frostbolt"]],
 		&"class.cleric": [["it.iron_mace", "it.round_shield", "it.acolytes_robe"], ["skill.heal", "skill.smite"]],
 		&"class.warlock": [["it.quarterstaff", "it.cloth_robe"], ["skill.pain", "skill.sting"]],
@@ -290,7 +290,7 @@ func test_the_stats_tab_names_the_race_and_the_class_and_splits_the_base() -> vo
 			{"label": "Warrior", "amount": 2.0}] as Array[Dictionary])
 	assert_eq(StatTooltips.base_parts(run, game.stat_max_health), [{"label": "Warrior levels", "amount": 10.0}]
 			as Array[Dictionary], "the class's growth is part of the base")
-	assert_eq(StatTooltips.base_parts(run, game.stat_armour), [{"label": "Dwarf", "amount": 1.0}] as Array[Dictionary])
+	assert_eq(StatTooltips.base_parts(run, game.stat_armor), [{"label": "Dwarf", "amount": 1.0}] as Array[Dictionary])
 	assert_eq(StatTooltips.base_parts(run, game.stat_attack), [{"label": "Warrior", "amount": 6.0}] as Array[Dictionary],
 			"a class's stat is part of the base too (AT28)")
 	_hero_of(_bare(""))

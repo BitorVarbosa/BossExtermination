@@ -334,7 +334,7 @@ func test_a_tour_plays_every_duty_once_per_way() -> void:
 	_stage.explore_all()
 	var hero := _stage.hero()
 	hero.stats.mana.current = 0.0
-	# Milestone 22 step 4 (DECISIONS LV17): the kit's Rare armour needs Dexterity 9 to go back on (the gear duty takes
+	# Milestone 22 step 4 (DECISIONS LV17): the kit's Rare armor needs Dexterity 9 to go back on (the gear duty takes
 	# off only what its wearer can put back on).
 	hero.stats.stat(DB.config.stat_dexterity).base_value = 9.0
 	var driver := AutoplayDriver.new()

@@ -5,7 +5,7 @@ extends PassiveDef
 ## resistance), never a crit and never a basic attack, so it never triggers another Thorns. It is a reaction: the
 ## DID_TAKE_DAMAGE observer enqueues the request through DamageService.apply (the pipeline drains it after the hit),
 ## never changing HP itself; it can kill. The content resource is a template with amount 0: ItemForge copies it per
-## rolled armour piece with its tier's amount. Two pieces are two grants, so they hurt twice.
+## rolled armor piece with its tier's amount. Two pieces are two grants, so they hurt twice.
 
 ## Damage sent back per hit (the property's tier value).
 @export var amount: int = 0

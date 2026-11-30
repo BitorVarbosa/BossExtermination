@@ -19,7 +19,7 @@ const STREAM_PREFIX := "market:"
 const BAND_SUFFIX := ":band%d"
 ## Addition (milestone 22 step 4, DECISIONS LV20, LV33): the goods' qualities are drawn after the shelf, on their own
 ## stream "market:<day seed>:quality" (one pick_weighted over GearRules.market_weights a good, in slot order), so the
-## goods' picks and jitters are exactly as before. Only gear draws (SmithRules.is_gear: weapons, armour, jewellery).
+## goods' picks and jitters are exactly as before. Only gear draws (SmithRules.is_gear: weapons, armor, jewellery).
 const QUALITY_SUFFIX := ":quality"
 
 ## The market date (yyyymmdd, the day's daily seed).

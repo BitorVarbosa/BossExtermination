@@ -43,5 +43,5 @@ technique = true
 technique_factor = 1.4
 id = &"skill.aimedshot"
 display_name = "Aimed Shot"
-description = "A held breath, a long aim, an arrow through the gap in the armour."
+description = "A held breath, a long aim, an arrow through the gap in the armor."
 icon = ExtResource("7_1y53y")

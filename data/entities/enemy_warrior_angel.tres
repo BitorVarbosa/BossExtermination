@@ -27,4 +27,4 @@ level_min = 34
 level_max = 38
 id = &"enemy.warrior_angel"
 display_name = "Warrior Angel"
-description = "An armoured angel with a heavy mace."
+description = "An armored angel with a heavy mace."

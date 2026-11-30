@@ -23,8 +23,8 @@ const ITEM_GOLD := &"gold"
 const ITEM_POTION := &"potion"
 ## PICKUP: a scroll, a book or a manual.
 const ITEM_SCROLL := &"scroll"
-## PICKUP: a body armour, a shield, a helmet, gloves, boots or a cloak.
-const ITEM_ARMOUR := &"armour"
+## PICKUP: a body armor, a shield, a helmet, gloves, boots or a cloak.
+const ITEM_ARMOR := &"armor"
 ## PICKUP: anything else (weapons, jewels, arcana, supplies, valuables).
 const ITEM_OTHER := &"item"
 ## A gold pickup of at least this much plays the big pile (UI_DESIGN 32.2).
@@ -34,7 +34,7 @@ const BIG_GOLD := 50
 const CONDITION_BUFF := &"buff"
 ## A condition popup: a harmful condition.
 const CONDITION_DEBUFF := &"debuff"
-## A condition popup: a helpful condition that takes damage off hits (a ward, a shield, an icy armour).
+## A condition popup: a helpful condition that takes damage off hits (a ward, a shield, an icy armor).
 const CONDITION_SHIELD := &"shield"
 
 ## A party loss of at least this fraction of the maximum in one hit plays the hurt voice (UI_DESIGN 32.2).
@@ -64,12 +64,12 @@ const STEPS := {FLOOR_STONE: &"step_stone", FLOOR_SOFT: &"step_soft", FLOOR_WOOD
 const SWINGS := {&"blade": &"swing_blade", &"blunt": &"swing_blunt", &"light": &"swing_light", &"": &"swing_light"}
 ## Hits by body family (VisualFacts.body_of).
 const HITS := {&"flesh": &"hit_flesh", &"humanoid": &"hit_flesh", &"insect": &"hit_flesh", &"big": &"hit_flesh",
-		&"armour": &"hit_armour", &"bone": &"hit_bone", &"soft": &"hit_soft", &"": &"hit_flesh"}
+		&"armor": &"hit_armor", &"bone": &"hit_bone", &"soft": &"hit_soft", &"": &"hit_flesh"}
 ## Addition (milestone 22 step 3, DECISIONS LV15): the boss's own death sound (VisualEvent.boss), whatever its body.
 const BOSS_DEATH := &"boss_death"
 ## Deaths by body family; constructs crumble like the undead.
 const DEATHS := {&"flesh": &"die_beast", &"humanoid": &"die_humanoid", &"bone": &"die_undead",
-		&"armour": &"die_undead", &"soft": &"die_slime", &"insect": &"die_insect", &"big": &"die_big", &"": &"die_beast"}
+		&"armor": &"die_undead", &"soft": &"die_slime", &"insect": &"die_insect", &"big": &"die_big", &"": &"die_beast"}
 ## The cue word of each element key (VisualFacts.element_key): cast_<word> and impact_<word>; physical spells and
 ## spells without an element are arcane.
 const ELEMENT_WORDS := {&"fire": "fire", &"cold": "frost", &"lightning": "lightning", &"poison": "poison",
@@ -79,16 +79,16 @@ const MAGIC_HITS: Array[StringName] = [&"fire", &"cold", &"lightning", &"poison"
 ## Damage-over-time ticks by element; other elements tick silently.
 const TICKS := {&"poison": &"tick_poison", &"fire": &"tick_burn", &"slashing": &"tick_bleed"}
 ## Pickups by item kind.
-const PICKUPS := {ITEM_POTION: &"pickup_potion", ITEM_SCROLL: &"pickup_scroll", ITEM_ARMOUR: &"pickup_armour",
+const PICKUPS := {ITEM_POTION: &"pickup_potion", ITEM_SCROLL: &"pickup_scroll", ITEM_ARMOR: &"pickup_armor",
 		ITEM_OTHER: &"pickup_item"}
 ## Condition popups by polarity.
 const CONDITIONS := {CONDITION_BUFF: &"buff", CONDITION_DEBUFF: &"debuff", CONDITION_SHIELD: &"shield"}
 ## UI_DESIGN 32.2: the pickup cues replace the interface's pickup and ui_coin, which stay as their aliases: a pickup
 ## cue left silent ("none fits") plays its alias.
 const ALIASES := {&"pickup_item": &"pickup", &"pickup_potion": &"pickup", &"pickup_scroll": &"pickup",
-		&"pickup_armour": &"pickup", &"pickup_gold_small": &"ui_coin", &"pickup_gold_big": &"ui_coin"}
-## The item type names (ItemDef.type_name) of armour, besides the armour category.
-const ARMOUR_TYPES: Array[String] = ["Armour", "Shield", "Helmet", "Hat", "Robe", "Cloak", "Boots", "Gloves",
+		&"pickup_armor": &"pickup", &"pickup_gold_small": &"ui_coin", &"pickup_gold_big": &"ui_coin"}
+## The item type names (ItemDef.type_name) of armor, besides the armor category.
+const ARMOR_TYPES: Array[String] = ["Armor", "Shield", "Helmet", "Hat", "Robe", "Cloak", "Boots", "Gloves",
 		"Gauntlets"]
 ## The item type names of scrolls and books.
 const SCROLL_TYPES: Array[String] = ["Scroll", "Book"]
@@ -103,7 +103,7 @@ static var _wood_floor: RegEx = null
 const RANKS := {
 	&"die_beast": 4, &"die_humanoid": 4, &"die_undead": 4, &"die_slime": 4, &"die_insect": 4, &"die_big": 5,
 	&"boss_death": 6, &"champion_roar": 5, &"stairs_down": 4, &"door_open": 4, &"chest_open": 4,
-	&"hit_flesh": 3, &"hit_armour": 3, &"hit_bone": 3, &"hit_soft": 3, &"hit_crit": 3, &"block": 3,
+	&"hit_flesh": 3, &"hit_armor": 3, &"hit_bone": 3, &"hit_soft": 3, &"hit_crit": 3, &"block": 3,
 	&"miss_whoosh": 3, &"hurt_hero": 3,
 	&"impact_fire": 3, &"impact_frost": 3, &"impact_lightning": 3, &"impact_poison": 3, &"impact_holy": 3,
 	&"impact_dark": 3, &"impact_arcane": 3,
@@ -267,8 +267,8 @@ static func item_kind_of(def: ItemDef) -> StringName:
 		return ITEM_POTION
 	if SCROLL_TYPES.has(kind_name):
 		return ITEM_SCROLL
-	if def.category == Enums.ItemCategory.ARMOUR or ARMOUR_TYPES.has(kind_name):
-		return ITEM_ARMOUR
+	if def.category == Enums.ItemCategory.ARMOR or ARMOR_TYPES.has(kind_name):
+		return ITEM_ARMOR
 	return ITEM_OTHER
 
 

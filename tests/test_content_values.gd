@@ -69,13 +69,13 @@ const WEAPONS: Array = [
 	["it.runedsword", "skill.swordbasic", "Sword Strike", 6.0, 0.05],
 ]
 ## Gear: item id, slot category name, rarity, grants as [stat short id, value, "flat" | "pct"] (content spec §4.10).
-## Milestone 22 step 4 (DECISIONS LV16, LV19): a striking weapon's Attack and an armour piece's Max Health are their
+## Milestone 22 step 4 (DECISIONS LV16, LV19): a striking weapon's Attack and an armor piece's Max Health are their
 ## Basic numbers (by weight or the type's basis, and rarity: ItemQuality at Basic), the first grant.
 const GEAR: Array = [
 	["item.sword", "MAIN_HAND", 0, [["attack", 3.0, "flat"]]],
 	# Milestone 22 step 5 (DECISIONS LV22): a staff's Spell Power is its quality's Attack (a Rare's 3 at Basic).
 	["item.firestaff", "EITHER_HAND", 2, [["int", 3.0, "flat"], ["spell_power", 3.0, "flat"]]],
-	["item.armor", "CHEST", 2, [["str", 0.2, "pct"], ["dex", 0.1, "pct"], ["armour", 1.0, "flat"]]],
+	["item.armor", "CHEST", 2, [["str", 0.2, "pct"], ["dex", 0.1, "pct"], ["armor", 1.0, "flat"]]],
 	["it.dagger", "MAIN_HAND", 0, [["attack", 2.0, "flat"], ["dex", 1.0, "flat"], ["crit", 0.02, "flat"]]],
 	["it.shortsword", "MAIN_HAND", 0, [["attack", 3.0, "flat"]]],
 	["it.longsword", "MAIN_HAND", 1, [["attack", 3.0, "flat"]]],
@@ -84,21 +84,21 @@ const GEAR: Array = [
 	["it.spear", "MAIN_HAND", 1, [["attack", 3.0, "flat"], ["dex", 1.0, "flat"]]],
 	["it.whip", "MAIN_HAND", 2, [["attack", 3.0, "flat"], ["dex", 0.2, "pct"]]],
 	["it.runedsword", "MAIN_HAND", 3, [["attack", 3.0, "flat"], ["str", 0.15, "pct"], ["dex", 0.1, "pct"]]],
-	["it.leather", "CHEST", 0, [["maxhp", 8.0, "flat"], ["armour", 1.0, "flat"], ["evasion", 0.02, "flat"]]],
-	["it.ringmail", "CHEST", 1, [["maxhp", 8.0, "flat"], ["armour", 2.0, "flat"]]],
-	["it.plate", "CHEST", 2, [["maxhp", 9.0, "flat"], ["armour", 4.0, "flat"], ["evasion", -0.03, "flat"]]],
+	["it.leather", "CHEST", 0, [["maxhp", 8.0, "flat"], ["armor", 1.0, "flat"], ["evasion", 0.02, "flat"]]],
+	["it.ringmail", "CHEST", 1, [["maxhp", 8.0, "flat"], ["armor", 2.0, "flat"]]],
+	["it.plate", "CHEST", 2, [["maxhp", 9.0, "flat"], ["armor", 4.0, "flat"], ["evasion", -0.03, "flat"]]],
 	["it.robe", "CHEST", 2, [["int", 0.2, "pct"], ["maxmana", 10.0, "flat"], ["spell_power", 2.0, "flat"],
 		["mana_regen", 1.0, "flat"]]],
-	["it.helm", "HEAD", 0, [["maxhp", 4.0, "flat"], ["armour", 1.0, "flat"]]],
+	["it.helm", "HEAD", 0, [["maxhp", 4.0, "flat"], ["armor", 1.0, "flat"]]],
 	["it.hat", "HEAD", 1, [["int", 3.0, "flat"], ["spell_power", 1.0, "flat"]]],
 	["it.cloak", "CAPE", 2, [["dex", 0.15, "pct"], ["evasion", 0.04, "flat"]]],
-	["it.shield", "OFF_HAND", 1, [["maxhp", 4.0, "flat"], ["attack", 1.0, "flat"], ["armour", 2.0, "flat"],
+	["it.shield", "OFF_HAND", 1, [["maxhp", 4.0, "flat"], ["attack", 1.0, "flat"], ["armor", 2.0, "flat"],
 		["evasion", -0.03, "flat"]]],
 	["it.gloves", "GLOVES", 1, [["attack", 2.0, "flat"]]],
 	["it.boots", "BOOTS", 0, [["evasion", 0.02, "flat"]]],
 	["it.boots2", "BOOTS", 2, [["maxhp", 4.0, "flat"], ["dex", 0.15, "pct"], ["evasion", 0.04, "flat"]]],
 	["it.ringstr", "RING", 1, [["str", 0.15, "pct"]]],
-	["it.ringhp", "RING", 1, [["maxhp", 8.0, "flat"], ["armour", 1.0, "flat"]]],
+	["it.ringhp", "RING", 1, [["maxhp", 8.0, "flat"], ["armor", 1.0, "flat"]]],
 	["it.ringint", "RING", 2, [["int", 0.2, "pct"], ["maxmana", 8.0, "flat"]]],
 	["it.amuletvig", "NECKLACE", 2, [["str", 0.1, "pct"], ["dex", 0.1, "pct"]]],
 	["it.amuletmag", "NECKLACE", 3, [["int", 0.25, "pct"], ["maxmana", 15.0, "flat"]]],

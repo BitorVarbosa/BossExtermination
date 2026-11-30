@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://data/stats/stat_str.tres" id="5"]
 [ext_resource type="Resource" path="res://data/stats/stat_wil.tres" id="6"]
 [ext_resource type="Resource" path="res://data/stats/stat_dex.tres" id="7"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="8"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="8"]
 [ext_resource type="Resource" path="res://data/stats/element_poison.tres" id="9"]
 
 [sub_resource type="Resource" id="Resource_1"]

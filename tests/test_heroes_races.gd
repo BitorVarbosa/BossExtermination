@@ -65,7 +65,7 @@ func test_the_races_hold_the_numbers_of_at17_as_tuned() -> void:
 				0.1],
 		&"race.elf": [{"stat.dex": 2.0, "stat.int": 2.0, "stat.wil": 1.0},
 				{"stat.evasion": 0.03, "stat.mana_regen": 1.0}, {}, 0.0],
-		&"race.dwarf": [{"stat.vit": 3.0, "stat.str": 2.0, "stat.wil": 1.0, "stat.dex": -1.0}, {"stat.armour": 1.0},
+		&"race.dwarf": [{"stat.vit": 3.0, "stat.str": 2.0, "stat.wil": 1.0, "stat.dex": -1.0}, {"stat.armor": 1.0},
 				{"element.poison": 0.2}, 0.0],
 		&"race.halfling": [{"stat.dex": 3.0, "stat.vit": 1.0, "stat.wil": 1.0, "stat.str": -1.0},
 				{"stat.evasion": 0.05}, {}, 0.0],
@@ -99,7 +99,7 @@ func test_a_dwarf_hero_gets_its_race_at_build() -> void:
 	assert_eq(_attributes(hero), {"str": 7.0, "dex": 4.0, "int": 5.0, "wil": 6.0, "vit": 8.0})
 	assert_near(hero.stats.hp.maximum(), 61.0, 0.0001, "30 + STR 7 + VIT 8 x 3")
 	assert_near(hero.stats.hp.current, 61.0, 0.0001, "full")
-	assert_near(hero.stats.value(game.stat_armour), 1.0, 0.0001, "Armour +1")
+	assert_near(hero.stats.value(game.stat_armor), 1.0, 0.0001, "Armor +1")
 	assert_near(hero.stats.resistance(_element(&"element.poison")), 0.2, 0.0001, "Poison resistance +20 %")
 	assert_near(hero.stats.value(game.stat_mana_regen), 2.75, 0.0001, "1.25 + WIL 6 x 0.25 (step 4)")
 

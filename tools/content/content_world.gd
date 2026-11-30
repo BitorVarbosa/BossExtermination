@@ -58,7 +58,7 @@ static func _kind(ctx: Ctx, id: StringName, name: String, tag: StringName, portr
 
 static func _player(ctx: Ctx) -> void:
 	var kind := _kind(ctx, &"kind.player", "Adventurer", &"player", "player/base/human_male.png", true,
-		"A delver of the daily dungeon.")
+		"A hunter of world-ending bosses.")
 	var player := EntityTemplate.new()
 	player.id = &"player.default"
 	player.display_name = "Adventurer"

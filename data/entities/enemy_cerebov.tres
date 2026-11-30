@@ -34,4 +34,4 @@ tall_bottom = ExtResource("11")
 boss_only = true
 id = &"enemy.cerebov"
 display_name = "Cerebov"
-description = "A lord of Pandemonium armoured in black flame."
+description = "A lord of Pandemonium armored in black flame."

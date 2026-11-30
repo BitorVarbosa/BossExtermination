@@ -8,4 +8,4 @@ script = ExtResource("1")
 amount = 1
 id = &"passive.enemy_skeletal_warrior"
 display_name = "Hard to hurt"
-description = "An armoured skeleton with a heavy blade."
+description = "An armored skeleton with a heavy blade."

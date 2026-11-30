@@ -32,7 +32,7 @@ const ROUND_TIMEOUT := 8.0
 ## How many problems [method check_round] keeps.
 const MAX_PROBLEMS := 40
 ## The environment variable naming the folder [method capture] writes to (windowed runs only).
-const CAPTURE_ENV := "DD_E2E_CAPTURES"
+const CAPTURE_ENV := "BE_E2E_CAPTURES"
 
 ## The running SceneTree.
 var tree: SceneTree = null
@@ -330,7 +330,7 @@ func drop_dungeon() -> void:
 	await tree.process_frame
 
 
-## Saves a PNG of the screen as [code]<DD_E2E_CAPTURES>/<n>_<label>.png[/code] when the environment variable
+## Saves a PNG of the screen as [code]<BE_E2E_CAPTURES>/<n>_<label>.png[/code] when the environment variable
 ## [constant CAPTURE_ENV] names a folder and the run is windowed (headless runs draw nothing): a reviewer runs the suite
 ## windowed with it set to look at the flows' key moments. Does nothing otherwise.
 func capture(label: String) -> void:

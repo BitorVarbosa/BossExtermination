@@ -2,7 +2,7 @@ class_name BoundedValue
 extends RefCounted
 ## A resource between 0 and a maximum that is a Stat (HP, mana), so gear and conditions move the maximum through
 ## ordinary modifiers (combat_stats spec §2.16). Unlike Unity's clamp-only rule, a rising maximum adds its delta to the
-## current value and a falling one clamps it, never below 1 for a living health pool, so equipping +12 max HP armour
+## current value and a falling one clamps it, never below 1 for a living health pool, so equipping +12 max HP armor
 ## heals 12 (DECISIONS G10, README D15). A maximum change made inside Stat.batch() is seen once, as its net result, so
 ## a condition re-stack never drains a full pool (README E9).
 ##

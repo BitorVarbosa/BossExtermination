@@ -40,8 +40,8 @@ extends Resource
 @export var stat_vitality: StatDef
 ## Addition (AT5, AT7): Spell Power, flat damage added to each damage effect of a spell.
 @export var stat_spell_power: StatDef
-## Addition (AT5, AT8): Armour, taken off every physical hit (never its last point).
-@export var stat_armour: StatDef
+## Addition (AT5, AT8): Armor, taken off every physical hit (never its last point).
+@export var stat_armor: StatDef
 ## Addition (AT5, AT9): Evasion, the chance to avoid a single-target hostile skill (at most its max_value).
 @export var stat_evasion: StatDef
 ## Addition (AT5, AT10): Crit Chance, added to every skill's crit chance.

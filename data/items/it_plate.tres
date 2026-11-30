@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_l5a5j"]
 [ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_vl0fr"]
 [ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="7_s36lm"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="m17_armor"]
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="8_faobg"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/plate_mail_1.png" id="9_036sn"]
 [ext_resource type="Script" path="res://scripts/core/defs/item_def.gd" id="10_2vfao"]
@@ -19,7 +19,7 @@ value = 9.0
 
 [sub_resource type="Resource" id="Resource_m17a"]
 script = ExtResource("5_l5a5j")
-stat = ExtResource("m17_armour")
+stat = ExtResource("m17_armor")
 value = 4.0
 
 [sub_resource type="Resource" id="Resource_gpdq7"]
@@ -37,12 +37,12 @@ granted_stats = Array[ExtResource("5_l5a5j")]([SubResource("Resource_4nhfd"), Su
 [resource]
 script = ExtResource("10_2vfao")
 rarity = 2
-type_name = "Armour"
+type_name = "Armor"
 category = 2
 value = 120
 doll_texture = ExtResource("1_01aro")
 facets = Array[ExtResource("2_08cpv")]([SubResource("Resource_i1con")])
 id = &"it.plate"
-display_name = "Plate Armour"
+display_name = "Plate Armor"
 description = "Heavy steel plates: superb protection, at the cost of some agility."
 icon = ExtResource("9_036sn")

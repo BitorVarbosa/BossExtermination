@@ -19,8 +19,9 @@ swallows the world. It remakes DyingHero's hunt on DailyDungeon's systems, in Go
   `docs/ARCHITECTURE.md` (structure, APIs, signals, event order, §15 parallel work) and `docs/UI_DESIGN.md` (layout,
   interaction, timing) remain the reference for the inherited code wherever the GDD says nothing else.
 - **Method: a subtractive port.** DD's code was copied in as-is (phase A1), then the features the GDD drops are
-  removed while the suite stays green (A2-A4), then BE's systems are built on top (phases B-E). Until a step renames
-  them, the inherited code still uses DD's names (`DD_AUTOMATED`, "Daily Dungeon" texts, `stat.armour`...).
+  removed while the suite stays green (A2-A3), BE's naming is adopted (A4: Armor, never "armour", which `DB`
+  rejects in ids; `BE_*` environment variables; "Boss Extermination" wherever the player reads the name), then BE's
+  systems are built on top (phases B-E). `docs/build/STATUS.md` maps the code after phase A.
 - **Not part of the game:** `docs/` and `mockups/` hold `.gdignore` files, so Godot never imports them.
   `docs/sprites/` is source art and is never edited.
 
@@ -32,8 +33,8 @@ only; the x86_64 editor runs emulated on this Windows-on-ARM machine, so everyth
 Every CLI run goes through `tools/dev/godot_locked.sh` from **Git Bash** (PowerShell has no `bash` on its PATH), output
 piped through `cat`. The wrapper serialises runs per project path (a concurrent `--import` corrupts `.godot/`), locks
 `$TEMP/bossext_godot_<hash>.lock`, isolates `user://` (`APPDATA` = `$TEMP/bossext_appdata_<hash>`, override with
-`BE_APPDATA`), sets `BE_AUTOMATED=1` and `DD_AUTOMATED=1` (the inherited code reads the DD name) and applies a time
-limit (`--timeout N`, default 600 s).
+`BE_APPDATA`), sets `BE_AUTOMATED=1` (the boot then prints content errors instead of waiting on its dialog) and
+applies a time limit (`--timeout N`, default 600 s).
 
 **Never run Godot in this folder.** Every run, even a single agent's, happens in a robocopy mirror in the session
 scratchpad (`<scratchpad>` below), re-synced before each test round:

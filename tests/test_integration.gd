@@ -19,7 +19,7 @@ extends TestCase
 ##
 ## Isolation: Settings writes to IntegrationFlow.SETTINGS_PATH (the game's own class over a real file, never the
 ## player's settings, even when the suite runs from the editor). Every test restores App, Settings, DisplayScale, the
-## Overlay and the scene tree, and deletes the files it wrote. Run windowed with DD_E2E_CAPTURES=<folder> to save PNGs
+## Overlay and the scene tree, and deletes the files it wrote. Run windowed with BE_E2E_CAPTURES=<folder> to save PNGs
 ## of the key moments (IntegrationFlow.capture).
 
 ## The seed of the start screen's seed roller (so the suite's runs are always the same dungeons).

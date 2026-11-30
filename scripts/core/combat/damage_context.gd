@@ -37,8 +37,8 @@ var cancel_log: String = ""
 ## Addition (DECISIONS SM7): the run resolving the hit, set by DamageService, so an observer can record its visuals
 ## and enqueue its reaction (Vampiric's heal, Thorns' damage back) without holding the run in its registration.
 var run: RunSession
-## Addition (DECISIONS AT8): the damage the victim's Armour took off the hit (0 when it cut nothing).
-var armoured: float = 0.0
+## Addition (DECISIONS AT8): the damage the victim's Armor took off the hit (0 when it cut nothing).
+var armored: float = 0.0
 
 
 ## Proposed: cancels the hit with [param text] as its popup; optional additions: [param log_line] (its message-log

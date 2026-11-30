@@ -7,7 +7,7 @@ extends RefCounted
 ## equipment is restored with [method from_records] without a bag round trip (README C6).
 ##
 ## Slot rules (G23): a one-handed weapon (MAIN_HAND) goes to the right hand, a shield (OFF_HAND) to the left hand, an
-## EITHER_HAND item to either hand, a ring to either ring slot, other armour to its own slot. A TWO_HANDED item may be
+## EITHER_HAND item to either hand, a ring to either ring slot, other armor to its own slot. A TWO_HANDED item may be
 ## dropped on either hand but is always held in the right hand and blocks the left one ([method
 ## blocked_by_two_hander]); equipping anything into a hand displaces it.
 ##
@@ -16,7 +16,7 @@ extends RefCounted
 ## when held in the right hand, as a one-hander or a two-hander), and the passives through PassivesComponent.grant
 ## under one int token per equip. An equip that displaces items applies the new grants before revoking the old ones,
 ## and runs every stat change of the swap inside one Stat.batch per stat, so BoundedValue sees a single net change of
-## a maximum (DECISIONS G10: swapping armour never heals more than the difference) and a skill kept by both items
+## a maximum (DECISIONS G10: swapping armor never heals more than the difference) and a skill kept by both items
 ## never leaves the available list. Grants read the host's components live, so they may be attached after this one.
 ##
 ## An equipped item may also move to another legal slot of its category ([method move]: the other ring, the other

@@ -72,7 +72,7 @@ const ROUNDS := 200
 ## Evasion, so the new dodge stream is never drawn, and test_terrain_prints.gd holds.
 ## Re-pinned for milestone 17's gear (2026-11-04, step 2, DECISIONS AT16, AT24, CU27): the smith rolls 54 properties
 ## instead of 43, so the same three finds roll others (a Stalwart Troll Hide, a Freezing Assassin's Whip of Vigour),
-## and the kit's Ironweave Vest grants Armour 1, so the hero ends the same run (alive on floor 2 at round 200, 10
+## and the kit's Ironweave Vest grants Armor 1, so the hero ends the same run (alive on floor 2 at round 200, 10
 ## kills, level 2, 30 gold) with 22 of 26 health instead of 21. With the smith's first 43 properties and the vest's and
 ## the Fire Staff's files of the code before put back, the run printed the old checksum; test_terrain_prints.gd holds.
 ## Re-pinned for milestone 17's races and classes (2026-11-04, step 3, DECISIONS AT17 to AT19, AT24, CU27): the kit
@@ -84,8 +84,8 @@ const ROUNDS := 200
 ## Re-pinned for milestone 17's balance (2026-11-04, step 4, DECISIONS AT2, AT5, AT8, AT16, AT19, AT24 to AT26, CU27):
 ## the dungeon run's floors are 40 x 40 with twice the enemies and chests (AT26, the user's request), so this run's
 ## first floor holds two Ogres, and the kit hero is the tuned Human Adventurer (Max Mana 19: Intellect gives 1 a
-## point; Mana Regen 2.75; the Fire Staff's Spell Power 1; Armour takes 5 % a point; +1 Max Health a level): the bot
-## kills 6, reaches level 2 and dies on floor 1 at round 70. With the step's code and the data files and Armour
+## point; Mana Regen 2.75; the Fire Staff's Spell Power 1; Armor takes 5 % a point; +1 Max Health a level): the bot
+## kills 6, reaches level 2 and dies on floor 1 at round 70. With the step's code and the data files and Armor
 ## formula of the code before put back (a scratch mirror), every pinned test printed its old pin (112 passed);
 ## the terrain prints move with AT26's floors (test_terrain_prints.gd says so).
 ## Re-pinned for milestone 17's level curve (2026-11-04, step 4, DECISIONS AT27, AT24, CU27; the user's request): level 2

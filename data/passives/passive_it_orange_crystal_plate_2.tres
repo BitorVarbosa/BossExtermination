@@ -10,4 +10,4 @@ element = ExtResource("1")
 amount = 0.2
 id = &"passive.it_orange_crystal_plate_2"
 display_name = "Orange Crystal Plate"
-description = "Plate armour of glowing orange crystal."
+description = "Plate armor of glowing orange crystal."

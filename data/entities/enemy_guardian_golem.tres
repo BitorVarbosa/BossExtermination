@@ -28,4 +28,4 @@ level_max = 19
 rank = 2
 id = &"enemy.guardian_golem"
 display_name = "Guardian Golem"
-description = "A gleaming armoured golem."
+description = "A gleaming armored golem."

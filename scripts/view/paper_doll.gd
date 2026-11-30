@@ -6,7 +6,7 @@ extends Node2D
 ## cards, character creation) always matches the map.
 ##
 ## Layer rules (content status, forwarded by the run module): the order is DCSS's own doll order (cloak, body, boots,
-## armour, gloves, weapon, shield, helmet); the cloak is drawn behind the body ([method draws_behind_body]); weapon
+## armor, gloves, weapon, shield, helmet); the cloak is drawn behind the body ([method draws_behind_body]); weapon
 ## layers come from DCSS player/hand_right, so an item held in the left hand that uses a right-hand sprite (the
 ## either-hand Fire Staff) is drawn mirrored (a MirroredTexture in the list). Rings and amulets draw nothing. The node
 ## draws the doll itself, centred on its origin, as ONE composited texture (the layers blended into an image when they
@@ -15,7 +15,7 @@ extends Node2D
 ## When a layer's pixels cannot be read, the layers are drawn one by one.
 
 ## Proposed: The equipment layers in drawing order, bottom first (DCSS doll order: the cloak, then the body, boots,
-## armour, gloves, the weapon hand, the shield hand, the helmet; rings draw nothing). The cloak is drawn behind the
+## armor, gloves, the weapon hand, the shield hand, the helmet; rings draw nothing). The cloak is drawn behind the
 ## body ([constant BEHIND_BODY_SLOTS]).
 const SLOT_ORDER: Array[int] = [Enums.EquipSlot.CAPE, Enums.EquipSlot.BOOTS, Enums.EquipSlot.CHEST,
 	Enums.EquipSlot.GLOVES, Enums.EquipSlot.NECKLACE, Enums.EquipSlot.RIGHT_HAND, Enums.EquipSlot.LEFT_HAND,

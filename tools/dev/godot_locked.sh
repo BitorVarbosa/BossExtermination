@@ -11,10 +11,10 @@
 #   than its holder's time limit + 60 s, and at least 20 min, is stale and removed: the holder writes its limit into
 #   the lock, so a whole-suite run with a long --timeout keeps it), then runs Godot with a time limit (default 600 s),
 #   prints its output and releases the lock.
-# - Isolation: APPDATA=$TEMP/bossext_appdata_<hash> (override with BE_APPDATA, or DD_APPDATA as before), so every
-#   project copy has its own user:// and automated runs never touch the real save files. BE_AUTOMATED=1 tells the
-#   game it runs under automation (no network time lookup); DD_AUTOMATED=1 is exported too, because the code
-#   inherited from DailyDungeonGodot still reads that name until it is renamed.
+# - Isolation: APPDATA=$TEMP/bossext_appdata_<hash> (override with BE_APPDATA), so every project copy has its own
+#   user:// and automated runs never touch the real user files. BE_AUTOMATED=1 tells the game it runs under
+#   automation (the boot prints content errors and goes on instead of waiting on its dialog). BE phase A4 renamed
+#   DailyDungeonGodot's DD_AUTOMATED and DD_APPDATA; nothing reads them any more.
 # - GODOT_EXE overrides the Godot binary (default: the Steam edition 4.7.2 editor).
 # Exit code: Godot's (124 = timeout, 99 = gave up waiting for the lock). The Steam editor binary sometimes segfaults
 # at exit after the tool has printed its result (139); then the exit code comes from that result line (TESTS: n
@@ -71,7 +71,7 @@ trap 'exit 130' INT TERM
 [ $waited -gt 0 ] && echo "[godot_locked] waited ${waited}s for lock" >&2
 
 # isolate user:// (saves/settings) per project copy
-APPDATA_OVERRIDE="${BE_APPDATA:-$DD_APPDATA}"
+APPDATA_OVERRIDE="$BE_APPDATA"
 if [ -n "$APPDATA_OVERRIDE" ]; then
   APPDATA_DIR="$(to_posix "$APPDATA_OVERRIDE")"
 else
@@ -81,7 +81,7 @@ mkdir -p "$APPDATA_DIR"
 # The output is also kept in a log so a crash at exit can be told apart from a failed run (see below).
 RUN_LOG="$TMP_ROOT/bossext_godot_${hash}_$$.log"
 trap 'rm -rf "$LOCK" "$RUN_LOG"' EXIT
-APPDATA="$(to_windows "$APPDATA_DIR")" BE_AUTOMATED=1 DD_AUTOMATED=1 timeout "$LIMIT" "$GODOT" "$@" 2>&1 | tee "$RUN_LOG"
+APPDATA="$(to_windows "$APPDATA_DIR")" BE_AUTOMATED=1 timeout "$LIMIT" "$GODOT" "$@" 2>&1 | tee "$RUN_LOG"
 code=${PIPESTATUS[0]}
 [ $code -eq 124 ] && echo "[godot_locked] TIMEOUT after ${LIMIT}s" >&2
 # The Steam edition's editor binary segfaults at exit in about 25 % of runs that loaded many textures, AFTER the
@@ -90,7 +90,7 @@ code=${PIPESTATUS[0]}
 #   TESTS: n passed, m failed -> m (tests/test_runner.tscn); CHECK OK -> 0, CHECK FAILED k -> k (tools/check_scripts.gd)
 #   INPUT OK -> 0 (tools/dev/write_project_input.gd); AUTOPLAY PASS -> 0, AUTOPLAY FAIL -> 1 (tools/autoplay.tscn)
 #   SCREENSHOT OK -> 0, SCREENSHOT LIST -> 0, SCREENSHOT FAIL -> 1 (tools/screenshot.tscn)
-#   SMOKE OK -> 0, SMOKE FAIL -> 1 (the DD_SMOKE=1 self-check, scripts/game/smoke_check.gd)
+#   SMOKE OK -> 0, SMOKE FAIL -> 1 (the BE_SMOKE=1 self-check, scripts/game/smoke_check.gd)
 # A tool's other lines ("SCREENSHOT note: ...", "SHOT OK <state>", "SMOKE start ...") are not result lines.
 # tests/test_integration_tools.gd checks the pattern and runs this mapping on a fake Godot that exits 139.
 RESULT_PATTERN='^(TESTS: [0-9]+ passed, [0-9]+ failed|CHECK OK|CHECK FAILED [0-9]+|INPUT OK|AUTOPLAY (PASS|FAIL)|SCREENSHOT (OK|LIST|FAIL)( |$)|SMOKE (OK|FAIL)( |$))'

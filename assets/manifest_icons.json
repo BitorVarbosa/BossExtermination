@@ -15,7 +15,7 @@
         "source":  "generated",
         "tool":  "create_1_direction_object",
         "generations":  0.5556,
-        "notes":  "Candidate 4 of 64. Shows: armoured boot dashing right with white speed lines (brief: boot + speed lines). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
+        "notes":  "Candidate 4 of 64. Shows: armored boot dashing right with white speed lines (brief: boot + speed lines). Plate: steel #C8C2B8, square (active). Drawn in DD's real School Plate symbol style (full-colour, dark outline, rich shading, inner glow, like assets/icons/skills/symbols in DD), not white-only: DD's symbols are coloured and the code-drawn plate (skill_icons.gd) supplies the tinted glow. 26x26, binary alpha, 24 colours. One create_1_direction_object review batch (object 64192936-e113-4fdb-86f6-2fd07078cb63, 64 candidates at 26x26, max_colors 24, 8 DD skill symbols as style images) cost 10 generations for all 18 symbols; the kept frames are saved in PixelLab under the tag be_ability_symbols."
     },
     {
         "id":  "ability.cleave",

@@ -26,12 +26,12 @@ const STEP_IDS := {
 		&"cond.asleep", &"cond.dazed", &"cond.regenerating", &"cond.resist_fire", &"cond.resist_cold",
 		&"cond.resist_poison", &"cond.resist_shadow", &"cond.insulated", &"cond.vulnerable", &"cond.agility",
 		&"cond.brilliance", &"cond.slowed", &"cond.fire_brand", &"cond.frost_brand", &"cond.venom_brand",
-		&"cond.draining_brand", &"cond.statue_form", &"cond.ozocubus_armour", &"cond.corroded", &"cond.shrouded",
+		&"cond.draining_brand", &"cond.statue_form", &"cond.ozocubus_armor", &"cond.corroded", &"cond.shrouded",
 		&"cond.divine_shield", &"cond.blade_hands", &"skill.throw_flame", &"skill.flame_tongue",
 		&"skill.sticky_flame", &"skill.bolt_of_fire", &"skill.bolt_of_magma", &"skill.ring_of_flames",
 		&"skill.conjure_flame", &"skill.inner_flame", &"skill.fire_brand", &"skill.fire_storm",
 		&"skill.throw_frost", &"skill.throw_icicle", &"skill.freeze", &"skill.freezing_cloud",
-		&"skill.ozocubus_refrigeration", &"skill.ice_storm", &"skill.ozocubus_armour",
+		&"skill.ozocubus_refrigeration", &"skill.ice_storm", &"skill.ozocubus_armor",
 		&"skill.ensorcelled_hibernation", &"skill.freezing_aura", &"skill.metabolic_englaciation", &"skill.shock",
 		&"skill.lightning_bolt", &"skill.chain_lightning", &"skill.static_discharge", &"skill.airstrike",
 		&"skill.conjure_ball_lightning", &"skill.tornado", &"skill.swiftness", &"skill.insulation",
@@ -108,19 +108,19 @@ const STEP_IDS := {
 		&"it.greatsling", &"it.fine_greatsling", &"it.blowgun", &"it.fine_blowgun",
 		&"it.acolytes_robe", &"it.cloth_robe", &"it.novices_robe", &"it.silk_robe",
 		&"it.mages_robe", &"it.embroidered_robe", &"it.arcane_robe", &"it.starry_robe", &"it.animal_skin",
-		&"it.wolf_pelt", &"it.bear_pelt", &"it.orcish_leather_armour", &"it.boiled_leather_armour",
-		&"it.elven_leather_armour", &"it.studded_leather_armour", &"it.masterwork_leather_armour", &"it.troll_hide",
-		&"it.troll_leather_armour", &"it.orcish_ring_mail", &"it.bronze_ring_mail", &"it.dwarven_ring_mail",
+		&"it.wolf_pelt", &"it.bear_pelt", &"it.orcish_leather_armor", &"it.boiled_leather_armor",
+		&"it.elven_leather_armor", &"it.studded_leather_armor", &"it.masterwork_leather_armor", &"it.troll_hide",
+		&"it.troll_leather_armor", &"it.orcish_ring_mail", &"it.bronze_ring_mail", &"it.dwarven_ring_mail",
 		&"it.elven_ring_mail", &"it.fine_ring_mail", &"it.scale_mail", &"it.steel_scale_mail", &"it.elven_scale_mail",
 		&"it.fine_scale_mail", &"it.orcish_chain_mail", &"it.steel_chain_mail", &"it.fine_chain_mail",
-		&"it.bronze_plate_armour", &"it.banded_mail", &"it.splint_mail", &"it.orcish_plate_armour",
-		&"it.fine_banded_mail", &"it.orcish_war_plate", &"it.masterwork_splint_mail", &"it.masterwork_plate_armour",
-		&"it.crystal_plate_armour", &"it.blue_dragon_scales", &"it.blue_dragon_scale_mail", &"it.gold_dragon_hide",
-		&"it.gold_dragon_armour", &"it.green_dragon_scales", &"it.green_dragon_scale_mail", &"it.ice_dragon_hide",
-		&"it.ice_dragon_armour", &"it.mottled_dragon_hide", &"it.mottled_dragon_armour", &"it.pearl_dragon_hide",
-		&"it.pearl_dragon_armour", &"it.quicksilver_dragon_scales", &"it.quicksilver_dragon_scale_mail",
+		&"it.bronze_plate_armor", &"it.banded_mail", &"it.splint_mail", &"it.orcish_plate_armor",
+		&"it.fine_banded_mail", &"it.orcish_war_plate", &"it.masterwork_splint_mail", &"it.masterwork_plate_armor",
+		&"it.crystal_plate_armor", &"it.blue_dragon_scales", &"it.blue_dragon_scale_mail", &"it.gold_dragon_hide",
+		&"it.gold_dragon_armor", &"it.green_dragon_scales", &"it.green_dragon_scale_mail", &"it.ice_dragon_hide",
+		&"it.ice_dragon_armor", &"it.mottled_dragon_hide", &"it.mottled_dragon_armor", &"it.pearl_dragon_hide",
+		&"it.pearl_dragon_armor", &"it.quicksilver_dragon_scales", &"it.quicksilver_dragon_scale_mail",
 		&"it.shadow_dragon_scales", &"it.shadow_dragon_scale_mail", &"it.shimmering_dragon_scales",
-		&"it.silver_dragon_scales", &"it.silver_dragon_scale_mail", &"it.swamp_dragon_hide", &"it.swamp_dragon_armour",
+		&"it.silver_dragon_scales", &"it.silver_dragon_scale_mail", &"it.swamp_dragon_hide", &"it.swamp_dragon_armor",
 		&"it.leather_cap", &"it.red_hood", &"it.elven_leather_helm", &"it.jesters_cap", &"it.tribal_mask",
 		&"it.pointed_hat", &"it.blue_wizard_hat", &"it.fine_wizard_hat", &"it.starry_hat", &"it.cornuthaum",
 		&"it.steel_helmet", &"it.etched_helm", &"it.plumed_helmet", &"it.visored_helmet", &"it.dwarven_horned_helm",
@@ -177,7 +177,7 @@ const STEP_IDS := {
 		&"it.wand_of_magma", &"it.wand_of_dispelling", &"it.wand_of_petrification", &"it.wand_of_the_crystal_spear",
 		&"it.staff_of_cold", &"it.staff_of_air", &"it.staff_of_earth", &"it.staff_of_poison", &"it.staff_of_death",
 		&"it.staff_of_conjuration", &"it.staff_of_enchantment", &"it.staff_of_translocation", &"it.staff_of_the_sun",
-		&"it.rod_of_flame", &"it.rod_of_frost", &"it.rod_of_venom", &"it.rod_of_pain", &"it.rod_of_ice_armour",
+		&"it.rod_of_flame", &"it.rod_of_frost", &"it.rod_of_venom", &"it.rod_of_pain", &"it.rod_of_ice_armor",
 		&"it.rod_of_stone", &"it.rod_of_renewal", &"it.rod_of_the_sure_blade", &"it.rod_of_shrouds",
 		&"it.rod_of_blades", &"it.rod_of_sanctuary", &"it.fan_of_gales", &"it.lamp_of_fire",
 		&"it.crystal_ball_of_seeing", &"it.lantern_of_shadows", &"it.disc_of_storms", &"it.stone_of_tremors",
@@ -232,8 +232,8 @@ const STEP_IDS := {
 		&"it.undead_hunter", &"it.wyrmbane", &"it.hat_of_the_alchemist", &"it.bearskin_cap", &"it.mask_of_the_dragon",
 		&"it.crown_of_dyrovepreva", &"it.crown_of_eternal_torment", &"it.etheric_cage", &"it.hat_of_the_high_council",
 		&"it.hat_of_pondering", &"it.boots_of_the_assassin", &"it.robe_of_augmentation", &"it.robe_of_clouds",
-		&"it.dragon_kings_armour", &"it.faerie_dragon_scales", &"it.robe_of_folly", &"it.lears_hauberk",
-		&"it.lightning_scales", &"it.maxwells_patent_armour", &"it.robe_of_misfortune", &"it.robe_of_night",
+		&"it.dragon_kings_armor", &"it.faerie_dragon_scales", &"it.robe_of_folly", &"it.lears_hauberk",
+		&"it.lightning_scales", &"it.maxwells_patent_armor", &"it.robe_of_misfortune", &"it.robe_of_night",
 		&"it.orange_crystal_plate", &"it.salamander_hide", &"it.skin_of_zhor", &"it.bullseye", &"it.gong",
 		&"it.shield_of_ignorance", &"it.shield_of_resistance", &"it.dragonskin_cloak", &"it.cloak_of_the_flash",
 		&"it.ratskin_cloak", &"it.cloak_of_starlight", &"it.cloak_of_the_thief", &"it.fencers_gloves",
@@ -698,8 +698,8 @@ func test_item_bases_follow_their_types_makes_and_bands() -> void:
 		var band_key := String(types[key]["band"])
 		if not bands.has(band_key) or bands[band_key]["stat"] == null:
 			continue
-		# Milestone 17 step 2 (AT16): a band weighs its stats (the chest and armour bands count a point of Armour as 2
-		# Max Health), so a piece that gained Armour lost Max Health and stays in its band.
+		# Milestone 17 step 2 (AT16): a band weighs its stats (the chest and armor bands count a point of Armor as 2
+		# Max Health), so a piece that gained Armor lost Max Health and stays in its band.
 		var weights: Array = bands[band_key]["weights"]
 		for rarity: int in 5:
 			var span: Vector2 = (bands[band_key]["ranges"] as Array)[rarity]
@@ -737,7 +737,7 @@ func test_item_bases_follow_their_types_makes_and_bands() -> void:
 		if not Reader.cell(row, "make").is_empty():
 			parts.append_array(setup["makes"][Reader.cell(row, "make")])
 		parts.append_array(Items.stats_of(ctx, Reader.cell(row, "stats"), Reader.where(row)))
-		# Milestone 22 step 4 (DECISIONS LV16, LV19): a striking weapon's Attack and an armour piece's Max Health are
+		# Milestone 22 step 4 (DECISIONS LV16, LV19): a striking weapon's Attack and an armor piece's Max Health are
 		# their Basic numbers (ItemQuality at Basic: the weight's and the rarity's factors), the make's and the row's on
 		# top; the value is still placed by the type's rarity cells.
 		var cells := parts.duplicate()
@@ -936,12 +936,12 @@ func test_a_potion_a_tomahawk_and_an_apple_work_in_a_run() -> void:
 	fx.dispose()
 
 
-## CU15, CU60: every artefact drawing is a Legendary base (61 weapons, 33 armour pieces, 12 jewels, 7 manuals) with a
+## CU15, CU60: every artefact drawing is a Legendary base (61 weapons, 33 armor pieces, 12 jewels, 7 manuals) with a
 ## special of its own (a passive, a stat no level gives since milestone 17, or the spell it grants or teaches) and a
 ## value about 500; a manual teaches a spell no other tome teaches. With them, every hero spell can be learned or cast
 ## from an item that is not used up (CU14).
 func test_legendaries_and_every_hero_spell_has_an_item() -> void:
-	var kinds := {Enums.ItemCategory.WEAPON: 0, Enums.ItemCategory.ARMOUR: 0, Enums.ItemCategory.JEWELLERY: 0,
+	var kinds := {Enums.ItemCategory.WEAPON: 0, Enums.ItemCategory.ARMOR: 0, Enums.ItemCategory.JEWELLERY: 0,
 		Enums.ItemCategory.ARCANA: 0}
 	var reached := {}
 	for row: Dictionary in Reader.read("items.tsv", PackedStringArray()):
@@ -968,7 +968,7 @@ func test_legendaries_and_every_hero_spell_has_an_item() -> void:
 				special = special or (EquippableFacet.NAME_FIRST_STATS.has(grant.stat.id)
 					and not grant.stat.id in [&"stat.wil", &"stat.vit"])
 		assert_true(special, "%s has a special" % item.id)
-	assert_eq(kinds, {Enums.ItemCategory.WEAPON: 61, Enums.ItemCategory.ARMOUR: 33, Enums.ItemCategory.JEWELLERY: 12,
+	assert_eq(kinds, {Enums.ItemCategory.WEAPON: 61, Enums.ItemCategory.ARMOR: 33, Enums.ItemCategory.JEWELLERY: 12,
 		Enums.ItemCategory.ARCANA: 7}, "the legendaries by category")
 	for row: Dictionary in Reader.read("spells.tsv", PackedStringArray()):
 		if Reader.cell(row, "school").is_empty():
@@ -1015,7 +1015,7 @@ func test_a_chest_may_roll_its_own_weights_and_a_champion_the_hoards_legendaries
 
 ## CU17, CU61: every base of the tables joins its pools after the port's entries, in table order: the loose chest
 ## every base but the legendaries, the hoard every Uncommon and better one (the legendaries too), the Market's goods the
-## weapons, armour, jewels and arcana but the legendaries. The values check: every generated entry of the three pools
+## weapons, armor, jewels and arcana but the legendaries. The values check: every generated entry of the three pools
 ## lies in its band (a supply in its kind's, anything else in its rarity's), so the Market's prices stay in MK2's.
 func test_the_pools_hold_every_base_by_its_rarity_and_their_values_lie_in_their_bands() -> void:
 	var chest := (DB.get_def(&"prop.chest") as EntityTemplate).loot_pool
@@ -1038,7 +1038,7 @@ func test_the_pools_hold_every_base_by_its_rarity_and_their_values_lie_in_their_
 		var legendary := item.rarity == Enums.Rarity.LEGENDARY
 		assert_eq(chest.has(item), not legendary, "%s in the chest" % item.id)
 		assert_eq(hoard.has(item), item.rarity >= Enums.Rarity.UNCOMMON, "%s in the hoard" % item.id)
-		var good := not legendary and item.category in [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOUR,
+		var good := not legendary and item.category in [Enums.ItemCategory.WEAPON, Enums.ItemCategory.ARMOR,
 			Enums.ItemCategory.JEWELLERY, Enums.ItemCategory.ARCANA]
 		assert_eq(goods.has(item), good, "%s on the Market" % item.id)
 		var band: Array = rarity_bands[int(item.rarity)]
@@ -1124,29 +1124,29 @@ func test_branded_bases_carry_their_passive_as_a_file() -> void:
 	assert_eq(brand.line(), "Hits %s +2 Holy" % CombatText.brand_verb(brand.element))
 
 
-## CU55: armour by slot (the left hand, the head, the chest, the cape, the hands, the feet), robes and wizard hats
-## measured by Intellect, and a worn dragon armour resisting its dragon's elements until it is taken off.
-func test_armour_bases_fill_every_slot_and_dragon_armour_resists() -> void:
+## CU55: armor by slot (the left hand, the head, the chest, the cape, the hands, the feet), robes and wizard hats
+## measured by Intellect, and a worn dragon armor resisting its dragon's elements until it is taken off.
+func test_armor_bases_fill_every_slot_and_dragon_armor_resists() -> void:
 	var slots := {
 		&"it.buckler": Enums.SlotCategory.OFF_HAND, &"it.dark_knights_shield": Enums.SlotCategory.OFF_HAND,
 		&"it.cornuthaum": Enums.SlotCategory.HEAD, &"it.golden_helm": Enums.SlotCategory.HEAD,
-		&"it.silk_robe": Enums.SlotCategory.CHEST, &"it.gold_dragon_armour": Enums.SlotCategory.CHEST,
+		&"it.silk_robe": Enums.SlotCategory.CHEST, &"it.gold_dragon_armor": Enums.SlotCategory.CHEST,
 		&"it.velvet_cloak": Enums.SlotCategory.CAPE, &"it.masterwork_gauntlets": Enums.SlotCategory.GLOVES,
 		&"it.iron_greaves": Enums.SlotCategory.BOOTS,
 	}
 	for id: StringName in slots:
 		assert_eq(DB.item(id).equippable().category, slots[id], "%s's slot" % id)
-		assert_eq(DB.item(id).category, Enums.ItemCategory.ARMOUR, "%s is armour to the Market" % id)
+		assert_eq(DB.item(id).category, Enums.ItemCategory.ARMOR, "%s is armor to the Market" % id)
 	_assert_flats(&"it.silk_robe", {&"stat.maxhp": 5.0, &"stat.int": 2.0, &"stat.maxmana": 5.0})
-	# Milestone 17 step 2 (AT16): Armour by weight paid for in Max Health, Evasion instead of the Dexterity point (a
-	# penalty on heavy armour), Health Regen instead of the regen passives.
-	_assert_flats(&"it.orcish_plate_armour", {&"stat.maxhp": 8.0, &"stat.armour": 3.0, &"stat.evasion": -0.03,
+	# Milestone 17 step 2 (AT16): Armor by weight paid for in Max Health, Evasion instead of the Dexterity point (a
+	# penalty on heavy armor), Health Regen instead of the regen passives.
+	_assert_flats(&"it.orcish_plate_armor", {&"stat.maxhp": 8.0, &"stat.armor": 3.0, &"stat.evasion": -0.03,
 		&"stat.dex": -1.0, &"stat.attack": 1.0})
-	_assert_flats(&"it.dwarven_buckler", {&"stat.maxhp": 4.0, &"stat.armour": 1.0, &"stat.evasion": 0.03,
+	_assert_flats(&"it.dwarven_buckler", {&"stat.maxhp": 4.0, &"stat.armor": 1.0, &"stat.evasion": 0.03,
 		&"stat.dex": 0.0})
-	_assert_flats(&"it.silk_robe", {&"stat.spell_power": 1.0, &"stat.mana_regen": 1.0, &"stat.armour": 0.0})
+	_assert_flats(&"it.silk_robe", {&"stat.spell_power": 1.0, &"stat.mana_regen": 1.0, &"stat.armor": 0.0})
 	assert_true(DB.item(&"it.troll_hide").equippable().passives().is_empty(), "no regen passive any more")
-	_assert_flats(&"it.troll_hide", {&"stat.hp_regen": 1.25, &"stat.armour": 1.0})
+	_assert_flats(&"it.troll_hide", {&"stat.hp_regen": 1.25, &"stat.armor": 1.0})
 	var fx := CombatFixture.make()
 	var hero := fx.spawn_player(Vector2i(2, 2))
 	hero.equipment = Equipment.new(hero)

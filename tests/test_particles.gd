@@ -211,8 +211,8 @@ func test_the_table_picks_bursts_by_body_element_and_kind() -> void:
 	for body: StringName in ReplayBursts.HITS:
 		hit.body = body
 		assert_eq(ReplayBursts.hit_burst(hit), ReplayBursts.HITS[body], "a hit on %s" % body)
-	hit.body = &"armour"
-	assert_eq(ReplayBursts.hit_burst(hit), &"sparks", "armour sparks")
+	hit.body = &"armor"
+	assert_eq(ReplayBursts.hit_burst(hit), &"sparks", "armor sparks")
 	hit.element = &"fire"
 	assert_eq(ReplayBursts.hit_burst(hit), &"embers", "a fire hit burns, whatever the body")
 	hit.element = &"slashing"

@@ -12,7 +12,7 @@ extends RefCounted
 ## with the decals of a heavy hit ([method is_heavy]); at Light milestone 20's bursts ([constant LIGHT_BURSTS]); the
 ## gush of a corpse along its killing blow ([constant GUSHES]).
 
-## A hit on armour, metal or a construct (and a block): brass and white sparks along the blow.
+## A hit on armor, metal or a construct (and a block): brass and white sparks along the blow.
 const SPARKS := &"sparks"
 ## A hit on flesh: red droplets that fall to the floor.
 const BLOOD := &"blood"
@@ -73,10 +73,10 @@ const FLY_BAG := &"bag"
 const FLY_XP := &"xp"
 
 ## Hits by body family (VisualFacts.body_of); no body bleeds.
-const HITS := {&"flesh": BLOOD, &"humanoid": BLOOD, &"big": BLOOD, &"insect": BLOOD_GREEN, &"armour": SPARKS,
+const HITS := {&"flesh": BLOOD, &"humanoid": BLOOD, &"big": BLOOD, &"insect": BLOOD_GREEN, &"armor": SPARKS,
 		&"bone": BONE, &"soft": SLIME, &"": BLOOD}
 ## The bodies whose death has a burst of its own; any other dies as flesh.
-const DEATH_BODIES: Array[StringName] = [&"flesh", &"humanoid", &"big", &"insect", &"armour", &"bone", &"soft"]
+const DEATH_BODIES: Array[StringName] = [&"flesh", &"humanoid", &"big", &"insect", &"armor", &"bone", &"soft"]
 ## Bursts by element key (VisualFacts.element_key): casts, area impacts and magic hits; physical spells and spells
 ## without an element are arcane (as their sounds, ReplayCues.ELEMENT_WORDS).
 const ELEMENTS := {&"fire": EMBERS, &"cold": FROST, &"lightning": SPARK_ARC, &"poison": BUBBLES, &"holy": MOTES_HOLY,

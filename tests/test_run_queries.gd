@@ -467,7 +467,7 @@ func test_the_equip_preview_lists_every_change() -> void:
 	var leather := _q.equip_preview(_fx.bag_stack(&"it.leather").uid)
 	var health := _row(leather, DB.config.stat_max_health.display_name)
 	assert_eq(health["kind"], &"stat")
-	# +8 from the leather (milestone 22 step 4: its light armour's Basic Max Health, beside its Armour 1), -1.2 from the
+	# +8 from the leather (milestone 22 step 4: its light armor's Basic Max Health, beside its Armor 1), -1.2 from the
 	# vest's lost +20% Strength (the Human's 6 made 7.2, DECISIONS AT4, AT17: Strength derives Max Health).
 	assert_near(health["delta"], 6.8)
 	assert_near(health["heal"], 6.8, 0.0001, "G10: the net +6.8 max HP heals 6.8")

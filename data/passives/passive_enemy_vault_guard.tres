@@ -8,4 +8,4 @@ script = ExtResource("1")
 amount = 1
 id = &"passive.enemy_vault_guard"
 display_name = "Hard to hurt"
-description = "A grim guard in full armour."
+description = "A grim guard in full armor."

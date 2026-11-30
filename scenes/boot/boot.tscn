@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game/boot.gd" id="1_boot"]
-[ext_resource type="Texture2D" path="res://ui/skin/logo.png" id="2_logo"]
 
 [node name="Boot" type="Node"]
 script = ExtResource("1_boot")
@@ -16,20 +15,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Title" type="TextureRect" parent="Splash"]
+[node name="Title" type="Label" parent="Splash"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_right = 287.0
-offset_bottom = 62.0
-mouse_filter = 2
-texture = ExtResource("2_logo")
-stretch_mode = 2
-
-[node name="Subtitle" type="Label" parent="Splash"]
-unique_name_in_owner = true
-layout_mode = 0
-theme_type_variation = &"MutedLabel"
-text = "A new dungeon every day. The same one for everyone."
+theme_type_variation = &"DisplayLabel"
+text = "BOSS EXTERMINATION"
 horizontal_alignment = 1
 
 [node name="Status" type="Label" parent="Splash"]

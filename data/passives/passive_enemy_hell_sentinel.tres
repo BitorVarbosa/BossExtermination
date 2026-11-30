@@ -8,4 +8,4 @@ script = ExtResource("1")
 amount = 2
 id = &"passive.enemy_hell_sentinel"
 display_name = "Hard to hurt"
-description = "A huge armoured demon standing guard at a gate of the Hells."
+description = "A huge armored demon standing guard at a gate of the Hells."

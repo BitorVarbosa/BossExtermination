@@ -45,10 +45,10 @@ const SKILL_ICONS := {
 ## Every item's type word (ItemDef.type_name), in the words of UI_DESIGN 4.9 and 5.6.1.
 const TYPE_WORDS := {
 	&"item.gold": "Currency", &"item.sword": "Sword", &"item.firestaff": "Staff", &"item.healthpotion": "Potion",
-	&"item.scrollfireball": "Scroll", &"item.wandfireball": "Wand", &"item.bookheal": "Book", &"item.armor": "Armour",
+	&"item.scrollfireball": "Scroll", &"item.wandfireball": "Wand", &"item.bookheal": "Book", &"item.armor": "Armor",
 	&"item.respec": "Potion", &"it.dagger": "Dagger", &"it.shortsword": "Sword", &"it.longsword": "Sword",
 	&"it.mace": "Mace", &"it.axe": "Axe", &"it.spear": "Spear", &"it.whip": "Whip", &"it.runedsword": "Sword",
-	&"it.leather": "Armour", &"it.ringmail": "Armour", &"it.plate": "Armour", &"it.robe": "Robe",
+	&"it.leather": "Armor", &"it.ringmail": "Armor", &"it.plate": "Armor", &"it.robe": "Robe",
 	&"it.helm": "Helmet", &"it.hat": "Hat", &"it.cloak": "Cloak", &"it.shield": "Shield", &"it.gloves": "Gauntlets",
 	&"it.boots": "Boots", &"it.boots2": "Boots", &"it.ringstr": "Ring", &"it.ringhp": "Ring", &"it.ringint": "Ring",
 	&"it.amuletvig": "Amulet", &"it.amuletmag": "Amulet", &"it.heal": "Potion", &"it.scrollfire": "Scroll",

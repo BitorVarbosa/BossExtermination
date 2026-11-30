@@ -3,7 +3,7 @@ extends RefCounted
 ## The damage pipeline (ARCHITECTURE §7.3, combat_stats spec §3.1): a FIFO queue drained only by the outermost
 ## apply and capped at rules.max_resolutions per drain, so reactions enqueue instead of recursing. Stages in fixed
 ## code order: crit roll (combat stream), will_deal hooks, the level gap (DECISIONS LV4), will_take hooks (cancel =
-## popup), Armour (DECISIONS AT8), resistance, clamp, commit, visuals (NUMBER, SHAKE, FLASH, "Immune", a LOG line),
+## popup), Armor (DECISIONS AT8), resistance, clamp, commit, visuals (NUMBER, SHAKE, FLASH, "Immune", a LOG line),
 ## the victim's alert (wave 5: an enemy the player hurt notices the player, EnemyBrain.alert_to), did_take
 ## observers, DeathService.on_lethal.
 ##
@@ -68,7 +68,7 @@ func preview(attacker: Entity, skill: SkillDef, victim: Entity) -> Vector2:
 	var chance := CombatFormulas.crit_chance(attacker, skill)
 	var multiplier := CombatFormulas.crit_multiplier(attacker, skill)
 	var reduction := guard_reduction(victim)
-	var armour := CombatFormulas.armour_cut(victim)
+	var armor := CombatFormulas.armor_cut(victim)
 	var low := 0.0
 	var high := 0.0
 	for effect: SkillEffect in skill.effects:
@@ -86,8 +86,8 @@ func preview(attacker: Entity, skill: SkillDef, victim: Entity) -> Vector2:
 		# DECISIONS LV4: the level gap, after the attacker's factors (its level's among them).
 		base *= level_gap(attacker, victim)
 		var res := victim.stats.resistance(deal.element)
-		# DECISIONS AT8: Armour cuts each physical hit (a share of health, Agony, is a hit too).
-		var cut := armour if deal.element != null and deal.element.is_physical else 0.0
+		# DECISIONS AT8: Armor cuts each physical hit (a share of health, Agony, is a hit too).
+		var cut := armor if deal.element != null and deal.element.is_physical else 0.0
 		var crits := deal.can_crit and chance > 0.0
 		var sure := deal.can_crit and chance >= 1.0
 		var normal := _after_victim(base, reduction, res, cut)
@@ -210,7 +210,7 @@ func _resolve(req: DamageRequest) -> void:
 			return
 	# DECISIONS LV4 (as built, step 1): the level gap between the attributed attacker and the victim, after the
 	# attacker's factors (the crit, its WILL_DEAL hooks: its level's and a champion's
-	# damage factors) and before the victim's hooks, Armour and resistance; damage over time and reactions too.
+	# damage factors) and before the victim's hooks, Armor and resistance; damage over time and reactions too.
 	ctx.amount *= level_gap(source, victim)
 	if victim.hooks != null:
 		victim.hooks.dispatch(HookRegistry.WILL_TAKE_DAMAGE, ctx)
@@ -219,11 +219,11 @@ func _resolve(req: DamageRequest) -> void:
 			return
 	if is_nan(ctx.amount) or ctx.amount < 0.0:
 		ctx.amount = 0.0
-	# DECISIONS AT8: Armour, after the victim's hooks and before the resistance, on a physical hit only (never on
+	# DECISIONS AT8: Armor, after the victim's hooks and before the resistance, on a physical hit only (never on
 	# damage over time, reactions or true damage); it never takes the hit's last point.
-	if _armour_applies(req):
-		var shaved := CombatFormulas.after_armour(ctx.amount, CombatFormulas.armour_cut(victim))
-		ctx.armoured = ctx.amount - shaved
+	if _armor_applies(req):
+		var shaved := CombatFormulas.after_armor(ctx.amount, CombatFormulas.armor_cut(victim))
+		ctx.armored = ctx.amount - shaved
 		ctx.amount = shaved
 	var pre_resistance := ctx.amount
 	if not req.true_damage:
@@ -413,19 +413,19 @@ func _note_recent_hit(entry: String) -> void:
 	_run.tracker.record_hit(entry)
 
 
-# A damage amount after one hit's guard cut, Armour ([param armour], its cut as a share, 0 for a hit it does not
+# A damage amount after one hit's guard cut, Armor ([param armor], its cut as a share, 0 for a hit it does not
 # cut) and resistance, never below 0 (preview only).
-static func _after_victim(amount: float, reduction: float, res: float, armour: float = 0.0) -> float:
+static func _after_victim(amount: float, reduction: float, res: float, armor: float = 0.0) -> float:
 	var after := maxf(0.0, amount)
 	if after > 0.0 and reduction > 0.0:
 		after = maxf(0.0, after - reduction)
-	after = CombatFormulas.after_armour(after, armour)
+	after = CombatFormulas.after_armor(after, armor)
 	return maxf(0.0, after * (1.0 - res))
 
 
-# DECISIONS AT8: true when Armour cuts [param req]: a hit of a physical element that is not damage over time, true
+# DECISIONS AT8: true when Armor cuts [param req]: a hit of a physical element that is not damage over time, true
 # damage or a reaction (a passive's or a brand's extra hit, Thorns).
-static func _armour_applies(req: DamageRequest) -> bool:
+static func _armor_applies(req: DamageRequest) -> bool:
 	if req.true_damage or req.is_dot or req.source_passive != null or req.source_condition != null:
 		return false
 	return req.element != null and req.element.is_physical

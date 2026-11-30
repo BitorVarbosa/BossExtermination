@@ -8,7 +8,7 @@
 script = ExtResource("2")
 kind_tag = &"enemy"
 portrait = ExtResource("1")
-lore = "It bores through anything, armour included."
+lore = "It bores through anything, armor included."
 family = &"vermin"
 tier = 2
 id = &"kind.boring_beetle"

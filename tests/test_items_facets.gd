@@ -36,9 +36,9 @@ func test_stat_grants_read_as_modifiers() -> void:
 			"+20% Strength")
 	assert_eq(EquippableFacet.stat_grant_text(ItemsFixture.make_grant(stat_def, 0.5, Enums.StatModType.PERCENT_MULT)),
 			"×1.5 Strength")
-	assert_eq(_lines(&"item.armor"), PackedStringArray(["+20% Strength", "+10% Dexterity", "Armour +1"]))
-	# Milestone 17 step 2 (AT16): Armour by weight, an Evasion penalty instead of -1 Dexterity (UI_DESIGN 29.3).
-	assert_eq(_lines(&"it.plate"), PackedStringArray(["+9 Max Health", "Armour +4", "Evasion -3%"]))
+	assert_eq(_lines(&"item.armor"), PackedStringArray(["+20% Strength", "+10% Dexterity", "Armor +1"]))
+	# Milestone 17 step 2 (AT16): Armor by weight, an Evasion penalty instead of -1 Dexterity (UI_DESIGN 29.3).
+	assert_eq(_lines(&"it.plate"), PackedStringArray(["+9 Max Health", "Armor +4", "Evasion -3%"]))
 
 
 func test_use_lines_name_the_verb_and_the_item_cost() -> void:

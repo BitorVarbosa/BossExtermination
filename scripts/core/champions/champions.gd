@@ -88,7 +88,7 @@ static func hp_of(run: RunSession, room: ChampionRoom) -> int:
 
 
 ## The champion's basic hit (CH18): its basic skill's first damage effect's base damage × the champion's factor ×
-## each power's factor (Mighty), rounded half up, before the target's armour and the level gap; -1 when its basic skill
+## each power's factor (Mighty), rounded half up, before the target's armor and the level gap; -1 when its basic skill
 ## deals no damage. Amended (DECISIONS LV2): with [param run]'s level rules, × its level's damage factor too (the
 ## passive's whole percent, as MonsterLevels.apply grants it).
 static func hit_of(room: ChampionRoom, rules: ChampionRules, run: RunSession = null) -> int:

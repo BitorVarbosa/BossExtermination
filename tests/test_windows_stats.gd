@@ -14,7 +14,7 @@ func test_the_rows_show_the_heros_attributes_and_derived_values() -> void:
 	await make_stage()
 	var tab := _stats_tab()
 	# The kit hero: every attribute 5, the Ironweave Vest's +20% Strength and +10% Dexterity, the Fire Staff's +3
-	# Intellect (DECISIONS AT18); since step 2 (AT16) the vest's Armour 1 and the staff's Spell Power (1 since step 4).
+	# Intellect (DECISIONS AT18); since step 2 (AT16) the vest's Armor 1 and the staff's Spell Power (1 since step 4).
 	assert_eq(tab.header_text(), "Tester · Level 1 · Human Adventurer",
 			"the body's race and the class (29.1; AT17, AT19)")
 	assert_eq(tab.row_text(0), "Strength 7.2  +28.8% · +7.2 HP")
@@ -28,7 +28,7 @@ func test_the_rows_show_the_heros_attributes_and_derived_values() -> void:
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_MAX_MANA), "19")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_MANA_REGEN), "2.8/10 turns")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_HP_REGEN), "-")
-	assert_eq(tab.derived_text(StatTooltips.DERIVED_ARMOUR), "1")
+	assert_eq(tab.derived_text(StatTooltips.DERIVED_ARMOR), "1")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_EVASION), "-")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_GUARD), "-")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_ATTACK), "7")
@@ -41,7 +41,7 @@ func test_the_rows_show_the_heros_attributes_and_derived_values() -> void:
 	assert_eq(tab.active_text(), PackedStringArray(["none"]))
 	var game := fixture.run.game
 	hero().conditions.apply(DB.get_def(&"cond.shield") as ConditionDef, 3, hero().id)
-	hero().stats.stat(game.stat_armour).add_modifier(StatModifier.new(3.0))
+	hero().stats.stat(game.stat_armor).add_modifier(StatModifier.new(3.0))
 	hero().stats.stat(game.stat_evasion).add_modifier(StatModifier.new(0.9))
 	hero().stats.stat(game.stat_crit_damage).add_modifier(StatModifier.new(0.5))
 	hero().stats.stat(game.stat_gold_find).add_modifier(StatModifier.new(0.1))
@@ -50,7 +50,7 @@ func test_the_rows_show_the_heros_attributes_and_derived_values() -> void:
 	tab.refresh()
 	assert_eq(tab.active_text(), PackedStringArray(["Guarded 3: each hit you take -3; 3 turns left."]))
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_GUARD), "-3 per hit")
-	assert_eq(tab.derived_text(StatTooltips.DERIVED_ARMOUR), "4", "the vest's 1 and the test's 3")
+	assert_eq(tab.derived_text(StatTooltips.DERIVED_ARMOR), "4", "the vest's 1 and the test's 3")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_EVASION), "50%", "the stat's max_value caps it (AT9)")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_CRIT_DAMAGE), "×2.5")
 	assert_eq(tab.derived_text(StatTooltips.DERIVED_GOLD_FIND), "10%")

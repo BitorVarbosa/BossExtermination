@@ -19,9 +19,9 @@ extends Node
 ## code 1). A watchdog fails it after [constant TIMEOUT_SECONDS] seconds.
 
 ## The environment variable that starts the check ("1").
-const ENV_FLAG := "DD_SMOKE"
+const ENV_FLAG := "BE_SMOKE"
 ## The environment variable naming the PNG file the capture is written to (optional).
-const ENV_SHOT := "DD_SMOKE_SHOT"
+const ENV_SHOT := "BE_SMOKE_SHOT"
 ## Rounds the policy plays.
 const ROUNDS := 30
 ## Whole-check watchdog, in real seconds.

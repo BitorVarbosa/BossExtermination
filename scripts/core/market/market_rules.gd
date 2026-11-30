@@ -9,7 +9,7 @@ extends Resource
 @export var step: int = 1
 ## Goods slots a day (the estate sale adds one, MK7).
 @export var goods_slots: int = 8
-## The goods pool in a fixed order (the draw order depends on it): the catalog's weapons, armour, jewellery and arcana
+## The goods pool in a fixed order (the draw order depends on it): the catalog's weapons, armor, jewellery and arcana
 ## and the three bows (MK6).
 @export var goods_pool: Array[ItemDef] = []
 ## The supply rows in display order (MK5).

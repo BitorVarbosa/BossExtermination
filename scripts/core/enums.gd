@@ -77,7 +77,7 @@ enum EquipSlot {
 	LEFT_HAND,
 	## A helmet or a hat.
 	HEAD,
-	## Body armour.
+	## Body armor.
 	CHEST,
 	## A cloak.
 	CAPE,
@@ -276,7 +276,7 @@ static func slot_name(slot: int) -> String:
 enum ItemCategory {
 	NONE,
 	WEAPON,
-	ARMOUR,
+	ARMOR,
 	JEWELLERY,
 	ARCANA,
 	SUPPLY,
@@ -284,9 +284,9 @@ enum ItemCategory {
 }
 
 ## The keys of [enum ItemCategory], indexed by its values.
-const _CATEGORY_KEYS: Array[StringName] = [&"", &"weapon", &"armour", &"jewellery", &"arcana", &"supply", &"valuable"]
+const _CATEGORY_KEYS: Array[StringName] = [&"", &"weapon", &"armor", &"jewellery", &"arcana", &"supply", &"valuable"]
 ## The display names of [enum ItemCategory], indexed by its values.
-const _CATEGORY_NAMES: Array[String] = ["", "Weapons", "Armour", "Jewellery", "Tomes and wands", "Supplies", "Valuables"]
+const _CATEGORY_NAMES: Array[String] = ["", "Weapons", "Armor", "Jewellery", "Tomes and wands", "Supplies", "Valuables"]
 
 
 ## Addition: the key of an [enum ItemCategory] value ([code]&"weapon"[/code]...), [code]&""[/code] for NONE or none.

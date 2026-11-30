@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/core/defs/skill_def.gd" id="4_mlq3q"]
 [ext_resource type="Script" path="res://scripts/core/defs/stat_grant.gd" id="5_mi6di"]
 [ext_resource type="Resource" path="res://data/stats/stat_maxhp.tres" id="6_4d86e"]
-[ext_resource type="Resource" path="res://data/stats/stat_armour.tres" id="m17_armour"]
+[ext_resource type="Resource" path="res://data/stats/stat_armor.tres" id="m17_armor"]
 [ext_resource type="Resource" path="res://data/stats/stat_evasion.tres" id="m17_evasion"]
 [ext_resource type="Script" path="res://scripts/core/items/facets/equippable_facet.gd" id="7_mx5t0"]
 [ext_resource type="Texture2D" path="res://assets/dcss/item/armor/torso/leather_armor_1.png" id="8_7yr71"]
@@ -19,7 +19,7 @@ value = 8.0
 
 [sub_resource type="Resource" id="Resource_m17a"]
 script = ExtResource("5_mi6di")
-stat = ExtResource("m17_armour")
+stat = ExtResource("m17_armor")
 value = 1.0
 
 [sub_resource type="Resource" id="Resource_m17b"]
@@ -36,12 +36,12 @@ granted_stats = Array[ExtResource("5_mi6di")]([SubResource("Resource_f5xbh"), Su
 
 [resource]
 script = ExtResource("9_6mej3")
-type_name = "Armour"
+type_name = "Armor"
 category = 2
 value = 20
 doll_texture = ExtResource("1_o0kag")
 facets = Array[ExtResource("2_kvlva")]([SubResource("Resource_nrnoe")])
 id = &"it.leather"
-display_name = "Leather Armour"
+display_name = "Leather Armor"
 description = "Supple boiled leather, light and quiet."
 icon = ExtResource("8_7yr71")

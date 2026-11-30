@@ -1,7 +1,7 @@
 class_name GearRules
 extends Definition
 ## The gear's numbers of milestone 22 (DECISIONS LV16 to LV20; ARCHITECTURE §41.3, M8): the ten qualities and their
-## levels, a weapon's Attack and an armour piece's Max Health by quality, the requirements, the letter grades, rarity's
+## levels, a weapon's Attack and an armor piece's Max Health by quality, the requirements, the letter grades, rarity's
 ## table (base stats, damage-factor caps, extra attribute, the better grade), a Legendary's powers, a drop's step
 ## down or up, the Market's quality weights and an item's value by quality. data/items/gear_rules.tres, referenced by
 ## GameConfig.gear and SmithRules.gear (so ItemForge, which is handed the smith's rules, finds it). A Definition with
@@ -13,7 +13,7 @@ const ID := &"gear.rules"
 
 ## A striking weapon's weight class (EquippableFacet.weight_class): its Attack's factor ([member weight_factors]).
 enum Weight {
-	## No weight class: not a striking weapon (armour, jewellery, staves of magic; launchers have one from step 5).
+	## No weight class: not a striking weapon (armor, jewellery, staves of magic; launchers have one from step 5).
 	NONE,
 	## Daggers, light axes, clubs, whips: −20 %.
 	LIGHT,
@@ -37,13 +37,13 @@ enum Weight {
 ## agree.
 @export var health_base: float = 5.0
 ## The Max Health basis of a property or a power on an item without Max Health of its own (a weapon's of Vigour,
-## jewellery's): a Common armour piece's at Basic (a cap's), grown like any Max Health.
+## jewellery's): a Common armor piece's at Basic (a cap's), grown like any Max Health.
 @export var health_unit: float = 4.0
 ## The attribute an item needs at Basic, and below which no attribute need is shown (LV17: "none").
 @export var requirement_base: int = 5
 ## The attribute an item needs a level of its quality (LV17: 5 + ¾ of the level).
 @export var requirement_per_level: float = 0.75
-## By rarity, Common to Legendary (LV19): the base stats' factor (a weapon's Attack, an armour piece's Max Health).
+## By rarity, Common to Legendary (LV19): the base stats' factor (a weapon's Attack, an armor piece's Max Health).
 @export var rarity_factors: PackedFloat64Array = PackedFloat64Array([1.0, 1.05, 1.1, 1.15, 1.25])
 ## By rarity: the most an item's damage factors add together (LV19: +10 % to +40 %).
 @export var rarity_caps: PackedFloat64Array = PackedFloat64Array([0.10, 0.15, 0.20, 0.30, 0.40])
