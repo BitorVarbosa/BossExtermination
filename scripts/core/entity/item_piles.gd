@@ -281,12 +281,13 @@ static func _count_found(run: RunSession, taker: Entity, def: ItemDef, amount: i
 		run.tracker.record_item(def, amount - mine)
 
 
-# The run's pile template; without one (broken content, push_error) a bare runtime template, so a drop never
-# destroys items (DECISIONS G21).
+# The run's pile template (RunSession.pile_template: the dungeon type's, a hunt's pile.loot; B7a); without one (broken
+# content, push_error) a bare runtime template, so a drop never destroys items (DECISIONS G21).
 static func _pile_template(run: RunSession) -> EntityTemplate:
-	if run.config != null and run.config.pile_template != null:
-		return run.config.pile_template
-	push_error("ItemPiles: the run config has no pile_template")
+	var template := run.pile_template()
+	if template != null:
+		return template
+	push_error("ItemPiles: the run has no pile_template")
 	var fallback := EntityTemplate.new()
 	fallback.id = &"prop.pile"
 	fallback.display_name = "Item pile"

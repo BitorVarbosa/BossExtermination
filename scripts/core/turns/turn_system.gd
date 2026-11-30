@@ -40,6 +40,27 @@ extends RefCounted
 ##
 ## BE phase A3 removed the party phase (the guild members' and the pet's turns), the hero's and the members' swaps
 ## and stealth's creeping rounds and noises.
+##
+## BE phase B7a (GDD §4.1, §3 "Order within one round", §18.3 "The round in code"): a hunt (RunSession.is_hunt, a
+## WorldSession) resolves its own round, [method _resolve_hunt_round]; DD's dungeon round above stays for DD's run
+## until B7b retires it (its descend, its leave request).
+## 1-2. The gate and the validation, as above.
+## 3. The snapshot: the activity bubble's members (WorldSession.round_order: ActivityBubble.snapshot in Scheduler
+##    order, the director told the bubble's center), and the hero's view as the round starts (SeenStamp.capture).
+## 4. The hero acts. A boss death (DeathService.requested_end() == BOSS_SLAIN) ends the round at once: go to 8.
+## 5. The actors of the snapshot, as DD's step 5 (tick, decide, execute); the loop stops at the hero's death or the
+##    boss's.
+## 6. The world phase (its own turn, actor [constant WORLD_ACTOR]): WorldSession.world_phase (WorldDirector.step:
+##    waves, re-picks, far movers). Skipped once the hero or the boss died.
+## 7. The hero's tick (conditions, hazard, regeneration; a resting wait beside the campfire adds 2 % of Max HP to the
+##    HP store, GDD §4.6). Skipped once the hero or the boss died.
+## 8. The close: Hazards.end_round; WorldSession.close_view (the field of view, first sights, region discovery, the
+##    hunt's close: map markers, the trade session's end); round_index += 1; WorldSession.end_checks (GDD §3 a-e:
+##    BOSS_SLAIN, DIED, CORRUPTED, the stage change, the warnings); the seen stamp; round_resolved(batch); then, when
+##    the hunt ended, WorldSession.end_run (run_ended follows round_resolved).
+
+## BE phase B7a: the actor id of the world phase's turn (VisualBatch.turn_actors): no entity.
+const WORLD_ACTOR := 0
 
 ## Proposed: the rejection once the run has ended.
 const ENDED_REASON := "The run is over."
@@ -79,7 +100,10 @@ func submit_player_action(action: Action) -> SubmitResult:
 	reason = action.validate(_run, _run.player)
 	if not reason.is_empty():
 		return SubmitResult.rejected(reason)
-	_resolve_round(action)
+	if _run.is_hunt():
+		_resolve_hunt_round(_run as WorldSession, action)
+	else:
+		_resolve_round(action)
 	return SubmitResult.ok()
 
 
@@ -149,10 +173,64 @@ func _resolve_round(action: Action) -> void:
 		run.end_run(Enums.RunEnd.DIED, cause)
 
 
+# BE phase B7a: the hunt's round (GDD §4.1; the class description's B7a steps) for the validated [param action].
+func _resolve_hunt_round(hunt: WorldSession, action: Action) -> void:
+	var player := hunt.player
+	var recorder := hunt.recorder
+	phase = Enums.TurnPhase.RESOLVING
+	recorder.begin_round()
+	if hunt.damage != null:
+		hunt.damage.end_log_group()
+	# Step 3: the hero's view as the round starts (the seen stamp's "before"), then the bubble's actors.
+	var view := SeenStamp.capture(hunt.current_floor, hunt.registry, player)
+	var order := hunt.round_order(scheduler)
+	# Step 4: the hero acts.
+	recorder.begin_turn(player.id)
+	action.execute(hunt, player)
+	# Step 5: the actors, while the hero and the boss live.
+	if not _round_over():
+		_resolve_others(order, player)
+	# Step 6: the world phase.
+	if not _round_over():
+		recorder.begin_turn(WORLD_ACTOR)
+		hunt.world_phase(round_index)
+	# Step 7: the hero's tick (a resting wait beside the campfire adds its heal to the HP store, GDD §4.6).
+	if not _round_over():
+		recorder.begin_turn(player.id)
+		_tick(player, hunt.rest_heal_rate(action))
+	# Step 8: the close.
+	Hazards.end_round(hunt)
+	hunt.close_view()
+	var resolved := round_index
+	round_index += 1
+	if hunt.tracker != null:
+		hunt.tracker.record_rounds(round_index)
+	var ending := hunt.end_checks(round_index)
+	phase = Enums.TurnPhase.ENDED if ending != Enums.RunEnd.NONE or hunt.ended else Enums.TurnPhase.AWAITING_PLAYER
+	recorder.stamp_seen(view)
+	var batch := recorder.take_batch()
+	batch.round_index = resolved
+	hunt.round_resolved.emit(batch)
+	if ending != Enums.RunEnd.NONE:
+		var cause := hunt.tracker.cause_of_death if hunt.tracker != null else ""
+		hunt.end_run(ending as Enums.RunEnd, cause)
+
+
+# BE phase B7a: true once the round can resolve nothing more (GDD §3 "Order within one round"): the hero died, the
+# boss died (DeathService.requested_end: BOSS_SLAIN) or the run ended.
+func _round_over() -> bool:
+	if _run == null or _run.ended or _run.player == null or not _run.player.is_alive():
+		return true
+	return _run.deaths != null and _run.deaths.requested_end() != Enums.RunEnd.NONE
+
+
 # Step 5: the other actors of [param order], each alive at its slot, while [param player] lives.
+# BE phase B7a: and while no death handler asked to end the run (the hunt's boss slain; never in DD's run).
 func _resolve_others(order: Array[Entity], player: Entity) -> void:
 	for actor: Entity in order:
 		if not player.is_alive() or _run.ended:
+			return
+		if _run.deaths != null and _run.deaths.requested_end() != Enums.RunEnd.NONE:
 			return
 		if actor == null or actor == player or not actor.is_alive():
 			continue
@@ -178,7 +256,8 @@ func _resolve_others(order: Array[Entity], player: Entity) -> void:
 # The start-of-turn tick of [param actor]: its conditions (damage over time, decay), then, while it lives, its
 # TURN_STARTED hooks with the run as the context (DECISIONS CU24: a RegenPassive heals there), then, while it still
 # lives, its regeneration (AT11).
-func _tick(actor: Entity) -> void:
+## BE phase B7a: [param extra_hp] is Health Regen (per 10 turns) added for this tick only (the campfire's rest).
+func _tick(actor: Entity, extra_hp: float = 0.0) -> void:
 	if actor.conditions != null:
 		actor.conditions.tick()
 	# Milestone 22 step 3 (the user's change to DECISIONS LV15): damaging ground under it burns it.
@@ -187,7 +266,7 @@ func _tick(actor: Entity) -> void:
 	if actor.is_alive() and actor.hooks != null:
 		actor.hooks.dispatch(HookRegistry.TURN_STARTED, _run)
 	if actor.is_alive():
-		_regenerate(actor)
+		_regenerate(actor, extra_hp)
 
 
 # Step 7: the player's start-of-turn tick (its regeneration included, AT11).
@@ -206,13 +285,14 @@ func regen_store(e: Entity, health: bool = false) -> float:
 
 # DECISIONS AT11: [param actor]'s Mana Regen and Health Regen (per 10 turns) each add a tenth to the actor's store of
 # that pool; the whole points are gained. An actor without either stat keeps no store.
-func _regenerate(actor: Entity) -> void:
+func _regenerate(actor: Entity, extra_hp: float = 0.0) -> void:
 	var stats := actor.stats
 	if stats == null or stats.game == null:
 		return
 	var game := stats.game
 	var mana_rate := stats.value(game.stat_mana_regen) if game.stat_mana_regen != null else 0.0
 	var hp_rate := stats.value(game.stat_hp_regen) if game.stat_hp_regen != null else 0.0
+	hp_rate += maxf(0.0, extra_hp)
 	if mana_rate <= 0.0 and hp_rate <= 0.0:
 		return
 	var store: PackedFloat64Array = _regen.get(actor.id, PackedFloat64Array([0.0, 0.0]))

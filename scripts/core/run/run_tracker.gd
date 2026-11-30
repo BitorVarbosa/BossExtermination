@@ -6,6 +6,10 @@ extends RefCounted
 ## DeathService (kills, the cause of death), ItemPiles (items found: chest loot and pickups, never the player's own
 ## re-picked drops), DamageService (damage and the recent hits), Experience (XP and levels) and RunSession (floors).
 ## RunSession.end_run copies the totals into the RunResult ([method fill_result]).
+##
+## BE phase B7a (GDD §3 "Run Summary"): a hunt also counts its Run Summary's blocks (kills by rank, champions, chests,
+## fountains, food and drinks, Second Wind, the director's undead, the boss fight, the clock strip's markers):
+## WorldSession installs its ENTITY_DIED observer ([method install]) and its boss watch ([method watch_boss]).
 
 ## Proposed addition: how many damage lines on the hero [member recent_hits] keeps (ARCHITECTURE §16).
 const RECENT_HITS := 3
@@ -117,3 +121,114 @@ func fill_result(result: RunResult) -> void:
 	result.cause_of_death = cause_of_death
 	result.recent_hits.assign(recent_hits)
 	result.damage_taken = damage_taken
+
+
+# --- BE phase B7a: the hunt's Run Summary blocks (GDD §3 "Run Summary") ---------------------------------------------
+
+## BE: the corruption bar's markers of the Run Summary's Clock block, in order: [code]{round: int, kind: StringName,
+## text: String}[/code] (round = the turns spent when it happened; kinds in RunResult.clock_marks).
+var marks: Array[Dictionary] = []
+## BE: the hero's kills by rank, [code]{Enums.Rank value: count}[/code] (structures and the boss excluded; a champion
+## counts in its kind's rank).
+var kills_by_rank: Dictionary = {}
+## BE: the champions the hero slew, by name.
+var champions_slain: PackedStringArray = PackedStringArray()
+## BE: the chests the hero opened (InteractAction).
+var chests_opened: int = 0
+## BE: the fountain drinks (WorldSession, on an accepted PoiAction DRINK).
+var fountains_used: int = 0
+## BE: the consumables used that are not food (UseItemAction).
+var potions_used: int = 0
+## BE: the food eaten (UseItemAction).
+var food_used: int = 0
+## BE: Second Wind's saves of the hero (WorldSession, from DeathWardPassive.spent_count).
+var second_wind_saves: int = 0
+## BE: the director's undead the hero slew.
+var undead_slain: int = 0
+## BE: the damage the hero dealt to the hunt's boss.
+var boss_damage: float = 0.0
+## BE: the rounds closed with the boss engaged (WorldSession).
+var boss_rounds: int = 0
+## BE: the turns spent when the boss was first seen (-1: never).
+var boss_seen_round: int = -1
+## BE: the turns spent when the lair was marked on the map (-1: never).
+var lair_found_round: int = -1
+## BE: the gold that went into the purse (WorldSession.add_gold).
+var gold_earned: int = 0
+
+# BE: the run whose hooks install() registered on, and the boss whose hooks watch_boss() did.
+var _hunt_run: RunSession
+var _boss: Entity
+
+
+## BE: notes a chest opened by the hero.
+func record_chest() -> void:
+	chests_opened += 1
+
+
+## BE: notes a fountain drink.
+func record_fountain() -> void:
+	fountains_used += 1
+
+
+## BE: notes the hero's use of [param def]: food when [param is_food], else a potion or scroll.
+func record_use(def: ItemDef, is_food: bool) -> void:
+	if def == null:
+		return
+	if is_food:
+		food_used += 1
+	else:
+		potions_used += 1
+
+
+## BE: adds a marker of [param kind] at [param round_index] turns with [param text].
+func mark(round_index: int, kind: StringName, text: String) -> void:
+	marks.append({"round": round_index, "kind": kind, "text": text})
+
+
+## BE: registers the tracker's ENTITY_DIED observer on [param run]'s hooks (the hero's kills by rank, champions, the
+## director's undead slain). Once; [method uninstall] removes it.
+func install(run: RunSession) -> void:
+	if run == null or run.hooks == null or _hunt_run != null:
+		return
+	_hunt_run = run
+	run.hooks.add(HookRegistry.ENTITY_DIED, HookRegistry.OBSERVE, _on_died, self)
+
+
+## BE: follows the damage the hero deals to [param boss] (a DID_TAKE_DAMAGE observer on its own hooks).
+func watch_boss(boss: Entity) -> void:
+	if boss == null or boss.hooks == null or _boss != null:
+		return
+	_boss = boss
+	boss.hooks.add(HookRegistry.DID_TAKE_DAMAGE, HookRegistry.OBSERVE, _on_boss_hurt, self)
+
+
+## BE: removes what [method install] and [method watch_boss] registered and drops the run.
+func uninstall() -> void:
+	if _hunt_run != null and _hunt_run.hooks != null:
+		_hunt_run.hooks.remove_source(self)
+	if _boss != null and _boss.hooks != null:
+		_boss.hooks.remove_source(self)
+	_hunt_run = null
+	_boss = null
+
+
+func _on_died(ctx_object: Object) -> void:
+	var ctx := ctx_object as DeathContext
+	if ctx == null or ctx.is_player or ctx.victim == null or not ctx.killed_by_player():
+		return
+	var victim := ctx.victim
+	if victim.director_spawn:
+		undead_slain += 1
+	if victim.is_structure() or victim.boss_def != null or victim.brain == null:
+		return
+	kills_by_rank[victim.rank] = int(kills_by_rank.get(victim.rank, 0)) + 1
+	if victim.is_champion():
+		champions_slain.append(victim.display_name())
+
+
+func _on_boss_hurt(ctx_object: Object) -> void:
+	var ctx := ctx_object as DamageContext
+	if ctx == null or ctx.attacker == null or ctx.attacker.faction != Enums.Faction.PLAYER:
+		return
+	boss_damage += maxf(0.0, ctx.lost)

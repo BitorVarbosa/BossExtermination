@@ -80,7 +80,7 @@ class SaveWorld extends RefCounted:
 	## A run of the default dungeon from the hero; not started.
 	func make_run(run_seed: int) -> RunSession:
 		var selection := RunSelection.make(PROFILE_NAME, game.default_run.id, run_seed)
-		var run := RunSession.create(game, selection, profile)
+		var run := RunSession.create_dungeon(game, selection, profile)
 		run.def_resolver = DB.get_def
 		return run
 

@@ -57,6 +57,15 @@ func validate(run: RunSession, actor: Entity) -> String:
 # the run's box stream (BoxFacet.roll) and taken into the bag (a PICKUP each, counted as found by the tracker), the log says what it held; what would not fit (never, the room was checked) falls at the opener's feet.
 static func _open_box(run: RunSession, actor: Entity, bag_index: int, def: ItemDef) -> void:
 	actor.inventory.remove_from(bag_index, 1)
+	# BE phase B7a (B2's request; GDD §9.11): a box of gold (the Coin Sack) adds its gold as found gold (Gold Find and
+	# the Hunter's Gamble apply: RunSession.add_found_gold) and rolls nothing, so it draws on no stream.
+	var gold := BoxFacet.gold_of(def)
+	if gold > 0:
+		var added := run.add_found_gold(gold)
+		if run.game != null and run.game.gold_item != null and added > 0:
+			run.recorder.emit(ItemPiles.pickup_event(run, actor, actor.id, actor.cell, run.game.gold_item, added))
+		EquipAction.record_log(run, "You open the %s: +%d gold." % [_name_of(def), added], ItemUse.TONE_PROGRESS)
+		return
 	var loot := BoxFacet.roll(run, def, run.box_rng)
 	var contents := ItemPiles.stack_entries(loot)
 	var what := ItemPiles.list_text(contents) if not contents.is_empty() else "it is empty"
@@ -100,6 +109,10 @@ func execute(run: RunSession, actor: Entity) -> void:
 			else:
 				# Another actor's item (DD: a guild member's belt, GU25): "The Goblin drinks the Health Potion."
 				EquipAction.record_log(run, "%s %ss the %s." % [actor.display_name(), _log_verb(def), _name_of(def)])
+			# BE phase B7a (GDD §3 "Run Summary", Combat block): the hero's food and drinks are counted.
+			if actor == run.player and run.tracker != null and (kind == Enums.ItemUseKind.EAT
+					or _log_verb(def) == "drink"):
+				run.tracker.record_use(def, kind == Enums.ItemUseKind.EAT)
 			var cost := ItemUse.mana_cost_of(def)
 			if cost > 0:
 				actor.stats.mana.try_spend(cost)

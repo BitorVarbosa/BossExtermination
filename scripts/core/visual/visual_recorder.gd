@@ -92,6 +92,15 @@ func take_batch() -> VisualBatch:
 	return batch
 
 
+## BE phase B7a (GDD §18.3 "Unseen beats take no time"): stamps every event recorded since the last
+## [method take_batch] with VisualEvent.seen through [param view] (the hero's view before and after the round,
+## SeenStamp). WorldSession calls it at the round's close, right before [method take_batch]. Null does nothing (every
+## event stays seen, as in DD's run).
+func stamp_seen(view: SeenStamp) -> void:
+	if view != null:
+		view.stamp(_events, _turn_bounds, _turn_actors)
+
+
 ## Proposed: marks that the floor changes at this point (a descend, ARCHITECTURE §7.10): the next batch has
 ## floor_changed set and floor_change_at = the number of top-level events recorded before the mark.
 func mark_floor_changed() -> void:

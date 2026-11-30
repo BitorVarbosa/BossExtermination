@@ -29,6 +29,10 @@ const MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 const DUNGEON_SCENE := "res://scenes/dungeon/dungeon.tscn"
 ## Proposed: the seed of a dev run (Unity's fallback seed, port spec saving_menus §4.5).
 const DEV_SEED := 12345
+## BE phase B7a (GDD §18.7): the boss of the default hunt.
+const DEV_BOSS := &"boss.morvath"
+## BE phase B7a: the character of the default hunt.
+const DEV_CHARACTER := &"character.warden"
 ## Proposed: the default hero's name (BE phase A2: no stored profiles; B2 builds the hero from its CharacterDef).
 const DEV_PROFILE_NAME := "Hero"
 ## Proposed: seconds of the fade to the void colour before a scene change.
@@ -116,6 +120,8 @@ func go_to_menu() -> void:
 
 ## The selection of the default run: the default run config with [param run_seed] (default [constant DEV_SEED], the
 ## seed of dungeon.tscn played alone), for the hero of [method dev_profile]. Loads the content if nothing did yet.
+## BE phase B7a (GDD §18.7): also the default hunt, seed 12345, Morvath, the Warden, Standard, Auto-assign on (what
+## WorldSession.create reads); DD's dungeon scene reads the dungeon fields until B7b switches the game to the hunt.
 func dev_selection(run_seed: int = DEV_SEED) -> RunSelection:
 	var config_id := &""
 	var game := _content()
@@ -124,7 +130,13 @@ func dev_selection(run_seed: int = DEV_SEED) -> RunSelection:
 			config_id = game.default_run.id
 		elif not game.run_configs.is_empty() and game.run_configs[0] != null:
 			config_id = game.run_configs[0].id
-	return RunSelection.make(DEV_PROFILE_NAME, config_id, run_seed)
+	var dev := RunSelection.make(DEV_PROFILE_NAME, config_id, run_seed)
+	dev.boss_id = DEV_BOSS
+	dev.character_id = DEV_CHARACTER
+	dev.mode = Enums.Mode.STANDARD
+	dev.auto_assign = true
+	dev.gamble = false
+	return dev
 
 
 ## Proposed: the default hero of a run: a fresh level-1 profile with the starting kit and the first body, built in

@@ -198,7 +198,7 @@ func _play(kind: String, class_key: String, body_id: String, level: int, index: 
 		profile = Scenario.hero(class_key, level, Scenario.gear(), index + 1)
 	var selection := RunSelection.make(profile.name, DB.config.default_run.id, BASE_SEED + SEED_STEP * index)
 	var label := str(selection.run_seed)
-	var run := RunSession.create(DB.config, selection, profile)
+	var run := RunSession.create_dungeon(DB.config, selection, profile)
 	run.def_resolver = DB.get_def
 	run.start()
 	var floors := run.floor_count()

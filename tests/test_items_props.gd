@@ -322,7 +322,7 @@ func _floor_loot(game: GameConfig, run_seed: int) -> Array[ItemDef]:
 	var out: Array[ItemDef] = []
 	for floor_index: int in 3:
 		var selection := RunSelection.make("Ana", game.default_run.id, run_seed)
-		var session := RunSession.create(game, selection, RunFixture.kit_profile())
+		var session := RunSession.create_dungeon(game, selection, RunFixture.kit_profile())
 		session.def_resolver = DB.get_def
 		var dfloor := FloorBuilder.build(session, floor_index)
 		for e: Entity in session.registry.live():

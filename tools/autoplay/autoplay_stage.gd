@@ -1,7 +1,7 @@
 class_name AutoplayStage
 extends RefCounted
 ## The real dungeon scene for one autoplay run (M17 integration; ARCHITECTURE §11, §13): scenes/dungeon/dungeon.tscn
-## under the root, started with DungeonScene.start_run exactly as the game does (RunSession.create over the shipped
+## under the root, started with DungeonScene.start_run exactly as the game does (RunSession.create_dungeon over the shipped
 ## content, every module bound, the opening batch played), as a dev run (no run marker, the hotbar not persisted) with
 ## (BE phase A2: nothing is saved). The replay runs on the real clock, at the Instant or the
 ## Normal speed. The end of the run is recorded instead of changing scenes (DungeonScene.end_handler), and so is a quit.

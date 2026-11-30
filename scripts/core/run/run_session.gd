@@ -139,9 +139,13 @@ var _feedback_muted: int = 0
 ## Creates a run without building anything: its services and the working copy of [param source_profile]; inject
 ## [member def_resolver] before [method start]. The dungeon type is [param run_selection]'s config id (the default
 ## run, with a warning, when it is unknown). Null for a missing GameConfig or selection (push_error).
-static func create(game_config: GameConfig, run_selection: RunSelection, source_profile: PlayerProfile) -> RunSession:
+## BE phase B7a: DD's [code]create[/code], renamed so WorldSession (which extends this class until B7b retires DD's
+## run) can own [code]WorldSession.create(selection, def_resolver)[/code]: GDScript refuses a static method of the
+## same name with another signature in a subclass.
+static func create_dungeon(game_config: GameConfig, run_selection: RunSelection,
+		source_profile: PlayerProfile) -> RunSession:
 	if game_config == null or run_selection == null:
-		push_error("RunSession.create: a GameConfig and a RunSelection are required")
+		push_error("RunSession.create_dungeon: a GameConfig and a RunSelection are required")
 		return null
 	var run := RunSession.new()
 	run.game = game_config
@@ -149,12 +153,13 @@ static func create(game_config: GameConfig, run_selection: RunSelection, source_
 	run.config = game_config.find_run_config(run_selection.config_id)
 	if run.config == null:
 		run.config = game_config.default_run
-		push_warning("RunSession.create: unknown dungeon '%s'; the default run is played" % run_selection.config_id)
+		push_warning("RunSession.create_dungeon: unknown dungeon '%s'; the default run is played"
+				% run_selection.config_id)
 	if source_profile != null:
 		run.profile = source_profile.duplicate_deep()
 		run.stored_profile_name = source_profile.name
 	else:
-		push_warning("RunSession.create: no profile; a blank one is played")
+		push_warning("RunSession.create_dungeon: no profile; a blank one is played")
 		run.profile = PlayerProfile.create(run_selection.profile_name, "", false, "")
 		run.stored_profile_name = run_selection.profile_name
 	run._start_level = run.profile.level
@@ -187,7 +192,7 @@ func start() -> VisualBatch:
 		push_error("RunSession.start: the run has already started")
 		return VisualBatch.new()
 	if game == null or config == null or seeds == null or factory == null or recorder == null:
-		push_error("RunSession.start: build the run with RunSession.create")
+		push_error("RunSession.start: build the run with RunSession.create_dungeon")
 		return VisualBatch.new()
 	_started = true
 	# DECISIONS LV12 (step 2): a random run's bands follow the hero's level, fixed when its first floor is built.
@@ -618,6 +623,17 @@ func leave_info() -> LeaveInfo:
 ## Proposed addition: the summary of the ended run (null while it goes on).
 func result() -> RunResult:
 	return _result
+
+
+## BE phase B7a: the template of the item piles drops and chests leave (ItemPiles): the dungeon type's
+## [code]pile_template[/code] here; WorldSession overrides it with BE's [code]pile.loot[/code]. Null without one.
+func pile_template() -> EntityTemplate:
+	return config.pile_template if config != null else null
+
+
+## BE phase B7a: true for a hunt (WorldSession): the turn system resolves GDD §4.1's hunt round instead of DD's.
+func is_hunt() -> bool:
+	return false
 
 
 # --- private -------------------------------------------------------------------------------------------------------

@@ -76,7 +76,7 @@ func _ready() -> void:
 		_start_from_app()
 
 
-## Proposed: Builds and starts a run of [param selection] with the hero [param profile]: RunSession.create(DB.config,
+## Proposed: Builds and starts a run of [param selection] with the hero [param profile]: RunSession.create_dungeon(DB.config,
 ## ...), its def_resolver (DB.get_def), the shared models (HotbarModel, MessageLog), the context, start(), every
 ## bind, then the opening batch.
 func start_run(selection: RunSelection, profile: PlayerProfile) -> void:
@@ -85,7 +85,7 @@ func start_run(selection: RunSelection, profile: PlayerProfile) -> void:
 		return
 	if not DB.is_loaded():
 		DB.load_all()
-	_run = RunSession.create(DB.config, selection, profile)
+	_run = RunSession.create_dungeon(DB.config, selection, profile)
 	if _run == null:
 		return
 	_run.def_resolver = DB.get_def

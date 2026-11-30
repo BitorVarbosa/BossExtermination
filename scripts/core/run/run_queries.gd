@@ -9,6 +9,11 @@ extends RefCounted
 ##
 ## What the player knows: a query never reveals what the player cannot see. Enemies count only on visible cells;
 ## props, piles, corpses and features also on explored cells once seen (they stay drawn as remembered, §7.11).
+##
+## BE phase B7a (GDD §18.4 "run/"): a hunt (WorldSession) uses what §18.4 keeps: the bumps ([method bump_action],
+## [method bump_hint], with BE's POI bumps: [method poi_at], [method poi_bump]), travel ([method travel_path]),
+## targeting and predictions, threats and the cell descriptions. DD's encounter, stairs and loot-left queries stay for
+## DD's run and its UI until B7b retires them.
 
 ## Proposed: [method bump_hint] for a bump that attacks a hostile.
 const HINT_ATTACK := &"attack"
@@ -74,6 +79,10 @@ func dispose() -> void:
 ## squeeze between the walls.", "Something is in the way."; UI_DESIGN 6.12), and a diagonal attack across a wall
 ## corner is refused the same way ("You can't reach around the corner."). Null when [param cell] is not a neighbour of
 ## the living player or is off the floor.
+##
+## BE phase B7a (GDD §4.4): a hunt's POI prop on [param cell] gives what its bump costs a turn for (the PoiAction that
+## opens a trader's stall and starts the trade session), else null: a free dialog (a quest giver, a fountain, a clue
+## site, the campfire, a trader whose session is open) or a landmark's refusal line, which [method poi_bump] tells.
 func bump_action(cell: Vector2i) -> Action:
 	var hero := _living_hero()
 	var dfloor := _floor()
@@ -83,6 +92,11 @@ func bump_action(cell: Vector2i) -> Action:
 	if foe != null and hero.skills != null and hero.skills.basic_attack() != null:
 		var basic := hero.skills.basic_attack()
 		return UseSkillAction.new(basic, CastPlan.at_entity(basic, foe))
+	var prop := poi_at(cell)
+	if prop != null:
+		var how := poi_bump(cell)
+		var act: Variant = how.get("action")
+		return act as Action if act is Action and not bool(how.get("free", true)) else null
 	var target := _bump_interactable_at(dfloor, cell)
 	if target != null:
 		return InteractAction.new(target.id)
@@ -91,7 +105,14 @@ func bump_action(cell: Vector2i) -> Action:
 
 ## The cursor hint for [param cell]: [constant HINT_ATTACK], [constant HINT_INTERACT] or [constant HINT_MOVE] for the kind of [method bump_action] when it would be accepted now, else
 ## [constant HINT_BLOCKED] (refused, or no bump there).
+## BE phase B7a: a hunt's POI prop gives [constant HINT_INTERACT] when its bump opens a window (free or a turn), else
+## [constant HINT_BLOCKED] (a landmark's line).
 func bump_hint(cell: Vector2i) -> StringName:
+	var hero := _living_hero()
+	if hero != null and _floor() != null and Dir8.is_adjacent(hero.cell, cell) and poi_at(cell) != null \
+			and _hostile_at(_floor(), hero, cell) == null:
+		var how := poi_bump(cell)
+		return HINT_INTERACT if StringName(how.get("window", &"")) != &"" else HINT_BLOCKED
 	var action := bump_action(cell)
 	if action == null or not action.validate(_run, _run.player).is_empty():
 		return HINT_BLOCKED
@@ -591,6 +612,29 @@ func known_interactable(kind: Enums.InteractKind) -> Entity:
 		if e.is_alive() and e.interact == kind and e.seen and dfloor.occupancy.has(e):
 			return e
 	return null
+
+
+## BE phase B7a (GDD §4.4, §13.1): the living POI prop (Entity.poi_def) on [param cell] of a hunt's map, or null.
+func poi_at(cell: Vector2i) -> Entity:
+	var dfloor := _floor()
+	if dfloor == null or not dfloor.in_bounds(cell):
+		return null
+	for e: Entity in dfloor.occupancy.at(cell):
+		if e.is_alive() and e.poi_def != null:
+			return e
+	return null
+
+
+## BE phase B7a (GDD §4.4): what a bump, [E] or a click on the POI prop on [param cell] does (PoiWorld.interact):
+## [code]{window, free, action, reason, kind}[/code]; window &"trade", &"quest", &"fountain", &"clue", &"camp" or &""
+## (a landmark refuses with its line in reason); free is true when opening costs no turn; action is the 1-turn
+## PoiAction to submit otherwise. Empty without a hunt or a POI there. Pure.
+func poi_bump(cell: Vector2i) -> Dictionary:
+	var prop := poi_at(cell)
+	var session := _run as WorldSession
+	if prop == null or session == null or session.hunt == null:
+		return {}
+	return session.hunt.interact(session, prop)
 
 
 ## Addition (DECISIONS EN7; ARCHITECTURE §32.5): the living encounter's prop on [param cell] of the current floor, or

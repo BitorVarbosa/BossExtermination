@@ -65,7 +65,8 @@ func clear() -> void:
 	_inside.clear()
 
 
-## The turn takers of [param scheduler] standing on [param dfloor] within Chebyshev [param bubble_radius] of
+## The turn takers of [param scheduler] (a brain, or a boss structure: B7a, its aura ticks on its turn) standing on
+## [param dfloor] within Chebyshev [param bubble_radius] of
 ## [param center], living, in Scheduler order (initiative descending, then spawn sequence, then id). Pure; read through
 ## Occupancy's buckets ([method Occupancy.within]).
 static func members_of(dfloor: WorldMap, scheduler: Scheduler, center: Vector2i, bubble_radius: int) -> Array[Entity]:
@@ -73,7 +74,7 @@ static func members_of(dfloor: WorldMap, scheduler: Scheduler, center: Vector2i,
 	if dfloor == null or scheduler == null:
 		return out
 	for e: Entity in dfloor.occupancy.within(center, bubble_radius):
-		if e.is_alive() and e.brain != null and scheduler.has(e):
+		if e.is_alive() and (e.brain != null or e.is_structure()) and scheduler.has(e):
 			out.append(e)
 	out.sort_custom(_before)
 	return out

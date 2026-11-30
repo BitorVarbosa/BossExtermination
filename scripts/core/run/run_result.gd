@@ -4,6 +4,9 @@ extends RefCounted
 ## summary screen shows after every leave, death or abandon (Unity went straight back to the menu, turns_run spec
 ## Q10). App keeps the last one for the menu's summary screen. RunSession.end_run fills it once, from the run's
 ## selection, its RunTracker and its working profile, so the summary of UI_DESIGN 4.20 needs nothing else.
+##
+## BE phase B7a (GDD §3 "Run Summary"): a hunt's summary carries the blocks below the DD fields ([member hunt] true):
+## WorldSession.end_run fills them once, from the session, its modules and its RunTracker.
 
 ## How the run ended.
 var end: Enums.RunEnd = Enums.RunEnd.NONE
@@ -58,3 +61,108 @@ var health_fraction: float = 1.0
 ## Addition (DECISIONS EN20; ARCHITECTURE §32.5): the run's encounter lines in the order done
 ## (Encounters.result_lines): [code]{kind: Enums.EncounterKind, text: String, tone: StringName}[/code] (tone &"text").
 var encounters: Array[Dictionary] = []
+
+# --- BE phase B7a: a hunt's Run Summary (GDD §3 "Run Summary"; WorldSession fills it once, at its end) -----------
+
+## BE: true for a hunt's summary (WorldSession); false for DD's dungeon run.
+var hunt: bool = false
+## Headline: the ending's title ("MORVATH FALLS", "YOU DIED", "THE WORLD IS CORRUPTED", "HUNT ABANDONED").
+var headline: String = ""
+## Headline: its subtitle (the boss's victory line, the cause of death, the boss's loss line; "" for an abandon).
+var subline: String = ""
+## Headline: the closing line under it (CORRUPTED: "Too late! The world is already lost."; else "").
+var closing_line: String = ""
+## Headline: the big number of a win: the maximum turns less the turns spent (0 for any other ending).
+var turns_to_spare: int = 0
+## Hunt card: the boss's id.
+var boss_id: StringName = &""
+## Hunt card: the boss's full name ("Morvath, the Lich King").
+var boss_name: String = ""
+## Hunt card: the mode (an Enums.Mode value).
+var mode: int = Enums.Mode.STANDARD
+## Hunt card: the RANDOM chip (the boss was drawn).
+var random_boss: bool = false
+## Hunt card: the HUNTER'S GAMBLE chip.
+var gamble: bool = false
+## Hunt card: the character's id.
+var character_id: StringName = &""
+## Hunt card: the character's name.
+var character_name: String = ""
+## Clock: the turns spent (the rounds resolved).
+var turns_spent: int = 0
+## Clock: the corruption clock's maximum.
+var max_turns: int = 0
+## Clock: the stage reached (1-6).
+var stage_reached: int = 1
+## Clock: the miniature bar's markers in order, [code]{round: int, kind: StringName, text: String}[/code]: kind
+## &"level" (every 5th level), &"intel" (each Lair Intel gain), &"structure" (each structure destroyed), &"boss_seen"
+## or &"ending" (RunTracker.marks).
+var clock_marks: Array[Dictionary] = []
+## Clock: the real seconds played (arrival to ending, pauses excluded); the game layer fills it (the core has no clock).
+var seconds_played: float = 0.0
+## Hero: the abilities learned (their skill or passive ids, in unlock order).
+var abilities_learned: Array[StringName] = []
+## Hero: every ability of the character (the locked ones are shown dimmed).
+var abilities_total: Array[StringName] = []
+## Hero: the gold earned (every gain into the purse).
+var gold_earned: int = 0
+## Hero: the gold spent (trades).
+var gold_spent: int = 0
+## Hero: the final attributes, [code]{&"strength": value, ...}[/code] (the hero's stat values).
+var attributes: Dictionary = {}
+## Hero: whether Auto-assign was on at the end.
+var auto_assign: bool = true
+## Combat: kills by rank, [code]{Enums.Rank value: count}[/code] (a champion counts in its kind's rank).
+var kills_by_rank: Dictionary = {}
+## Combat: the champions slain, by name.
+var champions_slain: PackedStringArray = PackedStringArray()
+## Combat: the damage the hero dealt.
+var damage_dealt: float = 0.0
+## Combat: the potions and scrolls used (every consumable that is not food).
+var potions_used: int = 0
+## Combat: the food eaten.
+var food_used: int = 0
+## Combat: how many times Second Wind saved the hero.
+var second_wind_saves: int = 0
+## World: the regions discovered (the Heartland included).
+var regions_discovered: int = 0
+## World: the island's regions.
+var regions_total: int = 0
+## World: the share of the island's land explored (0..1).
+var explored_share: float = 0.0
+## World: the chests opened.
+var chests_opened: int = 0
+## World: the fountain drinks.
+var fountains_used: int = 0
+## World: the quests completed.
+var quests_completed: int = 0
+## World: the highest Lair Intel (0-3).
+var lair_intel: int = 0
+## World: the round the lair was marked on the map (-1: never).
+var lair_found_round: int = -1
+## World: the island, for the explored map's thumbnail (its explored cells and terrain).
+var map: WorldMap
+## World: the hero's last cell (the thumbnail's final position).
+var final_cell: Vector2i = Vector2i(-1, -1)
+## World: the lair's center (the thumbnail's lair).
+var lair_cell: Vector2i = Vector2i(-1, -1)
+## Boss: the structures destroyed.
+var structures_destroyed: int = 0
+## Boss: the boss's structures.
+var structures_total: int = 0
+## Boss (Morvath): the undead the director raised.
+var undead_risen: int = 0
+## Boss (Morvath): the director's undead the hero slew.
+var undead_slain: int = 0
+## Boss: the rounds fought (rounds closed with the boss engaged).
+var boss_rounds: int = 0
+## Boss: the damage the hero dealt to the boss.
+var boss_damage: float = 0.0
+## Boss: its HP left when not slain (0 once slain).
+var boss_hp_left: float = 0.0
+## Boss: its Max HP.
+var boss_hp_max: float = 0.0
+## Boss: the line when there was no fight: "Lair never found" or "Never met" ("" otherwise).
+var boss_line: String = ""
+## Seed: the run seed as GDD §3 shows it ("7F3A-92C1").
+var seed_text: String = ""

@@ -99,6 +99,12 @@ static func _open_chest(run: RunSession, actor: Entity, chest: Entity) -> void:
 	if actor == run.player and run.experience != null and chest.template != null and chest.template.interact_xp > 0:
 		xp = run.experience.grant(chest.template.interact_xp)
 	loot_line.text = _loot_text(chest, contents, xp)
+	# BE phase B7a (GDD §11.4): the hero's opening wakes the chest's guardians (a shrine's Living Armor, a big chest's
+	# guard: Dispositions.ward_disturbed; nobody guards DD's chests), and the Run Summary counts it.
+	if actor == run.player:
+		Dispositions.ward_disturbed(run, chest)
+		if run.tracker != null:
+			run.tracker.record_chest()
 	run.factory.despawn(chest)
 	var left: Array[ItemStack] = []
 	left.assign(result["left"])

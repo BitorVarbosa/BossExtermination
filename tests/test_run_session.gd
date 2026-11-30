@@ -170,14 +170,14 @@ func test_create_resolves_the_selection() -> void:
 
 func test_an_unknown_dungeon_plays_the_default_run() -> void:
 	var selection := RunSelection.make("Tester", &"dungeon.nowhere", 7)
-	var run := RunSession.create(DB.config, selection, RunFixture.kit_profile())
+	var run := RunSession.create_dungeon(DB.config, selection, RunFixture.kit_profile())
 	assert_eq(run.config, DB.config.default_run)
 	run.dispose()
 
 
 func test_create_without_content_is_refused() -> void:
 	expect_errors(1)
-	assert_null(RunSession.create(null, RunSelection.new(), PlayerProfile.new()))
+	assert_null(RunSession.create_dungeon(null, RunSelection.new(), PlayerProfile.new()))
 
 
 func test_start_twice_is_refused() -> void:

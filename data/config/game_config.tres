@@ -58,6 +58,17 @@
 [ext_resource type="Resource" path="res://data/levels/levels_rules.tres" id="levels_rules"]
 [ext_resource type="Resource" path="res://data/levels/levels_bosses.tres" id="levels_bosses"]
 [ext_resource type="Resource" path="res://data/items/gear_rules.tres" id="gear_rules"]
+[ext_resource type="Script" path="res://scripts/core/heroes/character_def.gd" id="be_character_script"]
+[ext_resource type="Script" path="res://scripts/core/bosses/boss_def.gd" id="be_boss_script"]
+[ext_resource type="Script" path="res://scripts/core/world/world_config.gd" id="be_world_script"]
+[ext_resource type="Resource" path="res://data/characters/character_warden.tres" id="be_warden"]
+[ext_resource type="Resource" path="res://data/bosses/boss_morvath.tres" id="be_morvath"]
+[ext_resource type="Resource" path="res://data/bosses/boss_glacius.tres" id="be_glacius"]
+[ext_resource type="Resource" path="res://data/bosses/boss_pyraxis.tres" id="be_pyraxis"]
+[ext_resource type="Resource" path="res://data/bosses/boss_gleaming_one.tres" id="be_gleaming_one"]
+[ext_resource type="Resource" path="res://data/world/world_standard.tres" id="be_world_standard"]
+[ext_resource type="Resource" path="res://data/quests/quest_rules.tres" id="be_quest_rules"]
+[ext_resource type="Resource" path="res://data/traders/trader_standard.tres" id="be_trader"]
 
 [resource]
 script = ExtResource("21_0vp33")
@@ -97,3 +108,8 @@ champions = ExtResource("40_champions")
 levels = ExtResource("levels_rules")
 bosses = ExtResource("levels_bosses")
 gear = ExtResource("gear_rules")
+characters = Array[ExtResource("be_character_script")]([ExtResource("be_warden")])
+hunt_bosses = Array[ExtResource("be_boss_script")]([ExtResource("be_morvath"), ExtResource("be_glacius"), ExtResource("be_pyraxis"), ExtResource("be_gleaming_one")])
+worlds = Array[ExtResource("be_world_script")]([ExtResource("be_world_standard")])
+quests = ExtResource("be_quest_rules")
+trader = ExtResource("be_trader")

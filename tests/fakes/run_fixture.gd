@@ -1,6 +1,6 @@
 class_name RunFixture
 extends RefCounted
-## A real run for the run and turn tests (M10): RunSession.create over the shipped content of DB.config, a profile
+## A real run for the run and turn tests (M10): RunSession.create_dungeon over the shipped content of DB.config, a profile
 ## holding the starting kit (StartingKit.grant, as App.dev_profile does) and DB.get_def as the def resolver, then
 ## RunSession.start. BE phase A2 removed DD's save sink, the shared stash and the daily run kind: a ladder run (the
 ## fixed floor bands DD's dailies climbed) is a run of [method ladder_game]'s content. It records every signal the run emits, and can swap the
@@ -100,7 +100,7 @@ static func make(run_seed: int = SEED, source: PlayerProfile = null, start: bool
 	var config := game if game != null else DB.config
 	fx.stored = source if source != null else kit_profile()
 	var selection := RunSelection.make(fx.stored.name, config.default_run.id, run_seed)
-	fx.run = RunSession.create(config, selection, fx.stored)
+	fx.run = RunSession.create_dungeon(config, selection, fx.stored)
 	fx.run.def_resolver = DB.get_def
 	fx.run.round_resolved.connect(fx._on_round_resolved)
 	fx.run.run_ended.connect(fx._on_run_ended)
