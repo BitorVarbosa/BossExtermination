@@ -275,7 +275,8 @@ func test_the_regen_strip_draws_skinnable_boxes() -> void:
 	strip.set_progress(1, 4)
 	assert_true(strip.has_theme_stylebox(&"lit") and strip.has_theme_stylebox(&"unlit"),
 			"lit and unlit styleboxes a skin replaces (UI_DESIGN 11.2: 4×2 tiles)")
-	assert_eq((strip.get_theme_stylebox(&"lit") as StyleBoxFlat).bg_color, UiPalette.MANA_PIP)
+	assert_eq((strip.get_theme_stylebox(&"lit") as StyleBoxFlat).bg_color, UiPalette.ACCENT,
+			"lit in the coral (theme-dark.css .sb-regen)")
 	await wait_frames(1)
 
 

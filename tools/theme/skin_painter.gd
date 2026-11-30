@@ -1,19 +1,18 @@
 extends RefCounted
 ## Draws the placeholder skin images (UI_DESIGN 11.4, 12.1) as pixel art, for tools/build_theme.gd: the UiGlyphs
 ## atlas (white 1-px glyphs on transparency, tinted at runtime), the 16×16 cursor set (baked colours: cursors are not
-## tinted), the threat stripes of the health bar, the white cooldown-sweep square, and the two panels whose borders
-## mix colours (a StyleBoxFlat has one border colour): the target card and the focused selected tab, and the
-## Graveyard's stone with its stepped arch (a StyleBoxFlat keeps square corners, UI_DESIGN 9.6). Each image is
-## written as a PNG under res://ui/skin/, where a pixel-art skin replaces it file for file (ui/README.md).
+## tinted), the threat stripes of the health bar and the white cooldown-sweep square. Each image is written as a PNG
+## under res://ui/skin/, where a pixel-art skin replaces it file for file.
 ##
 ## Glyphs and cursors are written as character grids, so the art can be read and edited in this file; the circles
 ## of the cursor set are computed.
 ##
-## Milestone 20 step 6 (DECISIONS JU14; ARCHITECTURE §39.7): the cursor files are the Torchlit Stone set of
-## tools/theme/stone_painter.gd ([method paint_all] writes them through StonePainter.paint_cursors, with the KILL and
-## pressed frames); [constant CURSOR_ART] and [method cursor] keep the old placeholder drawings for reference only.
+## The cursor files are DD's Torchlit Stone set (GDD §17.6 reuses DD's 17 cursors), drawn by
+## tools/theme/cursor_painter.gd ([method paint_all] writes them with the KILL and pressed frames); [constant CURSOR_ART]
+## and [method cursor] keep DD's older placeholder drawings for reference only. Phase C1 retired the stone-only images
+## (the target card, the focused tab, the Graveyard's stone): the Kelp & Coral painter draws those parts.
 
-const StonePainter := preload("res://tools/theme/stone_painter.gd")
+const CursorPainter := preload("res://tools/theme/cursor_painter.gd")
 
 ## Where the images go.
 const SKIN_DIR := "res://ui/skin/"
@@ -23,17 +22,6 @@ const CURSOR_DIR := "res://ui/skin/cursors/"
 const STRIPES_PATH := "res://ui/skin/stripes.png"
 ## The cooldown sweep texture (a white square, tinted by the hotbar veil colour).
 const SWEEP_PATH := "res://ui/skin/cooldown_sweep.png"
-## The TargetCard panel (9-slice 4/4/4/4).
-const TARGET_CARD_PATH := "res://ui/skin/target_card.png"
-## The selected tab of a focused window (9-slice 4/4/4/2).
-const TAB_FOCUSED_PATH := "res://ui/skin/tab_selected_focused.png"
-## Addition (UI_DESIGN 27.6): the Graveyard's stone, a panel whose top corners are a stepped pixel arch (9-slice
-## 40/48/40/6): a StyleBoxFlat keeps its corners square (UI_DESIGN 9.6).
-const TOMBSTONE_PATH := "res://ui/skin/tombstone.png"
-## The stone's size, the arch's radius and the border's width.
-const TOMBSTONE_SIZE := Vector2i(88, 60)
-const TOMBSTONE_RADIUS := 40
-const TOMBSTONE_BORDER := 2
 
 ## 7×7 designs (inside 8×8 cells, row and column 7 stay empty) of the glyphs that are not derived by symmetry.
 const GLYPH_ART := {
@@ -483,9 +471,8 @@ const CURSOR_ART := {
 
 
 ## Draws every image and writes it under [constant SKIN_DIR]. Returns the written paths by name
-## ([code]&"glyphs"[/code], [code]&"stripes"[/code], [code]&"sweep"[/code], [code]&"target_card"[/code],
-## [code]&"tab_focused"[/code], [code]&"tombstone"[/code] and [code]&"cursor_<kind>"[/code]); a failed write is
-## reported in [code]&"errors"[/code] (a PackedStringArray).
+## ([code]&"glyphs"[/code], [code]&"stripes"[/code], [code]&"sweep"[/code] and [code]&"cursor_<kind>"[/code]); a
+## failed write is reported in [code]&"errors"[/code] (a PackedStringArray).
 static func paint_all() -> Dictionary:
 	var written := {}
 	var errors := PackedStringArray()
@@ -494,11 +481,8 @@ static func paint_all() -> Dictionary:
 	_save(glyph_atlas(), UiGlyphs.ATLAS_PATH, &"glyphs", written, errors)
 	_save(stripes(), STRIPES_PATH, &"stripes", written, errors)
 	_save(sweep(), SWEEP_PATH, &"sweep", written, errors)
-	_save(target_card(), TARGET_CARD_PATH, &"target_card", written, errors)
-	_save(tab_focused(), TAB_FOCUSED_PATH, &"tab_focused", written, errors)
-	_save(tombstone(), TOMBSTONE_PATH, &"tombstone", written, errors)
-	# Milestone 20 step 6: the Torchlit Stone cursors (the kinds and the KILL and pressed frames).
-	var cursors := StonePainter.cursors()
+	# DD's Torchlit Stone cursors (the kinds and the KILL and pressed frames), kept by GDD §17.6.
+	var cursors := CursorPainter.cursors()
 	for file_name: String in cursors:
 		_save(cursors[file_name], UiCursors.DIR + file_name + ".png", StringName("cursor_" + file_name), written,
 				errors)
@@ -533,67 +517,6 @@ static func sweep() -> Image:
 	var image := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
 	image.fill(Color.WHITE)
 	return image
-
-
-## The TargetCard panel: the tooltip fill, a 1-px border_hi frame and a danger top edge (12×12, 9-slice 4/4/4/4).
-static func target_card() -> Image:
-	var image := Image.create_empty(12, 12, false, Image.FORMAT_RGBA8)
-	image.fill(UiPalette.TIP_BG)
-	for i in 12:
-		image.set_pixel(i, 11, UiPalette.BORDER_HI)
-		image.set_pixel(0, i, UiPalette.BORDER_HI)
-		image.set_pixel(11, i, UiPalette.BORDER_HI)
-	for x in 12:
-		image.set_pixel(x, 0, UiPalette.DANGER)
-	return image
-
-
-## The selected tab of a focused window: the panel fill, 1-px border sides, a 2-px accent top and no bottom edge
-## (16×20, 9-slice 4/4/4/2).
-static func tab_focused() -> Image:
-	var image := Image.create_empty(16, 20, false, Image.FORMAT_RGBA8)
-	image.fill(UiPalette.PANEL)
-	for y in 20:
-		image.set_pixel(0, y, UiPalette.BORDER)
-		image.set_pixel(15, y, UiPalette.BORDER)
-	for x in 16:
-		image.set_pixel(x, 0, UiPalette.ACCENT)
-		image.set_pixel(x, 1, UiPalette.ACCENT)
-	return image
-
-
-## Addition (UI_DESIGN 27.6): the Graveyard's stone: the raised panel fill inside a 2-px border_hi border, its top
-## corners a quarter circle of [constant TOMBSTONE_RADIUS] stepped on whole pixels, transparent outside, the foot
-## square ([constant TOMBSTONE_SIZE], 9-slice 40/48/40/6: the corners keep the arch, the middle stretches).
-static func tombstone() -> Image:
-	var size := TOMBSTONE_SIZE
-	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	for y in size.y:
-		for x in size.x:
-			if not _in_stone(x, y, 0):
-				continue
-			var inner := _in_stone(x, y, TOMBSTONE_BORDER)
-			image.set_pixel(x, y, UiPalette.PANEL_RAISED if inner else UiPalette.BORDER_HI)
-	return image
-
-
-# Whether the pixel ([param x], [param y]) lies inside the stone's shape shrunk by [param inset] pixels: a rectangle
-# whose top corners are quarter circles (centred [constant TOMBSTONE_RADIUS] in from the top and the sides; the
-# pixel's centre decides).
-static func _in_stone(x: int, y: int, inset: int) -> bool:
-	var size := TOMBSTONE_SIZE
-	if x < inset or y < inset or x >= size.x - inset or y >= size.y - inset:
-		return false
-	var radius := float(TOMBSTONE_RADIUS - inset)
-	var top := float(TOMBSTONE_RADIUS)
-	if y + 0.5 >= top:
-		return true
-	var left := x + 0.5 < size.x / 2.0
-	var centre_x := float(TOMBSTONE_RADIUS) if left else float(size.x - TOMBSTONE_RADIUS)
-	var inside_x := x + 0.5 <= centre_x if left else x + 0.5 >= centre_x
-	if not inside_x:
-		return y >= inset
-	return Vector2(x + 0.5 - centre_x, y + 0.5 - top).length() <= radius
 
 
 ## The 16×16 image of the cursor [param kind].

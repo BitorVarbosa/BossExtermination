@@ -8,8 +8,9 @@ extends RefCounted
 ## replaces the PNGs and keeps the names and hotspots (ui/README.md). Never instantiated.
 ##
 ## Addition (milestone 20 step 6; DECISIONS JU14; UI_DESIGN 32.7): the images are the Torchlit Stone set of
-## tools/theme/stone_painter.gd (brass, pale stone, leather, each with a 1-px dark outline), and two kinds have a
-## second frame ([constant FRAMES]): [code]attack_kill[/code], the brighter sword the Overlay alternates with the attack
+## tools/theme/cursor_painter.gd (brass, pale stone, leather, each with a 1-px dark outline; GDD §17.6 keeps them),
+## and two kinds have a second frame ([constant FRAMES]): [code]attack_kill[/code], the brighter sword the Overlay
+## alternates with the attack
 ## cursor every [constant KILL_PERIOD] s while the hover chip says KILL, and [code]arrow_pressed[/code], the arrow 1 px
 ## down and right while a mouse button is held. A frame has its kind's shape and hotspot, so the pressed arrow's tip
 ## sits 1 px from the click point, as a pressed button's content does.

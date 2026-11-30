@@ -7,7 +7,7 @@ extends UiTestCase
 ## the KILL and pressed frames, closed outlines, the hotspots kept) and the Overlay's choice of image (the KILL
 ## alternation, held still by Reduce flashing and the screenshot tool's hold; the pressed arrow).
 
-const StonePainter := preload("res://tools/theme/stone_painter.gd")
+const CursorPainter := preload("res://tools/theme/cursor_painter.gd")
 const MAP := Vector2(720, 540)
 
 var _map: Control
@@ -305,7 +305,7 @@ func test_the_count_up_ends_on_the_true_value() -> void:
 
 
 func test_the_cursor_set_has_its_kinds_and_frames_with_closed_outlines() -> void:
-	var drawn := StonePainter.cursors()
+	var drawn := CursorPainter.cursors()
 	var names: Array[StringName] = UiCursors.kinds()
 	names.append_array(UiCursors.frames())
 	assert_eq(drawn.size(), names.size(), "17 kinds and 2 frames")
@@ -378,7 +378,7 @@ static func _open_edges(image: Image) -> int:
 	for y in image.get_height():
 		for x in image.get_width():
 			var pixel := image.get_pixel(x, y)
-			if pixel.a <= 0.0 or pixel == UiPalette.BORDER_LO:
+			if pixel.a <= 0.0 or pixel == CursorPainter.DD_OUTLINE:
 				continue
 			for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var other := Vector2i(x, y) + side

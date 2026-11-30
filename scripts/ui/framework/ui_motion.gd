@@ -33,6 +33,14 @@ extends RefCounted
 ##
 ## Addition (milestone 21 step 2; DECISIONS MJ7; ARCHITECTURE §40.3; UI_DESIGN 33.3): the staged openings of the complex
 ## menus ([method open_staged], [method cascade], [method stage_page], [method finish_opening]), run by UiOpening.
+##
+## Addition (phase C1, GDD §16.2-16.3, §16.12; review changes 2-4): DyingHero's springs on the drawing's scale and
+## rotation. [method set_visual_scale] and [method set_visual_rotation] draw an item scaled and turned about its centre
+## by named channels (their product and sum), unrounded, never moving its rect; [method press_kick] is S9's firm press
+## (−3 /s on a k 300 / c 24 channel: a 5 % dip, no loose rebound) and [method hover_grow] S9's hover (1.1 for buttons,
+## 1.2 for cards, with a tilt kick). Information panels never scale: [method lock_scale] locks a panel, and
+## [method panel_rise], [method panel_sink], [method content_refresh] and [method block_in] move panels by offset and
+## fade only (S19, S20, S22). [method make_static] marks a static screen (Settings, Help) where nothing springs.
 
 ## The shake's amplitude in pixels.
 const SHAKE_PIXELS := 2.0
@@ -100,6 +108,28 @@ const _GHOST_META := &"_ui_vanish_ghost"
 const _PRESS_META := &"_ui_press"
 const _PRESS_DRESSED := &"_ui_press_dressed"
 const _PRESS_STATES: Array[StringName] = [&"pressed", &"hover_pressed"]
+const _SCALE_LOCK_META := &"_ui_scale_locked"
+const _STATIC_META := &"_ui_static"
+
+## Addition (phase C1, GDD §16.2 S9): the channels of a button's or a card's springs: its hover scale, its press (a
+## separate stiff channel, k 300 / c 24) and its tilt.
+const HOVER_CHANNEL := &"hover_scale"
+const PRESS_CHANNEL := &"press_scale"
+const TILT_CHANNEL := &"tilt"
+## Addition (phase C1): the channel of a Run Summary block's DH offset spring ([method block_in]).
+const BLOCK_CHANNEL := &"block_offset"
+## Addition (phase C1, GDD §16.2 S9): a menu button's tilt kick toward the pointer's side (°/s).
+const MENU_TILT_KICK := 75.0
+## Addition (phase C1, GDD §16.2 S19, S20, S22): the popups' rise (from 159 px below in 0.45 s, an overshooting ease)
+## and sink (193 px in 0.45 s), a detail panel's content refresh (rising 6 px while it fades in over 0.10 s) and the
+## Run Summary blocks' arrival (rising 16 px on a DH spring while they fade in).
+const POPUP_RISE := 159.0
+const POPUP_SINK := 193.0
+const POPUP_SECONDS := 0.45
+const DETAIL_RISE := 6.0
+const DETAIL_SECONDS := 0.10
+const BLOCK_RISE := 16.0
+const BLOCK_FADE := 0.12
 
 # Milestone 20 step 6: the visual offsets by canvas item instance id: {ref: WeakRef, offset: Vector2}.
 static var _offsets: Dictionary = {}
@@ -295,16 +325,9 @@ static func count_seconds(delta: int) -> float:
 static func set_visual_offset(item: CanvasItem, offset: Vector2) -> void:
 	if item == null or not is_instance_valid(item):
 		return
-	var whole := offset.round()
-	var key := item.get_instance_id()
-	if whole == Vector2.ZERO:
-		if _offsets.has(key):
-			_offsets.erase(key)
-			_apply_transform(item, Vector2.ZERO)
-		return
-	_offsets[key] = {"ref": weakref(item), "offset": whole}
-	_hook_pre_draw()
-	_apply_transform(item, whole)
+	var entry := _entry_of(item)
+	entry["offset"] = offset.round()
+	_store(item, entry)
 
 
 ## Addition: the visual offset [param item] is drawn at now (ZERO without one).
@@ -313,6 +336,83 @@ static func visual_offset(item: CanvasItem) -> Vector2:
 		return Vector2.ZERO
 	var entry: Dictionary = _offsets.get(item.get_instance_id(), {})
 	return entry.get("offset", Vector2.ZERO)
+
+
+## Addition (phase C1, GDD §16.3 "Pivots"): draws [param item] scaled by [param factor] on its [param channel] (an
+## item's drawn scale is the product of its channels: a hover's 1.1 times a press's dip), about its centre (a
+## Control's) or its origin (a Node2D's), unrounded, without moving it: its rect, hit area and layout stay. (1, 1) gives
+## the channel back. An item whose scale is locked ([method lock_scale]: information panels, GDD review change 3)
+## never scales.
+static func set_visual_scale(item: CanvasItem, factor: Vector2, channel: StringName = &"scale") -> void:
+	if item == null or not is_instance_valid(item):
+		return
+	var entry := _entry_of(item)
+	var scales: Dictionary = entry["scales"]
+	if factor.is_equal_approx(Vector2.ONE) or is_scale_locked(item):
+		scales.erase(channel)
+	else:
+		scales[channel] = factor
+	_store(item, entry)
+
+
+## Addition (phase C1): the scale [param item] is drawn at now (the product of its channels; (1, 1) without one).
+static func visual_scale(item: CanvasItem) -> Vector2:
+	if item == null:
+		return Vector2.ONE
+	var entry: Dictionary = _offsets.get(item.get_instance_id(), {})
+	var out := Vector2.ONE
+	for factor: Vector2 in (entry.get("scales", {}) as Dictionary).values():
+		out *= factor
+	return out
+
+
+## Addition (phase C1, GDD §16.2 S1-S2, S8-S9): draws [param item] turned [param degrees] (clockwise; an item's drawn
+## rotation is the sum of its channels) about the same pivot as [method set_visual_scale], unrounded, without moving
+## it. 0 gives the channel back. A scale-locked item never turns either.
+static func set_visual_rotation(item: CanvasItem, degrees: float, channel: StringName = &"rotation") -> void:
+	if item == null or not is_instance_valid(item):
+		return
+	var entry := _entry_of(item)
+	var turns: Dictionary = entry["rotations"]
+	if is_zero_approx(degrees) or is_scale_locked(item):
+		turns.erase(channel)
+	else:
+		turns[channel] = degrees
+	_store(item, entry)
+
+
+## Addition (phase C1): the rotation [param item] is drawn at now, in degrees (0 without one).
+static func visual_rotation(item: CanvasItem) -> float:
+	if item == null:
+		return 0.0
+	var entry: Dictionary = _offsets.get(item.get_instance_id(), {})
+	var out := 0.0
+	for degrees: float in (entry.get("rotations", {}) as Dictionary).values():
+		out += degrees
+	return out
+
+
+## Addition (phase C1, GDD §16.12 "What may scale", review change 3): locks [param item]'s scale: an information panel
+## (boss and character details, descriptions, Settings and Help pages, popups and dialogs, windows, Run Summary
+## blocks) moves by offset and fades only; [method set_visual_scale] and [method set_visual_rotation] leave it alone.
+## Its children (the buttons and cards inside) keep their own springs. [param locked] false lifts the lock.
+static func lock_scale(item: CanvasItem, locked: bool = true) -> void:
+	if item == null:
+		return
+	if locked:
+		item.set_meta(_SCALE_LOCK_META, true)
+		var entry: Dictionary = _offsets.get(item.get_instance_id(), {})
+		if not entry.is_empty():
+			(entry["scales"] as Dictionary).clear()
+			(entry["rotations"] as Dictionary).clear()
+			_store(item, entry)
+	elif item.has_meta(_SCALE_LOCK_META):
+		item.remove_meta(_SCALE_LOCK_META)
+
+
+## Addition (phase C1): whether [param item]'s scale is locked ([method lock_scale]).
+static func is_scale_locked(item: CanvasItem) -> bool:
+	return item != null and item.has_meta(_SCALE_LOCK_META)
 
 
 ## Addition: slides [param control]'s drawing in from [param offset] to its place over [param duration] seconds
@@ -784,6 +884,107 @@ static func press(button: Button) -> void:
 	button.button_up.connect(func() -> void: _press_up(button))
 
 
+## Addition (phase C1, GDD §16.2 S9, review change 2): [param control]'s firm press: a −3 /s kick on its own stiff
+## scale channel (k 300 / c 24, DH's 1/60-s step), a dip of about 5 % at 0.05 s that settles in about 0.22 s with no
+## visible rebound, drawn on top of the hover's scale (the channels multiply). Nothing on a static screen
+## ([method make_static]), a scale-locked panel, or at Interface motion Off. Returns the spring (null when nothing moves).
+static func press_kick(control: CanvasItem) -> UiSpring:
+	if control == null or is_static(control) or is_scale_locked(control):
+		return null
+	var spring := UiSpring.of_dh(control, PRESS_CHANNEL, UiSpring.DH_PRESS.x, UiSpring.DH_PRESS.y)
+	spring.kick(Vector2.ONE * UiSpring.PRESS_KICK)
+	return spring
+
+
+## Addition (phase C1, GDD §16.2 S9): [param control]'s hover: its scale springs toward [param grown] (buttons
+## UiSpring.BUTTON_HOVER 1.1, cards UiSpring.CARD_HOVER 1.2) on DH's 150 / 10 when [param on], back to 1 when not;
+## [param tilt] (°/s; menu buttons [constant MENU_TILT_KICK], its sign the pointer's side: positive leans the top right)
+## kicks its tilt on the same spring constants. A hover within 0.15 s of the last is not kicked again (UiSpring.try_kick),
+## though its target still moves. Nothing on a static screen or a scale-locked panel. Returns the scale spring.
+static func hover_grow(control: CanvasItem, on: bool, grown: float = UiSpring.BUTTON_HOVER,
+		tilt: float = 0.0) -> UiSpring:
+	if control == null or is_static(control) or is_scale_locked(control):
+		return null
+	var spring := UiSpring.of_dh(control, HOVER_CHANNEL, UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y)
+	spring.set_target(Vector2.ONE * (grown if on else 1.0))
+	if on and tilt != 0.0 and UiSpring.try_kick(control):
+		var turn := UiSpring.of_dh(control, TILT_CHANNEL, UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y,
+				UiSpring.Kind.ROTATION)
+		turn.kick(Vector2(tilt, 0.0))
+	return spring
+
+
+## Addition (phase C1, GDD §16.12 "Settings and Help are static", review change 4): marks [param root] static: nothing
+## inside it springs or bounces ([method press_kick], [method hover_grow] and PixelButton's press look up the tree for
+## the mark); hovered rows, toggles and steppers keep DD's static highlight. [param on] false lifts it.
+static func make_static(root: Node, on: bool = true) -> void:
+	if root == null:
+		return
+	if on:
+		root.set_meta(_STATIC_META, true)
+	elif root.has_meta(_STATIC_META):
+		root.remove_meta(_STATIC_META)
+
+
+## Addition (phase C1): whether [param node] lies in a static screen ([method make_static]: it or an ancestor is marked).
+static func is_static(node: Node) -> bool:
+	var at := node
+	while at != null:
+		if at.has_meta(_STATIC_META):
+			return true
+		at = at.get_parent()
+	return false
+
+
+## Addition (phase C1, GDD §16.2 S19, review change 3): a popup or modal panel rises into place from [param from] below
+## (159 px) over [param seconds] (0.45 s) with an overshooting ease (BACK out), fading in with [param fade]; it never
+## scales (the panel's scale is locked). The panel itself never moves (a visual offset). Returns the tween.
+static func panel_rise(panel: Control, from: float = POPUP_RISE, seconds: float = POPUP_SECONDS,
+		fade: bool = false) -> Tween:
+	lock_scale(panel)
+	return slide_in(panel, Vector2(0.0, from), seconds, 0.0, fade, Tween.TRANS_BACK, Tween.EASE_OUT)
+
+
+## Addition (phase C1, GDD §16.2 S19): a popup or modal panel the owner has just hidden sinks [param by] px (193) over
+## [param seconds] (0.45 s, BACK in) as a fading picture ([method vanish]: closing never blocks input); it never scales.
+## [param picture] is the one taken with [method ghost_of] before hiding it. Returns the tween.
+static func panel_sink(panel: Control, by: float = POPUP_SINK, seconds: float = POPUP_SECONDS,
+		picture: TextureRect = null) -> Tween:
+	lock_scale(panel)
+	return vanish(panel, Vector2(0.0, by), seconds, false, false, picture)
+
+
+## Addition (phase C1, GDD §16.2 S20): a detail panel's new content (boss or character details after a selection
+## change) rises [param rise] px (6) and fades in over [param seconds] (0.10 s); the panel around it stays still and
+## nothing scales. Returns the tween.
+static func content_refresh(content: Control, rise: float = DETAIL_RISE, seconds: float = DETAIL_SECONDS) -> Tween:
+	lock_scale(content)
+	return slide_in(content, Vector2(0.0, rise), seconds, 0.0, true, Tween.TRANS_QUAD, Tween.EASE_OUT)
+
+
+## Addition (phase C1, GDD §16.2 S22): a Run Summary block arrives after [param delay] s (0.12 s apart): it rises
+## [param rise] px (16) on DH's 150 / 10 spring while it fades in over [constant BLOCK_FADE] s; it never scales. The
+## block itself never moves. Returns the offset spring.
+static func block_in(block: Control, delay: float = 0.0, rise: float = BLOCK_RISE) -> UiSpring:
+	lock_scale(block)
+	_kill_fade(block)
+	var spring := UiSpring.of_dh(block, BLOCK_CHANNEL, UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y,
+			UiSpring.Kind.OFFSET)
+	if motion_off():
+		block.modulate.a = 1.0
+		spring.settle()
+		return spring
+	block.modulate.a = 0.0
+	var tween := block.create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	tween.tween_callback(func() -> void: spring.displace(Vector2(0.0, rise)))
+	tween.tween_property(block, ^"modulate:a", 1.0, BLOCK_FADE).set_trans(Tween.TRANS_LINEAR) \
+			.set_ease(Tween.EASE_IN_OUT)
+	block.set_meta(_FADE_META, tween)
+	return spring
+
+
 ## Addition: whether [param control]'s content is pressed down now ([method press]).
 static func is_pressed_down(control: Control) -> bool:
 	return control != null and control.has_meta(_PRESS_META)
@@ -870,13 +1071,51 @@ static func _drop_ghost(control: CanvasItem) -> void:
 		control.remove_meta(_GHOST_META)
 
 
-# Sets [param item]'s canvas transform to its own plus [param offset] (whole pixels), as Control and Node2D would.
-static func _apply_transform(item: CanvasItem, offset: Vector2) -> void:
+# Sets [param item]'s canvas transform to its own plus [param entry]'s visual offset (whole pixels), and (phase C1) its
+# channels' scale and rotation about the pivot (a Control's centre, a Node2D's origin), unrounded, as Control and Node2D
+# would.
+static func _apply_transform(item: CanvasItem, entry: Dictionary) -> void:
 	if not is_instance_valid(item) or not item.is_inside_tree():
 		return
 	var xform := item.get_transform()
-	xform.origin = (xform.origin + offset).round()
+	var factor := Vector2.ONE
+	for channel_scale: Vector2 in (entry.get("scales", {}) as Dictionary).values():
+		factor *= channel_scale
+	var degrees := 0.0
+	for channel_turn: float in (entry.get("rotations", {}) as Dictionary).values():
+		degrees += channel_turn
+	if factor != Vector2.ONE or degrees != 0.0:
+		var pivot := (item as Control).size / 2.0 if item is Control else Vector2.ZERO
+		var local := Transform2D(deg_to_rad(degrees), factor, 0.0, pivot) * Transform2D(0.0, -pivot)
+		xform = xform * local
+	var offset: Vector2 = entry.get("offset", Vector2.ZERO)
+	xform.origin = (xform.origin + offset).round() if factor == Vector2.ONE and degrees == 0.0 \
+			else xform.origin + offset
 	RenderingServer.canvas_item_set_transform(item.get_canvas_item(), xform)
+
+
+# [param item]'s visual entry (a copy to fill and [method _store]): offset, scales and rotations by channel.
+static func _entry_of(item: CanvasItem) -> Dictionary:
+	var kept: Dictionary = _offsets.get(item.get_instance_id(), {})
+	if not kept.is_empty():
+		return kept
+	return {"ref": weakref(item), "offset": Vector2.ZERO, "scales": {}, "rotations": {}}
+
+
+# Keeps [param entry] for [param item] and applies it; an entry that draws nothing (no offset, scale or rotation) is
+# dropped and the item's own transform given back.
+static func _store(item: CanvasItem, entry: Dictionary) -> void:
+	var key := item.get_instance_id()
+	var idle: bool = (entry["offset"] as Vector2) == Vector2.ZERO and (entry["scales"] as Dictionary).is_empty() \
+			and (entry["rotations"] as Dictionary).is_empty()
+	if idle:
+		if _offsets.has(key):
+			_offsets.erase(key)
+			_apply_transform(item, entry)
+		return
+	_offsets[key] = entry
+	_hook_pre_draw()
+	_apply_transform(item, entry)
 
 
 # Connects the offsets' re-application to RenderingServer.frame_pre_draw once.
@@ -898,7 +1137,7 @@ static func _apply_offsets() -> void:
 		if item == null:
 			_offsets.erase(key)
 			continue
-		_apply_transform(item, entry["offset"])
+		_apply_transform(item, entry)
 
 
 static func _kill_fade(item: CanvasItem) -> void:

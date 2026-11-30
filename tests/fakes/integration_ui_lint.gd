@@ -6,17 +6,16 @@ extends RefCounted
 ## of a window (every control inside it, no two absolutely placed buttons or a button and a label overlapping). Never
 ## instantiated.
 
-## The four UI fonts (UI_DESIGN 9.4). A string literal of a script or a scene may be drawn by any of them, so each of
-## its characters must be in all four.
+## The UI fonts (GDD §17.6: Doto and Handjet). A string literal of a script or a scene may be drawn by either, so each of
+## its characters must be in both.
 const FONT_PATHS: Array[String] = [
-	"res://assets/fonts/pixeloid_sans.ttf", "res://assets/fonts/silkscreen_regular.ttf",
-	"res://assets/fonts/silkscreen_bold.ttf", "res://assets/fonts/jersey10_regular.ttf",
+	"res://assets/fonts/doto_variable.ttf", "res://assets/fonts/handjet_variable.ttf",
 ]
 ## The pixels a control may stand past its window's edge (sub-pixel rounding of the 2-px frame).
 const EDGE_SLACK := 0.5
 
 
-## The four UI fonts, loaded.
+## The UI fonts, loaded.
 static func fonts() -> Array[Font]:
 	var out: Array[Font] = []
 	for path: String in FONT_PATHS:

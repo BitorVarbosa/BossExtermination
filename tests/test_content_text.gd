@@ -1,6 +1,6 @@
 extends TestCase
 ## The content's texts and presentation data against UI_DESIGN, the binding UI contract (ARCHITECTURE §16, the M2
-## row): every string uses only glyphs the four UI fonts draw (9.5, checked against the font files themselves and by
+## row): every string uses only glyphs the UI fonts draw (9.5, checked against the font files themselves and by
 ## the DB validator), every description is flavour that fits the tooltip templates of 5.6 (no digits: the tooltips
 ## print every number from the effects and facets), every item has a type word (Appendix A), the condition colours
 ## and icons are those of 9.2 and 9.8, the props carry the names the UI gives them (5.6.7, 8.5) and every missile has
@@ -10,11 +10,10 @@ extends TestCase
 const DATA_ROOT := "res://data"
 ## Root of the DCSS art.
 const DCSS_ROOT := "res://assets/dcss/"
-## The four UI fonts (UI_DESIGN 9.4): content text is drawn by all of them (names in Jersey, bodies in Pixeloid,
-## captions in Silkscreen), so every character must be in each.
+## The UI fonts (GDD §17.6): content text is drawn by both (names in Doto, bodies and captions in Handjet), so every
+## character must be in each.
 const FONT_PATHS: Array[String] = [
-	"res://assets/fonts/pixeloid_sans.ttf", "res://assets/fonts/silkscreen_regular.ttf",
-	"res://assets/fonts/silkscreen_bold.ttf", "res://assets/fonts/jersey10_regular.ttf",
+	"res://assets/fonts/doto_variable.ttf", "res://assets/fonts/handjet_variable.ttf",
 ]
 ## UI_DESIGN 9.2: the colour of each condition (Burn and Poisoned are their element's).
 const CONDITION_COLORS := {

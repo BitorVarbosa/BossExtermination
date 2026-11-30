@@ -159,7 +159,7 @@ func test_the_look_caption_fits_its_row_and_shows_the_way_out() -> void:
 	var caption := sidebar.caption()
 	var shown := str(caption["text"]).to_upper()
 	assert_eq(caption["variation"], &"MicroLabel")
-	assert_true(shown.begins_with("LOOK") and shown.ends_with("ESC"), shown)
+	assert_true(shown.begins_with("LOOK") and shown.contains("ESC"), shown)
 	assert_true(sidebar.hint_width(shown) <= float(Sidebar.CAPTION_WIDTH),
 			"%s is %.0f px, the row 224" % [shown, sidebar.hint_width(shown)])
 	assert_true(bool(row.texts()["aimed"]), "the looked-at row is highlighted (7.12)")

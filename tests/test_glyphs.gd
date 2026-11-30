@@ -1,17 +1,17 @@
 extends TestCase
-## The one glyph table (GlyphRule, UI_DESIGN 9.5) against the four UI font files, and its user, the content check
+## The one glyph table (GlyphRule, UI_DESIGN 9.5) against the UI font files, and its user, the content check
 ## (DB.unsupported_glyphs, DB.check; DD's profile names shared it until BE phase A2 removed them). Wave-5 findings:
 ## the old DB table let ¤ ¦ ¬ ² ³ µ ¹ ¼ ¾ and the soft hyphen through although Jersey 10 (and for ¦ the body font of
 ## then, Pixelify Sans) cannot draw them, and a name like "Aria²" or "Ж€→ ŁΩ ✓ Wolf" was accepted and then drawn as
 ## missing-glyph boxes. Milestone 18 (DECISIONS SK4): the body font became Pixeloid Sans and the table did not change;
-## these tests prove it against the new file, and that the list below is the theme's own fonts.
+## these tests prove it against the new file, and that the list below is the theme's own fonts. Phase C1 (GDD §17.6):
+## the fonts are Doto and Handjet; Doto lacks exactly the Latin-1 code points Jersey 10 lacked, so the table holds.
 
 ## The project theme, whose fonts the list below must name.
 const THEME_PATH := "res://ui/theme/game_theme.tres"
-## The four UI fonts (UI_DESIGN 9.4): names and content texts are drawn by all of them.
+## The UI fonts (GDD §17.6: Doto for titles, Handjet for text): names and content texts are drawn by both.
 const FONT_PATHS: Array[String] = [
-	"res://assets/fonts/pixeloid_sans.ttf", "res://assets/fonts/silkscreen_regular.ttf",
-	"res://assets/fonts/silkscreen_bold.ttf", "res://assets/fonts/jersey10_regular.ttf",
+	"res://assets/fonts/doto_variable.ttf", "res://assets/fonts/handjet_variable.ttf",
 ]
 ## Every code point the table is proven against (the Basic Multilingual Plane up to the CJK blocks).
 const LAST_CHECKED := 0x2FFF
@@ -59,8 +59,8 @@ func test_the_fonts_are_the_ones_the_theme_draws_with() -> void:
 	var drawn: Array[String] = []
 	drawn.assign(used.keys())
 	drawn.sort()
-	assert_eq(drawn, listed, "the theme draws with exactly these four files")
-	assert_true(used.has("res://assets/fonts/pixeloid_sans.ttf"), "the body font is Pixeloid Sans (DECISIONS SK2)")
+	assert_eq(drawn, listed, "the theme draws with exactly these files")
+	assert_true(used.has("res://assets/fonts/handjet_variable.ttf"), "the body font is Handjet (GDD §17.6)")
 
 
 func test_every_drawable_character_is_in_all_four_fonts() -> void:
@@ -80,7 +80,7 @@ func test_every_latin1_character_the_fonts_share_is_drawable() -> void:
 			continue
 		assert_eq(GlyphRule.is_drawable(code), _drawn_by_all(code), "U+%04X: the table says what the fonts draw" % code)
 	for code: int in GlyphRule.EXTRA_GLYPHS + GlyphRule.EXTRA_LETTERS:
-		assert_true(_drawn_by_all(code), "U+%04X is in all four fonts" % code)
+		assert_true(_drawn_by_all(code), "U+%04X is in every UI font" % code)
 	for code: int in [0x2190, 0x2192, 0x2212, 0x2605, 0x2713, 0x221E, 0x03A9, 0x0416, 0x0141, 0x20AC, 0x0301]:
 		assert_false(GlyphRule.is_drawable(code), "U+%04X: arrows, symbols, Greek, Cyrillic, combining marks" % code)
 

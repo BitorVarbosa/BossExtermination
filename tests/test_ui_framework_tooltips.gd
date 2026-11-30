@@ -134,7 +134,7 @@ func test_a_600_character_description_auto_sizes() -> void:
 		body = child as RichTextLabel
 	assert_not_null(body, "the description is a TipBody")
 	var lines := body.get_line_count()
-	assert_true(lines >= 14, "600 characters wrap into many lines (%d)" % lines)
+	assert_true(lines >= 10, "600 characters wrap into many lines (%d; Handjet is narrow)" % lines)
 	assert_eq(body.size.y, float(lines * 15), "15-px lines, the height follows the text")
 	assert_true(panel.size.y >= body.size.y + 12.0, "the panel grows with its text")
 	assert_true(Rect2(Vector2.ZERO, Vector2(CANVAS)).grow(-4).encloses(panel), "inside the canvas")

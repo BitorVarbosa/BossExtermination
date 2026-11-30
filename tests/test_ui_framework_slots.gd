@@ -502,10 +502,10 @@ func test_slot_chips_use_the_micro_font() -> void:
 	for style: StringName in [&"ItemSlot", &"EquipSlot", &"HotbarSlot"]:
 		var slot := SlotView.new(style)
 		stage.add_child(slot)
-		assert_eq(slot.chip_font().resource_path.get_file(), "silkscreen_regular.ttf",
-				"%s letters and counts in Silkscreen (UI_DESIGN 3.5, 10.4)" % style)
-		assert_eq(slot.chip_font_size(), 8, "%s chip size" % style)
-		assert_eq(slot.get_theme_font(&"caption_font").resource_path.get_file(), "silkscreen_regular.ttf")
+		assert_eq((slot.chip_font() as FontVariation).base_font.resource_path.get_file(), "handjet_variable.ttf",
+				"%s letters and counts in micro Handjet (GDD §17.6)" % style)
+		assert_eq(slot.chip_font_size(), 9, "%s chip size" % style)
+		assert_eq(slot.get_theme_font(&"caption_font"), slot.chip_font(), "captions in the same micro face")
 		assert_eq(slot.mouse_default_cursor_shape, Control.CURSOR_POINTING_HAND, "clickable: the hand cursor")
 
 

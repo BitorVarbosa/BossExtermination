@@ -1,16 +1,19 @@
 extends TestCase
-## The placeholder skin and the formats (UI_DESIGN 5.5, 9-12): the generated theme defines every variation of the
-## theme contract with the 9.1 colours and the 9.4 fonts, every StyleBoxFlat is crisp (no anti-aliasing, no corner
-## radius, no shadow), the glyph atlas cells and cursor images exist and match the lookup tables, the painter's art has
-## the right dimensions, and UiFormat writes numbers the UI_DESIGN way.
+## The Kelp & Coral skin and the formats (GDD §17.6, §15.1; DD UI_DESIGN 5.5, 9-12): the generated theme defines every
+## variation of the theme contract (DD's kept ones and BE's) with the palette's colours and the Doto and Handjet type
+## tokens, every StyleBoxFlat is crisp (no anti-aliasing, no corner radius, no shadow), the glyph atlas cells and cursor
+## images exist and match the lookup tables, the painter's art has the right dimensions, and UiFormat writes numbers
+## the UI_DESIGN way. Phase C1 replaced DD's Torchlit Stone checks (and the pixel-font glyph checks: the fonts are
+## vector fonts drawn at the physical resolution now).
 
 const SkinPainter := preload("res://tools/theme/skin_painter.gd")
 const Recipes := preload("res://tools/theme/theme_recipes.gd")
 const THEME_PATH := "res://ui/theme/game_theme.tres"
-## The file of the body token (UI_DESIGN 31.4).
-const BODY_FONT_PATH := "res://assets/fonts/pixeloid_sans.ttf"
+## The files of the type tokens (GDD §17.6).
+const BODY_FONT_PATH := "res://assets/fonts/handjet_variable.ttf"
+const TITLE_FONT_PATH := "res://assets/fonts/doto_variable.ttf"
 
-## Every variation of UI_DESIGN 10 and its base type.
+## Every variation of the theme contract and its base type: DD's kept ones (UI_DESIGN 10) and BE's (phase C1).
 const CONTRACT := {
 	&"SidebarPanel": &"PanelContainer", &"WindowPanel": &"PanelContainer", &"WindowTitleBar": &"PanelContainer",
 	&"WindowTitleBarFocused": &"PanelContainer", &"WindowTabs": &"TabBar", &"WindowTabsFocused": &"TabBar",
@@ -20,11 +23,11 @@ const CONTRACT := {
 	&"DialogPanelDanger": &"PanelContainer", &"ModalScrim": &"Panel", &"ModalScrimDark": &"Panel",
 	&"CastPanel": &"PanelContainer", &"TargetCard": &"PanelContainer", &"FloorBannerPanel": &"PanelContainer",
 	&"PromptPanel": &"PanelContainer", &"QuantityPanel": &"PanelContainer", &"MinimapFrame": &"PanelContainer",
-	&"StashModeStrip": &"PanelContainer", &"LogPanel": &"RichTextLabel", &"MainMenuButton": &"Button",
+	&"LogPanel": &"RichTextLabel", &"MainMenuButton": &"Button",
 	&"ActionButton": &"Button", &"PrimaryButton": &"Button", &"DangerButton": &"Button", &"HoldButton": &"Button",
 	&"CommandButton": &"Button", &"StepperButton": &"Button", &"IconButtonSmall": &"Button", &"FeatureChip": &"Button",
 	&"ListRow": &"Button", &"ListRowCompact": &"Button", &"ListRowCapture": &"Button", &"InViewRow": &"Button",
-	&"InViewRowAimed": &"Button", &"ProfileCard": &"Button", &"BodyThumb": &"Button", &"MenuRow": &"Button",
+	&"InViewRowAimed": &"Button", &"BodyThumb": &"Button", &"MenuRow": &"Button",
 	&"ItemSlot": &"Button", &"EquipSlot": &"Button", &"HotbarSlot": &"Button", &"HotbarSlotEmpty": &"HotbarSlot",
 	&"HotbarSlotActive": &"HotbarSlot", &"HotbarSlotValid": &"HotbarSlot", &"HotbarSlotInvalid": &"HotbarSlot",
 	&"HotbarWaitButton": &"Button", &"CooldownSweep": &"TextureProgressBar", &"HpBar": &"ProgressBar",
@@ -34,9 +37,8 @@ const CONTRACT := {
 	&"SuccessLabel": &"Label", &"WarningLabel": &"Label", &"DangerLabel": &"Label", &"GoldLabel": &"Label",
 	&"XpLabel": &"Label", &"MicroLabel": &"Label", &"MicroBoldLabel": &"Label", &"MicroBold2xLabel": &"Label",
 	&"HeadingLabel": &"Label", &"TitleLabel": &"Label", &"DisplayLabel": &"Label", &"KeyCap": &"Label",
-	&"KeyCapAccent": &"Label", &"KeyCapDim": &"Label", &"BadgeDaily": &"Label", &"BadgeOnline": &"Label",
-	&"BadgeOffline": &"Label", &"BadgeRandom": &"Label", &"BadgeIronman": &"Label", &"BadgeDone": &"Label",
-	&"BadgeNew": &"Label", &"BadgePractice": &"Label", &"BadgeSummoned": &"Label", &"CountBadge": &"Label",
+	&"KeyCapAccent": &"Label", &"KeyCapDim": &"Label", &"BadgeRandom": &"Label", &"BadgeNew": &"Label",
+	&"BadgeSummoned": &"Label", &"CountBadge": &"Label",
 	&"ConditionChip": &"Label", &"ThreatChip": &"Label", &"ThreatChipMuted": &"Label", &"LethalChip": &"Label",
 	&"LethalChipCrit": &"Label", &"HintChip": &"PanelContainer", &"EdgeArrow": &"TextureRect",
 	&"TipPanel": &"PanelContainer", &"TipComparePanel": &"PanelContainer", &"TipTitle": &"Label",
@@ -46,7 +48,42 @@ const CONTRACT := {
 	&"ToastWarning": &"ToastPanel", &"ToastDanger": &"ToastPanel", &"ToastTip": &"ToastPanel",
 	&"PixelLineEdit": &"LineEdit", &"PixelLineEditError": &"LineEdit", &"QuantityField": &"LineEdit",
 	&"PixelCheckBox": &"CheckBox", &"PixelOptionButton": &"OptionButton", &"SettingsTabs": &"TabBar",
+	# Phase C1 (GDD §17.6, §15): BE's parts.
+	&"StageBackdrop": &"PanelContainer", &"StageVignette": &"Panel", &"BossCard": &"Button",
+	&"BossCardMorvath": &"BossCard", &"BossCardGlacius": &"BossCard", &"BossCardPyraxis": &"BossCard",
+	&"BossCardGleaming": &"BossCard", &"BossCardRandom": &"BossCard", &"RosterTile": &"Button",
+	&"RosterTileLocked": &"RosterTile", &"RosterTileEmpty": &"RosterTile", &"CharacterCard": &"RosterTile",
+	&"SecondaryButton": &"ActionButton", &"KeyCapOnAccent": &"Label", &"EnergyBar": &"ProgressBar",
+	&"ManaBar": &"MpBar", &"CorruptionBar": &"ProgressBar", &"CorruptionBarMorvath": &"ProgressBar",
+	&"CorruptionBarGlacius": &"ProgressBar", &"CorruptionBarPyraxis": &"ProgressBar",
+	&"CorruptionBarGleaming": &"ProgressBar", &"Chip": &"Label", &"ChipDim": &"Label", &"ChipAccent": &"Label",
+	&"ChipDanger": &"Label", &"ChipWarn": &"Label", &"ChipPassive": &"Label", &"ChipGood": &"Label",
+	&"ChipCold": &"Label", &"ChipGold": &"Label", &"ChipHunt": &"Label", &"GateChip": &"ChipHunt",
+	&"HuntChip": &"ChipHunt", &"IntelBadge": &"ChipHunt", &"DispositionChip": &"ChipHunt",
+	&"DispositionChipHostile": &"ChipDanger", &"DispositionChipPassive": &"ChipPassive",
+	&"DispositionChipFlee": &"ChipGood", &"LevelChip": &"ChipAccent", &"LockedChip": &"ChipDim",
+	&"TurnChip": &"Chip", &"HuntLabel": &"Label", &"HuntHeadingLabel": &"Label", &"HuntMicroLabel": &"Label",
+	&"QuestGlyph": &"Label", &"QuestGlyphDim": &"Label", &"TileNameLabel": &"Label", &"CooldownLabel": &"Label",
+	&"EnergyLabel": &"Label", &"ManaLabel": &"Label", &"HpLabel": &"Label", &"DispositionHostileLabel": &"Label",
+	&"DispositionPassiveLabel": &"Label", &"DispositionFleeLabel": &"Label", &"TrackerRow": &"PanelContainer",
+	&"TrackerRowHunt": &"PanelContainer", &"IntelPip": &"Control", &"TradeRow": &"Button",
+	&"QuestRow": &"ListRowCompact", &"HuntBlock": &"CardPanel", &"DetailPanel": &"CardPanel",
+	&"ModalPanel": &"DialogPanel", &"BannerPanel": &"FloorBannerPanel", &"ToastHunt": &"ToastPanel",
+	&"TipSection": &"SectionHeader",
 }
+## The variations of DD's dropped screens (party, guild, market, colosseum, stealth, the graveyard, the daily and
+## online badges...; GDD §17.6, §18.4) that phase C1 removed.
+const DROPPED: Array[StringName] = [
+	&"AllyBadge", &"AllyFrame", &"AllyLabel", &"ApplicantCard", &"BadgeAbyss", &"BadgeBout", &"BadgeChampion",
+	&"BadgeDaily", &"BadgeDone", &"BadgeEpic", &"BadgeIronman", &"BadgeNovice", &"BadgeOffline", &"BadgeOnline",
+	&"BadgePractice", &"BadgeQuiet", &"BadgeSold", &"BadgeSpouse", &"BadgeVeteran", &"BadgeWeekend", &"BoutStrip",
+	&"GoldHeadingLabel", &"GoodsTile", &"GoodsTileDashed", &"InfoLabel", &"LadderCell", &"LadderCellYou",
+	&"MainMenuButtonAlly", &"MarketRow", &"OrderChip", &"OrderChipAttack", &"OrderChipFollow", &"OrderChipHold",
+	&"OrderChipRegroup", &"OrderChipScout", &"OrderWhoCell", &"PartyCard", &"PartyFrame", &"PartyStripChip",
+	&"PayrollBox", &"PayrollBoxShort", &"ProfileCard", &"RosterTileDashed", &"SneakChip", &"SpouseMicroLabel",
+	&"StashModeStrip", &"StripeBox", &"StripeBoxDanger", &"SuspiciousLabel", &"ThreatChipSuspicious",
+	&"TombstonePanel", &"MutedOutlinedLabel",
+]
 
 var _theme: Theme
 
@@ -64,35 +101,77 @@ func test_the_theme_has_every_variation_of_the_contract() -> void:
 		assert_true(_theme.get_type_list().has(base), "the base type %s is styled" % base)
 
 
+func test_the_dropped_screens_variations_are_gone() -> void:
+	assert_true(DROPPED.size() >= 47, "about 47 dropped-feature variations (GDD §17.6)")
+	for variation: StringName in DROPPED:
+		assert_false(_theme.get_type_list().has(variation), "%s is gone" % variation)
+		assert_eq(_theme.get_type_variation_base(variation), &"", "%s is no variation any more" % variation)
+
+
 func test_the_default_font_is_the_body_token() -> void:
-	# UI_DESIGN 9.4 and 31.4 (DECISIONS SK2): Pixeloid Sans at 9 through a FontVariation with 2 px above and below.
+	# GDD §17.6: Handjet for the body, through a FontVariation whose 1 + 1 px of spacing keep DD's 15-px line.
 	var body := _theme.default_font as FontVariation
 	assert_not_null(body, "the default font is a FontVariation")
 	if body != null:
 		assert_eq(body.base_font.resource_path, BODY_FONT_PATH)
-		assert_eq(body.spacing_top, 2)
-		assert_eq(body.spacing_bottom, 2)
-	assert_eq(_theme.default_font_size, 9)
+		assert_eq(body.spacing_top, 1)
+		assert_eq(body.spacing_bottom, 1)
+	assert_eq(_theme.default_font_size, 11, "GDD §17.6's 10.5 on whole pixels")
 	assert_eq(_theme.get_constant(&"line_spacing", &"Label"), 0, "15-px lines, not Godot's 3-px spacing")
 	assert_eq(_theme.get_color(&"font_color", &"Label"), UiPalette.TEXT)
 
 
-func test_fonts_follow_the_9_4_tokens() -> void:
+func test_fonts_follow_the_17_6_tokens() -> void:
+	# [file, size, weight]: Doto 900 for titles, headings, tile names and cooldown digits; Handjet for the body and,
+	# at weight 600, micro text.
 	var expected := {
-		&"MicroLabel": ["silkscreen_regular.ttf", 8], &"MicroBoldLabel": ["silkscreen_bold.ttf", 8],
-		&"MicroBold2xLabel": ["silkscreen_bold.ttf", 16], &"HeadingLabel": ["jersey10_regular.ttf", 19],
-		&"TitleLabel": ["jersey10_regular.ttf", 37], &"DisplayLabel": ["jersey10_regular.ttf", 56],
-		&"BodyLabel": ["pixeloid_sans.ttf", 9],
+		&"BodyLabel": [BODY_FONT_PATH, 11, 400], &"MicroLabel": [BODY_FONT_PATH, 9, 600],
+		&"MicroBoldLabel": [BODY_FONT_PATH, 9, 700], &"MicroBold2xLabel": [TITLE_FONT_PATH, 18, 900],
+		&"HeadingLabel": [TITLE_FONT_PATH, 13, 900], &"TitleLabel": [TITLE_FONT_PATH, 30, 900],
+		&"DisplayLabel": [TITLE_FONT_PATH, 40, 900], &"TileNameLabel": [TITLE_FONT_PATH, 11, 900],
+		&"CooldownLabel": [TITLE_FONT_PATH, 16, 900],
 	}
+	var wght := TextServerManager.get_primary_interface().name_to_tag("wght")
 	for variation: StringName in expected:
 		var spec: Array = expected[variation]
-		assert_eq(_file_of(_theme.get_font(&"font", variation)).get_file(), spec[0], "%s font" % variation)
+		var font := _theme.get_font(&"font", variation) as FontVariation
+		assert_not_null(font, "%s draws with a FontVariation" % variation)
+		if font == null:
+			continue
+		assert_eq(font.base_font.resource_path, spec[0], "%s font" % variation)
 		assert_eq(_theme.get_font_size(&"font_size", variation), spec[1], "%s size" % variation)
+		assert_eq(int(font.variation_opentype.get(wght, 0)), spec[2], "%s weight" % variation)
 	assert_eq(_theme.get_font(&"font", &"BodyLabel"), _theme.default_font, "every body item shares one variation")
-	assert_eq(_theme.get_constant(&"outline_size", &"HpBar"), 3, "Pixeloid 9 outlines need 3 for 1 px")
-	assert_eq(_theme.get_constant(&"outline_size", &"XpBar"), 2, "Silkscreen 8 outlines need 2")
-	assert_eq(_theme.get_constant(&"cooldown_outline_size", &"HotbarSlot"), 3,
-			"Jersey 19 needs 3 to outline the inside of its counters too (the font spike)")
+	assert_eq(_theme.get_font(&"cooldown_font", &"HotbarSlot"), _theme.get_font(&"font", &"CooldownLabel"),
+			"the hotbar's cooldown digits are Doto 900 at 16")
+	assert_eq(_theme.get_font_size(&"cooldown_font_size", &"HotbarSlot"), 16)
+	assert_eq(_theme.get_color(&"cooldown_color", &"HotbarSlot"), UiPalette.ACCENT, "in the coral")
+	for token: StringName in Recipes.OUTLINE_1PX:
+		assert_eq(Recipes.OUTLINE_1PX[token], 2, "%s: a vector font's 1-px outline is 2" % token)
+	assert_eq(_theme.get_constant(&"outline_size", &"HpBar"), 2)
+	assert_eq(_theme.get_constant(&"cooldown_outline_size", &"HotbarSlot"), 2)
+
+
+func test_the_line_boxes_keep_dds_layout() -> void:
+	# Every token keeps DD's line box through its spacing, so every 15-px row, 21-px button, 13-px chip and bar keeps
+	# its text where it was: body 11 + 4, micro 9 + 2, heading 16 + 6, title 30 + 10.
+	var boxes := {&"BodyLabel": Vector2(11, 4), &"MicroLabel": Vector2(9, 2), &"MicroBoldLabel": Vector2(9, 2),
+			&"MicroBold2xLabel": Vector2(17, 4), &"HeadingLabel": Vector2(16, 6), &"TitleLabel": Vector2(30, 10)}
+	for variation: StringName in boxes:
+		var font := _theme.get_font(&"font", variation)
+		var font_size := _theme.get_font_size(&"font_size", variation)
+		var box: Vector2 = boxes[variation]
+		assert_eq(font.get_ascent(font_size), box.x, "%s ascent" % variation)
+		assert_eq(font.get_descent(font_size), box.y, "%s descent" % variation)
+	var label := Label.new()
+	label.theme = _theme
+	label.theme_type_variation = &"BodyLabel"
+	label.text = "Gold 385 · Turn 212"
+	tree.root.add_child(label)
+	assert_eq(label.get_minimum_size().y, 15.0, "a BodyLabel line is 15 px tall")
+	label.text = "Gold 385\nTurn 212"
+	assert_eq(label.get_minimum_size().y, 30.0, "two lines, no extra line spacing")
+	label.queue_free()
 
 
 func test_every_flat_stylebox_is_crisp() -> void:
@@ -115,62 +194,118 @@ func test_every_flat_stylebox_is_crisp() -> void:
 				for corner in 4:
 					assert_eq(flat.get_corner_radius(corner as Corner), 0, "%s/%s corner" % [type, item])
 	assert_true(count > 60, "the recipes' flat boxes remain where the skin draws nothing (%d)" % count)
-	assert_true(textured > 250, "the Torchlit Stone skin is textures by name (%d)" % textured)
+	assert_true(textured > 250, "the Kelp & Coral skin is textures by name (%d)" % textured)
 
 
-func test_sample_recipes_match_ui_design_10() -> void:
-	# The Torchlit Stone skin (DECISIONS SK6, SK7; UI_DESIGN 31.3): the window frame is a tiled 9-slice texture whose
-	# content margin clears the 5-px carved frame; WindowBody gives the 3 px back, so the content keeps its rect.
+func test_sample_recipes_match_the_kelp_and_coral_parts() -> void:
+	# The window frame is a 9-slice of the speckled panel (12-px margins: the rounded hairline, the bevel and the inner
+	# glow), tiled; its content margin keeps DD's 5 px, and WindowBody's 5 more, so the content keeps its rect.
 	var window := _theme.get_stylebox(&"panel", &"WindowPanel") as StyleBoxTexture
 	assert_not_null(window, "the window frame is painted")
 	assert_eq(window.texture.resource_path, "res://ui/skin/styles/WindowPanel/panel.png")
-	assert_eq(window.texture_margin_left, 8.0, "9-slice 8/8/8/8")
-	assert_eq(window.axis_stretch_horizontal, StyleBoxTexture.AXIS_STRETCH_MODE_TILE, "the grain tiles")
-	assert_eq(window.get_margin(SIDE_LEFT), 5.0, "SK7: WindowPanel's content margin 2 became 5")
+	assert_eq(window.texture_margin_left, 12.0, "9-slice 12/12/12/12")
+	assert_eq(window.axis_stretch_horizontal, StyleBoxTexture.AXIS_STRETCH_MODE_TILE, "the speckles tile")
+	assert_eq(window.get_margin(SIDE_LEFT), 5.0)
 	assert_eq(window.get_margin(SIDE_BOTTOM), 5.0)
 	assert_eq(_theme.get_constant(&"margin_left", &"WindowBody"), 5, "the window content keeps its place")
 	var action := _theme.get_stylebox(&"normal", &"ActionButton")
 	assert_eq(action.get_minimum_size(), Vector2(16, 6), "content 8/3/8/3: 21-px buttons with a 15-px line")
 	var dialog := _theme.get_stylebox(&"panel", &"DialogPanel")
 	assert_true(dialog is StyleBoxTexture, "the dialog frame is painted")
-	assert_eq(dialog.get_margin(SIDE_LEFT), 12.0, "the dialogs' 12/10 already clear the frame (SK7)")
+	assert_eq(dialog.get_margin(SIDE_LEFT), 12.0)
 	assert_eq(dialog.get_margin(SIDE_TOP), 10.0)
 	var danger := _theme.get_stylebox(&"panel", &"DialogPanelDanger") as StyleBoxTexture
 	assert_eq(danger.texture.resource_path, "res://ui/skin/styles/DialogPanelDanger/panel.png")
 	var bar := _theme.get_stylebox(&"background", &"HpBar") as StyleBoxTexture
 	assert_eq(Vector4(bar.expand_margin_left, bar.expand_margin_top, bar.expand_margin_right, bar.expand_margin_bottom),
-			Vector4(3, 1, 3, 1), "the brass end caps stand outside the bar's rect")
+			Vector4.ZERO, "no end caps: the trough is the bar's rect")
 	assert_eq(bar.get_margin(SIDE_LEFT), 1.0, "the fill keeps its 1-px inset")
 	var fill := _theme.get_stylebox(&"fill", &"HpBar") as StyleBoxTexture
-	assert_eq(fill.axis_stretch_horizontal, StyleBoxTexture.AXIS_STRETCH_MODE_TILE, "a tick every 22 px")
+	assert_eq(fill.texture_margin_top, 1.0, "its light top line and dark bottom line stay 1 px")
 	var scrim := _theme.get_stylebox(&"panel", &"ModalScrimDark") as StyleBoxFlat
-	assert_eq(scrim.bg_color, UiPalette.SCRIM_DARK, "void at 85 %")
+	assert_eq(scrim.bg_color, UiPalette.SCRIM_DARK, "the stage at 85 %")
 	var key_cap := _theme.get_stylebox(&"normal", &"KeyCap")
 	assert_eq(key_cap.get_minimum_size(), Vector2(6, 2), "content 3/0/3/2: 13-px chips with an 11-px line")
 	assert_eq(_theme.get_color(&"stripe", &"ToastWarning"), UiPalette.WARNING)
 	assert_eq(_theme.get_constant(&"separation", &"TipSeparator"), 7)
-	assert_true(_theme.get_stylebox(&"panel", &"TargetCard") is StyleBoxTexture, "the two-colour frame is painted")
+	assert_true(_theme.get_stylebox(&"panel", &"TargetCard") is StyleBoxTexture, "the danger-topped frame is painted")
+	var selected := _theme.get_stylebox(&"pressed", &"BossCardGlacius") as StyleBoxTexture
+	assert_eq(selected.expand_margin_left, 13.0, "a selected card's outer ring and glow stand outside its rect")
+	assert_eq(selected.texture_margin_left, 25.0)
+	var card := Button.new()
+	card.theme = _theme
+	card.theme_type_variation = &"BossCardGlacius"
+	tree.root.add_child(card)
+	assert_eq(card.get_theme_stylebox(&"normal"), _theme.get_stylebox(&"normal", &"BossCard"),
+			"a boss's card takes the base card's other states through the variation chain")
+	assert_eq(card.get_theme_stylebox(&"pressed"), selected, "and its own selection")
+	card.queue_free()
+	assert_eq(_theme.get_color(&"font_color", &"PrimaryButton"), UiPalette.ON_ACCENT, "on_accent text on the coral")
+	assert_eq(_theme.get_constant(&"key_cap_on_accent", &"PrimaryButton"), 1)
+	assert_eq(_theme.get_color(&"font_color", &"SectionHeader"), UiPalette.ACCENT, "section heads are coral")
+	assert_eq(_theme.get_color(&"font_selected_color", &"WindowTabs"), UiPalette.ACCENT_2, "the active tab is mint")
+	assert_eq(_theme.get_color(&"font_color", &"TitleLabel"), UiPalette.ACCENT_2, "display titles are mint")
+	assert_eq(_theme.get_color(&"font_color", &"ChipHunt"), Color.WHITE, "hunt parts are white, tinted by the code")
+	assert_eq(_theme.get_constant(&"ticks", &"CorruptionBarPyraxis"), 6, "six stage ticks")
+	assert_eq(_theme.get_color(&"hunt", &"CorruptionBarPyraxis"), UiPalette.BOSS_PYRAXIS)
 
 
 func test_the_palette_tokens() -> void:
-	assert_eq(UiPalette.color(&"accent"), Color("#F2C14E"))
+	# GDD §17.6's tokens, by their GDD names.
+	var tokens := {&"stage": "#040c08", &"panel": "#08160f", &"inset": "#040d08", &"track": "#020a05",
+			&"line": "#1f5236", &"line_2": "#12321f", &"bevel_lo": "#020604", &"text": "#d3eadb",
+			&"text_dim": "#6f9880", &"title": "#e6f6ea", &"accent": "#ff6e66", &"on_accent": "#1a0405",
+			&"accent_2": "#8ef0a8", &"hp": "#e0606a", &"mana": "#4a86e8", &"xp": "#8fa6ff", &"warn": "#f0c46a",
+			&"danger": "#e25544", &"hostile": "#e25544", &"boss_morvath": "#3ba7b5", &"boss_glacius": "#8fe6ff",
+			&"boss_pyraxis": "#ff7a1f", &"boss_gleaming": "#f7d25c", &"boss_gleaming_accent": "#9a6bff",
+			&"disp_hostile": "#e25544", &"disp_passive": "#e8dc3c", &"disp_flee": "#7bd66a",
+			&"energy_back": "#3a2a0e", &"chilled": "#8fd3ff", &"nourished": "#8bd66a", &"illuminated": "#f7d25c"}
+	for token: StringName in tokens:
+		assert_eq(UiPalette.hex(UiPalette.color(token, Color.MAGENTA)), tokens[token], "%s (GDD §17.6)" % token)
+	assert_eq(UiPalette.BEVEL_HI, Color8(130, 240, 160, 41), "bevel_hi: mint at 16 %")
+	assert_eq(UiPalette.GLOW, Color8(130, 240, 160, 18), "glow: mint at 7 %")
+	assert_eq(UiPalette.VOID, UiPalette.STAGE, "the clear colour is the stage (GDD §15.1)")
+	assert_eq(UiPalette.BORDER, UiPalette.LINE, "DD's frame token is the hairline")
+	assert_eq(UiPalette.WARNING, UiPalette.WARN)
 	assert_eq(UiPalette.color(&"no_such_token", UiPalette.VOID), UiPalette.VOID)
 	assert_eq(UiPalette.ACCENT_BG.a8, 46, "the accent at 18 %")
 	assert_eq(UiPalette.rarity(2), Color(0.30, 0.55, 0.95))
 	assert_eq(UiPalette.rarity(99), UiPalette.rarity(0), "an unknown rarity reads as Common")
 	assert_eq(UiPalette.tone(&"loot"), UiPalette.GOLD)
 	assert_eq(UiPalette.tone(&"progress"), UiPalette.XP)
+	assert_eq(UiPalette.tone(&"quest"), UiPalette.ACCENT, "quest lines in the accent (GDD §15.2 H16)")
 	assert_eq(UiPalette.element(&"element.fire"), Color(1.0, 0.5, 0.1))
-	assert_eq(UiPalette.hex(UiPalette.TEXT), "#ede4d0", "parchment (UI_DESIGN 31.2)")
-	var stone := {&"panel": "#1b181f", &"panel_raised": "#1d1a22", &"panel_hover": "#37313f", &"inset": "#0f0d12",
-			&"border": "#3a3443", &"border_hi": "#5b5363", &"border_lo": "#07060a", &"stone_lo": "#24202a",
-			&"brass": "#b88a3e", &"brass_hi": "#f0cf7c", &"brass_lo": "#6a4719", &"title_text": "#e9c97e",
-			&"text_muted": "#a89f92", &"text_dim": "#6e665f", &"glow": "#ff9a3c", &"void": "#0c0b10",
-			&"accent": "#f2c14e"}
-	for token: StringName in stone:
-		assert_eq(UiPalette.hex(UiPalette.color(token, Color.MAGENTA)), stone[token], "%s (UI_DESIGN 31.2)" % token)
-	assert_eq(UiPalette.MM_ITEM, Color("#E9E5D9"), "the map colours do not change (SK5)")
+	assert_eq(UiPalette.MM_ITEM, Color("#E9E5D9"), "the map colours do not change")
 	assert_eq(UiPalette.delta(-2), UiPalette.DANGER)
+	assert_eq(UiPalette.boss(&"glacius"), UiPalette.BOSS_GLACIUS)
+
+
+func test_the_hunt_colour_follows_the_hunted_boss() -> void:
+	var before := UiPalette.hunt()
+	UiPalette.set_hunt(UiPalette.BOSS_PYRAXIS)
+	assert_eq(UiPalette.hunt(), UiPalette.BOSS_PYRAXIS)
+	assert_eq(UiPalette.color(&"hunt"), UiPalette.BOSS_PYRAXIS, "the token by name")
+	assert_eq(UiPalette.tone(UiPalette.TONE_HUNT), UiPalette.BOSS_PYRAXIS, "the hunt's log tone")
+	UiPalette.set_hunt(before)
+
+
+func test_the_coral_reads_apart_from_danger() -> void:
+	# GDD §17.6's colour guard: the coral accent sits near the danger and hostile red; M3a checks that the two read
+	# apart (CIELAB distance), and danger always comes with a word, stripe or shape besides.
+	var normal := _delta_e(UiPalette.ACCENT, UiPalette.DANGER, &"normal")
+	assert_true(normal >= 10.0, "coral vs danger: CIELAB distance %.1f, at least 10" % normal)
+	assert_ne(UiPalette.ACCENT, UiPalette.DANGER)
+	assert_ne(UiPalette.ACCENT, UiPalette.HOSTILE, "the coral never marks a threat")
+
+
+func test_the_clear_colour_is_the_stage_and_fonts_oversample() -> void:
+	var clear: Color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")
+	assert_true(clear.is_equal_approx(UiPalette.STAGE), "GDD §15.1: the clear colour is stage (%s)" % clear)
+	assert_true(bool(ProjectSettings.get_setting("gui/fonts/dynamic_fonts/use_oversampling")),
+			"GDD §17.6: the vector fonts render at the physical resolution")
+	var overlay_script := load("res://scripts/ui/framework/overlay.gd") as GDScript
+	var warmed: int = overlay_script.call(&"warm_theme_fonts")
+	assert_true(warmed >= 9, "every type token's font is warmed at boot (%d font and size pairs)" % warmed)
 
 
 func test_the_glyph_atlas_matches_its_table() -> void:
@@ -274,121 +409,13 @@ func test_ui_format_texts() -> void:
 	assert_eq(UiFormat.action_text(&"no_such_action"), "")
 	var font := _theme.default_font
 	var font_size := _theme.default_font_size
-	var cut := UiFormat.ellipsize("WWWWWWWWWWWWWWWWWWWW", font, font_size, 132)
+	var cut := UiFormat.ellipsize("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", font, font_size, 132)
 	assert_true(cut.ends_with("…") and font.get_string_size(cut, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= 132.0)
 
 
-# --- Milestone 18, step 1: the body font (DECISIONS SK2, UI_DESIGN 9.4, 31.4) -----------------------------------------
-
-
-func test_the_body_line_keeps_its_15_pixels() -> void:
-	# The FontVariation's 2 + 2 px of spacing give Pixeloid Sans 9 (ascent 9, descent 2) the line box Pixelify Sans 11
-	# had, so every 15-px row, 21-px button and bar keeps its text where it was (9.4's vertical centring).
-	var body := _theme.default_font
-	var font_size := _theme.default_font_size
-	assert_eq(body.get_ascent(font_size), 11.0, "ascent")
-	assert_eq(body.get_descent(font_size), 4.0, "descent")
-	assert_eq(body.get_height(font_size), 15.0, "line box")
-	var label := Label.new()
-	label.theme = _theme
-	label.theme_type_variation = &"BodyLabel"
-	label.text = "Gold 385 · Turn 212"
-	tree.root.add_child(label)
-	assert_eq(label.get_minimum_size().y, 15.0, "a BodyLabel line is 15 px tall")
-	label.text = "Gold 385\nTurn 212"
-	assert_eq(label.get_minimum_size().y, 30.0, "two lines, no extra line spacing")
-	label.queue_free()
-	var file := (body as FontVariation).base_font as FontFile
-	for capital: String in ["H", "E", "B", "S", "0", "5", "8", "M", "W"]:
-		assert_eq(_rows(file, font_size, capital, 11), Vector2i(4, 10),
-				"%s: the 7-px capitals on rows 4 to 10" % capital)
-	for small: String in ["x", "o", "a", "e", "s"]:
-		assert_eq(_rows(file, font_size, small, 11), Vector2i(6, 10), "%s: the 5-px x-height on rows 6 to 10" % small)
-	for descender: String in ["g", "p", "y"]:
-		assert_eq(_rows(file, font_size, descender, 11).y, 12, "%s: descenders end inside the line" % descender)
-
-
-func test_the_body_outline_is_exactly_one_pixel() -> void:
-	# The outline_size of the body text (bars, popups) draws the whole 1-px ring around every glyph of printable
-	# ASCII and the 9.5 punctuation, corners included, and nothing farther (measured 2026-11-05: 2 leaves the
-	# diagonal corners open, 4 draws the same pixels as 3).
-	var file := (_theme.default_font as FontVariation).base_font as FontFile
-	var font_size := _theme.default_font_size
-	var outline := _theme.get_constant(&"outline_size", &"HpBar")
-	assert_eq(outline, int(Recipes.OUTLINE_1PX[&"body"]), "the bars use the body token's outline")
-	assert_eq(WorldFonts.outline_size(WorldFonts.BODY), outline, "the world texts use the same value")
-	var sample := "‹›…—–‘’“”•×·»«°"
-	for code in range(33, 127):
-		sample += String.chr(code)
-	var missing := 0
-	var farther := 0
-	var drawn := 0
-	for i in sample.length():
-		var glyph := _mask(file, font_size, 0, sample.unicode_at(i))
-		var ring := _mask(file, font_size, outline, sample.unicode_at(i))
-		for spot: Vector2i in glyph:
-			for dy in [-1, 0, 1]:
-				for dx in [-1, 0, 1]:
-					var near: Vector2i = spot + Vector2i(dx, dy)
-					if not glyph.has(near) and not ring.has(near):
-						missing += 1
-		for spot: Vector2i in ring:
-			if glyph.has(spot):
-				continue
-			drawn += 1
-			var touches := false
-			for dy in [-1, 0, 1]:
-				for dx in [-1, 0, 1]:
-					touches = touches or glyph.has(spot + Vector2i(dx, dy))
-			if not touches:
-				farther += 1
-	assert_true(drawn > 3000, "the outline was drawn (%d px)" % drawn)
-	assert_eq(missing, 0, "every pixel next to a glyph (corners too) is outline")
-	assert_eq(farther, 0, "no outline pixel is farther than 1 px from its glyph")
-
-
-## The file a theme font draws with: its own path, or its base font's for a FontVariation.
-func _file_of(font: Font) -> String:
-	if font is FontVariation:
-		return _file_of((font as FontVariation).base_font)
-	return font.resource_path if font != null else ""
-
-
-## The set pixels of the glyph [param code] at [param font_size] with [param outline], from the font's glyph cache,
-## in pen coordinates (x from the pen, y from the baseline, negative above it).
-func _mask(file: FontFile, font_size: int, outline: int, code: int) -> Dictionary:
-	var key := Vector2i(font_size, outline)
-	var glyph := file.get_glyph_index(font_size, code, 0)
-	file.render_glyph(0, key, glyph)
-	var out := {}
-	var texture_index := file.get_glyph_texture_idx(0, key, glyph)
-	if texture_index < 0:
-		return out
-	var image := file.get_texture_image(0, key, texture_index)
-	if image == null or image.is_empty():
-		return out
-	var uv := file.get_glyph_uv_rect(0, key, glyph)
-	var offset := file.get_glyph_offset(0, key, glyph)
-	for py in int(uv.size.y):
-		for px in int(uv.size.x):
-			if image.get_pixel(int(uv.position.x) + px, int(uv.position.y) + py).a > 0.5:
-				out[Vector2i(int(offset.x) + px, int(offset.y) + py)] = true
-	return out
-
-
-## The first and last rows of a [param ascent]-px-high line box that the glyph of [param text] covers.
-func _rows(file: FontFile, font_size: int, text: String, ascent: int) -> Vector2i:
-	var mask := _mask(file, font_size, 0, text.unicode_at(0))
-	var first := 999
-	var last := -999
-	for spot: Vector2i in mask:
-		first = mini(first, spot.y)
-		last = maxi(last, spot.y)
-	return Vector2i(ascent + first, ascent + last)
-
 
 func test_a_pixel_art_skin_replaces_styles_and_icons_by_name() -> void:
-	# UI_DESIGN 11.1: the designer's PNGs map to the variations by name and state.
+	# UI_DESIGN 11.1: a skin's PNGs map to the variations by name and state.
 	var root := "user://skin_test"
 	var styles := root.path_join("styles")
 	var icons := root.path_join("icons")
@@ -407,14 +434,14 @@ func test_a_pixel_art_skin_replaces_styles_and_icons_by_name() -> void:
 	assert_eq((result["unknown"] as PackedStringArray).size(), 0)
 	var inset := recipes.theme.get_stylebox(&"panel", &"InsetPanel") as StyleBoxTexture
 	assert_not_null(inset, "the panel became a texture")
-	assert_eq(inset.texture_margin_left, 3.0, "9-slice 3/3/3/3 (UI_DESIGN 11.2)")
+	assert_eq(inset.texture_margin_left, 3.0, "9-slice 3/3/3/3: the 2-px corners and the inset bevel")
 	assert_eq(inset.texture_margin_bottom, 3.0)
 	assert_eq(Vector4(inset.get_margin(SIDE_LEFT), inset.get_margin(SIDE_TOP), inset.get_margin(SIDE_RIGHT),
 			inset.get_margin(SIDE_BOTTOM)), Vector4(4, 3, 4, 3), "the recipe's content margins are kept")
 	var fill := recipes.theme.get_stylebox(&"fill", &"HpBar") as StyleBoxTexture
 	assert_eq(fill.texture_margin_top, 1.0, "bar fills 1/1/1/1")
 	var focus := recipes.theme.get_stylebox(&"focus", &"ItemSlot") as StyleBoxTexture
-	assert_eq(focus.texture_margin_left, 0.0, "fixed-size slot art is drawn whole")
+	assert_eq(focus.texture_margin_left, 3.0, "the slots' 2-px rings with 2-px corners: 9-slice 3/3/3/3")
 	assert_true(recipes.theme.has_icon(&"silhouette_head", &"EquipSlot"), "icons too (the paperdoll silhouettes)")
 	var typo := styles.path_join("InsetPanl/panel.png")
 	DirAccess.make_dir_recursive_absolute(typo.get_base_dir())
@@ -499,7 +526,7 @@ func test_key_names_show_characters_not_word_names() -> void:
 
 
 func test_the_error_field_keeps_its_danger_border_while_focused() -> void:
-	# The focus boxes are Torchlit Stone frames (transparent inside, drawn over the state box).
+	# The focus boxes are Kelp & Coral rings (transparent inside, drawn over the state box).
 	var focus := _theme.get_stylebox(&"focus", &"PixelLineEditError") as StyleBoxTexture
 	var ring := focus.texture.get_image()
 	assert_eq(ring.get_pixel(0, 4).to_html(), UiPalette.DANGER.to_html(),
@@ -509,9 +536,10 @@ func test_the_error_field_keeps_its_danger_border_while_focused() -> void:
 	var plain := (_theme.get_stylebox(&"focus", &"PixelLineEdit") as StyleBoxTexture).texture.get_image()
 	assert_eq(plain.get_pixel(0, 4).to_html(), UiPalette.ACCENT.to_html())
 	var primary := (_theme.get_stylebox(&"focus", &"PrimaryButton") as StyleBoxTexture).texture.get_image()
-	assert_eq(primary.get_pixel(1, 10).to_html(), UiPalette.ACCENT.to_html(),
-			"filled buttons keep a 2-px ring, so their focus reads apart from their own frame (review R4)")
-	assert_eq(primary.get_pixel(2, 10).a, 0.0)
+	assert_eq(primary.get_pixel(1, 5).to_html(), UiPalette.TITLE.to_html(),
+			"a filled coral button shows focus as a light ring just inside its edge (a coral ring would vanish)")
+	assert_eq(primary.get_pixel(0, 5).a, 0.0, "its own coral edge stays")
+	assert_eq(primary.get_pixel(2, 5).a, 0.0, "1 px wide")
 
 
 # --- Integration fixes (wave 4, 2026-10-26) --------------------------------------------------------------------------
@@ -522,7 +550,7 @@ func test_the_stairs_marker_stands_apart_from_every_other_map_colour() -> void:
 	# yellows on the map's 16-px and the minimap's 3-px squares; the accent is also the travel cursor's colour.
 	var others := {
 		&"mm_player": UiPalette.MM_PLAYER, &"mm_enemy": UiPalette.MM_ENEMY, &"mm_exit": UiPalette.MM_EXIT,
-		&"mm_chest": UiPalette.MM_CHEST, &"mm_stash": UiPalette.MM_STASH, &"mm_item": UiPalette.MM_ITEM,
+		&"mm_chest": UiPalette.MM_CHEST, &"mm_item": UiPalette.MM_ITEM,
 		&"mm_floor": UiPalette.MM_FLOOR, &"mm_floor_lit": UiPalette.MM_FLOOR_LIT, &"mm_wall": UiPalette.MM_WALL,
 		&"mm_wall_lit": UiPalette.MM_WALL_LIT, &"accent (the travel cursor)": UiPalette.ACCENT,
 	}

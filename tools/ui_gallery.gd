@@ -1,28 +1,31 @@
 extends Control
-## The UI gallery (UI_DESIGN 11.5; ARCHITECTURE §14 M4): one scene that shows every theme variation and framework
-## component in every state at 1×, so the placeholder skin and, later, the pixel-art skin can be judged in a few
-## screenshots. Six pages: 1 type and panels, 2 buttons and rows, 3 slots and bars, 4 tooltips, the context menu,
-## the hint chip and the drag ghost, 5 dialogs, the quantity picker, a verb prompt of list rows and toasts, 6 chips,
-## fields, tabs, glyphs and cursors. States that need the pointer (hover, pressed) are shown as swatches drawn from
-## the theme; timed states (the ready ping, the loss ghost, the hold fill) are frozen with the widgets' preview calls.
+## The UI gallery (DD UI_DESIGN 11.5; ARCHITECTURE §14 M4): one scene that shows every theme variation and framework
+## component in every state at 1×, so a skin can be judged in a few screenshots. Seven pages: 1 type and panels, 2
+## buttons and rows, 3 slots and bars, 4 tooltips, the context menu, the hint chip and the drag ghost, 5 dialogs, the
+## quantity picker, a verb prompt of list rows and toasts, 6 chips, fields, tabs, glyphs and cursors, 7 (phase C1) Boss
+## Extermination's parts: the title in Doto 900, the boss cards with their boss-colour selections, the roster tiles
+## and their locked and empty states, the chips of every meaning colour, the hunt's tinted labels, the Energy and
+## corruption bars, the objective tracker's rows, Lair Intel's pips and the screen backdrop. States that need the
+## pointer (hover, pressed) are shown as swatches drawn from the theme; timed states (the ready ping, the loss ghost,
+## the hold fill) are frozen with the widgets' preview calls. Every page lies on the screens' backdrop (StageBackdrop
+## under StageVignette).
 ##
-## Keys: 1-6 or Tab switch pages. Command line (after "--"):
+## Keys: 1-7 or Tab switch pages. Command line (after "--"):
 ##   --page=N              open page N
 ##   --capture=DIR         save every page as DIR/gallery_<n>_<W>x<H>.png (the window's physical size), then quit
 ##   --window=WxH          with --capture: the physical size to render (1920x1080 gives factor 2, 960x540 factor 1)
-##   --font-spike=DIR      the UI_DESIGN Appendix B font check: render every type token at ×1, ×2 and ×3 in
-##                         stretched SubViewports, compare ×2 and ×3 with the nearest-upscaled ×1 capture pixel for
-##                         pixel, measure the 1-px outlines, print the verdict and save the captures in DIR, then quit
 ## Windowed runs only for captures (rendering is needed): godot --path . --position -10000,-10000
 ## res://tools/ui_gallery.tscn -- --capture=DIR --window=1920x1080
+## Phase C1 retired DD's --font-spike (UI_DESIGN Appendix B's pixel-font check: the fonts are vector fonts drawn at the
+## physical resolution now, GDD §17.6).
 
 const THEME_PATH := "res://ui/theme/game_theme.tres"
 # The DisplayScale autoload's script, for its static factor rule (static calls must name the type).
 const _DisplayScaleScript := preload("res://scripts/game/display_scale.gd")
-# The theme recipes, for the outline sizes the font spike checks.
+# The theme recipes, for the boss colours of the per-boss variations.
 const _Recipes := preload("res://tools/theme/theme_recipes.gd")
 const PAGE_NAMES: Array[String] = ["Type & panels", "Buttons & rows", "Slots & bars", "Tooltips & menu",
-		"Modals & toasts", "Chips & glyphs"]
+		"Modals & toasts", "Chips & glyphs", "Hunt & cards"]
 ## DCSS art the gallery shows in slots and tooltips.
 const ICONS := {
 	&"sword": "res://assets/dcss/item/weapon/long_sword_1_new.png",
@@ -70,8 +73,10 @@ class StateSwatch extends Control:
 			draw_texture(glyph, ((size - glyph.get_size()) / 2.0).floor(), get_theme_color(ink_item, variation))
 		if label.is_empty():
 			return
-		var font := get_theme_font(&"font", variation)
-		var font_size := get_theme_font_size(&"font_size", variation)
+		# Phase C1: a variation that keeps only some items (a boss card's selection, a locked roster tile) takes the
+		# rest from its base, as a control wearing it would.
+		var font := get_theme_font(&"font", _owning(variation, Theme.DATA_TYPE_FONT, &"font"))
+		var font_size := get_theme_font_size(&"font_size", _owning(variation, Theme.DATA_TYPE_FONT_SIZE, &"font_size"))
 		var box := get_theme_stylebox(state, variation) if has_theme_stylebox(state, variation) else null
 		var left := box.get_margin(SIDE_LEFT) if box != null else 4.0
 		var top := box.get_margin(SIDE_TOP) if box != null else 0.0
@@ -80,7 +85,19 @@ class StateSwatch extends Control:
 			var text_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 			spot = Vector2(floorf((size.x - text_size.x) / 2.0),
 					floorf((size.y - font.get_height(font_size)) / 2.0 + font.get_ascent(font_size)))
-		draw_string(font, spot, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, get_theme_color(color_item, variation))
+		draw_string(font, spot, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
+				get_theme_color(color_item, _owning(variation, Theme.DATA_TYPE_COLOR, color_item)))
+
+	# The first type of [param type]'s variation chain in the project theme that has the [param item] of
+	# [param data_type] ([param type] itself when none has).
+	func _owning(type: StringName, data_type: Theme.DataType, item: StringName) -> StringName:
+		var project := ThemeDB.get_project_theme()
+		var at := type
+		while project != null and at != &"":
+			if project.has_theme_item(data_type, item, at):
+				return at
+			at = project.get_type_variation_base(at)
+		return type
 
 
 var _pages: Array[Control] = []
@@ -96,17 +113,16 @@ func _ready() -> void:
 	for key: StringName in ICONS:
 		if ResourceLoader.exists(ICONS[key]):
 			_icons[key] = load(ICONS[key]) as Texture2D
+	_build_backdrop()
 	_build_header()
 	_pages = [_page_type_and_panels(), _page_buttons(), _page_slots_and_bars(), _page_tooltips(), _page_modals(),
-			_page_chips()]
+			_page_chips(), _page_hunt()]
 	var args := _args()
 	show_page(clampi(int(args.get("page", "1")) - 1, 0, _pages.size() - 1))
 	if bool(get_meta(&"gallery_inner", false)):
 		return
 	if args.has("capture"):
 		_capture.call_deferred(str(args["capture"]))
-	elif args.has("font-spike"):
-		_font_spike.call_deferred(str(args["font-spike"]))
 
 
 ## Shows page [param index] (0-based).
@@ -145,7 +161,7 @@ func _build_header() -> void:
 		_tabs.add_tab("%d · %s" % [i + 1, PAGE_NAMES[i]])
 	_tabs.tab_changed.connect(show_page)
 	add_child(_tabs)
-	var hint := _label("UI gallery · 1-6 or Tab: page · Torchlit Stone", &"MicroLabel")
+	var hint := _label("UI GALLERY · 1-7 OR TAB: PAGE · KELP & CORAL", &"MicroLabel")
 	hint.position = Vector2(640, 10)
 	add_child(hint)
 
@@ -210,7 +226,7 @@ func _page_type_and_panels() -> Control:
 	var left := _column(page, 8, 300)
 	var type_flow := _section(left, "Type tokens (UI_DESIGN 9.4)")
 	type_flow.add_child(_stack([
-		_label("Body · Pixeloid 9 · Gold 385 · 5 S 8 B 0 O", &"BodyLabel"),
+		_label("Body · Handjet 11 · Gold 385 · 5 S 8 B 0 O", &"BodyLabel"),
 		_label("Muted · summaries and hints", &"MutedLabel"),
 		_label("Dim · disabled and placeholders", &"DimLabel"),
 		_label("Accent · points to spend", &"AccentLabel"),
@@ -219,13 +235,13 @@ func _page_type_and_panels() -> Control:
 		_label("Danger · errors -8", &"DangerLabel"),
 		_label("Gold 37 · XP 45/132", &"GoldLabel"),
 		_label("Xp · Level 4!", &"XpLabel"),
-		_label("micro · key caps 0123456789", &"MicroLabel"),
-		_label("micro dim · loading content", &"MicroDimLabel"),
-		_label("micro bold · section headers", &"MicroBoldLabel"),
-		_label("FLOOR 2 OF 2", &"MicroBold2xLabel"),
-		_label("Heading · Jersey 19 · Goblin", &"HeadingLabel"),
-		_label("Title · Stone Ruins", &"TitleLabel"),
-		_label("DAILY DUNGEON", &"DisplayLabel"),
+		_label("MICRO · HANDJET 600 · 0123456789", &"MicroLabel"),
+		_label("MICRO DIM · LOADING CONTENT", &"MicroDimLabel"),
+		_label("MICRO BOLD · WINDOW TITLES", &"MicroBoldLabel"),
+		_label("STAGE 3 OF 6", &"MicroBold2xLabel"),
+		_label("Heading · Doto 13 · Glacius", &"HeadingLabel"),
+		_label("Your Quarry", &"TitleLabel"),
+		_label("BOSS", &"DisplayLabel"),
 	]))
 	var log_flow := _section(left, "LogPanel (tones)")
 	var log_well := PanelContainer.new()
@@ -252,7 +268,7 @@ func _page_type_and_panels() -> Control:
 			[&"DialogPanelDanger", "Danger dialog", Vector2(90, 34)], [&"PromptPanel", "Prompt", Vector2(90, 34)],
 			[&"QuantityPanel", "Quantity", Vector2(90, 34)], [&"CastPanel", "Cast panel", Vector2(90, 34)],
 			[&"TargetCard", "Target card", Vector2(90, 34)], [&"FloorBannerPanel", "Floor banner", Vector2(90, 34)],
-			[&"MinimapFrame", "Minimap", Vector2(90, 34)], [&"StashModeStrip", "Stash mode", Vector2(90, 34)],
+			[&"MinimapFrame", "Minimap", Vector2(90, 34)], [&"TrackerRow", "Tracker row", Vector2(90, 34)],
 			[&"TipPanel", "Tooltip", Vector2(90, 34)], [&"TipComparePanel", "Compare", Vector2(90, 34)],
 			[&"MenuPanel", "Menu panel", Vector2(90, 34)], [&"HintChip", "Hint chip", Vector2(90, 34)]]:
 		panels.add_child(_panel(spec[0], spec[1], spec[2]))
@@ -260,8 +276,8 @@ func _page_type_and_panels() -> Control:
 	var card_panel := PanelContainer.new()
 	card_panel.theme_type_variation = &"CardPanel"
 	card_panel.custom_minimum_size = Vector2(190, 0)
-	card_panel.add_child(_stack([_label("TODAY'S DAILY", &"CardTitle"), _label("Fri 23 Oct 2026", &"BodyLabel"),
-			_label("ATTRIBUTES", &"SectionHeader")]))
+	card_panel.add_child(_stack([_label("STANDARD HUNT", &"CardTitle"), _label("1,200 turns · 6 stages", &"BodyLabel"),
+			_label("THE HUNT", &"SectionHeader")]))
 	card.add_child(card_panel)
 	for variation: StringName in [&"ModalScrim", &"ModalScrimDark"]:
 		card.add_child(_scrim_swatch(variation))
@@ -407,7 +423,7 @@ func _page_buttons() -> Control:
 	for spec: Array in [[&"ListRow", Vector2(100, 34)], [&"ListRowCompact", Vector2(100, 21)],
 			[&"ListRowCapture", Vector2(100, 21)], [&"MenuRow", Vector2(100, 19)], [&"MenuRowSelected", Vector2(100, 19)],
 			[&"InViewRow", Vector2(100, 16)], [&"InViewRowAimed", Vector2(100, 16)],
-			[&"ProfileCard", Vector2(100, 40)], [&"BodyThumb", Vector2(36, 36)], [&"HotbarWaitButton", Vector2(40, 40)]]:
+			[&"TradeRow", Vector2(100, 21)], [&"BodyThumb", Vector2(36, 36)], [&"HotbarWaitButton", Vector2(40, 40)]]:
 		var flow := _section(right, String(spec[0]))
 		var wait: bool = spec[0] == &"HotbarWaitButton"
 		for state: StringName in states:
@@ -888,9 +904,8 @@ func _page_chips() -> Control:
 	bound.action = &"cancel"
 	caps.add_child(bound)
 	var badges := _section(left, "Badges")
-	for spec: Array in [["Daily", &"BadgeDaily"], ["Online", &"BadgeOnline"], ["Offline", &"BadgeOffline"],
-			["Random", &"BadgeRandom"], ["Ironman", &"BadgeIronman"], ["Done", &"BadgeDone"], ["New", &"BadgeNew"],
-			["Practice", &"BadgePractice"], ["Summoned", &"BadgeSummoned"], ["+1", &"CountBadge"]]:
+	for spec: Array in [["New", &"BadgeNew"], ["Random", &"BadgeRandom"], ["Summoned", &"BadgeSummoned"],
+			["+1", &"CountBadge"], ["Boss", &"BossBadge"], ["Danger", &"DangerBadge"]]:
 		badges.add_child(UiChip.new(spec[0], spec[1]))
 	var chips := _section(left, "ConditionChip (tinted), ThreatChip, LethalChip")
 	for spec: Array in [["Burn 2", &"cond.burn"], ["Poisoned 3", &"cond.poisoned"], ["Weakened 1", &"cond.weakened"],
@@ -921,7 +936,7 @@ func _page_chips() -> Control:
 	quantity.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	fields.add_child(quantity)
 	var toggles := _section(left, "PixelCheckBox, PixelOptionButton, Spinner")
-	for spec: Array in [["Ironman", true, false], ["Show tips", false, false], ["Disabled", true, true]]:
+	for spec: Array in [["Expert Hunt", true, false], ["Show tips", false, false], ["Disabled", true, true]]:
 		var box := CheckBox.new()
 		box.theme_type_variation = &"PixelCheckBox"
 		box.text = spec[0]
@@ -1033,7 +1048,7 @@ func _capture(directory: String) -> void:
 	view.size_2d_override = canvas
 	view.size_2d_override_stretch = true
 	view.transparent_bg = false
-	view.set(&"oversampling", false)
+	view.set(&"oversampling", true)
 	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(view)
@@ -1055,141 +1070,145 @@ func _capture(directory: String) -> void:
 	get_tree().quit()
 
 
-## The font check of UI_DESIGN Appendix B (1).
-func _font_spike(directory: String) -> void:
-	DirAccess.make_dir_recursive_absolute(directory)
-	var base := Vector2i(400, 330)
-	var captures: Array[Image] = []
-	var views: Array[SubViewport] = []
-	for factor in [1, 2, 3]:
-		var view := SubViewport.new()
-		view.size = base * factor
-		view.size_2d_override = base
-		view.size_2d_override_stretch = true
-		view.transparent_bg = false
-		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		view.set(&"oversampling", false)
-		view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-		var specimen := _specimen()
-		specimen.theme = theme if theme != null else load(THEME_PATH) as Theme
-		view.add_child(specimen)
-		add_child(view)
-		views.append(view)
-	for _frame in 4:
-		await RenderingServer.frame_post_draw
-	if not is_inside_tree():
-		return
-	for i in views.size():
-		var image := views[i].get_texture().get_image()
-		image.convert(Image.FORMAT_RGBA8)
-		captures.append(image)
-		image.save_png(directory.path_join("font_spike_x%d.png" % (i + 1)))
-	var verdicts := PackedStringArray()
-	for factor in [2, 3]:
-		var scaled := captures[0].duplicate() as Image
-		scaled.resize(base.x * factor, base.y * factor, Image.INTERPOLATE_NEAREST)
-		var other := captures[factor - 1]
-		var differing := 0
-		for y in other.get_height():
-			for x in other.get_width():
-				if other.get_pixel(x, y) != scaled.get_pixel(x, y):
-					differing += 1
-		verdicts.append("x%d %s" % [factor, "pixel-exact" if differing == 0 else "%d pixels differ" % differing])
-	verdicts.append(_outline_report(captures[0]))
-	print("FONT SPIKE " + " · ".join(verdicts))
-	get_tree().quit()
+
+# --- The screens' backdrop (phase C1) -------------------------------------------------------------------------------
 
 
-## Every type token in a panel on the void colour, plus outline samples (white text, red outlines) at the bottom.
-func _specimen() -> Control:
-	var root := Control.new()
-	root.size = Vector2(400, 330)
-	var back := Panel.new()
-	back.theme_type_variation = &"MinimapFrame"
-	back.size = root.size
-	root.add_child(back)
-	var column := _stack([
-		_label("Body 9: The quick brown fox jumps.", &"BodyLabel"),
-		_label("Muted: Gold 37 · Turn 212 · ×2 » …", &"MutedLabel"),
-		_label("MICRO 8: KEY CAPS 0123456789", &"MicroLabel"),
-		_label("MICRO BOLD 8: IRONMAN BURN 2", &"MicroBoldLabel"),
-		_label("FLOOR 2 OF 2", &"MicroBold2xLabel"),
-		_label("Heading 19: Goblin -10", &"HeadingLabel"),
-		_label("Title 37: Level 4!", &"TitleLabel"),
-		_label("DISPLAY 56", &"DisplayLabel"),
-	])
-	column.position = Vector2(6, 4)
-	root.add_child(column)
-	var outlines := HBoxContainer.new()
-	outlines.theme_type_variation = &"GapRow"
-	outlines.position = Vector2(6, 290)
-	outlines.name = "Outlines"
-	# Each token with the outline size the theme recipes use for it (UI_DESIGN 9.4), on glyphs with counters.
-	for spec: Array in [[&"BodyLabel", &"body"], [&"MicroLabel", &"micro"], [&"MicroBoldLabel", &"micro_bold"],
-			[&"MicroBold2xLabel", &"micro_bold_2x"], [&"HeadingLabel", &"heading"], [&"TitleLabel", &"title"]]:
-		var label := Label.new()
-		label.text = "H80"
-		label.label_settings = _outline_settings(spec[0], int(_Recipes.OUTLINE_1PX[spec[1]]))
-		outlines.add_child(label)
-	root.add_child(outlines)
-	return root
+# The stage texture under its vignette (GDD §17.6 "Screen background"), behind every page and the header.
+func _build_backdrop() -> void:
+	var backdrop := PanelContainer.new()
+	backdrop.name = "Backdrop"
+	backdrop.theme_type_variation = &"StageBackdrop"
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vignette := Panel.new()
+	vignette.theme_type_variation = &"StageVignette"
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.add_child(vignette)
+	add_child(backdrop)
 
 
-func _outline_settings(variation: StringName, outline: int) -> LabelSettings:
-	var settings := LabelSettings.new()
-	settings.font = get_theme_font(&"font", variation)
-	settings.font_size = get_theme_font_size(&"font_size", variation)
-	settings.font_color = Color.WHITE
-	settings.outline_size = outline
-	settings.outline_color = Color(1, 0, 0)
-	return settings
+# --- Page 7: Boss Extermination's parts (phase C1) -----------------------------------------------------------------
 
 
-## Checks that every outline pixel (pure red) touches a glyph pixel (white) and every background pixel next to a
-## glyph pixel is outline: a 1-px outline on every edge (the inner edges of counters too: Jersey 19 at the 9.4 size 2
-## missed those, hence 3 in the recipes).
-func _outline_report(image: Image) -> String:
-	var bad_far := 0
-	var bad_gap := 0
-	var red := 0
-	for y in range(280, image.get_height()):
-		for x in image.get_width():
-			var c := image.get_pixel(x, y)
-			if _is_outline(c):
-				red += 1
-				if not _near(image, x, y, Color.WHITE):
-					bad_far += 1
-			elif _is_glyph(c):
-				for direction: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					var o := Vector2i(x, y) + direction
-					if not _inside(image, o):
-						continue
-					var n := image.get_pixel(o.x, o.y)
-					if not _is_glyph(n) and not _is_outline(n):
-						bad_gap += 1
-	return "outlines: %d outline px, %d farther than 1 px, %d glyph edges without outline" % [red, bad_far, bad_gap]
+func _page_hunt() -> Control:
+	var page := _page()
+	var top := _column(page, 8, 944)
+	var title := _label("BOSS EXTERMINATION", &"DisplayLabel")
+	top.add_child(title)
+	top.add_child(_label("THE TITLE IN DOTO 900 (GDD §17.6) · KELP & CORAL", &"MicroDimLabel"))
+	var left := _column(page, 8, 470)
+	left.position.y = 100
+	var cards := _section(left, "BossCard: normal, hover, selected in each boss's colour, Random")
+	cards.add_child(_padded(StateSwatch.new(&"BossCard", &"normal", "Boss", Vector2(44, 40))))
+	cards.add_child(_padded(StateSwatch.new(&"BossCard", &"hover", "Hover", Vector2(44, 40))))
+	for boss: StringName in _Recipes.BOSSES:
+		cards.add_child(_padded(StateSwatch.new(StringName("BossCard%s" % boss), &"pressed", String(boss).left(5),
+				Vector2(44, 40))))
+	cards.add_child(_padded(StateSwatch.new(&"BossCardRandom", &"pressed", "Rand", Vector2(44, 40))))
+	var tiles := _section(left, "RosterTile: normal, hover, selected, focus, locked, empty")
+	tiles.add_child(_padded(StateSwatch.new(&"RosterTile", &"normal", "Warden", Vector2(48, 40))))
+	tiles.add_child(_padded(StateSwatch.new(&"RosterTile", &"hover", "Ranger", Vector2(48, 40))))
+	tiles.add_child(_padded(StateSwatch.new(&"RosterTile", &"pressed", "Pyro", Vector2(48, 40))))
+	tiles.add_child(_padded(StateSwatch.new(&"RosterTile", &"normal", "Focus", Vector2(48, 40), &"font_color",
+			&"focus")))
+	tiles.add_child(_padded(StateSwatch.new(&"RosterTileLocked", &"normal", "Locked", Vector2(48, 40))))
+	tiles.add_child(_padded(StateSwatch.new(&"RosterTileEmpty", &"normal", "???", Vector2(48, 40))))
+	var chips := _section(left, "Chips: neutral, dim, level, danger, warn, passive, good, cold, gold")
+	for spec: Array in [["Active", &"Chip"], ["Locked", &"ChipDim"], ["Lv 3", &"LevelChip"],
+			["Hard matchup", &"ChipDanger"], ["Evading", &"ChipWarn"], ["Passive", &"DispositionChipPassive"],
+			["Nourished 3", &"ChipGood"], ["Chilled 2", &"ChipCold"], ["Second wind", &"ChipGold"],
+			["1 turn", &"TurnChip"]]:
+		chips.add_child(UiChip.new(spec[0], spec[1]))
+	var gates := _section(left, "Gate chips and labels in the hunt's colour (white, tinted)")
+	var gate_words := {&"Morvath": "Unseen", &"Glacius": "Warded", &"Pyraxis": "Asleep", &"Gleaming": "Absent"}
+	for boss: StringName in _Recipes.BOSSES:
+		var gate := UiChip.new(gate_words[boss], &"GateChip")
+		gate.tint = _Recipes.BOSSES[boss]
+		gates.add_child(gate)
+	for boss: StringName in _Recipes.BOSSES:
+		var hunt_name := _label(String(boss), &"HuntHeadingLabel")
+		hunt_name.self_modulate = _Recipes.BOSSES[boss]
+		gates.add_child(hunt_name)
+	var type_flow := _section(left, "Tile names, cooldowns, quest marks, pools, dispositions")
+	for spec: Array in [["Pyromancer", &"TileNameLabel"], ["3", &"CooldownLabel"], ["!", &"QuestGlyph"],
+			["?", &"QuestGlyphDim"], ["Energy 9/18", &"EnergyLabel"], ["Mana 23/31", &"ManaLabel"],
+			["Hostile", &"DispositionHostileLabel"], ["Passive", &"DispositionPassiveLabel"],
+			["Timid", &"DispositionFleeLabel"]]:
+		type_flow.add_child(_label(spec[0], spec[1]))
+	var right := _column(page, 490, 460)
+	right.position.y = 100
+	var bars := _section(right, "HpBar, EnergyBar, MpBar, XpBar, CorruptionBar<Boss>")
+	bars.add_child(_stack([_bar(&"HpBar", "HP", 71, 108, true), _bar(&"EnergyBar", "ENERGY", 9, 18, false),
+			_bar(&"MpBar", "MANA", 23, 31, false), _corruption_bars()]))
+	var rows := _section(right, "Objective tracker rows: the Hunt (tinted), a quest ready, a quest")
+	rows.add_child(_stack([_tracker(&"TrackerRowHunt", "Shatter the Frost Obelisks 1/3", &"HuntLabel"),
+			_tracker(&"TrackerRow", "? Return to Huntmaster Kessa", &"GoldLabel"),
+			_tracker(&"TrackerRow", "Wolves of Fernhollow 2/5", &"BodyLabel")]))
+	var pips := _section(right, "IntelPip 0-3 (white, tinted) · stage backdrop and vignette")
+	for lit: int in 4:
+		pips.add_child(_intel_pips(lit))
+	var stage := PanelContainer.new()
+	stage.theme_type_variation = &"StageBackdrop"
+	stage.custom_minimum_size = Vector2(120, 40)
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shade := Panel.new()
+	shade.theme_type_variation = &"StageVignette"
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage.add_child(shade)
+	pips.add_child(stage)
+	return page
 
 
-func _is_glyph(c: Color) -> bool:
-	return c.r > 0.9 and c.g > 0.9 and c.b > 0.9
+# [param control] with room around it for a selected card's outer glow (13 px).
+func _padded(control: Control) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 6)
+	margin.add_child(control)
+	return margin
 
 
-func _is_outline(c: Color) -> bool:
-	return c.r > 0.9 and c.g < 0.1 and c.b < 0.1
+# The corruption bar in each boss's colour (412 of 1,200 turns, stage 3 of 6).
+func _corruption_bars() -> VBoxContainer:
+	var list: Array = []
+	for boss: StringName in _Recipes.BOSSES:
+		var bar := _bar(StringName("CorruptionBar%s" % boss), "CORRUPTION", 412, 1200, false)
+		bar.custom_minimum_size = Vector2(224, 13)
+		list.append(bar)
+	return _stack(list)
 
 
-func _inside(image: Image, spot: Vector2i) -> bool:
-	return spot.x >= 0 and spot.y >= 0 and spot.x < image.get_width() and spot.y < image.get_height()
+# An objective tracker row of [param variation] (184 wide, 16 tall) with [param text] in [param label_variation]; the
+# Hunt row and its words are tinted with Glacius's colour.
+func _tracker(variation: StringName, text: String, label_variation: StringName) -> PanelContainer:
+	var row := PanelContainer.new()
+	row.theme_type_variation = variation
+	row.custom_minimum_size = Vector2(184, 16)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words := _label(text, label_variation)
+	row.add_child(words)
+	if variation == &"TrackerRowHunt":
+		row.self_modulate = UiPalette.BOSS_GLACIUS
+		words.self_modulate = UiPalette.BOSS_GLACIUS
+	return row
 
 
-func _near(image: Image, x: int, y: int, target: Color) -> bool:
-	for dy in [-1, 0, 1]:
-		for dx in [-1, 0, 1]:
-			var px: int = x + dx
-			var py: int = y + dy
-			if px < 0 or py < 0 or px >= image.get_width() or py >= image.get_height():
-				continue
-			var c := image.get_pixel(px, py)
-			if c.r > 0.9 and c.g > 0.9 and c.b > 0.9 and target == Color.WHITE:
-				return true
-	return false
+# Lair Intel's three pips with [param lit] lit (the IntelPip variation's colours and sizes), in Glacius's colour.
+func _intel_pips(lit: int) -> Control:
+	var pips := Control.new()
+	pips.theme_type_variation = &"IntelPip"
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.custom_minimum_size = Vector2(30, 12)
+	pips.draw.connect(func() -> void:
+		var side := float(pips.get_theme_constant(&"size"))
+		var gap := float(pips.get_theme_constant(&"gap"))
+		for i in 3:
+			var ink := pips.get_theme_color(&"lit") * UiPalette.BOSS_GLACIUS if i < lit \
+					else pips.get_theme_color(&"unlit")
+			var centre := Vector2(1.0 + i * (side + gap) + side / 2.0, 6.0)
+			var half := side / 2.0
+			pips.draw_colored_polygon(PackedVector2Array([centre + Vector2(0, -half), centre + Vector2(half, 0),
+					centre + Vector2(0, half), centre + Vector2(-half, 0)]), ink))
+	return pips

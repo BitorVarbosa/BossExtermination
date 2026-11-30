@@ -65,8 +65,9 @@ func uniform_width() -> float:
 	for i in uniform_keys.length():
 		widest = maxf(widest, font.get_string_size(uniform_keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 	var box := get_theme_stylebox(&"normal")
-	var frame_width := box.get_minimum_size().x if box != null else 0.0
-	return ceilf(widest + frame_width)
+	var frame := box.get_minimum_size() if box != null else Vector2.ZERO
+	# Phase C1: Handjet's capitals are narrow, so a single-key cap is never narrower than it is tall (a whole cap).
+	return ceilf(maxf(widest + frame.x, font.get_height(font_size) + frame.y))
 
 
 # Only a cap that uses (or used) uniform_keys touches its minimum width: other caps keep whatever their owner set.

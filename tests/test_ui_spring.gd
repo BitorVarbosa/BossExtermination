@@ -1,7 +1,7 @@
 extends UiTestCase
 ## Milestone 21 step 1, springs (DECISIONS MJ6, MJ11; ARCHITECTURE §40.2; UI_DESIGN 33.2, 33.9): UiSpring's presets
 ## draw the design's pixel frames at 60 Hz and the same curve at 30 and 144 Hz, always on whole pixels; a kick adds to a
-## running spring up to the largest; a spring at rest leaves the driver, which keeps at most 64; Calm never overshoots
+## running spring up to the largest; a spring at rest leaves the driver, which keeps at most 128; Calm never overshoots
 ## and halves the kicks, Off draws no offset (a window then fades in place); the world clock (held by the hit-stop, ×1.5
 ## at Fast, off at Instant, deaf to Interface motion); and the sites of 33.2 in the framework and the HUD: an item icon's
 ## hover lift over its shadow with one glint (a click during the hop lands on the slot), a hotbar slot's knock and its
@@ -134,7 +134,7 @@ func test_a_kick_adds_to_a_running_spring_up_to_the_largest() -> void:
 	assert_eq(twice[1], 3, "two 2-px knocks draw a 3-px one")
 
 
-func test_the_driver_keeps_at_most_64_live_springs() -> void:
+func test_the_driver_keeps_at_most_128_live_springs() -> void:
 	var springs: Array[UiSpring] = []
 	for _i in UiSpring.MAX_LIVE + 6:
 		var spring := UiSpring.new(UiSpring.Preset.SNAP)
@@ -146,9 +146,9 @@ func test_the_driver_keeps_at_most_64_live_springs() -> void:
 	assert_true(springs[-1].is_live(), "the newest moves")
 
 
-func test_64_live_springs_step_within_their_budget() -> void:
-	# UI_DESIGN 33.10: ≤ 64 live, ≤ 0.05 ms a frame together. A loaded machine can slow any timing, so the assertion
-	# keeps a wide margin (ten times the budget) and the measure is printed for the status note.
+func test_128_live_springs_step_within_their_budget() -> void:
+	# GDD §16.3: ≤ 128 live, about 3 µs each (0.4 ms together). A loaded machine can slow any timing, so the assertion
+	# keeps a wide margin (2.5 times the budget) and the measure is printed for the status note.
 	var springs: Array[UiSpring] = []
 	var sink: Array[Vector2] = [Vector2.ZERO]
 	for _i in UiSpring.MAX_LIVE:
@@ -166,7 +166,7 @@ func test_64_live_springs_step_within_their_budget() -> void:
 	var mean := total / 1000.0 / frames
 	print("SPRINGS %d live: %.4f ms a frame (mean of %d frames)" % [UiSpring.live_count(), mean, frames])
 	assert_eq(UiSpring.live_count(), UiSpring.MAX_LIVE)
-	assert_true(mean < 0.5, "64 springs step in %.3f ms a frame" % mean)
+	assert_true(mean < 1.0, "128 springs step in %.3f ms a frame" % mean)
 
 
 func test_calm_never_overshoots_and_halves_the_kicks() -> void:
@@ -377,3 +377,182 @@ func test_the_level_line_hops_3_px() -> void:
 		hopped.append(int(UiMotion.visual_offset(line).y))
 	assert_eq(hopped, [0, -3, -2, -1, 1, 1, 0], "KNOCK up 3 px")
 	assert_eq(line.position, at, "the label never moves")
+
+
+# --- Phase C1: DyingHero's springs (GDD §16.2-16.3, review changes 2-4) ----------------------------------------------
+
+
+# The x of [param spring]'s value after each of [param count] frames of [param step], the first entry before any.
+static func _values(spring: UiSpring, count: int, step: float = FRAME) -> Array[float]:
+	var out: Array[float] = [spring.value.x]
+	for _i in count:
+		spring.advance(step)
+		out.append(spring.value.x)
+	return out
+
+
+func test_the_press_dips_about_5_percent_with_no_loose_rebound() -> void:
+	# GDD §16.2 S9 (review change 2): −3 /s on k 300 / c 24 at DH's 1/60 s: about 5 % at 0.05 s, a rebound under
+	# 0.2 %, settled by about 0.22 s.
+	var press := UiSpring.dh(UiSpring.DH_PRESS.x, UiSpring.DH_PRESS.y)
+	assert_eq(press.value, Vector2.ONE, "a scale rests at (1, 1)")
+	press.kick(Vector2.ONE * UiSpring.PRESS_KICK)
+	var curve := _values(press, 30)
+	var lowest := 1.0
+	var at := 0
+	for i in curve.size():
+		if curve[i] < lowest:
+			lowest = curve[i]
+			at = i
+	assert_true(lowest > 0.94 and lowest < 0.96, "the dip: %.4f" % lowest)
+	assert_true(at >= 3 and at <= 4, "deepest at 0.05-0.07 s (frame %d)" % at)
+	var highest := 0.0
+	for i in range(at, curve.size()):
+		highest = maxf(highest, curve[i])
+	assert_true(highest <= 1.002, "no loose rebound: %.4f" % highest)
+	var settled := -1
+	for i in curve.size():
+		if absf(curve[i] - 1.0) < 0.002 and settled < 0 and i > at:
+			settled = i
+	assert_true(settled > 0 and settled * FRAME <= 0.3, "settled by %.2f s" % (settled * FRAME))
+	for _i in 30:
+		press.advance(FRAME)
+	assert_false(press.is_live(), "at rest it leaves the driver")
+	assert_eq(press.value, Vector2.ONE)
+
+
+func test_dh_hover_and_pop_curves() -> void:
+	# S9's card hover toward 1.2 on 150 / 10 overshoots to about 1.246 near 0.27 s; S11's tooltip pop (+3 /s) peaks
+	# near 1.126 at 0.10 s; S3's hover squash (−3 /s) dips near 0.874.
+	var card := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y)
+	card.set_target(Vector2.ONE * UiSpring.CARD_HOVER)
+	var grow := _values(card, 40)
+	assert_true(grow.max() > 1.23 and grow.max() < 1.26, "the card's overshoot: %.3f" % grow.max())
+	var pop := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y)
+	pop.kick(Vector2.ONE * 3.0)
+	var popped := _values(pop, 20)
+	assert_true(popped.max() > 1.11 and popped.max() < 1.14, "the tooltip pop: %.3f" % popped.max())
+	assert_true(popped[3] != roundf(popped[3]), "a scale is drawn unrounded")
+	var squash := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y)
+	squash.kick(Vector2.ONE * -3.0)
+	assert_true(_values(squash, 20).min() < 0.9, "the hover squash dips")
+
+
+func test_dh_kinds_cap_their_kicks_and_rest_at_their_bounds() -> void:
+	var turn := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y, UiSpring.Kind.ROTATION)
+	assert_eq(turn.value, Vector2.ZERO, "a rotation rests at 0")
+	turn.kick(Vector2(500.0, 0.0))
+	assert_near(turn.velocity.x, 360.0, 0.001, "rotation kicks cap at 360 °/s")
+	var grow := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y)
+	grow.kick(Vector2(20.0, 0.0))
+	assert_near(grow.velocity.length(), 12.0, 0.001, "scale kicks cap at 12 /s")
+	assert_eq(UiSpring.REST_BOUNDS[UiSpring.Kind.SCALE], 0.002)
+	assert_eq(UiSpring.REST_BOUNDS[UiSpring.Kind.ROTATION], 0.05)
+	assert_eq(UiSpring.MAX_LIVE, 128, "GDD §16.1's budget")
+	var drawn: Array[Vector2] = []
+	var traced := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y, UiSpring.Kind.SCALE,
+			func(shown: Vector2) -> void: drawn.append(shown))
+	traced.set_target(Vector2.ONE * 1.1)
+	for _i in 6:
+		traced.advance(FRAME * 0.5)
+	assert_true(drawn.size() >= 4, "a 120-Hz screen draws between the 1/60-s steps (%d drawings)" % drawn.size())
+	for i in range(1, drawn.size()):
+		assert_true(drawn[i].x > drawn[i - 1].x, "interpolated, rising")
+
+
+func test_calm_damps_dh_springs_critically_and_off_draws_them_at_rest() -> void:
+	Settings.set_value(Settings.MOTION, Settings.MOTION_CALM)
+	var card := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y)
+	card.set_target(Vector2.ONE * UiSpring.CARD_HOVER)
+	assert_near(card.target.x, 1.1, 0.0001, "Calm halves a target's distance from rest (cards 1.1)")
+	var grow := _values(card, 60)
+	assert_true(grow.max() <= 1.1 + 0.0001, "critically damped: no overshoot (%.4f)" % grow.max())
+	var press := UiSpring.dh(UiSpring.DH_PRESS.x, UiSpring.DH_PRESS.y)
+	press.kick(Vector2.ONE * UiSpring.PRESS_KICK)
+	assert_near(press.velocity.x, UiSpring.PRESS_KICK * UiSpring.CALM_KICK, 0.0001, "half the kick")
+	Settings.set_value(Settings.MOTION, Settings.MOTION_OFF)
+	UiSpring.settle_all()
+	var shown: Array[Vector2] = [Vector2.ZERO]
+	var off := UiSpring.dh(UiSpring.DH_HOVER.x, UiSpring.DH_HOVER.y, UiSpring.Kind.SCALE,
+			func(drawn: Vector2) -> void: shown[0] = drawn)
+	off.kick(Vector2.ONE * 3.0)
+	assert_false(off.is_live(), "Off: nothing moves")
+	assert_eq(off.drawing(), Vector2.ONE, "drawn at rest")
+
+
+func test_a_drawable_is_not_rekicked_within_0_15_s() -> void:
+	var item := Node.new()
+	assert_true(UiSpring.try_kick(item), "the first kick")
+	assert_false(UiSpring.try_kick(item), "a sweep across it within 0.15 s does not kick again")
+	await wait_seconds(UiSpring.REKICK_COOLDOWN + 0.05)
+	assert_true(UiSpring.try_kick(item), "after the cooldown")
+	item.free()
+
+
+func test_visual_scale_channels_multiply_and_never_move_the_rect() -> void:
+	var box := Control.new()
+	box.position = Vector2(40, 30)
+	box.size = Vector2(60, 20)
+	stage.add_child(box)
+	await wait_frames(1)
+	UiMotion.set_visual_scale(box, Vector2.ONE * 1.1, &"hover")
+	UiMotion.set_visual_scale(box, Vector2.ONE * 0.95, &"press")
+	assert_near(UiMotion.visual_scale(box).x, 1.045, 0.0001, "a hover times a press")
+	UiMotion.set_visual_rotation(box, 3.0)
+	assert_near(UiMotion.visual_rotation(box), 3.0, 0.0001)
+	assert_eq(box.position, Vector2(40, 30), "the rect stays")
+	assert_eq(box.scale, Vector2.ONE, "the control's own scale stays")
+	UiMotion.set_visual_scale(box, Vector2.ONE, &"hover")
+	UiMotion.set_visual_scale(box, Vector2.ONE, &"press")
+	UiMotion.set_visual_rotation(box, 0.0)
+	assert_eq(UiMotion.visual_scale(box), Vector2.ONE, "given back")
+
+
+func test_information_panels_never_scale() -> void:
+	# GDD review change 3: details, popups, windows and summary blocks move by offset and fade only.
+	var panel := PanelContainer.new()
+	panel.size = Vector2(120, 80)
+	stage.add_child(panel)
+	await wait_frames(1)
+	UiMotion.lock_scale(panel)
+	UiMotion.set_visual_scale(panel, Vector2.ONE * 1.2)
+	assert_eq(UiMotion.visual_scale(panel), Vector2.ONE, "a locked panel never scales")
+	assert_null(UiMotion.press_kick(panel), "nor presses")
+	assert_null(UiMotion.hover_grow(panel, true), "nor grows")
+	UiMotion.panel_rise(panel)
+	assert_eq(UiMotion.visual_offset(panel), Vector2(0, UiMotion.POPUP_RISE), "a popup rises from 159 px below")
+	assert_eq(UiMotion.visual_scale(panel), Vector2.ONE)
+	UiMotion.finish(panel)
+	assert_eq(UiMotion.visual_offset(panel), Vector2.ZERO)
+	var block := PanelContainer.new()
+	stage.add_child(block)
+	await wait_frames(1)
+	var spring := UiMotion.block_in(block, 0.0)
+	assert_true(UiMotion.is_scale_locked(block))
+	await wait_frames(2)
+	assert_true(spring.offset().y > 0.0 or not spring.is_live(), "a summary block rises into place")
+
+
+func test_buttons_press_firmly_and_static_screens_never_spring() -> void:
+	var button := PixelButton.new("Begin Hunt", &"PrimaryButton", "Enter")
+	stage.add_child(button)
+	await wait_frames(1)
+	button.button_down.emit()
+	var press := UiSpring.find(button, UiMotion.PRESS_CHANNEL)
+	assert_not_null(press, "a press kicks the press channel")
+	if press != null:
+		for _i in 3:
+			UiSpring.advance_all(FRAME)
+		assert_true(UiMotion.visual_scale(button).x < 0.97, "the button dips (%.3f)" % UiMotion.visual_scale(button).x)
+	button.button_up.emit()
+	assert_eq(button.key_cap_variation(), &"KeyCapOnAccent", "a coral button's key cap is dark on coral")
+	var screen := Control.new()
+	stage.add_child(screen)
+	UiMotion.make_static(screen)
+	var still := PixelButton.new("Apply")
+	screen.add_child(still)
+	await wait_frames(1)
+	still.button_down.emit()
+	assert_null(UiSpring.find(still, UiMotion.PRESS_CHANNEL), "Settings and Help are static (review change 4)")
+	assert_eq(still.key_cap_variation(), &"KeyCap")
+	still.button_up.emit()

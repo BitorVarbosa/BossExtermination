@@ -17,7 +17,7 @@ run/main_scene="res://scenes/boot/boot.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BossExtermination"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.0470588, 0.0431373, 0.0627451, 1)
+boot_splash/bg_color=Color(0.0156863, 0.0470588, 0.0313725, 1)
 boot_splash/show_image=false
 config/icon="res://icon.svg"
 
@@ -47,7 +47,7 @@ window/stretch/scale_mode="integer"
 
 [gui]
 
-fonts/dynamic_fonts/use_oversampling=false
+fonts/dynamic_fonts/use_oversampling=true
 theme/custom="res://ui/theme/game_theme.tres"
 
 [input]
@@ -382,6 +382,6 @@ assign_9={
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.0470588, 0.0431373, 0.0627451, 1)
+environment/defaults/default_clear_color=Color(0.0156863, 0.0470588, 0.0313725, 1)
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true

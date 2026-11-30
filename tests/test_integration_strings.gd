@@ -26,7 +26,7 @@ func after_each() -> void:
 ## Every string literal of the game's scripts uses only characters all four UI fonts draw.
 func test_every_script_literal_uses_only_glyphs_every_font_draws() -> void:
 	var font_list := IntegrationUiLint.fonts()
-	assert_eq(font_list.size(), 4, "the four UI fonts load")
+	assert_eq(font_list.size(), IntegrationUiLint.FONT_PATHS.size(), "the UI fonts load (Doto and Handjet)")
 	var files := _files(SCRIPT_ROOTS, "gd")
 	var checked := 0
 	for path: String in files:
@@ -96,9 +96,9 @@ func test_the_lint_rejects_a_glyph_a_font_lacks() -> void:
 	assert_eq(IntegrationUiLint.missing_glyphs(texts[1], font_list), "\u2193", "an escaped arrow is caught")
 	assert_eq(IntegrationUiLint.missing_glyphs(texts[2], font_list), "", "backslashes are drawn")
 	assert_eq(IntegrationUiLint.missing_glyphs(texts[3], font_list), "\u2713", "a check mark is caught")
-	assert_eq(IntegrationUiLint.missing_glyphs(texts[4], font_list), "\u00B1", "Jersey lacks \u00B1 (9.5)")
+	assert_eq(IntegrationUiLint.missing_glyphs(texts[4], font_list), "\u00B1", "Doto lacks \u00B1 (9.5)")
 	assert_eq(IntegrationUiLint.missing_glyphs(texts[5], font_list), "", "\u00D7 and \u00B7 are in every font (9.5)")
-	# The runtime lint reads the font a control draws with. The body font, Pixeloid Sans (milestone 18), draws arrows
+	# The runtime lint reads the font a control draws with. The body font, Handjet (GDD §17.6), draws arrows
 	# and check marks itself, so the probe is a star, which it lacks.
 	var label := Label.new()
 	label.text = "Hold \u2605"

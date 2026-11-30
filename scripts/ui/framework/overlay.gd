@@ -80,6 +80,7 @@ var _drag_cancelled: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_apply_theme_fallback()
+	warm_theme_fonts()
 	# Milestone 18 step 3 (UI_DESIGN 31.3): every separator the tree adds draws its brass diamond in its middle.
 	get_tree().node_added.connect(func(node: Node) -> void: RuleOrnament.dress(node))
 	# Milestone 20 step 1 (UI_DESIGN 32.2): every button, tab bar and text field the tree adds gets the framework's
@@ -556,6 +557,37 @@ func reset(with_toasts: bool = true) -> void:
 	_kill = false
 	if with_toasts:
 		_toasts.clear()
+
+
+## Addition (phase C1, GDD §17.6): the theme's vector fonts (Doto and Handjet, variable) set up each weight and size and
+## draw its glyphs the first time they are used, which takes milliseconds on a slow machine; this shapes printable ASCII
+## once with every font and size the project theme names, at boot, so the first floating number, tooltip or chip does
+## not hitch (and the replay's stacking, which reads the clock between two texts, is not stretched). Returns how many
+## (font, size) pairs it warmed.
+static func warm_theme_fonts() -> int:
+	var theme := ThemeDB.get_project_theme()
+	if theme == null:
+		return 0
+	var sample := ""
+	for code in range(32, 127):
+		sample += String.chr(code)
+	var warmed := {}
+	for type: StringName in theme.get_type_list():
+		for item: StringName in theme.get_font_list(type):
+			var size_item := StringName(String(item).replace("font", "font_size"))
+			if not theme.has_font_size(size_item, type):
+				size_item = &"font_size"
+			var font_size := theme.get_font_size(size_item, type) if theme.has_font_size(size_item, type) \
+					else theme.default_font_size
+			var font := theme.get_font(item, type)
+			if font == null:
+				continue
+			var key := "%d:%d" % [font.get_instance_id(), font_size]
+			if warmed.has(key):
+				continue
+			warmed[key] = true
+			font.get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	return warmed.size()
 
 
 # --- Internals -----------------------------------------------------------------------------------------------------

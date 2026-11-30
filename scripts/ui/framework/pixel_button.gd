@@ -15,6 +15,13 @@ extends Button
 ## Addition (milestone 21 step 1; DECISIONS MJ6; UI_DESIGN 33.2): the key cap lifts while the pointer is over an enabled
 ## button (HOP: 0 −1 −2 −2 −1, held at −1); a press still lowers the content 1 px, so a held, hovered cap sits level.
 ## Only the cap's drawing moves.
+##
+## Addition (phase C1; GDD §16.2 S9, review change 2): a press gives the button S9's firm dip (UiMotion.press_kick: about
+## 5 %, settled in about 0.2 s, no loose rebound) unless [member press_spring] is off or the button lies in a static
+## screen (UiMotion.make_static: Settings, Help). [member hover_scale] (0: none; menu and dialog buttons
+## UiSpring.BUTTON_HOVER 1.1) grows it on hover with a tilt kick of [member hover_tilt] °/s toward the pointer's side.
+## Only the drawing scales: the rect, the hit area and the layout stay. A PrimaryButton (the theme constant
+## [code]key_cap_on_accent[/code]) draws its key cap in KeyCapOnAccent, dark on the coral.
 
 ## The button was activated: clicked (release over it), or held for [member hold_seconds].
 signal confirmed
@@ -36,6 +43,14 @@ const MIN_WIDTH := 48
 		_refresh_layout()
 ## Seconds the button must be held to confirm (0 = an ordinary click).
 @export var hold_seconds: float = 0.0
+## Addition (phase C1): whether a press dips the button (S9's firm press).
+@export var press_spring: bool = true
+## Addition (phase C1): the scale the button grows to on hover (0: it does not; UiSpring.BUTTON_HOVER for menu and
+## dialog buttons, GDD §16.2 S9).
+@export var hover_scale: float = 0.0
+## Addition (phase C1): the tilt kick of the hover (°/s; UiMotion.MENU_TILT_KICK for menu buttons), toward the
+## pointer's side.
+@export var hover_tilt: float = 0.0
 
 var _hold: float = 0.0
 var _holding: bool = false
@@ -65,8 +80,10 @@ func _notification(what: int) -> void:
 				_reset_hold()
 		NOTIFICATION_MOUSE_ENTER:
 			lift_cap(true)
+			_hover_spring(true)
 		NOTIFICATION_MOUSE_EXIT:
 			lift_cap(false)
+			_hover_spring(false)
 
 
 ## A small icon-only button showing the UiGlyphs [param glyph] (UI_DESIGN 9.7, 10.3: the [-] and [+] steppers 16×16,
@@ -170,6 +187,23 @@ func _on_button_down() -> void:
 		_holding = true
 		_hold = 0.0
 		queue_redraw()
+	if press_spring and not disabled:
+		UiMotion.press_kick(self)
+
+
+# Phase C1 (GDD §16.2 S9): the hover's scale and tilt, when the button has a [member hover_scale]; the tilt leans the top
+# toward the pointer's side (the button's right half kicks clockwise).
+func _hover_spring(on: bool) -> void:
+	if hover_scale <= 0.0 or (on and disabled):
+		return
+	var side := 1.0 if get_local_mouse_position().x >= size.x / 2.0 else -1.0
+	UiMotion.hover_grow(self, on, hover_scale, hover_tilt * side)
+
+
+## Addition (phase C1): the key cap's variation: KeyCapOnAccent on a coral button (the theme constant
+## [code]key_cap_on_accent[/code]), else KeyCap.
+func key_cap_variation() -> StringName:
+	return &"KeyCapOnAccent" if get_theme_constant(&"key_cap_on_accent") == 1 else &"KeyCap"
 
 
 func _on_button_up() -> void:
@@ -204,9 +238,9 @@ func _refresh_layout() -> void:
 
 
 func _key_cap_size() -> Vector2:
-	var box := get_theme_stylebox(&"normal", &"KeyCap")
-	var font := get_theme_font(&"font", &"KeyCap")
-	var font_size := get_theme_font_size(&"font_size", &"KeyCap")
+	var box := get_theme_stylebox(&"normal", key_cap_variation())
+	var font := get_theme_font(&"font", key_cap_variation())
+	var font_size := get_theme_font_size(&"font_size", key_cap_variation())
 	if font == null:
 		return Vector2.ZERO
 	var text_size := font.get_string_size(key_hint.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
@@ -226,14 +260,14 @@ func _draw_extras() -> void:
 	# Milestone 20 step 6 (UI_DESIGN 32.6): the key cap is content, so it presses 1 px with the label. Milestone 21
 	# step 1 (UI_DESIGN 33.2): it lifts on hover, so a held, hovered cap sits level.
 	spot.y += UiMotion.press_offset(self) + _cap_lift
-	var box := get_theme_stylebox(&"normal", &"KeyCap")
+	var box := get_theme_stylebox(&"normal", key_cap_variation())
 	if box != null:
 		box.draw(get_canvas_item(), Rect2(spot, cap))
-	var font := get_theme_font(&"font", &"KeyCap")
-	var font_size := get_theme_font_size(&"font_size", &"KeyCap")
+	var font := get_theme_font(&"font", key_cap_variation())
+	var font_size := get_theme_font_size(&"font_size", key_cap_variation())
 	var top := box.get_margin(SIDE_TOP) if box != null else 0.0
 	var left := box.get_margin(SIDE_LEFT) if box != null else 0.0
-	var ink := get_theme_color(&"font_color", &"KeyCap")
+	var ink := get_theme_color(&"font_color", key_cap_variation())
 	if disabled:
 		ink = get_theme_color(&"font_color", &"KeyCapDim")
 	font.draw_string(get_canvas_item(), spot + Vector2(left, top + font.get_ascent(font_size)), key_hint.to_upper(),

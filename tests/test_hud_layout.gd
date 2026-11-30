@@ -392,14 +392,16 @@ func test_worst_case_texts_stay_inside_their_rows() -> void:
 			assert_true(part.position.x + part.size.x <= 132.0 + 0.01, "%s stays in its 132-px row (%s)" % [part.name,
 					part.get_rect()])
 	var hero := world.run.player
-	for id: StringName in [&"cond.burn", &"cond.poisoned", &"cond.weakened", &"cond.shield", &"cond.enraged"]:
+	# Phase C1: Handjet's chips are narrower than Silkscreen's, so it takes nine conditions to overflow the row.
+	for id: StringName in [&"cond.chilled", &"cond.nourished", &"cond.slowed", &"cond.dazed", &"cond.burn",
+			&"cond.poisoned", &"cond.weakened", &"cond.shield", &"cond.enraged"]:
 		hero.conditions.apply(DB.get_def(id) as ConditionDef, 2)
 	world.hud.sidebar().conditions().set_conditions(hero.conditions.instances())
 	var chips := world.hud.sidebar().conditions().chips()
 	var right := 0.0
 	for chip: UiChip in chips:
 		right = maxf(right, chip.position.x + chip.size.x)
-	assert_true(right <= 224.0, "five conditions fold into the 224-px row: %s" % [
+	assert_true(right <= 224.0, "nine conditions fold into the 224-px row: %s" % [
 			world.hud.sidebar().conditions().chip_texts()])
 	assert_true(world.hud.sidebar().conditions().chip_texts()[chips.size() - 1].begins_with("+"),
 			"the rest is one +N chip")

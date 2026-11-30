@@ -13,7 +13,7 @@ func test_every_gallery_page_builds() -> void:
 	stage.add_child(gallery)
 	await wait_frames(2)
 	var pages: int = gallery.call(&"page_count")
-	assert_eq(pages, 6)
+	assert_eq(pages, 7, "six of DD's pages and BE's parts (phase C1)")
 	for page in pages:
 		gallery.call(&"show_page", page)
 		await wait_frames(2)

@@ -1,90 +1,177 @@
 class_name UiPalette
 extends RefCounted
-## The colour tokens of the skin (UI_DESIGN 9.1-9.3, Torchlit Stone 31.2): the single place where the UI's colours are
-## written down, so no other script holds a colour literal (DECISIONS U8). tools/build_theme.gd turns these tokens
-## into the Theme (ui/theme/game_theme.tres); controls then read their colours from the Theme through their type
-## variation. Code that draws outside a Control (the world overlays, the minimap, floating text) or builds rich text
-## (tooltip rows, log lines) reads the tokens here. A pixel-art skin keeps the token names and may change the values
-## (then run tools/build_theme.gd again).
+## The colour tokens of the skin: the single place where the UI's colours are written down, so no other script holds a
+## colour literal (DD DECISIONS U8). tools/build_theme.gd turns these tokens into the Theme (ui/theme/game_theme.tres);
+## controls then read their colours from the Theme through their type variation. Code that draws outside a Control
+## (the world overlays, the minimap, floating text) or builds rich text (tooltip rows, log lines) reads the tokens here.
+## A reskin keeps the token names and may change the values (then run tools/build_theme.gd again).
 ##
-## Data colours (rarity, element, condition) come from content (GameConfig.rarity, ElementDef.number_color,
-## ConditionDef.color; UI_DESIGN 9.2). The defaults below only stand in where no content is at hand (the UI gallery,
-## tests, an unknown id). Never instantiated.
+## Phase C1 (GDD §17.6, §15.1): the values are Boss Extermination's Kelp & Coral theme (the user's theme R, chosen
+## 2026-11-28; reference implementation mockups/themes/theme-dark.css with theme-dark3.css's .theme-abyssgr): green
+## deep-water panels, thin rounded frames with a faint inner glow, coral-red highlights and mint titles. The first
+## section holds the GDD's tokens under their GDD names (STAGE, PANEL, INSET, TRACK, LINE, LINE_2, BEVEL_HI, BEVEL_LO,
+## GLOW, TEXT, TEXT_DIM, TITLE, ACCENT, ON_ACCENT, ACCENT_2, HP, ENERGY, MANA, XP, WARN, DANGER and HOSTILE); DD's token
+## names the inherited code reads (VOID, BORDER, BORDER_HI, TEXT_MUTED, WARNING...) follow as aliases or in-between
+## shades of them, so every DD widget wears the new skin without a script change.
+##
+## Data colours (rarity, element, condition, the boss colours of content) come from content (GameConfig.rarity,
+## ElementDef.number_color, ConditionDef.color, BossDef.color; UI_DESIGN 9.2). The defaults below only stand in where no
+## content is at hand (the UI gallery, tests, an unknown id). Every meaning colour keeps its GDD value: the coral accent
+## never marks a threat, and danger red always comes with a word, stripe or shape (GDD §17.6's colour guard, §15.8).
+## Never instantiated.
 
-# --- 9.1 Palette ---------------------------------------------------------------------------------------------------
+# --- Kelp & Coral: the GDD's tokens (GDD §17.6) ----------------------------------------------------------------------
 
-## Clear colour, unexplored cells, scrims, boot and summary backgrounds.
-const VOID := Color("#0C0B10")
-## Sidebar, windows, dialogs (Torchlit Stone: the grained panel fill, its specks [constant GRAIN_LIGHT] and
-## [constant GRAIN_DARK]).
-const PANEL := Color("#1B181F")
-## Cards, tooltips.
-const PANEL_RAISED := Color("#1D1A22")
+## The screen background, darkest: the clear colour, the menus' backdrop under its vignette (GDD §15.1, §17.6).
+const STAGE := Color("#040C08")
+## Panels, windows, the sidebar: the speckled deep-water fill (the 64-px texture is drawn over it).
+const PANEL := Color("#08160F")
+## Insets: slots, wells, fields (flat, no texture).
+const INSET := Color("#040D08")
+## Bar troughs.
+const TRACK := Color("#020A05")
+## Frames: the 1-px hairline of every panel, card and button.
+const LINE := Color("#1F5236")
+## Inner rules: slot, bar, tab and inset edges, separators.
+const LINE_2 := Color("#12321F")
+## The pixel bevel's lit edge (top and left): mint at 16 %.
+const BEVEL_HI := Color8(130, 240, 160, 41)
+## The pixel bevel's shadowed edge (bottom and right).
+const BEVEL_LO := Color("#020604")
+## The 16-px inner glow of panels and cards: mint at 7 % (strongest at the frame).
+const GLOW := Color8(130, 240, 160, 18)
+## Body text.
+const TEXT := Color("#D3EADB")
+## Secondary text, captions, micro text, disabled text.
+const TEXT_DIM := Color("#6F9880")
+## Headings (Doto at 13).
+const TITLE := Color("#E6F6EA")
+## Coral: focus, selection, section heads, level chips, the hovered slot, primary buttons, quest items. Never a threat.
+const ACCENT := Color("#FF6E66")
+## Text and marks on a coral fill (the primary button's label).
+const ON_ACCENT := Color("#1A0405")
+## Mint: display titles and the active tab.
+const ACCENT_2 := Color("#8EF0A8")
+## Health fill.
+const HP := Color("#E0606A")
+## Energy fill: the theme's palette table and reference implementation (§15.1 and §17.6's "Changed or added" table give
+## #E8B03A: docs/build/status/c1_theme.md).
+const ENERGY := Color("#E9C46A")
+## Mana fill (as DD).
+const MANA := Color("#4A86E8")
+## XP fill and XP texts.
+const XP := Color("#8FA6FF")
+## Warnings: rejections, stop reasons, cautions, Evading, the 75 % corruption text.
+const WARN := Color("#F0C46A")
+## Errors, destructive buttons, negative deltas, low HP, invalid drops, KILL, threats; the hostile disposition. Always
+## with a word, stripe or shape.
+const DANGER := Color("#E25544")
+## The hostile and provoked disposition (the plates, In-view stripes and chips): danger's red (GDD §15.1, §17.3).
+const HOSTILE := DANGER
+
+# --- Kelp & Coral: the parts' literal shades (GDD §17.6; theme-dark.css) ---------------------------------------------
+
+## The primary button's lit bevel (white at 35 %, top and left).
+const PRIMARY_BEVEL_HI := Color(1.0, 1.0, 1.0, 0.35)
+## The primary button's shadowed bevel (black at 35 %, bottom and right).
+const PRIMARY_BEVEL_LO := Color(0.0, 0.0, 0.0, 0.35)
+## An inset's shadowed bevel (top and left, black at 55 %; its lit bevel is [constant BEVEL_HI] at the bottom right).
+const INSET_SHADE := Color(0.0, 0.0, 0.0, 0.55)
+## A bar fill's 1-px light top line (white at 25 %).
+const BAR_LIGHT := Color(1.0, 1.0, 1.0, 0.25)
+## A bar fill's 1-px dark bottom line (black at 30 %).
+const BAR_SHADE := Color(0.0, 0.0, 0.0, 0.30)
+## The sidebar's darkening over the panel texture (black at 22 %).
+const SIDEBAR_SHADE := Color(0.0, 0.0, 0.0, 0.22)
+## The sidebar edge's dark middle line (black at 60 %; the hairline outside it, the lit bevel inside).
+const SIDEBAR_EDGE := Color(0.0, 0.0, 0.0, 0.60)
+## The screen backdrop's vignette at its corners (black at 55 %, clear inside 30 % of the radius).
+const VIGNETTE := Color(0.0, 0.0, 0.0, 0.55)
+## The objective tracker's rows: a fade from this fill (stage green at 90 %) to clear, left to right.
+const TRACKER_BG := Color8(4, 14, 9, 230)
+## A tinted chip's fill: its colour at this share (theme-dark.css .chip.danger: 16 %).
+const CHIP_TINT := 0.16
+## A selected card's outer glow: its colour at this share, 12 px wide.
+const SELECTED_GLOW := 0.30
+
+# --- Boss Extermination's meaning colours (GDD §12.1, §15.1, §17.3, §17.6) ------------------------------------------
+
+## Morvath's colour (GDD §12.1 `color`, §17 decision 3).
+const BOSS_MORVATH := Color("#3BA7B5")
+## Glacius's colour.
+const BOSS_GLACIUS := Color("#8FE6FF")
+## Pyraxis's colour.
+const BOSS_PYRAXIS := Color("#FF7A1F")
+## The Gleaming One's gold.
+const BOSS_GLEAMING := Color("#F7D25C")
+## The Gleaming One's violet accent (its BossDef.accent_color).
+const BOSS_GLEAMING_ACCENT := Color("#9A6BFF")
+## The boss colours by the boss's short key (the palette tokens' names, GDD §17.9's `<boss>`).
+const BOSS_COLORS := {
+	&"morvath": BOSS_MORVATH, &"glacius": BOSS_GLACIUS, &"pyraxis": BOSS_PYRAXIS, &"gleaming": BOSS_GLEAMING,
+}
+## The hostile and provoked disposition's colour (GDD §15.1, §17.3: plates, In-view stripes, chips and lines), always
+## with a word.
+const DISP_HOSTILE := Color("#E25544")
+## The passive disposition's colour.
+const DISP_PASSIVE := Color("#E8DC3C")
+## The timid and skittish dispositions' colour.
+const DISP_FLEE := Color("#7BD66A")
+## The empty part of the Energy pool (GDD §15.1).
+const ENERGY_BACK := Color("#3A2A0E")
+## The Chilled condition's colour (GDD §17.6).
+const CHILLED := Color("#8FD3FF")
+## The Nourished condition's colour.
+const NOURISHED := Color("#8BD66A")
+## The Illuminated condition's colour: The Gleaming One's gold.
+const ILLUMINATED := Color("#F7D25C")
+
+# --- DD's tokens in the Kelp & Coral palette (DD UI_DESIGN 9.1: the names the inherited code reads) -----------------
+
+## Clear colour, unexplored cells, scrims, boot and summary backgrounds: the stage (GDD §15.1: the clear colour).
+const VOID := STAGE
+## Cards, tooltips: the panel, a step lighter.
+const PANEL_RAISED := Color("#0B1B13")
 ## Hovered buttons and rows.
-const PANEL_HOVER := Color("#37313F")
-## Wells: log, slots, bar backs, fields (their bevel: [constant INSET_SHADOW] top and left, [constant INSET_LIGHT]
-## bottom and right).
-const INSET := Color("#0F0D12")
-## A frame's body (stone mid), separators.
-const BORDER := Color("#3A3443")
-## The lit bevel (stone high); hover and pressed frames, the minimap's view rectangle.
-const BORDER_HI := Color("#5B5363")
-## Outlines, text outlines and enemy bar frames.
-const BORDER_LO := Color("#07060A")
-## The shadowed bevel (stone low; UI_DESIGN 31.2).
-const STONE_LO := Color("#24202A")
-## Addition (the user's request of 2026-11-13; DECISIONS LB1): a hidden page's pitch-black silhouette, the Library's
-## shrouded enemies (a picture's modulate: every texel black, its shape kept).
+const PANEL_HOVER := Color("#10291C")
+## A frame's body, separators: the hairline.
+const BORDER := LINE
+## A lit frame: hovered and pressed frames, the minimap's view rectangle.
+const BORDER_HI := Color("#3F8A60")
+## Outlines, text outlines and enemy bar frames: the darkest green.
+const BORDER_LO := BEVEL_LO
+## A pitch-black silhouette (a picture's modulate: every texel black, its shape kept), as the locked roster tiles show
+## their hunter (GDD §2, review change 5).
 const SILHOUETTE := Color("#000000")
-## Brass: rivets, end caps, header diamonds (UI_DESIGN 31.2).
-const BRASS := Color("#B88A3E")
-## Brass, lit.
+## Legacy (DD's lit brass): the click ripple's colour until phase C3 restyles it (scripts/ui/play/click_ripple.gd).
 const BRASS_HI := Color("#F0CF7C")
-## Brass, shadowed.
-const BRASS_LO := Color("#6A4719")
-## Window titles and section headers (UI_DESIGN 31.2).
-const TITLE_TEXT := Color("#E9C97E")
-## Primary text (parchment).
-const TEXT := Color("#EDE4D0")
-## Secondary text, summaries, hints (a warm grey, about 6.7:1 on [constant PANEL]).
-const TEXT_MUTED := Color("#A89F92")
-## Disabled text, placeholders, empty-slot captions (never for instructions).
-const TEXT_DIM := Color("#6E665F")
-## The warm glow: the focused main-menu button's dither, the Bag doll's light (UI_DESIGN 31.2, 31.5).
-const GLOW := Color("#FF9A3C")
-## Keyboard focus and cursors, selection, the Active slot, the travel cursor and path, points to spend.
-const ACCENT := Color("#F2C14E")
-## The accent at 18 %: selected row fill, stash-mode strip.
-const ACCENT_BG := Color("#F2C14E2E")
+## Window titles and headings: the title token.
+const TITLE_TEXT := TITLE
+## Secondary text between [constant TEXT] and [constant TEXT_DIM]: summaries, hints, unfocused titles.
+const TEXT_MUTED := Color("#A1C1AD")
+## The accent at 18 %: selected row fill, chosen tiles.
+const ACCENT_BG := Color8(255, 110, 102, 46)
 ## Saved, positive deltas, valid drops, Ready.
 const SUCCESS := Color("#7BD66A")
-## Rejections, stop reasons, cautions, practice runs.
-const WARNING := Color("#F0943C")
-## Errors, destructive buttons, negative deltas, low HP, invalid drops, KILL, threats.
-const DANGER := Color("#E25544")
+## Rejections, stop reasons, cautions: the theme's warn.
+const WARNING := WARN
 ## System notes, the interact tint.
 const INFO := Color("#8FC8FF")
-## Health fill.
-const HP := Color("#D8463C")
-## The empty part of the health bar.
-const HP_BACK := Color("#4A1A1A")
+## The empty part of the health bar: the bar trough.
+const HP_BACK := TRACK
 ## The recent-loss segment of the health bar.
 const HP_GHOST := Color("#F08A70")
 ## The threatened part of the health bar (stripes).
 const HP_THREAT := Color("#FFD2C8")
-## Mana fill.
-const MANA := Color("#4A86E8")
-## The empty part of the mana bar and the no-mana veil.
-const MANA_BACK := Color("#172748")
+## The empty part of the mana bar: the bar trough.
+const MANA_BACK := TRACK
 ## Mana regeneration pips.
 const MANA_PIP := Color("#9CC2FF")
 ## The mana a hovered or aimed cast would spend.
 const MANA_COST := Color("#C2D7FF")
-## XP bar and XP texts.
-const XP := Color("#B693FF")
-## The empty part of the XP bar.
-const XP_BACK := Color("#241F33")
-## Gold amounts, WARDED.
+## The empty part of the XP bar: the bar trough.
+const XP_BACK := TRACK
+## Gold amounts, WARDED, quests ready to turn in.
 const GOLD := Color("#FFE27A")
 ## Guarded, BLOCKED (Unity's aura hue).
 const GUARD := Color("#66B3FF")
@@ -120,173 +207,73 @@ const MM_WALL_LIT := Color("#7A7290")
 const MM_PLAYER := Color("#FFFFFF")
 ## Minimap marker: hostiles in view.
 const MM_ENEMY := Color("#E25544")
-## Minimap marker: the stairs down. Violet, not the accent: the accent's yellow was hard to tell from the chests'
-## gold on the map's 16-px and the minimap's 3-px squares, and it is the travel cursor's colour (wave-4 integration;
-## UI_DESIGN 9.1 amendment requested). The stairs stand apart from every other map colour for normal vision and the
-## red-green deficiencies alike.
+## Minimap marker: DD's stairs down (violet, apart from every other map colour).
 const MM_STAIRS := Color("#8C4DFF")
-## Minimap marker: the exit door.
+## Minimap marker: DD's exit door.
 const MM_EXIT := Color("#7BD66A")
-## Minimap marker: chests and the hoard chest.
+## Minimap marker: chests.
 const MM_CHEST := Color("#FFE27A")
-## Minimap marker: the stash chest.
-const MM_STASH := Color("#66B3FF")
 ## Minimap marker: item piles in view.
 const MM_ITEM := Color("#E9E5D9")
-## Guild members (UI_DESIGN 13.1): their names in the log and toasts, portrait frames, the map ring, the Follow and
-## Last party chips. Stays apart from success and guard (CIELAB distance above 30).
+## Legacy (DD's guild members): the minimap's ring of an ally, until phase C3 retires it.
 const ALLY := Color("#5ED6C2")
-## The fill of the Follow and Last party chips.
-const ALLY_BACK := Color("#163A35")
-## Minimap marker: guild members.
-const MM_ALLY := Color("#5ED6C2")
-## Addition (UI_DESIGN 25.1): minimap and map marker of a seen, unused encounter's prop (the xp hue); a used one is
-## drawn in [constant TEXT_DIM].
+## Minimap and map marker of a seen, unused encounter's prop (the xp hue); a used one is drawn in [constant TEXT_DIM].
 const MM_ENCOUNTER := Color("#B693FF")
-## Addition (UI_DESIGN 26.1): minimap and map marker of a seen, unopened champion door (the danger hue).
-const MM_CHAMPION := Color("#E25544")
-## The Epic chip's fill (UI_DESIGN 14.9: EPIC IN STOCK, AN EPIC: ABOUT 1 DAY IN 5).
-const EPIC_BACK := Color("#2A1838")
-## The Epic chip's text.
-const EPIC_TEXT := Color("#C98BEB")
-## A selected goods tile's fill (UI_DESIGN 14.4, 14.9).
-const ACCENT_TILE := Color("#2A2512")
-## The Novice chip's fill (UI_DESIGN 15.1; its text is SUCCESS).
-const NOVICE_BACK := Color("#1E4A26")
-## The Veteran chip's fill (UI_DESIGN 15.1; its text is INFO).
-const VETERAN_BACK := Color("#1C3150")
-## An arena drawing's walls (UI_DESIGN 15.1).
-const ARENA_WALL := Color("#2E2820")
-## An arena drawing's sand.
-const ARENA_SAND := Color("#7A6A48")
-## An arena drawing's columns and raised cells (the dais, the low walls).
-const ARENA_RAISED := Color("#4A4036")
-## The SPOUSE chip's text and the sheet's married line (UI_DESIGN 16.1). Stays apart from danger, the danger chips' text
-## and xp (CIELAB distance above 30).
-const SPOUSE := Color("#FF8FD0")
-## The SPOUSE chip's fill.
-const SPOUSE_BACK := Color("#3F1835")
-## Stealth (UI_DESIGN 22.1): the SNEAK chip, the target card's "SNEAK ×2" and the sneak attack's popup (core:
-## Stealth.SNEAK_COLOR).
-const SNEAK := Color("#9AA8E6")
-## Stealth (UI_DESIGN 22.1): a suspicious enemy's awareness stripe, its "z?" chip, the "?" of suspicion and the word
-## "Suspicious" (core: EnemyBrain.SUSPICIOUS_COLOR).
-const SUSPICIOUS := Color("#D8C25A")
-## Levels (UI_DESIGN 34.1; DECISIONS LV6): a level 10 or more below the hero (no XP): [constant TEXT_MUTED]'s grey.
+## Levels (DD UI_DESIGN 34.1; DECISIONS LV6): a level 10 or more below the hero (no XP): a grey.
 const GAP_TRIVIAL := Color("#A89F92")
-## Levels (34.1): 4 to 9 below: [constant SUCCESS]'s green.
+## Levels: 4 to 9 below: success's green.
 const GAP_EASY := Color("#7BD66A")
-## Levels (34.1): within 3: a warm lemon yellow, apart from [constant GOLD], [constant ACCENT] and
-## [constant SUSPICIOUS].
+## Levels: within 3: a warm lemon yellow.
 const GAP_EVEN := Color("#E8DC3C")
-## Levels (34.1): 4 to 6 above: [constant WARNING]'s orange.
+## Levels: 4 to 6 above: an orange.
 const GAP_HARD := Color("#F0943C")
-## Levels (34.1): 7 to 10 above, and "Lv ??": [constant DANGER]'s red.
+## Levels: 7 to 10 above, and "Lv ??": danger's red.
 const GAP_DEADLY := Color("#E25544")
 
-# --- Literal fills of UI_DESIGN 9.1 and 10 that are not named tokens ------------------------------------------------
+# --- Fills that are not named tokens (DD UI_DESIGN 9.1 and 10, in Kelp & Coral) -------------------------------------
 
-## Tooltip and target-card fill (inset at 96 %).
-const TIP_BG := Color("#0F0D12F5")
-## Context-menu fill (#15131A at 98 %).
-const MENU_BG := Color("#15131AFA")
-## Modal scrim (void at 70 %).
-const SCRIM := Color("#0C0B10B3")
-## Dark modal scrim (void at 85 %).
-const SCRIM_DARK := Color("#0C0B10D9")
-## Toast fill (panel at 95 %).
-const TOAST_BG := Color("#1B181FF2")
-## Feature-chip fill (panel at 92 %).
-const CHIP_BG := Color("#1B181FEB")
-## Hint-chip and floor-banner fill (void at 85 %).
-const HINT_BG := Color("#0C0B10D9")
-## Slot key chips (void at 80 %).
-const KEY_CHIP := Color("#0C0B10CC")
-## Cooldown veil (void at 60 %).
-const VEIL := Color("#0C0B1099")
-## No-mana veil (mana_back at 55 %).
+## Tooltip and target-card fill (the panel at 97 %).
+const TIP_BG := Color8(8, 22, 15, 247)
+## Context-menu fill (the panel at 98 %).
+const MENU_BG := Color8(8, 22, 15, 250)
+## Modal scrim (the stage at 70 %).
+const SCRIM := Color8(4, 12, 8, 179)
+## Dark modal scrim (the stage at 85 %).
+const SCRIM_DARK := Color8(4, 12, 8, 217)
+## Toast fill (the panel at 95 %).
+const TOAST_BG := Color8(8, 22, 15, 242)
+## Feature-chip fill (the panel at 92 %).
+const CHIP_BG := Color8(8, 22, 15, 235)
+## Hint-chip and banner fill (the stage at 85 %).
+const HINT_BG := Color8(4, 12, 8, 217)
+## Slot key chips (the stage at 80 %).
+const KEY_CHIP := Color8(4, 12, 8, 204)
+## Cooldown veil (black at 62 %, theme-dark.css .slot.cd).
+const VEIL := Color(0.0, 0.0, 0.0, 0.62)
+## No-mana veil (DD's mana blue at 55 %).
 const MANA_VEIL := Color("#1727488C")
-## Mini HP bar and enemy world bar back (void at 60 %, Unity's 60 % black).
-const BAR_BACK := Color("#0C0B1099")
+## Mini HP bar and enemy world bar back (the stage at 60 %).
+const BAR_BACK := Color8(4, 12, 8, 153)
 ## Valid drop fill (success at 12 %).
 const DROP_VALID_BG := Color("#7BD66A1F")
 ## Invalid drop fill (danger at 12 %).
 const DROP_INVALID_BG := Color("#E255441F")
 ## Hold-to-confirm fill (danger at 60 %).
 const HOLD_FILL := Color("#E2554499")
-## Primary button fill, hover and pressed fills.
-const PRIMARY_BG := Color("#3A3016")
-## Primary button hover fill.
-const PRIMARY_HOVER := Color("#4A3D1A")
-## Primary button pressed fill.
-const PRIMARY_PRESSED := Color("#2A230F")
-## Danger button fill.
+## The primary button's fill: the coral.
+const PRIMARY_BG := ACCENT
+## The primary button's hover fill.
+const PRIMARY_HOVER := Color("#FF8780")
+## The primary button's pressed fill.
+const PRIMARY_PRESSED := Color("#E85E57")
+## The danger button's fill.
 const DANGER_BG := Color("#3B1216")
-## Danger button hover fill.
+## The danger button's hover fill.
 const DANGER_HOVER := Color("#4E171C")
-## Danger button pressed fill.
+## The danger button's pressed fill.
 const DANGER_PRESSED := Color("#2A0D10")
-## Danger button text.
+## The danger button's text.
 const DANGER_TEXT := Color("#FFB3AA")
-## Badge fill: DAILY.
-const BADGE_DAILY := Color("#4E4219")
-## Badge fill: ONLINE, DONE and NEW.
-const BADGE_ONLINE := Color("#1E4A26")
-## Badge fill: OFFLINE.
-const BADGE_OFFLINE := Color("#2B2838")
-## Badge fill: RANDOM.
-const BADGE_RANDOM := Color("#1C3150")
-## Badge fill: IRONMAN (with a danger border).
-const BADGE_IRONMAN := Color("#5A1E1E")
-## Badge text: IRONMAN.
-const BADGE_IRONMAN_TEXT := Color("#FFD0C8")
-## Badge fill: PRACTICE.
-const BADGE_PRACTICE := Color("#4A3415")
-## Badge fill: SUMMONED.
-const BADGE_SUMMONED := Color("#33223D")
-## Badge text: SUMMONED.
-const BADGE_SUMMONED_TEXT := Color("#D9B8FF")
-
-# --- Torchlit Stone: the literal colours of UI_DESIGN 31.2 and 31.3 the skin painter draws with ---------------------
-# (tools/theme/stone_painter.gd; DECISIONS SK5, SK6). Kept here so a colours-only reskin still reaches every texture.
-
-## A panel's light grain specks (on [constant PANEL]; other fills take the same offsets).
-const GRAIN_LIGHT := Color("#211E26")
-## A panel's dark grain specks.
-const GRAIN_DARK := Color("#151318")
-## The innermost ring of a carved window frame (ring 4).
-const FRAME_INNER := Color("#0D0B10")
-## A well's shadowed bevel (top and left).
-const INSET_SHADOW := Color("#060508")
-## A well's lit bevel (bottom and right).
-const INSET_LIGHT := Color("#2A2630")
-## A button's fill (its lower half 8 % darker).
-const BUTTON_FILL := Color("#2B2731")
-## A button's lit bevel (top and left).
-const BUTTON_BEVEL_HI := Color("#4A4353")
-## A button's shadowed bevel (bottom and right).
-const BUTTON_BEVEL_LO := Color("#17151B")
-## A hovered button's lit bevel (its fill is [constant PANEL_HOVER]).
-const BUTTON_HOVER_BEVEL := Color("#625A6D")
-## A pressed button's fill (the bevel reversed).
-const BUTTON_PRESSED := Color("#1C1A21")
-## The window title bar's lit top line.
-const TITLE_SLAB_LIGHT := Color("#514A59")
-## The window title bar's slab, top of its 3-step dither.
-const TITLE_SLAB_TOP := Color("#2B2632")
-## The window title bar's slab, bottom of its 3-step dither.
-const TITLE_SLAB_BOTTOM := Color("#211D27")
-## Addition (milestone 18 step 3, UI_DESIGN 31.3): the hard shadow windows and dialogs drop 3 px to the bottom right,
-## black at 55 %.
-const WINDOW_SHADOW := Color8(0, 0, 0, 140)
-## Addition (UI_DESIGN 31.5): the logo's "DAILY", its gold ramp from the top of the letters to the bottom.
-const LOGO_GOLD: Array[Color] = [Color("#FFF3B8"), Color("#F6C64A"), Color("#D8802A")]
-## The gold letters' 3-px extrusion, the row nearest the letter first.
-const LOGO_GOLD_DEPTH: Array[Color] = [Color("#8A4614"), Color("#62300D"), Color("#3D1D08")]
-## The logo's "DUNGEON", its stone ramp from the top of the letters to the bottom.
-const LOGO_STONE: Array[Color] = [Color("#FFFFFF"), Color("#E6DFD0"), Color("#A99F90")]
-## The stone letters' 3-px extrusion, the row nearest the letter first.
-const LOGO_STONE_DEPTH: Array[Color] = [Color("#5D5664"), Color("#433D4A"), Color("#2A2630")]
 
 # --- 9.3 World overlays (Unity's highlight colours) -----------------------------------------------------------------
 
@@ -392,8 +379,13 @@ const TONE_ACCENT := &"accent"
 const TONE_GOLD := &"gold"
 ## Text tone: XP amounts.
 const TONE_XP := &"xp"
+## Addition (phase C1, GDD §15.2 H16): log and toast tone of the hunt (Lair Intel, structures, the boss): the current
+## boss's colour ([method hunt]).
+const TONE_HUNT := &"hunt"
+## Addition (phase C1, GDD §15.2 H16): log tone of quests: the accent.
+const TONE_QUEST := &"quest"
 
-## The colour of every tone (UI_DESIGN 8.5 rule 7, 4.21).
+## The colour of every tone (UI_DESIGN 8.5 rule 7, 4.21); [constant TONE_HUNT] is read through [method hunt].
 const TONES := {
 	&"combat": TEXT,
 	&"danger": DANGER,
@@ -410,40 +402,70 @@ const TONES := {
 	&"gold": GOLD,
 	&"xp": XP,
 	&"text": TEXT,
+	&"quest": ACCENT,
 }
 
-## Every named token of 9.1 by its lower-case name (the names UI_DESIGN uses), for lookups by name.
+## Every named token by its lower-case name (the GDD's and UI_DESIGN's names), for lookups by name; [code]&"hunt"[/code]
+## is read through [method hunt].
 const TOKENS := {
-	&"void": VOID, &"panel": PANEL, &"panel_raised": PANEL_RAISED, &"panel_hover": PANEL_HOVER, &"inset": INSET,
-	&"border": BORDER, &"border_hi": BORDER_HI, &"border_lo": BORDER_LO, &"silhouette": SILHOUETTE,
-	&"stone_lo": STONE_LO, &"brass": BRASS, &"brass_hi": BRASS_HI, &"brass_lo": BRASS_LO, &"title_text": TITLE_TEXT, &"glow": GLOW, &"text": TEXT,
-	&"text_muted": TEXT_MUTED, &"text_dim": TEXT_DIM, &"accent": ACCENT, &"accent_bg": ACCENT_BG, &"success": SUCCESS,
-	&"warning": WARNING, &"danger": DANGER, &"info": INFO, &"hp": HP, &"hp_back": HP_BACK, &"hp_ghost": HP_GHOST,
-	&"hp_threat": HP_THREAT, &"mana": MANA, &"mana_back": MANA_BACK, &"mana_pip": MANA_PIP, &"mana_cost": MANA_COST,
-	&"xp": XP, &"xp_back": XP_BACK, &"gold": GOLD, &"guard": GUARD, &"heal": HEAL, &"tip_stat": TIP_STAT,
-	&"tip_skill": TIP_SKILL, &"tip_passive": TIP_PASSIVE, &"tip_use": TIP_USE, &"range": RANGE,
-	&"range_edge": RANGE_EDGE, &"threat": THREAT, &"fog_seen": FOG_SEEN, &"corpse": CORPSE, &"mm_floor": MM_FLOOR,
-	&"mm_floor_lit": MM_FLOOR_LIT, &"mm_wall": MM_WALL, &"mm_wall_lit": MM_WALL_LIT, &"mm_player": MM_PLAYER,
-	&"mm_enemy": MM_ENEMY, &"mm_stairs": MM_STAIRS, &"mm_exit": MM_EXIT, &"mm_chest": MM_CHEST,
-	&"mm_stash": MM_STASH, &"mm_item": MM_ITEM, &"ally": ALLY, &"ally_back": ALLY_BACK, &"mm_ally": MM_ALLY,
-	&"epic_back": EPIC_BACK, &"epic_text": EPIC_TEXT, &"accent_tile": ACCENT_TILE,
-	&"novice_back": NOVICE_BACK, &"veteran_back": VETERAN_BACK, &"arena_wall": ARENA_WALL, &"arena_sand": ARENA_SAND,
-	&"arena_raised": ARENA_RAISED, &"spouse": SPOUSE, &"spouse_back": SPOUSE_BACK, &"sneak": SNEAK,
-	&"suspicious": SUSPICIOUS, &"mm_encounter": MM_ENCOUNTER, &"mm_champion": MM_CHAMPION,
+	&"stage": STAGE, &"panel": PANEL, &"inset": INSET, &"track": TRACK, &"line": LINE, &"line_2": LINE_2,
+	&"bevel_hi": BEVEL_HI, &"bevel_lo": BEVEL_LO, &"glow": GLOW, &"text": TEXT, &"text_dim": TEXT_DIM,
+	&"title": TITLE, &"accent": ACCENT, &"on_accent": ON_ACCENT, &"accent_2": ACCENT_2, &"hp": HP, &"energy": ENERGY,
+	&"mana": MANA, &"xp": XP, &"warn": WARN, &"danger": DANGER, &"hostile": HOSTILE,
+	&"boss_morvath": BOSS_MORVATH, &"boss_glacius": BOSS_GLACIUS, &"boss_pyraxis": BOSS_PYRAXIS,
+	&"boss_gleaming": BOSS_GLEAMING, &"boss_gleaming_accent": BOSS_GLEAMING_ACCENT, &"disp_hostile": DISP_HOSTILE,
+	&"disp_passive": DISP_PASSIVE, &"disp_flee": DISP_FLEE, &"energy_back": ENERGY_BACK, &"chilled": CHILLED,
+	&"nourished": NOURISHED, &"illuminated": ILLUMINATED,
+	&"void": VOID, &"panel_raised": PANEL_RAISED, &"panel_hover": PANEL_HOVER, &"border": BORDER,
+	&"border_hi": BORDER_HI, &"border_lo": BORDER_LO, &"silhouette": SILHOUETTE, &"title_text": TITLE_TEXT,
+	&"text_muted": TEXT_MUTED, &"accent_bg": ACCENT_BG, &"success": SUCCESS, &"warning": WARNING, &"info": INFO,
+	&"hp_back": HP_BACK, &"hp_ghost": HP_GHOST, &"hp_threat": HP_THREAT, &"mana_back": MANA_BACK,
+	&"mana_pip": MANA_PIP, &"mana_cost": MANA_COST, &"xp_back": XP_BACK, &"gold": GOLD, &"guard": GUARD,
+	&"heal": HEAL, &"tip_stat": TIP_STAT, &"tip_skill": TIP_SKILL, &"tip_passive": TIP_PASSIVE, &"tip_use": TIP_USE,
+	&"range": RANGE, &"range_edge": RANGE_EDGE, &"threat": THREAT, &"fog_seen": FOG_SEEN, &"corpse": CORPSE,
+	&"mm_floor": MM_FLOOR, &"mm_floor_lit": MM_FLOOR_LIT, &"mm_wall": MM_WALL, &"mm_wall_lit": MM_WALL_LIT,
+	&"mm_player": MM_PLAYER, &"mm_enemy": MM_ENEMY, &"mm_stairs": MM_STAIRS, &"mm_exit": MM_EXIT,
+	&"mm_chest": MM_CHEST, &"mm_item": MM_ITEM, &"ally": ALLY, &"mm_encounter": MM_ENCOUNTER,
 	&"gap_trivial": GAP_TRIVIAL, &"gap_easy": GAP_EASY, &"gap_even": GAP_EVEN, &"gap_hard": GAP_HARD,
 	&"gap_deadly": GAP_DEADLY,
 }
 
+# The current hunt's colour (GDD §15.1 `hunt`: the hunted BossDef.color); Morvath's until a hunt sets it.
+static var _hunt: Color = BOSS_MORVATH
 
-## The token named [param token] ([code]&"accent"[/code], [code]&"text_muted"[/code]...), else [param fallback].
+
+## The token named [param token] ([code]&"accent"[/code], [code]&"text_muted"[/code]...), else [param fallback];
+## [code]&"hunt"[/code] is the current hunt's colour ([method hunt]).
 static func color(token: StringName, fallback: Color = TEXT) -> Color:
+	if token == &"hunt":
+		return _hunt
 	return TOKENS.get(token, fallback)
 
 
 ## The colour of [param tone] (a log tone, a toast tone or a text tone such as [code]&"muted"[/code]), else
-## [constant TEXT].
+## [constant TEXT]; [constant TONE_HUNT] is the current hunt's colour.
 static func tone(tone_name: StringName) -> Color:
+	if tone_name == TONE_HUNT:
+		return _hunt
 	return TONES.get(tone_name, TEXT)
+
+
+## Addition (phase C1): the current hunt's colour (GDD §15.1 `hunt`), for every boss fill, chip, stripe and marker drawn
+## outside a tinted theme variation. Morvath's until [method set_hunt] runs.
+static func hunt() -> Color:
+	return _hunt
+
+
+## Addition (phase C1): sets the current hunt's colour to [param boss_color] (the hunted BossDef.color) when a hunt or
+## a boss selection starts. Presentation only: nothing in the simulation reads it.
+static func set_hunt(boss_color: Color) -> void:
+	_hunt = boss_color
+
+
+## Addition (phase C1): the colour of the boss key [param boss_key] ([constant BOSS_COLORS]: &"morvath", &"glacius",
+## &"pyraxis", &"gleaming"), else [param fallback]. Prefer BossDef.color when the content is loaded.
+static func boss(boss_key: StringName, fallback: Color = BOSS_MORVATH) -> Color:
+	return BOSS_COLORS.get(boss_key, fallback)
 
 
 ## The default colour of rarity [param r] ([enum Enums.Rarity]); an unknown rarity reads as Common, like
@@ -477,7 +499,7 @@ static func condition(condition_id: StringName) -> Color:
 	return CONDITIONS.get(condition_id, TEXT)
 
 
-## [param c] as an opaque or alpha hex string for BBCode ([code]#ede4d0[/code], [code]#f2c14e2e[/code]).
+## [param c] as an opaque or alpha hex string for BBCode ([code]#d3eadb[/code], [code]#ff6e662e[/code]).
 static func hex(c: Color) -> String:
 	return "#" + c.to_html(c.a < 1.0)
 
