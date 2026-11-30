@@ -62,7 +62,8 @@ $GL --headless --path "$M" res://tests/test_runner.tscn -- --tests=test_grid,tes
   default values): do not copy that one back.
 - Tests must run as a **scene** (`res://tests/test_runner.tscn`): autoloads are missing under `--script`. A test fails
   on an assertion **or any engine error** logged while it runs (unless it calls `expect_errors(n)`). The whole suite
-  runs in one call (about 46 min on this machine, hence `--timeout 7200`); the runner's watchdog is per test (120 s),
+  runs in one call (about 15 min on this machine after phase A; keep `--timeout 7200` as headroom, since DD's full
+  suite took 46 min); the runner's watchdog is per test (120 s),
   and its `TIME` line names the slowest files. Tests wait with `wait_seconds` (both clocks) or `wait_until` (a
   condition), never a bare `create_timer`.
 - Never pass `-d` without `--ignore-error-breaks`: the first script error stops in the interactive debugger and the
