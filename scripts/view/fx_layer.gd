@@ -20,13 +20,13 @@ extends Node2D
 ## and moves with it. Texts and missiles are pooled nodes; blasts are drawn by one child canvas item that redraws only
 ## while a burst fades.
 
-## Addition: emitted when [method set_timings] changes the durations (DungeonView passes them on to the views and the
+## Addition: emitted when [method set_timings] changes the durations (WorldView passes them on to the views and the
 ## camera).
 signal timings_changed(visual_timings: VisualTimings)
 
 const _TEXT_SCENE := preload("res://scenes/world/floating_text.tscn")
 const _PROJECTILE_SCENE := preload("res://scenes/world/projectile_fx.tscn")
-const CELL := 32
+const CELL := Grid.OVERLAY_CELL
 ## Addition: at most this many passes of the stacking search per text (each pass lifts it above one more band).
 const MAX_STACK_PASSES := 12
 ## Addition: a text is lifted clear of its neighbours' texts by at most this many text_stack_lift steps above its own
@@ -35,7 +35,7 @@ const CROSS_LIFT_STEPS := 2
 # Tolerance of the band comparisons: half a pixel (texts are drawn on whole pixels).
 const _STACK_EPSILON := 0.5
 
-## Proposed addition: the "Floating combat text" setting (Settings.DAMAGE_NUMBERS, applied by DungeonView): when off,
+## Proposed addition: the "Floating combat text" setting (Settings.DAMAGE_NUMBERS, applied by WorldView): when off,
 ## spawn_text drops the number styles (FloatingText.is_number_style) and returns null; words stay.
 var numbers_enabled: bool = true
 
@@ -204,7 +204,7 @@ func projectiles_in_flight() -> int:
 	return _active_projectiles.size()
 
 
-## Addition (DECISIONS JU7; DungeonView.set_held): the hit-stop holds the missiles in flight (their tweens stop
+## Addition (DECISIONS JU7; WorldView.set_held): the hit-stop holds the missiles in flight (their tweens stop
 ## while their node cannot process); the floating texts and the bursts go on (their stacking reads the clock).
 func set_held(on: bool) -> void:
 	for missile: ProjectileFx in _active_projectiles:

@@ -152,7 +152,8 @@ func test_fitting_keeps_the_order_and_the_whole_list_when_every_entry_fits() -> 
 
 
 ## DECISIONS CU71: a biome that mixes two tile families gives its main family 80 % of the cells; a list of one
-## family draws exactly as before (TerrainView.variant_index).
+## family draws exactly as before (TerrainLayers.variant_index; BE phase C2: the engine tests' DD arenas still draw DD's
+## tiles through TerrainLayers' fallback).
 func test_a_mixed_biome_s_main_family_takes_most_cells() -> void:
 	var mains := {&"biome.vaults": [4, 4], &"biome.tomb": [4, 4], &"biome.grove": [3, 0],
 		&"biome.labyrinth": [4, 6], &"biome.volcano": [7, 7]}
@@ -166,7 +167,7 @@ func test_a_mixed_biome_s_main_family_takes_most_cells() -> void:
 		for y in 40:
 			for x in 40:
 				var c := Vector2i(x, y)
-				var v := TerrainView.family_variant_index(c, 14, main)
+				var v := TerrainLayers.family_variant_index(c, 14, main)
 				assert_true(v >= 0 and v < 14, "in range")
 				counts[v] += 1
 		var in_main := 0
@@ -177,10 +178,10 @@ func test_a_mixed_biome_s_main_family_takes_most_cells() -> void:
 			assert_true(counts[i] > 0, "the other family's variant %d shows (main %d)" % [i, main])
 	for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-3, 4), Vector2i(13, 21)]:
 		for size: int in [1, 4, 8, 12]:
-			assert_eq(TerrainView.family_variant_index(c, size, 0), TerrainView.variant_index(c, size), "one family")
-			assert_eq(TerrainView.family_variant_index(c, size, size), TerrainView.variant_index(c, size))
+			assert_eq(TerrainLayers.family_variant_index(c, size, 0), TerrainLayers.variant_index(c, size), "one family")
+			assert_eq(TerrainLayers.family_variant_index(c, size, size), TerrainLayers.variant_index(c, size))
 	var vaults := (DB.get_def(&"biome.vaults") as BiomeDef).tiles
-	var view := TerrainView.new()
+	var view := TerrainLayers.new()
 	var rows: Array[String] = []
 	for y in 30:
 		rows.append("#" + ".".repeat(28) + "#" if y > 0 and y < 29 else "#".repeat(30))
@@ -190,18 +191,21 @@ func test_a_mixed_biome_s_main_family_takes_most_cells() -> void:
 	view.build(dfloor)
 	var grey := 0
 	var floors := 0
+	var drawn: Array[Texture2D] = []
 	for y in 30:
 		for x in 30:
 			var c := Vector2i(x, y)
+			if not drawn.has(view.ground_texture_at(c)):
+				drawn.append(view.ground_texture_at(c))
 			if not dfloor.is_walkable(c):
 				continue
 			floors += 1
-			var index := TerrainView.family_variant_index(c, vaults.floor_textures.size(), vaults.floor_main)
+			var index := TerrainLayers.family_variant_index(c, vaults.floor_textures.size(), vaults.floor_main)
 			if index < vaults.floor_main:
 				grey += 1
 	assert_true(grey > floors * 0.74, "the Vaults' grey slabs take most of the floor (%d of %d)" % [grey, floors])
 	for texture: Texture2D in vaults.floor_textures.slice(0, vaults.floor_main):
-		assert_true(view.drawn_textures().has(texture), "every main variant is drawn")
+		assert_true(drawn.has(texture), "every main variant is drawn")
 	view.free()
 
 
@@ -213,33 +217,16 @@ func test_marks_lie_over_a_few_cells() -> void:
 	for biome: BiomeDef in DB.all(&"BiomeDef"):
 		var expected: Array = marked.get(biome.id, [0, 0])
 		assert_eq([biome.tiles.floor_marks.size(), biome.tiles.wall_marks.size()], expected, "%s's marks" % biome.id)
-	assert_eq(TerrainView.mark_index(Vector2i(3, 3), 0), -1, "no marks, no mark")
+	assert_eq(TerrainLayers.mark_index(Vector2i(3, 3), 0), -1, "no marks, no mark")
 	var hits := 0
 	for y in 40:
 		for x in 40:
-			var mark := TerrainView.mark_index(Vector2i(x, y), 2)
+			var mark := TerrainLayers.mark_index(Vector2i(x, y), 2)
 			assert_true(mark >= -1 and mark < 2, "in range")
 			hits += int(mark >= 0)
 	assert_true(hits > 1600 * 0.03 and hits < 1600 * 0.07, "about 5 %% of the cells: %d of 1600" % hits)
-	var pandemonium := DB.get_def(&"biome.pandemonium") as BiomeDef
-	var view := TerrainView.new()
-	var rows: Array[String] = []
-	for y in 30:
-		rows.append("#" + ".".repeat(28) + "#" if y > 0 and y < 29 else "#".repeat(30))
-	var dfloor := WorldMap.from_text(rows, 0)
-	dfloor.biomes.clear()
-	dfloor.biomes.append(pandemonium)
-	view.build(dfloor)
-	assert_eq(view.cell_count(), 900, "every cell keeps its tile under a mark")
-	var marks := view.drawn_marks()
-	var total := 0
-	for texture: Texture2D in marks:
-		assert_true(pandemonium.tiles.floor_marks.has(texture), "only the biome's floor marks")
-		total += int(marks[texture])
-	assert_true(total > 0 and total < 28 * 28 * 0.1, "a few sigils on the floor: %d" % total)
-	for texture: Texture2D in view.drawn_textures():
-		assert_false(pandemonium.tiles.floor_marks.has(texture), "a mark is never a tile")
-	view.free()
+	# BE phase C2: the island draws no marks (GDD §17.4: ground marks are a polish pass, not v1); DD's arenas keep their
+	# tiles and lose their marks with TerrainView.
 
 
 func test_shifting_walls_take_one_set_a_floor() -> void:
@@ -257,38 +244,23 @@ func test_shifting_walls_take_one_set_a_floor() -> void:
 	assert_eq(colours.size(), zot.wall_textures.size(), "every crystal colour in turn")
 	var lair := (DB.get_def(&"biome.lair") as BiomeDef).tiles
 	assert_eq(lair.walls_for(3), lair.wall_textures, "walls without sets are the whole list")
-	var view := TerrainView.new()
+	var view := TerrainLayers.new()
 	var rows: Array[String] = ["#####", "#...#", "#####"]
 	for f: int in 2:
 		var dfloor := WorldMap.from_text(rows, f)
 		dfloor.biomes.clear()
 		dfloor.biomes.append(DB.get_def(&"biome.abyss") as BiomeDef)
 		view.build(dfloor)
-		for texture: Texture2D in view.drawn_textures():
+		var drawn: Array[Texture2D] = []
+		for y in 3:
+			for x in 5:
+				if view.ground_texture_at(Vector2i(x, y)) != null:
+					drawn.append(view.ground_texture_at(Vector2i(x, y)))
+		assert_eq(drawn.size(), 15, "every cell drawn")
+		for texture: Texture2D in drawn:
 			assert_true(abyss.floor_textures.has(texture) or abyss.walls_for(f).has(texture),
 				"floor %d draws its own set's walls" % (f + 1))
 	view.free()
-
-
-func test_the_stairs_and_the_exit_wear_the_biome_s_drawings() -> void:
-	var fixture := RunFixture.make()
-	var dfloor := fixture.open_arena(12, 9, Vector2i(5, 4))
-	var lair := DB.get_def(&"biome.lair") as BiomeDef
-	dfloor.biomes.clear()
-	dfloor.biomes.append(lair)
-	var stairs := fixture.spawn(&"prop.stairs", Vector2i(8, 4))
-	var door := fixture.spawn(&"prop.exit", Vector2i(2, 4))
-	var chest := fixture.spawn(&"prop.chest", Vector2i(2, 2))
-	assert_eq(DungeonView.biome_look(stairs, dfloor), lair.stairs_texture)
-	assert_eq(DungeonView.biome_look(door, dfloor), lair.exit_texture)
-	assert_null(DungeonView.biome_look(chest, dfloor), "a chest keeps its own drawing")
-	_stage = WorldViewStage.make(tree, fixture)
-	assert_eq(_stage.world.view_of(stairs.id).shown_texture(), lair.stairs_texture, "the Lair's way down")
-	assert_eq(_stage.world.view_of(door.id).shown_texture(), lair.exit_texture, "the Lair's way out")
-	assert_eq(_stage.world.view_of(chest.id).shown_texture(), chest.template.texture)
-	var ruins := DB.get_def(&"biome.ruins") as BiomeDef
-	dfloor.biomes[0] = ruins
-	assert_null(DungeonView.biome_look(stairs, dfloor), "the Ruins keep the templates' drawings")
 
 
 static func _entry(biome_id: StringName, weight: float, min_floor: int) -> BiomeEntry:

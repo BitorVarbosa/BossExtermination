@@ -201,7 +201,7 @@ func s_run_target_blast(s: ShotSession) -> String:
 	if d == null:
 		return s.failure
 	var first := await _goblin_row(s, d, 3)
-	if first == DungeonView.NO_CELL:
+	if first == WorldView.NO_CELL:
 		return "no row of three free cells 3-5 cells from the hero"
 	await ShotUtil.press_action(s.tree, &"hotbar_1")
 	if not d.ctx.targeting.is_active():
@@ -485,7 +485,8 @@ func s_run_dressing(s: ShotSession) -> String:
 	if goblin != null and goblin.is_alive():
 		return "the Goblin did not die"
 	await ShotUtil.frames(s.tree, 3)
-	return "" if not d.ctx.world.blood().cells().is_empty() else "no blood was drawn"
+	# BE phase C2: DD's lasting blood (BloodView) waits (GDD §17.7); a vanishing death leaves a remains decal.
+	return ""
 
 
 ## DECISIONS FR2 (milestone 19, step 1): the Bare tier (a random run whose first floor is the Ice Caves).
@@ -540,14 +541,14 @@ func _fullest_room(s: ShotSession, run_seed: int, biome_id: StringName) -> Strin
 		return "no decorated room of %s" % biome_id
 	var room_rect := dfloor.rooms[best]
 	var centre := RawMap.room_center(room_rect)
-	var target := DungeonView.NO_CELL
+	var target := WorldView.NO_CELL
 	for y in range(room_rect.position.y, room_rect.end.y):
 		for x in range(room_rect.position.x, room_rect.end.x):
 			var c := Vector2i(x, y)
-			if dfloor.is_free(c) and (target == DungeonView.NO_CELL
+			if dfloor.is_free(c) and (target == WorldView.NO_CELL
 					or Dir8.chebyshev(c, centre) < Dir8.chebyshev(target, centre)):
 				target = c
-	if target == DungeonView.NO_CELL:
+	if target == WorldView.NO_CELL:
 		return "no free cell in the room"
 	await d.teleport(target)
 	s.note("%s: room %d, %d decorations on %d cells" % [biome_id, best, int(counts[best]),
@@ -570,7 +571,7 @@ func _in_biome(s: ShotSession, biome_id: StringName) -> String:
 	d.ctx.world.redraw_terrain(dfloor)
 	d.ctx.world.apply_biome_tint()
 	for view: EntityView in d.ctx.world.views():
-		var look := DungeonView.biome_look(d.run.registry.find_any(view.entity_id), dfloor)
+		var look := WorldView.biome_look(d.run.registry.find_any(view.entity_id), dfloor)
 		if look != null:
 			view.set_base_look(look)
 	if dfloor.has_stairs:
@@ -847,7 +848,7 @@ func s_run_combat_texts(s: ShotSession) -> String:
 	var d := await _ready_dungeon(s, 1.0)
 	if d == null:
 		return s.failure
-	if await _goblin_row(s, d, 3) == DungeonView.NO_CELL:
+	if await _goblin_row(s, d, 3) == WorldView.NO_CELL:
 		return "no row of three free cells 3-5 cells from the hero"
 	await ShotUtil.press_action(s.tree, &"hotbar_1")
 	if not d.ctx.targeting.is_active():
@@ -934,12 +935,12 @@ func _goblin_row(_s: ShotSession, d: ShotDungeon, count: int) -> Vector2i:
 	for i in range(1, count):
 		offsets.append(Vector2i(i, 0))
 	var first := d.find_pattern(offsets, 3, 5)
-	if first == DungeonView.NO_CELL:
+	if first == WorldView.NO_CELL:
 		offsets.clear()
 		for i in range(1, count):
 			offsets.append(Vector2i(0, i))
 		first = d.find_pattern(offsets, 3, 5)
-	if first == DungeonView.NO_CELL:
+	if first == WorldView.NO_CELL:
 		return first
 	var step := offsets[0]
 	for i in count:

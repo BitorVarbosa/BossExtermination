@@ -62,19 +62,19 @@ func s_motion_cursors(s: ShotSession) -> String:
 	await d.flush()
 	if goblin == null or weak == null or chest == null or stairs == null or door == null:
 		return "the props did not spawn"
-	var wall := DungeonView.NO_CELL
+	var wall := WorldView.NO_CELL
 	for radius in range(1, 6):
 		for y in range(hero.y - radius, hero.y + radius + 1):
 			for x in range(hero.x - radius, hero.x + radius + 1):
 				var c := Vector2i(x, y)
-				if wall == DungeonView.NO_CELL and floor_map.in_bounds(c) and floor_map.is_visible(c) \
+				if wall == WorldView.NO_CELL and floor_map.in_bounds(c) and floor_map.is_visible(c) \
 						and not floor_map.is_walkable(c):
 					wall = c
 	var frames: Array[Image] = []
 	var shown: PackedStringArray = PackedStringArray()
 	for cell: Vector2i in [near[3], far[3], goblin.cell, weak.cell, weak.cell, chest.cell, pile.cell, stairs.cell,
 			door.cell, wall]:
-		if cell == DungeonView.NO_CELL:
+		if cell == WorldView.NO_CELL:
 			continue
 		await d.hover(cell)
 		var image_name := Overlay.cursor_image_name(0)
@@ -122,18 +122,18 @@ func s_motion_ripple(s: ShotSession) -> String:
 		return s.failure
 	var hero := d.hero().cell
 	var floor_map := d.run.current_floor
-	var wall := DungeonView.NO_CELL
+	var wall := WorldView.NO_CELL
 	for dir: Vector2i in Dir8.ALL8:
-		if wall == DungeonView.NO_CELL and not floor_map.is_walkable(hero + dir) and floor_map.is_explored(hero + dir):
+		if wall == WorldView.NO_CELL and not floor_map.is_walkable(hero + dir) and floor_map.is_explored(hero + dir):
 			wall = hero + dir
-	if wall == DungeonView.NO_CELL:
+	if wall == WorldView.NO_CELL:
 		# The hero beside a wall: the nearest free cell next to one.
 		for c: Vector2i in d.free_cells(1, 4):
 			for dir: Vector2i in Dir8.ALL8:
-				if wall == DungeonView.NO_CELL and not floor_map.is_walkable(c + dir):
+				if wall == WorldView.NO_CELL and not floor_map.is_walkable(c + dir):
 					await d.teleport(c)
 					wall = c + dir
-	if wall == DungeonView.NO_CELL:
+	if wall == WorldView.NO_CELL:
 		return "no wall near the hero"
 	hero = d.hero().cell
 	await d.wait_idle()

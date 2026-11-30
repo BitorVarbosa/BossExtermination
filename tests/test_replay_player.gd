@@ -275,10 +275,11 @@ func test_chained_steps_never_stop_at_a_cell_centre() -> void:
 	assert_eq(walks.size(), 6, "six steps walked")
 	for i in walks.size():
 		assert_true(walks[i]["linear"], "a chained step is LINEAR")
-		assert_near(walks[i]["duration"], 0.10, FRAME + 0.0001, "10 cells per second (plus the frame lead)")
+		# BE phase C2 (GDD §16.5): 0.14 s a chained cell (DD: 0.10).
+		assert_near(walks[i]["duration"], 0.14, FRAME + 0.0001, "0.14 s a cell (plus the frame lead)")
 		if i > 0:
 			var gap: float = walks[i]["at"] - walks[i - 1]["at"]
-			assert_true(gap <= 0.10 + FRAME + 0.0001, "step %d starts in the frame the previous one ended (%.4f)" % [i, gap])
+			assert_true(gap <= 0.14 + FRAME + 0.0001, "step %d starts in the frame the previous one ended (%.4f)" % [i, gap])
 	assert_eq(_busy_log.count(false), 6)
 
 
@@ -389,8 +390,8 @@ func test_a_kill_tints_the_corpse_after_the_hit_and_the_xp_follows() -> void:
 	assert_eq(xp.size(), 1)
 	assert_near(xp[0]["at"], 0.31, FRAME + 0.0001, "the XP 0.15 s after the death")
 	assert_true(_stage.views[goblin.id]["corpse"], "the view stays as a corpse")
-	assert_eq(_stage.calls_of(&"blood").size(), 1, "and leaves its blood (DECISIONS CU32)")
-	assert_eq(_stage.calls_of(&"blood")[0]["id"], goblin.id)
+	# BE phase C2: a corpse leaves no remains (a vanishing death does; DD's blood waits, GDD §17.7).
+	assert_eq(_stage.calls_of(&"blood").size(), 0, "a corpse lays no remains")
 	_check_views("after the kill")
 
 
@@ -419,7 +420,7 @@ func test_a_projectile_blast_bursts_on_arrival() -> void:
 	assert_eq(missile.size(), 1)
 	assert_eq(blast.size(), 1)
 	assert_near(missile[0]["at"], 0.05, FRAME + 0.0001, "the missile leaves after the 0.05 s pulse")
-	var flight := VisualTimings.defaults().projectile_seconds(5.0 * 32.0)
+	var flight := VisualTimings.defaults().projectile_seconds(5.0 * WorldView.CELL_SIZE)
 	assert_near(missile[0]["duration"], flight, FRAME + 0.0001, "the flight (plus the frame lead)")
 	assert_near(blast[0]["at"], 0.05 + flight, FRAME + 0.0001, "the burst on arrival")
 	var cells: Array = blast[0]["cells"]
@@ -517,7 +518,7 @@ func test_a_chained_batch_plays_fast_forwarded_whatever_the_fast_forward() -> vo
 	var hero := _fx.run.player
 	for fast: bool in [false, true]:
 		# A buffered step: chained timing, and PlayerInput has already dropped its fast-forward reason (or a held key
-		# keeps one): 10 cells per second either way, never 0.25 s, never 0.04 s.
+		# keeps one): BE phase C2 (GDD §16.5): 0.14 s a cell either way, never 0.35 s, never 0.056 s.
 		_player.set_chained(true)
 		_player.set_fast_forward(fast)
 		assert_true(_fx.submit(MoveAction.new(hero.cell + Vector2i(1, 0))).accepted)
@@ -531,8 +532,8 @@ func test_a_chained_batch_plays_fast_forwarded_whatever_the_fast_forward() -> vo
 		if walks.is_empty():
 			return
 		assert_true(walks[0]["linear"])
-		assert_near(walks[0]["duration"], 0.10, FRAME + 0.0001, "0.25 s / 2.5 (FF %s)" % fast)
-		assert_near(_busy_off_at, 0.10, FRAME + 0.0001)
+		assert_near(walks[0]["duration"], 0.14, FRAME + 0.0001, "0.35 s / 2.5 (FF %s)" % fast)
+		assert_near(_busy_off_at, 0.14, FRAME + 0.0001)
 	_player.set_chained(false)
 	_player.set_fast_forward(false)
 	assert_true(_fx.submit(MoveAction.new(hero.cell + Vector2i(1, 0))).accepted)
@@ -652,7 +653,7 @@ func test_badges_are_sent_newest_first_like_the_reconciliation() -> void:
 		return
 	var ids: Array[StringName] = []
 	ids.assign(sent[sent.size() - 1]["ids"])
-	assert_eq(ids, EntityView.condition_ids_of(goblin), "the order DungeonView.reconcile passes")
+	assert_eq(ids, EntityView.condition_ids_of(goblin), "the order WorldView.reconcile passes")
 	assert_eq(ids[0], &"cond.poisoned", "newest first")
 
 

@@ -8,7 +8,7 @@ extends Node2D
 ## comes from its own unseeded RNG and nothing it does reaches the run (CLAUDE.md rule 3).
 ##
 ## Reduce flashing (EntityView.reduce_flashing) keeps the thunder and the sparks but drops the screen flash and the
-## bolt's flicker (the bolt still draws, dimmer); the Particles setting thins the sparks as every burst. DungeonView owns
+## bolt's flicker (the bolt still draws, dimmer); the Particles setting thins the sparks as every burst. WorldView owns
 ## it (a child over the entities) and gives it itself ([method bind]).
 
 ## The shortest and longest wait between two strikes, in seconds.
@@ -36,7 +36,7 @@ const REACH := 5
 ## The cue it plays.
 const THUNDER_CUE := &"thunder"
 
-var _view: DungeonView = null
+var _view: WorldView = null
 var _rng := RandomNumberGenerator.new()
 var _wait: float = FIRST_GAP
 var _active: bool = false
@@ -57,7 +57,7 @@ func _init() -> void:
 
 
 ## Binds the storm to [param view] (its floor, hero, fog, lights and bursts) and puts its flash over the map.
-func bind(view: DungeonView) -> void:
+func bind(view: WorldView) -> void:
 	_view = view
 	if _flash == null and view != null and view.screen_fx() != null:
 		_flash = ColorRect.new()

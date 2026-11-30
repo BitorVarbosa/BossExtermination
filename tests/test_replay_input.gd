@@ -2,7 +2,8 @@ extends TestCase
 ## M12 replay behind the real gate (M15's PlayerInput, WorldInput and Travel on the real dungeon scene, PlayStage): the
 ## paces of UI_DESIGN 8.2 a player gets from clicks, taps and a held key. An isolated step blocks 0.12 s; a step
 ## buffered during a replay is a chained wave and plays 0.10 s (the chained wave is always fast-forwarded, also once the
-## gate has dropped its buffer's fast-forward); a held key walks chained steps at 10 cells per second.
+## gate has dropped its buffer's fast-forward); a held key walks chained steps at 10 cells per second. BE phase C2 (GDD §16.5):
+## a chained step takes 0.14 s (DD: 0.10 s), so the paces below are 0.14 s a cell (the test names keep DD's words).
 
 const FRAME := 1.0 / 60.0
 
@@ -35,7 +36,7 @@ func test_a_step_clicked_during_a_step_walks_at_ten_cells_per_second() -> void:
 	assert_true(_stage.ctx.input.has_buffered(), "clicked during the replay: buffered")
 	_frames(0.6)
 	assert_eq(hero.cell, Vector2i(4, 3), "both steps ran")
-	_assert_paces([0.12, 0.10])
+	_assert_paces([0.12, 0.14])
 
 
 func test_a_key_tapped_during_a_step_walks_at_ten_cells_per_second() -> void:
@@ -51,7 +52,7 @@ func test_a_key_tapped_during_a_step_walks_at_ten_cells_per_second() -> void:
 	# The first tap's own pace belongs to the gate (M15); the buffered one is the chained wave of 8.2.
 	if _edges.size() >= 4:
 		var second: float = _edges[3][1] - _edges[2][1]
-		assert_near(second, 0.10, FRAME + 0.0001, "the buffered tap's step: 0.10 s, never the 0.25 s base")
+		assert_near(second, 0.14, FRAME + 0.0001, "the buffered tap's step: 0.14 s, never the 0.35 s base")
 
 
 func test_a_held_key_walks_chained_steps_at_ten_cells_per_second() -> void:
@@ -88,7 +89,7 @@ func test_a_held_key_walks_chained_steps_at_ten_cells_per_second() -> void:
 	# changes nothing but the rounding of a frame per step).
 	var count := starts.size() - 3
 	var pace := (starts[starts.size() - 1] - starts[2]) / count
-	assert_true(pace > 0.085 and pace < 0.125, "%.3f s per cell over %d chained steps" % [pace, count])
+	assert_true(pace > 0.125 and pace < 0.165, "%.3f s per cell over %d chained steps" % [pace, count])
 
 
 # --- Helpers -------------------------------------------------------------------------------------------------------

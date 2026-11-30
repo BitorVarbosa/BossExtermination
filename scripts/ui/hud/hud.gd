@@ -511,11 +511,11 @@ func _on_xp_gained() -> void:
 
 ## Addition (DECISIONS JU11; ARCHITECTURE §39.5): the canvas point a flight of [param kind] lands on: the middle of
 ## the gold row's number (ReplayBursts.FLY_GOLD), the Bag button's centre (FLY_BAG) or the XP bar's centre (FLY_XP);
-## DungeonView.NO_TARGET for another kind or while the sidebar is not shown. DungeonView reads it through
+## WorldView.NO_TARGET for another kind or while the sidebar is not shown. WorldView reads it through
 ## set_fly_targets (Hud.bind).
 func fly_target(kind: StringName) -> Vector2:
 	if _sidebar == null or not _sidebar.is_inside_tree() or not _sidebar.is_visible_in_tree():
-		return DungeonView.NO_TARGET
+		return WorldView.NO_TARGET
 	match kind:
 		ReplayBursts.FLY_GOLD:
 			return _sidebar.header().gold_anchor()
@@ -525,7 +525,7 @@ func fly_target(kind: StringName) -> Vector2:
 				return bag.get_global_rect().get_center().floor()
 		ReplayBursts.FLY_XP:
 			return _sidebar.vitals().xp_bar().get_global_rect().get_center().floor()
-	return DungeonView.NO_TARGET
+	return WorldView.NO_TARGET
 
 
 ## Addition: the flights still in the air (tests, tools: the HUD shows the run's values once it is 0).
@@ -1053,7 +1053,7 @@ func _update_view_rect() -> void:
 	var to_world := _ctx.world.get_global_transform_with_canvas().affine_inverse()
 	var top_left := to_world * _free_rect.position
 	var bottom_right := to_world * _free_rect.end
-	var cells := Rect2(top_left / DungeonView.CELL_SIZE, (bottom_right - top_left) / DungeonView.CELL_SIZE)
+	var cells := Rect2(top_left / WorldView.CELL_SIZE, (bottom_right - top_left) / WorldView.CELL_SIZE)
 	if not cells.is_equal_approx(_view_cells):
 		_view_cells = cells
 		_sidebar.minimap().set_view_rect(cells)

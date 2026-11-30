@@ -60,7 +60,7 @@ func handle_input(event: InputEvent) -> bool:
 			# Milestone 20 step 6 (UI_DESIGN 32.7): the click's ripple, danger red when the click was refused at once.
 			var refusals := _ctx.reject_count
 			act_on_cell(cell, button.shift_pressed)
-			if _ctx.hints != null and cell != DungeonView.NO_CELL:
+			if _ctx.hints != null and cell != WorldView.NO_CELL:
 				_ctx.hints.ripple(cell, _ctx.reject_count != refusals)
 			return true
 		if button.button_index == MOUSE_BUTTON_RIGHT:
@@ -166,7 +166,7 @@ func act_on_cell(cell: Vector2i, shift_held: bool = false) -> void:
 	if _ctx == null or not _ctx.is_active():
 		return
 	var dfloor := _ctx.run.current_floor
-	if cell == DungeonView.NO_CELL or dfloor == null or not dfloor.in_bounds(cell):
+	if cell == WorldView.NO_CELL or dfloor == null or not dfloor.in_bounds(cell):
 		return
 	if not dfloor.is_explored(cell):
 		_ctx.reject(RunQueries.NO_PATH_REASON)
@@ -221,7 +221,7 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 	if _ctx == null or not _ctx.is_active():
 		return out
 	var dfloor := _ctx.run.current_floor
-	if cell == DungeonView.NO_CELL or dfloor == null or not dfloor.in_bounds(cell) or not dfloor.is_explored(cell):
+	if cell == WorldView.NO_CELL or dfloor == null or not dfloor.in_bounds(cell) or not dfloor.is_explored(cell):
 		return out
 	var hero := _ctx.player()
 	var top := _ctx.queries.entity_at(cell)
@@ -562,14 +562,14 @@ func _handle_prompt(event: InputEvent) -> bool:
 		cancel_direction_prompt()
 		return true
 	var hero := _ctx.player()
-	var cell := DungeonView.NO_CELL
+	var cell := WorldView.NO_CELL
 	if InputRouter.matches(event, &"wait"):
 		cell = hero.cell
 	else:
 		var dir := InputRouter.direction_of(event)
 		if dir != Vector2i.ZERO:
 			cell = hero.cell + dir
-	if cell == DungeonView.NO_CELL:
+	if cell == WorldView.NO_CELL:
 		return false
 	var chosen: Dictionary = {}
 	for candidate: Dictionary in _candidates:

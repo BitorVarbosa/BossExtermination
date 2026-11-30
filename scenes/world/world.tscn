@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game/world_scene.gd" id="1_scene"]
-[ext_resource type="PackedScene" path="res://scenes/world/dungeon_view.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_view.tscn" id="2_world"]
 [ext_resource type="Script" path="res://scripts/view/replay_player.gd" id="3_replay"]
 [ext_resource type="Script" path="res://scripts/ui/play/input_router.gd" id="4_router"]
 [ext_resource type="Script" path="res://scripts/ui/play/player_input.gd" id="5_input"]

@@ -54,7 +54,7 @@ const STOP_LOST := "You stop: you lost sight of %s."
 
 var _ctx: DungeonContext = null
 var _mode: StringName = MODE_NONE
-var _goal: Vector2i = DungeonView.NO_CELL
+var _goal: Vector2i = WorldView.NO_CELL
 var _target_id: int = 0
 var _act: bool = true
 var _path: Array[Vector2i] = []
@@ -68,7 +68,7 @@ var _walk_started: float = 0.0
 # The process frame of hold-to-walk's last step (-1: none yet).
 var _walk_step_frame: int = -1
 var _run_steps: int = 0
-var _run_prev_cell: Vector2i = DungeonView.NO_CELL
+var _run_prev_cell: Vector2i = WorldView.NO_CELL
 var _rest_count: int = 0
 var _status: String = ""
 var _ticking: bool = false
@@ -188,7 +188,7 @@ func stop(reason: String = "") -> void:
 		return
 	_mode = MODE_NONE
 	_path.clear()
-	_goal = DungeonView.NO_CELL
+	_goal = WorldView.NO_CELL
 	_walk_dir = Vector2i.ZERO
 	_walk_action = &""
 	if _ctx != null:
@@ -412,7 +412,7 @@ func _terrain_stops(cell: Vector2i) -> bool:
 				continue
 			if e.is_feature() or e.is_pile() or e.interact == Enums.InteractKind.CHEST:
 				return true
-	if _run_prev_cell != DungeonView.NO_CELL and dfloor.room_at(_run_prev_cell) != dfloor.room_at(cell):
+	if _run_prev_cell != WorldView.NO_CELL and dfloor.room_at(_run_prev_cell) != dfloor.room_at(cell):
 		return true
 	if dfloor.is_corridor(cell):
 		var behind := cell - _walk_dir

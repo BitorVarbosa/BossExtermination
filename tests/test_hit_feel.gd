@@ -392,7 +392,7 @@ func test_a_chest_opening_moves() -> void:
 	assert_eq(motion.size(), 1, "and its motion")
 	if motion.size() == 1:
 		assert_near(motion[0]["duration"], t.chest_pop, 0.0001, "the lid's pop")
-		assert_near(motion[0]["door"], t.door_shake_time, 0.0001, "a door's shake")
+		assert_eq(motion[0]["door"], 0.0, "no door shake (DD's champion doors are gone)")
 	stage.calls.clear()
 	player.set_animation_speed(0.0)
 	player.play(batch)
@@ -404,7 +404,7 @@ func test_a_chest_opening_moves() -> void:
 
 
 # The real world on an open 12 × 9 arena, the hero on (5, 4); every live entity has its view.
-func _real_world() -> DungeonView:
+func _real_world() -> WorldView:
 	var fixture := RunFixture.make()
 	fixture.open_arena(12, 9, Vector2i(5, 4))
 	_world = WorldViewStage.make(tree, fixture, false)
@@ -423,13 +423,14 @@ static func _held_tween(view: Object, member: StringName) -> Tween:
 func test_the_recoil_knocks_away_from_the_blow_on_whole_pixels() -> void:
 	# Milestone 21 step 1 (UI_DESIGN 33.2): the recoil is a KNOCK world spring along the blow, frame by frame at 60 fps:
 	# 2 px 0 2 1 0, a crit's 3 px 0 3 2 1 −1 −1 0, the hero's 1 px 0 1 1 0 (away from the blow: west for it).
+	# BE phase C2 (GDD §16.4): drawn ×4 in world pixels (8, 12, 4).
 	var world := _real_world()
 	var goblin := _world.fixture.spawn(&"enemy.goblin", Vector2i(6, 4))
 	_world.spawn_all()
 	var view := world.view_of(goblin.id)
 	var hero_view := _world.hero_view()
-	var cases: Array = [[view, false, [0, 2, 1, 0, 0]], [view, true, [0, 3, 2, 1, -1, -1, 0, 0]],
-			[hero_view, true, [0, -1, -1, 0, 0]]]
+	var cases: Array = [[view, false, [0, 8, 4, 0, 0]], [view, true, [0, 12, 8, 4, -4, -4, 0, 0]],
+			[hero_view, true, [0, -4, -4, 0, 0]]]
 	UiSpring.driven = false
 	for case: Array in cases:
 		var target: EntityView = case[0]
@@ -443,6 +444,8 @@ func test_the_recoil_knocks_away_from_the_blow_on_whole_pixels() -> void:
 		assert_eq(drawn, case[2], "knocked away from the blow (crit %s, hero %s)" % [case[1], target.is_hero])
 		for _i in 30:
 			UiSpring.advance_all(FRAME)
+			# BE phase C2: the hit squash (GDD §16.4) is the view's own spring, stepped by its process.
+			target.advance_life(FRAME)
 		assert_false(target.has_live_spring(), "and at rest")
 		assert_eq(target.model_offset(), Vector2.ZERO)
 	UiSpring.driven = true
@@ -469,7 +472,7 @@ func test_a_hit_knocks_the_enemy_bar_and_a_crit_harder() -> void:
 
 
 func test_the_hit_stop_holds_a_world_spring() -> void:
-	# Milestone 21 step 1 (DECISIONS MJ6): the hit-stop (DungeonView.set_held) holds the world springs; the UI's run on.
+	# Milestone 21 step 1 (DECISIONS MJ6): the hit-stop (WorldView.set_held) holds the world springs; the UI's run on.
 	var world := _real_world()
 	var goblin := _world.fixture.spawn(&"enemy.goblin", Vector2i(6, 4))
 	_world.spawn_all()
@@ -481,16 +484,16 @@ func test_the_hit_stop_holds_a_world_spring() -> void:
 	view.recoil(world.cell_to_world(Vector2i(5, 4)), true)
 	UiMotion.spring_in(ui_item, Vector2(0, 4))
 	UiSpring.advance_all(FRAME)
-	assert_eq(view.model_offset(), Vector2(3, 0), "the crit's recoil out")
+	assert_eq(view.model_offset(), Vector2(12, 0), "the crit's recoil out (3 DD px, 12 world px)")
 	world.set_held(true)
 	assert_true(UiSpring.world_held)
 	for _i in 6:
 		UiSpring.advance_all(FRAME)
-		assert_eq(view.model_offset(), Vector2(3, 0), "held through the hit-stop")
+		assert_eq(view.model_offset(), Vector2(12, 0), "held through the hit-stop")
 	assert_eq(UiMotion.visual_offset(ui_item), Vector2.ZERO, "a UI spring runs on through it")
 	world.set_held(false)
 	UiSpring.advance_all(FRAME)
-	assert_eq(view.model_offset(), Vector2(2, 0), "then the curve goes on where it stopped")
+	assert_eq(view.model_offset(), Vector2(8, 0), "then the curve goes on where it stopped")
 	UiSpring.driven = true
 
 
@@ -542,24 +545,6 @@ func test_a_chest_pops() -> void:
 		fail("the chest has an open drawing")
 
 
-func test_the_hero_sinks_into_the_stairs() -> void:
-	var world := _real_world()
-	_world.spawn_all()
-	var hero := _world.hero_view()
-	hero.sink_away(4.0, 0.30)
-	var sink := _held_tween(hero, &"_drop_tween")
-	var fade := _held_tween(hero, &"_fade_tween")
-	assert_not_null(sink)
-	assert_not_null(fade)
-	if sink == null or fade == null:
-		return
-	sink.custom_step(1.0)
-	fade.custom_step(1.0)
-	assert_eq(hero.model_offset(), Vector2(0.0, 4.0), "4 px down")
-	assert_near(hero.dissolve_progress(), 1.0, 0.0001, "dissolved")
-	assert_eq(world.camera().followed_node(), hero, "the camera stays on the hero's cell")
-
-
 func test_the_hold_freezes_the_views_but_not_the_camera() -> void:
 	var world := _real_world()
 	_world.spawn_all()
@@ -593,7 +578,8 @@ func test_trauma_decays_to_zero_on_whole_pixels() -> void:
 		rig.advance_shake(FRAME)
 		var offset := rig.shake_offset()
 		assert_eq(offset, offset.round(), "whole pixels")
-		assert_true(absf(offset.x) <= 4.0 and absf(offset.y) <= 4.0, "Full: at most 4 px (%s)" % offset)
+		assert_true(absf(offset.x) <= 8.0 and absf(offset.y) <= 8.0,
+				"Full: at most 8 canvas px (GDD §16.4; %s)" % offset)
 		assert_true(offset.x <= 0.0, "biased away from the blow: the camera moves against it (%s)" % offset)
 		assert_true(rig.trauma() <= last, "it only decays")
 		assert_eq(rig.position, rig.position.round(), "the camera stays pixel-snapped")
@@ -607,7 +593,7 @@ func test_trauma_decays_to_zero_on_whole_pixels() -> void:
 	rig.add_trauma(1.0, Vector2.ZERO)
 	for _i in 10:
 		rig.advance_shake(FRAME)
-		assert_true(absf(rig.shake_offset().x) <= 2.0 and absf(rig.shake_offset().y) <= 2.0, "Gentle: 2 px")
+		assert_true(absf(rig.shake_offset().x) <= 4.0 and absf(rig.shake_offset().y) <= 4.0, "Gentle: 4 canvas px")
 	rig.set_shake_strength(Settings.SCREEN_SHAKE_OFF)
 	assert_eq(rig.shake_offset(), Vector2.ZERO, "Off ends the shake")
 	rig.add_trauma(1.0, Vector2.RIGHT)

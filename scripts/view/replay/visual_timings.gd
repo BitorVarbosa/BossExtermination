@@ -1,25 +1,29 @@
 class_name VisualTimings
 extends Resource
-## Every replay and motion duration of UI_DESIGN 8.2, plus the values of 3.8, 4.22, 8.1 and 8.3 the views need, in one
-## tunable resource (ARCHITECTURE §16; DECISIONS P1): the replay (M12), the views (M11) and the tests read it, so no
-## timing is a literal in code. The exported defaults are the binding table at Normal speed; a .tres may override them
-## to tune the feel.
+## Every replay and motion duration of DD's UI_DESIGN 8.2, plus the values of 3.8, 4.22, 8.1 and 8.3 the views need, in
+## one tunable resource (DD's ARCHITECTURE §16; DECISIONS P1): the replay, the views and the tests read it, so no timing
+## is a literal in code. The exported defaults are the binding table at Normal speed; a .tres may override them.
+##
+## BE (GDD §16.1, §16.4, §16.5): the island is drawn on 128-px cells at zoom 0.5, so every world-anchored distance is
+## DD's ×4 in world pixels (lunges, bumps, recoils, drops, the tick shake, the missiles' speed) and every overlay
+## distance DD's ×2 in canvas pixels (the numbers' rise and stacking, the camera shake). Times never change, but for
+## the chained step (GDD §16.5: 0.14 s a cell under the fast-forward). DD's won bout and stairs are gone.
 
 ## Proposed: Move wave, isolated: every walker of the round moves together (SINE in-out; blocks as one beat).
 @export var move_wave: float = 0.12
 
-## Proposed: Move wave while chaining (a held key, run, travel or a buffered move): LINEAR, 0.10 s under the ×2.5
-## fast-forward that is always on while chaining (10 cells per second).
-@export var move_wave_chained: float = 0.25
+## Proposed: Move wave while chaining (a held key, run, travel or a buffered move): LINEAR. BE (GDD §16.5): 0.14 s a
+## cell under the ×2.5 fast-forward that is always on while chaining (DD: 0.25, 0.10 s a cell).
+@export var move_wave_chained: float = 0.35
 
 ## Proposed: Melee lunge out to the apex (QUAD out); the impacts play at the apex.
 @export var lunge_out: float = 0.06
 
-## Proposed: Melee lunge distance in pixels, orthogonal.
-@export var lunge_distance: float = 11.0
+## Proposed: Melee lunge distance in world pixels, orthogonal (BE: DD's 11 ×4).
+@export var lunge_distance: float = 44.0
 
-## Proposed: Melee lunge distance in pixels on each axis, diagonal.
-@export var lunge_distance_diagonal: float = 8.0
+## Proposed: Melee lunge distance in world pixels on each axis, diagonal (BE: 32 + 32).
+@export var lunge_distance_diagonal: float = 32.0
 
 ## Proposed: Melee return (QUAD in, non-blocking).
 @export var lunge_return: float = 0.08
@@ -30,8 +34,8 @@ extends Resource
 ## Proposed: Interaction bump (chest, stash chest) out (QUAD out, blocking, no impact).
 @export var bump_out: float = 0.05
 
-## Proposed: Interaction bump distance in pixels.
-@export var bump_distance: float = 6.0
+## Proposed: Interaction bump distance in world pixels (BE: 24).
+@export var bump_distance: float = 24.0
 
 ## Proposed: Interaction bump back (QUAD in).
 @export var bump_back: float = 0.07
@@ -39,14 +43,14 @@ extends Resource
 ## Proposed: Cast pulse before projectiles and self casts (QUAD out, blocking).
 @export var cast_pulse: float = 0.05
 
-## Proposed: Cast pulse recoil in pixels, away from the aim.
-@export var cast_recoil: float = 2.0
+## Proposed: Cast pulse recoil in world pixels, away from the aim (BE: 8).
+@export var cast_recoil: float = 8.0
 
 ## Proposed: Cast pulse flash strength in the element colour.
 @export var cast_flash_alpha: float = 0.40
 
-## Proposed: Projectile speed in pixels per second (18 cells per second), LINEAR.
-@export var projectile_speed: float = 576.0
+## Proposed: Projectile speed in world pixels per second (18 cells per second), LINEAR (BE: 2,304).
+@export var projectile_speed: float = 2304.0
 
 ## Proposed: Shortest projectile flight.
 @export var projectile_min: float = 0.08
@@ -78,8 +82,8 @@ extends Resource
 ## Proposed: Spawn (summon, drop, loot) fade-in (QUAD out, non-blocking).
 @export var spawn_fade: float = 0.15
 
-## Proposed: Spawn drop into place, in pixels.
-@export var spawn_drop: float = 2.0
+## Proposed: Spawn drop into place, in world pixels (BE: 8).
+@export var spawn_drop: float = 8.0
 
 ## Proposed: Despawn (pickup, chest opened, corpse consumed) fade (linear, non-blocking).
 @export var despawn_fade: float = 0.10
@@ -90,11 +94,12 @@ extends Resource
 ## Proposed: Hit shake: the time of one offset step.
 @export var shake_step: float = 0.03
 
-## Proposed: Hit shake offsets in pixels along the hit direction (a fixed pattern, no RNG: T4; the rest pose is 0).
-@export var shake_offsets: PackedFloat32Array = PackedFloat32Array([2.0, -2.0, 1.0, 0.0])
+## Proposed: Hit shake offsets in world pixels along the hit direction (a fixed pattern, no RNG; the rest pose is 0;
+## BE: DD's ×4).
+@export var shake_offsets: PackedFloat32Array = PackedFloat32Array([8.0, -8.0, 4.0, 0.0])
 
-## Proposed: Crit shake offsets in pixels.
-@export var crit_shake_offsets: PackedFloat32Array = PackedFloat32Array([3.0, -3.0, 1.0, 0.0])
+## Proposed: Crit shake offsets in world pixels.
+@export var crit_shake_offsets: PackedFloat32Array = PackedFloat32Array([12.0, -12.0, 4.0, 0.0])
 
 ## Proposed: A death starts this long after the impact.
 @export var death_delay: float = 0.10
@@ -111,8 +116,8 @@ extends Resource
 ## Proposed: Aura attach and detach fade at its beat (Unity E14).
 @export var aura_fade: float = 0.12
 
-## Proposed: Floating number rise in pixels (CUBIC out).
-@export var number_rise: float = 16.0
+## Proposed: Floating number rise in canvas pixels (CUBIC out; BE: 32).
+@export var number_rise: float = 32.0
 
 ## Proposed: Floating number rise time.
 @export var number_rise_time: float = 0.60
@@ -124,7 +129,7 @@ extends Resource
 @export var number_fade: float = 0.25
 
 ## Proposed: Crit number rise in pixels. Changed (milestone 20, UI_DESIGN 32.4): twice a hit number's rise (22 before).
-@export var crit_rise: float = 32.0
+@export var crit_rise: float = 64.0
 
 ## Proposed: Crit number rise time.
 @export var crit_rise_time: float = 0.70
@@ -142,16 +147,16 @@ extends Resource
 @export var condition_popup_delay: float = 0.10
 
 ## Proposed: A condition popup starts this many pixels higher than the number.
-@export var condition_popup_lift: float = 12.0
+@export var condition_popup_lift: float = 24.0
 
 ## Proposed: A text spawned within this time of the previous one on the same entity starts higher (8.3).
 @export var text_stack_window: float = 0.25
 
 ## Proposed: The stacking lift in pixels.
-@export var text_stack_lift: float = 12.0
+@export var text_stack_lift: float = 24.0
 
 ## Proposed: The stacking lift after a crit.
-@export var text_stack_lift_crit: float = 20.0
+@export var text_stack_lift_crit: float = 40.0
 
 ## Proposed: At most this many texts per entity; the oldest fades early.
 @export var max_texts_per_entity: int = 4
@@ -168,8 +173,8 @@ extends Resource
 ## Proposed: The "+80 XP" popup follows the death beat by this.
 @export var xp_popup_delay: float = 0.15
 
-## Proposed: "Level 4!" rises this many pixels above the hero (4.22).
-@export var level_up_rise: float = 24.0
+## Proposed: "Level 4!" rises this many canvas pixels above the hero (GDD §16.7: 48).
+@export var level_up_rise: float = 48.0
 
 ## Proposed: "Level 4!" rise time.
 @export var level_up_time: float = 1.4
@@ -257,25 +262,25 @@ extends Resource
 @export var boss_entrance: float = 0.55
 
 ## Addition (milestone 22 step 3): the boss's entrance's drop, in pixels.
-@export var boss_entrance_drop: float = 18.0
+@export var boss_entrance_drop: float = 72.0
 
 ## Addition (JU8): the trauma lost per second.
 @export var trauma_decay: float = 1.8
 
-## Addition (JU8): the shake's offset at trauma 1 for Screen shake Gentle, in canvas pixels.
-@export var shake_gentle: float = 2.0
+## Addition (JU8): the shake's offset at trauma 1 for Screen shake Gentle, in canvas pixels (GDD §16.4: 4).
+@export var shake_gentle: float = 4.0
 
 ## Addition (JU8): the shake's offset at trauma 1 for Screen shake Full.
-@export var shake_full: float = 4.0
+@export var shake_full: float = 8.0
 
-## Addition (JU9): the defender's recoil away from the blow, in pixels.
-@export var recoil_distance: float = 2.0
+## Addition (JU9): the defender's recoil away from the blow, in world pixels (GDD §16.4: 8).
+@export var recoil_distance: float = 8.0
 
 ## Addition (JU9): the recoil of a crit.
-@export var recoil_crit: float = 3.0
+@export var recoil_crit: float = 12.0
 
 ## Addition (JU9): the hero's recoil (crit or not), so the frame stays calm.
-@export var recoil_hero: float = 1.0
+@export var recoil_hero: float = 4.0
 
 ## Addition (JU9): the recoil out (QUAD out).
 @export var recoil_out: float = 0.04
@@ -289,11 +294,11 @@ extends Resource
 ## Addition (JU9): a vanishing death's dithered dissolve, after the kill flash.
 @export var dissolve: float = 0.30
 
-## Addition (JU9): a hit or crit number is drawn this many pixels higher for its first frame.
-@export var number_pop: float = 2.0
+## Addition (JU9): a hit or crit number is drawn this many canvas pixels higher for its first frame (BE: 4).
+@export var number_pop: float = 4.0
 
-## Addition (JU9): a crit number shakes this many pixels sideways.
-@export var crit_shake: float = 1.0
+## Addition (JU9): a crit number shakes this many canvas pixels sideways (BE: 2).
+@export var crit_shake: float = 2.0
 
 ## Addition (JU9): for this long (one step of 0.03 s per offset), with its outline flash.
 @export var crit_shake_time: float = 0.12
@@ -310,20 +315,8 @@ extends Resource
 ## Addition (JU9): the low-health vignette's depth in canvas pixels.
 @export var vignette_depth: float = 24.0
 
-## Addition (JU9): a champion's door shakes this many pixels as it opens.
-@export var door_shake: float = 1.0
-
-## Addition (JU9): for this long.
-@export var door_shake_time: float = 0.08
-
 ## Addition (JU9): a chest's lid pops: the open and closed drawings alternate once over this.
 @export var chest_pop: float = 0.12
-
-## Addition (JU9): going down the stairs, the hero sinks and dissolves over this before the curtain falls.
-@export var stairs_sink: float = 0.30
-
-## Addition (JU9): how far the hero sinks, in pixels.
-@export var stairs_sink_depth: float = 4.0
 
 ## Addition (milestone 20 step 5, JU12; UI_DESIGN 32.7): a fire, lightning or holy cast lights its area for this long.
 @export var cast_light: float = 0.25
@@ -335,56 +328,16 @@ extends Resource
 ## Addition (milestone 21 step 4; DECISIONS MJ5; UI_DESIGN 33.5): a corpse's pool spreads from its middle over this long.
 @export var pool_spread: float = 0.6
 
-# --- A won bout (milestone 21 step 5; DECISIONS MJ8; ARCHITECTURE §40.6; UI_DESIGN 33.6) -----------------------------
-# The sequence's times count real seconds from the bout's last kill (BoutFanfare); only the finale's hold is the
-# replay's (a hit-stop, halved at Fast like the others, none at Instant or with Hit pause off).
+# --- The boss (GDD §16.4, §16.9, §16.10) ---------------------------------------------------------------------------
 
-## Addition: the bout's last kill holds the replay this long, like the hero's death (a round's kill holds 0.10).
+## Addition: the boss's death holds the replay this long (the finale's hit-stop, as the hero's death; GDD §16.4).
 @export var hit_stop_finale: float = 0.30
 
-## Addition: the crowd erupts: crowd_roar, the ambience's swell, the first wave of petals.
-@export var victory_crowd: float = 0.30
+## BE (GDD §16.4): the hold of a boss hit (the boss hits the hero): 4 frames.
+@export var hit_stop_boss_hit: float = 4.0 / 60.0
 
-## Addition: the ambience's swell, in dB, and for how long.
-@export var victory_swell_db: float = 6.0
-@export var victory_swell: float = 3.0
-
-## Addition: the petals' waves (arena_petals) and how far apart they start.
-@export var victory_petal_waves: int = 3
-@export var victory_petal_gap: float = 0.4
-
-## Addition: the fighters' first hop (KNOCK up 3 px), the gap between a fighter's two hops, and how long after the hero
-## the others hop.
-@export var victory_hops: float = 0.35
-@export var victory_hop_gap: float = 0.45
-@export var victory_hop_party: float = 0.08
-
-## Addition: the banner drops into place (6 px, BOUNCE) as it fades in, with fanfare_bout.
-@export var victory_banner: float = 0.45
-
-## Addition: VICTORY's stamp starts (a 2-px drop over 0.08 s, then its dust and ui_stamp).
-@export var victory_stamp: float = 0.50
-
-## Addition: a key or a click from this time on claims at once (after the stamp).
-@export var victory_skip_after: float = 0.6
-
-## Addition: the logo's shine crosses VICTORY from this time, over victory_shine_time.
-@export var victory_shine: float = 0.60
-@export var victory_shine_time: float = 0.6
-
-## Addition: the purse line counts up from 0 from this time, over victory_count_time; a clean win's bonus is stamped
-## after the count.
-@export var victory_purse: float = 0.80
-@export var victory_count_time: float = 0.5
-
-## Addition: coins thrown from the stands land round the hero (arena_coins, 3 to 12 by the prize).
-@export var victory_coins: float = 1.00
-
-## Addition: the win is written and the summary opens (the banner fades out over FloorBanner.FADE_OUT).
-@export var victory_claim: float = 3.0
-
-## Addition: at the Instant speed, the short form: the floor banner's 1.4 s (its fade-in and hold) with the fanfare.
-@export var victory_short: float = 1.4
+## BE (GDD §16.4): the trauma of a boss hit on the hero.
+@export var trauma_boss_hit: float = 0.65
 
 
 ## Proposed: A resource holding the UI_DESIGN values (its exported defaults).

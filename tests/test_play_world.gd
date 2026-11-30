@@ -224,7 +224,7 @@ func test_travel_needs_a_second_click_with_the_setting() -> void:
 	assert_eq(_stage.ctx.hints.pinned_cell(), Vector2i(10, 3), "and pins the path")
 	_stage.ctx.world_input.act_on_cell(Vector2i(10, 3))
 	assert_eq(_stage.ctx.travel.mode(), Travel.MODE_TRAVEL, "the second click travels")
-	assert_eq(_stage.ctx.hints.pinned_cell(), DungeonView.NO_CELL)
+	assert_eq(_stage.ctx.hints.pinned_cell(), WorldView.NO_CELL)
 	_stage.ctx.travel.stop()
 	Settings.set_value(Settings.TRAVEL_CONFIRM, old)
 
@@ -323,8 +323,9 @@ func test_the_hint_chip_never_covers_the_hovered_thing_s_tooltip() -> void:
 	var dagger := DB.get_def(&"it.dagger") as ItemDef
 	var pile := _stage.spawn(&"prop.pile", Vector2i(6, 7), {"pile": [ItemStack.new(dagger, 1),
 			ItemStack.new(DB.config.gold_item, 37)]})
-	# Near the map area's top-left corner neither the left side nor the top fits: the tooltip goes below the chip.
-	var corner := _stage.spawn(&"enemy.goblin", Vector2i(2, 1))
+	# Near the map area's top-left corner neither the left side nor the top fits: the tooltip goes below the chip. BE phase
+	# C2: the camera never clamps and a cell is 64 canvas px, so the top-left cell on screen is (3, 1) with the hero on (8, 4).
+	var corner := _stage.spawn(&"enemy.goblin", Vector2i(3, 1))
 	await wait_seconds(0.3)
 	var world := _stage.ctx.world
 	for cell: Vector2i in [goblin.cell, pile.cell, corner.cell]:
@@ -411,7 +412,7 @@ func test_e_in_look_mode_ends_look_mode_before_the_direction_prompt() -> void:
 	_stage.tap(KEY_E)
 	assert_true(world_input.is_prompting_direction(), "e between three chests: the prompt")
 	assert_false(look.is_active(), "the prompt ended look mode")
-	assert_eq(_stage.ctx.world.overlays().shown()["look"], DungeonView.NO_CELL, "no look cursor left")
+	assert_eq(_stage.ctx.world.overlays().shown()["look"], WorldView.NO_CELL, "no look cursor left")
 	var rounds := _stage.round_index()
 	_stage.tap(KEY_RIGHT)
 	assert_false(world_input.is_prompting_direction(), "Right chose")

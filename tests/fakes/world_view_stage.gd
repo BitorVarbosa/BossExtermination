@@ -1,16 +1,16 @@
 class_name WorldViewStage
 extends RefCounted
-## Test helper of the world view (M11): a DungeonView instanced from scenes/world/dungeon_view.tscn under the root of a
+## Test helper of the world view (M11): a WorldView instanced from scenes/world/world_view.tscn under the root of a
 ## 960×540 canvas (the headless root window is 100×100), bound to a real RunFixture run and rebuilt on its floor, with
 ## a view spawned for every live entity of the floor (what the replay's opening SPAWNs do). [method dispose] frees the
 ## world, disposes the run and restores the canvas. The replay itself (M12) is not involved.
 
-const SCENE := preload("res://scenes/world/dungeon_view.tscn")
+const SCENE := preload("res://scenes/world/world_view.tscn")
 ## The canvas the tests lay out on.
 const CANVAS := Vector2i(960, 540)
 
 ## The world under test.
-var world: DungeonView = null
+var world: WorldView = null
 ## The run it shows.
 var fixture: RunFixture = null
 
@@ -26,7 +26,7 @@ static func make(tree: SceneTree, run_fixture: RunFixture = null, spawn_views: b
 	stage._old_size = tree.root.size
 	tree.root.size = CANVAS
 	stage.fixture = run_fixture if run_fixture != null else RunFixture.make()
-	stage.world = SCENE.instantiate() as DungeonView
+	stage.world = SCENE.instantiate() as WorldView
 	tree.root.add_child(stage.world)
 	stage.world.bind(stage.fixture.run)
 	stage.world.rebuild(stage.fixture.run.current_floor)

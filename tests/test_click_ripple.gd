@@ -53,7 +53,7 @@ func test_a_click_on_the_map_rings_the_cell_after_it_was_handled() -> void:
 	var ripples := node.ripples()
 	assert_eq(ripples.size(), 1)
 	if ripples.size() == 1:
-		assert_eq(ripples[0]["centre"], DungeonView.cell_center(Vector2i(6, 4)), "round the clicked cell")
+		assert_eq(ripples[0]["centre"], Grid.overlay_center(Vector2i(6, 4)), "round the clicked cell (overlay px)")
 		assert_false(bool(ripples[0]["rejected"]), "brass: the step was taken")
 	assert_eq(_stage.round_index(), rounds + 1, "the click did what it does: one step")
 	_stage.finish_replay()

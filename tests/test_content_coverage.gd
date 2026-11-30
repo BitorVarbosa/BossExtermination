@@ -18,6 +18,9 @@ extends TestCase
 ## prisoner's and the altar's encounters left the game, and with them the drawings only they wore
 ## ([constant A3_RETIRED_BY_FOLDER]: the five traps' and the encounter props' (dungeon), the guild content's icons
 ## (gui)); the coverage floor drops to 84.7 % (84.76 % of 4,120 usable that day).
+## Amended (BE phase C2, 2026-11-30): the fourth lowering on purpose. The world view draws coin piles with BE's own
+## 128-px coin drawings (GDD §17.5: S, M, L) instead of DD's item/gold piles ([constant C2_RETIRED_BY_FOLDER]); the
+## coverage floor drops to 84.4 % (84.48 % of 4,125 usable that day).
 
 const Census := preload("res://tools/content/sprite_census.gd")
 ## The sprites in use at the end of milestone 16.
@@ -27,7 +30,7 @@ const USABLE := 4184
 ## The least coverage of the usable sprites, in percent: 3,571 of 4,184 (85.35 %) at the end of milestone 16, then
 ## 3,466 of 4,079 (84.97 %) once the retired skill icons left both counts (DECISIONS SI6), and 3,463 of 4,076
 ## (84.96 %) with the members' three (MS10); 84.76 % of 4,120 after BE phase A3.
-const COVERAGE_PERCENT := 84.7
+const COVERAGE_PERCENT := 84.4
 ## The sprites in use per top folder at the end of milestone 16 (docs/status/content_coverage.md).
 const FOLDERS := {"dungeon": 953, "effect": 216, "gui": 366, "item": 755, "misc": 214, "monster": 642,
 	"player": 425}
@@ -40,6 +43,8 @@ const RETIRED := 108
 const A2_RETIRED_BY_FOLDER := {"dungeon": 8, "gui": 14}
 ## The DCSS drawings only BE phase A3's removed features wore, per top folder (the census of 2026-11-30).
 const A3_RETIRED_BY_FOLDER := {"dungeon": 7, "gui": 2}
+## The DCSS drawings only DD's world view wore (its gold piles), per top folder (the census of 2026-11-30).
+const C2_RETIRED_BY_FOLDER := {"item": 6}
 ## The milestone's goal (DECISIONS CU3): at least 55 % of the usable sprites.
 const GOAL_PERCENT := 55.0
 
@@ -70,7 +75,8 @@ func test_every_folder_keeps_its_uses() -> void:
 	for folder: String in FOLDERS:
 		var used := int((_gathered().counts(folder) as Dictionary)["used"])
 		var least := int(FOLDERS[folder]) - int(RETIRED_BY_FOLDER.get(folder, 0)) \
-				- int(A2_RETIRED_BY_FOLDER.get(folder, 0)) - int(A3_RETIRED_BY_FOLDER.get(folder, 0))
+				- int(A2_RETIRED_BY_FOLDER.get(folder, 0)) - int(A3_RETIRED_BY_FOLDER.get(folder, 0)) \
+				- int(C2_RETIRED_BY_FOLDER.get(folder, 0))
 		assert_true(used >= least, "%s: %d in use, at least %d" % [folder, used, least])
 
 

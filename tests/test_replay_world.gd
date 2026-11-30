@@ -1,5 +1,5 @@
 extends TestCase
-## M12 replay on the real world (M11's DungeonView, scenes/world/dungeon_view.tscn) through ReplayWorldStage
+## M12 replay on the real world (M11's WorldView, scenes/world/world_view.tscn) through ReplayWorldStage
 ## (FILE_MANIFEST contract 5): every adapter reaches the real views, effects, fog and camera; after 200 RunBot rounds
 ## played without the reconciliation every view sits on its entity's cell, a corpse when the entity is one, hidden by
 ## the fog exactly when the core's rule hides it; a frame-by-frame position log of a chained walk with real frames shows
@@ -8,7 +8,7 @@ extends TestCase
 ## flight, and a floor is rebuilt only behind a fully void screen.
 
 const FRAME := 1.0 / 60.0
-const WORLD_SCENE := "res://scenes/world/dungeon_view.tscn"
+const WORLD_SCENE := "res://scenes/world/world_view.tscn"
 
 
 # The real world's stage with the safety net taken away: reconcile() is only counted, so every view's place, fade and
@@ -21,7 +21,7 @@ class _NoReconcileStage extends ReplayWorldStage:
 
 
 var _fx: RunFixture
-var _world: DungeonView
+var _world: WorldView
 var _player: ReplayPlayer
 
 
@@ -45,24 +45,24 @@ func after_each() -> void:
 
 
 func test_after_200_bot_rounds_every_real_view_sits_on_its_cell() -> void:
-	# BE phase B7b: the hunt's island (DD's generated floors went with its dungeon run); its entities get their views as
-	# the world scene gives them (no SPAWN: the WorldBuilder is silent), the hero's from the opening.
+	# BE phase B7b: the hunt's island (DD's generated floors went with its dungeon run). BE phase C2 (GDD §18.8):
+	# its views are lazy: made within 14 of the camera, freed beyond 18 (the world's settled pass after every round, as
+	# the reconciliation at the end of a replay runs it; this stage does not reconcile), the hero's from the opening.
 	_setup(RunFixture.hunt(), true)
-	var adopted := PackedInt32Array()
-	for e: Entity in _fx.run.registry.live():
-		if e != _fx.run.player and _fx.run.current_floor.occupancy.has(e):
-			_world.spawn_view(e, e.cell)
-			adopted.append(e.id)
-	_world.reconcile()
+	_world.update_lazy(true)
 	# The island's fights can kill the bot early: a sturdy hero plays its 200 rounds.
 	_fx.run.player.stats.hp.max_stat.add_modifier(StatModifier.new(100000.0))
 	_fx.run.player.stats.hp.refill()
 	var stage := _NoReconcileStage.new()
 	stage.world = _world
 	_player.bind_stage(stage, _fx.run)
+	var adopted := PackedInt32Array()
+	for view: EntityView in _world.views():
+		adopted.append(view.entity_id)
 	_player.adopt_views(adopted)
 	_player.play(_fx.opening)
 	_settle()
+	_world.update_lazy(true, true)
 	if _world.views().is_empty():
 		print("    (the world is still a stub: no view was created, nothing checked)")
 		return
@@ -77,6 +77,7 @@ func test_after_200_bot_rounds_every_real_view_sits_on_its_cell() -> void:
 		rounds += 1
 		_player.play(_fx.last_batch())
 		_settle()
+		_world.update_lazy(true, true)
 		_check_world("round %d" % rounds)
 		if not failures.is_empty():
 			return
@@ -102,7 +103,7 @@ func test_every_adapter_reaches_the_real_world() -> void:
 	for e: Entity in [hero, goblin, chest, pile]:
 		stage.spawn(e, e.cell)
 	var view := _world.view_of(goblin.id)
-	assert_not_null(view, "spawn: DungeonView.spawn_view")
+	assert_not_null(view, "spawn: WorldView.spawn_view")
 	if view == null:
 		return
 	await wait_frames(1)
@@ -202,7 +203,7 @@ func test_every_adapter_reaches_the_real_world() -> void:
 	# The hero passes the doorway: the field of view changes, and the fog cross-fades to it.
 	_fx.teleport_player(Vector2i(8, 3))
 	stage.fog_fade(0.12)
-	assert_true(_world.fog().is_fading(), "fog_fade: FogView.fade_to_current")
+	assert_true(_world.fog().is_fading(), "fog_fade: FogLayer.fade_to_current")
 	stage.free_view(goblin.id)
 	assert_null(_world.view_of(goblin.id), "free_view")
 	stage.rebuild(_fx.run.current_floor)
@@ -347,7 +348,7 @@ func test_a_chained_walk_is_smooth_frame_by_frame() -> void:
 	_player.play(_fx.last_batch())
 	var xs := PackedFloat64Array()
 	var deltas := PackedFloat64Array()
-	var target_x := start_x + STEPS * DungeonView.CELL_SIZE
+	var target_x := start_x + STEPS * WorldView.CELL_SIZE
 	var guard := 0
 	while guard < 20000:
 		guard += 1
@@ -362,7 +363,7 @@ func test_a_chained_walk_is_smooth_frame_by_frame() -> void:
 			break
 	assert_near(xs[xs.size() - 1], target_x, 0.01, "the walk ends on the eighth cell")
 	assert_near(view.position.y, _world.cell_to_world(hero.cell).y, 0.01, "no drift across the walk")
-	var pace := DungeonView.CELL_SIZE / 0.10
+	var pace := WorldView.CELL_SIZE / 0.10
 	var back := 0
 	var snaps := 0
 	var stall := 0
@@ -402,7 +403,7 @@ func test_a_chained_walk_is_smooth_frame_by_frame() -> void:
 func _setup(fixture: RunFixture, manual: bool) -> void:
 	_fx = fixture
 	var scene := load(WORLD_SCENE) as PackedScene
-	_world = scene.instantiate() as DungeonView
+	_world = scene.instantiate() as WorldView
 	tree.root.add_child(_world)
 	_world.bind(_fx.run)
 	_world.rebuild(_fx.run.current_floor)
@@ -478,10 +479,16 @@ func _check_world(where: String) -> void:
 	for e: Entity in run.current_floor.occupancy.entities():
 		if e.life != Enums.LifeState.REMOVED:
 			standing[e.id] = e
+	# BE phase C2: on the island only what stands near the camera has a view (lazy views, GDD §18.8).
+	var lazy := run is WorldSession
+	var centre := _world.camera_cell()
+	var full := _world.live_view_count() >= WorldView.MAX_LIVE_VIEWS
 	for id: int in standing:
 		var e := standing[id]
 		var view := _world.view_of(id)
 		if view == null:
+			if lazy and (full or Grid.chebyshev(e.cell, centre) > WorldView.LAZY_NEAR):
+				continue
 			fail("%s: #%d %s on %s has no view" % [where, id, e.display_name(), e.cell])
 			continue
 		if view.cell != e.cell:
@@ -500,3 +507,5 @@ func _check_world(where: String) -> void:
 	for view: EntityView in _world.views():
 		if not standing.has(view.entity_id):
 			fail("%s: a view of #%d is left with no entity on the floor" % [where, view.entity_id])
+		elif lazy and not view.is_hero and Grid.chebyshev(view.cell, centre) > WorldView.LAZY_FAR:
+			fail("%s: the view of #%d on %s is beyond 18 of the camera's %s" % [where, view.entity_id, view.cell, centre])

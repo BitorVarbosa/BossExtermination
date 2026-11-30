@@ -271,11 +271,11 @@ func _perf_run(d: ShotDungeon, bursts: PixelBurst, busy: bool) -> Dictionary:
 	while float(Time.get_ticks_usec() - started) / 1000000.0 < PERF_SECONDS:
 		if busy:
 			for _i in 3:
-				var at := DungeonView.cell_center(hero.cell + Vector2i(turn % 9 - 4, floori(turn / 9.0) % 7 - 3))
+				var at := WorldView.cell_center(hero.cell + Vector2i(turn % 9 - 4, floori(turn / 9.0) % 7 - 3))
 				bursts.emit(ids[turn % ids.size()], at, Vector2.from_angle(turn * 0.7))
 				turn += 1
 			if turn % 30 == 0:
-				bursts.fly(&"coins", DungeonView.cell_center(hero.cell), d.ctx.hud.fly_target(BurstsTable.FLY_GOLD),
+				bursts.fly(&"coins", WorldView.cell_center(hero.cell), d.ctx.hud.fly_target(BurstsTable.FLY_GOLD),
 						func() -> void: pass, 12)
 		await RenderingServer.frame_post_draw
 		var now := Time.get_ticks_usec()

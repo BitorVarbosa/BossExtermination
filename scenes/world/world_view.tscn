@@ -1,16 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/view/dungeon_view.gd" id="1_world"]
-[ext_resource type="Script" path="res://scripts/view/terrain_view.gd" id="2_terrain"]
-[ext_resource type="Script" path="res://scripts/view/fog_view.gd" id="3_fog"]
+[ext_resource type="Script" path="res://scripts/view/world_view.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/view/terrain_layers.gd" id="2_terrain"]
+[ext_resource type="Script" path="res://scripts/view/fog_layer.gd" id="3_fog"]
 [ext_resource type="Script" path="res://scripts/view/camera_rig.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/view/cell_overlays.gd" id="5_overlays"]
 [ext_resource type="Script" path="res://scripts/view/entity_bars.gd" id="6_bars"]
 [ext_resource type="Script" path="res://scripts/view/fx_layer.gd" id="7_fx"]
-[ext_resource type="Script" path="res://scripts/view/blood_view.gd" id="9_blood"]
+[ext_resource type="Script" path="res://scripts/view/remains_layer.gd" id="9_remains"]
 [ext_resource type="Script" path="res://scripts/view/screen_fx.gd" id="10_screen_fx"]
 [ext_resource type="Script" path="res://scripts/view/fx/pixel_burst.gd" id="11_bursts"]
-[ext_resource type="Script" path="res://scripts/view/fx/world_light.gd" id="12_light"]
+[ext_resource type="Script" path="res://scripts/view/cast_glow.gd" id="12_glow"]
 [ext_resource type="Script" path="res://scripts/view/fx/loot_aura.gd" id="13_loot"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_loot"]
@@ -23,36 +23,34 @@ script = ExtResource("1_world")
 unique_name_in_owner = true
 script = ExtResource("2_terrain")
 
-[node name="Blood" type="Node2D" parent="."]
+[node name="Remains" type="Node2D" parent="."]
 unique_name_in_owner = true
-script = ExtResource("9_blood")
+script = ExtResource("9_remains")
 
 [node name="Entities" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="LootAura" type="Node2D" parent="Entities"]
 unique_name_in_owner = true
+scale = Vector2(4, 4)
 script = ExtResource("13_loot")
 
 [node name="LootBursts" type="Node2D" parent="Entities"]
 unique_name_in_owner = true
+scale = Vector2(4, 4)
 material = SubResource("CanvasItemMaterial_loot")
 script = ExtResource("11_bursts")
 
 [node name="AuraBursts" type="Node2D" parent="Entities"]
 unique_name_in_owner = true
+scale = Vector2(4, 4)
 material = SubResource("CanvasItemMaterial_loot")
 script = ExtResource("11_bursts")
 
-[node name="BloodBursts" type="Node2D" parent="."]
+[node name="Glow" type="Node2D" parent="."]
 unique_name_in_owner = true
 z_index = 8
-script = ExtResource("11_bursts")
-
-[node name="Light" type="Node2D" parent="."]
-unique_name_in_owner = true
-z_index = 9
-script = ExtResource("12_light")
+script = ExtResource("12_glow")
 
 [node name="Fog" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -65,12 +63,12 @@ unique_name_in_owner = true
 [node name="Camera" type="Camera2D" parent="."]
 unique_name_in_owner = true
 anchor_mode = 0
+zoom = Vector2(0.5, 0.5)
 script = ExtResource("4_camera")
 
 [node name="Overlays" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
 layer = 1
-follow_viewport_enabled = true
 
 [node name="CellOverlays" type="Node2D" parent="Overlays"]
 unique_name_in_owner = true
@@ -87,6 +85,7 @@ script = ExtResource("7_fx")
 
 [node name="Bursts" type="Node2D" parent="Overlays/Fx"]
 unique_name_in_owner = true
+scale = Vector2(2, 2)
 script = ExtResource("11_bursts")
 
 [node name="ScreenFx" type="CanvasLayer" parent="."]

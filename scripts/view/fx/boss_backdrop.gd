@@ -9,7 +9,7 @@ extends Node2D
 ## [br]- over the floor: a faint veil ([constant VEIL_STRENGTH]) drawn in the world above the fog and the light, under
 ##   the bars and texts of the overlays layer.
 ## [br]The shaders read screen coordinates, so the three show one continuous pattern; it stays on the floor for its
-## whole stay (the place's feel, not the fight's). Presentation only: no draw, nothing reaches the run. DungeonView owns
+## whole stay (the place's feel, not the fight's). Presentation only: no draw, nothing reaches the run. WorldView owns
 ## it (a child of the world, beside BossStorm) and gives it itself ([method bind]).
 
 ## The canvas layer of the full backdrop, under the world (layer 0).
@@ -26,7 +26,7 @@ const SHADERS := {
 	&"cosmos": preload("res://scripts/view/fx/cosmos_backdrop.gdshader"),
 }
 
-var _view: DungeonView = null
+var _view: WorldView = null
 var _key: StringName = &""
 var _layer: CanvasLayer = null
 var _back: ColorRect = null
@@ -39,7 +39,7 @@ func _init() -> void:
 
 
 ## Binds the backdrop to [param view] (its floor and fog) and builds the layer behind the world.
-func bind(view: DungeonView) -> void:
+func bind(view: WorldView) -> void:
 	_view = view
 	if _layer != null:
 		return
@@ -122,7 +122,7 @@ func _draw() -> void:
 	if _veil == null or _view == null or _view.current_floor() == null:
 		return
 	var dfloor := _view.current_floor()
-	var size := Vector2(dfloor.width, dfloor.height) * DungeonView.CELL_SIZE
+	var size := Vector2(dfloor.width, dfloor.height) * WorldView.CELL_SIZE
 	draw_rect(Rect2(-Vector2.ONE * VEIL_MARGIN, size + Vector2.ONE * VEIL_MARGIN * 2.0), Color.WHITE)
 
 

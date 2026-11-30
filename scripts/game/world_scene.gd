@@ -62,7 +62,7 @@ var _ambience_held: bool = false
 # fills RunResult.seconds_played; the core has no clock).
 var _started_msec: int = 0
 
-@onready var _world: DungeonView = %World
+@onready var _world: WorldView = %World
 @onready var _replay: ReplayPlayer = %Replay
 @onready var _router: InputRouter = %InputRouter
 @onready var _player_input: PlayerInput = %PlayerInput
@@ -127,16 +127,11 @@ func start_run(selection: RunSelection, profile: PlayerProfile = null) -> void:
 	_world.bind(_run)
 	_world.rebuild(_run.current_floor)
 	_replay.bind(_world, _run)
-	# BE phase B7b: a hunt's island arrives without SPAWN events (the WorldBuilder is silent, integration.md §2.1):
-	# every entity standing on it gets its view here, as it stands; the hero's comes with the opening batch.
+	# BE phase C2 (GDD §18.8): the island arrives without SPAWN events (the WorldBuilder is silent): the world view
+	# makes the views near the camera lazily (the replay adopts them through WorldView.view_adopted); the hero's comes
+	# with the opening batch. A bare arena run's entities all stand near the camera, so the same pass covers them.
 	if _run.is_hunt():
-		var adopted := PackedInt32Array()
-		for e: Entity in _run.registry.live():
-			if e != _run.player and _run.current_floor.occupancy.has(e):
-				_world.spawn_view(e, e.cell)
-				adopted.append(e.id)
-		_world.reconcile()
-		_replay.adopt_views(adopted)
+		_world.update_lazy(true)
 	ctx.hotbar.load_from(_run.profile, _run)
 	_router.bind(ctx)
 	_player_input.bind(ctx)
@@ -157,6 +152,9 @@ func start_run(selection: RunSelection, profile: PlayerProfile = null) -> void:
 	_apply_free_rect(ctx.free_rect(), false)
 	_running = true
 	_replay.play(opening)
+	# GDD §16.2 S12, §4.11: the intro zoom springs the island in (not in automated runs: tests and captures frame at once).
+	if _run.is_hunt() and not OS.has_environment("BE_AUTOMATED"):
+		_world.camera().play_intro()
 	_hud.show_floor_banner()
 	play_floor_sound()
 	get_tree().set_auto_accept_quit(false)

@@ -16,11 +16,14 @@ uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 edge_color : source_color = vec4(0.047, 0.043, 0.063, 1.0);
 // How many Bayer levels ahead of the dissolve show the edge colour (2 of 16).
 uniform float edge_width = 0.125;
+// BE: the Bayer cell in texels (2: one DD texel of the 128-px art, two physical pixels at UI factor ×2).
+uniform float block = 2.0;
 
 // The Bayer threshold of a texel, in (0, 1).
 float threshold(vec2 texel) {
-	int x = int(mod(texel.x, 4.0));
-	int y = int(mod(texel.y, 4.0));
+	vec2 cell = floor(texel / max(block, 1.0));
+	int x = int(mod(cell.x, 4.0));
+	int y = int(mod(cell.y, 4.0));
 	return (BAYER[y * 4 + x] + 0.5) / 16.0;
 }
 

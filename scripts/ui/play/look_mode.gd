@@ -30,7 +30,7 @@ const SETTLE_FRAMES := 4
 
 var _ctx: DungeonContext = null
 var _active: bool = false
-var _cell: Vector2i = DungeonView.NO_CELL
+var _cell: Vector2i = WorldView.NO_CELL
 var _entity_id: int = 0
 var _view_id: int = 0
 var _pointer_origin: Vector2 = Vector2(INF, INF)
@@ -65,7 +65,7 @@ func _exit_tree() -> void:
 # window docks, the free rect changes), the tooltip hides while the cell moves and is placed again once it settles,
 # so it never floats over the windows or the hero.
 func _process(_delta: float) -> void:
-	if not _active or _ctx == null or _ctx.world == null or _cell == DungeonView.NO_CELL or Overlay.has_modal():
+	if not _active or _ctx == null or _ctx.world == null or _cell == WorldView.NO_CELL or Overlay.has_modal():
 		return
 	var rect := _ctx.world.cell_canvas_rect(_cell)
 	if rect == _anchor_rect:
@@ -134,8 +134,8 @@ func end_look() -> void:
 	Overlay.hide_tooltip(TOOLTIP_OWNER)
 	_set_view_highlight(0)
 	if _ctx != null and _ctx.world != null:
-		_ctx.world.overlays().set_look(DungeonView.NO_CELL)
-	_cell = DungeonView.NO_CELL
+		_ctx.world.overlays().set_look(WorldView.NO_CELL)
+	_cell = WorldView.NO_CELL
 	_entity_id = 0
 	look_ended.emit()
 
@@ -206,23 +206,23 @@ func handle_input(event: InputEvent) -> bool:
 		if pos.distance_to(_pointer_origin) < Targeting.MOUSE_HANDOFF_PX:
 			return false
 		_pointer_origin = Vector2(-INF, -INF)
-		var hovered := _ctx.world.mouse_cell() if _ctx.world != null else DungeonView.NO_CELL
-		if hovered != DungeonView.NO_CELL and hovered != _cell:
+		var hovered := _ctx.world.mouse_cell() if _ctx.world != null else WorldView.NO_CELL
+		if hovered != WorldView.NO_CELL and hovered != _cell:
 			_move_to(hovered)
 		return false
 	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
 		if not button.pressed:
 			return false
-		var clicked := _ctx.world.mouse_cell() if _ctx.world != null else DungeonView.NO_CELL
+		var clicked := _ctx.world.mouse_cell() if _ctx.world != null else WorldView.NO_CELL
 		if _pick.is_valid():
 			if button.button_index == MOUSE_BUTTON_RIGHT:
 				end_look()
-			elif button.button_index == MOUSE_BUTTON_LEFT and clicked != DungeonView.NO_CELL:
+			elif button.button_index == MOUSE_BUTTON_LEFT and clicked != WorldView.NO_CELL:
 				_move_to(clicked)
 				_confirm_pick()
 			return true
-		if clicked == DungeonView.NO_CELL:
+		if clicked == WorldView.NO_CELL:
 			return true
 		if button.button_index == MOUSE_BUTTON_RIGHT:
 			_move_to(clicked)
@@ -428,7 +428,7 @@ func _on_modal_changed(top: Control) -> void:
 		return
 	if top != null:
 		Overlay.hide_tooltip(TOOLTIP_OWNER)
-	elif _cell != DungeonView.NO_CELL:
+	elif _cell != WorldView.NO_CELL:
 		_show_tooltip()
 
 

@@ -1,194 +1,198 @@
 class_name EntityView
 extends Node2D
-## One entity on the map, keyed by its stable run id (ARCHITECTURE §9; DECISIONS T6, P1, P4): the sprite or the player's
-## PaperDoll, the condition auras and the tween API the replay drives in world space. The node's position is the cell it
-## stands on; lunges, shakes and recoils move the %Model child, so the rest pose is always exact. The enemy HP bar and
-## the status badges are drawn by EntityBars on the World-overlays layer from this view's displayed values (UI_DESIGN
-## 2.4: the biome tint never touches them). Scene: scenes/world/entity_view.tscn.
+## One entity on the island, keyed by its stable run id (GDD §17.3, §17.8, §16; DD's ARCHITECTURE §9, DECISIONS T6):
+## its 128-px sprite on its cell with the engine-drawn shadow and disposition plate under it, the condition auras, and
+## the tween and spring API the replay drives in world space. The node's position is the cell's centre; lunges, shakes,
+## recoils and the idle bob move the %Model child (whose origin is the sprite's foot, texel (64, 112), so the hover
+## springs and the hit squash lean and squash it on the ground), so the rest pose is always exact. The enemy HP bar
+## and the status badges are drawn by EntityBars on the World-overlays layer from this view's displayed values. Scene:
+## scenes/world/entity_view.tscn. WorldView makes the views lazily near the camera and recycles them ([method recycle]).
 ##
-## The view never decides a beat: every duration comes from the caller (the replay, M12), scaled for the animation
-## speed and the fast-forward; optional duration arguments default to VisualTimings. One tween per channel (walk,
-## motion, shake, drop, fade, flash, tint, each aura); the motion, shake and drop offsets add up on %Model and each
-## returns to zero, so overlapping beats never leave the sprite off its cell. A walk that starts while another is
-## running (or right after it) continues from where the view is, linearly, so continuous walking never stops at cell
-## centres. Everything is drawn on whole canvas pixels (UI_DESIGN 2.1, 3.8): the walk tweens an exact position and the
-## node stands on it rounded, the model offsets are rounded, and the aura is a 1:1 texture. What the view knows about
-## its entity is copied at setup: the core disposes despawned entities.
+## The view never decides a beat: every duration comes from the caller (the replay), scaled for the animation speed and
+## the fast-forward; optional durations default to VisualTimings. One tween per channel (walk, motion, shake, drop,
+## fade, flash, tint, each aura); the motion, shake and drop offsets add up on %Model and each returns to zero. A walk
+## that starts while another runs continues from where the view is, linearly, so continuous walking never stops at cell
+## centres. Everything stands on whole world pixels (one physical pixel at UI factor ×2). What the view knows about its
+## entity is copied at setup: the core disposes despawned entities.
 ##
-## Addition (milestone 20 step 5; DECISIONS JU13; UI_DESIGN 32.7): the look node's everyday material (flash_white)
-## also draws the status tints by condition and a rare pile's glint (BE phase A3 removed the sneaking party's 50 %
-## Bayer pattern; the shader keeps its unused uniform until C2); a hit flashes in its element's colour; blinks and despawns fade by the dissolve's order ([method dither_fade]).
-##
-## Addition (milestone 21 step 1; DECISIONS MJ6; ARCHITECTURE §40.2; UI_DESIGN 33.2): world springs (UiSpring on the
-## replay's clock: the hit-stop holds them, Fast runs them ×1.5, Instant turns them off). The recoil is a KNOCK along
-## the blow (2 px: 0 2 1 0; a crit 3 px: 0 3 2 1 −1 −1 0; the hero its 1-px step) on the shake channel; a hit also
-## knocks the HP bar EntityBars draws for the view (1 px, a crit 2: [method bar_offset]); a pile lifts while hovered
-## (HOP, held 1 px). Each moves only the drawing (%Model, the bar), never the view's node or cell.
-##
-## Addition (milestone 21 step 5; DECISIONS MJ8; UI_DESIGN 33.6): a won bout's fighters cheer: [method cheer_hop]
-## knocks the drawing 3 px up (KNOCK, on a channel of its own, so a recoil or a pile's lift never cuts it).
+## BE (GDD §17.3, §17.8, §16.2-16.5):
+## - **Shadow and plate** (%Under): a dithered shadow by the template's size (a floater's detached and lighter) and,
+##   for the templates that ask for one, a plate whose colour is the disposition (red, amber, green; the hero bone
+##   white; the boss's colour, dashed, for its structures) and whose style is the rank (EntityLook).
+## - **Idle**: BREATHE, FLOAT or BOSS bobs the sprite in whole texels on a sine with a random phase; the shadow and the
+##   plate stay on the ground. Held by the hit-stop (WorldView stops the views' process).
+## - **Facing**: a template that flips faces its last horizontal move or attack (dx ≠ 0; dx = 0 keeps it).
+## - **Hover springs** (S1-S4): when its cell becomes hovered or aimed, a hidden tilt spring (k 150 / c 10, ±120 °/s,
+##   the top leaning toward the pointer; ×1.5 on a boss) drives the sprite's rotation (k 600 / c 16) and a scale spring
+##   (k 150 / c 10, −3 /s) squashes it, about its foot; never the hero; not re-kicked within 0.15 s. While they move the
+##   body samples sharp-bilinear (flash_white's AA path), at rest nearest.
+## - **Hit squash**: a hit kicks the sprite's x scale (−40 /s on k 1421 / c 30.2), advanced to its peak at once so a
+##   hit-stop's frozen frame shows the impact.
+## - **World pixels**: DD's recoil, lift and knock springs keep their DD pixel presets and are drawn ×4 (world px).
 
-## Addition: the node moved (a walk step, a teleport, a snap). Emitted from inside the walk tween, so the camera that
-## follows the hero updates in the same frame (CameraRig).
+## The node moved (a walk step, a teleport, a snap); emitted from inside the walk tween so the camera keeps up.
 signal moved
-## Addition: the displayed HP, conditions, visibility or life changed (EntityBars redraws).
+## The displayed HP, conditions, visibility or life changed (EntityBars redraws).
 signal display_changed
 
-## Proposed: No outline.
+## No outline.
 const HIGHLIGHT_NONE := &""
-
-## Proposed: The hovered entity's outline.
+## The hovered entity's outline.
 const HIGHLIGHT_HOVER := &"hover"
-
-## Proposed: The aimed entity's outline while targeting.
+## The aimed entity's outline while targeting.
 const HIGHLIGHT_AIM := &"aim"
 
-## Addition: draw order inside DungeonView's %Entities (features under corpses under piles under props under actors);
-## the fog (z 10) covers them all.
+## Draw order inside WorldView's %Entities (GDD §17.4: piles under props under creatures under the hero; a lunging
+## view above its victim); the fog (z 10) covers them all.
 const Z_FEATURE := 0
-## Addition (UI_DESIGN 30.1): damaging ground (DD: also a found trap, removed in BE phase A3), on the floor under every
-## corpse, pile, prop and creature (above the blood, which is its own layer under %Entities).
+## Damaging ground, on the floor under every pile, prop and creature.
 const Z_TRAP := 0
 const Z_CORPSE := 1
 const Z_PILE := 2
 const Z_PROP := 3
 const Z_ACTOR := 4
 const Z_HERO := 5
-## Addition: the z of a view while it lunges or bumps, above its victim.
+## The z of a view while it lunges or bumps.
 const Z_LUNGING := 6
-## Addition (roadmap milestone 23; DECISIONS TM1; UI_DESIGN 35.1): a tall drawing's upper half draws this far above
-## its own view (%Head's relative z): a creature's head (4 + 2) covers the hero (5) and any creature standing in the
-## cell above, a corpse's (1 + 2) stays under them, and a lunging head (6 + 2) still stays under the fog (10).
-const HEAD_Z := 2
-## Addition: a walk starting within this many seconds of the previous one is part of a chain (LINEAR, no stop).
+## A walk starting within this many seconds of the previous one is part of a chain (LINEAR, no stop).
 const CHAIN_GAP := 0.05
-## Addition (milestone 20 step 5; UI_DESIGN 32.7 "Element colours for hit flashes"): a hit's flash by its element key
-## (VisualFacts.element_key); every other hit flashes white.
+## DD's world pixels to the island's (GDD §16.1: world-anchored distances are DD's ×4 in world px).
+const WORLD_PX := 4.0
+## The model's origin: the sprite's foot, texel (64, 112) of the cell, relative to the cell's centre.
+const FOOT := Vector2(0.0, Grid.FOOT_Y - Grid.HALF)
+## A hit's flash by its element key (VisualFacts.element_key); every other hit flashes white (GDD §16.4: + shadow).
 const ELEMENT_FLASHES := {
 	&"fire": Color("#FF8A3D"),
 	&"cold": Color("#8FD3FF"),
 	&"poison": Color("#8BE36B"),
 	&"holy": Color("#F0CF7C"),
+	&"shadow": Color("#B08CF0"),
 }
-## Addition (milestone 20 step 5; UI_DESIGN 32.7 "status_tint"): the body's dithered tint by condition, highest
-## priority first: [condition id, colour, grey, flickers]. One shows at a time.
+## The body's dithered tint by condition, highest priority first: [condition id, colour, grey, flickers].
 const STATUS_TINTS: Array = [
 	[&"cond.stunned", Color(0.7, 0.7, 0.7), true, false],
 	[&"cond.petrified", Color(0.7, 0.7, 0.7), true, false],
 	[&"cond.frozen", Color(0.56, 0.83, 1.0), false, false],
 	[&"cond.burn", Color(1.0, 0.54, 0.24), false, true],
 	[&"cond.poisoned", Color(0.55, 0.89, 0.42), false, false],
+	# BE (GDD §16.4): DD's frozen tint on chilled creatures.
+	[&"cond.chilled", Color(0.56, 0.83, 1.0), false, false],
 ]
-## Addition: the share of the body's texels a status tint takes (UI_DESIGN 32.7: 30 %, 5 of the 16 Bayer levels).
+## The share of the body's texels a status tint takes (30 %, 5 of the 16 Bayer levels).
 const STATUS_SHARE := 0.3
-## Addition: the burn's flicker moves its pattern every this many seconds (held still by Reduce flashing).
+## The burn's flicker moves its pattern every this many seconds (held still by Reduce flashing).
 const STATUS_FLICKER := 0.1
-## Addition (milestone 21 step 1): the world springs' channels: the recoil (KNOCK, the model's shake offset), the HP
-## bar's knock (KNOCK) and a pile's hover lift (HOP).
+## The DD world springs' channels: the recoil, the HP bar's knock and a pile's hover lift.
 const RECOIL_CHANNEL := &"recoil"
 const BAR_CHANNEL := &"bar_knock"
 const LIFT_CHANNEL := &"pile_lift"
-## Addition (milestone 21 step 5): a won bout's cheering hop (KNOCK up [constant CHEER_PIXELS] px: 0 3 2 1 −1 −1 0).
-const CHEER_CHANNEL := &"cheer"
-const CHEER_PIXELS := 3
-## Addition: the bar's knock on a hit and on a crit, in pixels (UI_DESIGN 33.2 "Enemy bars over the map").
+## The bar's knock on a hit and on a crit, in DD pixels (EntityBars draws it ×2: 2 / 4 canvas px, GDD §16.4).
 const BAR_KNOCK := 1
 const BAR_KNOCK_CRIT := 2
-## Addition: the status badges of UI_DESIGN 3.7 by condition id (Guarded shows the shield aura instead).
+## The status badges by condition id (Guarded shows the shield aura instead).
 const BADGE_PATHS := {
 	&"cond.burn": "res://assets/dcss/misc/brands/top_right/sticky_flame.png",
 	&"cond.poisoned": "res://assets/dcss/misc/brands/top_right/poison_new.png",
 	&"cond.weakened": "res://assets/dcss/misc/brands/top_right/drain.png",
 	&"cond.enraged": "res://assets/dcss/misc/brands/top_right/might.png",
 }
-## Addition: at most this many status badges per entity.
+## At most this many status badges per entity.
 const MAX_BADGES := 2
-## Addition: the radius of the aura bubble drawn behind the sprite (the placeholder texture's disc, aura_image).
-const AURA_RADIUS := 15.0
-## Addition: the side of the placeholder aura texture (UI_DESIGN 11.3: 32×32), drawn over the tile.
-const AURA_SIZE := 32
-## Addition: the centre of the aura's disc in its texture: 1 px below the tile's centre, as the sprites stand.
-const AURA_CENTER := Vector2(16.0, 17.0)
-## Addition: the skin's Guard aura texture (UI_DESIGN 11.3: "an aura texture, else the tint"), drawn in its own colours
-## centred on the tile when the file exists; the placeholder (aura_image) otherwise.
+## The aura bubble drawn behind the sprite: its radius, texture side and centre, in world pixels (DD's ×4).
+const AURA_RADIUS := 60.0
+const AURA_SIZE := 128
+const AURA_CENTER := Vector2(64.0, 68.0)
+## The skin's Guard aura texture, drawn when the file exists; the placeholder (aura_image) otherwise.
 const AURA_SKIN_PATH := "res://ui/skin/guard_aura.png"
-## Addition (UI_DESIGN 26.4): the halo under a champion's sprite (DCSS misc/halo.png).
-const HALO_TEXTURE := preload("res://assets/dcss/misc/halo.png")
-## Addition (milestone 22 step 3, the user's change of 2026-11-09): a boss's glow colour without a theme (a hellish
-## crimson; BossRoom.AURA_COLOR). Amended 2026-11-14 (DECISIONS BL4): the halo on the floor is gone (the user disliked
-## "the circle on the floor"); the boss's aura is its rising particles (BossKi, drawn by DungeonView), and its rim glow
-## and light take its theme's colour ([member boss_aura_color]).
+## A boss's glow colour without a BossDef (DD's floor boss's crimson).
 const BOSS_AURA_COLOR := BossRoom.AURA_COLOR
-## Addition (DECISIONS CU32, CU69; amended by CU75): a pile of coins by its amount: [least amount, its `item/gold`
-## drawing], ascending, every numbered drawing in turn.
+## A pile of coins by its amount (GDD §17.5: S 1-24, M 25-99, L 100+).
 const GOLD_PILES: Array = [
-	[1, "res://assets/dcss/item/gold/gold_pile_1.png"],
-	[2, "res://assets/dcss/item/gold/gold_pile_2.png"],
-	[3, "res://assets/dcss/item/gold/gold_pile_3.png"],
-	[4, "res://assets/dcss/item/gold/gold_pile_4.png"],
-	[5, "res://assets/dcss/item/gold/gold_pile_5.png"],
-	[7, "res://assets/dcss/item/gold/gold_pile_6.png"],
-	[10, "res://assets/dcss/item/gold/gold_pile_7.png"],
-	[15, "res://assets/dcss/item/gold/gold_pile_8.png"],
-	[20, "res://assets/dcss/item/gold/gold_pile_9.png"],
-	[30, "res://assets/dcss/item/gold/gold_pile_10.png"],
-	[50, "res://assets/dcss/item/gold/gold_pile_16.png"],
-	[100, "res://assets/dcss/item/gold/gold_pile_19.png"],
-	[200, "res://assets/dcss/item/gold/gold_pile_23.png"],
+	[1, "res://assets/sprites/props/coin_pile_s.png"],
+	[25, "res://assets/sprites/props/coin_pile_m.png"],
+	[100, "res://assets/sprites/props/coin_pile_l.png"],
 ]
+## Hover springs (GDD §16.2 S1-S4): the tilt's, the rotation's and the scale's k / c, the kicks and the boss's factor.
+const TILT_K := 150.0
+const TILT_C := 10.0
+const ROT_K := 600.0
+const ROT_C := 16.0
+const SCALE_K := 150.0
+const SCALE_C := 10.0
+const TILT_KICK := 120.0
+const SCALE_KICK := -3.0
+const BOSS_HOVER := 1.5
+## A view is not hover-kicked again within this many seconds (GDD §16.2).
+const REKICK := 0.15
+## Hit squash (GDD §16.4): k / c, the kick on x and how far it is advanced at once (its peak).
+const SQUASH_K := 1421.0
+const SQUASH_C := 30.2
+const SQUASH_KICK := -40.0
+const SQUASH_PEAK := 2.0 / 60.0
+## Rotation and scale kick caps (GDD §16.3).
+const ROTATION_CAP := 360.0
+const SCALE_CAP := 12.0
 
 const _FLASH_SHADER := preload("res://scripts/view/flash_white.gdshader")
 const _DISSOLVE_SHADER := preload("res://scripts/view/fx/dither_dissolve.gdshader")
 
-## Addition: the Reduce flashing setting (Settings.REDUCE_FLASHING, applied by DungeonView): a 1-px danger outline
-## replaces the white hit flash, and cast pulses do not flash.
+## The Reduce flashing setting (applied by WorldView): a 1-px danger outline replaces the white hit flash, and cast
+## pulses do not flash.
 static var reduce_flashing: bool = false
+## Interface motion Off (applied by WorldView): no hover springs and no idle bob.
+static var motion_off: bool = false
+## The hero's world position (WorldView sets it each frame): keyboard aim leans away from it.
+static var hero_position: Vector2 = Vector2.ZERO
 
 static var _shared_timings: VisualTimings = null
-# Milestone 20 step 5: the burn flicker's presentation RNG (unseeded; rule 3).
 static var _fx_rng: RandomNumberGenerator = null
 static var _badge_textures: Dictionary = {}
 static var _aura_texture: Texture2D = null
 static var _gold_textures: Dictionary = {}
 
-## Proposed: The stable id of the entity shown (never reused in a run, T6).
+## The stable id of the entity shown (never reused in a run).
 var entity_id: int = 0
-
-## Proposed: The cell the view shows the entity in; it changes when a move starts, so DungeonView.displayed_occupant
-## agrees with the screen.
+## The cell the view shows the entity in; it changes when a move starts, so WorldView.displayed_occupant agrees with
+## the screen.
 var cell: Vector2i = Vector2i.ZERO
-
-## Addition: the durations the optional arguments default to (DungeonView passes the replay's resource).
+## The durations the optional arguments default to (WorldView passes the replay's resource).
 var timings: VisualTimings = null
-## Addition: the entity is the player (drawn as a PaperDoll, never hidden by the fog, followed by the camera).
+## The entity is the player (never hidden by the fog, followed by the camera, never hover-kicked).
 var is_hero: bool = false
-## Addition (ARCHITECTURE §20.8): drawn as a PaperDoll of its body and equipment: the hero (P4).
-var uses_doll: bool = false
-## Addition: the entity has stats (it can show an HP bar).
+## The entity has stats (it can show an HP bar).
 var has_stats: bool = false
-## Addition: the entity's faction (Enums.Faction).
+## The entity's faction (Enums.Faction).
 var faction: int = Enums.Faction.NEUTRAL
-## Addition: it blocks its cell while alive (G17).
+## It blocks its cell while alive.
 var blocks: bool = false
-## Addition: its interact kind (Enums.InteractKind).
+## Its interact kind (Enums.InteractKind).
 var interact: int = Enums.InteractKind.NONE
-## Addition: it moves by itself (template.can_move).
+## It moves by itself (template.can_move).
 var can_move: bool = false
-## Addition: alive on screen (false from the corpse beat or a vanishing death on).
+## Alive on screen (false from the corpse beat or a vanishing death on).
 var alive: bool = true
-## Addition: shown as a corpse.
+## Shown as a corpse.
 var is_corpse: bool = false
-## Addition: the player has seen it (Entity.seen at setup, or shown in view since).
+## The player has seen it (Entity.seen at setup, or shown in view since).
 var seen: bool = false
-## Addition: hidden by the fog of war now.
+## Hidden by the fog of war now.
 var fog_hidden: bool = false
-## Addition (DECISIONS CH8; UI_DESIGN 26.4): a champion, drawn over its halo while alive.
+## A champion (GDD §11.8: DD's champion tint and slow gold aura; no plate style of its own).
 var is_champion: bool = false
-## Addition (milestone 22 step 3, DECISIONS LV15; ARCHITECTURE §41.6): a boss: its rim glows while alive, and
-## DungeonView raises its aura's particles (BossKi; amended 2026-11-14, DECISIONS BL4: no halo on the floor).
+## A boss (the hunt's, Entity.boss_def, or DD's floor boss): its rim glows and WorldView raises its ki aura.
 var is_boss: bool = false
-## Addition (DECISIONS BL4): the boss's aura colour (its theme's, BossRoom.aura_color): its particles, rim and light.
+## The boss's aura colour (its BossDef colour): its particles and its rim.
 var boss_aura_color: Color = BOSS_AURA_COLOR
+## Its shadow (Enums.ShadowSize), idle (Enums.IdleAnim) and whether it flips (its template's look, GDD §17).
+var shadow_size: int = Enums.ShadowSize.NONE
+var idle: int = Enums.IdleAnim.NONE
+var flips: bool = false
+## Its plate style (EntityLook.PLATE_*), colour and whether it is dashed.
+var plate_style: int = EntityLook.PLATE_NONE
+var plate_color: Color = EntityLook.PLATE_HOSTILE
+var plate_dashed: bool = false
+## The hunt boss's colour: a boss structure's plate (WorldView sets it).
+var hunt_color: Color = Color("#3BA7B5")
 
 var _hp: float = 0.0
 var _hp_max: float = 0.0
@@ -205,7 +209,6 @@ var _open_texture: Texture2D = null
 var _opened: bool = false
 var _base_z: int = Z_ACTOR
 var _target_pos: Vector2 = Vector2.ZERO
-# The exact position of the walk; the node stands on it rounded to whole pixels.
 var _walk_pos: Vector2 = Vector2.ZERO
 var _target_alpha: float = 1.0
 var _walk_end: float = -1000.0
@@ -214,11 +217,8 @@ var _setup_frame: int = -1
 var _lunge_offset: Vector2 = Vector2.ZERO
 var _shake_offset: Vector2 = Vector2.ZERO
 var _drop_offset: Vector2 = Vector2.ZERO
-# Milestone 21 step 1: a hovered pile's lift and the HP bar's knock (world springs), and whether it shows a pile.
 var _lift_offset: Vector2 = Vector2.ZERO
 var _bar_offset: Vector2 = Vector2.ZERO
-# Milestone 21 step 5: a won bout's cheering hop (a world spring).
-var _cheer_offset: Vector2 = Vector2.ZERO
 var _is_pile: bool = false
 var _walk_tween: Tween = null
 var _motion_tween: Tween = null
@@ -227,29 +227,37 @@ var _drop_tween: Tween = null
 var _fade_tween: Tween = null
 var _flash_tween: Tween = null
 var _tint_tween: Tween = null
-# Addition (milestone 20 step 3): the chest lid's pop (its own channel).
 var _open_tween: Tween = null
 var _material: ShaderMaterial = null
-# DECISIONS BL4: the boss's aura is on (a living boss; its particles are DungeonView's).
 var _boss_aura_on: bool = false
-# Addition: the dissolve's material, on the look node while it dissolves (null otherwise).
 var _dissolve_material: ShaderMaterial = null
 var _apex: _Pulse = null
-# Milestone 20 step 5: the dithered fade running (1 out, -1 in, 0 none), the status tint shown
-# (its condition id) and whether it flickers, the flicker's clock, the pile's glint.
 var _dither: int = 0
 var _status: StringName = &""
 var _status_flickers: bool = false
 var _flicker_left: float = 0.0
 var _glint: float = -1.0
+# BE: the facing (true = the drawing mirrored), the idle's clock, period, phase and bob, the hover and squash springs,
+# the last hover kick, whether the body samples sharp-bilinear now, and the textures under the sprite.
+var _facing_left: bool = false
+var _idle_clock: float = 0.0
+var _idle_period: float = 0.0
+var _idle_phase: float = 0.0
+var _bob: float = 0.0
+var _tilt := WorldSpring.new(TILT_K, TILT_C)
+var _rot := WorldSpring.new(ROT_K, ROT_C)
+var _scale := WorldSpring.new(SCALE_K, SCALE_C, 1.0)
+var _squash := WorldSpring.new(SQUASH_K, SQUASH_C, 1.0)
+var _last_kick: float = -1000.0
+var _hover_acc: float = 0.0
+var _smooth: bool = false
+var _shadow_tex: Texture2D = null
+var _shadow_floats: bool = false
+var _plate_tex: Texture2D = null
 
 @onready var _model: Node2D = %Model
+@onready var _under: Node2D = %Under
 @onready var _body: Sprite2D = %Body
-# Roadmap milestone 23 (DECISIONS TM1): the upper half of a tall drawing, a child of %Body 32 px up: it takes the
-# body's material (flashes, outline, tints, sneak, glow, dissolve), its modulate (the corpse tint) and its visibility,
-# and [constant HEAD_Z] over it. No texture for a one-cell drawing.
-@onready var _head: Sprite2D = %Head
-@onready var _doll: PaperDoll = %Doll
 @onready var _auras: Node2D = %Auras
 
 
@@ -263,8 +271,13 @@ class _Pulse extends RefCounted:
 
 func _ready() -> void:
 	_auras.draw.connect(_draw_auras)
-	_head.z_index = HEAD_Z
-	set_process(_status_flickers)
+	_under.draw.connect(_draw_under)
+	_update_process()
+
+
+func _enter_tree() -> void:
+	if _model != null:
+		_update_process()
 
 
 func _exit_tree() -> void:
@@ -274,14 +287,52 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	advance_status(delta)
+	advance_life(delta)
 
 
-## Addition (milestone 20 step 5; UI_DESIGN 32.7): the burn's flicker, [param delta] seconds on: its tint's pattern moves
-## every [constant STATUS_FLICKER] seconds; Reduce flashing holds it still (its _process; tests step it). The process
-## runs only while a tint flickers.
+## BE: the idle bob and the springs, [param delta] seconds on (its _process; tests step it). The hover springs ignore
+## the Animation speed; the squash follows it (UiSpring.world_rate). The process runs only while something moves.
+func advance_life(delta: float) -> void:
+	if idle != Enums.IdleAnim.NONE and _idle_period > 0.0 and alive:
+		_idle_clock += delta
+		var bob := 0.0 if motion_off else EntityLook.idle_offset(idle, _idle_clock, _idle_period, _idle_phase)
+		if bob != _bob:
+			_bob = bob
+			_place_body()
+	if _tilt.is_live() or _rot.is_live() or _scale.is_live() or _squash.is_live():
+		_advance_springs(delta)
+	_update_process()
+
+
+# The hover springs step together at DH's fixed step, the rotation chasing the tilt step by step (S2's target is S1);
+# the squash steps on the Animation speed's clock.
+func _advance_springs(delta: float) -> void:
+	_hover_acc += maxf(delta, 0.0)
+	var steps := 0
+	while _hover_acc >= WorldSpring.STEP and steps < WorldSpring.MAX_STEPS:
+		_tilt.step()
+		_rot.target = _tilt.value
+		_rot.step()
+		_scale.step()
+		_hover_acc -= WorldSpring.STEP
+		steps += 1
+	if steps >= WorldSpring.MAX_STEPS:
+		_hover_acc = 0.0
+	_squash.advance(delta * maxf(UiSpring.world_rate, 0.0))
+	if not (_tilt.is_live() or _rot.is_live() or _scale.is_live() or _squash.is_live()):
+		_tilt.settle()
+		_rot.target = 0.0
+		_rot.settle()
+		_scale.settle()
+		_squash.settle()
+		_hover_acc = 0.0
+	_apply_transform()
+
+
+## The burn's flicker, [param delta] seconds on: its tint's pattern moves every [constant STATUS_FLICKER] seconds;
+## Reduce flashing holds it still.
 func advance_status(delta: float) -> void:
 	if not _status_flickers or _material == null:
-		set_process(false)
 		return
 	if reduce_flashing:
 		_material.set_shader_parameter(&"status_shift", Vector2.ZERO)
@@ -293,19 +344,18 @@ func advance_status(delta: float) -> void:
 		_material.set_shader_parameter(&"status_shift", Vector2(rng.randi_range(0, 3), rng.randi_range(0, 3)))
 
 
-## Addition (UI_DESIGN 22.2): the sprite's own opacity (its model's modulate: 1 since the sneak became a pattern).
+## The sprite's own opacity (its model's modulate).
 func sprite_alpha() -> float:
 	return _model.modulate.a if _model != null else 1.0
 
 
-## Addition (milestone 20 step 5; UI_DESIGN 32.7): a hit's flash colour by its [param element] key: fire, cold,
-## poison and holy in their colours ([constant ELEMENT_FLASHES]), white otherwise.
+## A hit's flash colour by its [param element] key: fire, cold, poison, holy and shadow in their colours, white
+## otherwise.
 static func hit_flash_color(element: StringName) -> Color:
 	return ELEMENT_FLASHES.get(element, Color.WHITE)
 
 
-## Addition (milestone 20 step 5; UI_DESIGN 32.7): the status tint of the conditions [param ids]: the
-## [constant STATUS_TINTS] row of the highest-priority one present ([] for none).
+## The [constant STATUS_TINTS] row of the highest-priority condition of [param ids] ([] for none).
 static func status_tint_of(ids: Array[StringName]) -> Array:
 	for row: Array in STATUS_TINTS:
 		if ids.has(row[0]):
@@ -313,13 +363,12 @@ static func status_tint_of(ids: Array[StringName]) -> Array:
 	return []
 
 
-## Addition (tests): the condition whose tint shows ([code]&""[/code] for none).
+## The condition whose tint shows (&"" for none; tests).
 func status_tint() -> StringName:
 	return _status
 
 
-## Addition (milestone 20 step 5; DECISIONS JU13): a pile's glint: how far it has crossed the drawing (0 to 1), -1 for
-## none. DungeonView sweeps the Rare-or-better piles (UiMotion.sweep_at).
+## A pile's glint: how far it has crossed the drawing (0 to 1), -1 for none.
 func set_glint(sweep: float) -> void:
 	if sweep == _glint:
 		return
@@ -329,13 +378,13 @@ func set_glint(sweep: float) -> void:
 	_ensure_material().set_shader_parameter(&"glint", sweep)
 
 
-## Addition (tests): the pile's glint now (-1 for none).
+## The pile's glint now (-1 for none; tests).
 func glint() -> float:
 	return _glint
 
 
-## Proposed: Builds the look of [param entity] (its template texture, or the PaperDoll of the hero's body and equipment,
-## a pile's top item, a chest) and places the view; DungeonView.spawn_view calls it.
+## Builds the look of [param entity] (its template's texture, a pile's top item, a chest; its shadow, plate, idle and
+## facing) and places the view at [param at_cell], [param world_pos]; WorldView.spawn_view calls it.
 func setup(entity: Entity, at_cell: Vector2i, world_pos: Vector2) -> void:
 	if timings == null:
 		timings = default_timings()
@@ -348,8 +397,6 @@ func setup(entity: Entity, at_cell: Vector2i, world_pos: Vector2) -> void:
 	if entity == null:
 		return
 	is_hero = entity.body != null or (entity.kind != null and entity.kind.kind_tag == &"player")
-	# BE phase B7b: a hero without a body (the hunt's character, GDD §5) wears its template's drawing, not a doll.
-	uses_doll = entity.body != null
 	has_stats = entity.stats != null
 	faction = entity.faction
 	blocks = entity.blocks_movement
@@ -359,20 +406,29 @@ func setup(entity: Entity, at_cell: Vector2i, world_pos: Vector2) -> void:
 	alive = entity.life == Enums.LifeState.ALIVE
 	is_corpse = entity.life == Enums.LifeState.CORPSE
 	is_champion = entity.is_champion()
-	is_boss = entity.is_boss()
+	is_boss = entity.is_boss() or entity.boss_def != null
 	if entity.template != null:
 		_closed_texture = entity.template.texture
 		_open_texture = entity.template.open_texture
-	# DECISIONS CU10: a champion wears its named form's drawing.
+		shadow_size = entity.template.shadow
+		idle = entity.template.idle
+		flips = entity.template.flips
 	if is_champion and entity.champion.look() != null:
 		_closed_texture = entity.champion.look()
-	# Milestone 22 step 3 (DECISIONS LV15): so does a boss.
-	if is_boss and entity.boss.look() != null:
+	if entity.is_boss() and entity.boss.look() != null:
 		_closed_texture = entity.boss.look()
-	if is_boss:
+	if entity.boss_def != null:
+		boss_aura_color = entity.boss_def.color
+	elif entity.is_boss():
 		boss_aura_color = entity.boss.aura_color()
+	if idle == Enums.IdleAnim.NONE and is_boss:
+		idle = Enums.IdleAnim.BOSS
+	# Its period and phase, hashed from the id (presentation only, rule 3): a rebuilt view keeps them.
+	var pick := float(TerrainLayers.cell_hash(Vector2i(entity_id, 7)) % 1000) / 1000.0
+	_idle_period = EntityLook.idle_period(idle, pick)
+	_idle_phase = float(TerrainLayers.cell_hash(Vector2i(entity_id, 13)) % 1000) / 1000.0
+	_idle_clock = 0.0
 	_set_boss_look(is_boss and alive)
-	# DECISIONS EN2, UI_DESIGN 25.3: a used fountain keeps its used look when its view is built again.
 	if entity.encounter != null and entity.encounter.used:
 		_opened = true
 	if has_stats and entity.stats.hp != null:
@@ -386,14 +442,120 @@ func setup(entity: Entity, at_cell: Vector2i, world_pos: Vector2) -> void:
 		_apply_corpse_tint(1.0)
 	set_conditions(condition_ids_of(entity))
 	set_auras(aura_tags_of(entity))
-	if (is_champion or is_boss) and _auras != null:
+	_update_process()
+
+
+## BE: puts the view back to a blank state for the pool (WorldView recycles views instead of freeing them): every
+## tween, spring, offset, material, flag and value reset; [method setup] makes it someone else.
+func recycle() -> void:
+	for tween: Tween in [_walk_tween, _motion_tween, _shake_tween, _drop_tween, _fade_tween, _flash_tween, _tint_tween,
+			_open_tween]:
+		_kill(tween)
+	for tag: StringName in _aura_tweens.keys():
+		_kill(_aura_tweens[tag] as Tween)
+	_walk_tween = null
+	_motion_tween = null
+	_shake_tween = null
+	_drop_tween = null
+	_fade_tween = null
+	_flash_tween = null
+	_tint_tween = null
+	_open_tween = null
+	_aura_tweens.clear()
+	_release_apex()
+	for channel: StringName in [RECOIL_CHANNEL, BAR_CHANNEL, LIFT_CHANNEL]:
+		var spring := UiSpring.find(self, channel)
+		if spring != null:
+			spring.settle()
+	entity_id = 0
+	cell = Vector2i.ZERO
+	is_hero = false
+	has_stats = false
+	faction = Enums.Faction.NEUTRAL
+	blocks = false
+	interact = Enums.InteractKind.NONE
+	can_move = false
+	alive = true
+	is_corpse = false
+	seen = false
+	fog_hidden = false
+	is_champion = false
+	is_boss = false
+	boss_aura_color = BOSS_AURA_COLOR
+	shadow_size = Enums.ShadowSize.NONE
+	idle = Enums.IdleAnim.NONE
+	flips = false
+	plate_style = EntityLook.PLATE_NONE
+	plate_dashed = false
+	_hp = 0.0
+	_hp_max = 0.0
+	_ghost_from = 0.0
+	_ghost_start = -1000.0
+	_conditions.clear()
+	_badges.clear()
+	_aura_count.clear()
+	_aura_alpha.clear()
+	_highlight = HIGHLIGHT_NONE
+	_closed_texture = null
+	_open_texture = null
+	_opened = false
+	_base_z = Z_ACTOR
+	_target_alpha = 1.0
+	_walk_end = -1000.0
+	_walk_linear = false
+	_lunge_offset = Vector2.ZERO
+	_shake_offset = Vector2.ZERO
+	_drop_offset = Vector2.ZERO
+	_lift_offset = Vector2.ZERO
+	_bar_offset = Vector2.ZERO
+	_is_pile = false
+	_boss_aura_on = false
+	_dither = 0
+	_status = &""
+	_status_flickers = false
+	_flicker_left = 0.0
+	_glint = -1.0
+	_facing_left = false
+	_idle_clock = 0.0
+	_idle_period = 0.0
+	_bob = 0.0
+	_tilt.settle()
+	_rot.target = 0.0
+	_rot.settle()
+	_scale.settle()
+	_squash.settle()
+	_last_kick = -1000.0
+	_hover_acc = 0.0
+	_material = null
+	_dissolve_material = null
+	_shadow_tex = null
+	_plate_tex = null
+	modulate = Color.WHITE
+	visible = true
+	z_index = Z_ACTOR
+	if _body != null:
+		_body.texture = null
+		_body.material = null
+		_body.modulate = Color.WHITE
+		_body.flip_h = false
+		_body.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	_smooth = false
+	if _model != null:
+		_model.rotation = 0.0
+		_model.scale = Vector2.ONE
+	_apply_model_offset()
+	_place_body()
+	if _under != null:
+		_under.visible = true
+		_under.queue_redraw()
+	if _auras != null:
 		_auras.queue_redraw()
+	set_process(false)
 
 
-## Addition (DECISIONS CU30): replaces the drawing the view shows for its entity (a biome's stairs or exit drawing,
-## DungeonView.biome_look); an open look, a pile and a paperdoll still take precedence as in [method refresh_look].
+## Replaces the drawing the view shows for its entity; an open look and a pile still take precedence.
 func set_base_look(texture: Texture2D) -> void:
-	if texture == null or uses_doll or _body == null:
+	if texture == null or _body == null:
 		return
 	var pile := _shows_pile()
 	_closed_texture = texture
@@ -401,43 +563,16 @@ func set_base_look(texture: Texture2D) -> void:
 		_body.texture = texture
 
 
-## Addition (tests): the drawing the view shows (its body's; null for a paperdoll).
+## The drawing the view shows (tests).
 func shown_texture() -> Texture2D:
-	return null if uses_doll or _body == null else _body.texture
+	return _body.texture if _body != null else null
 
 
-## Addition (roadmap milestone 23; DECISIONS TM1; UI_DESIGN 35.1): draws [param look] in place of the one-cell drawing
-## setup chose: its lower half on the view's cell (the closed look a pile or an open lid still yields to, as in
-## [method set_base_look]) and its upper half over the cell above, [constant HEAD_Z] above the body so it covers what
-## stands there. DungeonView.spawn_view calls it with TallLook.of; null (or a paperdoll) changes nothing.
-func set_tall_look(look: TallLook) -> void:
-	if look == null or uses_doll or _body == null or _head == null:
-		return
-	var pile := _shows_pile()
-	_closed_texture = look.bottom
-	_head.texture = look.top
-	if _body.texture != look.bottom and not (_opened and _open_texture != null) and not pile:
-		_body.texture = look.bottom
-
-
-## Addition (roadmap milestone 23, tests): the upper half the view draws over the cell above, or null.
-func head_texture() -> Texture2D:
-	return null if uses_doll or _head == null else _head.texture
-
-
-## Proposed: Rebuilds the look after a change the events do not carry (the hero's equipment, a pile's contents), at
+## Rebuilds the look after a change the events do not carry (a pile's contents, a provoked creature's plate), at
 ## reconciliation.
 func refresh_look(entity: Entity) -> void:
 	if entity == null:
 		return
-	if uses_doll:
-		_body.visible = false
-		_doll.visible = true
-		_doll.set_from_entity(entity)
-		return
-	_doll.visible = false
-	_body.visible = true
-	# Milestone 21 step 1: whether the view shows a pile (its hover lifts it), as its contents say now.
 	_is_pile = not entity.pile.is_empty() and not entity.blocks_movement and entity.stats == null
 	var tex := _closed_texture
 	if not entity.pile.is_empty():
@@ -446,15 +581,31 @@ func refresh_look(entity: Entity) -> void:
 		tex = _open_texture
 	if _body.texture != tex:
 		_body.texture = tex
+	_refresh_under(entity)
 
 
-## Tweens the view to [param target] over [param duration] (one step of a move wave; the replay passes the scaled
-## duration). SINE in-out for an isolated move; LINEAR when [param linear] (a chained move: a held key, run, travel)
-## or when the previous walk is still running or ended under CHAIN_GAP ago, so walking never stops at cell centres.
-## The tween runs on the exact position (walk_position) and the node stands on it rounded to whole pixels, like the
-## camera, so the followed hero stays exactly on its anchor and walkers step on the world's pixel grid (UI_DESIGN 3.8).
+## BE: whether the drawing is mirrored (it faces left).
+func facing_left() -> bool:
+	return _facing_left
+
+
+## BE: faces the horizontal side of [param toward] (a world position) when the template flips and dx ≠ 0.
+func face_toward(toward: Vector2) -> void:
+	if not flips:
+		return
+	var dx := toward.x - _target_pos.x
+	if absf(dx) < 0.5:
+		return
+	_facing_left = dx < 0.0
+	if _body != null:
+		_body.flip_h = _facing_left
+
+
+## Tweens the view to [param target] over [param duration] (one step of a move wave). SINE in-out for an isolated move;
+## LINEAR when [param linear] or when the previous walk is still running or ended under CHAIN_GAP ago.
 func walk_to(target: Vector2, duration: float, linear: bool = false) -> void:
-	cell = DungeonView.cell_of(target)
+	face_toward(target)
+	cell = Grid.cell_of(target)
 	_target_pos = target
 	var running := _walk_tween != null and _walk_tween.is_valid() and _walk_tween.is_running()
 	var chained := linear or running or UiMotion.now() - _walk_end < CHAIN_GAP
@@ -471,13 +622,12 @@ func walk_to(target: Vector2, duration: float, linear: bool = false) -> void:
 	_walk_tween.tween_callback(_on_walk_done)
 
 
-## Lunges the model [param distance] px toward [param target] over [param duration], then returns over [param
-## return_duration]; the returned signal fires at the apex, where the impacts play (UI_DESIGN 8.2). [param distance]
-## is the length along the step's direction (VisualTimings.lunge_length: 11 px orthogonally, 8 and 8 diagonally), on
-## whole pixels. The signal never fires inside this call; it fires early when the lunge is cut short (another lunge, a
-## snap, the view freed), so an await on it always resumes.
-func lunge_toward(target: Vector2, duration: float, return_duration: float = 0.08, distance: float = 11.0) -> Signal:
+## Lunges the model [param distance] world px toward [param target] over [param duration], then returns over [param
+## return_duration]; the returned signal fires at the apex. It never fires inside this call; it fires early when the
+## lunge is cut short, so an await on it always resumes.
+func lunge_toward(target: Vector2, duration: float, return_duration: float = 0.08, distance: float = 44.0) -> Signal:
 	_release_apex()
+	face_toward(target)
 	var pulse := _Pulse.new()
 	_apex = pulse
 	var out := _offset_toward(target, distance)
@@ -499,8 +649,9 @@ func lunge_toward(target: Vector2, duration: float, return_duration: float = 0.0
 	return pulse.fired
 
 
-## Proposed: The interaction bump of a LUNGE tagged VisualEvent.BUMP_TAG (chest, stash chest): out and back, no impact.
-func bump_toward(target: Vector2, out_duration: float, back_duration: float, distance: float = 6.0) -> void:
+## The interaction bump (a chest, a POI): out and back, no impact.
+func bump_toward(target: Vector2, out_duration: float, back_duration: float, distance: float = 24.0) -> void:
+	face_toward(target)
 	var out := _offset_toward(target, distance)
 	_kill(_motion_tween)
 	if not is_inside_tree():
@@ -515,18 +666,17 @@ func bump_toward(target: Vector2, out_duration: float, back_duration: float, dis
 	_motion_tween.tween_callback(_on_motion_done)
 
 
-## Moves the view at once (the blink's fades are fade_out and fade_in).
+## Moves the view at once (the blink's fades are dither fades).
 func teleport_to(target: Vector2) -> void:
 	_kill(_walk_tween)
 	_walk_tween = null
-	cell = DungeonView.cell_of(target)
+	cell = Grid.cell_of(target)
 	_target_pos = target
 	_apply_walk(target)
 
 
-## The hit shake: the fixed pattern of VisualTimings scaled to [param strength] px along [param direction] (no RNG, T4);
-## the rest pose stays (0, 0). A strength reaching the crit pattern's first offset (3 px) plays the crit pattern; no
-## direction shakes horizontally. [param step_seconds] is the time of one step (default VisualTimings.shake_step).
+## The tick shake: the fixed pattern of VisualTimings (world px) scaled to [param strength] along [param direction];
+## no direction shakes horizontally.
 func shake(strength: float, direction: Vector2 = Vector2.ZERO, step_seconds: float = -1.0) -> void:
 	var t := _timings()
 	var pattern := t.shake_offsets
@@ -538,7 +688,6 @@ func shake(strength: float, direction: Vector2 = Vector2.ZERO, step_seconds: flo
 	var axis := direction.normalized() if direction != Vector2.ZERO else Vector2.RIGHT
 	var step_time := step_seconds if step_seconds >= 0.0 else t.shake_step
 	_kill(_shake_tween)
-	# Milestone 21 step 1: the shake takes the channel from a running recoil spring.
 	var recoiling := UiSpring.find(self, RECOIL_CHANNEL)
 	if recoiling != null:
 		recoiling.settle()
@@ -553,7 +702,7 @@ func shake(strength: float, direction: Vector2 = Vector2.ZERO, step_seconds: flo
 
 
 ## The hit flash: [param color] through the flash_white shader (amount 1 to 0), or a 1-px danger outline with Reduce
-## flashing, over [param duration] (default VisualTimings.hit_flash).
+## flashing, over [param duration].
 func flash(color: Color, duration: float = -1.0) -> void:
 	var seconds := duration if duration >= 0.0 else _timings().hit_flash
 	var mat := _ensure_material()
@@ -577,10 +726,11 @@ func flash(color: Color, duration: float = -1.0) -> void:
 			.set_ease(Tween.EASE_IN_OUT)
 
 
-## Proposed: The cast pulse: a 2-px recoil away from [param away_from] and a 40 % flash of [param color] (UI_DESIGN
-## 8.2), out over [param duration] and back over as long.
+## The cast pulse: a recoil away from [param away_from] (VisualTimings.cast_recoil, world px) and a 40 % flash of
+## [param color], out over [param duration] and back over as long.
 func cast_pulse(away_from: Vector2, color: Color, duration: float) -> void:
 	var t := _timings()
+	face_toward(away_from)
 	var away := position - away_from
 	var out := Vector2(signf(away.x), signf(away.y)) * t.cast_recoil
 	_kill(_motion_tween)
@@ -603,14 +753,10 @@ func cast_pulse(away_from: Vector2, color: Color, duration: float) -> void:
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
-## Addition (DECISIONS JU9; ARCHITECTURE §39.4; UI_DESIGN 32.4): the recoil of a hit from [param from] (the attacker's
-## world position): the model is pushed away from the blow (VisualTimings.recoil_distance, recoil_crit on a
-## [param crit], recoil_hero for the hero, crit or not) and springs back, on whole pixels. It replaces the hit shake on
-## that body and shares its channel. **Changed** (milestone 21 step 1; DECISIONS MJ6; UI_DESIGN 33.2): a KNOCK world
-## spring kicked along the blow (2 px: 0 2 1 0; a crit's 3 px: 0 3 2 1 −1 −1 0; the hero's 1 px: 0 1 1 0) in place of
-## the out and back tweens; a second blow adds to a running recoil. The view's HP bar knocks with it (1 px, a crit 2).
-## [param out_duration] and [param back_duration] (the replay's, scaled by the speed) only tell whether it plays: none
-## when both are 0 or outside the tree; the world clock gives the pace (UiSpring.world_rate).
+## The recoil of a hit from [param from] (the attacker's world position): a KNOCK spring along the blow (DD's 2 px, a
+## crit 3, the hero 1, drawn ×4: VisualTimings' 8 / 12 / 4 world px), with the HP bar's knock and the hit squash
+## (GDD §16.4). [param out_duration] and [param back_duration] only tell whether it plays: none when both are 0 or
+## outside the tree.
 func recoil(from: Vector2, crit: bool, out_duration: float = -1.0, back_duration: float = -1.0) -> void:
 	var t := _timings()
 	var distance := t.recoil_hero if is_hero else (t.recoil_crit if crit else t.recoil_distance)
@@ -626,29 +772,39 @@ func recoil(from: Vector2, crit: bool, out_duration: float = -1.0, back_duration
 		_recoil_spring().settle()
 		_set_shake(Vector2.ZERO)
 		return
-	_recoil_spring().kick(s.normalized() * UiSpring.knock_kick(maxi(1, roundi(distance))))
+	_recoil_spring().kick(s.normalized() * UiSpring.knock_kick(maxi(1, roundi(distance / WORLD_PX))))
 	_bar_spring().kick(Vector2(0.0, UiSpring.knock_kick(BAR_KNOCK_CRIT if crit else BAR_KNOCK)))
+	squash(1.0)
 
 
-## Addition (milestone 21 step 1; UI_DESIGN 33.2 "Enemy bars over the map"): the HP bar's drawn knock now (EntityBars
-## draws the bar this far from its place; zero at rest).
+## BE (GDD §16.4): the hit squash: the sprite's x scale kicked by −40 /s × [param strength], advanced to its peak at
+## once (the frozen frame of a hit-stop shows it). None at the Instant speed.
+func squash(strength: float = 1.0) -> void:
+	if strength <= 0.0 or not is_inside_tree() or UiSpring.world_rate <= 0.0:
+		return
+	_squash.kick(SQUASH_KICK * strength, SCALE_CAP)
+	var steps := int(roundf(SQUASH_PEAK / WorldSpring.STEP))
+	for i in steps:
+		_squash.step()
+	_apply_transform()
+	_update_process()
+
+
+## The HP bar's drawn knock now, in DD pixels (EntityBars draws it ×2 canvas px; zero at rest).
 func bar_offset() -> Vector2:
 	return _bar_offset
 
 
-## Addition (milestone 21 step 1): whether a world spring of the view moves now (the recoil, the bar's knock, a pile's
-## lift).
+## Whether a world spring of the view moves now (the recoil, the bar's knock, a pile's lift, the hover and squash).
 func has_live_spring() -> bool:
-	for channel: StringName in [RECOIL_CHANNEL, BAR_CHANNEL, LIFT_CHANNEL, CHEER_CHANNEL]:
+	for channel: StringName in [RECOIL_CHANNEL, BAR_CHANNEL, LIFT_CHANNEL]:
 		var spring := UiSpring.find(self, channel)
 		if spring != null and spring.is_live():
 			return true
-	return false
+	return _tilt.is_live() or _rot.is_live() or _scale.is_live() or _squash.is_live()
 
 
-## Addition (milestone 21 step 1; UI_DESIGN 33.2 "Piles hovered on the map"): a pile's drawing lifts (HOP: 0 −1 −2 −2
-## −1, held at −1) while [param on] and drops back after (CursorHints' hover outline drives it through
-## [method set_highlight]); anything that is not a pile stays.
+## A pile's drawing lifts (HOP, held 1 DD px: 4 world px) while [param on] and drops back after.
 func lift_pile(on: bool) -> void:
 	if not _is_pile and not (on == false and _lift_offset != Vector2.ZERO):
 		return
@@ -660,33 +816,46 @@ func lift_pile(on: bool) -> void:
 		spring.set_target(Vector2.ZERO)
 
 
-## Addition (tests): the pile's drawn lift now (zero at rest).
+## The pile's drawn lift now, world px (zero at rest).
 func lift_offset() -> Vector2:
 	return _lift_offset
 
 
-## Addition (milestone 21 step 5; DECISIONS MJ8; UI_DESIGN 33.6): a won bout's fighter cheers: its drawing hops
-## [constant CHEER_PIXELS] px up with KNOCK (0 3 2 1 −1 −1 0), a world spring (the hit-stop holds it; none at the
-## Instant speed). A second hop adds to one running. BoutFanfare calls it twice for each living fighter.
-func cheer_hop() -> void:
-	if not is_inside_tree():
-		return
-	var spring := UiSpring.of(self, CHEER_CHANNEL, UiSpring.Preset.KNOCK, UiSpring.CLOCK_WORLD, _set_cheer)
-	spring.kick(Vector2(0.0, -UiSpring.knock_kick(CHEER_PIXELS)))
-
-
-## Addition (tests): the cheering hop's drawn offset now (zero at rest).
-func cheer_offset() -> Vector2:
-	return _cheer_offset
-
-
-## Addition (milestone 21 step 1): whether the view shows a pile of items (its hover lifts it).
+## Whether the view shows a pile of items (its hover lifts it).
 func is_pile() -> bool:
 	return _is_pile
 
 
+## BE (GDD §16.2 S1-S4): the hover kick: the tilt kicked ±120 °/s (the top toward [param side]: +1 right, −1 left)
+## and the scale −3 /s, ×1.5 on a boss; never the hero, never within REKICK of the last, nothing with Interface
+## motion Off. Returns whether it kicked.
+func hover_kick(side: float) -> bool:
+	if is_hero or motion_off or not is_inside_tree():
+		return false
+	var now := UiMotion.now()
+	if now - _last_kick < REKICK:
+		return false
+	_last_kick = now
+	var factor := BOSS_HOVER if is_boss else 1.0
+	var lean := 1.0 if side >= 0.0 else -1.0
+	_tilt.kick(TILT_KICK * factor * lean, ROTATION_CAP)
+	_scale.kick(SCALE_KICK * factor, SCALE_CAP)
+	_update_process()
+	return true
+
+
+## BE: the drawing's pose now (tests): (rotation in degrees, x scale, y scale).
+func spring_pose() -> Vector3:
+	return Vector3(_rot.shown(), _scale.shown() * _squash.shown(), _scale.shown())
+
+
+## BE: the idle bob now, in texels (negative is up; tests).
+func idle_bob() -> float:
+	return _bob
+
+
 func _recoil_spring() -> UiSpring:
-	return UiSpring.of(self, RECOIL_CHANNEL, UiSpring.Preset.KNOCK, UiSpring.CLOCK_WORLD, _set_shake)
+	return UiSpring.of(self, RECOIL_CHANNEL, UiSpring.Preset.KNOCK, UiSpring.CLOCK_WORLD, _set_recoil)
 
 
 func _bar_spring() -> UiSpring:
@@ -699,12 +868,12 @@ func _set_bar(offset_px: Vector2) -> void:
 
 
 func _set_lift(offset_px: Vector2) -> void:
-	_lift_offset = offset_px
+	_lift_offset = offset_px * WORLD_PX
 	_apply_model_offset()
 
 
-func _set_cheer(offset_px: Vector2) -> void:
-	_cheer_offset = offset_px
+func _set_recoil(offset_px: Vector2) -> void:
+	_shake_offset = offset_px * WORLD_PX
 	_apply_model_offset()
 
 
@@ -714,10 +883,12 @@ func _settle_springs() -> void:
 		var spring := UiSpring.find(self, channel)
 		if spring != null:
 			spring.settle()
+	_squash.settle()
+	_apply_transform()
 
 
-## Addition (DECISIONS JU9): the kill's flash: the body all white for [param duration] (default
-## VisualTimings.kill_flash), then its colours; with Reduce flashing a 1-px danger outline for as long instead.
+## The kill's flash: the body all white for [param duration], then its colours; with Reduce flashing a 1-px danger
+## outline for as long instead.
 func kill_flash(duration: float = -1.0) -> void:
 	var seconds := duration if duration >= 0.0 else _timings().kill_flash
 	var mat := _ensure_material()
@@ -738,16 +909,15 @@ func kill_flash(duration: float = -1.0) -> void:
 	_flash_tween.tween_callback(_end_kill_flash)
 
 
-## Addition (DECISIONS JU9, JU13; ARCHITECTURE §39.4): a vanishing death: after [param delay] (the kill flash), the
-## body dissolves in the 4×4 Bayer order over [param duration] (dither_dissolve.gdshader on the look node), then the
-## view is transparent. It stops counting as alive and as shown at once (displayed_occupant), as a fade-out would; it
-## takes the fade's channel, so a skip (finish_effects) ends it.
+## A vanishing death: after [param delay] (the kill flash), the body dissolves in the 4×4 Bayer order over
+## [param duration], then the view is transparent. It stops counting as alive at once.
 func dissolve(duration: float = -1.0, delay: float = 0.0) -> void:
 	var seconds := duration if duration >= 0.0 else _timings().dissolve
 	_stop_dither()
 	_target_alpha = 0.0
 	alive = false
 	set_highlight(HIGHLIGHT_NONE)
+	_refresh_under_hidden()
 	_kill(_fade_tween)
 	_fade_tween = null
 	if seconds <= 0.0 or not is_inside_tree():
@@ -763,12 +933,8 @@ func dissolve(duration: float = -1.0, delay: float = 0.0) -> void:
 	display_changed.emit()
 
 
-## Addition (milestone 20 step 5; DECISIONS JU13; UI_DESIGN 32.7 "dither_dissolve": deaths, despawns, blinks,
-## stairs): a fade by the dissolve's Bayer order instead of alpha, over [param duration]: [param out] the body's
-## pixels go (a blink's start, a despawn), else they come back (a blink's landing), the last two levels through the
-## `void` edge. Like [method fade_out] and [method fade_in] it sets the alpha the view rests at (0 out, 1 in) and takes
-## the fade's channel, so a skip ends it ([method finish_effects]); unlike [method dissolve] the view stays alive and
-## gets its own material back at the end.
+## A fade by the dissolve's Bayer order instead of alpha, over [param duration]: [param out] the body's pixels go, else
+## they come back. The view stays alive and gets its own material back at the end.
 func dither_fade(out: bool, duration: float) -> void:
 	_stop_dither()
 	_kill(_fade_tween)
@@ -790,36 +956,18 @@ func dither_fade(out: bool, duration: float) -> void:
 	display_changed.emit()
 
 
-## Addition (tests): whether a dithered fade runs ([method dither_fade]): 1 out, -1 in, 0 none.
+## Whether a dithered fade runs: 1 out, -1 in, 0 none (tests).
 func dither_state() -> int:
 	return _dither
 
 
-## Addition (UI_DESIGN 32.4 "stairs_down"): going down the stairs, the model sinks [param depth] px (QUAD in) while it
-## dissolves, over [param duration] (defaults: VisualTimings.stairs_sink_depth and stairs_sink).
-func sink_away(depth: float = -1.0, duration: float = -1.0) -> void:
-	var t := _timings()
-	var px := depth if depth >= 0.0 else t.stairs_sink_depth
-	var seconds := duration if duration >= 0.0 else t.stairs_sink
-	_kill(_drop_tween)
-	_drop_tween = null
-	if seconds <= 0.0 or not is_inside_tree():
-		_set_drop(Vector2(0.0, px))
-	else:
-		_drop_tween = create_tween()
-		_drop_tween.tween_method(_set_drop, _drop_offset, Vector2(0.0, px), seconds).set_trans(Tween.TRANS_QUAD) \
-				.set_ease(Tween.EASE_IN)
-	dissolve(seconds)
-
-
-## Addition (DECISIONS JU9; UI_DESIGN 32.4): the motion of an opening, after [method set_open]: a chest's lid pops (the
-## open and closed drawings alternate once over [param chest_seconds], default VisualTimings.chest_pop, ending open);
-## anything else only swaps. ([param _door_seconds] timed DD's champion door shake, removed in BE phase A2.)
+## The motion of an opening, after [method set_open]: a chest's lid pops (the open and closed drawings alternate once
+## over [param chest_seconds]); anything else only swaps.
 func play_open(chest_seconds: float = -1.0, _door_seconds: float = -1.0) -> void:
 	var t := _timings()
 	if not is_inside_tree():
 		return
-	if interact == Enums.InteractKind.CHEST and _open_texture != null and not uses_doll:
+	if interact == Enums.InteractKind.CHEST and _open_texture != null:
 		var seconds := chest_seconds if chest_seconds >= 0.0 else t.chest_pop
 		_kill(_open_tween)
 		_open_tween = null
@@ -834,12 +982,12 @@ func play_open(chest_seconds: float = -1.0, _door_seconds: float = -1.0) -> void
 		_open_tween.tween_callback(_on_open_done)
 
 
-## Addition (tests): whether the view dissolves now, or has dissolved.
+## Whether the view dissolves now, or has dissolved (tests).
 func is_dissolving() -> bool:
 	return _dissolve_material != null
 
 
-## Addition (tests): how far the dissolve is (0 whole, 1 gone; 0 without one).
+## How far the dissolve is (0 whole, 1 gone; tests).
 func dissolve_progress() -> float:
 	if _dissolve_material == null:
 		return 0.0
@@ -847,8 +995,7 @@ func dissolve_progress() -> float:
 	return float(value) if value != null else 0.0
 
 
-## Addition (tests): the white amount of the flash material now (0 without one). Bug fix (milestone 20 step 8): a
-## material whose amount was never set reads null (the shader's default, 0), which float() refused.
+## The white amount of the flash material now (0 without one; tests).
 func flash_amount() -> float:
 	if _material == null:
 		return 0.0
@@ -856,7 +1003,7 @@ func flash_amount() -> float:
 	return float(value) if value != null else 0.0
 
 
-## Addition (tests): the outline colour of the flash material now (transparent without one, or when never set).
+## The outline colour of the flash material now (transparent without one; tests).
 func outline_color() -> Color:
 	if _material == null:
 		return Color(0.0, 0.0, 0.0, 0.0)
@@ -866,17 +1013,15 @@ func outline_color() -> Color:
 	return Color(0.0, 0.0, 0.0, 0.0)
 
 
-## Tints the body sprite to the corpse grey and moves it to the corpse layer; auras are never tinted (UI_DESIGN 8.2).
-## [param duration]: the tint (default VisualTimings.corpse_tint).
+## Tints the body to the corpse grey and moves it to the corpse layer; auras are never tinted. [param duration]: the
+## tint.
 func become_corpse(duration: float = -1.0) -> void:
 	alive = false
 	is_corpse = true
 	_apply_status_tint()
-	if (is_champion or is_boss) and _auras != null:
-		_auras.queue_redraw()
-	# Milestone 22 step 3: a fallen boss loses its aura and its glow.
 	if is_boss:
 		_set_boss_look(false)
+	_refresh_under_hidden()
 	_base_z = Z_CORPSE
 	if not _is_moving_model():
 		z_index = Z_CORPSE
@@ -892,17 +1037,15 @@ func become_corpse(duration: float = -1.0) -> void:
 	display_changed.emit()
 
 
-## Fades the whole view out over [param duration] (a vanishing death, a despawn, leaving the field of view),
-## multiplying the current alpha.
+## Fades the whole view out over [param duration], multiplying the current alpha.
 func fade_out(duration: float) -> void:
 	_stop_dither()
 	_target_alpha = 0.0
 	_fade_alpha_to(0.0, duration, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
 
 
-## Proposed: Fades the view in, dropping [param drop] px into place (a spawn: 2 px; entering the field of view: 0).
-## It starts from transparent unless a fade is running (then from where it is). It never unhides a view the fog hides
-## (a spawn out of view fades in unseen).
+## Fades the view in, dropping [param drop] world px into place (a spawn: 8; entering the field of view: 0). It starts
+## from transparent unless a fade is running. It never unhides a view the fog hides.
 func fade_in(duration: float, drop: float = 0.0) -> void:
 	_stop_dither()
 	_target_alpha = 1.0
@@ -920,8 +1063,7 @@ func fade_in(duration: float, drop: float = 0.0) -> void:
 		_set_drop(Vector2.ZERO)
 
 
-## The HP the screen shows (the replayed HP beat); EntityBars draws the bar and its loss ghost from it: a loss leaves a
-## white ghost that holds bar_ghost_hold and drains over bar_ghost_drain; a gain shows at once.
+## The HP the screen shows; a loss leaves a white ghost that holds bar_ghost_hold and drains over bar_ghost_drain.
 func set_displayed_hp(current: float, maximum: float) -> void:
 	if current == _hp and maximum == _hp_max:
 		return
@@ -937,13 +1079,12 @@ func set_displayed_hp(current: float, maximum: float) -> void:
 	display_changed.emit()
 
 
-## Proposed: The displayed (current, maximum) HP.
+## The displayed (current, maximum) HP.
 func displayed_hp() -> Vector2:
 	return Vector2(_hp, _hp_max)
 
 
-## Addition: the HP the loss ghost reaches to at engine time [param now] (UiMotion.now()): the HP before the last loss
-## while it holds, draining to the current HP (QUAD out); the current HP when no ghost shows.
+## The HP the loss ghost reaches to at engine time [param now].
 func ghost_value(now: float) -> float:
 	var t := _timings()
 	var since := now - _ghost_start
@@ -959,14 +1100,12 @@ func ghost_value(now: float) -> float:
 	return lerpf(_ghost_from, _hp, eased)
 
 
-## Addition: whether the loss ghost is still showing at [param now].
+## Whether the loss ghost is still showing at [param now].
 func has_ghost(now: float) -> bool:
 	return ghost_value(now) > _hp
 
 
-## Shows or hides the persistent aura [param tag] (ATTACH / DETACH, e.g. the Guard shield), fading over [param
-## duration] (default VisualTimings.aura_fade). Attaches are counted per tag, so two conditions sharing an aura keep it
-## until both detach (Unity E14).
+## Shows or hides the persistent aura [param tag] (ATTACH / DETACH), fading over [param duration]; counted per tag.
 func set_attachment(tag: StringName, on: bool, duration: float = -1.0) -> void:
 	var count: int = _aura_count.get(tag, 0)
 	count = count + 1 if on else maxi(0, count - 1)
@@ -974,7 +1113,7 @@ func set_attachment(tag: StringName, on: bool, duration: float = -1.0) -> void:
 	_fade_aura(tag, 1.0 if count > 0 else 0.0, duration)
 
 
-## Addition: exactly the auras [param tags] (reconciliation): one attach each, the others faded out.
+## Exactly the auras [param tags] (reconciliation).
 func set_auras(tags: Array[StringName], duration: float = 0.0) -> void:
 	for tag: StringName in _aura_count.keys():
 		if not tags.has(tag):
@@ -986,7 +1125,7 @@ func set_auras(tags: Array[StringName], duration: float = 0.0) -> void:
 			_fade_aura(tag, 1.0, duration)
 
 
-## Addition: the auras shown (attached), in no particular order.
+## The auras shown (attached), in no particular order.
 func aura_tags() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for tag: StringName in _aura_count.keys():
@@ -995,7 +1134,7 @@ func aura_tags() -> Array[StringName]:
 	return out
 
 
-## Proposed: The condition ids whose status badges EntityBars draws (a replayed CONDITIONS beat), newest first.
+## The condition ids whose status badges EntityBars draws, newest first.
 func set_conditions(ids: Array[StringName]) -> void:
 	if ids == _conditions:
 		return
@@ -1011,10 +1150,7 @@ func set_conditions(ids: Array[StringName]) -> void:
 	display_changed.emit()
 
 
-# Milestone 20 step 5 (UI_DESIGN 32.7): the body's dithered tint for its highest-priority tinting condition; the burn
-# flickers (the process moves its pattern).
 func _apply_status_tint() -> void:
-	# A corpse wears no tint (its last conditions may linger in the list).
 	var row := status_tint_of(_conditions) if alive and not is_corpse else []
 	var id: StringName = row[0] if not row.is_empty() else &""
 	if id == _status:
@@ -1022,7 +1158,7 @@ func _apply_status_tint() -> void:
 	_status = id
 	_status_flickers = not row.is_empty() and bool(row[3])
 	if row.is_empty() and _material == null:
-		set_process(false)
+		_update_process()
 		return
 	var mat := _ensure_material()
 	mat.set_shader_parameter(&"status_share", STATUS_SHARE if not row.is_empty() else 0.0)
@@ -1031,34 +1167,32 @@ func _apply_status_tint() -> void:
 		mat.set_shader_parameter(&"status_grey", bool(row[2]))
 	mat.set_shader_parameter(&"status_shift", Vector2.ZERO)
 	_flicker_left = 0.0
-	set_process(_status_flickers and is_inside_tree())
+	_update_process()
 
 
-## Proposed: The displayed condition ids.
+## The displayed condition ids.
 func condition_ids() -> Array[StringName]:
 	return _conditions.duplicate()
 
 
-## Addition: the status badges to draw (at most two), in display order.
+## The status badges to draw (at most two), in display order.
 func badges() -> Array[Texture2D]:
 	return _badges
 
 
-## Proposed: Swaps a chest to its opened sprite (OPEN).
+## Swaps a chest to its opened sprite (OPEN).
 func set_open(opened: bool) -> void:
 	_opened = opened
-	if uses_doll or _body == null:
+	if _body == null:
 		return
 	var tex := _open_texture if opened and _open_texture != null else _closed_texture
 	if tex != null and _body.texture != tex and not _shows_pile():
 		_body.texture = tex
 
 
-## Hides the view on a cell out of the field of view (corpses and features stay drawn once explored, ARCHITECTURE
-## §7.11). The core's rule (RunQueries): only living things that move or fight are hidden out of view; corpses, piles,
-## chests, the stash, pillars and the stairs stay drawn once seen. The hero is never hidden. The change fades over
-## [param duration] (default VisualTimings.view_fade: UI_DESIGN 8.1 step 5, 0.12 s), except in the frame the view was
-## set up (a spawn out of view hides at once). Showing a view that a fade left transparent makes it opaque again.
+## Hides the view on a cell out of the field of view (corpses, piles, props stay drawn once seen; the hero never
+## hides). The change fades over [param duration] (default VisualTimings.view_fade), except in the frame the view was
+## set up.
 func set_hidden_by_fog(fogged: bool, duration: float = -1.0) -> void:
 	var hide_it := fogged and not is_hero and not (seen and is_remembered())
 	if not fogged:
@@ -1092,32 +1226,37 @@ func set_hidden_by_fog(fogged: bool, duration: float = -1.0) -> void:
 	display_changed.emit()
 
 
-## Addition: whether it stays drawn out of view once seen (RunQueries' rule: not a living thing that moves or fights).
+## Whether it stays drawn out of view once seen (not a living thing that moves or fights).
 func is_remembered() -> bool:
 	return not (alive and (can_move or has_stats))
 
 
-## Proposed: The outline: HIGHLIGHT_NONE, HIGHLIGHT_HOVER or HIGHLIGHT_AIM (a 1-px silhouette outline in text or
-## accent). The hero's PaperDoll draws one composited texture, so its outline traces the silhouette too (when the
-## doll draws its layers one by one, because their pixels cannot be read, the hero gets none).
+## The outline: HIGHLIGHT_NONE, HIGHLIGHT_HOVER or HIGHLIGHT_AIM (a 1-px silhouette outline in text or accent). BE: a
+## view becoming hovered or aimed takes the hover kick, leaning toward the pointer (aimed: away from the hero).
 func set_highlight(kind: StringName) -> void:
 	if kind == _highlight:
 		return
+	var was := _highlight
 	_highlight = kind
-	# Milestone 21 step 1 (UI_DESIGN 33.2): a hovered pile lifts.
 	lift_pile(kind == HIGHLIGHT_HOVER)
+	if was == HIGHLIGHT_NONE and kind != HIGHLIGHT_NONE and alive and is_inside_tree():
+		var side := 1.0
+		if kind == HIGHLIGHT_HOVER:
+			side = signf(get_global_mouse_position().x - global_position.x)
+		else:
+			side = signf(global_position.x - hero_position.x)
+		hover_kick(side if side != 0.0 else 1.0)
 	if _material == null and kind == HIGHLIGHT_NONE:
 		return
 	_restore_outline()
 
 
-## Addition: the outline shown.
+## The outline shown.
 func highlight() -> StringName:
 	return _highlight
 
 
-## Proposed: Kills every tween and puts the view at [param target] in its rest pose (reconciliation, skip_to_end):
-## offsets zero, fades, tints, flashes and auras at their end values.
+## Kills every tween and puts the view at [param target] in its rest pose (reconciliation, skip_to_end).
 func snap_to(target: Vector2) -> void:
 	_kill(_walk_tween)
 	_walk_tween = null
@@ -1128,20 +1267,19 @@ func snap_to(target: Vector2) -> void:
 	_kill(_drop_tween)
 	_drop_tween = null
 	_release_apex()
-	# Milestone 21 step 1: the recoil and the bar's knock end at rest (a pile's held hover lift stays).
 	_settle_springs()
 	_lunge_offset = Vector2.ZERO
 	_shake_offset = Vector2.ZERO
 	_drop_offset = Vector2.ZERO
 	_apply_model_offset()
 	z_index = _base_z
-	cell = DungeonView.cell_of(target)
+	cell = Grid.cell_of(target)
 	_target_pos = target
 	_apply_walk(target)
 	finish_effects()
 
 
-## Addition: ends every non-motion effect at its end value (fade, tint, flash, auras).
+## Ends every non-motion effect at its end value (fade, tint, flash, auras).
 func finish_effects() -> void:
 	if _fade_tween != null and _fade_tween.is_valid():
 		_kill(_fade_tween)
@@ -1174,46 +1312,44 @@ func finish_effects() -> void:
 		_auras.queue_redraw()
 
 
-## Addition: the position the view rests at or walks to.
+## The position the view rests at or walks to.
 func target_position() -> Vector2:
 	return _target_pos
 
 
-## Addition: the exact position of the walk now; the node's position is it rounded to whole pixels (walk_to).
+## The exact position of the walk now; the node's position is it rounded to whole pixels.
 func walk_position() -> Vector2:
 	return _walk_pos
 
 
-## Addition: the alpha the view rests at or fades to.
+## The alpha the view rests at or fades to.
 func target_alpha() -> float:
 	return _target_alpha
 
 
-## Addition: the offset of %Model from the cell centre (zero at rest).
+## The offset of the drawing from its rest (zero at rest; the idle bob aside).
 func model_offset() -> Vector2:
-	return _model.position if _model != null else Vector2.ZERO
+	return _model.position - FOOT if _model != null else Vector2.ZERO
 
 
-## Proposed: Whether a tween of this view is running.
+## Whether a tween or a spring of this view is running.
 func is_animating() -> bool:
 	return _running(_walk_tween) or _running(_motion_tween) or _running(_shake_tween) or _running(_drop_tween) \
 			or _running(_fade_tween) or _running(_flash_tween) or _running(_tint_tween) or _running(_open_tween) \
 			or not _aura_tweens.is_empty() or has_live_spring()
 
 
-## Addition: whether the node is walking.
+## Whether the node is walking.
 func is_walking() -> bool:
 	return _walk_tween != null and _walk_tween.is_valid() and _walk_tween.is_running()
 
 
-## Addition: whether the current (or last) walk is a chained step, LINEAR, rather than an isolated SINE in-out one
-## (decision 3: walking never stops at cell centres; tests).
+## Whether the current (or last) walk is a chained step (LINEAR) rather than an isolated SINE in-out one.
 func is_walk_linear() -> bool:
 	return _walk_linear
 
 
-## Addition: the texture of a pile: its single item's world sprite, else the pile template's generic one (content
-## status).
+## The texture of a pile: its single item's world sprite, a coin pile by amount, else the pile template's sack.
 static func pile_texture(entity: Entity) -> Texture2D:
 	var generic: Texture2D = entity.template.texture if entity.template != null else null
 	var first: ItemDef = null
@@ -1228,16 +1364,13 @@ static func pile_texture(entity: Entity) -> Texture2D:
 			return generic
 	if first == null:
 		return generic
-	# DECISIONS CU32: a pile of coins grows with its amount.
 	if first.is_currency:
 		return gold_pile_texture(amount)
 	var tex := first.world_texture_or_icon()
 	return tex if tex != null else generic
 
 
-## Addition (DECISIONS CU32, CU69): the `item/gold` drawing of a pile of [param amount] coins: the last band of
-## [constant GOLD_PILES] whose least amount it reaches (1, 2, 3, 4, 5 and 6, 7 to 9, 10 to 14, 15 to 19, 20 to 29, 30
-## to 49, 50 to 99, 100 to 199, 200 and more).
+## The coin pile drawing of [param amount] coins (GDD §17.5: S 1-24, M 25-99, L 100+).
 static func gold_pile_texture(amount: int) -> Texture2D:
 	var path := String(GOLD_PILES[0][1])
 	for band: Array in GOLD_PILES:
@@ -1248,7 +1381,7 @@ static func gold_pile_texture(amount: int) -> Texture2D:
 	return _gold_textures[path]
 
 
-## Addition: the condition ids of [param entity], newest first (what set_conditions shows).
+## The condition ids of [param entity], newest first.
 static func condition_ids_of(entity: Entity) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if entity == null or entity.conditions == null:
@@ -1261,7 +1394,7 @@ static func condition_ids_of(entity: Entity) -> Array[StringName]:
 	return out
 
 
-## Addition: the aura tags (SpawnVisualConditionEffect attachment ids) of [param entity]'s conditions.
+## The aura tags (SpawnVisualConditionEffect attachment ids) of [param entity]'s conditions.
 static func aura_tags_of(entity: Entity) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if entity == null or entity.conditions == null:
@@ -1276,9 +1409,7 @@ static func aura_tags_of(entity: Entity) -> Array[StringName]:
 	return out
 
 
-## Addition: the status badge texture of condition [param id] (UI_DESIGN 3.7), or null. Addition (DECISIONS CU22,
-## UI_DESIGN 28.3): the condition's own [member ConditionDef.badge] first; [constant BADGE_PATHS] stays the fallback
-## for a condition without one.
+## The status badge texture of condition [param id]: its own badge, else [constant BADGE_PATHS], else null.
 static func badge_texture(id: StringName) -> Texture2D:
 	var def := DB.get_def(id) as ConditionDef
 	if def != null and def.badge != null:
@@ -1290,9 +1421,7 @@ static func badge_texture(id: StringName) -> Texture2D:
 	return _badge_textures[id]
 
 
-## Addition: the Guard aura drawn behind the sprite (UI_DESIGN 9.3, 11.3): the skin's AURA_SKIN_PATH when it exists,
-## else the placeholder aura_image as a texture, made once and shared. Either is drawn at 1:1 on whole pixels, so the
-## bubble scales with the pixel art at every factor (2.1).
+## The Guard aura drawn behind the sprite: the skin's texture when it exists, else the placeholder.
 static func aura_texture() -> Texture2D:
 	if _aura_texture == null:
 		if ResourceLoader.exists(AURA_SKIN_PATH):
@@ -1302,9 +1431,7 @@ static func aura_texture() -> Texture2D:
 	return _aura_texture
 
 
-## Addition: the placeholder Guard aura as AURA_SIZE² pixels in UiPalette.GUARD_AURA (UI_DESIGN 9.3: a 1-px rim and a
-## faint fill): the disc of the pixels whose centre lies within AURA_RADIUS of AURA_CENTER; its rim (a pixel with a
-## side neighbour outside the disc) at the rim alpha over the fill, the inside at the fill alpha, never anti-aliased.
+## The placeholder Guard aura (a 4-texel rim and a faint fill) as AURA_SIZE² pixels in UiPalette.GUARD_AURA.
 static func aura_image() -> Image:
 	var image := Image.create_empty(AURA_SIZE, AURA_SIZE, false, Image.FORMAT_RGBA8)
 	var c := UiPalette.GUARD_AURA
@@ -1313,14 +1440,14 @@ static func aura_image() -> Image:
 	var rim_over_fill := rim_alpha + fill_alpha * (1.0 - rim_alpha)
 	for y in AURA_SIZE:
 		for x in AURA_SIZE:
-			if not _in_aura(x, y):
+			var d := (Vector2(x + 0.5, y + 0.5) - AURA_CENTER).length()
+			if d > AURA_RADIUS:
 				continue
-			var inner := _in_aura(x - 1, y) and _in_aura(x + 1, y) and _in_aura(x, y - 1) and _in_aura(x, y + 1)
-			image.set_pixel(x, y, Color(c.r, c.g, c.b, fill_alpha if inner else rim_over_fill))
+			image.set_pixel(x, y, Color(c.r, c.g, c.b, fill_alpha if d < AURA_RADIUS - 4.0 else rim_over_fill))
 	return image
 
 
-## Addition: the shared VisualTimings defaults.
+## The shared VisualTimings defaults.
 static func default_timings() -> VisualTimings:
 	if _shared_timings == null:
 		_shared_timings = VisualTimings.defaults()
@@ -1333,24 +1460,15 @@ func _timings() -> VisualTimings:
 	return timings
 
 
-static func _in_aura(x: int, y: int) -> bool:
-	if x < 0 or y < 0 or x >= AURA_SIZE or y >= AURA_SIZE:
-		return false
-	return (Vector2(x + 0.5, y + 0.5) - AURA_CENTER).length_squared() <= AURA_RADIUS * AURA_RADIUS
-
-
 func _z_for(entity: Entity) -> int:
 	if is_hero:
 		return Z_HERO
-	# Milestone 22 step 3: damaging ground lies on the floor, under piles and actors.
 	if entity.hazard != null:
 		return Z_TRAP
 	if entity.life == Enums.LifeState.CORPSE:
 		return Z_CORPSE
 	if entity.stats != null:
 		return Z_ACTOR
-	if entity.interact == Enums.InteractKind.STAIRS_DOWN or entity.interact == Enums.InteractKind.EXIT:
-		return Z_FEATURE
 	if not entity.pile.is_empty() and not entity.blocks_movement:
 		return Z_PILE
 	if entity.template != null and entity.template.can_move:
@@ -1398,9 +1516,44 @@ func _set_drop(offset_px: Vector2) -> void:
 
 
 func _apply_model_offset() -> void:
-	# Whole pixels, like the walk: a lunge or a spawn drop in progress never draws between the canvas pixels.
 	if _model != null:
-		_model.position = (_lunge_offset + _shake_offset + _drop_offset + _lift_offset + _cheer_offset).round()
+		_model.position = FOOT + (_lunge_offset + _shake_offset + _drop_offset + _lift_offset).round()
+
+
+# The sprite (and its auras) at the cell's centre plus the idle bob; the shadow and the plate stay on the ground.
+func _place_body() -> void:
+	var at := Vector2(0.0, -FOOT.y + _bob)
+	if _body != null:
+		_body.position = at
+	if _auras != null:
+		_auras.position = at
+
+
+# The hover and squash springs on %Model (rotation about the foot, scale x hover × squash), and the body's sampling:
+# sharp-bilinear while they move, nearest at rest.
+func _apply_transform() -> void:
+	if _model == null:
+		return
+	var alpha := clampf(_hover_acc / WorldSpring.STEP, 0.0, 1.0)
+	var rotation_deg := _rot.shown_at(alpha)
+	var hover_scale := _scale.shown_at(alpha)
+	var squash_x := _squash.shown()
+	_model.rotation_degrees = rotation_deg
+	_model.scale = Vector2(hover_scale * squash_x, hover_scale)
+	var moving := absf(rotation_deg) > 0.01 or absf(hover_scale - 1.0) > 0.001 or absf(squash_x - 1.0) > 0.001
+	if moving != _smooth:
+		_smooth = moving
+		if _body != null:
+			_body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if moving \
+					else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+		if moving or _material != null:
+			_ensure_material().set_shader_parameter(&"sharp", moving)
+
+
+func _update_process() -> void:
+	var bobbing := idle != Enums.IdleAnim.NONE and _idle_period > 0.0 and alive and not motion_off
+	var springing := _tilt.is_live() or _rot.is_live() or _scale.is_live() or _squash.is_live()
+	set_process(is_inside_tree() and (bobbing or springing or _status_flickers))
 
 
 func _on_motion_done() -> void:
@@ -1445,25 +1598,11 @@ func _on_fade_done() -> void:
 
 
 func _apply_corpse_tint(progress: float) -> void:
-	var look := _look_node()
-	if look != null:
-		look.modulate = Color.WHITE.lerp(UiPalette.CORPSE, progress)
+	if _body != null:
+		_body.modulate = Color.WHITE.lerp(UiPalette.CORPSE, progress)
 
 
-func _look_node() -> CanvasItem:
-	if _doll == null:
-		return null
-	if uses_doll:
-		return _doll
-	return _body
-
-
-## Addition (milestone 22 step 3, the user's change to DECISIONS LV15: "an aura that is big enough to invade the
-## neighboring tiles a bit [...] maybe a shader on their body as well"): a boss's aura and glow on ([param on]) or off.
-## Amended 2026-11-14 (DECISIONS BL4; the user: "I do not like the circle on the floor effect [...] I meant particles,
-## something like the classic dragonball ki/aura but slow and calmer"): no halo sprite; the aura is the particles
-## DungeonView raises round a living boss ([method boss_aura_shown], BossKi); the glow is flash_white's boss rim, in
-## [member boss_aura_color].
+# A boss's glow on or off: flash_white's boss rim in [member boss_aura_color]; its ki is WorldView's BossKi.
 func _set_boss_look(on: bool) -> void:
 	_boss_aura_on = on
 	if on or _material != null:
@@ -1473,26 +1612,23 @@ func _set_boss_look(on: bool) -> void:
 		mat.set_shader_parameter(&"boss_still", reduce_flashing)
 
 
-## Addition (milestone 22 step 3; tests; amended 2026-11-14, DECISIONS BL4): whether the boss's aura shows (a living
-## boss: DungeonView raises its particles while the player sees it).
+## Whether the boss's aura shows (a living boss: WorldView raises its particles while the player sees it).
 func boss_aura_shown() -> bool:
 	return is_boss and _boss_aura_on
 
 
-## Addition (2026-11-14, DECISIONS UL18): whether this view draws an item pile (its loot aura's ki).
+## Whether this view draws an item pile (its loot aura's ki).
 func is_pile_view() -> bool:
 	return _is_pile
 
 
-## Addition (DECISIONS BL4, the user's "as close to the enemy shade as possible"): the points round its drawing a
-## boss's aura rises from, view-local: BossKi.outline of the body's texture and, when it is drawn tall, its head's.
+## The points round its drawing a boss's aura rises from, view-local (BossKi.outline of the body's texture).
 func aura_points() -> PackedVector2Array:
 	var body: Texture2D = _body.texture if _body != null else null
-	var head: Texture2D = _head.texture if _head != null and _head.texture != null and not uses_doll else null
-	return BossKi.outline(body, head)
+	return BossKi.outline(body, null)
 
 
-## Addition (milestone 22 step 3; tests): the boss glow's strength on the look's material (0 without one).
+## The boss glow's strength on the look's material (0 without one; tests).
 func boss_glow() -> float:
 	if _material == null:
 		return 0.0
@@ -1500,14 +1636,17 @@ func boss_glow() -> float:
 	return float(value) if value != null else 0.0
 
 
+## BE: the shadow and plate textures drawn under the sprite, [shadow, plate] (tests).
+func under_textures() -> Array[Texture2D]:
+	return [_shadow_tex, _plate_tex]
+
+
 func _ensure_material() -> ShaderMaterial:
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = _FLASH_SHADER
-		var look := _look_node()
-		# Milestone 20 step 5: a dissolve or a dithered fade keeps its own material until it ends.
-		if look != null and _dissolve_material == null:
-			look.material = _material
+		if _body != null and _dissolve_material == null:
+			_body.material = _material
 	return _material
 
 
@@ -1522,16 +1661,16 @@ func _end_kill_flash() -> void:
 	_restore_outline()
 
 
-# The dissolve's material goes on the look node (the flash material comes off: the kill flash is over).
 func _begin_dissolve() -> void:
 	if _dissolve_material == null:
 		_dissolve_material = ShaderMaterial.new()
 		_dissolve_material.shader = _DISSOLVE_SHADER
 		_dissolve_material.set_shader_parameter(&"edge_color", UiPalette.VOID)
 	_dissolve_material.set_shader_parameter(&"progress", 0.0)
-	var look := _look_node()
-	if look != null:
-		look.material = _dissolve_material
+	if _body != null:
+		_body.material = _dissolve_material
+	if _under != null:
+		_under.visible = false
 
 
 func _set_dissolve(value: float) -> void:
@@ -1547,7 +1686,6 @@ func _on_dissolved() -> void:
 	display_changed.emit()
 
 
-# Milestone 20 step 5: a dithered fade's end: the alpha it rests at, and the look node's own material back.
 func _end_dither(out: bool) -> void:
 	_fade_tween = null
 	_dither = 0
@@ -1557,7 +1695,6 @@ func _end_dither(out: bool) -> void:
 	display_changed.emit()
 
 
-# A dithered fade cut short (another fade, the fog, a death's dissolve): the look node gets its own material back.
 func _stop_dither() -> void:
 	if _dither == 0:
 		return
@@ -1567,9 +1704,10 @@ func _stop_dither() -> void:
 
 func _restore_look_material() -> void:
 	_dissolve_material = null
-	var look := _look_node()
-	if look != null:
-		look.material = _material
+	if _body != null:
+		_body.material = _material
+	if _under != null:
+		_under.visible = true
 
 
 static func _presentation_rng() -> RandomNumberGenerator:
@@ -1579,9 +1717,8 @@ static func _presentation_rng() -> RandomNumberGenerator:
 	return _fx_rng
 
 
-# The chest's lid during its pop: open or closed (a pile shown on the chest keeps its look).
 func _show_lid(open: bool) -> void:
-	if uses_doll or _body == null or _shows_pile():
+	if _body == null or _shows_pile():
 		return
 	var tex := _open_texture if open and _open_texture != null else _closed_texture
 	if tex != null:
@@ -1596,7 +1733,7 @@ func _on_open_done() -> void:
 func _restore_outline() -> void:
 	var mat := _ensure_material()
 	var outline := Color(0.0, 0.0, 0.0, 0.0)
-	if alive and (not is_hero or (_doll != null and _doll.composite() != null)):
+	if alive:
 		if _highlight == HIGHLIGHT_HOVER:
 			outline = UiPalette.TEXT
 		elif _highlight == HIGHLIGHT_AIM:
@@ -1630,23 +1767,49 @@ func _on_aura_done(tag: StringName) -> void:
 	_aura_tweens.erase(tag)
 
 
-# The auras behind the sprite: the aura texture centred on the tile, on whole pixels, faded by its alpha (UI_DESIGN
-# 9.3, 11.3). A texture, not draw_circle / draw_arc: vector primitives are rasterised at the window's resolution
-# under the canvas_items stretch, a texture scales with the pixel art (2.1).
+# The shadow and the plate by the entity's look now (a provoked creature's plate turns red).
+func _refresh_under(entity: Entity) -> void:
+	_shadow_floats = idle == Enums.IdleAnim.FLOAT
+	# GDD §17.3: a shadow under every occupant; the hero's template names none, so it takes M.
+	var size := shadow_size if not (is_hero and shadow_size == Enums.ShadowSize.NONE) else Enums.ShadowSize.M
+	_shadow_tex = EntityLook.shadow_texture(size, _shadow_floats) if alive or not has_stats else null
+	plate_style = EntityLook.plate_style(entity, is_hero)
+	plate_color = EntityLook.plate_color(entity, is_hero, hunt_color)
+	plate_dashed = EntityLook.plate_dashed(entity)
+	_plate_tex = EntityLook.plate_texture(plate_style, plate_color, plate_dashed) if alive else null
+	if _under != null:
+		_under.visible = _dissolve_material == null
+		_under.queue_redraw()
+
+
+# A dead view loses its plate and shadow.
+func _refresh_under_hidden() -> void:
+	_plate_tex = null
+	if not alive:
+		_shadow_tex = null
+	if _under != null:
+		_under.queue_redraw()
+
+
+func _draw_under() -> void:
+	if _shadow_tex != null:
+		_under.draw_texture(_shadow_tex, EntityLook.shadow_offset(_shadow_floats))
+	if _plate_tex != null:
+		_under.draw_texture(_plate_tex, EntityLook.plate_offset())
+
+
+# The auras behind the sprite: the aura texture centred on the cell, on whole pixels, faded by its alpha.
 func _draw_auras() -> void:
-	# UI_DESIGN 26.4: a living champion stands on its halo, under the aura layer's other rings.
-	if is_champion and alive:
-		_auras.draw_texture(HALO_TEXTURE, (-HALO_TEXTURE.get_size() / 2.0).floor())
-	# DECISIONS BL4: a living boss's aura is its particles (DungeonView's BossKi), never a halo here.
 	var tex := aura_texture()
 	if tex == null:
 		return
-	var top_left := (-tex.get_size() / 2.0).floor()
+	# A skin texture drawn for DD's 32-px cell is drawn over the whole 128-px cell (its texels ×4).
+	var rect := Rect2(-Vector2(AURA_SIZE, AURA_SIZE) / 2.0, Vector2(AURA_SIZE, AURA_SIZE))
 	for tag: StringName in _aura_alpha:
 		var alpha: float = _aura_alpha[tag]
 		if alpha <= 0.0:
 			continue
-		_auras.draw_texture(tex, top_left, Color(1.0, 1.0, 1.0, alpha))
+		_auras.draw_texture_rect(tex, rect, false, Color(1.0, 1.0, 1.0, alpha))
 
 
 static func _kill(tween: Tween) -> void:

@@ -18,15 +18,15 @@ extends Node2D
 ## a beacon behind it instead: a dithered column of light in its rarity colour rising from its foot, wider and taller
 ## by tier ([constant BEAM_HALF_WIDTHS], [constant BEAM_HEIGHTS]: 6 × 28 px for an Uncommon to 12 × 64 for a
 ## Legendary), densest at its middle and its foot, thinning to its sides and its top, its pattern drifting up; it
-## shoots up as the pile flares. DungeonView throws the boss's ki flames round the pile's drawing in the same colour
-## (DungeonView.loot_emitters). The glow's sizes stay as the flare's and the light's measure; the light and the flare's
+## shoots up as the pile flares. WorldView throws the boss's ki flames round the pile's drawing in the same colour
+## (WorldView.loot_emitters). The glow's sizes stay as the flare's and the light's measure; the light and the flare's
 ## ring and chime are kept.
 ##
-## One node draws every aura, one quad per pile shown, as the first child of DungeonView's %Entities at z 0 (a
+## One node draws every aura, one quad per pile shown, as the first child of WorldView's %Entities at z 0 (a
 ## z of -1 would put it under the terrain, which draws at z 0 before %Entities): the pile itself, a corpse, a trap or a
 ## monster on that cell or the one above always draws over it, the light pass multiplies it and the fog above dims it.
 ##
-## DungeonView feeds it: which piles glow ([method put], [method remove], at spawns and reconciliations) and how the
+## WorldView feeds it: which piles glow ([method put], [method remove], at spawns and reconciliations) and how the
 ## fog shows each ([method set_state]: in view, remembered or hidden), then steps it ([method advance]) every frame.
 ## In a remembered cell the glow and the beam stay, still, with no light and no motes; a pile the player has not seen
 ## shows nothing. Reduce flashing (and the screenshot tool, UiMotion.motion_held) holds the breath and the beam's drift
@@ -128,7 +128,7 @@ func _ready() -> void:
 	_ensure_material()
 
 
-# --- What DungeonView feeds -------------------------------------------------------------------------------------------
+# --- What WorldView feeds -------------------------------------------------------------------------------------------
 
 
 ## The aura tier of [param rarity] (Enums.Rarity; -1 for none or gold): [constant TIER_NONE] for Common, else the
@@ -166,7 +166,7 @@ static func half_size_of(tier: int) -> Vector2i:
 	return Vector2i(size.x >> 1, size.y >> 1)
 
 
-## The PixelBurst under the entities that throws the motes and the flare's ring (DungeonView's %LootBursts).
+## The PixelBurst under the entities that throws the motes and the flare's ring (WorldView's %LootBursts).
 func set_bursts(bursts: PixelBurst) -> void:
 	_bursts = bursts
 
@@ -263,7 +263,7 @@ func flare(id: int) -> bool:
 	return true
 
 
-## Advances the auras by [param delta] seconds of the screen's clock (DungeonView's _process; tests step it): the
+## Advances the auras by [param delta] seconds of the screen's clock (WorldView's _process; tests step it): the
 ## breath and the beam's drift, the beam's rise (on the world's clock), the motes over the piles in view.
 func advance(delta: float) -> void:
 	var step := maxf(delta, 0.0)

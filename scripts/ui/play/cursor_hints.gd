@@ -30,11 +30,11 @@ const RIPPLE_TO := 19.0
 const RIPPLE_FADE_FROM := 0.5
 
 var _ctx: DungeonContext = null
-var _hovered: Vector2i = DungeonView.NO_CELL
+var _hovered: Vector2i = WorldView.NO_CELL
 var _dirty: bool = true
 var _shown: bool = false
 var _danger: bool = false
-var _pinned: Vector2i = DungeonView.NO_CELL
+var _pinned: Vector2i = WorldView.NO_CELL
 var _tooltip_id: int = 0
 var _bars_id: int = 0
 var _view_id: int = 0
@@ -121,8 +121,8 @@ func pinned_cell() -> Vector2i:
 
 ## Addition: forgets the pinned path.
 func unpin() -> void:
-	if _pinned != DungeonView.NO_CELL:
-		_pinned = DungeonView.NO_CELL
+	if _pinned != WorldView.NO_CELL:
+		_pinned = WorldView.NO_CELL
 		_dirty = true
 
 
@@ -137,7 +137,7 @@ func hint_for(cell: Vector2i) -> Dictionary:
 		return result
 	var hero := _ctx.player()
 	var dfloor := _ctx.run.current_floor
-	if cell == DungeonView.NO_CELL or dfloor == null or not dfloor.in_bounds(cell) or not dfloor.is_explored(cell):
+	if cell == WorldView.NO_CELL or dfloor == null or not dfloor.in_bounds(cell) or not dfloor.is_explored(cell):
 		return result
 	if _ctx.look != null and _ctx.look.is_active():
 		result["cursor"] = &"look"
@@ -257,12 +257,12 @@ static func chip_region(cell_rect: Rect2, chip_size: Vector2, bounds: Rect2) -> 
 ## world's left clicks (WorldInput) and the aim's (Targeting) call it after handling the click, so it never delays one.
 ## Returns the ripple node (null without a world).
 func ripple(cell: Vector2i, rejected: bool = false) -> ClickRipple:
-	if _ctx == null or _ctx.world == null or not is_instance_valid(_ctx.world) or cell == DungeonView.NO_CELL:
+	if _ctx == null or _ctx.world == null or not is_instance_valid(_ctx.world) or cell == WorldView.NO_CELL:
 		return null
 	var node := ripples()
 	if node == null:
 		return null
-	node.play(DungeonView.cell_center(cell), rejected)
+	node.play(_ctx.world.cell_to_overlay(cell), rejected)
 	return node
 
 
@@ -358,20 +358,20 @@ func _apply(hint: Dictionary) -> void:
 	if given is Array:
 		path.assign(given)
 	var path_cell := _hovered
-	if _pinned != DungeonView.NO_CELL and _pinned != _hovered:
+	if _pinned != WorldView.NO_CELL and _pinned != _hovered:
 		path = _ctx.queries.travel_path(_pinned)
 		path_cell = _pinned
-	if path.is_empty() or not bool(Settings.get_value(Settings.PATH_PREVIEW)) or path_cell == DungeonView.NO_CELL:
+	if path.is_empty() or not bool(Settings.get_value(Settings.PATH_PREVIEW)) or path_cell == WorldView.NO_CELL:
 		overlays.clear_path()
 	else:
 		overlays.set_path(path, _ctx.hero_cell(), _danger_cells() if _danger else {})
 	var chip: String = hint.get("chip", "")
-	if _hovered == DungeonView.NO_CELL:
+	if _hovered == WorldView.NO_CELL:
 		Overlay.set_world_cursor(&"arrow")
 	else:
 		# Milestone 20 step 6 (UI_DESIGN 32.7): an attack the chip calls KILL alternates the sword's bright frame.
 		Overlay.set_world_cursor(hint.get("cursor", &"arrow"), chip == HINT_KILL)
-	if chip.is_empty() or _hovered == DungeonView.NO_CELL or not bool(Settings.get_value(Settings.CURSOR_HINTS)):
+	if chip.is_empty() or _hovered == WorldView.NO_CELL or not bool(Settings.get_value(Settings.CURSOR_HINTS)):
 		Overlay.hide_hint()
 	else:
 		Overlay.show_hint(chip, _ctx.map_area_rect())
@@ -478,9 +478,9 @@ func _can_show() -> bool:
 func _pointer_cell() -> Vector2i:
 	var viewport := _ctx.world.get_viewport()
 	if viewport.gui_get_hovered_control() != null:
-		return DungeonView.NO_CELL
+		return WorldView.NO_CELL
 	if not _ctx.map_area_rect().has_point(viewport.get_mouse_position()):
-		return DungeonView.NO_CELL
+		return WorldView.NO_CELL
 	return _ctx.world.mouse_cell()
 
 

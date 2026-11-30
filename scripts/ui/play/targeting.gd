@@ -41,7 +41,7 @@ var _item: ItemDef = null
 var _source: Control = null
 var _step: int = 0
 var _selections: Array[TargetSelection] = []
-var _aim: Vector2i = DungeonView.NO_CELL
+var _aim: Vector2i = WorldView.NO_CELL
 var _has_aim: bool = false
 var _mouse_aim: bool = false
 var _mouse_origin: Vector2 = Vector2(INF, INF)
@@ -290,7 +290,7 @@ func handle_input(event: InputEvent) -> bool:
 					confirm()
 				else:
 					var cell := _ctx.world.mouse_cell()
-					if cell != DungeonView.NO_CELL:
+					if cell != WorldView.NO_CELL:
 						set_aim(cell, true)
 						# Milestone 20 step 6 (UI_DESIGN 32.7): the click's ripple, red when the cast was refused.
 						var refusals := _ctx.reject_count
@@ -554,7 +554,7 @@ func _initial_aim(preferred_id: int) -> void:
 				return
 		return
 	var best := _best_blast_cell()
-	if best != DungeonView.NO_CELL:
+	if best != WorldView.NO_CELL:
 		_aim = best
 		_has_aim = true
 
@@ -565,7 +565,7 @@ func _initial_aim(preferred_id: int) -> void:
 func _best_blast_cell() -> Vector2i:
 	var hostiles := LookMode.visible_hostiles(_ctx.run)
 	if hostiles.is_empty():
-		return DungeonView.NO_CELL
+		return WorldView.NO_CELL
 	var hero := _ctx.player()
 	var hostile_cells: Dictionary = {}
 	# cell -> its first hostile's place in the In-view order (lower first).
@@ -600,7 +600,7 @@ func _best_blast_cell() -> Vector2i:
 		var cell: Vector2i = entry["cell"]
 		if _accepts_aim(cell):
 			return cell
-	return DungeonView.NO_CELL
+	return WorldView.NO_CELL
 
 
 # Whether the current step accepts an aim at [param cell], as the preview judges it ([method _aim_reason]).
@@ -617,7 +617,7 @@ func _aim_reason(selection: TargetSelection) -> String:
 
 
 func _aim_acceptable(cell: Vector2i) -> bool:
-	if _info == null or cell == DungeonView.NO_CELL:
+	if _info == null or cell == WorldView.NO_CELL:
 		return false
 	# An area aimed at an entity (DECISIONS CU58) also takes a bracketed target where its area would be one cell.
 	if _is_area_step() and _info.visible_cells.has(cell):
@@ -984,7 +984,7 @@ func _on_pointer_moved(pos: Vector2) -> void:
 		_mouse_aim = true
 		_wheel_armed = false
 	var cell := _ctx.world.mouse_cell()
-	if cell == DungeonView.NO_CELL:
+	if cell == WorldView.NO_CELL:
 		return
 	if cell != _aim or not _has_aim:
 		set_aim(cell, true)

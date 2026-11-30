@@ -1,7 +1,10 @@
 extends TestCase
 ## The world view (M11) on a real run (RunFixture through WorldViewStage): views created and freed by id, what the
 ## screen shows in a cell (displayed_occupant), the tween API's rest pose, smooth walking with the camera locked on the
-## hero, the fog states, the enemy bars, the hero's paperdoll, the void curtain and the reconciliation.
+## hero, the fog states, the enemy bars, the Character window's doll (DollView), the void curtain and the
+## reconciliation.
+## BE phase C2: 128-px cells at zoom 0.5 (a cell is 64 canvas px), the hero drawn from its template (no paperdoll on the
+## map), the enemy bar 60 × 6 canvas px on the overlays.
 
 var _stage: WorldViewStage = null
 
@@ -48,19 +51,17 @@ func test_spawn_and_free_views_by_id() -> void:
 func test_view_looks_and_layers() -> void:
 	var stage := _arena(false)
 	var goblin := stage.fixture.spawn(&"enemy.goblin", Vector2i(7, 4))
-	var stairs := stage.fixture.spawn(&"prop.stairs", Vector2i(3, 6))
 	var gold := DB.config.gold_item
 	var pile := stage.fixture.spawn(&"prop.pile", Vector2i(8, 6), {"pile": [ItemStack.new(gold, 3)]})
 	stage.spawn_all()
 	var hero_view := stage.hero_view()
 	assert_true(hero_view.is_hero)
-	assert_true((hero_view.get_node("%Doll") as Node2D).visible, "the hero is a paperdoll")
-	assert_false((hero_view.get_node("%Body") as Node2D).visible)
+	assert_null(hero_view.get_node_or_null("%Doll"), "BE: no paperdoll on the map (GDD §18.4)")
+	assert_true((hero_view.get_node("%Body") as Node2D).visible)
 	assert_eq(hero_view.z_index, EntityView.Z_HERO)
 	var goblin_view := stage.world.view_of(goblin.id)
 	assert_eq((goblin_view.get_node("%Body") as Sprite2D).texture, goblin.template.texture)
 	assert_eq(goblin_view.z_index, EntityView.Z_ACTOR)
-	assert_eq(stage.world.view_of(stairs.id).z_index, EntityView.Z_FEATURE)
 	var pile_view := stage.world.view_of(pile.id)
 	assert_eq(pile_view.z_index, EntityView.Z_PILE)
 	# DECISIONS CU32: a pile of coins shows its amount (3: a few coins), any other one-item pile its item.
@@ -104,11 +105,12 @@ func test_walk_moves_the_cell_first_and_keeps_the_hero_still_on_screen() -> void
 	var hero := stage.hero_view()
 	var camera := stage.world.camera()
 	await wait_frames(2)
-	var anchor := hero.position - camera.position
+	# BE phase C2: at zoom 0.5 a world pixel is half a canvas pixel.
+	var anchor := (hero.position - camera.position) * 0.5
 	assert_eq(anchor, CameraRig.anchor_of(camera.framing_rect()), "the hero sits on the free rect's centre")
 	var moved := [0]
 	hero.moved.connect(func() -> void: moved[0] += 1)
-	hero.walk_to(DungeonView.cell_center(Vector2i(21, 20)), 0.2)
+	hero.walk_to(WorldView.cell_center(Vector2i(21, 20)), 0.2)
 	assert_eq(hero.cell, Vector2i(21, 20), "the cell changes when the move starts")
 	assert_true(hero.is_walking())
 	var samples := 0
@@ -118,7 +120,7 @@ func test_walk_moves_the_cell_first_and_keeps_the_hero_still_on_screen() -> void
 		# The camera is placed in the same frame as the hero (EntityView.moved), and the view stands on whole pixels
 		# like the camera, so the hero never shivers (UI_DESIGN 3.8: it stays still and the world scrolls). The
 		# wave-5 probe saw the hero at anchor + frac(walk): 359.67, 360 and 360.33 at x2, drawn at 719, 720, 721.
-		var screen := hero.position - camera.position
+		var screen := (hero.position - camera.position) * 0.5
 		assert_eq(screen, anchor, "the hero stays exactly on its anchor (walk at %s)" % hero.walk_position())
 		assert_eq(hero.get_global_transform_with_canvas().origin, anchor, "drawn on its anchor")
 		if hero.walk_position() != hero.walk_position().round():
@@ -127,7 +129,7 @@ func test_walk_moves_the_cell_first_and_keeps_the_hero_still_on_screen() -> void
 	assert_true(samples >= 3, "several frames of walking")
 	assert_true(fractional >= 1, "the walk passed between pixels (%d of %d frames)" % [fractional, samples])
 	assert_true(moved[0] >= 3, "moved is emitted while walking")
-	assert_eq(hero.position, DungeonView.cell_center(Vector2i(21, 20)))
+	assert_eq(hero.position, WorldView.cell_center(Vector2i(21, 20)))
 	assert_eq(hero.model_offset(), Vector2.ZERO)
 
 
@@ -137,7 +139,7 @@ func test_views_draw_on_whole_pixels_while_they_move() -> void:
 	var goblin := stage.fixture.spawn(&"enemy.goblin", Vector2i(10, 4))
 	stage.spawn_all()
 	var view := stage.world.view_of(goblin.id)
-	var to := DungeonView.cell_center(Vector2i(13, 5))
+	var to := WorldView.cell_center(Vector2i(13, 5))
 	view.walk_to(to, 0.3)
 	assert_eq(view.target_position(), to, "the exact target")
 	var fractional := 0
@@ -155,17 +157,17 @@ func test_views_draw_on_whole_pixels_while_they_move() -> void:
 	assert_eq(view.position, to, "it ends exactly on its cell")
 	assert_eq(view.walk_position(), to)
 	# A step started in the middle of another continues from the exact position, not from the rounded one.
-	view.walk_to(DungeonView.cell_center(Vector2i(14, 5)), 0.3)
+	view.walk_to(WorldView.cell_center(Vector2i(14, 5)), 0.3)
 	await wait_frames(3)
 	var exact := view.walk_position()
-	view.walk_to(DungeonView.cell_center(Vector2i(15, 5)), 0.3)
+	view.walk_to(WorldView.cell_center(Vector2i(15, 5)), 0.3)
 	await wait_frames(1)
 	assert_true(view.walk_position().x >= exact.x, "no step back to the rounded position")
 	await _settle(0.4)
-	assert_eq(view.position, DungeonView.cell_center(Vector2i(15, 5)))
+	assert_eq(view.position, WorldView.cell_center(Vector2i(15, 5)))
 	# A lunge's offsets are whole pixels at every frame and back to zero at rest.
 	var hero := stage.hero_view()
-	var apex := hero.lunge_toward(DungeonView.cell_center(Vector2i(3, 5)), 0.15, 0.15, Vector2(8, 8).length())
+	var apex := hero.lunge_toward(WorldView.cell_center(Vector2i(3, 5)), 0.15, 0.15, Vector2(8, 8).length())
 	assert_false(apex.is_null())
 	var lunge_frames := 0
 	var farthest := Vector2.ZERO
@@ -185,48 +187,48 @@ func test_views_draw_on_whole_pixels_while_they_move() -> void:
 func test_chained_walks_never_stop_at_cell_centres() -> void:
 	var stage := _arena()
 	var hero := stage.hero_view()
-	hero.walk_to(DungeonView.cell_center(Vector2i(6, 4)), 0.15, true)
+	hero.walk_to(WorldView.cell_center(Vector2i(6, 4)), 0.15, true)
 	await wait_seconds(0.08)
 	var mid := hero.position
-	assert_true(mid.x > DungeonView.cell_center(Vector2i(5, 4)).x, "moving")
+	assert_true(mid.x > WorldView.cell_center(Vector2i(5, 4)).x, "moving")
 	# A new step while the first is running starts from where the view is, never from a cell centre.
-	hero.walk_to(DungeonView.cell_center(Vector2i(7, 4)), 0.15)
+	hero.walk_to(WorldView.cell_center(Vector2i(7, 4)), 0.15)
 	assert_eq(hero.cell, Vector2i(7, 4))
 	await wait_frames(1)
 	assert_true(hero.position.x >= mid.x, "no snap back")
 	await _settle(0.25)
-	assert_eq(hero.position, DungeonView.cell_center(Vector2i(7, 4)))
+	assert_eq(hero.position, WorldView.cell_center(Vector2i(7, 4)))
 
 
 func test_chained_walks_are_linear_and_isolated_ones_ease() -> void:
 	# Decision 3 and the user's "no choppy movement": a chained step never slows down at a cell centre.
 	var stage := _arena(true, Vector2i(24, 9), Vector2i(2, 4))
 	var hero := stage.hero_view()
-	hero.walk_to(DungeonView.cell_center(Vector2i(3, 4)), 0.05)
+	hero.walk_to(WorldView.cell_center(Vector2i(3, 4)), 0.05)
 	assert_false(hero.is_walk_linear(), "an isolated step eases SINE in-out")
 	await _settle(0.12)
 	await _wait_real(0.1)
 	# A walk started under CHAIN_GAP after the previous one ended continues it linearly (an instant step ends now).
-	hero.walk_to(DungeonView.cell_center(Vector2i(4, 4)), 0.0)
-	hero.walk_to(DungeonView.cell_center(Vector2i(5, 4)), 0.05)
+	hero.walk_to(WorldView.cell_center(Vector2i(4, 4)), 0.0)
+	hero.walk_to(WorldView.cell_center(Vector2i(5, 4)), 0.05)
 	assert_true(hero.is_walk_linear(), "a step right after the previous one ended")
 	await _settle(0.12)
 	await _wait_real(0.1)
-	hero.walk_to(DungeonView.cell_center(Vector2i(5, 3)), 0.05)
+	hero.walk_to(WorldView.cell_center(Vector2i(5, 3)), 0.05)
 	assert_false(hero.is_walk_linear(), "a step long after the last one is isolated again")
 	await _settle(0.12)
-	hero.walk_to(DungeonView.cell_center(Vector2i(5, 4)), 0.05)
+	hero.walk_to(WorldView.cell_center(Vector2i(5, 4)), 0.05)
 	await _settle(0.12)
 	# A step started while one runs is linear, and so is one the replay marks as chained.
-	hero.walk_to(DungeonView.cell_center(Vector2i(6, 4)), 0.3)
+	hero.walk_to(WorldView.cell_center(Vector2i(6, 4)), 0.3)
 	await wait_frames(2)
-	hero.walk_to(DungeonView.cell_center(Vector2i(7, 4)), 0.3)
+	hero.walk_to(WorldView.cell_center(Vector2i(7, 4)), 0.3)
 	assert_true(hero.is_walk_linear(), "a step started during another one")
 	await _settle(0.4)
 	# The motion itself: a linear walk of four cells is where linear interpolation puts it (SINE in-out would lag
 	# by 13 px at a quarter of the way).
 	var from := hero.position
-	var to := DungeonView.cell_center(Vector2i(11, 4))
+	var to := WorldView.cell_center(Vector2i(11, 4))
 	var duration := 0.4
 	hero.walk_to(to, duration, true)
 	assert_true(hero.is_walk_linear())
@@ -251,7 +253,7 @@ func test_rest_pose_after_lunge_and_shake() -> void:
 	var goblin := stage.fixture.spawn(&"enemy.goblin", Vector2i(6, 4))
 	stage.spawn_all()
 	var hero := stage.hero_view()
-	var target := DungeonView.cell_center(Vector2i(6, 4))
+	var target := WorldView.cell_center(Vector2i(6, 4))
 	var apex := hero.lunge_toward(target, 0.05, 0.05, 11.0)
 	assert_eq(hero.z_index, EntityView.Z_LUNGING, "a lunging view draws over its victim")
 	await apex
@@ -263,27 +265,27 @@ func test_rest_pose_after_lunge_and_shake() -> void:
 	assert_eq(hero.z_index, EntityView.Z_HERO)
 	assert_eq(victim.model_offset(), Vector2.ZERO, "the shake ends at 0")
 	# A diagonal lunge of VisualTimings.lunge_length (8 and 8) and a crit shake overlapping it.
-	var diagonal := DungeonView.cell_center(Vector2i(6, 5))
+	var diagonal := WorldView.cell_center(Vector2i(6, 5))
 	var length := Vector2(8, 8).length()
 	var apex2 := hero.lunge_toward(diagonal, 0.05, 0.05, length)
 	hero.shake(3.0, Vector2(1, 1))
 	await apex2
 	await _settle(0.25)
 	assert_eq(hero.model_offset(), Vector2.ZERO, "overlapping lunge and shake still end at rest")
-	assert_eq(hero.position, DungeonView.cell_center(Vector2i(5, 4)), "the node never moved")
+	assert_eq(hero.position, WorldView.cell_center(Vector2i(5, 4)), "the node never moved")
 
 
 func test_lunge_apex_fires_when_the_lunge_is_cut_short() -> void:
 	var stage := _arena()
 	var hero := stage.hero_view()
 	var fired := [0]
-	var apex := hero.lunge_toward(DungeonView.cell_center(Vector2i(6, 4)), 1.0, 1.0)
+	var apex := hero.lunge_toward(WorldView.cell_center(Vector2i(6, 4)), 1.0, 1.0)
 	apex.connect(func() -> void: fired[0] += 1)
-	hero.snap_to(DungeonView.cell_center(Vector2i(5, 4)))
+	hero.snap_to(WorldView.cell_center(Vector2i(5, 4)))
 	assert_eq(fired[0], 1, "a snap releases the awaited apex")
 	assert_eq(hero.model_offset(), Vector2.ZERO)
 	assert_false(hero.is_animating())
-	var bump_target := DungeonView.cell_center(Vector2i(5, 3))
+	var bump_target := WorldView.cell_center(Vector2i(5, 3))
 	hero.bump_toward(bump_target, 0.03, 0.03, 6.0)
 	await _settle(0.15)
 	assert_eq(hero.model_offset(), Vector2.ZERO, "the bump returns")
@@ -292,10 +294,10 @@ func test_lunge_apex_fires_when_the_lunge_is_cut_short() -> void:
 func test_teleport_and_snap_set_the_cell() -> void:
 	var stage := _arena()
 	var hero := stage.hero_view()
-	hero.teleport_to(DungeonView.cell_center(Vector2i(9, 6)))
+	hero.teleport_to(WorldView.cell_center(Vector2i(9, 6)))
 	assert_eq(hero.cell, Vector2i(9, 6))
-	assert_eq(hero.position, DungeonView.cell_center(Vector2i(9, 6)))
-	hero.snap_to(DungeonView.cell_center(Vector2i(2, 2)))
+	assert_eq(hero.position, WorldView.cell_center(Vector2i(9, 6)))
+	hero.snap_to(WorldView.cell_center(Vector2i(2, 2)))
 	assert_eq(hero.cell, Vector2i(2, 2))
 
 
@@ -377,7 +379,7 @@ func test_fog_hides_living_things_and_remembers_the_rest() -> void:
 func test_fog_states_from_explored_and_visible() -> void:
 	var rows: Array[String] = ["#####", "#...#", "#####"]
 	var dfloor := WorldMap.from_text(rows)
-	var fog := FogView.new()
+	var fog := FogLayer.new()
 	tree.root.add_child(fog)
 	var a := Vector2i(1, 1)
 	var b := Vector2i(2, 1)
@@ -481,11 +483,12 @@ func test_enemy_bars_rules() -> void:
 	assert_false(bars.shows_bar(stage.world.view_of(chest.id)), "never a prop's")
 	view.become_corpse(0.0)
 	assert_false(bars.shows_bar(view), "never a corpse's")
-	assert_eq(EntityBars.fill_width(14.0, 14.0), 28.0)
-	assert_eq(EntityBars.fill_width(7.0, 14.0), 14.0)
+	assert_eq(EntityBars.fill_width(14.0, 14.0), 58.0)
+	assert_eq(EntityBars.fill_width(7.0, 14.0), 29.0)
 	assert_eq(EntityBars.fill_width(0.1, 14.0), 1.0, "a sliver while alive")
 	assert_eq(EntityBars.fill_width(0.0, 14.0), 0.0)
-	assert_eq(EntityBars.bar_rect(view), Rect2(7 * 32 + 1, 4 * 32 + 27, 30, 5))
+	assert_eq(EntityBars.bar_rect(view), Rect2(7 * 64 + 2, 4 * 64 + 54, 60, 6),
+			"GDD §16.4: 60 × 6 canvas px at (2, 54) of the cell")
 
 
 func test_badges_and_auras_follow_conditions() -> void:
@@ -505,19 +508,6 @@ func test_badges_and_auras_follow_conditions() -> void:
 	assert_eq(view.aura_tags(), shield, "two attaches need two detaches")
 	view.set_attachment(&"shield", false, 0.0)
 	assert_eq(view.aura_tags().size(), 0)
-
-
-func test_hero_doll_follows_equipment() -> void:
-	var stage := _arena()
-	var hero := stage.fixture.run.player
-	var doll := stage.hero_view().get_node("%Doll") as PaperDoll
-	assert_eq(doll.shown_body(), hero.body.texture)
-	assert_eq(doll.shown_layers(), PaperDoll.layers_for_equipment(hero.equipment))
-	var before := doll.shown_layers().size()
-	var helm := DB.item(&"it.helm")
-	hero.equipment.equip(helm, Enums.EquipSlot.HEAD)
-	assert_eq(doll.shown_layers().size(), before + 1, "Equipment.changed refreshes the paperdoll")
-	assert_eq(doll.shown_layers()[doll.shown_layers().size() - 1], helm.doll_texture)
 
 
 func test_doll_view_shows_profiles_and_try_on() -> void:
@@ -598,7 +588,7 @@ func test_reconcile_snaps_views_to_the_simulation() -> void:
 	world.reconcile()
 	var view := world.view_of(goblin.id)
 	assert_eq(view.cell, Vector2i(8, 5))
-	assert_eq(view.position, DungeonView.cell_center(Vector2i(8, 5)))
+	assert_eq(view.position, WorldView.cell_center(Vector2i(8, 5)))
 	assert_eq(view.displayed_hp().x, goblin.stats.hp.current)
 	assert_null(world.view_of(chest.id), "a removed entity's view is freed")
 
@@ -609,9 +599,9 @@ func test_cell_canvas_rect_and_mouse_cell() -> void:
 	var world := stage.world
 	var hero := stage.hero_view()
 	var rect := world.cell_canvas_rect(hero.cell)
-	assert_eq(rect.size, Vector2(32, 32))
-	assert_eq(rect.get_center(), hero.position - world.camera().position)
-	assert_eq(world.map_rect(), Rect2(0, 0, 12 * 32, 9 * 32))
+	assert_eq(rect.size, Vector2(64, 64), "a 128-px cell at zoom 0.5")
+	assert_eq(rect.get_center(), (hero.position - world.camera().position) * 0.5)
+	assert_eq(world.map_rect(), Rect2(0, 0, 12 * 128, 9 * 128))
 	# The pointer over a cell's canvas rect is that cell (headless: the Input singleton's mouse position).
 	var old_mouse := tree.root.get_mouse_position()
 	var target := Vector2i(7, 3)
@@ -627,7 +617,7 @@ func test_cell_canvas_rect_and_mouse_cell() -> void:
 	Input.parse_input_event(motion)
 	Input.flush_buffered_events()
 	await wait_frames(1)
-	assert_eq(world.mouse_cell(), DungeonView.NO_CELL, "off the floor")
+	assert_eq(world.mouse_cell(), WorldView.NO_CELL, "off the floor")
 	motion.position = old_mouse
 	motion.global_position = old_mouse
 	Input.parse_input_event(motion)
@@ -687,10 +677,10 @@ func test_every_world_setting_follows_settings_changed() -> void:
 	var hero := stage.hero_view()
 	Settings.set_value(Settings.FRAME_HERO, true)
 	await wait_frames(2)
-	assert_eq(hero.position - camera.position, CameraRig.anchor_of(free), "framed in the free rect")
+	assert_eq((hero.position - camera.position) * 0.5, CameraRig.anchor_of(free), "framed in the free rect")
 	Settings.set_value(Settings.FRAME_HERO, false)
 	await wait_frames(2)
-	assert_eq(hero.position - camera.position, CameraRig.anchor_of(area), "centred in the map area")
+	assert_eq((hero.position - camera.position) * 0.5, CameraRig.anchor_of(area), "centred in the map area")
 	for key: StringName in keys:
 		Settings.set_value(key, old[key])
 
@@ -707,48 +697,6 @@ func test_displayed_occupant_drops_a_view_fading_out() -> void:
 	assert_eq(stage.world.displayed_occupant(Vector2i(7, 4)), 0, "a view fading out is not an occupant")
 	view.fade_in(0.05)
 	assert_eq(stage.world.displayed_occupant(Vector2i(7, 4)), goblin.id, "back once it fades in")
-
-
-func test_hero_doll_is_one_silhouette() -> void:
-	# The Reduce-flashing outline and the hover / aim outlines trace the composited doll, not every layer.
-	var stage := _arena()
-	var hero := stage.fixture.run.player
-	var view := stage.hero_view()
-	var doll := view.get_node("%Doll") as PaperDoll
-	var composite := doll.composite()
-	assert_not_null(composite, "the doll draws one composited texture")
-	assert_eq(composite.get_size(), Vector2(PaperDoll.SIZE, PaperDoll.SIZE))
-	var order := PaperDoll.draw_order(doll.shown_body(), doll.shown_layers())
-	assert_true(order.size() >= 3, "body and the starting kit")
-	# Where the top layer is opaque, the composite shows its pixel.
-	var top := order[order.size() - 1]
-	var top_image := MirroredTexture.unwrap(top).get_image().duplicate() as Image
-	if top != MirroredTexture.unwrap(top):
-		top_image.flip_x()
-	top_image.convert(Image.FORMAT_RGBA8)
-	var image := composite.get_image()
-	var found := false
-	for y in top_image.get_height():
-		for x in top_image.get_width():
-			var px := top_image.get_pixel(x, y)
-			if px.a >= 1.0 and not found:
-				found = true
-				assert_true(image.get_pixel(x, y).is_equal_approx(px), "the top layer's pixel at (%d, %d)" % [x, y])
-	assert_true(found)
-	assert_eq(PaperDoll.composite_of(order), composite, "cached per combination")
-	hero.equipment.equip(DB.item(&"it.helm"), Enums.EquipSlot.HEAD)
-	assert_ne(doll.composite(), composite, "a new combination composites again")
-	assert_not_null(doll.composite())
-	EntityView.reduce_flashing = true
-	view.flash(Color.WHITE, 0.05)
-	var mat := (view.get_node("%Doll") as CanvasItem).material as ShaderMaterial
-	assert_not_null(mat, "the flash material is on the doll (one canvas item, one texture)")
-	assert_eq(mat.get_shader_parameter(&"outline_color"), UiPalette.DANGER)
-	await _settle(0.1)
-	view.set_highlight(EntityView.HIGHLIGHT_AIM)
-	assert_eq(mat.get_shader_parameter(&"outline_color"), UiPalette.ACCENT, "the hero can be outlined now")
-	view.set_highlight(EntityView.HIGHLIGHT_NONE)
-	assert_eq((mat.get_shader_parameter(&"outline_color") as Color).a, 0.0)
 
 
 func test_doll_view_try_on_keeps_the_dcss_order() -> void:
@@ -781,23 +729,19 @@ func test_doll_view_try_on_keeps_the_dcss_order() -> void:
 
 
 func test_fog_dims_remembered_cells_once_under_a_tint() -> void:
-	# UI_DESIGN 9.3: a remembered cell is tile x tint x fog_seen; the multiply layer is itself under the World's
-	# CanvasModulate, so it is drawn divided by the tint.
+	# UI_DESIGN 9.3: a remembered cell is tile x tint x fog_seen; the fog quad (BE phase C2: one multiply quad, GDD
+	# §18.8) is itself under the World's CanvasModulate, so it is drawn divided by the tint: its shader gets 1 / tint.
 	var tint := Color(0.72, 0.86, 0.66)
-	var fog := UiPalette.FOG_SEEN
-	var drawn := FogView.dim_color(1.0, tint)
-	var on_screen := Color(drawn.r * tint.r, drawn.g * tint.g, drawn.b * tint.b)
-	assert_true(on_screen.is_equal_approx(Color(fog.r, fog.g, fog.b)), "after the modulate: fog_seen (%s)" % on_screen)
-	assert_true(FogView.dim_color(1.0, Color.WHITE).is_equal_approx(Color(fog.r, fog.g, fog.b)), "no tint: fog_seen")
-	var half := FogView.dim_color(0.5, tint)
-	assert_near(half.r * tint.r, lerpf(1.0, fog.r, 0.5), 0.0001, "a cross-fade halfway")
-	assert_true(FogView.dim_color(0.1, tint).r > 1.0, "not clamped: the early cross-fade stays exact")
 	var stage := _arena()
 	var world := stage.world
 	(world.get_node("%BiomeTint") as CanvasModulate).color = tint
 	world.fog().set_tint_compensation(tint)
 	assert_eq(world.fog().tint_compensation(), tint)
-	world.apply_biome_tint()
+	var inv: Color = world.fog().fog_material().get_shader_parameter(&"inv_tint")
+	assert_near(inv.r * tint.r, 1.0, 0.0001, "the quad's colour times the tint is 1 in view")
+	assert_near(inv.g * tint.g, 1.0, 0.0001)
+	assert_eq(world.fog().fog_material().get_shader_parameter(&"seen"), UiPalette.FOG_SEEN, "remembered: fog_seen")
+	world.apply_biome_tint(true)
 	assert_eq(world.fog().tint_compensation(), (world.get_node("%BiomeTint") as CanvasModulate).color,
 			"the fog compensates the tint the World shows")
 

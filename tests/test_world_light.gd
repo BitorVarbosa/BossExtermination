@@ -9,6 +9,9 @@ extends TestCase
 ##
 ## Shaders compile only in windowed runs, so these tests check what the shaders are given (their materials and
 ## parameters); the screenshot tool's light_* and shader_* states prove the pictures (docs/status/juice_light.md).
+## BE phase C2: DD's light pass (WorldLight) waits (GDD §17.7: outdoor daylight in v1): the world view no longer feeds
+## it, so its tests of the world's light list (the hero's light, torches, glows, casts' flashes, the setting) went; the
+## light's own rules stay tested here, and the casts' short glow is CastGlow's (test_world_view_c2.gd).
 
 const SettingsScript := preload("res://scripts/game/settings.gd")
 const FRAME := 1.0 / 60.0
@@ -54,7 +57,7 @@ func after_each() -> void:
 
 # The real world on [param rows] (a text floor), the hero on [param hero_cell]; every live entity has its view and the
 # fog shows the hero's field of view.
-func _world_on(rows: Array[String], hero_cell: Vector2i) -> DungeonView:
+func _world_on(rows: Array[String], hero_cell: Vector2i) -> WorldView:
 	var fixture := RunFixture.make()
 	fixture.arena(rows, hero_cell)
 	fixture.run.update_fov()
@@ -65,7 +68,7 @@ func _world_on(rows: Array[String], hero_cell: Vector2i) -> DungeonView:
 
 
 # An open 12 × 9 room, the hero on (5, 4).
-func _open_world() -> DungeonView:
+func _open_world() -> WorldView:
 	var rows: Array[String] = []
 	for y in 9:
 		var row := ""
@@ -76,7 +79,7 @@ func _open_world() -> DungeonView:
 
 
 # Two rooms split by a wall, the hero in the west one on (2, 2): the east room is out of view.
-func _split_world() -> DungeonView:
+func _split_world() -> WorldView:
 	var rows: Array[String] = ["###########", "#...#.....#", "#...#.....#", "#...#.....#", "###########"]
 	return _world_on(rows, Vector2i(2, 2))
 
@@ -182,106 +185,6 @@ func test_the_flicker_steps_among_the_halls_levels_and_holds_still() -> void:
 
 
 # --- The world's sources and the fog rule ----------------------------------------------------------------------------
-
-
-func test_the_hero_carries_the_light() -> void:
-	var world := _open_world()
-	var hero := _world.hero_view()
-	world.update_light(0.0)
-	var lights := world.light().lights()
-	assert_eq(_kinds(lights), [WorldLight.KIND_HERO] as Array[StringName], "the hero's light alone in a bare room")
-	if lights.is_empty():
-		return
-	assert_eq(Vector2(lights[0]["pos"]), hero.position, "on the hero")
-	assert_eq(float(lights[0]["radius"]), 5.0 * DungeonView.CELL_SIZE, "radius 5 cells (UI_DESIGN 32.7)")
-	assert_eq(lights[0]["color"], Color(1.0, 0.86, 0.66))
-
-
-func test_only_the_cells_the_fog_shows_in_view_take_the_light() -> void:
-	var world := _split_world()
-	world.update_light(0.0)
-	var dfloor := world.current_floor()
-	assert_eq(world.light().shown_cells(), dfloor.visible, "the light's mask is the fog's (DECISIONS JU12)")
-	assert_true(world.light().shades(Vector2i(2, 2)), "the hero's cell")
-	assert_false(world.light().shades(Vector2i(7, 2)), "the room behind the wall stays as the fog draws it")
-	# A remembered cell: explored, out of view.
-	var i := dfloor.cell_index(Vector2i(7, 2))
-	dfloor.explored[i] = 1
-	world.fog().refresh()
-	world.update_light(0.0)
-	assert_false(world.light().shades(Vector2i(7, 2)), "explored cells out of sight keep today's look")
-
-
-func test_wall_torches_light_only_from_cells_in_view() -> void:
-	var world := _split_world()
-	world.set_torch_cells([Vector2i(2, 0), Vector2i(8, 0)] as Array[Vector2i])
-	world.update_light(0.0)
-	var torches := world.light().lights().filter(func(entry: Dictionary) -> bool:
-		return entry["kind"] == WorldLight.KIND_TORCH)
-	assert_eq(torches.size(), 1, "the torch the hero sees, not the one behind the wall")
-	if torches.size() == 1:
-		assert_eq(Vector2(torches[0]["pos"]), DungeonView.cell_center(Vector2i(2, 0)))
-		assert_eq(float(torches[0]["radius"]), 3.5 * DungeonView.CELL_SIZE, "radius 3.5 cells")
-
-
-func test_the_stairs_and_a_champion_glow() -> void:
-	var world := _open_world()
-	var stairs := _world.fixture.spawn(&"prop.stairs", Vector2i(8, 4))
-	var goblin := _world.fixture.spawn(&"enemy.goblin", Vector2i(3, 6))
-	_world.fixture.run.update_fov()
-	world.fog().refresh()
-	_world.spawn_all()
-	world.view_of(goblin.id).is_champion = true
-	world.update_light(0.0)
-	var kinds := _kinds(world.light().lights())
-	assert_true(kinds.has(WorldLight.KIND_STAIRS), "the stairs glow violet")
-	assert_true(kinds.has(WorldLight.KIND_CHAMPION), "a champion's halo glows")
-	for entry: Dictionary in world.light().lights():
-		if entry["kind"] == WorldLight.KIND_STAIRS:
-			assert_eq(Vector2(entry["pos"]), DungeonView.cell_center(stairs.cell))
-			assert_eq(entry["color"], Color(0.62, 0.5, 1.0))
-
-
-func test_a_cast_lights_its_area_for_a_quarter_second() -> void:
-	var world := _open_world()
-	assert_true(world.flash_light(Vector2i(7, 4), &"fire", 2.0, 0.25), "fire lights")
-	assert_false(world.flash_light(Vector2i(7, 4), &"fire", 2.0, 0.25), "the same flash landing twice is one light")
-	assert_false(world.flash_light(Vector2i(3, 4), &"cold", 2.0, 0.25), "frost lights nothing (JU12)")
-	world.update_light(0.0)
-	var casts := world.light().lights().filter(func(entry: Dictionary) -> bool:
-		return entry["kind"] == WorldLight.KIND_CAST)
-	assert_eq(casts.size(), 1)
-	if casts.size() == 1:
-		assert_eq(casts[0]["color"], WorldLight.CAST_COLORS[&"fire"])
-		assert_eq(float(casts[0]["radius"]), 2.0 * DungeonView.CELL_SIZE)
-	world.update_light(0.2)
-	var fading := world.light().lights().filter(func(entry: Dictionary) -> bool:
-		return entry["kind"] == WorldLight.KIND_CAST)
-	assert_eq(fading.size(), 1, "still lighting at 0.2 s")
-	if fading.size() == 1:
-		assert_true(float(fading[0]["intensity"]) < WorldLight.CAST_POWER, "and fading")
-	world.update_light(0.1)
-	assert_false(_kinds(world.light().lights()).has(WorldLight.KIND_CAST), "gone after 0.25 s")
-	EntityView.reduce_flashing = true
-	assert_false(world.flash_light(Vector2i(7, 4), &"holy", 2.0, 0.25), "Reduce flashing drops the flash")
-
-
-func test_the_light_setting_and_the_edge_shade() -> void:
-	var world := _open_world()
-	for level: int in [Settings.LIGHT_OFF, Settings.LIGHT_SOFT, Settings.LIGHT_FULL]:
-		Settings.set_value(Settings.LIGHT, level)
-		assert_eq(world.light().light_level(), level, "the world follows the Light setting")
-	Settings.set_value(Settings.LIGHT, Settings.LIGHT_FULL)
-	assert_near(world.screen_fx().edge_shade(), 0.12, 0.0001, "the map's edges 12 % darker (UI_DESIGN 32.7)")
-	assert_true(world.screen_fx().is_drawing())
-	assert_false(world.screen_fx().is_showing(), "the band and the low-HP vignette are not showing")
-	Settings.set_value(Settings.LIGHT, Settings.LIGHT_SOFT)
-	assert_near(world.screen_fx().edge_shade(), 0.06, 0.0001)
-	Settings.set_value(Settings.LIGHT, Settings.LIGHT_OFF)
-	assert_eq(world.screen_fx().edge_shade(), 0.0, "Off: the map as before")
-	assert_false(world.light().visible)
-	Settings.set_value(Settings.REDUCE_FLASHING, true)
-	assert_true(world.light().is_still(), "Reduce flashing holds the flicker still (JU17)")
 
 
 func test_the_floor_curtain_wipes_from_the_hero() -> void:

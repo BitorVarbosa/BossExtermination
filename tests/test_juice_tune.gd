@@ -68,27 +68,28 @@ func test_a_plain_hit_does_not_shake_but_a_swarm_and_a_crit_do() -> void:
 	rig.set_process(false)
 	rig.set_shake_strength(Settings.SCREEN_SHAKE_FULL)
 	var t := VisualTimings.new()
-	# One plain hit: 0.30² × 4 px = 0.36 px rounds to nothing.
+	# BE phase C2 (GDD §16.4): the same trauma on a Full maximum of 8 canvas px (a 64-px cell, DD's ×2), so every
+	# shake below is DD's ×2 in canvas pixels, the same share of a cell. One plain hit: 0.30² × 8 px = 0.72 px: 1 px.
 	rig.add_trauma(t.trauma_hit, Vector2.RIGHT)
 	var peak := _peak_after(rig, 30)
-	assert_eq(peak, 0.0, "a plain hit on the hero does not shake")
+	assert_true(peak <= 1.0, "a plain hit on the hero barely moves the picture (%s)" % peak)
 	# Four hits 0.133 s apart (an enemy phase of four Goblins): a tap of 1 px, never more than 2.
 	peak = 0.0
 	for _hit in 4:
 		rig.add_trauma(t.trauma_hit, Vector2.RIGHT)
 		peak = maxf(peak, _peak_after(rig, 8))
 	peak = maxf(peak, _peak_after(rig, 60))
-	assert_true(peak >= 1.0 and peak <= 2.0, "a swarm taps 1 to 2 px (%s)" % peak)
+	assert_true(peak >= 1.0 and peak <= 4.0, "a swarm taps 1 to 4 canvas px (%s)" % peak)
 	# An enemy's area spell that hits the hero: the blast and the hit together, 2 px.
 	rig.add_trauma(t.trauma_blast, Vector2.ZERO)
 	rig.add_trauma(t.trauma_hit, Vector2.RIGHT)
 	peak = _peak_after(rig, 60)
-	assert_true(peak >= 1.0 and peak <= 2.0, "a blast on the hero shakes 2 px at most (%s)" % peak)
+	assert_true(peak >= 1.0 and peak <= 4.0, "a blast on the hero shakes 4 canvas px at most (%s)" % peak)
 	# A crit on the hero still shakes, and the hero's death more.
 	rig.add_trauma(t.trauma_crit, Vector2.RIGHT)
-	assert_true(_peak_after(rig, 60) >= 1.0, "a crit shakes")
+	assert_true(_peak_after(rig, 60) >= 2.0, "a crit shakes")
 	rig.add_trauma(t.trauma_death, Vector2.ZERO)
-	assert_true(_peak_after(rig, 60) >= 2.0, "the hero's death shakes 2 px or more")
+	assert_true(_peak_after(rig, 60) >= 4.0, "the hero's death shakes 4 canvas px or more")
 	rig.set_process(true)
 
 

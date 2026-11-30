@@ -36,7 +36,7 @@ var _ctx: DungeonContext = null
 var _buffered: Action = null
 var _buffered_source: Control = null
 var _buffered_by_key: bool = false
-var _buffered_cell: Vector2i = DungeonView.NO_CELL
+var _buffered_cell: Vector2i = WorldView.NO_CELL
 var _next_by_key: bool = false
 var _last_by_key: bool = false
 var _fast: Dictionary = {}
@@ -169,7 +169,7 @@ func clear_buffer() -> void:
 	_buffered = null
 	_buffered_source = null
 	_buffered_by_key = false
-	_set_queued(DungeonView.NO_CELL)
+	_set_queued(WorldView.NO_CELL)
 	set_fast_forward_reason(FAST_BUFFER, false)
 	buffer_changed.emit(null, null)
 
@@ -301,7 +301,7 @@ func _marker_cell(action: Action) -> Vector2i:
 		var target := _ctx.run.registry.get_entity((action as InteractAction).target_id)
 		if target != null:
 			return target.cell
-	return DungeonView.NO_CELL
+	return WorldView.NO_CELL
 
 
 func _set_queued(cell: Vector2i) -> void:

@@ -37,6 +37,16 @@ func _exit_tree() -> void:
 		arrived.emit()
 
 
+## BE: the scale a missile's drawing takes on the overlays' 64-px cell: 0.5 for BE's world art (assets/sprites/, drawn
+## for a 128-px cell), 2 for DD's 32-px DCSS drawings.
+static func art_scale(sprite: Texture2D) -> float:
+	if sprite == null:
+		return 1.0
+	if sprite.resource_path.begins_with("res://assets/sprites/"):
+		return float(Grid.OVERLAY_CELL) / float(Grid.CELL)
+	return float(Grid.OVERLAY_CELL) / 32.0
+
+
 ## Proposed: Flies [param sprite] from [param from_pos] to [param to_pos] over [param duration] (LINEAR). The arrival
 ## is signalled on a later frame, never inside this call, so an await on the returned signal always resumes.
 func launch(from_pos: Vector2, to_pos: Vector2, sprite: Texture2D, duration: float) -> void:
@@ -51,6 +61,12 @@ func launch(from_pos: Vector2, to_pos: Vector2, sprite: Texture2D, duration: flo
 	else:
 		texture = frames[DCSS_FRAME_OF_OCTANT[octant_of(direction)]]
 		rotation = 0.0
+	# BE (GDD §17.7): a 64-px BE missile is world art (half a cell): drawn at 0.5 on the overlays' 64-px cell, and
+	# smoothed when it turns off the axes (sharp at whole quarter turns); DD's 32-px DCSS missiles are drawn ×2.
+	var art := art_scale(texture)
+	scale = Vector2(art, art)
+	var diagonal := absf(fmod(absf(rotation), PI / 2.0)) > 0.01
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if art < 1.0 and diagonal else CanvasItem.TEXTURE_FILTER_NEAREST
 	position = from_pos.round()
 	visible = texture != null
 	_in_flight = true

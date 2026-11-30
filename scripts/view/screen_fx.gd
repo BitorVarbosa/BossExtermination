@@ -4,7 +4,7 @@ extends CanvasLayer
 ## damage band, a few dithered `danger` pixels on the map's edges facing the blow for 0.25 s, and the low-health
 ## vignette, dithered red edges that breathe with the heartbeat under a quarter of the hero's health. One rect over the
 ## map area (the canvas minus the sidebar) draws both through vignette.gdshader, so nothing is blended and every pixel
-## is a whole canvas pixel. A CanvasLayer of dungeon_view.tscn (%ScreenFx, layer 1 after the overlays, under the void
+## is a whole canvas pixel. A CanvasLayer of world_view.tscn (%ScreenFx, layer 1 after the overlays, under the void
 ## curtain and the HUD).
 ##
 ## Who drives it: the replay asks for the band on a hit on the hero (ReplayStage.damage_band); the HUD's HeartbeatLoop
@@ -61,7 +61,7 @@ func _ready() -> void:
 	set_process(false)
 
 
-## The depths of the band and the vignette (DungeonView passes the replay's resource).
+## The depths of the band and the vignette (WorldView passes the replay's resource).
 func set_timings(visual_timings: VisualTimings) -> void:
 	if visual_timings != null:
 		_timings = visual_timings
@@ -130,7 +130,7 @@ func is_showing() -> bool:
 	return _band > 0.0 or _vignette > 0.0
 
 
-## Addition (milestone 20 step 5): the map's edge shade, its darkening at the very edge (0 = none; DungeonView sets it
+## Addition (milestone 20 step 5): the map's edge shade, its darkening at the very edge (0 = none; WorldView sets it
 ## from the Light setting). Still: Reduce flashing has nothing to hold.
 func set_edge_shade(amount: float) -> void:
 	_shade = clampf(amount, 0.0, 1.0)

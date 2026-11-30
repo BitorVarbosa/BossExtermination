@@ -50,9 +50,9 @@ const MOVE_KIND_MOVE := &"move"
 const MOVE_KIND_ATTACK := &"attack"
 const MOVE_KIND_INTERACT := &"interact"
 
-const CELL := 32
+const CELL := Grid.OVERLAY_CELL
 ## Addition: corner bracket arm length (UI_DESIGN 7.4).
-const BRACKET_ARM := 6.0
+const BRACKET_ARM := 12.0
 ## Addition: the aim cursor's pulse (UI_DESIGN 7.4, 8.4).
 const AIM_PULSE_PERIOD := 0.8
 const AIM_PULSE_LOW := 0.55
@@ -72,7 +72,7 @@ const LABEL_BASELINE_DY := 4.0
 ## Addition: gap between a label's number and its chip.
 const LABEL_GAP := 2.0
 ## Addition: the z of the texts (labels, chips, step and danger numbers): above the enemy bars, below the floating
-## text (FxLayer, z 20 in dungeon_view.tscn).
+## text (FxLayer, z 20 in world_view.tscn).
 const TEXT_Z := 10
 ## Addition: the z of the marks (candidate outlines, target brackets, hover, look and aim cursors, the queued marker,
 ## the range-edge flash): above the enemy bars (z 0), below the texts.
@@ -202,7 +202,7 @@ func _process(_delta: float) -> void:
 		set_process(false)
 
 
-## Proposed: The floor whose explored cells the grid reads (DungeonView.rebuild sets it).
+## Proposed: The floor whose explored cells the grid reads (WorldView.rebuild sets it).
 func set_floor(dfloor: WorldMap) -> void:
 	_floor = dfloor
 	refresh_grid()
@@ -216,7 +216,7 @@ func set_grid_visible(on: bool) -> void:
 	refresh_grid()
 
 
-## Addition: rebuilds the grid, and the threat cells shown, from the floor's explored cells (DungeonView calls it when
+## Addition: rebuilds the grid, and the threat cells shown, from the floor's explored cells (WorldView calls it when
 ## the fog changes).
 func refresh_grid() -> void:
 	_grid_rects.clear()
@@ -702,7 +702,7 @@ func _start_pulse() -> void:
 
 
 ## Addition (milestone 20 step 3): the aim cursor's alpha at [param now] (UiMotion.now()): its pulse, or held at full
-## strength with Reduce flashing (DECISIONS JU17; EntityView.reduce_flashing, applied by DungeonView).
+## strength with Reduce flashing (DECISIONS JU17; EntityView.reduce_flashing, applied by WorldView).
 static func aim_alpha(now: float) -> float:
 	return 1.0 if EntityView.reduce_flashing else UiMotion.pulse(now, AIM_PULSE_PERIOD, AIM_PULSE_LOW)
 
@@ -878,7 +878,7 @@ func _draw_low() -> void:
 			_low.draw_rect(cell_rect(c), tint)
 		var hatch := Color(1.0, 1.0, 1.0, HATCH_ALPHA * _range_opacity)
 		for c: Vector2i in _range_out:
-			_low.draw_texture(_OUT_OF_RANGE, Vector2(c.x * CELL, c.y * CELL), hatch)
+			_tile(_low, _OUT_OF_RANGE, Vector2(c.x * CELL, c.y * CELL), hatch)
 		var edge := UiPalette.RANGE_EDGE
 		edge.a *= _range_opacity
 		for rect: Rect2 in _range_edges:
@@ -892,15 +892,15 @@ func _draw_low() -> void:
 		for c: Vector2i in _area_cells:
 			_low.draw_rect(cell_rect(c), fill)
 			if not _area_valid:
-				_low.draw_texture(_OUT_OF_RANGE, Vector2(c.x * CELL, c.y * CELL), Color(1.0, 1.0, 1.0, HATCH_ALPHA))
+				_tile(_low, _OUT_OF_RANGE, Vector2(c.x * CELL, c.y * CELL), Color(1.0, 1.0, 1.0, HATCH_ALPHA))
 		for rect: Rect2 in _area_edges:
 			_low.draw_rect(rect, rim)
 	for i in _lof_cells.size():
 		var c := _lof_cells[i]
 		var blocked := _lof_blocked_from >= 0 and i >= _lof_blocked_from
-		_low.draw_texture(_RAY_OUT if blocked else _RAY, Vector2(c.x * CELL, c.y * CELL))
+		_tile(_low, _RAY_OUT if blocked else _RAY, Vector2(c.x * CELL, c.y * CELL))
 	for i in _path_sprites.size():
-		_low.draw_texture(_path_sprites[i], _path_points[i], _path_colors[i])
+		_tile(_low, _path_sprites[i], _path_points[i], _path_colors[i])
 
 
 # The static marks above the enemy bars, bottom to top: candidates, brackets, hover and look cursors.
@@ -914,14 +914,14 @@ func _draw_marks() -> void:
 	if _hover_cell != NO_CELL:
 		_draw_hover(_marks, _hover_cell, _hover_kind)
 	if _look_cell != NO_CELL:
-		_marks.draw_texture(_CURSOR, Vector2(_look_cell.x * CELL, _look_cell.y * CELL))
+		_tile(_marks, _CURSOR, Vector2(_look_cell.x * CELL, _look_cell.y * CELL))
 
 
 # The animated ones: the aim cursor, the queued marker, the range-edge flash.
 func _draw_pulse() -> void:
 	var now := UiMotion.now()
 	if _aim_cell != NO_CELL:
-		_pulse.draw_texture(_CURSOR if _aim_valid else _CURSOR_RED, Vector2(_aim_cell.x * CELL, _aim_cell.y * CELL),
+		_tile(_pulse, _CURSOR if _aim_valid else _CURSOR_RED, Vector2(_aim_cell.x * CELL, _aim_cell.y * CELL),
 				Color(1.0, 1.0, 1.0, aim_alpha(now)))
 	if _queued_cell != NO_CELL and queued_shown(now):
 		_draw_outline(_pulse, cell_rect(_queued_cell), UiPalette.ACCENT)
@@ -950,13 +950,13 @@ func _draw_hover(layer: CanvasItem, c: Vector2i, kind: StringName) -> void:
 	var at := Vector2(c.x * CELL, c.y * CELL)
 	match kind:
 		HOVER_MOVE:
-			layer.draw_texture(_CURSOR_GREEN, at)
+			_tile(layer, _CURSOR_GREEN, at)
 		HOVER_ATTACK, HOVER_BLOCKED:
-			layer.draw_texture(_CURSOR_RED, at)
+			_tile(layer, _CURSOR_RED, at)
 		HOVER_INTERACT:
-			layer.draw_texture(_CURSOR, at, UiPalette.INFO)
+			_tile(layer, _CURSOR, at, UiPalette.INFO)
 		_:
-			layer.draw_texture(_CURSOR, at)
+			_tile(layer, _CURSOR, at)
 
 
 static func _draw_outline(layer: CanvasItem, rect: Rect2, color: Color) -> void:
@@ -980,3 +980,11 @@ static func _draw_brackets(layer: CanvasItem, rect: Rect2, color: Color) -> void
 	layer.draw_rect(Rect2(x0, y1 - arm + 1.0, 1.0, arm - 1.0), color)
 	layer.draw_rect(Rect2(x1 - arm + 1.0, y1, arm, 1.0), color)
 	layer.draw_rect(Rect2(x1, y1 - arm + 1.0, 1.0, arm - 1.0), color)
+
+
+# BE: DD's 32-px cursors and marks drawn over a 64-px overlay cell (canvas pixels: GDD §15.1), so a texel is two
+# canvas pixels, the skin's density.
+static func _tile(layer: CanvasItem, texture: Texture2D, at: Vector2, color: Color = Color.WHITE) -> void:
+	if texture == null:
+		return
+	layer.draw_texture_rect(texture, Rect2(at, Vector2(CELL, CELL)), false, color)

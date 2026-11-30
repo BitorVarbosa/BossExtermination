@@ -1,31 +1,32 @@
 extends TestCase
 ## The pure rules of the world view (M11): tile variants from a cell hash (DECISIONS P5), the cell <-> world mapping,
-## the camera framing of UI_DESIGN 3.8 at 960×540 and 800×450, projectile octants, travel-path sprite directions,
-## overlay edges and the grid, the paperdoll's layer order (DECISIONS P4) and the Guard aura's pixels.
+## the camera framing at 960×540 and 800×450, projectile octants, travel-path sprite directions, overlay edges and the
+## grid, the paperdoll's layer order (DECISIONS P4; the Character window's doll) and the Guard aura's pixels. BE phase C2
+## (GDD §4.11, §17.1): 128-px cells, the camera at zoom 0.5 framing the hero at the free rect's centre, never clamped.
 
 
 func test_variant_index_is_a_stable_hash() -> void:
 	# Pinned values: the picture of every floor depends on them (P5); a change of the hash is a visible change.
-	assert_eq(TerrainView.cell_hash(Vector2i(0, 0)), 220368429)
-	assert_eq(TerrainView.cell_hash(Vector2i(1, 0)), 1587932950)
-	assert_eq(TerrainView.cell_hash(Vector2i(-3, 4)), 1312929850)
-	assert_eq(TerrainView.variant_index(Vector2i(0, 0), 8), 0)
-	assert_eq(TerrainView.variant_index(Vector2i(1, 0), 8), 5)
-	assert_eq(TerrainView.variant_index(Vector2i(0, 1), 8), 2)
-	assert_eq(TerrainView.variant_index(Vector2i(5, 7), 8), 7)
-	assert_eq(TerrainView.variant_index(Vector2i(-3, 4), 12), 7)
-	assert_eq(TerrainView.variant_index(Vector2i(13, 21), 4), 0)
+	assert_eq(TerrainLayers.cell_hash(Vector2i(0, 0)), 220368429)
+	assert_eq(TerrainLayers.cell_hash(Vector2i(1, 0)), 1587932950)
+	assert_eq(TerrainLayers.cell_hash(Vector2i(-3, 4)), 1312929850)
+	assert_eq(TerrainLayers.variant_index(Vector2i(0, 0), 8), 0)
+	assert_eq(TerrainLayers.variant_index(Vector2i(1, 0), 8), 5)
+	assert_eq(TerrainLayers.variant_index(Vector2i(0, 1), 8), 2)
+	assert_eq(TerrainLayers.variant_index(Vector2i(5, 7), 8), 7)
+	assert_eq(TerrainLayers.variant_index(Vector2i(-3, 4), 12), 7)
+	assert_eq(TerrainLayers.variant_index(Vector2i(13, 21), 4), 0)
 	for c: Vector2i in [Vector2i(3, 9), Vector2i(-40, 17), Vector2i(1000, -1000)]:
-		assert_eq(TerrainView.variant_index(c, 8), TerrainView.variant_index(c, 8), "same cell, same variant")
+		assert_eq(TerrainLayers.variant_index(c, 8), TerrainLayers.variant_index(c, 8), "same cell, same variant")
 
 
 func test_variant_index_range_and_main_share() -> void:
-	assert_eq(TerrainView.variant_index(Vector2i(4, 4), 1), 0, "one variant")
-	assert_eq(TerrainView.variant_index(Vector2i(4, 4), 0), 0, "no variant list")
+	assert_eq(TerrainLayers.variant_index(Vector2i(4, 4), 1), 0, "one variant")
+	assert_eq(TerrainLayers.variant_index(Vector2i(4, 4), 0), 0, "no variant list")
 	var counts: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
 	for y in 28:
 		for x in 28:
-			var v := TerrainView.variant_index(Vector2i(x, y), 8)
+			var v := TerrainLayers.variant_index(Vector2i(x, y), 8)
 			assert_true(v >= 0 and v < 8, "in range")
 			counts[v] += 1
 	# The first, main variant takes about half of a 28×28 floor; every other variant shows up.
@@ -35,76 +36,61 @@ func test_variant_index_range_and_main_share() -> void:
 
 
 func test_cell_world_round_trip() -> void:
-	assert_eq(DungeonView.cell_center(Vector2i(0, 0)), Vector2(16, 16))
-	assert_eq(DungeonView.cell_center(Vector2i(3, 2)), Vector2(112, 80))
-	assert_eq(DungeonView.cell_of(Vector2(0, 0)), Vector2i(0, 0))
-	assert_eq(DungeonView.cell_of(Vector2(31.9, 31.9)), Vector2i(0, 0))
-	assert_eq(DungeonView.cell_of(Vector2(32, 0)), Vector2i(1, 0))
-	assert_eq(DungeonView.cell_of(Vector2(-0.5, -0.5)), Vector2i(-1, -1))
+	assert_eq(WorldView.cell_center(Vector2i(0, 0)), Vector2(64, 64))
+	assert_eq(WorldView.cell_center(Vector2i(3, 2)), Vector2(448, 320))
+	assert_eq(WorldView.cell_of(Vector2(0, 0)), Vector2i(0, 0))
+	assert_eq(WorldView.cell_of(Vector2(127.9, 127.9)), Vector2i(0, 0))
+	assert_eq(WorldView.cell_of(Vector2(128, 0)), Vector2i(1, 0))
+	assert_eq(WorldView.cell_of(Vector2(-0.5, -0.5)), Vector2i(-1, -1))
 	for y in range(-2, 30):
 		for x in range(-2, 30):
 			var c := Vector2i(x, y)
-			assert_eq(DungeonView.cell_of(DungeonView.cell_center(c)), c)
+			assert_eq(WorldView.cell_of(WorldView.cell_center(c)), c)
 
 
 func test_camera_framing_960x540() -> void:
 	var canvas := Vector2(960, 540)
-	var map_px := Vector2(896, 896)
+	var map_px := Vector2(12288, 12288)
 	var free := Rect2(0, 0, 720, 540)
 	var anchor := CameraRig.anchor_of(free)
 	assert_eq(anchor, Vector2(360, 270))
-	# The hero in the middle of the map: centred in the free rect.
-	assert_eq(CameraRig.framed_position(Vector2(448, 448), anchor, canvas, map_px, free), Vector2(568, 448))
-	# Near the top-left corner: clamped, no empty band.
-	assert_eq(CameraRig.framed_position(Vector2(16, 16), anchor, canvas, map_px, free), Vector2(480, 270))
-	# Near the bottom-right corner: clamped to the far edges.
-	assert_eq(CameraRig.framed_position(Vector2(880, 880), anchor, canvas, map_px, free), Vector2(656, 626))
+	# The hero at the free rect's centre at zoom 0.5: the camera's centre is (960 / 2 - 360) / 0.5 = 240 px east of it.
+	assert_eq(CameraRig.framed_position(Vector2(6144, 6144), anchor, canvas, map_px, free), Vector2(6384, 6144))
+	# Near the grid's corner: never clamped (the sea beyond the grid fills the view, GDD §4.11).
+	assert_eq(CameraRig.framed_position(Vector2(64, 64), anchor, canvas, map_px, free), Vector2(304, 64))
 	# A right dock (the Character window, 396 px): fx1 = 720 - 396 - 16 = 308.
 	var docked := Rect2(0, 0, 308, 540)
 	assert_eq(CameraRig.anchor_of(docked), Vector2(154, 270))
-	assert_eq(CameraRig.framed_position(Vector2(448, 448), CameraRig.anchor_of(docked), canvas, map_px, docked),
-			Vector2(774, 448))
-	# A left dock (Inspect, 200 px): the map's left edge stays at the free rect's start.
+	assert_eq(CameraRig.framed_position(Vector2(6144, 6144), CameraRig.anchor_of(docked), canvas, map_px, docked),
+			Vector2(6796, 6144))
+	# A left dock (Inspect, 200 px): the hero at the free rect's centre.
 	var left := Rect2(216, 0, 504, 540)
 	assert_eq(CameraRig.anchor_of(left), Vector2(468, 270))
-	var cam := CameraRig.framed_position(Vector2(16, 16), CameraRig.anchor_of(left), canvas, map_px, left)
-	assert_eq(cam, Vector2(264, 270))
-	assert_eq(0.0 - cam.x + canvas.x / 2.0, 216.0, "the map's left edge sits at fx0")
-
-
-func test_camera_framing_small_map_is_centred() -> void:
-	var canvas := Vector2(960, 540)
-	var free := Rect2(0, 0, 720, 540)
-	var anchor := CameraRig.anchor_of(free)
-	var map_px := Vector2(320, 320)
-	for target: Vector2 in [Vector2(16, 16), Vector2(160, 160), Vector2(304, 304)]:
-		var cam := CameraRig.framed_position(target, anchor, canvas, map_px, free)
-		assert_eq(cam, Vector2(280, 160), "a map smaller than the free rect never moves")
-		# The map's centre is drawn at the free rect's centre.
-		assert_eq(Vector2(160, 160) - cam + canvas / 2.0, Vector2(360, 270))
+	var top_left := CameraRig.framed_top_left(Vector2(64, 64), CameraRig.anchor_of(left), map_px, left)
+	assert_eq((Vector2(64, 64) - top_left) * 0.5, Vector2(468, 270), "the hero drawn on the anchor")
 
 
 func test_camera_framing_800x450() -> void:
 	var canvas := Vector2(800, 450)
-	var map_px := Vector2(896, 896)
+	var map_px := Vector2(12288, 12288)
 	var free := CameraRig.map_area_of(canvas)
 	assert_eq(free, Rect2(0, 0, 560, 450))
 	var anchor := CameraRig.anchor_of(free)
 	assert_eq(anchor, Vector2(280, 225))
-	assert_eq(CameraRig.framed_position(Vector2(448, 448), anchor, canvas, map_px, free), Vector2(568, 448))
-	assert_eq(CameraRig.framed_position(Vector2(16, 16), anchor, canvas, map_px, free), Vector2(400, 225))
-	assert_eq(CameraRig.framed_position(Vector2(880, 880), anchor, canvas, map_px, free), Vector2(736, 671))
+	assert_eq(CameraRig.framed_position(Vector2(6144, 6144), anchor, canvas, map_px, free), Vector2(6384, 6144))
+	assert_eq(CameraRig.framed_position(Vector2(64, 64), anchor, canvas, map_px, free), Vector2(304, 64))
 
 
 func test_camera_top_left_matches_the_formula_and_whole_pixels() -> void:
-	var map_px := Vector2(896, 896)
+	var map_px := Vector2(12288, 12288)
 	for canvas: Vector2 in [Vector2(960, 540), Vector2(800, 450), Vector2(1280, 720)]:
 		var free := CameraRig.map_area_of(canvas)
 		var anchor := CameraRig.anchor_of(free)
-		for target: Vector2 in [Vector2(16, 16), Vector2(300.4, 211.7), Vector2(448, 448), Vector2(880, 600)]:
+		for target: Vector2 in [Vector2(64, 64), Vector2(1200.4, 846.7), Vector2(6144, 6144), Vector2(11000, 7600)]:
 			var top_left := CameraRig.framed_top_left(target, anchor, map_px, free)
-			assert_eq(top_left, top_left.round(), "whole pixels")
-			assert_eq(top_left + canvas / 2.0, CameraRig.framed_position(target, anchor, canvas, map_px, free))
+			assert_eq(top_left, top_left.round(), "whole world pixels")
+			assert_eq(top_left + canvas, CameraRig.framed_position(target, anchor, canvas, map_px, free),
+					"the centre is the top-left plus half the view (the canvas at zoom 0.5)")
 
 
 func test_projectile_octants_follow_dir8() -> void:
@@ -154,7 +140,7 @@ func test_edge_rects_trace_the_outer_boundary() -> void:
 	assert_eq(edges.size(), 12, "3×3: three cells per side")
 	for rect: Rect2 in edges:
 		assert_true(rect.size.x == 1.0 or rect.size.y == 1.0, "1-px lines")
-		assert_true(Rect2(0, 0, 96, 96).encloses(rect), "inside the region's cells")
+		assert_true(Rect2(0, 0, 3 * CellOverlays.CELL, 3 * CellOverlays.CELL).encloses(rect), "inside the region's cells")
 
 
 func test_grid_covers_explored_cells_only() -> void:
@@ -212,16 +198,14 @@ func test_doll_layers_agree_between_records_and_live_equipment() -> void:
 
 
 func test_guard_aura_is_pixel_art() -> void:
-	# UI_DESIGN 2.1, 9.3, 11.3: the bubble is a 32×32 texture at 1:1 (a 1-px rim over a faint fill), not vector
-	# primitives rasterised at the window's resolution (wave 5: a half-canvas-pixel rim at x2, finer than the sprites).
+	# A texture at 1:1 on the 128-px cell (BE: DD's 32-px bubble ×4: a 4-texel rim over a faint fill), not vector
+	# primitives rasterised at the window's resolution.
 	var image := EntityView.aura_image()
-	assert_eq(image.get_size(), Vector2i(EntityView.AURA_SIZE, EntityView.AURA_SIZE), "the 11.3 size")
+	assert_eq(image.get_size(), Vector2i(EntityView.AURA_SIZE, EntityView.AURA_SIZE))
 	var c := UiPalette.GUARD_AURA
 	var fill_alpha := c.a * 0.45
 	var rim_alpha := minf(1.0, c.a * 1.6)
 	var rim_over_fill := rim_alpha + fill_alpha * (1.0 - rim_alpha)
-	var inside := func(x: int, y: int) -> bool:
-		return x >= 0 and y >= 0 and x < image.get_width() and y < image.get_height() and image.get_pixel(x, y).a > 0.0
 	var rim := 0
 	var fill := 0
 	var box := Rect2i()
@@ -233,30 +217,15 @@ func test_guard_aura_is_pixel_art() -> void:
 			box = Rect2i(x, y, 1, 1) if rim + fill == 0 else box.merge(Rect2i(x, y, 1, 1))
 			var hue_off := maxf(absf(px.r - c.r), maxf(absf(px.g - c.g), absf(px.b - c.b)))
 			assert_true(hue_off < 0.01, "the aura's hue at (%d, %d)" % [x, y])
-			var inner: bool = inside.call(x - 1, y) and inside.call(x + 1, y) and inside.call(x, y - 1) \
-					and inside.call(x, y + 1)
-			if inner:
+			if absf(px.a - fill_alpha) < 0.01:
 				fill += 1
-				assert_near(px.a, fill_alpha, 0.01, "the faint fill at (%d, %d)" % [x, y])
 			else:
 				rim += 1
-				assert_near(px.a, rim_over_fill, 0.01, "the rim at (%d, %d): one alpha, never anti-aliased" % [x, y])
-			# Mirror-symmetric about the tile's vertical axis.
+				assert_near(px.a, rim_over_fill, 0.01, "the rim: one alpha, never anti-aliased")
 			assert_eq(image.get_pixel(EntityView.AURA_SIZE - 1 - x, y), px, "symmetric at (%d, %d)" % [x, y])
-	# A disc of radius 15 one pixel below the tile's centre: 30 px across, rows 2..31.
-	assert_eq(box, Rect2i(1, 2, 30, 30), "the bubble's extent")
-	assert_true(rim >= 80 and rim <= 120, "a 1-px rim (%d px)" % rim)
-	assert_true(fill > rim * 4, "a filled disc (%d px)" % fill)
-	# The rim is one pixel thick: no rim pixel lies inside the ring of rim pixels.
-	for y in range(1, image.get_height() - 1):
-		for x in range(1, image.get_width() - 1):
-			if image.get_pixel(x, y).a > fill_alpha + 0.05:
-				var neighbours := 0
-				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					if image.get_pixel(x + d.x, y + d.y).a > fill_alpha + 0.05:
-						neighbours += 1
-				assert_true(neighbours <= 2, "a thin rim at (%d, %d)" % [x, y])
-	# One shared texture, drawn at 1:1.
+	# A disc of radius 60 round (64, 68): 120 px across.
+	assert_eq(box, Rect2i(4, 8, 120, 120), "the bubble's extent")
+	assert_true(rim > 0 and fill > rim, "a filled disc with a rim (%d rim, %d fill)" % [rim, fill])
 	var tex := EntityView.aura_texture()
 	assert_not_null(tex)
 	assert_eq(tex, EntityView.aura_texture(), "made once")

@@ -5,26 +5,29 @@ extends Node2D
 ## hold, 0.30 s drain); shown when damaged (setting: always), for the hovered enemy and for every visible hostile while
 ## aiming, where the predicted loss blinks. One drawer for every view keeps them out of the biome tint.
 ##
-## The bar: a 1-px border_lo frame of 30×5 at (cell_x + 1, cell_y + 27) around a 28×3 well (bar back) filled in hp.
-## Badges: up to two DCSS brand overlays at the tile's top-right, the second below the first. Everything follows the
+## The bar (BE, GDD §16.4): a 1-px border_lo frame of 60 × 6 canvas px at (2, 54) of the 64-px overlay cell, kept low so it
+## never hides the art, around a 58 × 4 well (bar back) filled in hp. Badges: up to two DCSS brand overlays drawn at 2×
+## over the cell's top-right, the second below the first. Positions are overlay pixels (Grid: world × 0.5). Everything follows the
 ## view's node (a walk), never its model (a lunge or a shake), and takes the view's alpha. It redraws while a view
 ## animates, a ghost drains or a loss preview blinks; otherwise only when a view's display changes.
 ## Addition (milestone 21 step 1; UI_DESIGN 33.2): a bar is drawn at its view's knock (EntityView.bar_offset: a hit
 ## 1 px down, a crit 2, a KNOCK world spring).
 
 ## Addition: the bar's frame offset from the cell's top-left, and its size (UI_DESIGN 3.7).
-const BAR_OFFSET := Vector2(1.0, 27.0)
-const BAR_SIZE := Vector2(30.0, 5.0)
-## Addition: the fill's width (28 px) and height (3 px) inside the frame.
-const FILL_WIDTH := 28.0
-const FILL_HEIGHT := 3.0
+const BAR_OFFSET := Vector2(2.0, 54.0)
+const BAR_SIZE := Vector2(60.0, 6.0)
+## Addition: the fill's width and height inside the frame (BE: 58 × 4).
+const FILL_WIDTH := 58.0
+const FILL_HEIGHT := 4.0
+## BE: the view's DD-pixel knock is drawn this many canvas pixels a DD pixel (GDD §16.4: knock 2 / 4 canvas px).
+const KNOCK_SCALE := 2.0
 ## Addition: the predicted-loss blink of UI_DESIGN 8.4 (100 / 40 %, period 0.5 s; static with Reduce flashing).
 const LOSS_BLINK_PERIOD := 0.5
 const LOSS_BLINK_LOW := 0.4
 ## Addition: how far the second badge sits below the first (the DCSS brand icons fill the top-right corner).
-const BADGE_STACK_DY := 10.0
+const BADGE_STACK_DY := 20.0
 
-var _world: DungeonView = null
+var _world: WorldView = null
 var _always: bool = false
 var _forced := PackedInt32Array()
 var _hovered: int = 0
@@ -39,7 +42,7 @@ func _process(_delta: float) -> void:
 
 
 ## Proposed: The world whose views it draws.
-func bind(world: DungeonView) -> void:
+func bind(world: WorldView) -> void:
 	_world = world
 	queue_redraw()
 
@@ -98,7 +101,7 @@ func shows_bar(view: EntityView) -> bool:
 
 ## Addition: the bar's frame rect of [param view] in world space (whole pixels).
 static func bar_rect(view: EntityView) -> Rect2:
-	var top_left := (view.position - Vector2(16.0, 16.0)).round()
+	var top_left := (view.position * Grid.ZOOM - Vector2(Grid.OVERLAY_CELL, Grid.OVERLAY_CELL) / 2.0).round()
 	return Rect2(top_left + BAR_OFFSET, BAR_SIZE)
 
 
@@ -144,18 +147,19 @@ func _draw_badges(view: EntityView, alpha: float) -> void:
 	var badges := view.badges()
 	if badges.is_empty():
 		return
-	var top_left := (view.position - Vector2(16.0, 16.0)).round()
+	var top_left := (view.position * Grid.ZOOM - Vector2(Grid.OVERLAY_CELL, Grid.OVERLAY_CELL) / 2.0).round()
 	var tint := Color(1.0, 1.0, 1.0, alpha)
 	for i in badges.size():
 		var badge := badges[i]
 		if badge != null:
-			draw_texture(badge, top_left + Vector2(0.0, BADGE_STACK_DY * i), tint)
+			draw_texture_rect(badge, Rect2(top_left + Vector2(0.0, BADGE_STACK_DY * i), badge.get_size() * 2.0), false,
+					tint)
 
 
 func _draw_bar(view: EntityView, alpha: float, now: float, blink_alpha: float) -> void:
 	var frame := bar_rect(view)
 	# Milestone 21 step 1 (UI_DESIGN 33.2): a hit knocks the bar down 1 px, a crit 2 (the view's world spring).
-	frame.position += view.bar_offset()
+	frame.position += view.bar_offset() * KNOCK_SCALE
 	var hp := view.displayed_hp()
 	var width := frame.size.x - 2.0
 	var well := Rect2(frame.position + Vector2.ONE, Vector2(width, FILL_HEIGHT))

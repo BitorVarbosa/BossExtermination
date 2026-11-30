@@ -30,7 +30,7 @@ func s_tall_pair(s: ShotSession) -> String:
 		return s.failure
 	await d.wait_banner_gone()
 	var at := d.find_pattern([Vector2i(2, 0)] as Array[Vector2i], 2, 3)
-	if at == DungeonView.NO_CELL:
+	if at == WorldView.NO_CELL:
 		return "no room for the pair beside the hero"
 	if await d.spawn(&"enemy.unspeakable", at) == null or await d.spawn(&"enemy.seraph", at + Vector2i(2, 0)) == null:
 		return "the pair did not spawn"
@@ -44,7 +44,7 @@ func s_tall_behind(s: ShotSession) -> String:
 		return s.failure
 	await d.wait_banner_gone()
 	var at := d.find_pattern([Vector2i(0, 1)] as Array[Vector2i], 1, 4)
-	if at == DungeonView.NO_CELL:
+	if at == WorldView.NO_CELL:
 		return "no cell with a free cell below it"
 	await d.teleport(at)
 	if await d.spawn(&"enemy.seraph", at + Vector2i(0, 1)) == null:

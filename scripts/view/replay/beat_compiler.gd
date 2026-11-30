@@ -12,7 +12,7 @@ extends RefCounted
 ##    beat), the feedback after it and the structural events that follow it in the same turn (a pickup's DESPAWN, a
 ##    chest's OPEN, a summon's SPAWN) join its impacts, played from its anchor. A motion's nested impacts come first.
 ##    A turn without a beat event is one FEEDBACK unit; the hero's start-of-turn tick (the last turn) is one TICK unit;
-##    the new floor's SPAWNs of a descend are one FLOOR_CHANGE unit; consecutive SPAWNs, DESPAWNs or forced moves
+##    consecutive SPAWNs, DESPAWNs or forced moves
 ##    (pushed, swapped) group into one unit. An enemy's "!" or "?" recorded just before its own step is an impact of
 ##    that step (it appears over the enemy where it lands, UI_DESIGN 3.7), not lead feedback.
 ## 2. The wave (rule 2): an actor's first own MOVE that opens its turn joins the wave, unless another actor's turn
@@ -26,6 +26,11 @@ extends RefCounted
 ##    the same impact. A beat whose texts (numbers, popups, deaths) would play before a text an earlier beat plays on
 ##    the same entity waits for it (ReplayBeat.delay): a goblin's burn tick never shows before the Fireball hit and the
 ##    "Burn ×2" that caused it, whatever the wave plays early (rule 3: cause before effect).
+## 5. BE (GDD §18.3 "Unseen beats take no time"): a beat whose every event is unseen (VisualEvent.seen, stamped by the
+##    core at the round's close) and holds no ANNOUNCE is marked [member ReplayBeat.unseen] and takes 0 s: it does not
+##    block, waits for nothing and plays everything at its start (the replay applies its outcome without drawing it).
+##    An unseen walker never joins the wave, so a round of waiting while the island roams out of sight plays at once.
+##    DD's floor change (a descend's FLOOR_CHANGE unit) is gone with DD's floors.
 
 ## Proposed: The kinds that play on their view's own feedback channel and never block (8.1 rule 1). Addition (DECISIONS
 ## CU19): IMPACT joins the beat before it like any feedback, so it plays at that beat's impact (a missile's arrival).
@@ -54,8 +59,21 @@ static func compile(batch: VisualBatch, hero_id: int, visual_timings: VisualTimi
 	var units := _units(batch, hero_id)
 	_mark_wave(units, batch, hero_id)
 	beats = _order(units, batch, hero_id)
+	for beat: ReplayBeat in beats:
+		beat.unseen = is_unseen(beat)
 	_time(beats, timings, chained)
 	return beats
+
+
+## BE (GDD §18.3): whether [param beat] is unseen: it has events, none of them seen and none an ANNOUNCE.
+static func is_unseen(beat: ReplayBeat) -> bool:
+	var events := beat.events()
+	if events.is_empty():
+		return false
+	for ev: VisualEvent in events:
+		if ev.seen or ev.kind == Enums.VisualKind.ANNOUNCE:
+			return false
+	return true
 
 
 ## Proposed: Whether [param ev] is feedback (FEEDBACK_KINDS).
@@ -100,7 +118,6 @@ static func _units(batch: VisualBatch, hero_id: int) -> Array[_Unit]:
 	var events := batch.events
 	var count := events.size()
 	var tick := tick_turn(batch, hero_id)
-	var change_at := batch.floor_change_at if batch.floor_changed else -1
 	var lead: Array[VisualEvent] = []
 	var last: _Unit = null
 	var current_turn := -2
@@ -112,7 +129,7 @@ static func _units(batch: VisualBatch, hero_id: int) -> Array[_Unit]:
 			lead = []
 			last = null
 			current_turn = turn
-		if turn >= 0 and turn == tick and i != change_at:
+		if turn >= 0 and turn == tick:
 			var tick_unit := _new_unit(ReplayBeat.Kind.TICK, turn, batch.turn_actors[turn])
 			var stop := batch.turn_end(turn)
 			while i < stop:
@@ -122,16 +139,6 @@ static func _units(batch: VisualBatch, hero_id: int) -> Array[_Unit]:
 			last = tick_unit
 			continue
 		var ev := events[i]
-		if i == change_at:
-			var change := _new_unit(ReplayBeat.Kind.FLOOR_CHANGE, turn, turn_actor(batch, turn))
-			change.beat.feedback = lead
-			lead = []
-			while i < count and events[i].kind == Enums.VisualKind.SPAWN and batch.turn_of(i) == turn:
-				change.beat.impacts.append_array(_flatten(events[i]))
-				i += 1
-			units.append(change)
-			last = change
-			continue
 		i += 1
 		if is_feedback(ev):
 			if last == null:
@@ -145,7 +152,7 @@ static func _units(batch: VisualBatch, hero_id: int) -> Array[_Unit]:
 		var unit := _unit_for(ev, turn, turn_actor(batch, turn))
 		unit.beat.feedback = lead
 		lead = []
-		while i < count and i != change_at and batch.turn_of(i) == turn and _groups_with(unit, events[i]):
+		while i < count and batch.turn_of(i) == turn and _groups_with(unit, events[i]):
 			unit.beat.motions.append(events[i])
 			unit.beat.impacts.append_array(_flatten_impacts(events[i]))
 			i += 1
@@ -154,8 +161,6 @@ static func _units(batch: VisualBatch, hero_id: int) -> Array[_Unit]:
 		units.append(unit)
 		last = unit
 	_flush_lead(units, lead, turn_actor(batch, current_turn), current_turn)
-	if batch.floor_changed and change_at >= count:
-		units.append(_new_unit(ReplayBeat.Kind.FLOOR_CHANGE, current_turn, turn_actor(batch, current_turn)))
 	return units
 
 
@@ -273,7 +278,8 @@ static func _mark_wave(units: Array[_Unit], batch: VisualBatch, hero_id: int) ->
 			var move := beat.motions[0]
 			if move.entity_id == actor and not moved.has(actor):
 				moved[actor] = true
-				unit.wave = earlier == 0 and not touched.has(actor) and not vacated.has(move.to)
+				# BE: an unseen walker plays apart, in an unseen beat of 0 s, never in the wave.
+				unit.wave = earlier == 0 and not touched.has(actor) and not vacated.has(move.to) and move.seen
 		if not unit.wave:
 			for ev: VisualEvent in beat.events():
 				if ev.kind == Enums.VisualKind.MOVE or ev.kind == Enums.VisualKind.TELEPORT:
@@ -359,13 +365,20 @@ static func _time(beats: Array[ReplayBeat], timings: VisualTimings, chained: boo
 				beat.impact_at = timings.blink_out
 				beat.tail = timings.blink_in
 				base = timings.blink_in
-			ReplayBeat.Kind.FLOOR_CHANGE:
-				# Milestone 20 (UI_DESIGN 32.4): the hero sinks into the stairs, then the fade to void.
-				beat.impact_at = timings.stairs_sink + timings.floor_fade_out
-				beat.tail = timings.floor_fade_in
 			_:
 				beat.blocking = false
 		beat.impact_times = _impact_times(beat, timings, base)
+		if beat.unseen:
+			# GDD §18.3: an unseen beat takes 0 s: nothing blocks, every impact plays at its start, it waits for nothing.
+			beat.blocking = false
+			beat.impact_at = 0.0
+			beat.tail = 0.0
+			beat.duration = 0.0
+			beat.delay = 0.0
+			beat.impact_times = PackedFloat64Array()
+			beat.impact_times.resize(beat.impacts.size())
+			beat.start = clock
+			continue
 		if beat.blocking:
 			for k in beat.impacts.size():
 				var ev := beat.impacts[k]
@@ -382,9 +395,9 @@ static func _time(beats: Array[ReplayBeat], timings: VisualTimings, chained: boo
 
 
 ## Proposed addition: The distance in world pixels between the centres of [param from_cell] and [param to_cell]
-## (DungeonView.CELL_SIZE per cell), the length of a projectile's flight.
+## (WorldView.CELL_SIZE per cell), the length of a projectile's flight.
 static func distance_px(from_cell: Vector2i, to_cell: Vector2i) -> float:
-	return Vector2(to_cell - from_cell).length() * DungeonView.CELL_SIZE
+	return Vector2(to_cell - from_cell).length() * WorldView.CELL_SIZE
 
 
 # Whether the LUNGE at [param index] is followed by another attacker's LUNGE (8.1 rule 4).
@@ -399,7 +412,7 @@ static func _chains_into(beats: Array[ReplayBeat], index: int) -> bool:
 
 # The unscaled times of [param beat]'s impacts after its anchor (UI_DESIGN 8.2): a death 0.10 s after the last hit on
 # it, the XP popup 0.15 s after the death, a condition popup 0.10 s after its number, pickups 0.12 s apart, the hero's
-# tick numbers 0.10 s apart; the trailing events of a floor change after its fade-in. A death or an XP popup delays
+# tick numbers 0.10 s apart. A death or an XP popup delays
 # only its consequences, which the core records right after it (the victim's own later events, the kill and level
 # lines, the level-up, the drop's SPAWN): the next target's hit ends them and plays at the anchor, so a kill never
 # pushes the other hits of an area back (Fireball: every target's number at the missile's arrival, 8.2 "Impact").
@@ -407,7 +420,6 @@ static func _chains_into(beats: Array[ReplayBeat], index: int) -> bool:
 static func _impact_times(beat: ReplayBeat, timings: VisualTimings, base: float) -> PackedFloat64Array:
 	var times := PackedFloat64Array()
 	var tick := beat.kind == ReplayBeat.Kind.TICK
-	var floor_change := beat.kind == ReplayBeat.Kind.FLOOR_CHANGE
 	var now := base
 	var last_hit: Dictionary[int, float] = {}
 	var last_number: Dictionary[int, float] = {}
@@ -422,11 +434,7 @@ static func _impact_times(beat: ReplayBeat, timings: VisualTimings, base: float)
 	for ev: VisualEvent in beat.feedback:
 		if ev.kind == Enums.VisualKind.NUMBER or ev.kind == Enums.VisualKind.SHAKE or ev.kind == Enums.VisualKind.FLASH:
 			last_hit[ev.entity_id] = -beat.impact_at
-	var spawns_done := false
 	for ev: VisualEvent in beat.impacts:
-		if floor_change and not spawns_done and ev.kind != Enums.VisualKind.SPAWN:
-			spawns_done = true
-			now = maxf(now, beat.tail)
 		var id := ev.entity_id
 		var at := now
 		if held.has(id):

@@ -22,7 +22,7 @@ var queries: RunQueries = null
 var scene: WorldScene = null
 
 ## Proposed: The world view (M11).
-var world: DungeonView = null
+var world: WorldView = null
 
 ## Proposed: The replay (M12).
 var replay: ReplayPlayer = null
@@ -134,7 +134,7 @@ func round_index() -> int:
 ## Addition: the hero's cell, or (-1, -1) without a hero.
 func hero_cell() -> Vector2i:
 	var hero := player()
-	return hero.cell if hero != null else DungeonView.NO_CELL
+	return hero.cell if hero != null else WorldView.NO_CELL
 
 
 ## Addition: the canvas size (the world's viewport), 960×540 outside the tree.

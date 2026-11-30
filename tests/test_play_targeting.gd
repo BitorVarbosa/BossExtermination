@@ -194,7 +194,7 @@ func test_targeting_agrees_with_the_core_on_generated_floors() -> void:
 		for e: Entity in _stage.run.registry.live():
 			if e.is_combatant() and e != hero and spots.size() < 4:
 				var near := _free_cell_near(e.cell, 3)
-				if near != DungeonView.NO_CELL:
+				if near != WorldView.NO_CELL:
 					spots.append(near)
 		for spot: Vector2i in spots:
 			_stage.teleport(spot)
@@ -221,7 +221,7 @@ func _free_cell_near(cell: Vector2i, distance: int) -> Vector2i:
 		var c := cell + d * distance
 		if dfloor.in_bounds(c) and dfloor.is_free(c):
 			return c
-	return DungeonView.NO_CELL
+	return WorldView.NO_CELL
 
 
 func test_no_initial_aim_without_a_valid_target() -> void:

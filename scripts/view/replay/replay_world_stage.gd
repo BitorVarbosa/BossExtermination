@@ -1,19 +1,27 @@
 class_name ReplayWorldStage
 extends ReplayStage
-## The replay's stage on the real world (FILE_MANIFEST contract 5): every call goes to the DungeonView and its views,
-## effects, fog and camera, by entity id and cell. It holds no state of its own and tolerates what is missing (a view
-## already freed, a layer the world does not have), so the replay never fails because the picture lost a node.
+## The replay's stage on the real world (FILE_MANIFEST contract 5): every call goes to the WorldView and its views,
+## effects, fog and camera, by entity id and cell. BE: the views and the world effects take world pixels (Grid.CELL),
+## the floating texts and missiles overlay pixels (world × 0.5, WorldView.cell_to_overlay) and the particles DD's
+## units (WorldView.burst_point); a view far from the camera may not exist (lazy views: [method has_views]). It holds
+## no state of its own and tolerates what is missing (a view already freed, a layer the world does not have), so the
+## replay never fails because the picture lost a node.
 
 ## Proposed: The world it draws on.
-var world: DungeonView
+var world: WorldView
 
 
-## Proposed: A stage drawing on [param dungeon_view].
-func _init(dungeon_view: DungeonView = null) -> void:
-	world = dungeon_view
+## Proposed: A stage drawing on [param world_view].
+func _init(world_view: WorldView = null) -> void:
+	world = world_view
 
 
-## DungeonView.set_timings (the views, effects and camera), else FxLayer.set_timings.
+## BE: the world draws views lazily, so a missing view is a far one.
+func has_views() -> bool:
+	return _has_world()
+
+
+## WorldView.set_timings (the views, effects and camera), else FxLayer.set_timings.
 func set_timings(visual_timings: VisualTimings) -> void:
 	if _has_world() and _takes(world, &"set_timings", 1):
 		world.call(&"set_timings", visual_timings)
@@ -23,7 +31,7 @@ func set_timings(visual_timings: VisualTimings) -> void:
 		fx.set_timings(visual_timings)
 
 
-## DungeonView.spawn_view.
+## WorldView.spawn_view.
 func spawn(entity: Entity, cell: Vector2i) -> void:
 	if _has_world() and entity != null:
 		world.spawn_view(entity, cell)
@@ -43,7 +51,7 @@ func fade_out(id: int, duration: float) -> void:
 		view.fade_out(duration)
 
 
-## DungeonView.free_view.
+## WorldView.free_view.
 func free_view(id: int) -> void:
 	if _has_world():
 		world.free_view(id)
@@ -96,15 +104,15 @@ func teleport(id: int, cell: Vector2i) -> void:
 		view.teleport_to(world.cell_to_world(cell))
 
 
-## Addition (DECISIONS CU32): DungeonView.add_blood on the cell of [param id]'s view. Addition (milestone 21 step 4):
-## with its body, killing blow, spread and gush.
-func blood(id: int, body: StringName = &"", direction: Vector2 = Vector2.ZERO, seconds: float = 0.0,
-		gush: bool = false) -> void:
+## BE (GDD §16.4): a death's remains: WorldView.add_remains on the cell of [param id]'s view by its [param body]
+## (DD's blood waits; the other parameters are kept for it).
+func blood(id: int, body: StringName = &"", _direction: Vector2 = Vector2.ZERO, _seconds: float = 0.0,
+		_gush: bool = false) -> void:
 	if _has_world():
-		world.add_blood(id, body, direction, seconds, gush)
+		world.add_remains(id, body)
 
 
-## Addition (milestone 21 step 4): DungeonView.bleed.
+## Addition (milestone 21 step 4): WorldView.bleed.
 func bleed(id: int, body: StringName, direction: Vector2, share: float, crit: bool, tick: bool,
 		droplets: bool) -> void:
 	if _has_world():
@@ -194,14 +202,14 @@ func set_fogged(id: int, fogged: bool, duration: float = -1.0) -> void:
 func text(style: StringName, label: String, cell: Vector2i, color: Color, subject_id: int) -> void:
 	var fx := _fx()
 	if fx != null:
-		fx.spawn_text(style, label, world.cell_to_world(cell), color, subject_id)
+		fx.spawn_text(style, label, world.cell_to_overlay(cell), color, subject_id)
 
 
 ## FxLayer.fire_projectile between the cell centres (its arrival signal is not awaited).
 func projectile(from_cell: Vector2i, to_cell: Vector2i, sprite: Texture2D, duration: float) -> void:
 	var fx := _fx()
 	if fx != null:
-		fx.fire_projectile(world.cell_to_world(from_cell), world.cell_to_world(to_cell), sprite, duration)
+		fx.fire_projectile(world.cell_to_overlay(from_cell), world.cell_to_overlay(to_cell), sprite, duration)
 
 
 ## FxLayer.blast.
@@ -227,25 +235,25 @@ func fog_fade(duration: float) -> void:
 		fog.fade_to_current(duration)
 
 
-## DungeonView.fade_to_void.
+## WorldView.fade_to_void.
 func fade_to_void(duration: float) -> void:
 	if _has_world():
 		world.fade_to_void(duration)
 
 
-## DungeonView.fade_from_void.
+## WorldView.fade_from_void.
 func fade_from_void(duration: float) -> void:
 	if _has_world():
 		world.fade_from_void(duration)
 
 
-## DungeonView.rebuild.
+## WorldView.rebuild.
 func rebuild(dfloor: WorldMap) -> void:
 	if _has_world() and dfloor != null:
 		world.rebuild(dfloor)
 
 
-## Addition (DECISIONS CH11): DungeonView.redraw_terrain (views and fog kept; DD's champion room carving asked it,
+## Addition (DECISIONS CH11): WorldView.redraw_terrain (views and fog kept; DD's champion room carving asked it,
 ## which BE phase A2 removed).
 func redraw_terrain(dfloor: WorldMap) -> void:
 	if _has_world() and dfloor != null:
@@ -274,7 +282,7 @@ func camera_kick(direction: Vector2) -> void:
 		camera.kick(direction)
 
 
-## DungeonView.reconcile.
+## WorldView.reconcile.
 func reconcile() -> void:
 	if _has_world():
 		world.reconcile()
@@ -310,10 +318,10 @@ func is_shown(id: int) -> bool:
 func canvas_x(cell: Vector2i) -> float:
 	if not _has_world() or not world.is_inside_tree():
 		return -1.0
-	return (world.get_global_transform_with_canvas() * DungeonView.cell_center(cell)).x
+	return (world.get_global_transform_with_canvas() * WorldView.cell_center(cell)).x
 
 
-## DungeonView.set_held.
+## WorldView.set_held.
 func set_held(on: bool) -> void:
 	if _has_world():
 		world.set_held(on)
@@ -340,13 +348,6 @@ func dissolve(id: int, duration: float, delay: float) -> void:
 		view.dissolve(duration, delay)
 
 
-## EntityView.sink_away.
-func sink(id: int, depth: float, duration: float) -> void:
-	var view := _view(id)
-	if view != null:
-		view.sink_away(depth, duration)
-
-
 ## EntityView.play_open.
 func open_motion(id: int, chest_duration: float, door_duration: float) -> void:
 	var view := _view(id)
@@ -371,23 +372,23 @@ func damage_band(toward: Vector2, duration: float) -> void:
 
 
 ## PixelBurst.emit at the cell's centre (milestone 21 step 4: the burst the Blood setting allows,
-## DungeonView.burst_for).
+## WorldView.burst_for).
 func burst(burst_id: StringName, cell: Vector2i, direction: Vector2, tint: Color, amount: float) -> void:
 	var bursts := _bursts()
 	if bursts != null:
-		bursts.emit(world.burst_for(burst_id), world.cell_to_world(cell), direction, tint, amount)
+		bursts.emit(world.burst_for(burst_id), WorldView.burst_point(cell), direction, tint, amount)
 
 
-## PixelBurst.fly from the cell's centre to DungeonView.fly_target (the HUD's point); false without either.
+## PixelBurst.fly from the cell's centre to WorldView.fly_target (the HUD's point); false without either.
 func fly(kind: StringName, burst_id: StringName, from_cell: Vector2i, count: int, texture: Texture2D,
 		on_landed: Callable) -> bool:
 	var bursts := _bursts()
 	if bursts == null:
 		return false
 	var target := world.fly_target(kind)
-	if target == DungeonView.NO_TARGET:
+	if target == WorldView.NO_TARGET:
 		return false
-	return bursts.fly(burst_id, world.cell_to_world(from_cell), target, on_landed, count, texture)
+	return bursts.fly(burst_id, WorldView.burst_point(from_cell), target, on_landed, count, texture)
 
 
 ## EntityView.dither_fade.
@@ -397,13 +398,13 @@ func dither(id: int, out: bool, duration: float) -> void:
 		view.dither_fade(out, duration)
 
 
-## DungeonView.flash_light.
+## WorldView.flash_light.
 func light_flash(cell: Vector2i, element: StringName, radius_cells: float, duration: float) -> void:
 	if _has_world():
 		world.flash_light(cell, element, radius_cells, duration)
 
 
-## DungeonView.flare_loot (milestone 21 step 3).
+## WorldView.flare_loot (milestone 21 step 3).
 func loot_flare(id: int, _rarity: int) -> void:
 	if _has_world():
 		world.flare_loot(id)

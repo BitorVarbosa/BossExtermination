@@ -66,7 +66,7 @@ func after_each() -> void:
 
 
 # The real world on [param rows], the hero on [param hero_cell], the fog showing the hero's view.
-func _world_on(rows: Array[String], hero_cell: Vector2i) -> DungeonView:
+func _world_on(rows: Array[String], hero_cell: Vector2i) -> WorldView:
 	var fixture := RunFixture.make()
 	fixture.arena(rows, hero_cell)
 	fixture.run.update_fov()
@@ -77,7 +77,7 @@ func _world_on(rows: Array[String], hero_cell: Vector2i) -> DungeonView:
 
 
 # An open 14 × 9 room, the hero on (2, 4).
-func _open_world() -> DungeonView:
+func _open_world() -> WorldView:
 	var rows: Array[String] = []
 	for y in 9:
 		var row := ""
@@ -88,7 +88,7 @@ func _open_world() -> DungeonView:
 
 
 # Two rooms split by a wall, the hero in the west one on (2, 2): the east room is unexplored.
-func _split_world() -> DungeonView:
+func _split_world() -> WorldView:
 	var rows: Array[String] = ["###########", "#...#.....#", "#...#.....#", "#...#.....#", "###########"]
 	return _world_on(rows, Vector2i(2, 2))
 
@@ -113,12 +113,9 @@ func _hero_to(cell: Vector2i) -> void:
 	_world.world.update_aura(0.0)
 
 
-static func _loot_lights(world: DungeonView) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for entry: Dictionary in world.light().lights():
-		if entry["kind"] == WorldLight.KIND_LOOT:
-			out.append(entry)
-	return out
+# BE phase C2: the loot aura's own light list (DD's WorldLight waits, GDD §17.7, so the world feeds it nowhere).
+static func _loot_lights(world: WorldView) -> Array[Dictionary]:
+	return world.loot_aura().light_sources(world.light_centre())
 
 
 func test_the_aura_grows_with_the_rarity() -> void:
@@ -187,7 +184,6 @@ func test_lights_and_motes_from_rare_up() -> void:
 	var epic := _pile(EPIC, Vector2i(8, 2))
 	var legendary := _pile(LEGENDARY, Vector2i(10, 2))
 	world.update_aura(0.0)
-	world.update_light(0.0)
 	var lights := _loot_lights(world)
 	assert_eq(lights.size(), 3, "a light from Rare up, none for the Uncommon")
 	var radii := {}
@@ -238,7 +234,6 @@ func test_at_most_four_loot_lights_the_nearest() -> void:
 	for c: Vector2i in cells:
 		_pile(RARE, c)
 	world.update_aura(0.0)
-	world.update_light(0.0)
 	var lights := _loot_lights(world)
 	assert_eq(lights.size(), WorldLight.MAX_LOOT_LIGHTS, "at most 4 loot lights (DECISIONS MJ4)")
 	for entry: Dictionary in lights:
@@ -277,7 +272,6 @@ func test_remembered_piles_stay_still_and_unknown_ones_show_nothing() -> void:
 	var aura := world.loot_aura()
 	assert_eq(aura.aura_state(pile.id), LootAura.STATE_HIDDEN, "an unexplored pile shows nothing")
 	assert_false(aura.shown_ids().has(pile.id))
-	world.update_light(0.0)
 	assert_true(_loot_lights(world).is_empty(), "nor lights")
 	# The hero walks into the east room: in view.
 	_hero_to(Vector2i(6, 2))
@@ -293,30 +287,7 @@ func test_remembered_piles_stay_still_and_unknown_ones_show_nothing() -> void:
 		assert_eq(aura.breath_step(pile.id), LootAura.BREATH_MIDDLE, "still: the breath at its middle step")
 		assert_eq(aura.beam_drift(pile.id), LootAura.DRIFT_MIDDLE, "the beam's drift too")
 	assert_eq(world.loot_bursts().world_count(), 0, "no motes in a remembered cell")
-	world.update_light(0.0)
 	assert_true(_loot_lights(world).is_empty(), "no light in a remembered cell")
-
-
-func test_the_light_setting_soft_and_off() -> void:
-	var world := _open_world()
-	var pile := _pile(LEGENDARY, Vector2i(8, 4))
-	world.update_aura(0.0)
-	world.update_light(0.0)
-	var foot := LootAura.foot_of(pile.cell)
-	var lights := _loot_lights(world)
-	assert_eq(lights.size(), 1)
-	var full := world.light().light_at(foot).r - world.light().ambient()
-	Settings.set_value(Settings.LIGHT, Settings.LIGHT_SOFT)
-	world.update_aura(0.0)
-	world.update_light(0.0)
-	var soft := world.light().light_at(foot).r - world.light().ambient()
-	assert_near(soft, full * WorldLight.POWER_SOFT, 0.02, "Soft: the loot light at 60 % (UI_DESIGN 33.9)")
-	Settings.set_value(Settings.LIGHT, Settings.LIGHT_OFF)
-	world.update_aura(0.0)
-	world.update_light(0.0)
-	assert_false(world.light().is_lighting(), "Off: no light pass, so no loot light")
-	assert_true(world.loot_aura().shown_ids().has(pile.id), "the glow is a drawing: it stays")
-	assert_eq(world.loot_aura().beam_height(pile.id), LootAura.BEAM_HEIGHT, "and the beam")
 
 
 func test_reduce_flashing_holds_the_breath_and_the_drift() -> void:
@@ -328,7 +299,6 @@ func test_reduce_flashing_holds_the_breath_and_the_drift() -> void:
 		world.update_aura(FRAME)
 		assert_eq(aura.breath_step(pile.id), LootAura.BREATH_MIDDLE, "the breath held at its middle step")
 		assert_eq(aura.drift(), LootAura.DRIFT_MIDDLE, "the beam's drift held")
-	world.update_light(0.0)
 	var lights := _loot_lights(world)
 	assert_eq(lights.size(), 1)
 	if lights.size() == 1:
@@ -605,8 +575,8 @@ func test_a_champion_throws_a_lesser_ki_aura() -> void:
 	var emitters := world.champion_emitters()
 	assert_eq(emitters.size(), 1, "a champion in view throws one")
 	assert_eq(emitters[0]["color"], WorldLight.CHAMPION_COLOR)
-	assert_eq(float(emitters[0]["rate"]), DungeonView.CHAMPION_KI_RATE)
-	assert_true(DungeonView.CHAMPION_KI_RATE < 1.0, "less than a boss's")
+	assert_eq(float(emitters[0]["rate"]), WorldView.CHAMPION_KI_RATE)
+	assert_true(WorldView.CHAMPION_KI_RATE < 1.0, "less than a boss's")
 	world.aura_bursts().clear()
 	for _i in 40:
 		world.update_boss_aura(0.05)

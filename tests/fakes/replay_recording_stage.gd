@@ -1,6 +1,6 @@
 class_name ReplayRecordingStage
 extends ReplayStage
-## The replay tests' stage (M12): it stands where ReplayWorldStage puts the real DungeonView and records what the
+## The replay tests' stage (M12): it stands where ReplayWorldStage puts the real WorldView and records what the
 ## replay asks of the world, keeping a small model of the views (cell, fogged, corpse, open, HP, auras) so a test can
 ## check what the events alone put on the screen. [method reconcile] is only counted, never applied: a view that sits
 ## on its entity's cell after a batch got there through its events, not through the safety net. It also stamps every
@@ -240,10 +240,6 @@ func kill_flash(id: int, duration: float) -> void:
 
 func dissolve(id: int, duration: float, delay: float) -> void:
 	_record(&"dissolve", id, {"duration": duration, "delay": delay})
-
-
-func sink(id: int, depth: float, duration: float) -> void:
-	_record(&"sink", id, {"depth": depth, "duration": duration})
 
 
 func open_motion(id: int, chest_duration: float, door_duration: float) -> void:

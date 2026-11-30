@@ -221,9 +221,9 @@ func _record(s: ShotSession, count: int, cell: Vector2i, whole: Array = []) -> A
 	var factor := maxi(1, s.factor)
 	# The crop stays where the cell was at the start, so the camera's shake (and a floor change) shows in it.
 	var centre := Vector2(s.canvas) / 2.0
-	var nodes := s.tree.root.find_children("*", "DungeonView", true, false)
+	var nodes := s.tree.root.find_children("*", "WorldView", true, false)
 	if not nodes.is_empty():
-		centre = (nodes[0] as DungeonView).cell_canvas_rect(cell).get_center()
+		centre = (nodes[0] as WorldView).cell_canvas_rect(cell).get_center()
 	for i in count:
 		await RenderingServer.frame_post_draw
 		var image := s.tree.root.get_texture().get_image()

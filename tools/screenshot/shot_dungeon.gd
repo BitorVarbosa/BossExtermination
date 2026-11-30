@@ -118,7 +118,7 @@ func find_pattern(offsets: Array[Vector2i], min_d: int, max_d: int) -> Vector2i:
 				break
 		if fits:
 			return c
-	return DungeonView.NO_CELL
+	return WorldView.NO_CELL
 
 
 ## Spawns the DB template [param template_id] on [param cell] through EntityFactory (HP [param hp] when above 0),

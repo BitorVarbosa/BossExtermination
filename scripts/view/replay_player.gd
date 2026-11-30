@@ -1,7 +1,7 @@
 class_name ReplayPlayer
 extends Node
 ## Plays the recorded visuals of each resolved round (ARCHITECTURE §9, §16; DECISIONS P1, P2, T6; UI_DESIGN 6.8, 8.1,
-## 8.2): it compiles a VisualBatch into beats (BeatCompiler), drives the DungeonView's entity views, fog, effects and
+## 8.2): it compiles a VisualBatch into beats (BeatCompiler), drives the WorldView's entity views, fog, effects and
 ## camera through them, and emits every event as it plays, so the HUD's log, bars and toasts change when the picture
 ## does. The simulation is already ahead and never waits for it; after a batch's last beat every view is reconciled to
 ## the simulation. A plain Node of dungeon.tscn (%Replay).
@@ -61,6 +61,14 @@ extends Node
 ## or in a skip without droplets (the heavy hit's decals at once). A death's blood (a corpse's, or a soft body's ichor)
 ## carries its body, its killing blow (the victim's last blow this floor) and its pool's spread (VisualTimings.pool_spread;
 ## 0 at once), with a gush where the player sees it.
+##
+## BE phase C2 (GDD §18.3, §18.4, §18.8): an unseen beat (BeatCompiler: every event unseen, no ANNOUNCE) takes 0 s and
+## plays no cue, burst, text, hold or log line: its outcome reaches the views at once ([method _apply_unseen]) and its
+## LOG lines are never emitted. The world makes and frees views lazily near the camera; [method bind] adopts and
+## forgets them through WorldView.view_adopted and view_released, and an entity without a view is unseen unless its
+## cell is in view. A hunt boss (Entity.boss_def) dies with the finale's hold, and its hits on the hero hold 4 frames
+## and shake as a crit (GDD §16.4). DD's floor change (the stairs' sink, the curtain, the rebuild and the new floor's
+## reveal) is gone; [signal floor_entered] stays declared for its listeners and is never emitted.
 
 ## Emitted when the replay starts or stops having blocking beats to play (PlayerInput's gate and command buffer follow
 ## it).
@@ -77,7 +85,9 @@ signal batch_finished
 ## Proposed: A batch starts playing (world tooltips hide; the hint chip hides).
 signal batch_started(batch: VisualBatch)
 
-## Proposed: A floor change finished its fade-in: input returns and the HUD shows the floor banner (UI_DESIGN 8.2).
+## DD's floor change finished its fade-in. BE has no floors: never emitted (kept for WorldScene's and the HUD's DD
+## connections until C3 rewrites the banners).
+@warning_ignore("unused_signal")
 signal floor_entered(floor_index: int)
 
 ## Proposed addition: The last queued batch finished and the views were reconciled: the screen shows the simulation's
@@ -124,8 +134,7 @@ var manual_clock: bool = false
 # What a cue does when its time comes. SOUND: a world cue of its own (an arrow landing without a hit). FLOOR_CURTAIN:
 # the fade to void after the hero sank into the stairs (milestone 20). BURST: a burst of its own (a vanishing death's,
 # as its dissolve starts: the cue's sound names the burst, its cell and colour where and how).
-enum _Act { PLAY, FREE_VIEW, BLINK_LAND, FLOOR_OUT, FLOOR_BUILD, FLOOR_REVEAL, FLOOR_ENTERED, REVEAL, HIDE, BLAST, SOUND,
-	FLOOR_CURTAIN, BURST }
+enum _Act { PLAY, FREE_VIEW, BLINK_LAND, REVEAL, HIDE, BLAST, SOUND, BURST }
 
 
 # One timed action of a batch.
@@ -144,8 +153,6 @@ class _Cue:
 	var pin_until: float = -INF
 	# Where a text is drawn instead of its event's cell (an alert over the cell its walker lands on); NO_CELL: the event's.
 	var cell: Vector2i = ReplayStage.NO_CELL
-	# FLOOR_REVEAL: when the fade-in ends.
-	var until: float = 0.0
 	# SOUND: the world cue it plays.
 	var sound: StringName = &""
 	# The hit-stop it starts when it fires (its beat's longest; 0 for none).
@@ -191,9 +198,6 @@ class _Playback:
 	# fade-in once that started (the pivot of a rescale: what runs keeps its pace).
 	var motion_from: float = INF
 	var motion_until: float = -INF
-	# The advance (ReplayPlayer._step_serial) that rebuilt the floor: its reveal waits for the next one.
-	var built_step: int = -1
-	var entered_cue: _Cue
 	# At the Instant speed (or a skip), the batch's loudest world cue so far, played once when it finishes (UI_DESIGN
 	# 32.3: a kill over a hit over a step), its rank and its canvas x.
 	var loudest: StringName = &""
@@ -201,8 +205,6 @@ class _Playback:
 	var loudest_x: float = -1.0
 	# Whether a kill of this batch already took the kill's hold (JU7: once per round).
 	var kill_held: bool = false
-	# Milestone 21 step 3: the piles a floor change spawned, seen as the new floor opens (their flare waits for it).
-	var loot_landing: Array[int] = []
 
 
 var _stage: ReplayStage = ReplayStage.new()
@@ -261,8 +263,14 @@ func _process(delta: float) -> void:
 ## Proposed: The world it drives and the run it reconciles to; null timings means VisualTimings.defaults(). Reads
 ## Settings.ANIMATION_SPEED (at the first bind) and follows Settings.changed. WorldScene calls it after
 ## RunSession.start(). A rebind forgets the queued batches and the views of the earlier binding.
-func bind(world: DungeonView, run: RunSession, visual_timings: VisualTimings = null) -> void:
+func bind(world: WorldView, run: RunSession, visual_timings: VisualTimings = null) -> void:
 	bind_stage(ReplayWorldStage.new(world) if world != null else ReplayStage.new(), run, visual_timings)
+	# BE (GDD §18.8): the views the world makes and frees lazily are adopted and forgotten like a SPAWN's.
+	if world != null:
+		if not world.view_adopted.is_connected(_on_view_adopted):
+			world.view_adopted.connect(_on_view_adopted)
+		if not world.view_released.is_connected(forget_view):
+			world.view_released.connect(forget_view)
 	# The speed belongs to the replay, not to the binding: it is read from the Settings at the first bind and then
 	# follows Settings.changed, so a rebind (a test redrawing its world) keeps a speed set with set_animation_speed.
 	if not Settings.changed.is_connected(_on_setting_changed):
@@ -271,7 +279,7 @@ func bind(world: DungeonView, run: RunSession, visual_timings: VisualTimings = n
 		set_hit_pause(_setting_hit_pause())
 
 
-## Proposed addition: Binds the replay to [param stage] instead of a DungeonView (tests use a recording stage, tools a
+## Proposed addition: Binds the replay to [param stage] instead of a WorldView (tests use a recording stage, tools a
 ## null one) and [param run]; forgets every batch and view of an earlier binding. It does not read the Settings.
 func bind_stage(stage: ReplayStage, run: RunSession, visual_timings: VisualTimings = null) -> void:
 	_end_hold()
@@ -448,6 +456,12 @@ func adopt_views(ids: PackedInt32Array) -> void:
 			_shown[id] = _stage.is_shown(id)
 
 
+func _on_view_adopted(id: int) -> void:
+	var ids := PackedInt32Array()
+	ids.append(id)
+	adopt_views(ids)
+
+
 ## Proposed addition: The ids of the entities that have a view, in creation order (tests and tools).
 func view_ids() -> PackedInt32Array:
 	var out := PackedInt32Array()
@@ -588,8 +602,6 @@ func _plan_visibility(p: _Playback) -> void:
 			if not p.first_beat.has(id):
 				p.first_beat[id] = i
 			p.last_beat[id] = i
-	if p.batch.floor_changed:
-		return
 	# A view made outside the replay (a test or a tool redrawing its world by hand) is adopted with what it shows, so
 	# its fades, alerts and fog rule work like those of the views the SPAWN events made.
 	for id: int in p.first_beat:
@@ -646,7 +658,7 @@ func _run_cues(p: _Playback) -> void:
 func _start_beat(p: _Playback, index: int) -> void:
 	var beat := p.beats[index]
 	var t0 := p.next_beat_at + _sc(beat.delay)
-	if index == 0 and not p.batch.floor_changed:
+	if index == 0:
 		_stage.fog_fade(_dur(_timings.fog_fade))
 		# Milestone 21 step 3: a pile shown before (remembered or in view) whose cell the round brings into view, or
 		# that now holds a better find, flares as the fog fades.
@@ -660,21 +672,16 @@ func _start_beat(p: _Playback, index: int) -> void:
 	for id: int in p.entering:
 		if p.first_beat.get(id, 0) == index:
 			_cue(p, t0, _Act.REVEAL, null, beat, id)
-	if beat.kind == ReplayBeat.Kind.FLOOR_CHANGE:
-		_cue(p, t0, _Act.FLOOR_OUT, null, beat)
-		# UI_DESIGN 32.4: the hero sinks into the stairs first, then the curtain falls.
-		_cue(p, t0 + _sc(_timings.stairs_sink), _Act.FLOOR_CURTAIN, null, beat)
 	# The cues that may hold the clock (DECISIONS JU7): the beat's feedback and impacts.
 	var impact_cues: Array[_Cue] = []
 	for ev: VisualEvent in beat.feedback:
 		impact_cues.append(_cue(p, t0, _Act.PLAY, ev, beat))
 	for ev: VisualEvent in beat.motions:
 		_cue(p, t0, _Act.PLAY, ev, beat)
-	match beat.kind:
+	# GDD §18.3: an unseen beat has no landing, blast or landing sound (its teleport lands at once, _apply_unseen).
+	match -1 if beat.unseen else int(beat.kind):
 		ReplayBeat.Kind.TELEPORT:
 			_cue(p, anchor, _Act.BLINK_LAND, beat.motions[0], beat)
-		ReplayBeat.Kind.FLOOR_CHANGE:
-			_cue(p, anchor, _Act.FLOOR_BUILD, null, beat)
 		ReplayBeat.Kind.CAST:
 			_plan_blast(p, index, anchor)
 		ReplayBeat.Kind.PROJECTILE:
@@ -695,7 +702,8 @@ func _start_beat(p: _Playback, index: int) -> void:
 		var at := anchor + _sc(beat.impact_times[k])
 		if ev.kind == Enums.VisualKind.OPEN:
 			opened[ev.entity_id] = at
-		elif ev.kind == Enums.VisualKind.DESPAWN and opened.has(ev.entity_id) and not _instant():
+		elif ev.kind == Enums.VisualKind.DESPAWN and opened.has(ev.entity_id) and not _instant() \
+				and not beat.unseen:
 			at = maxf(at, opened[ev.entity_id] + _sc(_timings.chest_pop))
 		var cell := ReplayStage.NO_CELL
 		if BeatCompiler.is_alert(ev):
@@ -715,10 +723,6 @@ func _start_beat(p: _Playback, index: int) -> void:
 	var end := t0
 	if beat.blocking:
 		end = t0 + maxf(_sc(beat.duration), _sc(beat.impact_at) + _sc(beat.tail))
-	if beat.kind == ReplayBeat.Kind.FLOOR_CHANGE:
-		var reveal := _cue(p, anchor, _Act.FLOOR_REVEAL, null, beat)
-		reveal.until = anchor + _sc(_timings.floor_fade_in)
-		p.entered_cue = _cue(p, end, _Act.FLOOR_ENTERED, null, beat)
 	for id: int in p.leaving:
 		var last: int = p.last_beat.get(id, -1)
 		if last == index:
@@ -826,6 +830,11 @@ func _fire(p: _Playback, cue: _Cue) -> void:
 		p.last_at = maxf(p.last_at, cue.at)
 	match cue.act:
 		_Act.PLAY:
+			if cue.beat != null and cue.beat.unseen:
+				# GDD §18.3: an unseen beat plays no cue and draws nothing; its outcome reaches the views at once.
+				_apply_unseen(p, cue)
+				_release(p, cue.ev)
+				return
 			# The sound first: it reads the views as they were before the event (a death frees its view).
 			_hear_event(p, cue)
 			_play_event(p, cue, _lead(p, cue.at))
@@ -848,27 +857,6 @@ func _fire(p: _Playback, cue: _Cue) -> void:
 		_Act.SOUND:
 			if _run == null or _run.current_floor == null or _run.current_floor.is_visible(cue.cell):
 				_hear(p, cue.sound, cue.cell)
-		_Act.FLOOR_OUT:
-			_hear(p, ReplayCues.STAIRS_DOWN, ReplayStage.NO_CELL)
-			# UI_DESIGN 32.4: the hero sinks into the stairs while it dissolves.
-			var hero := _hero_id()
-			if not _instant() and hero != 0 and _views.has(hero):
-				_stage.sink(hero, _timings.stairs_sink_depth, _dur(_timings.stairs_sink) + _lead(p, cue.at))
-		_Act.FLOOR_CURTAIN:
-			if not _instant():
-				_stage.fade_to_void(_dur(_timings.floor_fade_out) + _lead(p, cue.at))
-		_Act.FLOOR_BUILD:
-			if not _instant():
-				# The curtain is fully opaque before the old floor goes (8.2: fade to void, then build): the fade-out
-				# only takes its last step after this cue in the frame, so the void is made whole now
-				# (DungeonView.fade_to_void(0) is opaque within the call).
-				_stage.fade_to_void(0.0)
-			_build_floor()
-			p.built_step = _step_serial
-		_Act.FLOOR_REVEAL:
-			_reveal_floor(p, cue)
-		_Act.FLOOR_ENTERED:
-			floor_entered.emit(p.batch.floor_index)
 		_Act.REVEAL:
 			_stage.set_fogged(cue.id, false, _dur(_timings.view_fade))
 			_shown[cue.id] = true
@@ -885,35 +873,6 @@ func _fire(p: _Playback, cue: _Cue) -> void:
 					_stage.camera_trauma(_timings.trauma_blast, Vector2.ZERO)
 		_Act.BURST:
 			_burst(cue.sound, cue.cell, Vector2.ZERO, cue.color)
-
-
-# The new floor fades in from full void. The build made the void whole at once, but a fade-in started in the advance
-# that rebuilt the floor would take its first step in that same frame's tweens (the swapping frame drawn at about 0.97,
-# the new floor showing through), so a reveal due then waits for the next advance: the frame that swaps the floors is
-# drawn black, and the fade-in still ends on time.
-func _reveal_floor(p: _Playback, cue: _Cue) -> void:
-	if not _instant() and p.clock != INF and p.built_step == _step_serial:
-		var later := _cue(p, p.clock + _DEFER, _Act.FLOOR_REVEAL, null, cue.beat)
-		later.until = cue.until
-		later.pin_from = cue.pin_from
-		later.pin_until = maxf(cue.pin_until, later.at)
-		return
-	_stage.camera_snap()
-	var duration := 0.0 if _instant() else maxf(cue.until - cue.at, 0.0) + _lead(p, cue.at)
-	_stage.fade_from_void(duration)
-	# UI_DESIGN 32.5: the hero lands on the new floor in a puff of dust.
-	var hero := _hero_id()
-	if hero != 0 and _views.has(hero):
-		_burst(ReplayBursts.DUST, _cell_of(hero, Vector2i.ZERO), Vector2.ZERO, _dust_tint())
-	# Milestone 21 step 3: the good piles the new floor opens on flare as it opens.
-	var landing := p.loot_landing.duplicate()
-	p.loot_landing.clear()
-	for id: int in landing:
-		_loot_seen(p, id)
-	if not _instant():
-		p.motion_until = maxf(p.motion_until, cue.until)
-		if p.entered_cue != null:
-			p.entered_cue.pin_until = maxf(p.entered_cue.pin_until, cue.until)
 
 
 # The picture of one event (FILE_MANIFEST contract 5) at its cue's time; [param lead] as in _lead.
@@ -960,12 +919,13 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 			_remove(p, id, cue.at, _timings.despawn_fade)
 		Enums.VisualKind.DEATH:
 			# DECISIONS JU9: the kill confirms with a white flash (Reduce flashing: the danger outline).
+			var boss_death := _is_boss(id, ev)
 			if not _instant() and not _unseen(id):
 				_stage.kill_flash(id, _dur(_timings.kill_flash))
 				# Milestone 22 step 3 (DECISIONS LV15): a boss falls as hard as the hero does, in a burst of embers.
-				if id == _hero_id() or ev.boss:
+				if id == _hero_id() or boss_death:
 					_stage.camera_trauma(_timings.trauma_death, Vector2.ZERO)
-				if ev.boss:
+				if boss_death:
 					_burst(ReplayBursts.EMBERS, _cell_of(id, ev.to), Vector2.ZERO, Color.WHITE, 2.0)
 					_light(_cell_of(id, ev.to), &"fire", _timings.cast_light_reach * 2.0)
 				_death_burst(p, cue)
@@ -976,18 +936,16 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 			var gush := not _instant() and not _unseen(id)
 			if ev.int_value == 1:
 				_stage.corpse(id, _dur(_timings.corpse_tint))
-				# DECISIONS CU32: a death that leaves a corpse leaves blood.
-				_stage.blood(id, ev.body, blow, _dur(_timings.pool_spread), gush)
 			else:
-				# UI_DESIGN 33.5: a jelly, an ooze or a fungus vanishes and leaves its green ichor.
-				if ev.body == VisualFacts.BODY_SOFT:
-					_stage.blood(id, ev.body, blow, _dur(_timings.pool_spread), false)
+				# BE (GDD §16.4, §11.12): a creature leaves its remains decal where it died in view (no corpse entity).
+				if not _unseen(id):
+					_stage.blood(id, ev.body, blow, 0.0, gush)
 				_vanish(p, id, cue.at)
 		Enums.VisualKind.OPEN:
 			_stage.set_open(id)
 			# DECISIONS JU9: a chest's lid pops, a champion's door shakes.
 			if not _instant():
-				_stage.open_motion(id, _dur(_timings.chest_pop), _dur(_timings.door_shake_time))
+				_stage.open_motion(id, _dur(_timings.chest_pop), 0.0)
 				if not _unseen(id):
 					_open_burst(cue)
 		Enums.VisualKind.LOG:
@@ -1050,7 +1008,7 @@ func _impact(ev: VisualEvent) -> void:
 		var reach := 0.0
 		for c: Vector2i in shown:
 			reach = maxf(reach, Vector2(c - centre).length())
-		_light(centre, ev.element, reach + DungeonView.CAST_LIGHT_REACH)
+		_light(centre, ev.element, reach + WorldView.CAST_LIGHT_REACH)
 	var skill := _run.resolve_def(ev.tag) as SkillDef
 	if skill == null or skill.impact == null:
 		return
@@ -1068,14 +1026,17 @@ func _walk(ev: VisualEvent, beat: ReplayBeat, lead: float) -> void:
 	_stage.walk(ev.entity_id, ev.to, _dur(per_cell * cells) + lead, beat != null and beat.linear and not forced)
 
 
-# A SPAWN: the view appears (behind the curtain of a floor change at once, else with its fade-in and drop), hidden when
-# its cell is out of view; the hero's spawn snaps the camera.
-func _spawn(p: _Playback, ev: VisualEvent, beat: ReplayBeat) -> void:
+# A SPAWN: the view appears with its fade-in and drop, hidden when its cell is out of view; the hero's spawn snaps the
+# camera.
+func _spawn(p: _Playback, ev: VisualEvent, _beat: ReplayBeat) -> void:
 	var id := ev.entity_id
 	var e := _entity(id)
 	if e == null:
 		return
 	_stage.spawn(e, ev.to)
+	# BE: the world view makes no view far from the camera (lazy views, GDD §18.8): nothing to track then.
+	if _stage.view_cell(id) == ReplayStage.NO_CELL and _stage.has_views():
+		return
 	_views[id] = true
 	var shown := _shown_after(e)
 	p.seen[id] = shown or p.seen.get(id, false)
@@ -1083,20 +1044,16 @@ func _spawn(p: _Playback, ev: VisualEvent, beat: ReplayBeat) -> void:
 	_stage.set_fogged(id, not shown)
 	if e.stats != null and e.stats.hp != null and not _hp.has(id):
 		_hp[id] = Vector2(e.stats.hp.current, e.stats.hp.maximum())
-	if _instant() or (beat != null and beat.kind == ReplayBeat.Kind.FLOOR_CHANGE):
+	if _instant():
 		_stage.fade_in(id, 0.0, 0.0)
 	else:
 		_stage.fade_in(id, _dur(_timings.spawn_fade), _timings.spawn_drop)
 	if id == _hero_id():
 		_stage.follow_hero(id)
 		_stage.camera_snap()
-	# Milestone 21 step 3 (DECISIONS MJ4): a good pile spawning in view flares now; behind a floor change's curtain, as
-	# the new floor opens.
+	# Milestone 21 step 3 (DECISIONS MJ4): a good pile spawning in view flares now.
 	if shown and e.is_pile():
-		if beat != null and beat.kind == ReplayBeat.Kind.FLOOR_CHANGE:
-			p.loot_landing.append(id)
-		else:
-			_loot_seen(p, id)
+		_loot_seen(p, id)
 
 
 # A DESPAWN or a vanishing DEATH: the view fades over [param fade] and is freed afterwards (that free is tied to the
@@ -1128,22 +1085,62 @@ func _free_view(id: int) -> void:
 	_hp.erase(id)
 
 
-# Behind the floor change's curtain: the old floor's views go, the new floor is built (its SPAWN cues follow).
-func _build_floor() -> void:
-	_views.clear()
-	_shown.clear()
-	_hp.clear()
-	_announced.clear()
-	_loot_known.clear()
-	_blows.clear()
-	if _run != null:
-		_stage.rebuild(_run.current_floor)
-
-
 # Whether the view of entity [param id] is hidden by the fog now: a text over it would show where an unseen thing is
-# and what happens to it (DECISIONS G15), so its texts are dropped (the events are still emitted for the log).
+# and what happens to it (DECISIONS G15), so its texts are dropped (the events are still emitted for the log). BE: an
+# entity without a view (far from the camera, GDD §18.8) is unseen unless its cell is in view.
 func _unseen(id: int) -> bool:
-	return id != 0 and _views.has(id) and not _shown.get(id, true)
+	if id == 0:
+		return false
+	if _views.has(id):
+		return not _shown.get(id, true)
+	var e := _entity(id)
+	if e == null or e == _run.player or _run.current_floor == null or not _stage.has_views():
+		return false
+	return not _run.current_floor.is_visible(e.cell)
+
+
+# GDD §18.3: the outcome of one event of an unseen beat, at once and without drawing: walks and blinks land, spawns
+# appear (hidden by the fog), despawns and vanishing deaths free their views, corpses fall, chests open, bars, badges
+# and auras take their values. No cue, burst, text, flash, glow, hold or remains.
+func _apply_unseen(p: _Playback, cue: _Cue) -> void:
+	var ev := cue.ev
+	var id := ev.entity_id
+	match ev.kind:
+		Enums.VisualKind.MOVE:
+			_stage.snap(id, ev.to)
+		Enums.VisualKind.TELEPORT:
+			_stage.teleport(id, ev.to)
+		Enums.VisualKind.SPAWN:
+			_spawn(p, ev, cue.beat)
+		Enums.VisualKind.DESPAWN:
+			_free_view(id)
+		Enums.VisualKind.DEATH:
+			_blows.erase(id)
+			if ev.int_value == 1:
+				_stage.corpse(id, 0.0)
+			else:
+				_free_view(id)
+		Enums.VisualKind.OPEN:
+			_stage.set_open(id)
+		Enums.VisualKind.HP:
+			_set_hp(p, ev)
+		Enums.VisualKind.CONDITIONS:
+			_stage.set_conditions(id, _condition_ids(id))
+		Enums.VisualKind.ATTACH:
+			_stage.set_attachment(id, ev.tag, true, 0.0)
+		Enums.VisualKind.DETACH:
+			_stage.set_attachment(id, ev.tag, false, 0.0)
+		Enums.VisualKind.PICKUP:
+			var source := _entity(ev.target_id) if ev.target_id != 0 and _views.has(ev.target_id) else null
+			if source != null and source.life != Enums.LifeState.REMOVED:
+				_stage.refresh_look(ev.target_id, source)
+
+
+## BE (GDD §18.8): forgets the view of [param id] the world view freed lazily (WorldView.view_released).
+func forget_view(id: int) -> void:
+	_views.erase(id)
+	_shown.erase(id)
+	_hp.erase(id)
 
 
 # A damage or heal number in its 8.3 style (crits bigger, heals "+15"), unless the setting hides numbers or the fog
@@ -1254,7 +1251,11 @@ func _shake(p: _Playback, ev: VisualEvent) -> void:
 		var loss: float = p.hp_loss.get(id, 0.0)
 		var maximum := displayed_hp(id).y
 		var heavy := crit or (maximum > 0.0 and loss >= maximum * KICK_LOSS_FRACTION)
-		_stage.camera_trauma(_timings.trauma_crit if heavy else _timings.trauma_hit, direction)
+		var trauma := _timings.trauma_crit if heavy else _timings.trauma_hit
+		# BE (GDD §16.4): a boss hit shakes as a crit does (0.65).
+		if _is_boss(ev.target_id, null):
+			trauma = maxf(trauma, _timings.trauma_boss_hit)
+		_stage.camera_trauma(trauma, direction)
 		_stage.damage_band(-direction, _dur(_timings.damage_band))
 	p.hp_loss.erase(id)
 
@@ -1265,7 +1266,7 @@ func _shake(p: _Playback, ev: VisualEvent) -> void:
 # The hold of [param beat] (its cues that may hold: [param cues]): the longest any of them asks, on the first of them
 # that asks one, so the beat holds once.
 func _plan_hold(p: _Playback, beat: ReplayBeat, cues: Array[_Cue]) -> void:
-	if not _hit_pause or _instant():
+	if not _hit_pause or _instant() or beat.unseen:
 		return
 	var longest := 0.0
 	var first: _Cue = null
@@ -1292,13 +1293,16 @@ func _hold_of(p: _Playback, beat: ReplayBeat, ev: VisualEvent) -> float:
 			if ReplayCues.is_tick(ev) or not (_sees(p, ev.entity_id) or _sees(p, ev.target_id)):
 				return 0.0
 			var party := _in_party(ev.entity_id) or _in_party(ev.target_id)
+			# BE (GDD §16.4): a boss hit (the boss hits the hero) holds 4 frames.
+			if ev.entity_id == _hero_id() and _is_boss(ev.target_id, null):
+				return _timings.hit_stop_seconds(_timings.hit_stop_boss_hit, true, _speed, fast)
 			var base := _timings.hit_stop_crit if ev.int_value == 1 else _timings.hit_stop_hit
 			return _timings.hit_stop_seconds(base, party, _speed, fast)
 		Enums.VisualKind.DEATH:
 			if ev.entity_id != 0 and ev.entity_id == _hero_id():
 				return _timings.hit_stop_seconds(_timings.hit_stop_death, true, _speed, fast)
 			# Milestone 22 step 3 (DECISIONS LV15): a boss's death holds the finale's hit-stop (DD's won bout's last kill's).
-			if ev.boss and _sees(p, ev.entity_id):
+			if _is_boss(ev.entity_id, ev) and _sees(p, ev.entity_id):
 				p.kill_held = true
 				return _timings.hit_stop_seconds(_timings.hit_stop_finale, true, _speed, fast)
 			if p.kill_held or not _sees(p, ev.entity_id):
@@ -1307,6 +1311,14 @@ func _hold_of(p: _Playback, beat: ReplayBeat, ev: VisualEvent) -> float:
 			var party := _in_party(ev.entity_id) or _in_party(beat.actor_id)
 			return _timings.hit_stop_seconds(_timings.hit_stop_kill, party, _speed, fast)
 	return 0.0
+
+
+# BE: whether entity [param id] is a boss: the hunt's (Entity.boss_def) or DD's floor boss ([param ev]'s flag).
+func _is_boss(id: int, ev: VisualEvent) -> bool:
+	if ev != null and ev.boss:
+		return true
+	var e := _entity(id)
+	return e != null and (e.boss_def != null or e.is_boss())
 
 
 # Whether the player sees entity [param id] in the batch (the hero always): the fog decides what may hold the screen.
@@ -1743,7 +1755,15 @@ func _release(p: _Playback, ev: VisualEvent) -> void:
 	while p.released < p.flat.size() and p.played[p.released] == 1:
 		var out := p.flat[p.released]
 		p.released += 1
-		event_played.emit(out)
+		_emit_played(out)
+
+
+# Emits [param ev] as played, but for an unseen LOG line (GDD §18.3: an unseen beat logs no line; the core stamps a
+# line with its turn's flag).
+func _emit_played(ev: VisualEvent) -> void:
+	if ev.kind == Enums.VisualKind.LOG and not ev.seen:
+		return
+	event_played.emit(ev)
 
 
 # The batch is over: the events not yet emitted go out in order, every view snaps to the simulation, and the views'
@@ -1755,7 +1775,7 @@ func _finish(p: _Playback) -> void:
 	while p.released < p.flat.size():
 		var out := p.flat[p.released]
 		p.released += 1
-		event_played.emit(out)
+		_emit_played(out)
 	var last := _queue.is_empty()
 	if last:
 		_stage.reconcile()
@@ -1820,8 +1840,6 @@ func _rescale(p: _Playback, before: float, after: float) -> void:
 			pivot = maxf(pivot, cue.pin_until)
 		if cue.at > pivot:
 			cue.at = pivot + (cue.at - pivot) * factor
-		if cue.act == _Act.FLOOR_REVEAL and cue.until > pivot:
-			cue.until = pivot + (cue.until - pivot) * factor
 	p.cues.sort_custom(_cue_before)
 	var motion := p.clock
 	if p.motion_from <= p.clock:

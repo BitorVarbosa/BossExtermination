@@ -1,13 +1,19 @@
 class_name ReplayStage
 extends RefCounted
 ## Everything the replay asks of the world, in one narrow interface (FILE_MANIFEST contract 5: the replay drives only
-## the DungeonView / EntityView / FxLayer / FogView / CameraRig methods named there, and never game state). The replay
+## the WorldView / EntityView / FxLayer / FogView / CameraRig methods named there, and never game state). The replay
 ## speaks in entity ids, cells and scaled durations; ReplayWorldStage turns that into calls on the real views, and the
 ## tests put a recording stage in its place, so the replay's timing and bookkeeping are tested without the world and
 ## stay independent of the views' own signatures. This base draws nothing: the stage of a replay bound to no world.
 
 ## Proposed: The "no cell" value of [method view_cell].
 const NO_CELL := Vector2i(-1, -1)
+
+
+## BE (GDD §18.8): whether this stage draws views lazily, so an entity without a view is a far one (the world stage);
+## false here and on the tests' recording stages, where every entity the replay meets has its view.
+func has_views() -> bool:
+	return false
 
 
 ## Proposed: The durations the world's effects use (FxLayer.set_timings: the replay's resource).
@@ -253,12 +259,6 @@ func dissolve(_id: int, _duration: float, _delay: float) -> void:
 	pass
 
 
-## Addition (UI_DESIGN 32.4): view [param _id] sinks [param _depth] px into the stairs while it dissolves, over
-## [param _duration].
-func sink(_id: int, _depth: float, _duration: float) -> void:
-	pass
-
-
 ## Addition (JU9): the motion of view [param _id]'s opening, after [method set_open]: a chest's lid pop over
 ## [param _chest_duration], a champion's door shake over [param _door_duration].
 func open_motion(_id: int, _chest_duration: float, _door_duration: float) -> void:
@@ -315,6 +315,6 @@ func light_flash(_cell: Vector2i, _element: StringName, _radius_cells: float, _d
 
 ## Addition (MJ4): the pile of view [param _id] flares as it first comes into view, its best found item of
 ## [param _rarity] (Enums.Rarity, Rare or better): its glow grows with a bounce, a ring of motes bursts out, a
-## Legendary's beam shoots up (DungeonView.flare_loot). The replay plays the chime itself.
+## Legendary's beam shoots up (WorldView.flare_loot). The replay plays the chime itself.
 func loot_flare(_id: int, _rarity: int) -> void:
 	pass

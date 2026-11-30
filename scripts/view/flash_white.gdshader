@@ -39,6 +39,12 @@ uniform vec4 boss_glow_color : source_color = vec4(1.0, 0.3, 0.22, 1.0);
 uniform bool boss_still = false;
 // The pile's glint: how far it has crossed the drawing (0 to 1), below 0 none.
 uniform float glint = -1.0;
+// BE (GDD §16.3 "Pixel-art AA"): sample sharp-bilinear (the view sets a linear filter while its springs rotate or
+// scale it): at rest the texel centres land as nearest would; rotated or scaled, texel edges blend over one screen
+// pixel instead of doubling rows.
+uniform bool sharp = false;
+// BE: the Bayer patterns' cell in texels (2: one DD texel of the 128-px art, two physical pixels at UI factor ×2).
+uniform float block = 2.0;
 
 varying vec4 v_modulate;
 
@@ -48,8 +54,9 @@ void vertex() {
 
 // The Bayer threshold of a texel, in (0, 1).
 float threshold(vec2 texel) {
-	int x = int(mod(texel.x, 4.0));
-	int y = int(mod(texel.y, 4.0));
+	vec2 cell = floor(texel / max(block, 1.0));
+	int x = int(mod(cell.x, 4.0));
+	int y = int(mod(cell.y, 4.0));
 	return (BAYER[y * 4 + x] + 0.5) / 16.0;
 }
 
@@ -57,12 +64,25 @@ float luma(vec3 rgb) {
 	return dot(rgb, vec3(0.299, 0.587, 0.114));
 }
 
+// The sharp-bilinear UV of [uv] on a texture of [size] texels.
+vec2 sharp_uv(vec2 uv, vec2 size) {
+	vec2 p = uv * size;
+	vec2 fw = max(fwidth(p), vec2(0.00001));
+	vec2 f = clamp((fract(p) - 0.5) / fw, -0.5, 0.5);
+	return (floor(p) + 0.5 + f) / size;
+}
+
 void fragment() {
 	vec4 base = COLOR;
 	vec2 size = 1.0 / TEXTURE_PIXEL_SIZE;
-	vec2 texel = floor(UV * size);
+	vec2 suv = UV;
+	if (sharp) {
+		suv = sharp_uv(UV, size);
+		base = texture(TEXTURE, suv) * v_modulate;
+	}
+	vec2 texel = floor(suv * size);
 	// The drawing's own pixels (its texture's alpha, whatever the view's fade).
-	bool body = texture(TEXTURE, UV).a >= 0.5;
+	bool body = texture(TEXTURE, suv).a >= 0.5;
 	if (body && status_share > 0.0 && threshold(texel + status_shift) < status_share) {
 		float y = luma(base.rgb);
 		if (status_grey) {

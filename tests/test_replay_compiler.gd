@@ -26,7 +26,8 @@ func after_each() -> void:
 func test_scaled_durations_follow_speed_fast_forward_and_the_floor() -> void:
 	assert_near(_t.scaled(0.12, 1.0, false), 0.12)
 	assert_near(_t.scaled(0.12, 1.5, false), 0.08)
-	assert_near(_t.scaled(0.25, 1.0, true), 0.10, 0.0001, "chained wave under the fast-forward: 10 cells per second")
+	assert_near(_t.scaled(_t.move_wave_chained, 1.0, true), 0.14, 0.0001,
+			"chained wave under the fast-forward: 0.14 s a cell (GDD §16.5)")
 	assert_near(_t.scaled(0.05, 1.5, true), 0.03, 0.0001, "never below the 0.03 s floor")
 	assert_eq(_t.scaled(0.12, 0.0, false), 0.0, "Instant")
 	assert_eq(_t.scaled(0.0, 1.0, false), 0.0, "at once stays at once")
@@ -34,15 +35,17 @@ func test_scaled_durations_follow_speed_fast_forward_and_the_floor() -> void:
 
 
 func test_projectile_flights_are_clamped() -> void:
-	assert_near(_t.projectile_seconds(32.0), 0.08, 0.0001, "one cell: the shortest flight")
-	assert_near(_t.projectile_seconds(160.0), 160.0 / 576.0, 0.0001, "five cells at 18 cells per second")
-	assert_near(_t.projectile_seconds(12.0 * 32.0), 0.35, 0.0001, "twelve cells: the longest flight")
+	# BE phase C2 (GDD §16.4): 128-px cells and DD's speed ×4 (2,304 world px a second): the same 18 cells a second.
+	var cell := float(WorldView.CELL_SIZE)
+	assert_near(_t.projectile_seconds(cell), 0.08, 0.0001, "one cell: the shortest flight")
+	assert_near(_t.projectile_seconds(5.0 * cell), 5.0 / 18.0, 0.0001, "five cells at 18 cells per second")
+	assert_near(_t.projectile_seconds(12.0 * cell), 0.35, 0.0001, "twelve cells: the longest flight")
 	var beats := BeatCompiler.compile(_batch([[HERO, [_cast(HERO, Vector2i(2, 2), Vector2i(7, 2)),
 			_missile(HERO, Vector2i(2, 2), Vector2i(7, 2), _hit(5, Vector2i(7, 2), 4.0))]]]), HERO, _t)
 	assert_eq(_kinds(beats), ["CAST", "PROJECTILE"])
 	assert_near(beats[0].duration, 0.05, 0.0001, "the cast pulse")
 	assert_near(beats[1].start, 0.05, 0.0001, "the missile leaves when the pulse ends")
-	assert_near(beats[1].duration, 160.0 / 576.0, 0.0001)
+	assert_near(beats[1].duration, 5.0 / 18.0, 0.0001)
 	assert_near(beats[1].impact_at, beats[1].duration, 0.0001, "impacts on arrival")
 
 
@@ -50,8 +53,9 @@ func test_the_melee_chain_formula() -> void:
 	assert_eq(_t.melee_chain_seconds(0), 0.0)
 	assert_near(_t.melee_chain_seconds(1), 0.14)
 	assert_near(_t.melee_chain_seconds(3), 0.36)
-	assert_near(_t.lunge_length(Vector2i(1, 0)), 11.0)
-	assert_near(_t.lunge_length(Vector2i(1, 1)), Vector2(8, 8).length())
+	# BE phase C2 (GDD §16.5): 44 world px, 32 + 32 diagonally (DD's 11, 8 + 8 ×4).
+	assert_near(_t.lunge_length(Vector2i(1, 0)), 44.0)
+	assert_near(_t.lunge_length(Vector2i(1, 1)), Vector2(32, 32).length())
 
 
 # --- Rules of 8.1 --------------------------------------------------------------------------------------------------
@@ -93,7 +97,7 @@ func test_six_walkers_make_one_wave() -> void:
 	assert_false(beats[0].linear, "an isolated wave eases SINE in-out")
 	assert_near(BeatCompiler.blocking_seconds(beats), 0.12)
 	var chained := BeatCompiler.compile(batch, HERO, _t, true)
-	assert_near(chained[0].duration, 0.25, 0.0001, "the chained base duration (0.10 s under the fast-forward)")
+	assert_near(chained[0].duration, 0.35, 0.0001, "the chained base duration (0.14 s under the fast-forward)")
 	assert_true(chained[0].linear, "a chained wave is LINEAR")
 
 
@@ -289,34 +293,6 @@ func test_a_move_into_a_cell_a_blink_left_waits_for_the_blink() -> void:
 	assert_eq(_kinds(beats), ["WAVE", "TELEPORT", "MOVE"], "the Goblin steps into the Imp's cell after the Imp left")
 	assert_eq(beats[0].motions[0].entity_id, 4)
 	assert_eq(beats[2].motions[0].entity_id, 3)
-
-
-func test_a_descend_batch_fades_builds_and_fades_in() -> void:
-	var batch := VisualBatch.new()
-	batch.turn_bounds = PackedInt32Array([0, 6])
-	batch.turn_actors = PackedInt32Array([HERO, HERO])
-	batch.floor_changed = true
-	batch.floor_change_at = 0
-	var spawns: Array[VisualEvent] = [VisualEvent.spawn(20, Vector2i(3, 3)), VisualEvent.spawn(21, Vector2i(8, 4)),
-		VisualEvent.spawn(HERO, Vector2i(2, 2))]
-	batch.events.append_array(spawns)
-	var line := VisualEvent.log_line("You go down to floor 2: Lair. (+15 XP)", VisualEvent.TONE_INFO)
-	var level := VisualEvent.level_up(3, HERO)
-	batch.events.append_array([line, level, VisualEvent.log_line("You reach level 3.", VisualEvent.TONE_PROGRESS)])
-	batch.events.append(VisualEvent.mana(HERO, 12.0, 20.0))
-	var beats := BeatCompiler.compile(batch, HERO, _t)
-	_assert_covers(beats, batch)
-	assert_eq(_kinds(beats), ["FLOOR_CHANGE", "TICK"])
-	var change := beats[0]
-	assert_true(change.blocking)
-	# Milestone 20 (UI_DESIGN 32.4): the hero sinks into the stairs for 0.30 s before the 0.20 s fade to void.
-	assert_near(change.impact_at, 0.50, 0.0001, "sink, then fade to void")
-	assert_near(change.duration, 0.75, 0.0001, "sink, fade out, build, fade in")
-	for spawn: VisualEvent in spawns:
-		assert_near(_time_of(change, spawn), 0.0, 0.0001, "the new floor appears behind the curtain")
-	assert_near(_time_of(change, line), 0.25, 0.0001, "the floor line after the fade-in")
-	assert_near(_time_of(change, level), 0.25, 0.0001, "Level N! once the floor is visible")
-	assert_near(beats[1].start, 0.75)
 
 
 func test_the_opening_batch_spawns_without_blocking() -> void:

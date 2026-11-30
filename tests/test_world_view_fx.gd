@@ -1,6 +1,7 @@
 extends TestCase
 ## The world view's transient effects (M11; UI_DESIGN 8.2, 8.3): floating texts in every style with their stacking
-## (+12 px within 0.25 s, +20 after a crit, at most four per entity), tags under their number, the Floating combat text
+## (+12 px within 0.25 s, +20 after a crit, at most four per entity; BE phase C2, GDD §16.4: 24 and 40 canvas px on the
+## 64-px overlay cell), tags under their number, the Floating combat text
 ## setting, projectiles (their arrival signal, the pool) and blast bursts; the cell overlays' groups.
 
 var _fx: FxLayer = null
@@ -32,17 +33,17 @@ func test_texts_stack_on_one_entity() -> void:
 	var third := _fx.spawn_text(FloatingText.STYLE_CRIT, "16!", at, Color.WHITE, 7)
 	var fourth := _fx.spawn_text(FloatingText.STYLE_HIT, "2", at, Color.WHITE, 7)
 	assert_eq(first.lift, 0.0)
-	assert_eq(second.lift, 12.0, "within 0.25 s: 12 px higher")
-	assert_eq(third.lift, 24.0)
-	assert_eq(fourth.lift, 44.0, "20 px above a crit")
+	assert_eq(second.lift, 24.0, "within 0.25 s: 24 px higher")
+	assert_eq(third.lift, 48.0)
+	assert_eq(fourth.lift, 88.0, "40 px above a crit")
 	assert_true(first.position.y > second.position.y, "the newer text starts higher")
 	var far := _fx.spawn_text(FloatingText.STYLE_HIT, "5", at + Vector2(160, 0), Color.WHITE, 9)
 	assert_eq(far.lift, 0.0, "an entity whose texts meet nothing starts at its cell")
 	var other := _fx.spawn_text(FloatingText.STYLE_HIT, "5", at, Color.WHITE, 11)
-	assert_eq(other.lift, FxLayer.CROSS_LIFT_STEPS * 12.0,
+	assert_eq(other.lift, FxLayer.CROSS_LIFT_STEPS * 24.0,
 			"another entity's texts lift a text by at most two steps (it would float far from its entity)")
 	var own := _fx.spawn_text(FloatingText.STYLE_HIT, "6", at, Color.WHITE, 7)
-	assert_true(own.lift >= 56.0, "its own entity's stack has no cap (%s)" % own.lift)
+	assert_true(own.lift >= 112.0, "its own entity's stack has no cap (%s)" % own.lift)
 	await _settle(1.3)
 	assert_eq(_fx.active_count(), 0)
 	var later := _fx.spawn_text(FloatingText.STYLE_HIT, "1", at, Color.WHITE, 7)
@@ -128,7 +129,7 @@ func test_tag_sits_under_its_number() -> void:
 	assert_eq(tag.anchor_text, number)
 	assert_true(tag.position.y > number.position.y, "under the number")
 	var next := _fx.spawn_text(FloatingText.STYLE_HIT, "2", at, Color.WHITE, 5)
-	assert_eq(next.lift, 12.0, "a tag does not take a stack step")
+	assert_eq(next.lift, 24.0, "a tag does not take a stack step")
 	await _settle(0.2)
 	assert_eq(tag.position.y - number.position.y, number.size.y - FloatingText.TAG_OVERLAP, "they move together")
 
@@ -332,12 +333,14 @@ func test_labels_of_a_cluster_never_overlap() -> void:
 	_overlays.set_labels(pair)
 	var rects := _overlays.label_rects()
 	assert_eq(rects.size(), 2)
-	assert_true(rects[0].size.x > CellOverlays.CELL, "a number with its chip is wider than a cell")
 	assert_false(rects[0].intersects(rects[1]), "%s and %s" % [rects[0], rects[1]])
 	assert_true(rects[0].position.x < rects[1].position.x, "laid out left to right")
-	assert_eq(rects[0].position.y, 5 * 32 + CellOverlays.LABEL_BASELINE_DY - CellOverlays.LABEL_CAP_HEIGHT - 1.0,
+	assert_eq(rects[0].position.y,
+			5 * CellOverlays.CELL + CellOverlays.LABEL_BASELINE_DY - CellOverlays.LABEL_CAP_HEIGHT - 1.0,
 			"the first label keeps its place above its cell")
-	assert_true(rects[1].end.y <= rects[0].position.y, "the second is lifted above it")
+	# BE phase C2: on the 64-px overlay cell a label may fit its cell; one wider than its cell lifts its neighbour.
+	if rects[0].size.x > CellOverlays.CELL:
+		assert_true(rects[1].end.y <= rects[0].position.y, "the second is lifted above it")
 	var cluster: Array[Dictionary] = []
 	for y in range(4, 7):
 		for x in range(13, 16):

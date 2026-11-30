@@ -3,7 +3,7 @@ extends Node2D
 ## The blood on the floor (DECISIONS CU26, CU32, CU69; ARCHITECTURE §35.6): where a living kind dies (a DEATH that leaves
 ## a corpse) the view draws a `misc/blood` splatter on its cell, under the entities and the fog, and, when a wall
 ## stands beside the cell, a splash against that wall. Presentation only: each drawing is picked by a hash of the cell
-## (TerrainView.cell_hash), never by a random stream; the decals stay until the floor changes and are never saved. The
+## (TerrainLayers.cell_hash), never by a random stream; the decals stay until the floor changes and are never saved. The
 ## insects' and spiders' blood (the families of [constant GREEN_FAMILIES]) is green and splashes no wall.
 ##
 ## Addition (milestone 21 step 4; DECISIONS MJ5; ARCHITECTURE §40.5; UI_DESIGN 33.5): blood that stays.
@@ -20,7 +20,7 @@ extends Node2D
 ## Everything here sits under every entity view (the node is drawn before %Entities), is lit by the light pass and dimmed
 ## or hidden by the fog with the floor, and goes with the floor ([method clear]); nothing is saved.
 
-## Pixels per cell (DungeonView.CELL_SIZE).
+## Pixels per cell (WorldView.CELL_SIZE).
 const CELL := 32
 ## The red splatters and puddles on the floor.
 const RED: Array[String] = [
@@ -248,7 +248,7 @@ func add_dot(at: Vector2, size: int, color: Color) -> void:
 	_mesh.visible_instance_count = _dot_pos.size()
 
 
-## Addition (milestone 21 step 4): steps the spreading pools by [param delta] seconds (DungeonView's _process, unless
+## Addition (milestone 21 step 4): steps the spreading pools by [param delta] seconds (WorldView's _process, unless
 ## the hit-stop holds the picture; tests step it): each one's share of its pixels grows QUAD out from its middle, and a
 ## pool that is whole becomes an ordinary splatter.
 func advance(delta: float) -> void:
@@ -372,7 +372,7 @@ func dot_mesh() -> MultiMesh:
 ## ([method wall_side]), the splash of the set the hash picks against that side. Addition (milestone 21 step 4): with
 ## [param pool], a red splatter is one of the wide [constant POOLS] (Blood Full's corpse pool).
 static func drawings_for(cell: Vector2i, dfloor: WorldMap, green: bool, pool: bool = false) -> Array[Texture2D]:
-	var mixed := TerrainView.cell_hash(cell)
+	var mixed := TerrainLayers.cell_hash(cell)
 	var drawings: Array[String] = []
 	if pool and not green:
 		drawings = POOLS
@@ -390,14 +390,14 @@ static func splat_texture(cell: Vector2i, green: bool, index: int, drawings: Arr
 	var splats := drawings
 	if splats.is_empty():
 		splats = GREEN if green else RED
-	return texture_of(splats[(TerrainView.cell_hash(cell) + index * 7) % splats.size()])
+	return texture_of(splats[(TerrainLayers.cell_hash(cell) + index * 7) % splats.size()])
 
 
 ## Addition: the splash of [param cell] against the wall on its [param side] (the set the cell's hash picks).
 static func splash_texture(cell: Vector2i, side: Vector2i) -> Texture2D:
 	var splashes: Array[String] = [WALL_NORTH, WALL_EAST, WALL_SOUTH, WALL_WEST][maxi(SIDES.find(side), 0)]
 	@warning_ignore("integer_division")
-	return texture_of(splashes[(TerrainView.cell_hash(cell) / 7) % splashes.size()])
+	return texture_of(splashes[(TerrainLayers.cell_hash(cell) / 7) % splashes.size()])
 
 
 ## The side of [param cell] whose neighbour is a wall, trying the four sides round from the one [param mixed] picks

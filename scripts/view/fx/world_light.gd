@@ -1,7 +1,7 @@
 class_name WorldLight
 extends Node2D
 ## The dungeon's torchlight (milestone 20 step 5; DECISIONS JU12, JU17; ARCHITECTURE §39.6; UI_DESIGN 32.7, 31.6):
-## the menu hall's dithered light model brought to the map. One rect over the floor (%Light in dungeon_view.tscn,
+## the menu hall's dithered light model brought to the map. One rect over the floor (%Light in world_view.tscn,
 ## between the entity views and the fog) through world_light.gdshader, which multiplies what the world drew by an
 ## ambient plus up to [constant MAX_LIGHTS] point lights, banded by the 4×4 Bayer matrix.
 ##
@@ -11,7 +11,7 @@ extends Node2D
 ## overlays' CanvasLayer) unlit and readable.
 ##
 ## The fog is the only authority on what is seen (JU12): the light shades only the cells the fog shows in view and
-## follows its cross-fade ([method set_shown]); remembered and unexplored cells keep today's look. DungeonView decides
+## follows its cross-fade ([method set_shown]); remembered and unexplored cells keep today's look. WorldView decides
 ## which sources exist each frame ([method set_lights]: the hero's light, the visible wall torches, the casts' flashes,
 ## the stairs' and the champions' glows; since milestone 21 step 3 the piles' loot lights, KIND_LOOT, which LootAura
 ## breathes) and asks this node for the motion of each: the torches' flicker
@@ -19,7 +19,7 @@ extends Node2D
 ## held still by Reduce flashing ([method set_still]). The Light setting ([method set_level]) picks Full, Soft (no
 ## darkening, the lights' warmth only) or Off (today's flat look). It never changes game state.
 
-## Proposed (ARCHITECTURE §39.6): the most lights the field takes; DungeonView keeps the nearest (DECISIONS JU12).
+## Proposed (ARCHITECTURE §39.6): the most lights the field takes; WorldView keeps the nearest (DECISIONS JU12).
 const MAX_LIGHTS := 16
 ## The brightness of the top band (UI_DESIGN 31.6: the bands run 0 to 1.5 in steps of 0.25).
 const BAND_TOP := 1.5

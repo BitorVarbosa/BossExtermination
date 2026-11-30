@@ -109,12 +109,12 @@ func s_boss_ground(s: ShotSession) -> String:
 		return "no room for the boss beside the hero"
 	var effect := (DB.get_def(&"skill.e.hellfire_ground") as SkillDef).effects[0] as HazardEffect
 	# A free cell 2 or 3 from the hero and 2 or more from the boss; Hazards.place skips the walls of its 3 × 3.
-	var centre := DungeonView.NO_CELL
+	var centre := WorldView.NO_CELL
 	for c: Vector2i in d.free_cells(2, 3):
 		if Dir8.chebyshev(c, boss.cell) >= 2:
 			centre = c
 			break
-	if centre == DungeonView.NO_CELL:
+	if centre == WorldView.NO_CELL:
 		return "no patch for the ground"
 	var cells: Array[Vector2i] = []
 	for y in range(-1, 2):

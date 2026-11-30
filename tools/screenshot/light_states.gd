@@ -126,47 +126,9 @@ func s_light_temple(s: ShotSession) -> String:
 	return await _biome(s, BIOMES["light_temple"])
 
 
-func s_light_torches(s: ShotSession) -> String:
-	var d := await _light_start(s, Settings.LIGHT_FULL, 1.0)
-	if d == null:
-		return s.failure
-	if not await _redraw_as(d, &"biome.orc"):
-		return "the floor could not be drawn as the Orcish Mines"
-	var torches := d.ctx.world.terrain().torch_cells()
-	if torches.is_empty():
-		return "no wall torch on the floor drawn as the Orcish Mines"
-	# The torch nearest the hero that a free cell two or three cells in front of it sees (a torch lights its own room).
-	var from := d.hero().cell
-	torches.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return Dir8.chebyshev(a, from) < Dir8.chebyshev(b, from))
-	var torch := DungeonView.NO_CELL
-	for c: Vector2i in torches.slice(0, 12):
-		var near := DungeonView.NO_CELL
-		for y in range(c.y - 3, c.y + 4):
-			for x in range(c.x - 3, c.x + 4):
-				var spot := Vector2i(x, y)
-				if Dir8.chebyshev(spot, c) >= 2 and d.run.current_floor.in_bounds(spot) \
-						and d.run.current_floor.is_free(spot) and LineOfSight.visible(d.run.current_floor, spot, c):
-					near = spot
-					break
-			if near != DungeonView.NO_CELL:
-				break
-		if near != DungeonView.NO_CELL:
-			await d.teleport(near)
-			if d.run.current_floor.is_visible(c):
-				torch = c
-				break
-	if torch == DungeonView.NO_CELL:
-		return "no torch seen from a free cell in front of it"
-	UiMotion.motion_held = false
-	d.ctx.world.light().set_still(false)
-	var frames := await _record_every(s, 24, 3, torch, [0, 23])
-	UiMotion.motion_held = true
-	s.note("%d torches on the floor; the torch at %s, the hero at %s; %s; the state's own capture is the same "
-			% [torches.size(), torch, d.hero().cell, _light_note(d)] + "frame with the light Off (compare _f00)")
-	s.set_setting(Settings.LIGHT, Settings.LIGHT_OFF)
-	await ShotUtil.frames(s.tree, 3)
-	return _save_big(s, frames)
+func s_light_torches(_s: ShotSession) -> String:
+	# BE phase C2: DD's torchlight (WorldLight) waits (GDD §17.7: outdoor daylight in v1); the island has no torches.
+	return "WorldLight waits (GDD §17.7): the island has no wall torches"
 
 
 func s_light_casts(s: ShotSession) -> String:
@@ -212,11 +174,11 @@ func s_light_fog(s: ShotSession) -> String:
 	var frames: Array[Image] = []
 	for _step in 3:
 		var cells := d.free_cells(1, 1)
-		var best := DungeonView.NO_CELL
+		var best := WorldView.NO_CELL
 		for c: Vector2i in cells:
-			if best == DungeonView.NO_CELL or (c - start).length_squared() > (best - start).length_squared():
+			if best == WorldView.NO_CELL or (c - start).length_squared() > (best - start).length_squared():
 				best = c
-		if best == DungeonView.NO_CELL:
+		if best == WorldView.NO_CELL:
 			break
 		await ShotUtil.press_action(s.tree, d.move_action_toward(best))
 		frames.append_array(await _record_every(s, 6, 2, start))
@@ -409,7 +371,7 @@ func _light_start(s: ShotSession, level: int, speed: float = 0.0) -> ShotDungeon
 			best = i
 	if best >= 0:
 		var spot := _free_near(d, RawMap.room_center(dfloor.rooms[best]), 3)
-		if spot != DungeonView.NO_CELL:
+		if spot != WorldView.NO_CELL:
 			await d.teleport(spot)
 	return d
 
@@ -464,7 +426,7 @@ func _redraw_as(d: ShotDungeon, biome_id: StringName) -> bool:
 	d.ctx.world.redraw_terrain(dfloor)
 	d.ctx.world.apply_biome_tint()
 	for view: EntityView in d.ctx.world.views():
-		var look := DungeonView.biome_look(d.run.registry.find_any(view.entity_id), dfloor)
+		var look := WorldView.biome_look(d.run.registry.find_any(view.entity_id), dfloor)
 		if look != null:
 			view.set_base_look(look)
 	await ShotUtil.frames(d.tree, 2)
@@ -474,33 +436,28 @@ func _redraw_as(d: ShotDungeon, biome_id: StringName) -> bool:
 # The free cell nearest [param cell] within [param reach] (Chebyshev), or NO_CELL.
 func _free_near(d: ShotDungeon, cell: Vector2i, reach: int) -> Vector2i:
 	var dfloor := d.run.current_floor
-	var best := DungeonView.NO_CELL
+	var best := WorldView.NO_CELL
 	for y in range(cell.y - reach, cell.y + reach + 1):
 		for x in range(cell.x - reach, cell.x + reach + 1):
 			var c := Vector2i(x, y)
 			if not dfloor.in_bounds(c) or not dfloor.is_free(c):
 				continue
-			if best == DungeonView.NO_CELL or Dir8.chebyshev(c, cell) < Dir8.chebyshev(best, cell):
+			if best == WorldView.NO_CELL or Dir8.chebyshev(c, cell) < Dir8.chebyshev(best, cell):
 				best = c
 	return best
 
 
-# What the light holds now: its level, ambient and lights by kind.
+# What the light holds now (BE phase C2: DD's WorldLight waits, GDD §17.7; the casts' glow is CastGlow).
 func _light_note(d: ShotDungeon) -> String:
-	var light := d.ctx.world.light()
-	var kinds := {}
-	for entry: Dictionary in light.lights():
-		kinds[entry["kind"]] = int(kinds.get(entry["kind"], 0)) + 1
-	return "light level %d, ambient %.2f, %d lights %s" % [light.light_level(), light.ambient(),
-			light.lights().size(), kinds]
+	return "no light pass (WorldLight waits), %d cast glows" % d.ctx.world.glow().count()
 
 
 # [param count] frames, one every [param every] frames, cropped round [param cell].
 func _record_every(s: ShotSession, count: int, every: int, cell: Vector2i, whole: Array = []) -> Array[Image]:
 	var centre := Vector2(s.canvas) / 2.0
-	var nodes := s.tree.root.find_children("*", "DungeonView", true, false)
+	var nodes := s.tree.root.find_children("*", "WorldView", true, false)
 	if not nodes.is_empty():
-		centre = (nodes[0] as DungeonView).cell_canvas_rect(cell).get_center()
+		centre = (nodes[0] as WorldView).cell_canvas_rect(cell).get_center()
 	return await _record_every_at(s, count, every, centre, whole)
 
 
@@ -558,7 +515,7 @@ func _save_big(s: ShotSession, frames: Array[Image]) -> String:
 
 
 # One timed run of PERF_SECONDS: with [param flashes] a fire flash is kept going round the hero every few frames.
-func _perf_run(_s: ShotSession, world: DungeonView, hero: Entity, flashes: bool) -> String:
+func _perf_run(_s: ShotSession, world: WorldView, hero: Entity, flashes: bool) -> String:
 	await RenderingServer.frame_post_draw
 	var started := Time.get_ticks_usec()
 	var last := started
@@ -578,11 +535,9 @@ func _perf_run(_s: ShotSession, world: DungeonView, hero: Entity, flashes: bool)
 		var now := Time.get_ticks_usec()
 		frame_times.append(float(now - last) / 1000.0)
 		last = now
-		var before := Time.get_ticks_usec()
-		var sources := world.light_sources()
-		world.light().set_lights(WorldLight.nearest(sources, world.light_centre()))
-		update_times.append(float(Time.get_ticks_usec() - before) / 1000.0)
-		peak = maxi(peak, world.light().lights().size())
+		# BE phase C2: no light pass to feed (WorldLight waits); the casts' glow counts.
+		update_times.append(0.0)
+		peak = maxi(peak, world.glow().count())
 	frame_times.sort()
 	update_times.sort()
 	var n := frame_times.size()

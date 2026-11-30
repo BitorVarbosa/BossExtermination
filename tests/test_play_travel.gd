@@ -77,13 +77,13 @@ func _door_at_a_corridor_mouth() -> Dictionary:
 	var radius := DB.config.rules.fov_radius
 	var from_hero := Fov.compute(dfloor, Vector2i(4, 4), radius, RunSession.REVEAL_WALLS)
 	var from_door := Fov.compute(dfloor, Vector2i(4, 3), radius, RunSession.REVEAL_WALLS)
-	var hidden := DungeonView.NO_CELL
+	var hidden := WorldView.NO_CELL
 	for y in [1, 2]:
 		for x in range(1, 9):
 			var i: int = y * dfloor.width + x
-			if hidden == DungeonView.NO_CELL and from_door[i] != 0 and from_hero[i] == 0:
+			if hidden == WorldView.NO_CELL and from_door[i] != 0 and from_hero[i] == 0:
 				hidden = Vector2i(x, y)
-	assert_ne(hidden, DungeonView.NO_CELL, "a room cell hidden from the corridor and seen from the door")
+	assert_ne(hidden, WorldView.NO_CELL, "a room cell hidden from the corridor and seen from the door")
 	var goblin := _stage.spawn(&"enemy.goblin", hidden)
 	return {"door": door, "goblin": goblin}
 

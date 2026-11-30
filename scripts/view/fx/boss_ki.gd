@@ -6,10 +6,10 @@ extends RefCounted
 ## player sees stands in a slow flame of the house's square pixels that hugs its silhouette: each flame tongue starts
 ## on a pixel of a thin ring just outside the boss's drawing ([method outline]: its head's top as much as its flanks),
 ## rises a little and burns down through its theme's colour (BossTheme.aura_color) into the dark, with a few pale
-## sparks among them. They draw behind its sprite (DungeonView's %AuraBursts, after the loot's bursts and under the
+## sparks among them. They draw behind its sprite (WorldView's %AuraBursts, after the loot's bursts and under the
 ## entity views, unshaded by the light pass), so the aura frames the body and never hides it.
 ##
-## DungeonView steps it every frame ([method advance]) with the bosses it sees (their position, colour and outline,
+## WorldView steps it every frame ([method advance]) with the bosses it sees (their position, colour and outline,
 ## EntityView.aura_points). The emission runs on the screen's clock and waits while the bursts are held (the hit-stop).
 ## The Particles setting rules the bursts: Reduced halves the counts, Off shows none (the rim glow and the light
 ## remain). Presentation only (rule 3): its own unseeded RandomNumberGenerator ([method set_seed] for tests and
@@ -35,7 +35,8 @@ const MAX_ROUNDS := 4
 const RING := 2
 ## A pixel counts as part of the drawing from this alpha.
 const OPAQUE_ALPHA := 0.5
-## The side of a cell's drawing, and the head's rise over the body (EntityView's %Head).
+## The side of a cell's drawing in the particles' units (DD's 32-px cell: WorldView throws the aura in world px ÷ 4 on
+## a PixelBurst scaled ×4, GDD §16.1); a 128-px drawing is read at this size (nearest) to find its outline.
 const TILE := 32
 
 var _flame_clock: float = 0.0
@@ -183,4 +184,7 @@ static func _image_of(texture: Texture2D) -> Image:
 	if image.is_compressed():
 		image = image.duplicate() as Image
 		image.decompress()
+	if image.get_width() != TILE or image.get_height() != TILE:
+		image = image.duplicate() as Image
+		image.resize(TILE, TILE, Image.INTERPOLATE_NEAREST)
 	return image

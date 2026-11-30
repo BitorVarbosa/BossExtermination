@@ -69,7 +69,7 @@ const LIGHT := &"interface/light"
 const MOTION := &"interface/motion"
 ## Addition (milestone 21 step 4, DECISIONS MJ5, MJ11): int key, default [constant BLOOD_FULL]: the blood a hit throws
 ## and leaves, Off, Light (milestone 20's: droplets at the feet, a splatter per corpse) or Full (UI_DESIGN 33.5, 33.9;
-## DungeonView.blood_level).
+## WorldView.blood_level).
 const BLOOD := &"interface/blood"
 ## Proposed: bool key, default false: no white hit flashes and static pulses.
 const REDUCE_FLASHING := &"interface/reduce_flashing"

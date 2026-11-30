@@ -239,7 +239,7 @@ func test_while_aiming_a_click_on_an_edge_arrow_reaches_the_cell_under_it() -> v
 	assert_true(arrows.is_aiming() and item.is_passive(), "the arrow lets the mouse through while aiming")
 	var at: Vector2 = (shown[0]["rect"] as Rect2).get_center()
 	var world := _stage.ctx.world
-	var cell := DungeonView.cell_of(world.get_viewport().get_canvas_transform().affine_inverse() * at)
+	var cell := WorldView.cell_of(world.get_viewport().get_canvas_transform().affine_inverse() * at)
 	assert_ne(t.preview().aim, cell, "the aim starts elsewhere (on the goblin)")
 	var rounds := _stage.round_index()
 	var old_mouse := tree.root.get_mouse_position()

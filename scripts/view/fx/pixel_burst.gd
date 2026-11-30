@@ -23,7 +23,7 @@ extends Node2D
 ## ([member BurstDef.floor_lines]), particles flying over the floor's plane ([member BurstDef.floor_plane]: their motion
 ## along a blow moves their point on the floor, their height falls to it), a throw's speed scale ([method emit]'s
 ## [param speed_scale]), and landing callbacks: a particle of a [member BurstDef.stains] burst that lands is handed to
-## [method set_landing]'s callback (DungeonView turns it into a lasting dot) and dropped.
+## [method set_landing]'s callback (WorldView turns it into a lasting dot) and dropped.
 ##
 ## Addition (milestone 21 step 5; ARCHITECTURE §40.6): a swaying particle that lands (a won bout's petals) lies where it
 ## was drawn, its sway stopped, and a coin that landed lies flat (it turns only while it moves). No burst before this
@@ -163,7 +163,7 @@ static func burst_ids() -> Array[StringName]:
 
 
 ## The Particles setting: [constant AMOUNT_OFF], [constant AMOUNT_REDUCED] or [constant AMOUNT_FULL] (Settings.PARTICLES,
-## applied by DungeonView). Off drops every particle at once and lands the flights.
+## applied by WorldView). Off drops every particle at once and lands the flights.
 func set_amount(level: int) -> void:
 	_amount = clampi(level, AMOUNT_OFF, AMOUNT_FULL)
 	if _amount == AMOUNT_OFF:
@@ -175,7 +175,7 @@ func amount_level() -> int:
 	return _amount
 
 
-## The hit-stop (DungeonView.set_held): while [param on] the world's particles and the bursts still to start hold
+## The hit-stop (WorldView.set_held): while [param on] the world's particles and the bursts still to start hold
 ## still; the flights to the HUD fly on.
 func set_held(on: bool) -> void:
 	_held = on

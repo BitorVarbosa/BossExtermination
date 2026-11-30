@@ -72,6 +72,11 @@ var move_seconds: float = 0.0
 ## Proposed addition: Whether the walks use LINEAR easing (a chained wave: no stop at cell centres), else SINE in-out.
 var linear: bool = false
 
+## BE (GDD §18.3 "Unseen beats take no time"): every event of the beat is unseen (VisualEvent.seen false: none of its
+## places lay in the hero's view before or after the round) and none is an ANNOUNCE: it takes 0 s, plays no cue, draws
+## nothing and logs no line; the replay only applies its outcome to the views.
+var unseen: bool = false
+
 
 ## Proposed: When the beat stops blocking, unscaled.
 func end_time() -> float:
