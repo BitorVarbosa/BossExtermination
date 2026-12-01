@@ -89,8 +89,8 @@ E1's tuning, in plain words:
   3-6.
 - Goblin Purses asks for 2 Coin Sacks instead of 3.
 
-These move away from GDD values (§3, §6.6, §10.10, §11.3, §12.7, §13.4); `status/e1_balance.md` lists each change
-with its old value, for you to accept or change.
+You approved these on 2026-12-01 and they are now in the GDD (§20 decision 10; §3, §6.6, §10.10, §11.3, §12.7,
+§13.4); `status/e1_balance.md` keeps each change with its old value.
 
 ## Known issues and placeholders
 

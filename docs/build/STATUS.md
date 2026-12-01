@@ -197,6 +197,9 @@ phase B stands:
 
 ## Known issues and leftovers
 
+- **Kill XP is rounded twice for summons, director spawns and Illuminated creatures** (`HuntRewards`, B2): the
+  ENTITY_DYING factor (×0.5, ×1.5) rounds to an integer before the hunt XP rate applies, where GDD §6.6 rounds once at
+  the end. Most values agree; some differ by 1 (the GDD's L10 Illuminated Owlbear grants 21, the code 22).
 - **The pacing misses two of §3's targets** (E1's final sweep, `status/e1_balance.md` section 4): the bot wins 6 of 50
   hunts (target at least half) and meets the boss at level 14 (12-13). Stage 4's undead and the lair kill 30 of 50
   (19 and 11); the bot's gear lags (item level 5-7 at hero level 13-14; it rarely sees the R2-R3 traders); quests 1.7
