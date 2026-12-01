@@ -236,7 +236,7 @@ func test_the_footsteps_follow_the_biome_s_floor_family() -> void:
 		"res://assets/dcss/dungeon/floor/sandstone_floor_0.png": &"stone",
 		"res://assets/dcss/dungeon/floor/crypt_domino_1a.png": &"stone",
 		"res://assets/dcss/dungeon/floor/limestone_0.png": &"stone",
-		"res://assets/dcss/dungeon/floor/wood_plank_1.png": &"wood",
+		"res://assets/dcss/dungeon/floor/wood_plank_1.png": &"stone",
 		"": &"stone",
 	}
 	for path: String in cases:
@@ -253,10 +253,14 @@ func test_the_footsteps_follow_the_biome_s_floor_family() -> void:
 
 
 func test_every_cue_the_table_names_exists() -> void:
-	var names: Array[StringName] = [ReplayCues.BLINK_IN, ReplayCues.ARROW_HIT, ReplayCues.STAIRS_DOWN,
-			ReplayCues.FLOOR_CLEAR, ReplayCues.LEVEL_UP, HeartbeatLoop.CUE, &"crowd_gasp", &"crowd_cheer", &"heal", &"blink_out", &"champion_roar",
-			&"chest_open", &"stash_open", &"door_open", &"miss_whoosh", &"block", &"alert", &"query",
-			&"hurt_hero", &"bow_release", &"throw", &"arrow_fly", &"bolt_fly", &"hit_crit"]
+	var names: Array[StringName] = [ReplayCues.BLINK_IN, ReplayCues.ARROW_HIT, ReplayCues.FLOOR_CLEAR,
+			ReplayCues.LEVEL_UP, HeartbeatLoop.CUE, &"heal", &"blink_out", &"champion_roar", &"chest_open",
+			&"miss_whoosh", &"block", &"alert", &"query", &"hurt_hero", &"bow_release", &"throw", &"arrow_fly",
+			&"bolt_fly", &"hit_crit",
+			# BE phase D2: the hunt's cues (GDD §16.13, §17.9).
+			ReplayCues.DASH, ReplayCues.SECOND_WIND, ReplayCues.EAT, ReplayCues.CACKLE, ReplayCues.STRUCTURE_SHATTER,
+			ReplayCues.CLUE_INSPECT, ReplayCues.FOUNTAIN_DRINK, ReplayCues.COIN_SACK, ReplayCues.QUEST_READY,
+			ReplayCues.QUEST_DONE, ReplayCues.BOSS_DEATH]
 	for table: Dictionary in [ReplayCues.STEPS, ReplayCues.SWINGS, ReplayCues.HITS, ReplayCues.DEATHS,
 			ReplayCues.TICKS, ReplayCues.PICKUPS, ReplayCues.CONDITIONS, ReplayCues.ALIASES]:
 		for value: Variant in table.values():
@@ -266,13 +270,15 @@ func test_every_cue_the_table_names_exists() -> void:
 	for word: Variant in ReplayCues.ELEMENT_WORDS.values():
 		names.append(StringName("cast_" + str(word)))
 		names.append(StringName("impact_" + str(word)))
+	for accents: Variant in ReplayCues.BOSS_ACCENTS.values():
+		for accent: Variant in (accents as Dictionary).values():
+			names.append(accent)
 	names.append_array([&"pickup_gold_small", &"pickup_gold_big", &"jingle_death", &"jingle_victory",
-			&"jingle_daily", &"jingle_record", &"exit_door", &"drink", &"read_scroll", &"equip_weapon",
-			&"equip_armor", &"encounter_chime"])
+			&"jingle_record", &"drink", &"read_scroll", &"equip_weapon", &"equip_armor", &"encounter_chime"])
 	for cue: StringName in names:
 		assert_true(Audio.has_cue(cue), "%s has a cue" % cue)
 	for cue: StringName in [&"jingle_level_up", &"jingle_floor_clear", &"jingle_victory", &"jingle_death",
-			&"jingle_daily", &"jingle_record"]:
+			&"jingle_record"]:
 		assert_eq(Audio.cue_def(cue).bus, Audio.BUS_MUSIC, "%s is on the Music bus (JU6)" % cue)
 
 

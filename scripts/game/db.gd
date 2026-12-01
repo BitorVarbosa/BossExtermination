@@ -605,7 +605,7 @@ func _check_template(template: EntityTemplate) -> void:
 			_problem("a null innate skill")
 	if template.drop_count < 0 or (template.drop_count > 0 and template.drop_item == null):
 		_problem("a drop count needs a drop item and cannot be negative")
-	if template.xp_reward < 0 or template.interact_xp < 0:
+	if template.xp_reward < 0 or template.interact_xp < 0 or template.chest_xp_units < 0:
 		_problem("negative XP")
 	# DECISIONS CU4: a kind's tier is its template's XP band.
 	if template.kind != null and template.kind.tier > 0 \

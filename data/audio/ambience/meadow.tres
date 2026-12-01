@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AmbienceLoop" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/ambience_loop.gd" id="1_track"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/ambience_meadow.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_track")
+id = &"meadow"
+stream = ExtResource("2_stream")
+volume_db = -18.0
+biomes = Array[StringName]([&"biome.heartland_meadow"])

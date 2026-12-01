@@ -14,11 +14,9 @@ const AudioScript := preload("res://scripts/game/audio.gd")
 const SettingsScript := preload("res://scripts/game/settings.gd")
 const TEST_FILE := "user://test_music.cfg"
 ## The tracks of tools/audio/retro_music.gd.
-const TRACKS: Array[StringName] = [&"arena", &"halls", &"menu", &"summary", &"underworld", &"wilds"]
+const TRACKS: Array[StringName] = [&"bed_meadow", &"bed_necropolis", &"bed_woods", &"hunt_morvath", &"menu", &"summary"]
 ## The ambience loops of tools/audio/retro_music.gd.
-const LOOPS: Array[StringName] = [&"crowd", &"crypt", &"drips", &"forest", &"lava", &"marsh", &"nest", &"void", &"wind"]
-## The folder of the biomes.
-const BIOME_ROOT := "res://data/dungeon"
+const LOOPS: Array[StringName] = [&"crypt", &"forest", &"lava", &"meadow", &"void", &"wind"]
 
 var custom: SettingsScript = null
 var audio: AudioScript = null
@@ -62,6 +60,9 @@ func test_the_tables_hold_every_track_and_loop() -> void:
 	assert_eq(Audio.loop_ids(), LOOPS)
 	for track_id: StringName in TRACKS:
 		var track := Audio.track_def(track_id)
+		# BE phase D2: a hunt's MusicLayers plays its stems (tests/test_d2_juice_audio.gd checks them).
+		if track is MusicLayers:
+			continue
 		assert_eq(track.stream.resource_path, "res://assets/audio/music/%s.ogg" % track_id)
 		assert_true(track.stream is AudioStreamOggVorbis and (track.stream as AudioStreamOggVorbis).loop,
 				"%s loops (its import)" % track_id)
@@ -80,9 +81,14 @@ func test_the_tables_hold_every_track_and_loop() -> void:
 
 
 func test_every_biome_plays_its_familys_track_and_loop() -> void:
-	var biomes := _biome_ids()
-	assert_true(biomes.size() >= 30, "the biomes were found (%d)" % biomes.size())
-	for biome_id: StringName in biomes:
+	# BE phase D2 (GDD §17.9): the slice's three biomes, each its bed and its loop; DD's engine-test biomes fall back.
+	var families := {
+		&"biome.heartland_meadow": [&"bed_meadow", &"meadow"],
+		&"biome.whispering_woods": [&"bed_woods", &"forest"],
+		&"biome.necropolis": [&"bed_necropolis", &"crypt"],
+	}
+	for biome_id: StringName in families:
+		assert_not_null(DB.get_def(biome_id), "%s is a biome" % biome_id)
 		var tracks := 0
 		for track_id: StringName in Audio.track_ids():
 			if Audio.track_def(track_id).biomes.has(biome_id):
@@ -91,18 +97,11 @@ func test_every_biome_plays_its_familys_track_and_loop() -> void:
 		for loop_id: StringName in Audio.loop_ids():
 			if Audio.loop_def(loop_id).biomes.has(biome_id):
 				loops += 1
-		assert_eq(tracks, 1, "%s has one track" % biome_id)
+		assert_eq(tracks, 1, "%s has one bed" % biome_id)
 		assert_eq(loops, 1, "%s has one ambience loop" % biome_id)
-	var families := {
-		&"biome.ruins": [&"halls", &"drips"], &"biome.ice": [&"halls", &"wind"],
-		&"biome.grove": [&"wilds", &"forest"], &"biome.swamp": [&"wilds", &"marsh"], &"biome.hive": [&"wilds", &"nest"],
-		&"biome.crypt": [&"underworld", &"crypt"], &"biome.volcano": [&"underworld", &"lava"],
-		&"biome.abyss": [&"underworld", &"void"], &"biome.arena": [&"arena", &"crowd"],
-	}
-	for biome_id: StringName in families:
-		assert_eq(Audio.music_for_biome(biome_id), families[biome_id][0], "%s's track" % biome_id)
+		assert_eq(Audio.music_for_biome(biome_id), families[biome_id][0], "%s's bed" % biome_id)
 		assert_eq(Audio.ambience_for_biome(biome_id), families[biome_id][1], "%s's loop" % biome_id)
-	assert_eq(Audio.music_for_biome(&"biome.nowhere"), AudioScript.DEFAULT_TRACK, "an unlisted biome falls back")
+	assert_eq(Audio.music_for_biome(&"biome.crypt"), AudioScript.DEFAULT_TRACK, "an unlisted biome falls back")
 	assert_eq(Audio.ambience_for_biome(&"biome.nowhere"), AudioScript.DEFAULT_LOOP)
 
 
@@ -125,22 +124,22 @@ func test_a_new_track_crossfades_over_two_seconds() -> void:
 		assert_near(menu_player.volume_db, Audio.track_def(&"menu").volume_db, 0.01, "at the track's level")
 		assert_eq(menu_player.bus, &"Music")
 	_at(service, 10.0)
-	service.play_music(&"halls")
+	service.play_music(&"bed_woods")
 	var both := service.playing_music()
-	assert_true(both.size() == 2 and both.has(&"halls") and both.has(&"menu"), "both play during the crossfade: %s" %
+	assert_true(both.size() == 2 and both.has(&"bed_woods") and both.has(&"menu"), "both play during the crossfade: %s" %
 			[both])
 	_at(service, 11.0)
 	var out_gain := service.music_gain(&"menu")
-	var in_gain := service.music_gain(&"halls")
+	var in_gain := service.music_gain(&"bed_woods")
 	assert_near(out_gain, cos(PI / 4.0), 0.001)
 	assert_near(in_gain, sin(PI / 4.0), 0.001)
 	assert_near(out_gain * out_gain + in_gain * in_gain, 1.0, 0.001, "equal power")
 	_at(service, 12.0)
-	assert_eq(service.playing_music(), [&"halls"] as Array[StringName], "the old track stopped once faded out")
+	assert_eq(service.playing_music(), [&"bed_woods"] as Array[StringName], "the old track stopped once faded out")
 	assert_null(_player_of(service, Audio.track_def(&"menu").stream), "its player let go of its stream")
-	service.play_music(&"halls")
+	service.play_music(&"bed_woods")
 	_at(service, 12.5)
-	assert_near(service.music_gain(&"halls"), 1.0, 0.001, "the track asked for again plays on")
+	assert_near(service.music_gain(&"bed_woods"), 1.0, 0.001, "the track asked for again plays on")
 	service.stop_music()
 	assert_eq(service.music_track(), &"")
 	_at(service, 14.5)
@@ -151,7 +150,7 @@ func test_a_track_asked_back_fades_back_in() -> void:
 	var service := _service()
 	service.play_music(&"menu")
 	_at(service, 2.0)
-	service.play_music(&"halls")
+	service.play_music(&"bed_woods")
 	_at(service, 3.0)
 	service.play_music(&"menu")
 	assert_eq(service.playing_music().size(), 2, "no third player: the menu's own fades back")
@@ -198,35 +197,35 @@ func test_the_music_dips_six_db_under_a_jingle() -> void:
 
 func test_the_ambience_pauses_and_comes_back() -> void:
 	var service := _service()
-	service.play_music(&"halls")
-	service.play_ambience(&"drips")
+	service.play_music(&"bed_woods")
+	service.play_ambience(&"meadow")
 	_at(service, 2.0)
-	assert_near(service.ambience_gain(&"drips"), 1.0, 0.001)
+	assert_near(service.ambience_gain(&"meadow"), 1.0, 0.001)
 	service.set_ambience_paused(true)
 	assert_true(service.is_ambience_paused())
 	_at(service, 2.2)
-	assert_near(service.ambience_gain(&"drips"), 0.5, 0.01, "falling over 0.4 s")
+	assert_near(service.ambience_gain(&"meadow"), 0.5, 0.01, "falling over 0.4 s")
 	_at(service, 2.5)
-	assert_near(service.ambience_gain(&"drips"), 0.0, 0.001, "silent")
-	var player := _player_of(service, Audio.loop_def(&"drips").stream)
+	assert_near(service.ambience_gain(&"meadow"), 0.0, 0.001, "silent")
+	var player := _player_of(service, Audio.loop_def(&"meadow").stream)
 	assert_not_null(player)
 	if player != null:
 		assert_true(player.stream_paused, "its player pauses (it costs nothing)")
 		assert_eq(player.bus, &"Ambience")
-	assert_near(service.music_gain(&"halls"), 1.0, 0.001, "the music plays on")
+	assert_near(service.music_gain(&"bed_woods"), 1.0, 0.001, "the music plays on")
 	service.set_ambience_paused(false)
 	_at(service, 2.9)
-	assert_near(service.ambience_gain(&"drips"), 0.5, 0.01, "rising over 0.8 s")
+	assert_near(service.ambience_gain(&"meadow"), 0.5, 0.01, "rising over 0.8 s")
 	if player != null:
 		assert_false(player.stream_paused, "it plays again from where it paused")
 	_at(service, 3.4)
-	assert_near(service.ambience_gain(&"drips"), 1.0, 0.001, "back")
+	assert_near(service.ambience_gain(&"meadow"), 1.0, 0.001, "back")
 
 
 func test_a_loop_stopped_under_the_pause_does_not_swell_back() -> void:
 	# The run's end under the escape menu: the loop fades out while paused, then the menu lifts the pause.
 	var service := _service()
-	service.play_ambience(&"drips")
+	service.play_ambience(&"meadow")
 	_at(service, 2.0)
 	service.set_ambience_paused(true)
 	_at(service, 3.0)
@@ -289,14 +288,14 @@ func test_a_volume_of_zero_plays_no_stream() -> void:
 	assert_true(service.playing_music().is_empty(), "a Master of 0 silences the music too")
 	custom.set_value(SettingsScript.AUDIO_MASTER, 80)
 	custom.set_value(SettingsScript.AUDIO_AMBIENCE, 0)
-	service.play_ambience(&"drips")
-	assert_eq(service.ambience_loop(), &"drips")
+	service.play_ambience(&"meadow")
+	assert_eq(service.ambience_loop(), &"meadow")
 	assert_true(service.playing_ambience().is_empty(), "the ambience at 0 plays nothing")
 	assert_eq(_busy_players(service, &"Ambience"), 0)
 	service.preview_ambience()
 	assert_true(service.playing_ambience().is_empty(), "not even a preview")
 	custom.set_value(SettingsScript.AUDIO_AMBIENCE, 70)
-	assert_eq(service.playing_ambience(), [&"drips"] as Array[StringName])
+	assert_eq(service.playing_ambience(), [&"meadow"] as Array[StringName])
 
 
 func test_the_music_and_ambience_settings_drive_their_buses() -> void:
@@ -405,13 +404,3 @@ func _cue(id: StringName, seconds: float, bus: StringName) -> SoundCue:
 	cue.cooldown = 0.0
 	return cue
 
-
-## The ids of every biome in data/dungeon.
-func _biome_ids() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for file: String in ResourceLoader.list_directory(BIOME_ROOT):
-		if file.begins_with("biome_") and file.ends_with(".tres"):
-			var biome := load(BIOME_ROOT.path_join(file)) as BiomeDef
-			if biome != null:
-				out.append(biome.id)
-	return out

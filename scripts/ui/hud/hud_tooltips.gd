@@ -94,7 +94,7 @@ static func build(element: StringName, ctx: WorldContext, detail: Variant = null
 		ELEMENT_XP:
 			content = _xp(ctx)
 		ELEMENT_WAIT:
-			content = _wait()
+			content = _wait(ctx)
 		ELEMENT_EMPTY_SLOT:
 			content = _empty_slot(int(detail) if detail != null else 0)
 		ELEMENT_UNAVAILABLE_SLOT:
@@ -385,10 +385,14 @@ static func _xp(ctx: WorldContext) -> TooltipContent:
 	return content
 
 
-static func _wait() -> TooltipContent:
+# BE phase D4 (GDD §4.6 "Cost shown first", §15.6 "HUD"): the Wait slot names the rest's estimate ("Shift+click: rest
+# until full (~24 turns)").
+static func _wait(ctx: WorldContext = null) -> TooltipContent:
+	var rounds := RestPlan.estimate(ctx.run) if ctx != null and ctx.run != null else 0
+	var estimate := (" (~%s)" % UiFormat.count_noun(rounds, "turn")) if rounds > 0 else ""
 	return TooltipContent.new().titled("Wait").section() \
-			.row("Wait a turn (%s). Shift+click or right-click: rest until mana is full (%s)."
-			% [_keys(&"wait", 3), _key(&"rest", "Shift+R")])
+			.row("Wait a turn (%s). Shift+click or right-click: rest until full%s (%s)."
+			% [_keys(&"wait", 3), estimate, _key(&"rest", "Shift+R")])
 
 
 static func _empty_slot(index: int) -> TooltipContent:

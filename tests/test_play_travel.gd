@@ -123,13 +123,18 @@ func test_rest_refusals_and_a_rest_until_the_mana_is_full() -> void:
 	_stage.redraw()
 	var statuses: Array[String] = []
 	_stage.ctx.travel.status_changed.connect(func(s: String) -> void: statuses.append(s))
+	# BE phase D4 (GDD §4.6): the estimate shown first ("Resting 1/5 · any key stops" in an arena: no corruption).
+	var estimate := RestPlan.estimate(_stage.run)
+	assert_true(estimate > 0 and estimate <= RestPlan.LONG_REST, "a short rest asks nothing: %d" % estimate)
 	var rounds := _stage.round_index()
 	assert_eq(_stage.ctx.travel.rest(), "")
 	await _until_stopped(600)
 	assert_eq(hero.stats.mana.current, hero.stats.mana.maximum(), "rested until the mana is full")
 	assert_true(_stage.round_index() > rounds + 4, "one wait per round")
 	assert_true(_stage.round_index() <= rounds + 9)
-	assert_true(statuses.has("Resting 1/100 · any key stops"))
+	assert_true(statuses.has(RestPlan.resting_text(_stage.run, 1, estimate)), "%s" % [statuses])
+	assert_eq(_stage.round_index() - rounds, estimate, "the estimate was the rest's length")
+	assert_true(_stage.ui_log.has_line(RestPlan.rested_line(estimate)), "the end logs its length")
 
 
 func test_wait_slot_rest_refusal_goes_through_perform() -> void:

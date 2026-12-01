@@ -113,6 +113,10 @@ var tracker: RunTracker
 var ended: bool = false
 ## How the run ended (NONE while it goes on).
 var end_kind: Enums.RunEnd = Enums.RunEnd.NONE
+## BE gate D (GDD §9.14, §15.8 "Auto-pickup: All / Skip Common gear / Off"): what the hero's step onto a pile takes,
+## as a PickupRules value (ALL by default; WorldScene.apply_auto_pickup writes the setting here). G or a click on the
+## hero's own cell (PickupAction) always takes everything that fits.
+var auto_pickup: int = PickupRules.ALL
 ## Proposed: maps a saved definition id (StringName) to its Definition or null. Injected by the game layer
 ## ([code]DB.get_def[/code]) before start(), because the core never loads content by path (§1); tests pass their own.
 var def_resolver: Callable

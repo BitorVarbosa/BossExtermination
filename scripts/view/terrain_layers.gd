@@ -35,11 +35,21 @@ const SEA_TEXTURE := preload("res://assets/sprites/terrain/sea.png")
 ## The fallback water look of a land WATER cell whose biome has none.
 const FRESH_WATER := preload("res://assets/sprites/terrain/water_fresh.png")
 const _SEA_SHADER := preload("res://scripts/view/sea.gdshader")
+## BE phase D1: the atlas's width in tiles.
+const ATLAS_COLUMNS := 16
 
 var _map: WorldMap = null
 var _tile_set: TileSet = null
 var _sources: Dictionary = {}
 var _sea: Sprite2D = null
+# BE phase D1 (GDD §18.8): the sea under the island is drawn only where no opaque ground covers it: three more margin
+# strips round the grid beside [member _sea] (the top one), and the open-sea cells of the grid as tiles. A full-screen
+# layer costs about 3 ms a frame on the dev machine's GPU, and the sea under the land was one of them.
+var _sea_strips: Array[Sprite2D] = []
+var _sea_cells: TileMapLayer = null
+# The ground texture of each cell the build drew it on (row-major on the map), and which ground textures have alpha.
+var _ground_looks: Array[Texture2D] = []
+var _see_through: Dictionary = {}
 var _ground: TileMapLayer = null
 var _blend: TileMapLayer = null
 var _water_root: Node2D = null
@@ -53,6 +63,20 @@ var _stride: int = 0
 var _land := PackedInt32Array()
 var _wlook := PackedInt32Array()
 var _looks: Array[Texture2D] = []
+# BE phase D1 (GDD §18.8): a build sets its tiles at its end ([method _commit]), so every 128-px texture shares one
+# atlas source: a layer then draws a rendering quadrant in one batch instead of one per texture change (the ground's
+# variants alternate cell by cell; the island's terrain was most of a frame's draw calls). The tiles waiting for the
+# commit, in the order they were drawn:
+var _pending_layers: Array[TileMapLayer] = []
+var _pending_cells: Array[Vector2i] = []
+var _pending_textures: Array[Texture2D] = []
+var _pending_flips: PackedByteArray = PackedByteArray()
+# The ground drawn so far by the build (row-major on the map), what [method _grounded] reads before the commit.
+var _ground_drawn: PackedByteArray = PackedByteArray()
+# The atlas source (-1 none), the texture of each of its tiles by atlas coordinates, and the build's distinct textures.
+var _atlas_id: int = -1
+var _atlas_tiles: Dictionary = {}
+var _textures: Dictionary = {}
 
 
 func _ready() -> void:
@@ -67,6 +91,10 @@ func build(map: WorldMap) -> void:
 	if map == null:
 		return
 	_index_cells(map)
+	_ground_drawn.resize(map.width * map.height)
+	_ground_drawn.fill(0)
+	_ground_looks.resize(map.width * map.height)
+	_ground_looks.fill(null)
 	_place_sea(map)
 	for y in map.height:
 		for x in map.width:
@@ -75,6 +103,8 @@ func build(map: WorldMap) -> void:
 			_draw_obstacle(c)
 	_draw_water(map)
 	_draw_blends(map)
+	_draw_sea_cells(map)
+	_commit()
 
 
 ## Removes every tile (the sea stays where it was, hidden).
@@ -88,12 +118,26 @@ func clear() -> void:
 		layer.queue_free()
 	_water.clear()
 	_sources.clear()
+	_pending_layers.clear()
+	_pending_cells.clear()
+	_pending_textures.clear()
+	_pending_flips.clear()
+	_ground_drawn = PackedByteArray()
+	_atlas_id = -1
+	_atlas_tiles.clear()
+	_textures.clear()
 	_tile_set = TileSet.new()
 	_tile_set.tile_size = Vector2i(Grid.CELL, Grid.CELL)
 	_ground.tile_set = _tile_set
 	_blend.tile_set = _tile_set
 	_obstacles.tile_set = _tile_set
 	_sea.visible = false
+	for strip: Sprite2D in _sea_strips:
+		strip.visible = false
+	_sea_cells.clear()
+	_sea_cells.tile_set = _tile_set
+	_ground_looks.clear()
+	_see_through.clear()
 	_cells_drawn = 0
 	_stride = 0
 	_land = PackedInt32Array()
@@ -121,7 +165,7 @@ func water_layers() -> Dictionary:
 	return _water.duplicate()
 
 
-## The sea drawn under everything (tests, captures).
+## The sea's top margin strip (tests, captures); BE phase D1: the other strips and the open-sea cells beside it.
 func sea() -> Sprite2D:
 	return _sea
 
@@ -133,7 +177,7 @@ func cell_count() -> int:
 
 ## The number of distinct tile textures in use (tests).
 func texture_count() -> int:
-	return _sources.size()
+	return _textures.size()
 
 
 ## The texture the ground layer draws on [param cell], or null.
@@ -325,6 +369,13 @@ func _ensure_nodes() -> void:
 	_sea.material = _sea_material
 	_sea.visible = false
 	add_child(_sea)
+	for strip_name: String in ["SeaBottom", "SeaLeft", "SeaRight"]:
+		var strip := _sea.duplicate() as Sprite2D
+		strip.name = strip_name
+		add_child(strip)
+		_sea_strips.append(strip)
+	_sea_cells = _new_layer("SeaCells")
+	_sea_cells.material = _sea_material
 	_ground = _new_layer("Ground")
 	_blend = _new_layer("Blend")
 	_water_root = Node2D.new()
@@ -347,11 +398,42 @@ func _new_layer(layer_name: String) -> TileMapLayer:
 	return layer
 
 
+# The sea beyond the grid: four strips SEA_MARGIN cells wide round it (the top and bottom ones the whole width), each
+# repeating the sea tile from a corner on a cell border, so the tile meets the grid as the one sprite under everything
+# did. The grid's own sea cells come with the ground ([method _draw_sea_cells]).
 func _place_sea(map: WorldMap) -> void:
-	var margin := SEA_MARGIN * Grid.CELL
-	_sea.position = Vector2(-margin, -margin)
-	_sea.region_rect = Rect2(0.0, 0.0, map.width * Grid.CELL + 2 * margin, map.height * Grid.CELL + 2 * margin)
-	_sea.visible = map.regions.size() > 0
+	var margin := float(SEA_MARGIN * Grid.CELL)
+	var w := float(map.width * Grid.CELL)
+	var h := float(map.height * Grid.CELL)
+	var on := map.regions.size() > 0
+	var strips: Array[Sprite2D] = [_sea, _sea_strips[0], _sea_strips[1], _sea_strips[2]]
+	var rects: Array[Rect2] = [Rect2(-margin, -margin, w + 2.0 * margin, margin),
+			Rect2(-margin, h, w + 2.0 * margin, margin), Rect2(-margin, 0.0, margin, h), Rect2(w, 0.0, margin, h)]
+	for i in strips.size():
+		strips[i].position = rects[i].position
+		strips[i].region_rect = Rect2(Vector2.ZERO, rects[i].size)
+		strips[i].visible = on
+
+
+# BE phase D1: the open sea inside the grid, a sea tile on every cell the ground does not cover (no ground drawn, or a
+# ground texture with alpha), drawn under the ground on the sea's shader as the one sprite was.
+func _draw_sea_cells(map: WorldMap) -> void:
+	if map.regions.is_empty():
+		return
+	for y in map.height:
+		for x in map.width:
+			var i := y * map.width + x
+			var look := _ground_looks[i]
+			if look == null or _has_alpha(look):
+				_put(_sea_cells, Vector2i(x, y), SEA_TEXTURE, false)
+
+
+# BE phase D1: whether [param texture] has a pixel that is not opaque (the sea then shows through it).
+func _has_alpha(texture: Texture2D) -> bool:
+	if not _see_through.has(texture):
+		var image := _rgba_of(texture)
+		_see_through[texture] = image == null or image.detect_alpha() != Image.ALPHA_NONE
+	return _see_through[texture]
 
 
 # The ground of [param c]: its biome's GROUND look on land (a DD floor's floor or wall tile), the nearest land biome's
@@ -425,7 +507,8 @@ func _draw_water(map: WorldMap) -> void:
 # Whether the ground layer draws under any of the four cells of the dual-grid tile [param corner].
 func _grounded(corner: Vector2i) -> bool:
 	for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-		if _ground.get_cell_source_id(corner + offset) != -1:
+		var c := corner + offset
+		if _map.in_bounds(c) and _ground_drawn[c.y * _map.width + c.x] != 0:
 			return true
 	return false
 
@@ -480,8 +563,72 @@ func _water_layer(look: Texture2D) -> TileMapLayer:
 
 
 func _put(layer: TileMapLayer, c: Vector2i, texture: Texture2D, flip: bool) -> void:
-	var source := _source_of(texture)
-	layer.set_cell(c, source, Vector2i.ZERO, TileSetAtlasSource.TRANSFORM_FLIP_H if flip else 0)
+	_pending_layers.append(layer)
+	_pending_cells.append(c)
+	_pending_textures.append(texture)
+	_pending_flips.append(1 if flip else 0)
+	_textures[texture] = true
+	if layer == _ground and _map.in_bounds(c):
+		_ground_drawn[c.y * _map.width + c.x] = 1
+		_ground_looks[c.y * _map.width + c.x] = texture
+
+
+# BE phase D1 (GDD §18.8): sets the build's tiles: the 128-px textures packed into one atlas (ATLAS_COLUMNS wide, each
+# tile on its own 128-px square, so no mipmap level mixes two tiles; the source pads them against seams as before), any
+# other texture (a DD arena's tiles, an override of another size) on its own source as before.
+func _commit() -> void:
+	var packed: Array[Texture2D] = []
+	var images: Array[Image] = []
+	for texture: Texture2D in _textures.keys():
+		if texture == null or Vector2i(texture.get_size()) != Vector2i(Grid.CELL, Grid.CELL):
+			continue
+		var image := _rgba_of(texture)
+		if image != null:
+			packed.append(texture)
+			images.append(image)
+	var coords_of: Dictionary = {}
+	if not packed.is_empty():
+		var columns := mini(packed.size(), ATLAS_COLUMNS)
+		var rows := ceili(float(packed.size()) / float(columns))
+		var sheet := Image.create_empty(columns * Grid.CELL, rows * Grid.CELL, false, Image.FORMAT_RGBA8)
+		var atlas := TileSetAtlasSource.new()
+		for i in packed.size():
+			@warning_ignore("integer_division")
+			var at := Vector2i(i % columns, i / columns)
+			sheet.blit_rect(images[i], Rect2i(0, 0, Grid.CELL, Grid.CELL), at * Grid.CELL)
+			coords_of[packed[i]] = at
+			_atlas_tiles[at] = packed[i]
+		sheet.generate_mipmaps()
+		atlas.texture = ImageTexture.create_from_image(sheet)
+		atlas.texture_region_size = Vector2i(Grid.CELL, Grid.CELL)
+		for at: Vector2i in _atlas_tiles.keys():
+			atlas.create_tile(at)
+		_atlas_id = _tile_set.add_source(atlas)
+	for i in _pending_cells.size():
+		var texture := _pending_textures[i]
+		var flags := TileSetAtlasSource.TRANSFORM_FLIP_H if _pending_flips[i] == 1 else 0
+		if coords_of.has(texture):
+			_pending_layers[i].set_cell(_pending_cells[i], _atlas_id, coords_of[texture], flags)
+		else:
+			_pending_layers[i].set_cell(_pending_cells[i], _source_of(texture), Vector2i.ZERO, flags)
+	_pending_layers.clear()
+	_pending_cells.clear()
+	_pending_textures.clear()
+	_pending_flips.clear()
+
+
+# BE phase D1: [param texture]'s pixels as an RGBA8 image without mipmaps (the atlas's format), or null.
+static func _rgba_of(texture: Texture2D) -> Image:
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return null
+	if image.is_compressed() and image.decompress() != OK:
+		return null
+	if image.has_mipmaps():
+		image.clear_mipmaps()
+	if image.get_format() != Image.FORMAT_RGBA8:
+		image.convert(Image.FORMAT_RGBA8)
+	return image
 
 
 func _source_of(texture: Texture2D) -> int:
@@ -503,6 +650,8 @@ func _texture_on(layer: TileMapLayer, cell: Vector2i) -> Texture2D:
 	var id := layer.get_cell_source_id(cell)
 	if id < 0 or not _tile_set.has_source(id):
 		return null
+	if id == _atlas_id:
+		return _atlas_tiles.get(layer.get_cell_atlas_coords(cell))
 	var atlas := _tile_set.get_source(id) as TileSetAtlasSource
 	return atlas.texture if atlas != null else null
 

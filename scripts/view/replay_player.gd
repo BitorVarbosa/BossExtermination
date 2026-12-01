@@ -69,6 +69,18 @@ extends Node
 ## cell is in view. A hunt boss (Entity.boss_def) dies with the finale's hold, and its hits on the hero hold 4 frames
 ## and shake as a crit (GDD §16.4). DD's floor change (the stairs' sink, the curtain, the rebuild and the new floor's
 ## reveal) is gone; [signal floor_entered] stays declared for its listeners and is never emitted.
+##
+## BE phase D2 (GDD §16.4-16.10 juice tier 1, §17.9): the hunt's moments. The boss's first sight holds the replay
+## 0.10 s on its banner's beat (its wake accent sounds; the HUD shows the banner, the roar and the shake). A boss
+## structure shatters: its kill holds whatever kill came before, 24 shards fly in the hunt's colour, the screen shakes
+## 0.65 and structure_shatter sounds with the boss's accent. The boss's death throws a double burst of its own element,
+## then the victory's world beats run on the replay's clock from its death (GDD §16.10's t): its summons crumble one
+## after another from 0.30 s, three waves of motes turn from its colour to gold from 0.30 s, the hero hops twice from
+## 0.35 s. Charge's dash crosses its cells at 0.06 s each and kicks up dust on each; the hero's Second Wind shows in
+## gold at title size with 24 gold motes; an ability learned throws 24 motes of its school round the hero; a fountain
+## drunk raises blue motes, an opened Coin Sack bursts coins, a searched clue site puffs dust. Bound to a hunt, the
+## replay owns its HuntSoundscape: the hunt's music and ambience follow what the screen shows (at each catch-up, and
+## the stage layers at the stage banner's beat).
 
 ## Emitted when the replay starts or stops having blocking beats to play (PlayerInput's gate and command buffer follow
 ## it).
@@ -134,7 +146,7 @@ var manual_clock: bool = false
 # What a cue does when its time comes. SOUND: a world cue of its own (an arrow landing without a hit). FLOOR_CURTAIN:
 # the fade to void after the hero sank into the stairs (milestone 20). BURST: a burst of its own (a vanishing death's,
 # as its dissolve starts: the cue's sound names the burst, its cell and colour where and how).
-enum _Act { PLAY, FREE_VIEW, BLINK_LAND, REVEAL, HIDE, BLAST, SOUND, BURST }
+enum _Act { PLAY, FREE_VIEW, BLINK_LAND, REVEAL, HIDE, BLAST, SOUND, BURST, HOP }
 
 
 # One timed action of a batch.
@@ -157,6 +169,8 @@ class _Cue:
 	var sound: StringName = &""
 	# The hit-stop it starts when it fires (its beat's longest; 0 for none).
 	var hold: float = 0.0
+	# BE phase D2: BURST: the share of its burst's count it throws.
+	var amount: float = 1.0
 
 
 # A batch waiting to play, already compiled.
@@ -205,6 +219,10 @@ class _Playback:
 	var loudest_x: float = -1.0
 	# Whether a kill of this batch already took the kill's hold (JU7: once per round).
 	var kill_held: bool = false
+	# BE phase D2: when the hunt boss died in this batch (its DEATH cue's time; -1: it did not), and how many of its
+	# summons crumbled since.
+	var boss_death_at: float = -1.0
+	var crumbles: int = 0
 
 
 var _stage: ReplayStage = ReplayStage.new()
@@ -253,11 +271,15 @@ var _loot_known: Dictionary[Vector2i, int] = {}
 # Milestone 21 step 4 (DECISIONS MJ5): each entity's last blow this floor (the direction of the latest SHAKE with one), so
 # its death's gush and a champion's second pool go along the killing blow (dropped at its death and with the floor).
 var _blows: Dictionary[int, Vector2] = {}
+# BE phase D2: the hunt's music and ambience (null outside a hunt, and on a replay bound with bind_stage).
+var _soundscape: HuntSoundscape = null
 
 
 func _process(delta: float) -> void:
 	if not manual_clock:
 		advance(delta)
+	if _soundscape != null:
+		_soundscape.advance(delta)
 
 
 ## Proposed: The world it drives and the run it reconciles to; null timings means VisualTimings.defaults(). Reads
@@ -277,6 +299,15 @@ func bind(world: WorldView, run: RunSession, visual_timings: VisualTimings = nul
 		Settings.changed.connect(_on_setting_changed)
 		set_animation_speed(_setting_speed())
 		set_hit_pause(_setting_hit_pause())
+	# BE phase D2 (GDD §17.9): a hunt's music and ambience follow the hero, the clock and the boss from here.
+	_soundscape = HuntSoundscape.for_run(run) if world != null else null
+	if _soundscape != null:
+		_soundscape.start()
+
+
+## BE phase D2: the hunt's soundscape this replay drives (null outside a hunt).
+func soundscape() -> HuntSoundscape:
+	return _soundscape
 
 
 ## Proposed addition: Binds the replay to [param stage] instead of a WorldView (tests use a recording stage, tools a
@@ -295,6 +326,7 @@ func bind_stage(stage: ReplayStage, run: RunSession, visual_timings: VisualTimin
 	_announced.clear()
 	_loot_known.clear()
 	_blows.clear()
+	_soundscape = null
 	_skip_requested = false
 	_stage.set_timings(_timings)
 	_update_busy()
@@ -677,7 +709,10 @@ func _start_beat(p: _Playback, index: int) -> void:
 	for ev: VisualEvent in beat.feedback:
 		impact_cues.append(_cue(p, t0, _Act.PLAY, ev, beat))
 	for ev: VisualEvent in beat.motions:
-		_cue(p, t0, _Act.PLAY, ev, beat)
+		var motion_cue := _cue(p, t0, _Act.PLAY, ev, beat)
+		# BE phase D2 (GDD §16.9): an announcement may hold the replay too (the boss's first sight).
+		if ev.kind == Enums.VisualKind.ANNOUNCE:
+			impact_cues.append(motion_cue)
 	# GDD §18.3: an unseen beat has no landing, blast or landing sound (its teleport lands at once, _apply_unseen).
 	match -1 if beat.unseen else int(beat.kind):
 		ReplayBeat.Kind.TELEPORT:
@@ -872,7 +907,12 @@ func _fire(p: _Playback, cue: _Cue) -> void:
 				if _any_visible(cue.cells):
 					_stage.camera_trauma(_timings.trauma_blast, Vector2.ZERO)
 		_Act.BURST:
-			_burst(cue.sound, cue.cell, Vector2.ZERO, cue.color)
+			_burst(cue.sound, cue.cell, Vector2.ZERO, cue.color, cue.amount)
+		_Act.HOP:
+			# BE phase D2 (GDD §16.10): a hop of joy: up toward the cell above and back down.
+			if not _instant() and _stage.view_cell(cue.id) != ReplayStage.NO_CELL:
+				_stage.bump(cue.id, _stage.view_cell(cue.id) + Vector2i.UP, _dur(_timings.victory_hop_up),
+						_dur(_timings.victory_hop_down), _timings.victory_hop_height)
 
 
 # The picture of one event (FILE_MANIFEST contract 5) at its cue's time; [param lead] as in _lead.
@@ -886,6 +926,9 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 			# UI_DESIGN 32.5: a push kicks up dust where it starts.
 			if BeatCompiler.is_forced_move(ev) and not _unseen(id):
 				_burst(ReplayBursts.DUST, ev.from, Vector2(ev.to - ev.from), _dust_tint())
+			# BE phase D2 (GDD §16.5): Charge's dash kicks up dust on every cell it leaves, as it leaves it.
+			if BeatCompiler.is_dash(ev) and not _unseen(id) and not _instant():
+				_dash_dust(p, cue)
 		Enums.VisualKind.LUNGE:
 			if _instant():
 				return
@@ -920,15 +963,26 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 		Enums.VisualKind.DEATH:
 			# DECISIONS JU9: the kill confirms with a white flash (Reduce flashing: the danger outline).
 			var boss_death := _is_boss(id, ev)
-			if not _instant() and not _unseen(id):
+			# BE phase D2 (GDD §16.10): the boss's summons crumble one after another, from 0.30 s after its death.
+			var crumble := _crumble_delay(p, id, cue.at)
+			if not _instant() and not _unseen(id) and crumble < 0.0:
 				_stage.kill_flash(id, _dur(_timings.kill_flash))
 				# Milestone 22 step 3 (DECISIONS LV15): a boss falls as hard as the hero does, in a burst of embers.
 				if id == _hero_id() or boss_death:
 					_stage.camera_trauma(_timings.trauma_death, Vector2.ZERO)
 				if boss_death:
-					_burst(ReplayBursts.EMBERS, _cell_of(id, ev.to), Vector2.ZERO, Color.WHITE, 2.0)
-					_light(_cell_of(id, ev.to), &"fire", _timings.cast_light_reach * 2.0)
+					# BE phase D2 (GDD §16.10 t 0): a double burst of the boss's own element.
+					var element := _boss_element(id)
+					_burst(ReplayBursts.ELEMENTS.get(element, ReplayBursts.EMBERS), _cell_of(id, ev.to), Vector2.ZERO,
+							Color.WHITE, 2.0)
+					_light(_cell_of(id, ev.to), element if WorldLight.CAST_COLORS.has(element) else &"fire",
+							_timings.cast_light_reach * 2.0)
+				# BE phase D2 (GDD §16.9 "Structure shattered").
+				if _is_structure(id):
+					_shatter(id, ev)
 				_death_burst(p, cue)
+			if boss_death and _hunt_boss_id() == id:
+				_boss_finale(p, cue)
 			# Milestone 21 step 4 (DECISIONS MJ5): its blood carries its body, its killing blow and its pool's spread,
 			# with a gush where the player sees it.
 			var blow: Vector2 = _blows.get(id, Vector2.ZERO)
@@ -940,7 +994,10 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 				# BE (GDD §16.4, §11.12): a creature leaves its remains decal where it died in view (no corpse entity).
 				if not _unseen(id):
 					_stage.blood(id, ev.body, blow, 0.0, gush)
-				_vanish(p, id, cue.at)
+				if crumble >= 0.0:
+					_crumble(p, cue, crumble)
+				else:
+					_vanish(p, id, cue.at)
 		Enums.VisualKind.OPEN:
 			_stage.set_open(id)
 			# DECISIONS JU9: a chest's lid pops, a champion's door shakes.
@@ -950,9 +1007,13 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 					_open_burst(cue)
 		Enums.VisualKind.LOG:
 			# Milestone 22 step 3 (the user's change to DECISIONS LV15; UI_DESIGN 34.4): the boss's first sight is its
-			# entrance (the HUD shows its banner at the same beat).
+			# entrance (the HUD shows its banner at the same beat). BE phase D2: DD's floor boss's line names its boss
+			# (target_id); a hunt boss's first sight is its ANNOUNCE (no entrance drop: GDD §16.9).
 			if ev.boss:
 				_boss_entrance(ev.target_id)
+			# BE phase D2 (GDD §16.6 "fountain"): blue motes rise from the drinker.
+			elif ReplayCues.is_fountain_line(ev.text) and not _instant():
+				_burst(ReplayBursts.MOTES_FOUNTAIN, _cell_of(_hero_id(), Vector2i.ZERO))
 		Enums.VisualKind.NUMBER:
 			_number(p, ev)
 		Enums.VisualKind.POPUP:
@@ -979,9 +1040,14 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 			_fly_pickup(ev)
 		Enums.VisualKind.LEVEL_UP:
 			_level_up(ev)
+			_unlock_motes(p, cue)
 		Enums.VisualKind.IMPACT:
 			if not _instant():
 				_impact(ev)
+		Enums.VisualKind.ANNOUNCE:
+			# BE phase D2 (GDD §16.8): a stage's layers come in with its banner.
+			if ev.tag == CorruptionClock.STAGE_ID and _soundscape != null:
+				_soundscape.refresh_stage()
 
 
 # DECISIONS CU19 (UI_DESIGN 28.3): the skill's impact sprite on each cell of the IMPACT that is in view, for the blast
@@ -1200,6 +1266,10 @@ func _popup(p: _Playback, ev: VisualEvent, cell: Vector2i) -> void:
 			color = UiPalette.XP
 		_:
 			label = label.to_upper()
+			# BE phase D2 (GDD §16.4): SECOND WIND in gold at title size (Doto 900, the level-up's style).
+			if ReplayCues.is_ward_save(ev):
+				style = FloatingText.STYLE_LEVEL_UP
+				color = UiPalette.GOLD
 	p.number_hidden.erase(id)
 	var at := cell if cell != ReplayStage.NO_CELL else ev.to
 	_stage.text(style, label, at, color, id)
@@ -1209,6 +1279,9 @@ func _popup(p: _Playback, ev: VisualEvent, cell: Vector2i) -> void:
 		var xp := ReplayBursts.xp_of(ev)
 		if xp > 0:
 			_fly(ReplayBursts.FLY_XP, ReplayBursts.XP_ORBS, at, ReplayBursts.orb_count(xp), null, xp)
+	# BE phase D2 (GDD §16.4 "SECOND WIND"): a death ward's save rings out in gold motes.
+	if ReplayCues.is_ward_save(ev):
+		_burst(ReplayBursts.MOTES_GOLD, at)
 
 
 # A hit (DECISIONS JU8, JU9): the defender recoils from the blow (a tick, without a blow, keeps the old shake); a hit on
@@ -1305,11 +1378,19 @@ func _hold_of(p: _Playback, beat: ReplayBeat, ev: VisualEvent) -> float:
 			if _is_boss(ev.entity_id, ev) and _sees(p, ev.entity_id):
 				p.kill_held = true
 				return _timings.hit_stop_seconds(_timings.hit_stop_finale, true, _speed, fast)
+			# BE phase D2 (GDD §16.9 "Structure shattered: kill hit-stop"): whatever kill held before it.
+			if _is_structure(ev.entity_id) and _sees(p, ev.entity_id):
+				p.kill_held = true
+				return _timings.hit_stop_seconds(_timings.hit_stop_kill, true, _speed, fast)
 			if p.kill_held or not _sees(p, ev.entity_id):
 				return 0.0
 			p.kill_held = true
 			var party := _in_party(ev.entity_id) or _in_party(beat.actor_id)
 			return _timings.hit_stop_seconds(_timings.hit_stop_kill, party, _speed, fast)
+		Enums.VisualKind.ANNOUNCE:
+			# BE phase D2 (GDD §16.9 "First sight": hit-stop 0.10 s).
+			if ev.tag == BossSpawn.SEEN_ANNOUNCE_ID:
+				return _timings.hit_stop_seconds(_timings.hit_stop_first_sight, true, _speed, fast)
 	return 0.0
 
 
@@ -1523,6 +1604,132 @@ func _boss_entrance(id: int) -> void:
 	_light(cell, &"fire", _timings.cast_light_reach * 2.0)
 
 
+# --- The hunt's moments (BE phase D2; GDD §16.4-16.10) ---------------------------------------------------------------
+
+
+# The hunt's session (null on DD's arena runs and bare stages).
+func _session() -> WorldSession:
+	return _run as WorldSession
+
+
+# The hunt boss's entity id (0 outside a hunt or before it spawned).
+func _hunt_boss_id() -> int:
+	var session := _session()
+	return session.boss_spawn.boss_id if session != null and session.boss_spawn != null else 0
+
+
+# Whether entity [param id] is a boss structure (a Cursed Graveyard): Entity.structure_def.
+func _is_structure(id: int) -> bool:
+	var e := _entity(id)
+	return e != null and e.structure_def != null
+
+
+# The element key of the boss [param id]'s own attacks (its basic skill's; shadow for Morvath), &"" when unknown.
+func _boss_element(id: int) -> StringName:
+	var e := _entity(id)
+	var def: BossDef = e.boss_def if e != null else null
+	if def == null or def.basic_skill == null:
+		return &""
+	return VisualFacts.element_of(def.basic_skill)
+
+
+# GDD §16.9 "Structure shattered": 24 shards in the hunt's colour and a 0.65 shake (the kill's flash and hold, the
+# dither and the cue are the death's).
+func _shatter(id: int, ev: VisualEvent) -> void:
+	var cell := _cell_of(id, ev.to)
+	_burst(ReplayBursts.SHARDS, cell, Vector2.ZERO, UiPalette.hunt())
+	_stage.camera_trauma(_timings.trauma_structure, Vector2.ZERO)
+
+
+# The extra delay before the crumble of entity [param id], a summon of the hunt boss dying in a batch where the boss
+# died (GDD §16.10: from 0.30 s, 0.05 s apart): -1 for any other death. Counts the crumble.
+func _crumble_delay(p: _Playback, id: int, at: float) -> float:
+	if p.boss_death_at < 0.0:
+		return -1.0
+	var e := _entity(id)
+	if e == null or not e.is_summon or e.summoner_id != _hunt_boss_id() or e.summoner_id == 0:
+		return -1.0
+	var due := p.boss_death_at + _sc(_timings.victory_crumble_at + _timings.victory_crumble_gap * p.crumbles)
+	p.crumbles += 1
+	return maxf(due - at, 0.0)
+
+
+# A summon crumbling [param extra] seconds after its DEATH's cue: its family burst and its dissolve then.
+func _crumble(p: _Playback, cue: _Cue, extra: float) -> void:
+	var id := cue.ev.entity_id
+	if _instant():
+		_free_view(id)
+		return
+	if not _unseen(id):
+		var later := _cue(p, cue.at + extra, _Act.BURST, null, cue.beat, id)
+		later.sound = ReplayBursts.death_burst(cue.ev)
+		later.cell = _cell_of(id, cue.ev.to)
+	_stage.dissolve(id, _dur(_timings.dissolve), extra)
+	_cue(p, cue.at + extra + _sc(_timings.dissolve), _Act.FREE_VIEW, null, null, id)
+
+
+# GDD §16.10 Victory, from the boss's death beat: three waves of motes turning from the boss's colour to gold, and the
+# hero's two hops (its summons' crumble is timed by _crumble_delay).
+func _boss_finale(p: _Playback, cue: _Cue) -> void:
+	p.boss_death_at = cue.at
+	p.crumbles = 0
+	if _instant():
+		return
+	var cell := _cell_of(cue.ev.entity_id, cue.ev.to)
+	var session := _session()
+	var tint: Color = session.boss_def.color if session != null and session.boss_def != null else UiPalette.hunt()
+	var waves := maxi(_timings.victory_motes_waves, 1)
+	for k in waves:
+		var at := cue.at + _sc(_timings.victory_motes_at + _timings.victory_motes_gap * k)
+		# 30 motes a wave (MOTES_TINT and MOTES_GOLD throw 24 each at 1.0): the boss's colour gives way to gold.
+		var gold := float(k) / float(maxi(waves - 1, 1))
+		if gold < 1.0:
+			var boss_part := _cue(p, at, _Act.BURST, null, cue.beat, cue.ev.entity_id)
+			boss_part.sound = ReplayBursts.MOTES_TINT
+			boss_part.cell = cell
+			boss_part.color = tint
+			boss_part.amount = 1.25 * (1.0 - gold)
+		if gold > 0.0:
+			var gold_part := _cue(p, at, _Act.BURST, null, cue.beat, cue.ev.entity_id)
+			gold_part.sound = ReplayBursts.MOTES_GOLD
+			gold_part.cell = cell
+			gold_part.amount = 1.25 * gold
+	var hero := _hero_id()
+	if hero != 0:
+		for k in 2:
+			_cue(p, cue.at + _sc(_timings.victory_hop_at + _timings.victory_hop_gap * k), _Act.HOP, null, cue.beat,
+					hero)
+
+
+# GDD §16.5: Charge's dash kicks up dust (about 6 motes) on each cell it leaves, as the dasher leaves it.
+func _dash_dust(p: _Playback, cue: _Cue) -> void:
+	var ev := cue.ev
+	var cells: Array[Vector2i] = [ev.from]
+	cells.append_array(DashEffect.path(ev.from, ev.to))
+	for k in cells.size():
+		var dust := _cue(p, cue.at + _sc(_timings.dash_cell * k), _Act.BURST, null, cue.beat, ev.entity_id)
+		dust.sound = ReplayBursts.DUST
+		dust.cell = cells[k]
+		dust.color = _dust_tint()
+		dust.amount = _timings.dash_dust
+
+
+# GDD §16.7: each ability the level-up teaches throws 24 motes of its school round the hero, after the pillar starts.
+func _unlock_motes(p: _Playback, cue: _Cue) -> void:
+	var session := _session()
+	if session == null or session.character == null or _instant():
+		return
+	var id := cue.ev.entity_id if cue.ev.entity_id != 0 else _hero_id()
+	if _unseen(id):
+		return
+	var level := cue.ev.int_value
+	for unlock: AbilityUnlock in AbilityBook.unlocked_between(session.character, level - 1, level):
+		var motes := _cue(p, cue.at + _sc(_timings.unlock_motes_at), _Act.BURST, null, cue.beat, id)
+		motes.sound = ReplayBursts.MOTES_TINT
+		motes.cell = _cell_of(id, session.player.cell if session.player != null else Vector2i.ZERO)
+		motes.color = ReplayBursts.school_tint(unlock)
+
+
 func _death_burst(p: _Playback, cue: _Cue) -> void:
 	var ev := cue.ev
 	var cell := _cell_of(ev.entity_id, ev.to)
@@ -1540,10 +1747,24 @@ func _death_burst(p: _Playback, cue: _Cue) -> void:
 func _open_burst(cue: _Cue) -> void:
 	var id := cue.ev.entity_id
 	var cell := _cell_of(id, cue.ev.to)
+	# BE phase D2: a searched clue site puffs dust (the earth brushed aside, clue_inspect).
+	if _poi_kind(id) == &"clue":
+		_burst(ReplayBursts.DUST, cell, Vector2.ZERO, _dust_tint())
+		return
 	match _interact_of(id):
 		Enums.InteractKind.CHEST:
 			_burst(ReplayBursts.CHEST_OPEN, cell, Vector2.ZERO, _chest_color(cue))
 			_burst(ReplayBursts.CHEST_GOLD, cell)
+
+
+# BE phase D2: the POI kind of prop [param id] in the hunt (&"clue" for a clue site), else &"".
+func _poi_kind(id: int) -> StringName:
+	var session := _session()
+	if session == null or session.hunt == null or session.hunt.pois == null:
+		return &""
+	if session.hunt.pois.state_of(id) is ClueSiteState:
+		return &"clue"
+	return &""
 
 
 # The rarity colour of the best item the chest of [param cue] held: the OPEN's own colour (DECISIONS UL1: the items
@@ -1572,6 +1793,9 @@ func _fly_pickup(ev: VisualEvent) -> void:
 		return
 	var def := _run.resolve_def(ev.tag) as ItemDef if _run != null and ev.tag != &"" else null
 	if ReplayCues.item_kind_of(def) == ReplayCues.ITEM_GOLD:
+		# BE phase D2 (GDD §16.6): an opened Coin Sack (gold the hero takes from its own bag) bursts its coins first.
+		if ev.target_id == ev.entity_id and not _unseen(ev.entity_id):
+			_burst(ReplayBursts.CHEST_GOLD, _cell_of(ev.entity_id, ev.from), Vector2.ZERO, Color.WHITE, 2.0)
 		_fly(ReplayBursts.FLY_GOLD, ReplayBursts.COINS, ev.from, ReplayBursts.coin_count(ev.int_value), null,
 				ev.int_value)
 	else:
@@ -1635,6 +1859,19 @@ func _facts(ev: VisualEvent) -> ReplayCues.Facts:
 	# A LEVEL_UP without an entity is the hero's (VisualEvent.level_up's default, as the HUD reads it).
 	f.hero = (id != 0 and id == _hero_id()) or (id == 0 and ev.kind == Enums.VisualKind.LEVEL_UP)
 	f.party = f.hero
+	# BE phase D2: the hunt's boss (its accents and roar).
+	var session := _session()
+	if session != null and session.boss_def != null:
+		f.boss_id = session.boss_def.id
+		f.roar = session.boss_def.roar_cue
+	match ev.kind:
+		Enums.VisualKind.DEATH:
+			f.boss = _is_boss(id, ev)
+			f.structure = _is_structure(id)
+		Enums.VisualKind.POPUP:
+			if BeatCompiler.is_alert(ev):
+				var e := _entity(id)
+				f.cackles = e != null and e.template != null and ReplayCues.CACKLERS.has(e.template.id)
 	match ev.kind:
 		Enums.VisualKind.MOVE:
 			if f.hero:
@@ -1643,10 +1880,12 @@ func _facts(ev: VisualEvent) -> ReplayCues.Facts:
 			f.interact = _interact_of(ev.target_id)
 		Enums.VisualKind.OPEN:
 			f.interact = _interact_of(id)
+			f.poi = _poi_kind(id)
 		Enums.VisualKind.PICKUP:
 			var def := _run.resolve_def(ev.tag) as ItemDef if _run != null and ev.tag != &"" else null
 			f.item_kind = ReplayCues.item_kind_of(def)
 			f.gold = ev.int_value
+			f.own_pickup = id != 0 and ev.target_id == id
 		Enums.VisualKind.POPUP:
 			if ev.tag == CombatText.POPUP_CONDITION and _run != null and ev.def_id != &"":
 				f.condition = ReplayCues.condition_kind_of(_run.resolve_def(ev.def_id) as ConditionDef)
@@ -1729,6 +1968,9 @@ func _floor_family(cell: Vector2i) -> StringName:
 	if _run == null or _run.current_floor == null:
 		return ReplayCues.FLOOR_STONE
 	var biome := _run.current_floor.biome_at(cell)
+	# BE phase D2 (GDD §16.13 "Steps"): a BE biome's footsteps by its own family.
+	if biome != null and ReplayCues.BIOME_FLOORS.has(biome.id):
+		return ReplayCues.BIOME_FLOORS[biome.id]
 	if biome == null or biome.tiles == null or biome.tiles.floor_textures.is_empty():
 		return ReplayCues.FLOOR_STONE
 	if not _floor_families.has(biome.id):
@@ -1790,6 +2032,9 @@ func _finish(p: _Playback) -> void:
 		_play = null
 	batch_finished.emit()
 	if last and _queue.is_empty() and _play == null:
+		# BE phase D2: the hunt's music and ambience follow what the screen now shows.
+		if _soundscape != null:
+			_soundscape.refresh()
 		caught_up.emit()
 
 

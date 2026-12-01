@@ -238,8 +238,11 @@ static func crumble_line(victim: Entity, run: RunSession) -> String:
 	return "%s crumbles." % subject(victim, run)
 
 
-## The player's death: "You die: the Goblin's Claw on floor 2."
+## The player's death: "You die: the Goblin's Claw on floor 2."; gate D: without a floor ([param floor_number] 0, a
+## hunt's island has none) "You die: the Ogre Brute's Slam."
 static func death_line(cause: String, floor_number: int) -> String:
+	if floor_number <= 0:
+		return "You die: %s." % cause
 	return "You die: %s on floor %d." % [cause, floor_number]
 
 

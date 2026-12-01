@@ -29,6 +29,8 @@ const ROW_TWO_Y := 46
 const WAIT_POSITION := Vector2(184, 46)
 ## Addition: the 4.23 hint of a menu entry that takes a turn.
 const HINT_TURN := "1 TURN"
+## BE phase D4 (GDD §4.6): the Wait slot menu's rest entry, followed by its estimate (": ~24 turns").
+const REST_ENTRY := "Rest until full"
 ## Addition: the 4.23 hint of a free menu entry.
 const HINT_FREE := "FREE"
 ## Addition: the hint of a slot whose item binding has no copy left (G25: the binding stays, Unavailable).
@@ -600,9 +602,12 @@ func _on_wait_input(event: InputEvent) -> void:
 	_wait.accept_event()
 	var at := _wait.get_global_transform_with_canvas() * button.position
 	var rest_key := UiFormat.action_text(&"rest")
+	# BE phase D4 (GDD §4.6 "Cost shown first"): "Rest until full: ~24 turns".
+	var rounds := RestPlan.estimate(_ctx.run) if _ctx != null and _ctx.run != null else 0
+	var rest_text := REST_ENTRY + ((": ~%s" % UiFormat.count_noun(rounds, "turn")) if rounds > 0 else "")
 	var entries: Array[Dictionary] = [
 		{"text": "Wait a turn", "hint": "1 TURN", "callback": _perform.bind(&"wait"), "default": true},
-		{"text": "Rest until mana is full", "hint": rest_key if not rest_key.is_empty() else "SHIFT+R",
+		{"text": rest_text, "hint": rest_key if not rest_key.is_empty() else "SHIFT+R",
 				"callback": _perform.bind(&"rest")},
 	]
 	Overlay.context_menu(at, entries, self)

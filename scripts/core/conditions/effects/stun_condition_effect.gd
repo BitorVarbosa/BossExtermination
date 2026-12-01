@@ -33,7 +33,7 @@ func applied_line(def: ConditionDef, stacks: int) -> String:
 
 ## True when [param e] holds a stun now (any condition with a StunConditionEffect and at least one stack).
 static func holds(e: Entity) -> bool:
-	if e == null or e.conditions == null:
+	if e == null or e.conditions == null or e.conditions.is_empty():
 		return false
 	for inst: ConditionInstance in e.conditions.instances():
 		if inst.def == null or inst.stacks <= 0:

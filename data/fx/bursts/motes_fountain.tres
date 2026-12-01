@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BurstDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/fx/burst_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"motes_fountain"
+count = Vector2i(16, 16)
+speed = Vector2(10, 22)
+angle = -90
+spread = 70
+gravity = 12
+life = Vector2(0.7, 1.0)
+radius = 7
+offset = Vector2(0, 8)
+emit_shape = &"column"
+rises = true
+keep_angle = true
+wobble = 1
+pick_colors = true
+colors = PackedColorArray(0.5608, 0.8275, 1, 1, 0.75, 0.9, 1, 1, 1, 1, 1, 1)

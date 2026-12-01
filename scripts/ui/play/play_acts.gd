@@ -14,6 +14,9 @@ extends RefCounted
 
 ## The refusal of E with nothing in reach (DD's InteractAction line).
 const NOTHING_REASON := InteractAction.NOTHING_REASON
+## BE phase D4 (GDD §13.8, §15.3): the feature chip and the cursor hint of a clue site already inspected.
+const CLUE_DONE_CHIP := "Look at %s (inspected)"
+const CLUE_DONE_HINT := "INSPECTED"
 
 
 ## The things E can use in reach of the hero (GDD §4.4: a POI or a chest at Chebyshev 1, never across a corner), in
@@ -73,6 +76,9 @@ static func chip_text(run: RunSession, e: Entity) -> String:
 					text += " (cooling %d)" % fountain.turns_left(round_index)
 				Enums.FountainState.SCORCHED:
 					text += " (scorched)"
+		elif state is ClueSiteState and (state as ClueSiteState).inspected:
+			# BE phase D4 (GDD §13.8): an inspected clue site is only looked at again (its dialog reads INSPECTED).
+			return CLUE_DONE_CHIP % e.the_name(false)
 		return text if not text.is_empty() else "Use %s" % e.the_name(false)
 	if e.interact == Enums.InteractKind.CHEST:
 		return "Open the %s" % e.display_name().to_lower()
@@ -104,7 +110,8 @@ static func hint_word(run: RunSession, e: Entity) -> String:
 					return "COOLING %d" % fountain.turns_left(round_index)
 			return "DRINK"
 		&"clue":
-			return "INSPECT"
+			var clue := session.hunt.pois.state_of(e.id) as ClueSiteState
+			return CLUE_DONE_HINT if clue != null and clue.inspected else "INSPECT"
 		&"camp":
 			return "CAMP SUMMARY"
 	return ""

@@ -147,6 +147,11 @@ func _draw() -> void:
 	if button_pressed and not UiMotion.reduce_flashing():
 		var pulse := UiMotion.pulse(_clock, PULSE_PERIOD, 0.25)
 		draw_rect(Rect2(Vector2.ONE, size - Vector2(2.0, 2.0)), Color(UiPalette.ACCENT, pulse), false, 1.0)
+	# BE phase D4: the chips on the card's top edge (the tag, LOCKED) sit on an opaque backing, so the selected card's
+	# bright frame and its pulse no longer run through their tinted, see-through fill (the tag read as clipped).
+	for chip: Label in [_tag, _locked]:
+		if chip != null and chip.visible:
+			draw_rect(chip.get_rect(), UiPalette.STAGE)
 
 
 func _build() -> void:

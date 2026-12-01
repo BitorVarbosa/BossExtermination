@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MusicLayers" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/music_layers.gd" id="1_layers"]
+[ext_resource type="Resource" path="res://data/audio/music/bed_meadow.tres" id="2_meadow"]
+[ext_resource type="Resource" path="res://data/audio/music/bed_woods.tres" id="3_woods"]
+[ext_resource type="Resource" path="res://data/audio/music/bed_necropolis.tres" id="4_necropolis"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/morvath_battle.ogg" id="5_battle"]
+[ext_resource type="Script" path="res://scripts/game/audio/music_track.gd" id="6_track"]
+
+[resource]
+script = ExtResource("1_layers")
+boss_id = &"boss.morvath"
+bpm = 84.0
+bar_beats = 4
+beds = Array[ExtResource("6_track")]([ExtResource("2_meadow"), ExtResource("3_woods"), ExtResource("4_necropolis")])
+layers = Array[AudioStream]([])
+layer_volume_db = PackedFloat32Array(-9, -9, -9, -7, -10)
+battle = ExtResource("5_battle")
+battle_volume_db = -9.0
+battle_bed_db = -4.0
+id = &"hunt_morvath"
+volume_db = 0.0
+biomes = Array[StringName]([])

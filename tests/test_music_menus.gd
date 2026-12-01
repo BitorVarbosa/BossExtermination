@@ -30,7 +30,7 @@ func after_each() -> void:
 
 
 func test_the_menu_plays_its_theme_and_no_ambience() -> void:
-	Audio.play_ambience(&"drips")
+	Audio.play_ambience(&"meadow")
 	await open_menu()
 	assert_eq(menu.current_screen(), MainMenu.SCREEN_HOME)
 	assert_eq(Audio.music_track(), MainMenu.MENU_TRACK, "the menu's theme")

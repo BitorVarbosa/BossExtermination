@@ -48,6 +48,8 @@ const DERIVED_CRIT := &"crit"
 const DERIVED_CRIT_DAMAGE := &"crit_damage"
 ## Addition (AT13): Gold Find.
 const DERIVED_GOLD_FIND := &"gold_find"
+## BE phase D4 (GDD §15.4, §6.9): the highest item level the hero may wear (it replaced DD's Sneak Damage).
+const DERIVED_ITEM_LEVEL := &"item_level"
 ## Proposed: Resistances (AT14: all seven).
 const DERIVED_RESISTS := &"resists"
 
@@ -58,7 +60,7 @@ const LEFT_DERIVED: Array[StringName] = [DERIVED_MAX_HEALTH, DERIVED_MAX_MANA, D
 	DERIVED_ARMOR, DERIVED_EVASION, DERIVED_GUARD]
 ## Addition (UI_DESIGN 29.1): the DERIVED right column, top to bottom.
 const RIGHT_DERIVED: Array[StringName] = [DERIVED_ATTACK, DERIVED_SPELL_POWER, DERIVED_BASIC_HIT, DERIVED_CRIT,
-	DERIVED_CRIT_DAMAGE, DERIVED_GOLD_FIND]
+	DERIVED_CRIT_DAMAGE, DERIVED_GOLD_FIND, DERIVED_ITEM_LEVEL]
 ## Addition (AT14, UI_DESIGN 29.1): the RESISTS line's elements in order, with their short names.
 const RESIST_ORDER: Array = [[&"element.slashing", "Phys"], [&"element.fire", "Fire"], [&"element.cold", "Cold"],
 	[&"element.lightning", "Ltng"], [&"element.poison", "Pois"], [&"element.shadow", "Shad"], [&"element.holy", "Holy"]]
@@ -371,7 +373,16 @@ static func derived_text_of(_run: RunSession, e: Entity, key: StringName, pendin
 		DERIVED_GOLD_FIND:
 			var find := maxf(0.0, value_of(e, game.stat_gold_find))
 			return _or_dash(find, UiFormat.percent(find))
+		DERIVED_ITEM_LEVEL:
+			return "item level %d" % max_item_level(_run, e)
 	return ""
+
+
+## BE phase D4 (GDD §6.9, §15.4): the highest item level [param e] may wear now: its level + 2 (an item of item level
+## IL needs level max(1, IL − 2), ItemLevel.requirement). The hunt's level is HeroProgress's.
+static func max_item_level(run: RunSession, e: Entity) -> int:
+	var level := HeroProgress.level(run) if run != null and HeroProgress.has_hero(run) else (e.level if e != null else 1)
+	return maxi(1, level) + ItemLevel.REQUIREMENT_GAP
 
 
 ## Addition (UI_DESIGN 29.1): the display name of derived value [param key] ("Max Health", "Mana Regen").
@@ -403,6 +414,8 @@ static func derived_name(key: StringName) -> String:
 			return "Crit Damage"
 		DERIVED_GOLD_FIND:
 			return "Gold Find"
+		DERIVED_ITEM_LEVEL:
+			return "Equips up to"
 		DERIVED_RESISTS:
 			return "Resists"
 	return ""
@@ -628,6 +641,15 @@ static func _derived(tip: TooltipContent, key: StringName, run: RunSession, pend
 	var hero := run.player
 	var game := run.game
 	match key:
+		DERIVED_ITEM_LEVEL:
+			# BE phase D4 (GDD §6.9): the level rule in words.
+			var top := max_item_level(run, hero)
+			tip.titled("Equips up to item level %d" % top, TooltipContent.DEFAULT_COLOR, "Derived")
+			tip.section()
+			tip.row("Your level %d + %d = %d." % [top - ItemLevel.REQUIREMENT_GAP, ItemLevel.REQUIREMENT_GAP, top])
+			tip.row("Gear of item level N needs level N - %d. Gaining a level raises it by 1." % ItemLevel.REQUIREMENT_GAP,
+					UiPalette.TEXT_MUTED)
+			return
 		DERIVED_MAX_HEALTH, DERIVED_MAX_MANA, DERIVED_MANA_REGEN, DERIVED_HP_REGEN, DERIVED_ARMOR, DERIVED_SPELL_POWER, \
 				DERIVED_ATTACK, DERIVED_GOLD_FIND, DERIVED_EVASION:
 			var def := _def_of(game, key)

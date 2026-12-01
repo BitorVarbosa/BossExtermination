@@ -133,9 +133,7 @@ const RECIPES := {
 			{"wave": "triangle", "f": 2400, "at": 0.15, "len": 0.1, "vol": 0.3}],
 	"drink": [{"wave": "sine", "f": 300, "f1": 520, "len": 0.32, "notes": [[0, 0.0, 0.09], [2, 0.12, 0.09], [4, 0.24, 0.1]],
 			"vol": 0.7}, {"wave": "noise", "f": 2500, "len": 0.32, "lp": 700, "gate": 9, "vol": 0.15}],
-	# --- the dungeon ---
-	"stairs_down": [{"wave": "square", "f": 523.25, "duty": 0.25, "fall": 1.5, "vol": 0.45,
-			"notes": [[0, 0.0, 0.08], [-3, 0.09, 0.08], [-5, 0.18, 0.08], [-8, 0.27, 0.08], [-12, 0.36, 0.14]]}],
+	# --- the world ---
 	"alert": [{"wave": "square", "f": 880, "len": 0.07, "duty": 0.5, "vol": 0.5},
 			{"wave": "square", "f": 1320, "at": 0.08, "len": 0.1, "duty": 0.5, "vol": 0.5}],
 	"query": [{"wave": "square", "f": 660, "f1": 900, "len": 0.12, "duty": 0.25, "vol": 0.45},
@@ -158,16 +156,10 @@ const RECIPES := {
 			"notes": [[0, 0.0, 0.25], [7, 0.09, 0.25], [12, 0.18, 0.35]]},
 			{"wave": "square", "f": 1568, "duty": 0.125, "fall": 2.0, "vol": 0.12,
 			"notes": [[0, 0.02, 0.15], [7, 0.11, 0.15], [12, 0.2, 0.25]]}],
-	"abyss_whisper": [{"wave": "noise", "f": 7000, "len": 1.6, "att": 0.5, "lp": 900, "lp1": 500, "gate": 0, "vol": 0.6},
-			{"wave": "sine", "f": 110, "len": 1.6, "att": 0.5, "vib": 2.0, "vib_hz": 0.7, "vol": 0.3}],
 	"toll": [{"wave": "sine", "f": 220, "len": 2.0, "fall": 1.0, "vol": 0.6},
 			{"wave": "sine", "f": 607, "len": 1.5, "fall": 1.5, "vol": 0.3},
 			{"wave": "sine", "f": 1188, "len": 0.8, "fall": 2.0, "vol": 0.2},
 			{"wave": "triangle", "f": 440, "len": 1.8, "fall": 1.2, "vol": 0.2}],
-	"crowd_cheer": [{"wave": "noise", "f": 9000, "len": 1.0, "att": 0.15, "lp": 2500, "hp": 400, "vib": 0.0,
-			"gate": 0, "vol": 0.8}, {"wave": "noise", "f": 5000, "len": 0.9, "att": 0.2, "lp": 1200, "gate": 7, "vol": 0.3}],
-	"crowd_gasp": [{"wave": "noise", "f": 9000, "len": 0.45, "att": 0.25, "fall": 3.0, "lp": 3000, "hp": 800,
-			"vol": 0.6}],
 	"heartbeat": [{"wave": "sine", "f": 70, "f1": 45, "len": 0.12, "fall": 1.5, "lp": 300, "vol": 1.0},
 			{"wave": "sine", "f": 65, "f1": 42, "at": 0.17, "len": 0.12, "fall": 1.5, "lp": 300, "vol": 0.7}],
 	# --- the interface cues step 1 left silent ("none fits") ---
@@ -202,18 +194,6 @@ const RECIPES := {
 			{"wave": "triangle", "f": 2093.0, "fall": 1.5, "vol": 0.14, "arp": [0, 12], "step": 0.06, "at": 0.34,
 			"len": 0.5},
 			{"wave": "square", "f": 2093.0, "duty": 0.125, "fall": 2.0, "vol": 0.1, "at": 0.46, "len": 0.44}],
-	# --- milestone 21 step 5 (UI_DESIGN 33.6, 33.10): a won bout's crowd erupting: a broad noise swell (voices) over a
-	# low rumble, a ripple of claps, and four whistles (two rising, one wolf whistle up and down, one trilling), 2.0 s ---
-	"crowd_roar": [{"wave": "noise", "f": 9000, "len": 2.0, "att": 0.45, "fall": 1.6, "lp": 2400, "lp1": 1300,
-			"hp": 260, "vol": 1.0},
-			{"wave": "noise", "f": 3000, "len": 1.9, "att": 0.5, "fall": 1.4, "lp": 650, "vol": 0.55},
-			{"wave": "noise", "f": 12000, "at": 0.2, "len": 1.7, "att": 0.35, "fall": 1.5, "hp": 1600, "gate": 13,
-			"vol": 0.28},
-			{"wave": "sine", "f": 1850, "f1": 2750, "at": 0.32, "len": 0.3, "att": 0.03, "fall": 0.8, "vol": 0.34},
-			{"wave": "sine", "f": 1500, "f1": 2650, "at": 0.72, "len": 0.17, "att": 0.02, "fall": 0.5, "vol": 0.34},
-			{"wave": "sine", "f": 2650, "f1": 1150, "at": 0.9, "len": 0.36, "att": 0.01, "fall": 1.2, "vol": 0.3},
-			{"wave": "sine", "f": 2300, "f1": 2900, "at": 1.22, "len": 0.42, "att": 0.04, "fall": 1.0, "vib": 0.5,
-			"vib_hz": 9, "vol": 0.24}],
 	# --- milestone 21 step 5 (UI_DESIGN 33.6): a won bout's fanfare (the Music bus, 2.6 s), an original chip brass
 	# phrase in E major to sit with the arena's march (E Dorian): a call (E5 leaping to B5, falling to a held G#5), an
 	# answer turning up to a held A5 over the A chord, and a climb (G#5 A5 B5) over B to a high E6 held on the E chord
@@ -256,15 +236,145 @@ const RECIPES := {
 	"jingle_death": [{"wave": "square", "f": 523.25, "duty": 0.25, "fall": 1.0, "vol": 0.4,
 			"notes": [[12, 0.0, 0.28], [8, 0.3, 0.28], [5, 0.6, 0.28], [0, 0.9, 0.7]]},
 			{"wave": "triangle", "f": 130.81, "fall": 0.7, "vol": 0.6, "notes": [[0, 0.0, 0.88], [-4, 0.9, 0.7]]}],
-	"jingle_daily": [{"wave": "square", "f": 523.25, "duty": 0.5, "fall": 1.2, "vol": 0.4,
-			"notes": [[0, 0.0, 0.07], [4, 0.07, 0.07], [7, 0.14, 0.07], [12, 0.21, 0.07], [16, 0.28, 0.07],
-			[19, 0.35, 0.45]]},
-			{"wave": "triangle", "f": 130.81, "fall": 0.8, "vol": 0.6, "notes": [[0, 0.0, 0.33], [7, 0.35, 0.45]]}],
 	"jingle_record": [{"wave": "square", "f": 523.25, "duty": 0.5, "fall": 1.2, "vol": 0.38,
 			"notes": [[0, 0.0, 0.05], [2, 0.05, 0.05], [4, 0.1, 0.05], [5, 0.15, 0.05], [7, 0.2, 0.05], [9, 0.25, 0.05],
 			[11, 0.3, 0.05], [12, 0.35, 0.45]]},
 			{"wave": "square", "f": 523.25, "duty": 0.25, "fall": 1.2, "vol": 0.22, "notes": [[16, 0.35, 0.45]]},
 			{"wave": "triangle", "f": 130.81, "fall": 0.8, "vol": 0.6, "notes": [[0, 0.0, 0.33], [0, 0.35, 0.45]]}],
+	# --- BE phase D2 (GDD §16.13, §17.9): the cues the M3a slice triggers, in the same chip palette. Every in-run
+	# pitch sits on the hunt's D grid (D2 73.42, D4 293.66, D5 587.33, A5 880 Hz), so a cue never clashes with a bed ---
+	# A corruption stage: a low gong on D struck once, its fundamental and two inharmonic partials ringing long (3 s).
+	"stage_gong": [{"wave": "noise", "f": 4000, "len": 0.12, "fall": 2.0, "lp": 1600, "vol": 0.45},
+			{"wave": "sine", "f": 73.42, "len": 3.0, "att": 0.01, "fall": 1.3, "vol": 0.8},
+			{"wave": "sine", "f": 146.83, "len": 2.6, "att": 0.01, "fall": 1.5, "vib": 0.04, "vib_hz": 2.5, "vol": 0.35},
+			{"wave": "sine", "f": 202.6, "len": 2.0, "att": 0.01, "fall": 1.8, "vol": 0.28},
+			{"wave": "sine", "f": 396.5, "len": 1.2, "att": 0.01, "fall": 2.2, "vol": 0.14},
+			{"wave": "triangle", "f": 110.0, "len": 2.4, "att": 0.02, "fall": 1.6, "lp": 600, "vol": 0.2}],
+	# Lair Intel +1: a short motif on D and A, the open fifth every bed holds (D5 A5 D6 over D4 A4, 0.6 s).
+	"intel_gain": [{"wave": "square", "f": 587.33, "duty": 0.25, "fall": 1.4, "vol": 0.4,
+			"notes": [[0, 0.0, 0.1], [7, 0.1, 0.1], [12, 0.2, 0.32]]},
+			{"wave": "triangle", "f": 293.66, "fall": 1.0, "vol": 0.45, "notes": [[0, 0.0, 0.2], [7, 0.2, 0.32]]},
+			{"wave": "square", "f": 1760.0, "duty": 0.125, "fall": 2.0, "vol": 0.08, "at": 0.24, "len": 0.25}],
+	# A region discovered: stacked open fifths rising (D4 A4 E5) under a faint airy shimmer (0.9 s).
+	"region_discovered": [{"wave": "triangle", "f": 293.66, "att": 0.02, "fall": 1.2, "vol": 0.45,
+			"notes": [[0, 0.0, 0.7], [7, 0.12, 0.62], [14, 0.24, 0.6]]},
+			{"wave": "square", "f": 587.33, "duty": 0.125, "fall": 1.6, "vol": 0.14,
+			"notes": [[0, 0.0, 0.2], [7, 0.12, 0.2], [14, 0.24, 0.45]]},
+			{"wave": "noise", "f": 9000, "len": 0.6, "att": 0.25, "fall": 1.5, "hp": 4000, "lp": 9000, "vol": 0.06}],
+	# An ability learned: a quick sparkling major arpeggio from D6 with an octave twinkle (0.5 s).
+	"ability_learned": [{"wave": "square", "f": 1174.66, "duty": 0.25, "fall": 1.6, "vol": 0.32,
+			"notes": [[0, 0.0, 0.07], [4, 0.06, 0.07], [7, 0.12, 0.07], [12, 0.18, 0.3]]},
+			{"wave": "triangle", "f": 587.33, "fall": 1.2, "vol": 0.4, "notes": [[0, 0.0, 0.18], [7, 0.18, 0.32]]},
+			{"wave": "triangle", "f": 2349.3, "fall": 1.8, "vol": 0.12, "arp": [0, 12], "step": 0.05, "at": 0.2,
+			"len": 0.3}],
+	# A quest turns READY: two bright notes, A5 then D6.
+	"quest_ready": [{"wave": "triangle", "f": 880.0, "fall": 1.4, "vol": 0.5, "notes": [[0, 0.0, 0.14], [5, 0.13, 0.4]]},
+			{"wave": "square", "f": 1760.0, "duty": 0.125, "fall": 2.0, "vol": 0.12,
+			"notes": [[0, 0.0, 0.1], [5, 0.13, 0.25]]}],
+	# A quest accepted: a firm low-high confirmation (D5 to A5 over D4).
+	"quest_accept": [{"wave": "square", "f": 587.33, "duty": 0.25, "fall": 1.5, "vol": 0.38,
+			"notes": [[0, 0.0, 0.08], [7, 0.08, 0.18]]},
+			{"wave": "triangle", "f": 293.66, "fall": 1.2, "vol": 0.4, "notes": [[0, 0.0, 0.26]]}],
+	# A quest's counter moves on: one small chime (E6).
+	"quest_progress": [{"wave": "triangle", "f": 1318.5, "fall": 2.0, "vol": 0.45, "len": 0.16},
+			{"wave": "square", "f": 2637.0, "duty": 0.125, "fall": 2.5, "vol": 0.1, "len": 0.08}],
+	# A clue site searched: earth brushed aside, then a questioning low figure (D4 F4 Eb4).
+	"clue_inspect": [{"wave": "noise", "f": 5000, "len": 0.25, "att": 0.06, "fall": 1.4, "lp": 1800, "hp": 300,
+			"gate": 14, "vol": 0.5},
+			{"wave": "triangle", "f": 293.66, "fall": 1.3, "vol": 0.4,
+			"notes": [[0, 0.18, 0.18], [3, 0.34, 0.18], [1, 0.5, 0.4]]}],
+	# A fountain drunk: rising bubbles over running water, then a clean sparkle (0.8 s).
+	"fountain_drink": [{"wave": "sine", "f": 330, "f1": 560, "vol": 0.55,
+			"notes": [[0, 0.0, 0.08], [3, 0.1, 0.08], [5, 0.2, 0.08], [7, 0.3, 0.1]]},
+			{"wave": "noise", "f": 2500, "len": 0.4, "lp": 800, "gate": 11, "vol": 0.18},
+			{"wave": "triangle", "f": 1174.66, "fall": 1.5, "vol": 0.25, "arp": [0, 7, 12, 19], "step": 0.06, "at": 0.3,
+			"len": 0.5}],
+	# A trader's stall opened: a latch, then coins clinking on the counter.
+	"trade_open": [{"wave": "square", "f": 180, "f1": 120, "len": 0.05, "duty": 0.5, "lp": 1200, "vol": 0.4},
+			{"wave": "square", "f": 2637.0, "duty": 0.125, "fall": 2.5, "vol": 0.2,
+			"notes": [[0, 0.06, 0.08], [3, 0.12, 0.08], [-2, 0.19, 0.1]]},
+			{"wave": "triangle", "f": 3520.0, "fall": 2.5, "vol": 0.12, "notes": [[0, 0.07, 0.06], [2, 0.14, 0.08]]}],
+	# A rumor bought: a whisper, a low half-step and one coin.
+	"rumor_buy": [{"wave": "noise", "f": 7000, "len": 0.5, "att": 0.12, "fall": 1.3, "lp": 2500, "hp": 1200, "gate": 9,
+			"vol": 0.45},
+			{"wave": "triangle", "f": 220, "fall": 1.2, "vol": 0.3, "notes": [[0, 0.1, 0.3], [1, 0.35, 0.3]]},
+			{"wave": "square", "f": 2349.3, "duty": 0.125, "fall": 2.5, "vol": 0.2, "at": 0.4, "len": 0.12}],
+	# A boss structure shattered: a sharp crack, a crushed collapse sliding down, debris rattling after (1.2 s).
+	"structure_shatter": [{"wave": "noise", "f": 16000, "len": 0.1, "fall": 2.0, "hp": 2000, "vol": 0.9},
+			{"wave": "noise", "f": 3000, "at": 0.03, "len": 1.2, "fall": 1.4, "lp": 2600, "lp1": 300, "bits": 5,
+			"vol": 0.95},
+			{"wave": "square", "f": 95, "f1": 38, "at": 0.02, "len": 0.8, "lp": 700, "vol": 0.4},
+			{"wave": "noise", "f": 9000, "at": 0.25, "len": 0.8, "fall": 1.2, "hp": 1500, "gate": 22, "vol": 0.35}],
+	# Morvath's first sight: a bell on D and a choir sting singing his descending motif (A3 G3 F3 Eb3, D Phrygian),
+	# over a low organ D (2.5 s).
+	"boss_roar_morvath": [{"wave": "sine", "f": 293.66, "len": 2.5, "fall": 1.3, "vol": 0.6},
+			{"wave": "sine", "f": 810.5, "len": 1.4, "fall": 2.0, "vol": 0.25},
+			{"wave": "noise", "f": 5000, "len": 0.08, "fall": 2.0, "lp": 2500, "vol": 0.3},
+			{"wave": "saw", "f": 220.0, "att": 0.08, "fall": 0.8, "lp": 1100, "vib": 0.25, "vib_hz": 5.5, "vol": 0.3,
+			"notes": [[0, 0.15, 0.4], [-2, 0.55, 0.4], [-4, 0.95, 0.4], [-6, 1.35, 1.1]]},
+			{"wave": "saw", "f": 221.5, "att": 0.08, "fall": 0.8, "lp": 900, "vib": 0.2, "vib_hz": 4.8, "vol": 0.22,
+			"notes": [[-12, 0.15, 0.4], [-14, 0.55, 0.4], [-16, 0.95, 0.4], [-18, 1.35, 1.1]]},
+			{"wave": "square", "f": 73.42, "duty": 0.5, "att": 0.2, "len": 2.3, "fall": 1.0, "lp": 300, "vol": 0.3}],
+	# Morvath's accents (GDD §17.9 "Boss cues", layered over the shared cues): his wake (a bone rattle over a low
+	# choir), an undead wave in view (an earth burst and a rattle), a graveyard's collapse (stone crumbling and a wail
+	# falling), his death (bones collapsing, a last thud).
+	"morvath_wake": [{"wave": "noise", "f": 11000, "len": 0.9, "att": 0.05, "fall": 1.2, "hp": 1800, "gate": 19,
+			"vol": 0.55},
+			{"wave": "square", "f": 900, "f1": 500, "len": 0.8, "duty": 0.125, "gate": 19, "vol": 0.15},
+			{"wave": "saw", "f": 146.83, "len": 1.8, "att": 0.4, "fall": 1.0, "lp": 800, "vib": 0.2, "vib_hz": 5,
+			"vol": 0.35},
+			{"wave": "saw", "f": 220.8, "len": 1.8, "att": 0.45, "fall": 1.0, "lp": 800, "vib": 0.25, "vib_hz": 4.6,
+			"vol": 0.25}],
+	"morvath_wave": [{"wave": "noise", "f": 1800, "len": 0.6, "fall": 1.6, "lp": 900, "lp1": 200, "bits": 6, "vol": 0.9},
+			{"wave": "sine", "f": 60, "f1": 35, "len": 0.5, "fall": 1.5, "vol": 0.6},
+			{"wave": "noise", "f": 11000, "at": 0.2, "len": 0.8, "fall": 1.3, "hp": 1800, "gate": 17, "vol": 0.45}],
+	"morvath_shatter": [{"wave": "noise", "f": 4000, "len": 1.0, "fall": 1.2, "lp": 1500, "lp1": 250, "gate": 12,
+			"vol": 0.6},
+			{"wave": "saw", "f": 440, "f1": 196, "at": 0.15, "len": 1.4, "att": 0.15, "fall": 1.1, "vib": 0.6, "vib_hz": 6,
+			"lp": 1600, "vol": 0.3},
+			{"wave": "sine", "f": 660, "f1": 294, "at": 0.2, "len": 1.3, "att": 0.2, "fall": 1.1, "vib": 0.5,
+			"vib_hz": 5.3, "vol": 0.2}],
+	"morvath_death": [{"wave": "noise", "f": 12000, "len": 1.2, "fall": 1.0, "hp": 1500, "gate": 23, "vol": 0.55},
+			{"wave": "square", "f": 1100, "f1": 300, "len": 1.0, "duty": 0.125, "gate": 15, "vol": 0.18},
+			{"wave": "noise", "f": 2000, "at": 0.6, "len": 0.6, "fall": 1.5, "lp": 700, "vol": 0.6},
+			{"wave": "sine", "f": 55, "f1": 32, "at": 0.6, "len": 0.6, "fall": 1.5, "vol": 0.5}],
+	# Charge's dash: a rushing whoosh over four quick footfalls.
+	"dash": [{"wave": "noise", "f": 9000, "len": 0.26, "att": 0.03, "fall": 1.2, "lp": 1800, "lp1": 6000, "hp": 500,
+			"vol": 0.85},
+			{"wave": "square", "f": 140, "f1": 90, "duty": 0.5, "lp": 900, "vol": 0.3,
+			"notes": [[0, 0.0, 0.05], [0, 0.07, 0.05], [0, 0.14, 0.05], [0, 0.21, 0.05]]}],
+	# Second Wind saves the hero: a sharp breath in, a rising D major chord and a bright held note.
+	"second_wind": [{"wave": "noise", "f": 8000, "len": 0.35, "att": 0.2, "fall": 2.5, "lp": 3000, "hp": 600, "vol": 0.45},
+			{"wave": "triangle", "f": 293.66, "fall": 1.0, "vol": 0.45,
+			"notes": [[0, 0.2, 0.6], [4, 0.28, 0.52], [7, 0.36, 0.44], [12, 0.44, 0.5]]},
+			{"wave": "square", "f": 1174.66, "duty": 0.25, "fall": 1.5, "vol": 0.18, "vib": 0.2, "vib_hz": 6, "at": 0.44,
+			"len": 0.5}],
+	# The Random reveal's card flip: a flick, a blip turning over, the card landing.
+	"card_flip": [{"wave": "noise", "f": 12000, "len": 0.06, "att": 0.01, "fall": 2.0, "hp": 2500, "vol": 0.7},
+			{"wave": "square", "f": 500, "f1": 1300, "at": 0.04, "len": 0.08, "duty": 0.25, "vol": 0.3},
+			{"wave": "noise", "f": 12000, "at": 0.15, "len": 0.05, "fall": 2.0, "hp": 2500, "vol": 0.5}],
+	# The Coin Goblin noticing the hero: a nasal, wobbling cackle falling away.
+	"goblin_cackle": [{"wave": "square", "f": 880, "duty": 0.25, "vib": 1.0, "vib_hz": 28, "fall": 1.2, "lp": 3200,
+			"vol": 0.45,
+			"notes": [[3, 0.0, 0.07], [0, 0.09, 0.07], [3, 0.18, 0.07], [-1, 0.27, 0.07], [2, 0.36, 0.06], [-3, 0.44, 0.12]]}],
+	# The Necropolis's distant bell (the Ambience bus, every 20-40 s): a D4 bell, low-passed by the distance (4 s).
+	"bell_far": [{"wave": "sine", "f": 293.66, "len": 4.0, "att": 0.004, "fall": 1.1, "lp": 1200, "vol": 0.6},
+			{"wave": "sine", "f": 703.0, "len": 2.6, "att": 0.004, "fall": 1.6, "lp": 1200, "vol": 0.2},
+			{"wave": "sine", "f": 587.33, "len": 3.2, "att": 0.004, "fall": 1.3, "vib": 0.03, "vib_hz": 1.5, "lp": 1200,
+			"vol": 0.25},
+			{"wave": "noise", "f": 3000, "len": 0.05, "fall": 2.0, "lp": 900, "vol": 0.1}],
+	# Food eaten: three crunchy bites.
+	"eat": [{"wave": "noise", "f": 6000, "fall": 1.8, "lp": 2200, "hp": 300, "vol": 0.8,
+			"notes": [[0, 0.0, 0.07], [0, 0.13, 0.07], [0, 0.26, 0.09]]},
+			{"wave": "square", "f": 180, "f1": 120, "duty": 0.5, "lp": 800, "vol": 0.25,
+			"notes": [[0, 0.0, 0.05], [0, 0.13, 0.05], [0, 0.26, 0.06]]}],
+	# A Coin Sack opened: the sack's leather, then a cascade of coins.
+	"coin_sack_open": [{"wave": "noise", "f": 4000, "len": 0.12, "fall": 1.8, "lp": 1600, "vol": 0.5},
+			{"wave": "square", "f": 2349.3, "duty": 0.125, "fall": 2.4, "vol": 0.22,
+			"notes": [[0, 0.08, 0.07], [5, 0.12, 0.07], [-2, 0.17, 0.07], [3, 0.21, 0.07], [7, 0.26, 0.07],
+			[0, 0.3, 0.07], [4, 0.35, 0.07], [-3, 0.4, 0.09], [2, 0.46, 0.1]]},
+			{"wave": "triangle", "f": 3135.96, "fall": 2.4, "vol": 0.1,
+			"notes": [[0, 0.1, 0.06], [2, 0.24, 0.06], [-1, 0.38, 0.08]]}],
 }
 
 

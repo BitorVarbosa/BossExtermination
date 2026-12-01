@@ -50,11 +50,12 @@ static func place(run: RunSession, dfloor: WorldMap, cells: Array[Vector2i], tem
 
 ## [param actor] starts its turn (TurnSystem's tick): a hazard under it whose caster's faction it is hostile to deals
 ## its damage. No draw.
+## BE phase D1 (GDD §18.8): the hazard under it is looked up first (every actor, every turn; almost never one).
 static func on_turn_start(run: RunSession, actor: Entity) -> void:
-	if run == null or actor == null or not actor.is_combatant() or run.damage == null:
+	if run == null or actor == null or run.current_floor == null:
 		return
-	var prop := at(run.current_floor, actor.cell)
-	if prop == null or not _burns(prop.hazard, actor):
+	var prop := run.current_floor.occupancy.hazard_at(actor.cell)
+	if prop == null or not actor.is_combatant() or run.damage == null or not _burns(prop.hazard, actor):
 		return
 	var hazard := prop.hazard
 	var req := DamageRequest.make(hazard.source_id, actor.id, hazard.damage, hazard.element)

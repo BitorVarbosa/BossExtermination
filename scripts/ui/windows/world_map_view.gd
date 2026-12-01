@@ -8,6 +8,11 @@ extends Control
 ## Region = 2×, Local = 4×); no pan at Island, else the view pans until the island's edge reaches the centre. Icons stay
 ## 12 × 12 at every step; circles, outlines and borders scale with the map. The window (WorldMapWindow) owns the
 ## input; this control draws and answers what lies under a point.
+##
+## BE phase D4 (GDD §14.2): the unexplored island's coast is outlined 1 px (the silhouette against the sea); markers
+## added since the map was last open ping once ([method ping]: a ring growing out of the marker after the unroll); and
+## the region labels step aside from the hero's mark, the icons and each other (up, down, then sideways), so no label
+## covers what the map points at.
 
 ## Emitted when the zoom step or the pan changed (the window's title and zoom row follow).
 signal view_changed
@@ -77,6 +82,19 @@ var _path_goal: Vector2i = Vector2i(-1, -1)
 var _borders: PackedVector2Array = PackedVector2Array()
 var _outline: PackedVector2Array = PackedVector2Array()
 var _outline_region: int = -1
+# BE phase D4: the coast of the unexplored land (segment pairs in cell units), the pings in flight (marker id ->
+# UiMotion.now() when it starts) and the label rects drawn last (tests).
+var _coast: PackedVector2Array = PackedVector2Array()
+var _pings: Dictionary[int, float] = {}
+var _label_rects: Array[Rect2] = []
+
+## BE phase D4 (GDD §14.2): a ping's length, its ring's radius from and to (canvas px) and its delay after the opening
+## (the unroll's 0.25 s).
+const PING_SECONDS := 0.8
+const PING_RADIUS := Vector2(6.0, 20.0)
+const PING_DELAY := 0.25
+## BE phase D4: the room a region label keeps around the hero's mark and the icons.
+const LABEL_MARGIN := 2.0
 
 
 func _init() -> void:
@@ -107,7 +125,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# The pulses and the breathing ring are drawn from the clock (Reduce flashing holds them still).
-	if is_visible_in_tree() and not bool(Settings.get_value(Settings.REDUCE_FLASHING)):
+	if is_visible_in_tree() and (not bool(Settings.get_value(Settings.REDUCE_FLASHING)) or not _pings.is_empty()):
 		_overlay.queue_redraw()
 
 
@@ -376,6 +394,34 @@ static func pulses(marker: MapMarker) -> bool:
 	return true
 
 
+## BE phase D4 (GDD §14.2): the markers [param marker_ids] ping once, starting [constant PING_DELAY] s from now (after
+## the unroll).
+func ping(marker_ids: Array[int]) -> void:
+	var start := UiMotion.now() + PING_DELAY
+	for id: int in marker_ids:
+		_pings[id] = start
+	_overlay.queue_redraw()
+
+
+## BE phase D4: the markers pinging now (tests).
+func pinging() -> Array[int]:
+	var out: Array[int] = []
+	for id: int in _pings:
+		out.append(id)
+	return out
+
+
+## BE phase D4: the region labels' rects as last drawn (tests: none covers the hero or an icon).
+func label_rects() -> Array[Rect2]:
+	return _label_rects.duplicate()
+
+
+## BE phase D4: the coast outline's segments (tests).
+func coast_segments() -> int:
+	@warning_ignore("integer_division")
+	return _coast.size() / 2
+
+
 ## Re-reads the island's masks (after a round, when the map opens).
 func refresh() -> void:
 	if _texture != null:
@@ -431,6 +477,12 @@ func _draw_markers() -> void:
 	var wave := 1.0 if still else 0.7 + 0.3 * sin(TAU * now / PULSE_SECONDS)
 	var hunt := HuntInfo.color(_run)
 	var p := float(pitch())
+	# BE phase D4 (GDD §14.2): the unexplored land's coast, 1 px in the border colour.
+	if not _coast.is_empty():
+		var coast := PackedVector2Array()
+		for point: Vector2 in _coast:
+			coast.append(_origin + point * p)
+		_overlay.draw_multiline(coast, UiPalette.BORDER_HI, 1.0)
 	# Region borders (dotted where a discovered region meets another).
 	if bool(shown.get(Enums.MapCategory.REGIONS, true)) and not _borders.is_empty():
 		var shifted := PackedVector2Array()
@@ -485,6 +537,7 @@ func _draw_markers() -> void:
 	if flag.x >= 0:
 		_draw_icon(ICONS[&"flag"], flag, Color.WHITE)
 	_draw_path()
+	_draw_pings(markers, now, still, hunt)
 	_draw_you(now, still)
 	if _cursor_shown:
 		var rect := cell_rect(_cursor).grow(1.0)
@@ -505,10 +558,15 @@ func _draw_icon(icon: Texture2D, cell: Vector2i, tint: Color) -> void:
 
 
 func _draw_region_labels(hunt: Color) -> void:
+	_label_rects.clear()
 	var font := get_theme_font(&"font", &"MicroBoldLabel")
 	var font_size := get_theme_font_size(&"font_size", &"MicroBoldLabel")
 	if font == null:
 		return
+	# BE phase D4 (GDD §14.2): what a label keeps clear of: the hero's mark (its breathing ring) and every icon.
+	var blockers := _label_blockers()
+	var ascent := font.get_ascent(font_size)
+	var height := font.get_height(font_size)
 	for index in _map.regions.size():
 		var region := _map.regions[index]
 		var named := region.discovered or (index == _outline_region and _outline_region >= 0)
@@ -517,10 +575,81 @@ func _draw_region_labels(hunt: Color) -> void:
 		var text := region.display_name.to_upper()
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		var at := cell_center(region.label_anchor) - Vector2(width / 2.0, -float(font_size) / 3.0)
+		var box := place_label(Rect2(at.x, at.y - ascent, width, height), blockers, Rect2(Vector2.ZERO, size))
+		at = Vector2(box.position.x, box.position.y + ascent)
+		blockers.append(box)
+		_label_rects.append(box)
 		var color := hunt if region.exclusive else UiPalette.TITLE
 		_overlay.draw_string_outline(font, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 2,
 				UiPalette.STAGE)
 		_overlay.draw_string(font, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+
+
+## BE phase D4 (GDD §14.2): where a label [param box] goes so it covers none of [param blockers] (each kept
+## [constant LABEL_MARGIN] px off): where it is, else the nearest of a few steps up, down, left and right (a label's
+## height or half its width at a time), inside [param bounds] when it can; where it was when nothing is clear.
+static func place_label(box: Rect2, blockers: Array[Rect2], bounds: Rect2) -> Rect2:
+	var steps: Array[Vector2] = [Vector2.ZERO]
+	for k in range(1, 4):
+		var dy := (box.size.y + 1.0) * k
+		var dx := (box.size.x / 2.0 + 2.0) * k
+		steps.append_array([Vector2(0, -dy), Vector2(0, dy), Vector2(-dx, 0), Vector2(dx, 0), Vector2(-dx, -dy),
+				Vector2(dx, -dy), Vector2(-dx, dy), Vector2(dx, dy)])
+	for step: Vector2 in steps:
+		var moved := Rect2(box.position + step, box.size)
+		if bounds.has_area() and not bounds.encloses(moved) and step != Vector2.ZERO:
+			continue
+		var clear := true
+		for other: Rect2 in blockers:
+			if other.grow(LABEL_MARGIN).intersects(moved):
+				clear = false
+				break
+		if clear:
+			return moved
+	return box
+
+
+# BE phase D4: the rects a region label keeps clear of: the hero's mark and the icons drawn.
+func _label_blockers() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if _run != null and _run.player != null:
+		out.append(Rect2(cell_center(_run.player.cell) - Vector2(10, 10), Vector2(20, 20)))
+	for marker: MapMarker in visible_markers():
+		if marker.kind == MapMarker.Kind.OUTLINE:
+			continue
+		if icon_of(marker) != null:
+			out.append(icon_rect(marker.cell))
+	if flag.x >= 0:
+		out.append(icon_rect(flag))
+	return out
+
+
+# BE phase D4 (GDD §14.2): the pings of the markers added since the map was last open: a ring growing from the icon
+# and fading over [constant PING_SECONDS] (Reduce flashing: one still ring for that time).
+func _draw_pings(markers: Array[MapMarker], now: float, still: bool, hunt: Color) -> void:
+	if _pings.is_empty():
+		return
+	var done: Array[int] = []
+	for marker: MapMarker in markers:
+		if not _pings.has(marker.id):
+			continue
+		var t := (now - _pings[marker.id]) / PING_SECONDS
+		if t < 0.0:
+			continue
+		if t >= 1.0:
+			done.append(marker.id)
+			continue
+		var color := hunt if marker.hunt else UiPalette.ACCENT
+		var radius := PING_RADIUS.x + (PING_RADIUS.y - PING_RADIUS.x) * (0.5 if still else t)
+		_overlay.draw_arc(cell_center(marker.cell), radius, 0.0, TAU, 32, Color(color, 1.0 if still else 1.0 - t), 1.0)
+	for id: int in _pings.keys():
+		var present := false
+		for marker: MapMarker in markers:
+			if marker.id == id:
+				present = true
+				break
+		if not present or done.has(id):
+			_pings.erase(id)
 
 
 func _draw_creatures(hunt: Color) -> void:
@@ -603,13 +732,48 @@ func _blocking_entity(cell: Vector2i) -> Entity:
 	return null
 
 
+# BE phase D4 (GDD §14.2 "Unexplored land: … coast outlined 1 px"): every cell edge where an unexplored land cell meets
+# the sea (or the map's edge), as segment pairs in cell units.
+func _build_coast() -> void:
+	var w := _map.width
+	var h := _map.height
+	for y in h:
+		for x in w:
+			var cell := Vector2i(x, y)
+			if not _map.is_land(cell) or _map.is_explored(cell):
+				continue
+			for d: Vector2i in Dir8.CARDINAL4:
+				var n := cell + d
+				if _map.in_bounds(n) and _map.is_land(n):
+					continue
+				var a := Vector2(cell)
+				var b := Vector2(cell)
+				match d:
+					Vector2i(1, 0):
+						a += Vector2(1, 0)
+						b += Vector2(1, 1)
+					Vector2i(-1, 0):
+						b += Vector2(0, 1)
+					Vector2i(0, 1):
+						a += Vector2(0, 1)
+						b += Vector2(1, 1)
+					_:
+						b += Vector2(1, 0)
+				_coast.append(a)
+				_coast.append(b)
+
+
 # The region borders (between discovered regions and their neighbours, every other edge: a dotted line) and the
 # exclusive region's outline (Intel 1, every other edge: dashed), as segment pairs in cell units.
 func _build_borders() -> void:
 	_borders = PackedVector2Array()
 	_outline = PackedVector2Array()
+	_coast = PackedVector2Array()
 	_outline_region = -1
-	if _map == null or _map.regions.is_empty():
+	if _map == null:
+		return
+	_build_coast()
+	if _map.regions.is_empty():
 		return
 	var markers := _markers()
 	if markers != null:

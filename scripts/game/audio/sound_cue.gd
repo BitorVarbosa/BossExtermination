@@ -22,6 +22,9 @@ extends Resource
 @export var max_voices: int = 4
 ## Whether Audio.play_at pans it by the event's canvas position (world cues only).
 @export var pans: bool = false
+## BE phase D2 (GDD §17.9 "Every boss cue ducks the music −9 dB for its length"): the music's dip in dB while this cue
+## sounds (0 = none). A cue on the Music bus (a jingle) dips Audio.DUCK_DB whatever this says; the deeper dip wins.
+@export_range(-24.0, 0.0, 0.5) var duck_db: float = 0.0
 
 
 ## Whether the cue has nothing to play yet (its name is reserved).

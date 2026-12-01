@@ -91,15 +91,30 @@ static func drop(run: RunSession, origin: Vector2i, stacks: Array[ItemStack], ow
 ## stack that moved), keeps the rest in the pile and despawns the pile once it is empty. For the run's player it
 ## logs "You pick up: {items}." and "Your bag is full: {items} stays on the floor." (UI_DESIGN 8.5). Returns the
 ## [method take_into_bag] result.
-static func pick_up(run: RunSession, taker: Entity, pile_entity: Entity) -> Dictionary:
+## BE gate D (GDD §9.14): [param setting] (a PickupRules value, ALL by default) limits what is offered to the bag
+## (PickupRules.auto_taken: the step's Auto-pickup); what it leaves stays in the pile, in pile order, and is neither
+## logged nor "left" (the bag-full line names only what did not fit).
+static func pick_up(run: RunSession, taker: Entity, pile_entity: Entity,
+		setting: int = PickupRules.ALL) -> Dictionary:
 	if pile_entity == null or not pile_entity.is_pile():
 		var nothing_taken: Array[Dictionary] = []
 		var nothing_left: Array[ItemStack] = []
 		return {"taken": nothing_taken, "left": nothing_left}
-	var result := take_into_bag(run, taker, pile_entity.pile, pile_entity.id, pile_entity.cell, pile_entity.pile_own)
+	var offered: Array[ItemStack] = pile_entity.pile
+	if setting != PickupRules.ALL:
+		offered = PickupRules.auto_taken(pile_entity.pile, setting)
+	var result := take_into_bag(run, taker, offered, pile_entity.id, pile_entity.cell, pile_entity.pile_own)
 	var left: Array[ItemStack] = result["left"]
-	pile_entity.pile.assign(left)
-	if left.is_empty() and run != null and run.factory != null:
+	if setting == PickupRules.ALL:
+		pile_entity.pile.assign(left)
+	else:
+		# What the setting did not offer stays, with what did not fit, in pile order.
+		var kept: Array[ItemStack] = []
+		for stack: ItemStack in pile_entity.pile:
+			if not offered.has(stack) or left.has(stack):
+				kept.append(stack)
+		pile_entity.pile.assign(kept)
+	if pile_entity.pile.is_empty() and run != null and run.factory != null:
 		run.factory.despawn(pile_entity)
 	if run != null and taker != null and taker == run.player:
 		var taken: Array[Dictionary] = result["taken"]

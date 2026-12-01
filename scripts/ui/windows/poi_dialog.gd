@@ -223,6 +223,9 @@ func act() -> void:
 	var input := _ctx.input
 	close_dialog()
 	if input != null:
+		# Gate D (GDD §16.13, D2's request): a quest giver's Accept sounds quest_accept.
+		if _act == PoiAction.Act.ACCEPT:
+			HuntMoments.play_cue(&"quest_accept")
 		input.request_action(action)
 
 

@@ -46,6 +46,11 @@ const RECALL_FOOTER := "ARROWS OR TAB CHOOSE · ENTER RECALL (1 TURN) · ESC CAN
 static var last_zoom: int = WorldMapView.Zoom.ISLAND
 ## The legend's choice for the run.
 static var shown_categories: Dictionary = {}
+## BE phase D4 (GDD §14.2 "Markers added since the map was last open ping once"): the marker ids the map showed when
+## it was last open, and the run they belong to (the instance id of its session; another run starts afresh, without
+## pings on its first opening).
+static var seen_markers: Dictionary[int, bool] = {}
+static var seen_run: int = 0
 
 var _ctx: WorldContext = null
 var _view: WorldMapView
@@ -121,6 +126,28 @@ func bind(ctx: WorldContext, recall_uid: int = 0) -> void:
 		if not _view.recall_cells.is_empty():
 			_view.set_cursor(_nearest(_view.recall_cells), true)
 	refresh()
+	_ping_new_markers()
+
+
+## BE phase D4 (GDD §14.2): the markers added since the map was last open ping once; the markers shown now are
+## remembered for the next opening. The first opening of a run pings nothing.
+func _ping_new_markers() -> void:
+	var session := HuntInfo.session_of(_ctx.run if _ctx != null else null)
+	if session == null or session.hunt == null or session.hunt.markers == null:
+		return
+	var run_id := session.get_instance_id()
+	var first := run_id != seen_run
+	if first:
+		seen_run = run_id
+		seen_markers.clear()
+	var fresh: Array[int] = []
+	for marker: MapMarker in session.hunt.markers.all():
+		if not seen_markers.has(marker.id):
+			seen_markers[marker.id] = true
+			if not first and marker.kind != MapMarker.Kind.OUTLINE:
+				fresh.append(marker.id)
+	if not fresh.is_empty():
+		_view.ping(fresh)
 
 
 ## Sizes the window to the map area inset 8 px.
@@ -336,6 +363,17 @@ func choose_cell(cell: Vector2i, act: bool = true) -> void:
 		close_map()
 		if skill != null and input != null:
 			input.request_action(UseItemAction.new(uid, CastPlan.single(skill, cell)))
+		return
+	# BE phase D4 (GDD §4.5 "The travel flag"): a place in unexplored ground gets the flag; travel walks to the edge of
+	# the known map toward it, then stops ("You reach the edge of the known map.") and keeps the flag for `>`.
+	var map := _ctx.run.current_floor
+	if _ctx.travel != null and map != null and map.in_bounds(cell) and not map.is_explored(cell) \
+			and _markers_on(cell).is_empty():
+		var mover := _ctx.travel
+		close_map()
+		travel_chosen.emit(cell)
+		mover.place_flag(cell)
+		mover.resume_flag()
 		return
 	var goal := _view.travel_goal(cell)
 	if goal.x < 0:

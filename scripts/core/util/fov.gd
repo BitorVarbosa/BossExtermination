@@ -99,7 +99,6 @@ static func compute_box(map: WorldMap, origin: Vector2i, radius: int = WorldMap.
 	if not map.in_bounds(origin) or box.size.x <= 0 or box.size.y <= 0:
 		return mask
 	var r := maxi(radius, 0)
-	var limit := r * (r + 1)
 	var stride := box.size.x
 	var left := box.position.x
 	var top := box.position.y
@@ -122,17 +121,96 @@ static func compute_box(map: WorldMap, origin: Vector2i, radius: int = WorldMap.
 			walls[k] = wall
 			blocking[k] = 1 if wall != 0 or (has_landmarks and landmarks[row + x] != 0) else 0
 			k += 1
-	for y in range(maxi(top, origin.y - r), mini(box.end.y, origin.y + r + 1)):
-		var dy := y - origin.y
-		for x in range(maxi(left, origin.x - r), mini(box.end.x, origin.x + r + 1)):
-			var dx := x - origin.x
-			if dx * dx + dy * dy > limit:
-				continue
-			if _clear(blocking, box, origin.x, origin.y, x, y) or _clear(blocking, box, x, y, origin.x, origin.y):
-				mask[(y - top) * stride + (x - left)] = 1
+	# D1 (GDD §18.8): the disc's two traces per cell come precomputed as index deltas in the box ([method _disc_table]);
+	# the cells, the lines and their order of blocking tests are [method _clear]'s, so the mask is unchanged.
+	var table := _disc_table(r, stride)
+	var origin_index := (origin.y - top) * stride + (origin.x - left)
+	var right := box.end.x
+	var bottom := box.end.y
+	var at := 0
+	var table_size := table.size()
+	while at < table_size:
+		var tx := origin.x + table[at]
+		var ty := origin.y + table[at + 1]
+		var forward := table[at + 2]
+		at += 3
+		var back_at := at + forward
+		var backward := table[back_at]
+		var next_entry := back_at + 1 + backward
+		if tx < left or ty < top or tx >= right or ty >= bottom:
+			at = next_entry
+			continue
+		var clear := true
+		for j in range(at, back_at):
+			if blocking[origin_index + table[j]] != 0:
+				clear = false
+				break
+		if not clear:
+			clear = true
+			for j in range(back_at + 1, next_entry):
+				if blocking[origin_index + table[j]] != 0:
+					clear = false
+					break
+		if clear:
+			mask[(ty - top) * stride + (tx - left)] = 1
+		at = next_entry
 	if reveal_walls:
 		_reveal_box_walls(box, mask, blocking, walls)
 	return mask
+
+
+# BE phase D1 (GDD §18.8): the disc of [param r] traced in a box [param stride] cells wide, built once per (radius,
+# stride) and kept: for each cell of the disc (dx² + dy² ≤ r(r + 1), rows then columns), dx, dy, the count and the box
+# index deltas (from the origin) of the intermediate cells of the trace origin → cell, then the count and the deltas of
+# the trace cell → origin, each in [method _clear]'s walking order. Bresenham's walk depends only on the two cells'
+# difference, so the deltas hold wherever the origin stands in the box.
+static var _disc_tables: Dictionary = {}
+
+
+static func _disc_table(r: int, stride: int) -> PackedInt32Array:
+	var key := Vector2i(r, stride)
+	var found: Variant = _disc_tables.get(key)
+	if found != null:
+		return found
+	var table := PackedInt32Array()
+	var limit := r * (r + 1)
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			if dx * dx + dy * dy > limit:
+				continue
+			table.append(dx)
+			table.append(dy)
+			for leg in 2:
+				var steps := _trace_deltas(0, 0, dx, dy) if leg == 0 else _trace_deltas(dx, dy, 0, 0)
+				table.append(steps.size() >> 1)
+				for i in range(0, steps.size(), 2):
+					table.append(steps[i + 1] * stride + steps[i])
+	_disc_tables[key] = table
+	return table
+
+
+# BE phase D1: the intermediate cells of [method _clear]'s walk from ([param from_x], [param from_y]) to ([param to_x],
+# [param to_y]), as flat x, y pairs in walking order.
+static func _trace_deltas(from_x: int, from_y: int, to_x: int, to_y: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var dx := absi(to_x - from_x)
+	var dy := absi(to_y - from_y)
+	var sx := 1 if from_x < to_x else -1
+	var sy := 1 if from_y < to_y else -1
+	var err := dx - dy
+	var x := from_x
+	var y := from_y
+	for _i in maxi(dx, dy) - 1:
+		var e2 := 2 * err
+		if e2 > -dy:
+			err -= dy
+			x += sx
+		if e2 < dx:
+			err += dx
+			y += sy
+		out.append(x)
+		out.append(y)
+	return out
 
 
 # compute_box's wall reveal (the class description's "borders", over the box's own arrays): every terrain wall of

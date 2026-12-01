@@ -30,19 +30,28 @@ const EVADING_TEXT := "EVADING"
 
 ## The prelude of [param brain]'s decision (the class description): the evade step, or the leash's first step home,
 ## or null when its behaviour decides this turn.
+## BE phase D1 (GDD §18.8): [method beyond_leash] and the calm lurker's hiding inline (every island creature, every
+## turn); the rules and their order are unchanged.
 static func prelude(brain: EnemyBrain) -> Action:
 	var e := brain.self_entity
-	if e == null or not brain.is_be():
+	# EnemyBrain.is_be, inline.
+	if e == null or e.home == Entity.NO_CELL:
 		return null
 	if e.evading:
 		if e.cell == e.home:
 			end_evade(e)
 			return null
 		return evade_step(brain)
-	if beyond_leash(brain):
+	# EnemyBrain.engaged, inline.
+	var engaged := brain.noticed or e.provoked
+	if engaged and e.leash >= 0 and not e.director_hunter and Dir8.chebyshev(e.cell, e.home) > e.leash:
 		start_evade(brain)
 		return evade_step(brain)
-	_rehide(brain)
+	# A calm creature whose kind lurks hides again the first round the hero cannot see it (GDD §11.3 "Arrival").
+	if not engaged and not e.lurking and brain.kind_lurks():
+		var dfloor := brain.world()
+		if dfloor != null and not dfloor.is_visible(e.cell):
+			e.lurking = true
 	return null
 
 
@@ -146,14 +155,15 @@ static func is_exempt(e: Entity) -> bool:
 ## (not noticed, not provoked) with no harmful condition, heals [constant RECOVER_SHARE] of its Max HP (at least 1)
 ## until full, with a "+N" popup (shown only when seen). Returns the HP healed.
 static func recover(e: Entity, run: RunSession) -> int:
-	if e == null or not e.is_alive() or e.stats == null or e.stats.hp == null or is_exempt(e):
+	if e == null or e.stats == null or e.stats.hp == null:
 		return 0
-	if e.home == Entity.NO_CELL:
-		return 0
-	# BE phase B7b (GDD §18.8): the full-HP check first (most creatures, every turn); the rule is unchanged.
+	# BE phase B7b (GDD §18.8): the full-HP check first (most creatures, every turn); the rule is unchanged. D1: before
+	# the life and exemption checks too (a full creature heals nothing whatever they say).
 	var hp := e.stats.hp
 	var top := hp.maximum()
 	if hp.current >= top:
+		return 0
+	if not e.is_alive() or is_exempt(e) or e.home == Entity.NO_CELL:
 		return 0
 	if not e.evading:
 		if e.provoked or (e.brain != null and e.brain.noticed) or has_harmful(e):
@@ -190,7 +200,7 @@ static func settle(e: Entity) -> bool:
 
 ## True when [param e] carries a harmful condition.
 static func has_harmful(e: Entity) -> bool:
-	if e == null or e.conditions == null:
+	if e == null or e.conditions == null or e.conditions.is_empty():
 		return false
 	for inst: ConditionInstance in e.conditions.instances():
 		if inst.def != null and inst.def.is_harmful:
@@ -217,26 +227,19 @@ static func ward_handler(ctx: Object, host: Entity) -> void:
 
 ## The TURN_STARTED handler Dispositions.setup registers on every island creature: [method recover] ([param ctx] is the
 ## run, as the turn system dispatches it); an evading creature also sheds any harmful condition that reached it.
+## BE phase D1 (GDD §18.8): a calm creature at full HP (almost every creature, every turn) leaves at once, on
+## [method recover]'s own first exit read here.
 static func turn_handler(ctx: Object, host: Entity) -> void:
-	var run := ctx as RunSession
-	if host == null or not host.is_alive():
+	if host == null or host.life != Enums.LifeState.ALIVE:
 		return
-	if host.evading and host.conditions != null and has_harmful(host):
-		host.conditions.cleanse(true)
-	recover(host, run)
-
-
-# A calm creature whose kind lurks (the Shadow Wraith) and that no longer lurks hides again the first round the hero
-# cannot see it (GDD §11.3 "Arrival").
-static func _rehide(brain: EnemyBrain) -> void:
-	var e := brain.self_entity
-	if e.lurking or brain.engaged() or e.template == null or e.template.behavior == null:
-		return
-	if not e.template.behavior.lurks():
-		return
-	var dfloor := brain.world()
-	if dfloor != null and not dfloor.is_visible(e.cell):
-		e.lurking = true
+	if host.evading:
+		if host.conditions != null and has_harmful(host):
+			host.conditions.cleanse(true)
+	else:
+		var stats := host.stats
+		if stats == null or stats.hp == null or stats.hp.current >= stats.hp.maximum():
+			return
+	recover(host, ctx as RunSession)
 
 
 # Removes cond.evading from [param e] (by id: the definition need not be resolvable here).

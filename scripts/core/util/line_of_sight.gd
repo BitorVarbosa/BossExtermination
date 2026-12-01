@@ -17,6 +17,9 @@ extends RefCounted
 static func visible(dfloor: WorldMap, a: Vector2i, b: Vector2i) -> bool:
 	if dfloor == null or not dfloor.in_bounds(a) or not dfloor.in_bounds(b):
 		return false
+	# BE phase D1 (GDD §18.8): a plain WorldMap's blockers are read inline ([method _trace_map]), no call per cell.
+	if dfloor.get_script() == WorldMap and dfloor.terrain.size() == dfloor.width * dfloor.height:
+		return _trace_map(dfloor, a, b) or _trace_map(dfloor, b, a)
 	return visible_with(a, b, dfloor.blocks_sight)
 
 
@@ -58,5 +61,41 @@ static func trace_with(from_cell: Vector2i, to_cell: Vector2i, blocks: Callable)
 			err += dx
 			y += sy
 		if blocks.call(Vector2i(x, y)):
+			return false
+	return true
+
+
+# BE phase D1 (GDD §18.8): [method trace_with] over a plain WorldMap with WorldMap.blocks_sight read inline: an
+# intermediate cell (always in bounds: it lies in the bounding box of two cells in bounds) blocks when its terrain is
+# ROCK or TREE, its landmark byte is set (WorldMap.sight_blockers) or a living sight-blocking entity stands on it
+# (Occupancy.sight_blocker_at). The same answer as the Callable, without a call per cell.
+static func _trace_map(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i) -> bool:
+	var dx := absi(to_cell.x - from_cell.x)
+	var dy := absi(to_cell.y - from_cell.y)
+	var sx := 1 if from_cell.x < to_cell.x else -1
+	var sy := 1 if from_cell.y < to_cell.y else -1
+	var err := dx - dy
+	var x := from_cell.x
+	var y := from_cell.y
+	var width := dfloor.width
+	var terrain := dfloor.terrain
+	var landmarks := dfloor.sight_blockers
+	var landmark_count := landmarks.size()
+	var occupancy := dfloor.occupancy
+	for _i in maxi(dx, dy) - 1:
+		var e2 := 2 * err
+		if e2 > -dy:
+			err -= dy
+			x += sx
+		if e2 < dx:
+			err += dx
+			y += sy
+		var i := y * width + x
+		var t := terrain[i]
+		if t == Enums.Terrain.ROCK or t == Enums.Terrain.TREE:
+			return false
+		if i < landmark_count and landmarks[i] != 0:
+			return false
+		if occupancy.sight_blocker_at(Vector2i(x, y)) != null:
 			return false
 	return true

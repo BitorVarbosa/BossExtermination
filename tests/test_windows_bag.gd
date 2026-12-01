@@ -66,11 +66,12 @@ func test_the_caption_names_the_hovered_slot() -> void:
 func test_the_stat_strip_previews_an_equip() -> void:
 	await make_stage()
 	var tab := _open_bag(false)
-	assert_eq(tab.strip_text(), PackedStringArray(["HP 55/55 · MP 19/19 · Attack 7",
+	# BE phase D4 (GDD §15.4): HP, the pool, Attack, Armor · STR, DEX, INT, Crit.
+	assert_eq(tab.strip_text(), PackedStringArray(["HP 55/55 · MP 19/19 · Attack 7 · Armor 1",
 			"STR 7.2 · DEX 6.6 · INT 9 · Crit 11.6%"]))
 	# DECISIONS UL21 (the user's third list of 2026-11-14): one stat a row, in two columns.
-	assert_eq(tab.stat_rows_text(), PackedStringArray(["HP 55/55", "MP 19/19", "Attack 7", "Crit 11.6%", "STR 7.2",
-			"DEX 6.6", "INT 9"]))
+	assert_eq(tab.stat_rows_text(), PackedStringArray(["HP 55/55", "MP 19/19", "Attack 7", "Armor 1", "STR 7.2",
+			"DEX 6.6", "INT 9", "Crit 11.6%"]))
 	bag().add(DB.item(&"it.plate"), 1)
 	tab.refresh()
 	var plate_slot := bag_slot_of(&"it.plate")
@@ -83,7 +84,7 @@ func test_the_stat_strip_previews_an_equip() -> void:
 	assert_eq(tab.equip_slot(Enums.EquipSlot.CHEST).drop_state, SlotView.DropState.VALID, "its legal slot lights")
 	assert_eq(tab.equip_slot(Enums.EquipSlot.HEAD).drop_state, SlotView.DropState.NONE)
 	tab.set_hover(&"", -1)
-	assert_eq(tab.strip_text()[0], "HP 55/55 · MP 19/19 · Attack 7")
+	assert_eq(tab.strip_text()[0], "HP 55/55 · MP 19/19 · Attack 7 · Armor 1")
 
 
 func test_the_keyboard_cursor_moves_carries_and_acts() -> void:

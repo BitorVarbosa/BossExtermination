@@ -43,6 +43,46 @@ func path(run: RunSession, goal: Vector2i) -> Array[Vector2i]:
 	return out
 
 
+## BE phase D4 (GDD §4.5 "The travel flag"): the explored cell the hero can reach that lies closest to [param goal] (a
+## flag in unexplored ground): a flood from the hero over the graph (the corner rule kept), the smallest Euclidean
+## distance to the goal winning, then the fewest steps. The hero's own cell when nothing reachable is closer; (-1, -1)
+## without a living hero.
+func nearest_reachable(run: RunSession, goal: Vector2i) -> Vector2i:
+	if run == null or run.player == null or not run.player.is_alive() or run.current_floor == null:
+		return Vector2i(-1, -1)
+	var map := run.current_floor
+	var start := run.player.cell
+	_build(run)
+	_grid.set_point_solid(start, false)
+	var width := map.width
+	var seen := PackedByteArray()
+	seen.resize(width * map.height)
+	var queue := PackedInt32Array([start.y * width + start.x])
+	seen[start.y * width + start.x] = 1
+	var best := start
+	var best_distance := Vector2(start - goal).length_squared()
+	var head := 0
+	while head < queue.size():
+		var index := queue[head]
+		head += 1
+		@warning_ignore("integer_division")
+		var c := Vector2i(index % width, index / width)
+		var distance := Vector2(c - goal).length_squared()
+		if distance < best_distance:
+			best_distance = distance
+			best = c
+		for d: Vector2i in Dir8.ALL8:
+			var n := c + d
+			if not map.in_bounds(n) or seen[n.y * width + n.x] != 0 or _grid.is_point_solid(n):
+				continue
+			if d.x != 0 and d.y != 0 and (_grid.is_point_solid(Vector2i(n.x, c.y))
+					or _grid.is_point_solid(Vector2i(c.x, n.y))):
+				continue
+			seen[n.y * width + n.x] = 1
+			queue.append(n.y * width + n.x)
+	return best
+
+
 # The grid of [param run]'s map: its size once, then every cell's solidity from the explored, walkable terrain and the
 # blockers the hero knows (a full pass of the 96 × 96 cells' bytes: a few milliseconds, once per request).
 func _build(run: RunSession) -> void:

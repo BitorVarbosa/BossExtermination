@@ -29,6 +29,8 @@ var _label: Label
 var _feature_text: String = ""
 var _action: StringName = &""
 var _status: String = ""
+# BE phase D4: what the chip was last laid out for ([status, feature text, action]).
+var _shown_key: Array = [null]
 
 
 func _init() -> void:
@@ -104,6 +106,12 @@ func chip_size() -> Vector2:
 
 func _apply() -> void:
 	var status := not _status.is_empty()
+	# BE phase D4: the HUD sets the feature every round; the chip is laid out (and the HUD re-places the map area's
+	# elements) only when what it shows changed.
+	var key := [_status, _feature_text, _action]
+	if key == _shown_key:
+		return
+	_shown_key = key
 	disabled = status
 	mouse_default_cursor_shape = Control.CURSOR_ARROW if status else Control.CURSOR_POINTING_HAND
 	_label.theme_type_variation = &"MutedLabel" if status else &"BodyLabel"
@@ -136,6 +144,7 @@ func _text_width() -> int:
 func _on_setting_changed(key: StringName) -> void:
 	if String(key).begins_with(Settings.CONTROLS_SECTION) and _cap.visible:
 		_cap.refresh()
+		_shown_key = [null]
 		_apply()
 
 

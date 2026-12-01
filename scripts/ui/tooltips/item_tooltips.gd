@@ -319,7 +319,10 @@ static func _effects(tip: TooltipContent, def: ItemDef, run: RunSession, hero: E
 		var gear := _gear(run)
 		# UI_DESIGN 29.3: a weapon says what it scales with, muted, under the type line; milestone 22 step 4 (34.7): a
 		# weapon whose strike follows its grades says "Scaling: STR A" under its stat lines instead.
-		var graded := gear != null and equip.weight_class > 0 and not equip.grades.is_empty()
+		# BE phase D4 (GDD §9, §15.6): BE gear follows GearRules and its item level only: no DD grade or "Scaling:" line,
+		# its weapon line ("Dexterity weapon") instead.
+		var graded := gear != null and equip.weight_class > 0 and not equip.grades.is_empty() \
+				and not ItemLevel.is_leveled(def)
 		var weapon := "" if graded else weapon_line(equip)
 		if not weapon.is_empty():
 			tip.section()

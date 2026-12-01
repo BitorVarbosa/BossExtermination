@@ -9,9 +9,9 @@ extends RefCounted
 ## |---|---|
 ## | hunt_begins | banner 6 "THE HUNT BEGINS" / the boss's full name in its colour / "1,200 turns before …" (+ EXPERT, HUNTER'S GAMBLE) |
 ## | stage_changed | banner 3 "STAGE 3 OF 6" (hunt) / the stage line / "800 turns left"; warning toast 3.5 s; the bar's flash and tick pulse; the ripple; trauma 0.30 |
-## | corruption_warning | banner 3 "THE WORLD DARKENS" (warn) or "THE END IS NEAR" (danger) / turns left; danger toast 6 s; the ripple; from 90 % the vignette; `toll` |
+## | corruption_warning | banner 3 "THE WORLD DARKENS" (warn) or "THE END IS NEAR" (danger) / turns left; danger toast 6 s; the ripple; from 90 % the vignette; `toll` at −10 dB (90 %: twice at −4 dB) |
 ## | region_discovered | banner 5 "Discovered: …" / "biome · Ring r · Levels a-b" (the domain in the hunt's colour) |
-## | lair_intel | hunt toast; the tracker's hop and ping; the minimap pings the new Hunt markers |
+## | lair_intel | hunt toast; the tracker's hop and ping; the minimap pings the new Hunt markers; `intel_gain` (+ `jingle_floor_clear` at Intel 3) |
 ## | quest_ready, quest_done | success toast 2.5 s; the objective tracker |
 ## | boss_seen | banner 2 "BOSS" / full name / "Lv 15"; the boss bar; the tracker's chip; trauma 0.75; the boss's roar |
 ## | boss_gate_open | banner 2; the tracker's chip; trauma 0.75 |
@@ -29,6 +29,10 @@ const TRAUMA_BOSS := 0.75
 const WARNING_SECONDS := 6.0
 ## The quest toasts' line when a quest is turned in.
 const QUEST_DONE_LINE := "Quest complete: %s."
+## Gate D (GDD §16.8, §17.9): the warnings' `toll`: once at −10 dB for 75 %, twice at −4 dB for 90 %, this far apart.
+const TOLL_WARN_DB := -10.0
+const TOLL_DANGER_DB := -4.0
+const TOLL_GAP := 0.6
 
 var _hud: Hud = null
 var _ctx: WorldContext = null
@@ -67,6 +71,9 @@ func play(ev: VisualEvent) -> bool:
 		LairIntel.ANNOUNCE_ID:
 			HuntToasts.hunt(ev.text)
 			play_cue(&"intel_gain", &"ui_unfold")
+			# Gate D (GDD §16.13 "Progress", D2's request): the lair found (Intel 3) adds `jingle_floor_clear`.
+			if ev.int_value >= LairIntel.MAX_LEVEL:
+				play_cue(&"jingle_floor_clear")
 			_hud.refresh_hunt(true)
 			_ping_new_markers()
 		QuestBook.ANNOUNCE_READY:
@@ -132,7 +139,9 @@ func _warning(lines: PackedStringArray, percent: int) -> void:
 	if danger:
 		_hud.corruption_fx().set_vignette(true)
 	_trauma(TRAUMA_STAGE)
-	play_cue(&"toll")
+	_toll(TOLL_DANGER_DB if danger else TOLL_WARN_DB)
+	if danger and _hud.is_inside_tree():
+		_hud.get_tree().create_timer(TOLL_GAP).timeout.connect(_toll.bind(TOLL_DANGER_DB))
 	_hud.refresh_hunt(false)
 
 
@@ -169,6 +178,12 @@ func _ping_new_markers() -> void:
 func _trauma(amount: float) -> void:
 	if _ctx.world != null and is_instance_valid(_ctx.world) and _ctx.world.camera() != null:
 		_ctx.world.camera().add_trauma(amount, Vector2.ZERO)
+
+
+# Gate D: the warnings' `toll` at [param volume_db] (skipped without the cue).
+func _toll(volume_db: float) -> void:
+	if Audio.has_cue(&"toll"):
+		Audio.play_at_volume(&"toll", volume_db)
 
 
 ## Plays [param cue] when the audio content has it, else [param fallback] when given and known (BE cues the audio

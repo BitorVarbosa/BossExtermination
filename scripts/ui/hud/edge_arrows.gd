@@ -57,19 +57,25 @@ func bind(ctx: WorldContext) -> void:
 
 
 ## Proposed: Places the arrows on [param free_rect]'s border (canvas coordinates) and recomputes the enemies'
-## threats.
+## threats. BE phase D4: only the threats of the creatures that get an arrow are asked (through the HUD's threat
+## snapshot of this refresh, HudThreats), at most once each until the next refresh; a creature that leaves the free rect
+## later asks for its own then. Before D4 every creature in view was asked on every refresh, three times a round.
 func refresh(free_rect: Rect2) -> void:
 	_free = free_rect
 	_threats.clear()
-	if _ctx != null and _ctx.run != null and _ctx.run.queries != null and _ctx.hud != null:
-		for id: int in _ctx.hud.in_view().entity_ids():
-			_threats[id] = _ctx.run.queries.threat_of(id)
 	_update()
 	for item: EdgeArrowItem in _items:
 		if item.visible and Overlay.is_tooltip_owner(item):
 			var content := _arrow_tip(item)
 			if content != null:
 				Overlay.refresh_tooltip(item, content)
+
+
+## BE phase D4: places the arrows on [param free_rect]'s border without asking the threats again (the HUD's placement
+## of the map-area elements: the free rect or the feature chip moved).
+func set_free(free_rect: Rect2) -> void:
+	_free = free_rect
+	_update()
 
 
 ## Proposed addition: Rects (canvas coordinates) the arrows keep off besides the toasts, which they read themselves:
@@ -153,7 +159,7 @@ func _update() -> void:
 			if not collected:
 				_collect_blockers()
 				collected = true
-			var threat: Dictionary = _threats.get(id, {})
+			var threat := _threat_of(id)
 			var danger := HudTooltips.is_damaging(threat)
 			var number := ""
 			if danger and bool(Settings.get_value(Settings.THREAT_PREVIEW)):
@@ -170,6 +176,21 @@ func _update() -> void:
 	for i in range(used, _items.size()):
 		if _items[i].visible:
 			_items[i].hide_arrow()
+
+
+# BE phase D4: the threat of [param id] shown on its arrow, asked once per refresh (HudThreats inside the HUD's
+# refresh pass, the core otherwise).
+func _threat_of(id: int) -> Dictionary:
+	if _threats.has(id):
+		return _threats[id]
+	var answer: Dictionary = {}
+	if _ctx != null and _ctx.run != null:
+		if _ctx.hud != null and is_instance_valid(_ctx.hud):
+			answer = _ctx.hud.threats().of(id, _ctx.run)
+		elif _ctx.run.queries != null:
+			answer = _ctx.run.queries.threat_of(id)
+	_threats[id] = answer
+	return answer
 
 
 ## Proposed addition: The rect an arrow at [param arrow] (its top-left) covers with its threat chip [param chip_width]

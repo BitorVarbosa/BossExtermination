@@ -147,6 +147,19 @@ func value(def_or_id: Variant) -> float:
 	return result
 
 
+## BE phase D1 (GDD §18.8): [method value] of the stat [param def] (a StatDef, never null), without the key's type
+## checks: every actor's regeneration asks two of them every turn. The same answer as value(def).
+func value_of(def: StatDef) -> float:
+	var key := def.id if def.id != &"" else _key_of(def)
+	var s: Stat = _stats.get(key)
+	if s == null:
+		return 0.0
+	var known: StatDef = _defs.get(key)
+	if known == null:
+		known = def
+	return clampf(s.value, known.min_value, known.max_value)
+
+
 ## The resistance fraction against [param element]; 0 for a null element or when it has none.
 func resistance(element: ElementDef) -> float:
 	if element == null:

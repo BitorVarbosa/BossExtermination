@@ -186,7 +186,10 @@ func dispose() -> void:
 	_run = null
 
 
+# The death line's floor: DD's floor number on a bare arena run, 0 (none) on a hunt's island (gate D).
 func _floor_number() -> int:
+	if _run is WorldSession:
+		return 0
 	return _run.floor_index + 1 if _run != null else 1
 
 

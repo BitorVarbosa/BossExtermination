@@ -87,6 +87,12 @@ static func is_forced_move(ev: VisualEvent) -> bool:
 	return ev.kind == Enums.VisualKind.MOVE and (ev.tag == PushEffect.PUSHED_TAG or ev.tag == SwapPositionsEffect.SWAPPED_TAG)
 
 
+## BE phase D2 (GDD §16.5): whether [param ev] is Charge's dash (a MOVE tagged DashEffect.TAG): it never walks with
+## the wave and crosses its cells at VisualTimings.dash_cell each, linearly.
+static func is_dash(ev: VisualEvent) -> bool:
+	return ev != null and ev.kind == Enums.VisualKind.MOVE and ev.tag == DashEffect.TAG
+
+
 ## Proposed addition: Whether the CAST [param ev] is a self cast (aimed at the caster's own cell): it plays the self
 ## cast of 8.2 (its auras attach 0.05 s in) instead of the cast pulse before a missile.
 static func is_self_cast(ev: VisualEvent) -> bool:
@@ -276,7 +282,11 @@ static func _mark_wave(units: Array[_Unit], batch: VisualBatch, hero_id: int) ->
 		var actor := turn_actor(batch, turn)
 		if beat.kind == ReplayBeat.Kind.MOVE and not unit.forced and turn >= 0 and beat.motions.size() == 1:
 			var move := beat.motions[0]
-			if move.entity_id == actor and not moved.has(actor):
+			# BE phase D2 (GDD §16.5): Charge's dash is a skill's motion that ends in its lunge: it plays apart, at the
+			# dash's own pace, never in the wave.
+			if is_dash(move):
+				moved[actor] = true
+			elif move.entity_id == actor and not moved.has(actor):
 				moved[actor] = true
 				# BE: an unseen walker plays apart, in an unseen beat of 0 s, never in the wave.
 				unit.wave = earlier == 0 and not touched.has(actor) and not vacated.has(move.to) and move.seen
@@ -339,12 +349,17 @@ static func _time(beats: Array[ReplayBeat], timings: VisualTimings, chained: boo
 		match beat.kind:
 			ReplayBeat.Kind.WAVE, ReplayBeat.Kind.MOVE:
 				var forced := false
+				var dash := false
 				var cells := 1
 				for motion: VisualEvent in beat.motions:
 					forced = forced or is_forced_move(motion)
+					dash = dash or is_dash(motion)
 					cells = maxi(cells, Dir8.chebyshev(motion.from, motion.to))
-				beat.linear = chained and not forced
+				beat.linear = (chained and not forced) or dash
 				beat.move_seconds = timings.move_wave if forced else timings.move_wave_seconds(chained)
+				if dash:
+					# BE phase D2 (GDD §16.5): 0.06 s a cell, LINEAR.
+					beat.move_seconds = timings.dash_cell
 				beat.impact_at = beat.move_seconds * cells
 			ReplayBeat.Kind.LUNGE:
 				beat.impact_at = timings.lunge_out

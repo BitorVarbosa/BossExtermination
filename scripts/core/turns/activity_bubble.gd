@@ -39,7 +39,18 @@ func _init(bubble_radius: int = RADIUS) -> void:
 ## [member radius] of [param hero_cell], in Scheduler order; the previous members that left it settle first. The hero
 ## is never a member (it is no turn taker).
 func snapshot(dfloor: WorldMap, scheduler: Scheduler, hero_cell: Vector2i) -> Array[Entity]:
-	var actors := members_of(dfloor, scheduler, hero_cell, radius)
+	var found := _members_unsorted(dfloor, scheduler, hero_cell, radius)
+	# BE phase D1 (GDD §18.8): the same members as the last snapshot (most rounds) keep its order: the order is a pure
+	# function of the set (initiative, spawn sequence, id never change), so the sort is skipped.
+	if found.size() == _members.size():
+		var same := true
+		for e: Entity in found:
+			if not _inside.has(e):
+				same = false
+				break
+		if same:
+			return _members
+	var actors := _sorted(found)
 	var now: Dictionary[Entity, bool] = {}
 	for e: Entity in actors:
 		now[e] = true
@@ -71,16 +82,30 @@ func clear() -> void:
 
 ## The turn takers of [param scheduler] (a brain, or a boss structure: B7a, its aura ticks on its turn) standing on
 ## [param dfloor] within Chebyshev [param bubble_radius] of
-## [param center], living, in Scheduler order (initiative descending, then spawn sequence, then id). Pure; read through
-## Occupancy's buckets ([method Occupancy.within]).
+## [param center], living, in Scheduler order (initiative descending, then spawn sequence, then id). Pure.
+## BE phase D1 (GDD §18.8): read from the scheduler's own list (a couple of hundred takers on the island, against every
+## prop, pile and creature of the box's 49 buckets): the takers within the box that stand on [param dfloor]
+## (Occupancy.has), the same set as Occupancy.within's filtered, then sorted as before, so the order is unchanged.
 static func members_of(dfloor: WorldMap, scheduler: Scheduler, center: Vector2i, bubble_radius: int) -> Array[Entity]:
+	return _sorted(_members_unsorted(dfloor, scheduler, center, bubble_radius))
+
+
+# BE phase D1: [method members_of]'s members in the scheduler's registration order (not sorted yet).
+static func _members_unsorted(dfloor: WorldMap, scheduler: Scheduler, center: Vector2i,
+		bubble_radius: int) -> Array[Entity]:
 	var out: Array[Entity] = []
-	if dfloor == null or scheduler == null:
+	if dfloor == null or scheduler == null or bubble_radius < 0:
 		return out
-	for e: Entity in dfloor.occupancy.within(center, bubble_radius):
-		if e.is_alive() and (e.brain != null or e.is_structure()) and scheduler.has(e):
+	var occupancy := dfloor.occupancy
+	for e: Entity in scheduler.takers():
+		if e == null:
+			continue
+		var c := e.cell
+		if absi(c.x - center.x) > bubble_radius or absi(c.y - center.y) > bubble_radius:
+			continue
+		if e.is_alive() and (e.brain != null or e.is_structure()) and occupancy.has(e):
 			out.append(e)
-	return _sorted(out)
+	return out
 
 
 # BE phase B7b (GDD §18.8): [param actors] in [method _before]'s order. Each member's order is packed into one
@@ -90,7 +115,8 @@ static func _sorted(actors: Array[Entity]) -> Array[Entity]:
 	var keys := PackedInt64Array()
 	var by_key: Dictionary[int, Entity] = {}
 	for e: Entity in actors:
-		var initiative := Scheduler.initiative_of(e)
+		# Scheduler.initiative_of, inline (D1).
+		var initiative := e.template.initiative if e.template != null else 0
 		if absi(initiative) >= _INITIATIVE_SPAN or e.spawn_seq < 0 or e.spawn_seq >= _FIELD_SPAN or e.id < 0 \
 				or e.id >= _FIELD_SPAN:
 			actors.sort_custom(_before)

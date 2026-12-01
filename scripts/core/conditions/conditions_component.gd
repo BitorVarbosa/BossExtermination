@@ -161,6 +161,12 @@ func instances() -> Array[ConditionInstance]:
 	return _instances.duplicate()
 
 
+## BE phase D1 (GDD §18.8): true when it holds no condition (every turn's checks ask it before copying
+## [method instances]).
+func is_empty() -> bool:
+	return _instances.is_empty()
+
+
 ## Drops the instances and the host and run references (Entity.dispose()); no effect runs.
 func dispose() -> void:
 	_instances.clear()

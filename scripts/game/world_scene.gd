@@ -128,6 +128,10 @@ func start_run(selection: RunSelection, profile: PlayerProfile = null) -> void:
 	ctx.messages = MessageLog.new()
 	ctx.tips = _hud.tips()
 	context = ctx
+	# BE phase D4 (GDD §9.14, §15.8): the Auto-pickup setting reaches the run before its first step.
+	apply_auto_pickup()
+	if not Settings.changed.is_connected(_on_setting_changed):
+		Settings.changed.connect(_on_setting_changed)
 	var opening := _run.start()
 	# GDD §15.1: the hunt's colour (every boss fill, chip, stripe and marker) before anything draws.
 	var session := _run as WorldSession
@@ -167,6 +171,30 @@ func start_run(selection: RunSelection, profile: PlayerProfile = null) -> void:
 	play_floor_sound()
 	get_tree().set_auto_accept_quit(false)
 	run_started.emit(ctx)
+
+
+## BE phase D4 (GDD §9.14, §15.8 "Auto-pickup: All / Skip Common gear / Off"): hands the setting to the run as
+## PickupRules' value ([member RunSession.auto_pickup], the core's side, settled by gate D): what a step onto a pile
+## takes (MoveAction.arrive through ItemPiles.pick_up).
+func apply_auto_pickup() -> void:
+	if _run != null:
+		_run.auto_pickup = pickup_rule_of(int(Settings.get_value(Settings.AUTO_PICKUP)))
+
+
+## BE phase D4: PickupRules' value (ALL 0, SKIP_COMMON_GEAR 1, OFF 2) of the Settings value [param setting]
+## (AUTO_PICKUP_OFF 0, AUTO_PICKUP_SKIP_COMMON 1, AUTO_PICKUP_ALL 2): the two orders run opposite ways.
+static func pickup_rule_of(setting: int) -> int:
+	match setting:
+		Settings.AUTO_PICKUP_OFF:
+			return PickupRules.OFF
+		Settings.AUTO_PICKUP_SKIP_COMMON:
+			return PickupRules.SKIP_COMMON_GEAR
+	return PickupRules.ALL
+
+
+func _on_setting_changed(key: StringName) -> void:
+	if key == Settings.AUTO_PICKUP:
+		apply_auto_pickup()
 
 
 ## BE phase C3 (GDD §2 S5): the hunt's arrival: the camera's intro zoom (S12) and the HUD's (the sidebar's slide-in,
@@ -250,6 +278,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_setting_changed):
+		Settings.changed.disconnect(_on_setting_changed)
 	if _run != null:
 		if context != null:
 			context.dispose()
@@ -314,10 +344,9 @@ func _on_run_ended(result: RunResult) -> void:
 		await _await_replay()
 		if not is_inside_tree():
 			return
-		Audio.stop_music()
-		Audio.stop_ambience()
 		var sequenced := result != null and (result.end == Enums.RunEnd.DIED or result.end == Enums.RunEnd.BOSS_SLAIN
 				or result.end == Enums.RunEnd.CORRUPTED)
+		end_audio(result, sequenced and _run != null and _run.is_hunt())
 		var played := false
 		# C5's sequences play a hunt's endings; the engine tests' bare arena runs keep DD's curtains.
 		if sequenced and _run != null and _run.is_hunt():
@@ -334,6 +363,24 @@ func _on_run_ended(result: RunResult) -> void:
 		if not is_inside_tree():
 			return
 	_finish(result)
+
+
+## Gate D (GDD §16.10, D2's requests): the music and the ambience as a run's ending starts ([param hunt_sequence]: a
+## hunt's ending sequence follows). A victory keeps both (the endings swell the ambience +6 dB at 0.30 s; the fanfare
+## on the Music bus ducks the music); CORRUPTED keeps only the bed, the hunt's drone (no battle stem, no stage layers)
+## and stops the ambience; anything else stops both. The Main Menu's Run Summary takes the music and stops the
+## ambience after the curtain.
+static func end_audio(result: RunResult, hunt_sequence: bool) -> void:
+	var kind := result.end if result != null else Enums.RunEnd.NONE
+	if hunt_sequence and kind == Enums.RunEnd.BOSS_SLAIN:
+		return
+	if hunt_sequence and kind == Enums.RunEnd.CORRUPTED and Audio.hunt_music() != &"":
+		Audio.set_music_battle(false)
+		Audio.set_music_stage(1)
+		Audio.stop_ambience()
+		return
+	Audio.stop_music()
+	Audio.stop_ambience()
 
 
 ## The sounds of a run's end when no ending sequence plays them (DD's curtains): the death jingle (a death, or the world

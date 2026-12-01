@@ -268,7 +268,10 @@ func _set_level(run: RunSession, new_level: int, source: StringName, round_index
 		_mark_lair()
 	if run != null and run.recorder != null:
 		var text := gain_text(level)
-		run.recorder.emit(VisualEvent.announce(ANNOUNCE_ID, text))
+		var banner := VisualEvent.announce(ANNOUNCE_ID, text)
+		# Gate D: the new level rides on the announcement (the HUD sounds the lair's marking, GDD §16.13).
+		banner.int_value = level
+		run.recorder.emit(banner)
 		run.recorder.emit(VisualEvent.log_line(text, VisualEvent.TONE_PROGRESS))
 	return true
 

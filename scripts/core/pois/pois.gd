@@ -31,6 +31,8 @@ const SCORCHED_REASON := "%s boiled this spring dry."
 const INSPECTED_REASON := "You have searched it already."
 ## Log line of a drink; "%s" is the fountain's name.
 const DRINK_LINE := "You drink from %s: fully restored."
+## Gate D: a restore smaller than this records no "+N" number.
+const NUMBER_EPSILON := 0.0001
 ## Log line of a scorch (M3b): the boss, the fountain.
 const SCORCH_LINE := "Far away, %s scorches %s."
 ## The camp's fountain's name.
@@ -359,8 +361,16 @@ func drink(run: RunSession, fountain: FountainState) -> void:
 	var def := fountain.def
 	var fraction := def.restore_fraction if def != null else 1.0
 	if hero.stats != null:
-		_restore(hero.stats.hp, fraction)
-		_restore(hero.stats.mana, fraction)
+		# Gate D (GDD §16.6 "heal numbers for HP and the pool"): the HP and MANA events are the run's central feedback;
+		# the "+N" numbers are recorded here, as HealEffect and RestoreManaEffect do.
+		var hp_gained := _restore(hero.stats.hp, fraction)
+		var pool_gained := _restore(hero.stats.mana, fraction)
+		if hp_gained > NUMBER_EPSILON:
+			run.recorder.emit(VisualEvent.number(hero.id, hero.cell, hp_gained, HealEffect.DEFAULT_COLOR, &"", false,
+					"+"))
+		if pool_gained > NUMBER_EPSILON:
+			run.recorder.emit(VisualEvent.number(hero.id, hero.cell, pool_gained, RestoreManaEffect.MANA_COLOR, &"",
+					false, "+"))
 	if (def == null or def.cleanse) and hero.conditions != null:
 		hero.conditions.cleanse(true)
 	DeathWardPassive.recharge_all(hero)
@@ -549,13 +559,16 @@ func _draw_name(trader: TraderState, rng: SeededRng, taken: Dictionary[String, b
 	taken[trader.trader_name] = true
 
 
-static func _restore(pool: BoundedValue, fraction: float) -> void:
+# Restores [param fraction] of [param pool]'s maximum (all of it from 1); returns what it gained (gate D: the numbers).
+static func _restore(pool: BoundedValue, fraction: float) -> float:
 	if pool == null:
-		return
+		return 0.0
+	var before := pool.current
 	if fraction >= 1.0:
 		pool.refill()
 	else:
 		pool.heal(pool.maximum() * maxf(0.0, fraction))
+	return maxf(0.0, pool.current - before)
 
 
 static func _round(run: RunSession) -> int:

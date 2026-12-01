@@ -9,12 +9,12 @@ extends TestCase
 ## emulated Steam editor on Windows on ARM) on 2026-11-30, where the reference work measured 72 ms unloaded: 8 ms is
 ## 0.11 of it, 16 ms 0.22, 1.0 s about 14 (the build keeps B4's 10, test_world_budget.gd).
 ##
-## The worst case misses GDD §18.8's 16 ms after B7b's fixes (the bubble's sort and set, the windowed A* with its
-## blocker masks and inlined heap, the roam and chase paths kept between turns, the summons index, the lone hook
-## handler): it measured 0.25-0.28 of the reference, about 18-20 ms on the quiet dev machine (34.5 ms before the
-## fixes). Its test guards [constant WORST_GUARD_RATIO] against regressions and prints whether the GDD's ratio holds;
-## what is left is spread thin over every creature's turn (the tick and its Leash handler, perception, roaming and
-## chasing in a crowd, the attacks, the seen stamp). Phase D tunes it with the hunt bot's profile.
+## The worst case missed GDD §18.8's 16 ms after B7b's fixes (0.25-0.28 of the reference, about 18-20 ms on the quiet
+## dev machine). Phase D1 brought it under: the crowd's ringed-in chases fail at once (Pathfinder.goal_ring_closed), the
+## windowed A* runs on a padded window with its sealed-goal flood inline, the perception's line of sight, the plain
+## map's cell questions, the bubble (scanned from the scheduler, its order kept while its members stay), the seen stamp,
+## the field of view (its traces precomputed) and the creatures' per-turn checks (the leash prelude, Recovering, the
+## hazard and stun checks, the roam goals) all do less work for the same answers. Its test now asserts the GDD's ratio.
 ##
 ## The scenes are real hunts (HuntFixture: seed 12345, Morvath, the Warden, Standard). The hero stands on open ground in
 ## ring 1 or 2 with a million extra Max HP (healed between rounds, outside the timing), waits, and every creature
@@ -29,11 +29,8 @@ const ROUNDS := 20
 const REFERENCE_FLOODS := 4
 ## GDD §18.8: 8 ms a round at 40 active actors, as a share of the reference work (72 ms on the dev machine).
 const ROUND_BUDGET_RATIO := 0.11
-## GDD §18.8: 16 ms a round in the worst case, as a share of the reference work (reported, not asserted: see above).
+## GDD §18.8: 16 ms a round in the worst case, as a share of the reference work (72 ms on the dev machine).
 const WORST_BUDGET_RATIO := 0.22
-## The worst case's regression guard (about 21.6 ms on the quiet dev machine): B7b's measured 0.25-0.28 with room for
-## the noise of a loaded machine.
-const WORST_GUARD_RATIO := 0.32
 ## GDD §18.8: the build's 1.0 s median, as a multiple of the reference work (B4's calibration).
 const BUILD_BUDGET_RATIO := 10.0
 ## The actors of the regular scene.
@@ -90,9 +87,7 @@ func test_the_worst_case_round_stays_within_its_budget() -> void:
 	assert_eq(s.director.hunter_ids().size(), 16, "Undead Rising hunts with 16 at stage 6")
 	var times := _measure()
 	var reference_ms := _reference_ms()
-	var mean := _check("the worst case (%d in the bubble)" % members, times, reference_ms, WORST_GUARD_RATIO)
-	print("    GDD §18.8's 16 ms (%.2f × the reference): %s (%.3f)" % [WORST_BUDGET_RATIO,
-			"held" if mean <= WORST_BUDGET_RATIO * reference_ms else "MISSED", mean / reference_ms])
+	_check("the worst case (%d in the bubble)" % members, times, reference_ms, WORST_BUDGET_RATIO)
 
 
 func test_a_hunts_start_stays_within_the_build_budget() -> void:

@@ -154,13 +154,20 @@ func remove_source(source: Object) -> void:
 ## up to its first await). A handler whose object was freed anyway (a Node, which the registry cannot keep alive) is
 ## skipped with a warning.
 func dispatch(kind: StringName, ctx: Object) -> void:
-	if not _by_kind.has(kind):
+	var found: Variant = _by_kind.get(kind)
+	if found == null:
 		return
-	var entries := _entries_for(kind)
+	var entries: Array[_Entry] = found
 	# BE phase B7b (GDD §18.8): a lone handler (every island creature's TURN_STARTED) runs without the snapshot copy;
-	# the order and the cancellation rule are the same.
+	# the order and the cancellation rule are the same. D1: inline (one lookup, no helper calls), as _run_entry.
 	if entries.size() == 1:
-		_run_entry(kind, entries[0], ctx)
+		if _is_cancelled(ctx):
+			return
+		var lone := entries[0]
+		if lone.handler.is_valid():
+			lone.handler.call(ctx)
+		else:
+			push_warning("HookRegistry.dispatch: skipped a freed %s handler" % kind)
 		return
 	var snapshot: Array[_Entry] = entries.duplicate()
 	for entry in snapshot:

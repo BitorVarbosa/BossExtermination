@@ -106,15 +106,18 @@ func bind(ctx: WorldContext) -> void:
 	layout_rows()
 
 
-## Refreshes every row from the run.
-func refresh() -> void:
+## Refreshes every row from the run. BE phase D4: [param with_hotbar] false leaves the hotbar (the HUD refreshed it at
+## the round's last batch end), [param with_hunt] false the Hunt band (the HUD's refresh_hunt does it once).
+func refresh(with_hotbar: bool = true, with_hunt: bool = true) -> void:
 	if _ctx == null or _ctx.run == null:
 		return
-	refresh_clock()
-	_tracker.refresh()
+	if with_hunt:
+		refresh_clock()
+		_tracker.refresh()
 	_header.refresh()
 	_minimap.refresh()
-	_hotbar.refresh()
+	if with_hotbar:
+		_hotbar.refresh()
 	_in_view.refresh()
 	var hero := _ctx.run.player
 	if hero != null and hero.conditions != null:

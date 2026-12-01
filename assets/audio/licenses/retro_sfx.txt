@@ -5,3 +5,9 @@ recipes in that file: square, triangle, saw and sine waves and generated noise, 
 contain no recorded or third-party material. Each file is converted by tools/audio/prepare_sounds.sh (Ogg Vorbis
 quality 5, peak -1 dBFS). Run the tool again to make them again (see the tool's header); SOURCES.txt names the recipe
 of each file.
+
+Boss Extermination, phase D2 (2026-11-30): 24 more recipes in the same tool and chip palette, made for this game (the
+cues of GDD §16.13 and §17.9 the M3a slice triggers: stage_gong, intel_gain, region_discovered, ability_learned, the
+quests', the POIs' and the trader's cues, structure_shatter, boss_roar_morvath and Morvath's four accents, dash,
+second_wind, card_flip, goblin_cackle, the Necropolis's distant bell, eat and coin_sack_open). Original synthesis,
+no recorded or third-party material; converted by tools/audio/prepare_sounds.sh as above.

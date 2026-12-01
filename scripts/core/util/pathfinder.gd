@@ -341,11 +341,23 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 				if masked else bool(blocked.call(to_cell))
 		if goal_blocked:
 			return NO_PATH
+	# BE phase D1 (GDD §18.8): a goal ringed shut ([method goal_ring_closed]: the hero inside a crowd) is unreachable.
+	# The search would have said so at its sealed-goal check after _POCKET_AFTER expansions (or by exhausting the
+	# start's region first): the same NO_PATH, without the expansions. A cap below _POCKET_AFTER keeps its CAPPED.
+	if max_explored >= _POCKET_AFTER and goal_ring_closed(dfloor, from_cell, to_cell, window, blocked, mask):
+		return NO_PATH
 	var wx := window.position.x
 	var wy := window.position.y
 	var ww := window.size.x
 	var wh := window.size.y
-	var count := ww * wh
+	# BE phase D1 (GDD §18.8): the search's arrays cover the window padded by one cell on every side, a border that is
+	# closed from the start: a neighbour is the cell's index plus a fixed delta, with no bounds test, and the border is
+	# never entered, as the window's edge never was. The cells, their order and the heap are unchanged, so every pop,
+	# and every path, is the unpadded search's. The best cost so far (g) is kept as a float beside the step counts (the
+	# same expression, evaluated once), so a known cell is compared without recomputing it.
+	var pw := ww + 2
+	var ph := wh + 2
+	var count := pw * ph
 	# A plain WorldMap answers walkability from its terrain bytes (GROUND only); a test floor that overrides
 	# is_walkable is asked about each cell it reaches.
 	var map_width := dfloor.width
@@ -353,13 +365,13 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	if dfloor.get_script() == WorldMap and dfloor.terrain.size() == dfloor.width * dfloor.height:
 		bytes = dfloor.terrain
 	var plain := not bytes.is_empty()
+	var floor_code := WorldMap.TERRAIN_FLOOR
 	# Borrow the scratch arrays (the static fields give them up for the search, so writing them never copies).
 	var terrain := _w_terrain
 	_w_terrain = PackedByteArray()
-	# BE phase B7b: a mask is the blocker cache itself (complete, so the search never writes it); else the scratch.
-	var blockers := mask if masked else _w_blockers
-	if not masked:
-		_w_blockers = PackedByteArray()
+	# BE phase B7b: a mask (window-sized, read at the window index) is the blocker cache itself; else the scratch.
+	var blockers := _w_blockers
+	_w_blockers = PackedByteArray()
 	var orth := _w_orth
 	_w_orth = PackedInt32Array()
 	var diag := _w_diag
@@ -368,6 +380,8 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	_w_came = PackedInt32Array()
 	var closed := _w_closed
 	_w_closed = PackedByteArray()
+	var g := _w_g
+	_w_g = PackedFloat64Array()
 	terrain.resize(count)
 	terrain.fill(0)
 	if not masked:
@@ -379,8 +393,16 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	diag.fill(0)
 	came_from.resize(count)
 	came_from.fill(-1)
+	g.resize(count)
+	g.fill(INF)
 	closed.resize(count)
 	closed.fill(0)
+	for x in pw:
+		closed[x] = 1
+		closed[count - pw + x] = 1
+	for y in range(1, ph - 1):
+		closed[y * pw] = 1
+		closed[y * pw + pw - 1] = 1
 	# BE phase B7b (GDD §18.8): the open heap is inlined here (its arrays borrowed from the reused _OpenHeap): the
 	# same binary min-heap on (f, insertion number) as _OpenHeap.push and pop, so the pop order, and every path, is
 	# unchanged; a plain map's walkability is read inline too. A call per neighbour was most of a search's cost.
@@ -396,9 +418,15 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	var next_seq := 0
 	var dir_x := _dir_x
 	var dir_y := _dir_y
-	var start := (from_cell.y - wy) * ww + (from_cell.x - wx)
-	var goal := (to_cell.y - wy) * ww + (to_cell.x - wx)
+	var step := PackedInt32Array()
+	step.resize(8)
+	for k in 8:
+		step[k] = dir_y[k] * pw + dir_x[k]
+	var start := (from_cell.y - wy + 1) * pw + (from_cell.x - wx + 1)
+	var goal := (to_cell.y - wy + 1) * pw + (to_cell.x - wx + 1)
 	orth[start] = 0
+	diag[start] = 0
+	g[start] = 0.0
 	if heap_cells.is_empty():
 		heap_f.resize(64)
 		heap_seq.resize(64)
@@ -411,6 +439,11 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	var expansions := 0
 	var status := NO_PATH
 	var check_goal := use_blocker and allow_occupied_goal
+	# The goal in padded coordinates, for the heuristic; the padded cell (x, y) is the map cell (x + map_x, y + map_y).
+	var goal_x := to_cell.x - wx + 1
+	var goal_y := to_cell.y - wy + 1
+	var map_x := wx - 1
+	var map_y := wy - 1
 	while heap_size > 0:
 		# Pop (as _OpenHeap.pop).
 		var current := heap_cells[0]
@@ -441,7 +474,7 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 		if closed[current] != 0:
 			continue
 		if current == goal:
-			_reconstruct_in(came_from, start, goal, ww, wx, wy, out_path)
+			_reconstruct_padded(came_from, start, goal, pw, map_x, map_y, out_path)
 			status = FOUND
 			break
 		closed[current] = 1
@@ -450,72 +483,78 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 			status = CAPPED
 			break
 		if expansions == _POCKET_AFTER and _goal_sealed_in(dfloor, bytes, plain, map_width, terrain, blocked,
-				blockers, start, goal, wx, wy, ww, wh, dir_x, dir_y, use_blocker):
+				blockers, masked, mask, start, goal, map_x, map_y, pw, ww, step, use_blocker):
 			break
 		@warning_ignore("integer_division")
-		var cy := current / ww
-		var cx := current - cy * ww
+		var cy := current / pw
+		var cx := current - cy * pw
 		var current_orth := orth[current]
 		var current_diag := diag[current]
 		for k in 8:
-			var nx := cx + dir_x[k]
-			var ny := cy + dir_y[k]
-			if nx < 0 or ny < 0 or nx >= ww or ny >= wh:
-				continue
-			var next := ny * ww + nx
+			var next := current + step[k]
 			if closed[next] != 0:
 				continue
+			var ddx := dir_x[k]
+			var ddy := dir_y[k]
 			# Walkable terrain (as _walk_in, inline).
 			var walk := terrain[next]
 			if walk == 0:
 				if plain:
-					walk = 1 if bytes[(ny + wy) * map_width + nx + wx] == WorldMap.TERRAIN_FLOOR else 2
+					walk = 1 if bytes[(cy + ddy + map_y) * map_width + cx + ddx + map_x] == floor_code else 2
 				else:
-					walk = 1 if dfloor.is_walkable(Vector2i(nx + wx, ny + wy)) else 2
+					walk = 1 if dfloor.is_walkable(Vector2i(cx + ddx + map_x, cy + ddy + map_y)) else 2
 				terrain[next] = walk
 			if walk != 1:
 				continue
 			if use_blocker and not (check_goal and next == goal):
-				var stop := blockers[next]
-				if stop == 0:
-					stop = 1 if blocked.call(Vector2i(nx + wx, ny + wy)) else 2
-					blockers[next] = stop
+				var stop := 0
+				if masked:
+					var at := (cy + ddy - 1) * ww + cx + ddx - 1
+					stop = mask[at]
+					if stop == 0:
+						stop = 1 if blocked.call(Vector2i(cx + ddx + map_x, cy + ddy + map_y)) else 2
+						mask[at] = stop
+				else:
+					stop = blockers[next]
+					if stop == 0:
+						stop = 1 if blocked.call(Vector2i(cx + ddx + map_x, cy + ddy + map_y)) else 2
+						blockers[next] = stop
 				if stop == 1:
 					continue
-			var diagonal := nx != cx and ny != cy
+			var diagonal := ddx != 0 and ddy != 0
 			if diagonal:
 				# No corner cutting (static terrain only): both side cells must be walkable terrain.
-				var side := cy * ww + nx
+				var side := current + ddx
 				var side_walk := terrain[side]
 				if side_walk == 0:
 					if plain:
-						side_walk = 1 if bytes[(cy + wy) * map_width + nx + wx] == WorldMap.TERRAIN_FLOOR else 2
+						side_walk = 1 if bytes[(cy + map_y) * map_width + cx + ddx + map_x] == floor_code else 2
 					else:
-						side_walk = 1 if dfloor.is_walkable(Vector2i(nx + wx, cy + wy)) else 2
+						side_walk = 1 if dfloor.is_walkable(Vector2i(cx + ddx + map_x, cy + map_y)) else 2
 					terrain[side] = side_walk
 				if side_walk != 1:
 					continue
-				side = ny * ww + cx
+				side = current + ddy * pw
 				side_walk = terrain[side]
 				if side_walk == 0:
 					if plain:
-						side_walk = 1 if bytes[(ny + wy) * map_width + cx + wx] == WorldMap.TERRAIN_FLOOR else 2
+						side_walk = 1 if bytes[(cy + ddy + map_y) * map_width + cx + map_x] == floor_code else 2
 					else:
-						side_walk = 1 if dfloor.is_walkable(Vector2i(cx + wx, ny + wy)) else 2
+						side_walk = 1 if dfloor.is_walkable(Vector2i(cx + map_x, cy + ddy + map_y)) else 2
 					terrain[side] = side_walk
 				if side_walk != 1:
 					continue
 			var next_orth := current_orth if diagonal else current_orth + 1
 			var next_diag := current_diag + 1 if diagonal else current_diag
-			var known := orth[next]
-			if known >= 0 and float(next_orth) + float(next_diag) * DIAGONAL_COST \
-					>= float(known) + float(diag[next]) * DIAGONAL_COST:
+			var next_g := float(next_orth) + float(next_diag) * DIAGONAL_COST
+			if next_g >= g[next]:
 				continue
+			g[next] = next_g
 			orth[next] = next_orth
 			diag[next] = next_diag
 			came_from[next] = current
-			var dx := absi(nx + wx - to_cell.x)
-			var dy := absi(ny + wy - to_cell.y)
+			var dx := absi(cx + ddx - goal_x)
+			var dy := absi(cy + ddy - goal_y)
 			var slant := mini(dx, dy)
 			var f := float(next_orth + maxi(dx, dy) - slant) + float(next_diag + slant) * DIAGONAL_COST
 			# Push (as _OpenHeap.push).
@@ -545,13 +584,45 @@ static func find_path_in(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2
 	_w_heap._seq = heap_seq
 	_w_heap._cells = heap_cells
 	_w_terrain = terrain
-	if not masked:
-		_w_blockers = blockers
+	_w_blockers = blockers
 	_w_orth = orth
 	_w_diag = diag
 	_w_came = came_from
 	_w_closed = closed
+	_w_g = g
 	return status
+
+
+## BE phase D1 (GDD §18.8): true when no path inside [param window] can end on [param to_cell]: none of its eight
+## neighbours is [param from_cell], or a cell of the window with walkable terrain, free of dynamic blockers
+## ([param mask] as [method find_path_in] reads it when it holds one byte per window cell, else [param blocked]; an
+## empty Callable blocks nothing) and stepped into the goal without cutting a corner. It is the first ring of the
+## sealed-goal flood ([method _goal_sealed_in]) on its own, so a goal ringed by a crowd (the hero in a fight) is known
+## unreachable at once instead of after a search. Pure.
+static func goal_ring_closed(dfloor: WorldMap, from_cell: Vector2i, to_cell: Vector2i, window: Rect2i,
+		blocked: Callable, mask: PackedByteArray = PackedByteArray()) -> bool:
+	if dfloor == null:
+		return false
+	var masked := not mask.is_empty() and mask.size() == window.size.x * window.size.y
+	var use_blocked := not masked and blocked.is_valid()
+	for k in 8:
+		var n := Vector2i(to_cell.x + _dir_x[k], to_cell.y + _dir_y[k])
+		if not window.has_point(n):
+			continue
+		if n.x != to_cell.x and n.y != to_cell.y and (not dfloor.is_walkable(Vector2i(n.x, to_cell.y))
+				or not dfloor.is_walkable(Vector2i(to_cell.x, n.y))):
+			continue
+		if n == from_cell:
+			return false
+		if not dfloor.is_walkable(n):
+			continue
+		if masked:
+			if mask[(n.y - window.position.y) * window.size.x + n.x - window.position.x] == 1:
+				continue
+		elif use_blocked and bool(blocked.call(n)):
+			continue
+		return false
+	return true
 
 
 # BE phase B3: the windowed search's scratch arrays and heap (borrowed by find_path_in for one search at a time).
@@ -561,6 +632,7 @@ static var _w_orth := PackedInt32Array()
 static var _w_diag := PackedInt32Array()
 static var _w_came := PackedInt32Array()
 static var _w_closed := PackedByteArray()
+static var _w_g := PackedFloat64Array()
 static var _w_heap: _OpenHeap = null
 
 
@@ -581,55 +653,96 @@ static func _walk_in(dfloor: WorldMap, bytes: PackedByteArray, plain: bool, map_
 
 # BE phase B3: [method _goal_sealed] inside the window: a flood back from the goal over window cells a path could use
 # runs out before it meets the start and before [constant _POCKET_LIMIT] cells.
+# BE phase D1 (GDD §18.8): over [method find_path_in]'s padded arrays (the padding marked seen, so the flood stays in
+# the window as before), with the seen set as bytes and the caches read inline ([method _walk_in] only on a miss): the
+# same flood in the same order, without a call per neighbour (it ran in most roam searches).
 static func _goal_sealed_in(dfloor: WorldMap, bytes: PackedByteArray, plain: bool, map_width: int,
-		terrain: PackedByteArray, blocked: Callable, blockers: PackedByteArray, start: int, goal: int, wx: int, wy: int,
-		ww: int, wh: int, dir_x: PackedInt32Array, dir_y: PackedInt32Array, use_blocker: bool) -> bool:
-	var seen := {goal: true}
+		terrain: PackedByteArray, blocked: Callable, blockers: PackedByteArray, masked: bool, mask: PackedByteArray,
+		start: int, goal: int, map_x: int, map_y: int, pw: int, ww: int, step: PackedInt32Array,
+		use_blocker: bool) -> bool:
+	var count := terrain.size()
+	var seen := PackedByteArray()
+	seen.resize(count)
+	seen.fill(0)
+	for x in pw:
+		seen[x] = 1
+		seen[count - pw + x] = 1
+	@warning_ignore("integer_division")
+	var ph := count / pw
+	for y in range(1, ph - 1):
+		seen[y * pw] = 1
+		seen[y * pw + pw - 1] = 1
+	seen[goal] = 1
+	var dir_x := _dir_x
+	var dir_y := _dir_y
 	var queue := PackedInt32Array([goal])
 	var head := 0
 	while head < queue.size():
 		var cell := queue[head]
 		head += 1
 		@warning_ignore("integer_division")
-		var cy := cell / ww
-		var cx := cell - cy * ww
+		var cy := cell / pw
+		var cx := cell - cy * pw
 		for k in 8:
-			var nx := cx + dir_x[k]
-			var ny := cy + dir_y[k]
-			if nx < 0 or ny < 0 or nx >= ww or ny >= wh:
+			var next := cell + step[k]
+			if seen[next] != 0:
 				continue
-			var next := ny * ww + nx
-			if seen.has(next):
-				continue
-			if nx != cx and ny != cy and (
-					not _walk_in(dfloor, bytes, plain, map_width, terrain, cy * ww + nx, nx + wx, cy + wy)
-					or not _walk_in(dfloor, bytes, plain, map_width, terrain, ny * ww + cx, cx + wx, ny + wy)):
-				continue
+			var ddx := dir_x[k]
+			var ddy := dir_y[k]
+			if ddx != 0 and ddy != 0:
+				var side := cell + ddx
+				var side_walk := terrain[side]
+				if side_walk == 0 and not _walk_in(dfloor, bytes, plain, map_width, terrain, side, cx + ddx + map_x,
+						cy + map_y):
+					continue
+				if side_walk == 2:
+					continue
+				side = cell + ddy * pw
+				side_walk = terrain[side]
+				if side_walk == 0 and not _walk_in(dfloor, bytes, plain, map_width, terrain, side, cx + map_x,
+						cy + ddy + map_y):
+					continue
+				if side_walk == 2:
+					continue
 			if next == start:
 				return false
-			if not _walk_in(dfloor, bytes, plain, map_width, terrain, next, nx + wx, ny + wy):
+			var walk := terrain[next]
+			if walk == 0 and not _walk_in(dfloor, bytes, plain, map_width, terrain, next, cx + ddx + map_x,
+					cy + ddy + map_y):
+				continue
+			if walk == 2:
 				continue
 			if use_blocker:
-				var stop := blockers[next]
-				if stop == 0:
-					stop = 1 if blocked.call(Vector2i(nx + wx, ny + wy)) else 2
-					blockers[next] = stop
+				var stop := 0
+				if masked:
+					var at := (cy + ddy - 1) * ww + cx + ddx - 1
+					stop = mask[at]
+					if stop == 0:
+						stop = 1 if blocked.call(Vector2i(cx + ddx + map_x, cy + ddy + map_y)) else 2
+						mask[at] = stop
+				else:
+					stop = blockers[next]
+					if stop == 0:
+						stop = 1 if blocked.call(Vector2i(cx + ddx + map_x, cy + ddy + map_y)) else 2
+						blockers[next] = stop
 				if stop == 1:
 					continue
-			seen[next] = true
+			seen[next] = 1
 			if queue.size() >= _POCKET_LIMIT:
 				return false
 			queue.append(next)
 	return true
 
 
-# BE phase B3: [method _reconstruct] for window-local indices (window [param ww] wide at ([param wx], [param wy])).
-static func _reconstruct_in(came_from: PackedInt32Array, start: int, goal: int, ww: int, wx: int, wy: int,
+# BE phase D1: the path into [param out_path] from [method find_path_in]'s padded indices ([param pw] wide; the padded
+# cell (x, y) is the map cell (x + [param map_x], y + [param map_y])), the start excluded and the goal included.
+static func _reconstruct_padded(came_from: PackedInt32Array, start: int, goal: int, pw: int, map_x: int, map_y: int,
 		out_path: Array[Vector2i]) -> void:
 	var cell := goal
 	while cell != start:
 		@warning_ignore("integer_division")
-		out_path.append(Vector2i(cell % ww + wx, cell / ww + wy))
+		var y := cell / pw
+		out_path.append(Vector2i(cell - y * pw + map_x, y + map_y))
 		cell = came_from[cell]
 	out_path.reverse()
 

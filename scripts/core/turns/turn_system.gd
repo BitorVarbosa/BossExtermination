@@ -280,8 +280,10 @@ func _regenerate(actor: Entity, extra_hp: float = 0.0) -> void:
 	if stats == null or stats.game == null:
 		return
 	var game := stats.game
-	var mana_rate := stats.value(game.stat_mana_regen) if game.stat_mana_regen != null else 0.0
-	var hp_rate := stats.value(game.stat_hp_regen) if game.stat_hp_regen != null else 0.0
+	# D1 (GDD §18.8): StatsComponent.value_of (value without the key's type checks; a fake overriding value keeps
+	# no game, so it never gets here).
+	var mana_rate := stats.value_of(game.stat_mana_regen) if game.stat_mana_regen != null else 0.0
+	var hp_rate := stats.value_of(game.stat_hp_regen) if game.stat_hp_regen != null else 0.0
 	hp_rate += maxf(0.0, extra_hp)
 	if mana_rate <= 0.0 and hp_rate <= 0.0:
 		return

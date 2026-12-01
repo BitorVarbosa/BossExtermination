@@ -8,4 +8,4 @@ script = ExtResource("1_track")
 id = &"void"
 stream = ExtResource("2_stream")
 volume_db = -16.0
-biomes = Array[StringName]([&"biome.abyss", &"biome.pandemonium", &"biome.zot"])
+biomes = Array[StringName]([&"biome.gleaming_rift"])

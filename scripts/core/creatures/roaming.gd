@@ -131,19 +131,18 @@ static func next_goal(dfloor: WorldMap, e: Entity, world_seed: int) -> Vector2i:
 ## within its roam radius of home, no hazard, no POI, chest or structure within [constant KEEP_CLEAR], and never R0
 ## for a Hostile (a map without regions has no R0).
 static func is_goal_ok(dfloor: WorldMap, e: Entity, c: Vector2i) -> bool:
-	if dfloor == null or e == null or not dfloor.in_bounds(c) or not dfloor.is_free(c, e):
+	# BE phase D1 (GDD §18.8): the cheap tests first (R0 rejects most goals of a Hostile near the camp) and the
+	# keep-clear scan without a list (Occupancy.has_site_near); every test is pure, so the answer is unchanged.
+	if dfloor == null or e == null or not dfloor.in_bounds(c):
 		return false
 	var home := e.home if e.home != Entity.NO_CELL else e.cell
 	if Dir8.chebyshev(c, home) > e.roam_radius:
 		return false
-	if is_hazard(dfloor, c):
-		return false
 	if e.disposition == Enums.Disposition.HOSTILE and dfloor.ring_of(c) == 0:
 		return false
-	for other: Entity in dfloor.occupancy.within(c, KEEP_CLEAR):
-		if other.is_alive() and (other.is_poi() or other.is_structure() or other.interact == Enums.InteractKind.CHEST):
-			return false
-	return true
+	if not dfloor.is_free(c, e) or is_hazard(dfloor, c):
+		return false
+	return not dfloor.occupancy.has_site_near(c, KEEP_CLEAR)
 
 
 ## The pause before [param e]'s next roam walk (its template's roam_pause range, hashed from [param world_seed], its
@@ -170,10 +169,14 @@ static func is_hazard(dfloor: WorldMap, c: Vector2i) -> bool:
 ## avalanche of xor-shifts and multiplies kept below 2^62): roaming's only source of variety (GDD §11.3). Never
 ## negative.
 static func mix(a: int, b: int, c: int) -> int:
+	# BE phase D1 (GDD §18.8): the three words unrolled (no array per call); the same arithmetic in the same order.
 	var h := _FNV_BASIS
-	for value: int in [a, b, c]:
-		h = ((h ^ (value & _MASK)) * _FNV_PRIME) & _MASK
-		h = ((h ^ ((value >> 32) & _MASK)) * _FNV_PRIME) & _MASK
+	h = ((h ^ (a & _MASK)) * _FNV_PRIME) & _MASK
+	h = ((h ^ ((a >> 32) & _MASK)) * _FNV_PRIME) & _MASK
+	h = ((h ^ (b & _MASK)) * _FNV_PRIME) & _MASK
+	h = ((h ^ ((b >> 32) & _MASK)) * _FNV_PRIME) & _MASK
+	h = ((h ^ (c & _MASK)) * _FNV_PRIME) & _MASK
+	h = ((h ^ ((c >> 32) & _MASK)) * _FNV_PRIME) & _MASK
 	h ^= h >> 15
 	h = (h * 0x2C1B3C6D) & _MASK
 	h ^= h >> 12

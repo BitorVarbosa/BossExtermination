@@ -84,6 +84,10 @@ var sight_blockers: PackedByteArray = PackedByteArray()
 ## disc, a POI's 3 × 3, a shrine's template and margin...); empty on DD's floors. The WorldDirector's seed cells avoid
 ## them (GDD §12.7).
 var site_cells: PackedByteArray = PackedByteArray()
+# BE phase D1 (GDD §18.8): 1 when this map is a plain WorldMap, so the hot cell questions (cell_index, terrain_at,
+# is_walkable, is_free, can_step, corner_ok, is_visible) read the terrain bytes inline; 0 for a subclass (a test floor
+# that overrides in_bounds or is_walkable keeps its overrides asked); -1 until first asked.
+var _plain: int = -1
 
 
 ## Proposed: a [param w] x [param h] floor number [param idx]: all walls, biome index 0, nothing explored or visible.
@@ -129,7 +133,12 @@ func in_bounds(c: Vector2i) -> bool:
 
 ## Proposed: the row-major index of [param c] (y * width + x), or -1 when it is out of bounds.
 func cell_index(c: Vector2i) -> int:
-	if not in_bounds(c):
+	if _plain < 0:
+		_plain = 1 if get_script() == WorldMap else 0
+	if _plain == 1:
+		if c.x < 0 or c.y < 0 or c.x >= width or c.y >= height:
+			return -1
+	elif not in_bounds(c):
 		return -1
 	return c.y * width + c.x
 
@@ -162,6 +171,11 @@ func terrain_at(c: Vector2i) -> int:
 
 ## True when [param c] is in bounds and GROUND, the only walkable terrain (entities are ignored).
 func is_walkable(c: Vector2i) -> bool:
+	if _plain == 1:
+		if c.x < 0 or c.y < 0 or c.x >= width or c.y >= height:
+			return false
+		var k := c.y * width + c.x
+		return k < terrain.size() and terrain[k] == TERRAIN_FLOOR
 	var i := cell_index(c)
 	return i >= 0 and i < terrain.size() and terrain[i] == TERRAIN_FLOOR
 
@@ -184,13 +198,50 @@ func blocks_sight(c: Vector2i) -> bool:
 ## [param ignore]. Blocking: living combatants, chests, pillars. Corpses, piles, the stairs and the exit door never
 ## block. Movement, blink landings, summons, structures, stash placement and drops all use it.
 func is_free(c: Vector2i, ignore: Entity = null) -> bool:
+	if _plain < 0:
+		_plain = 1 if get_script() == WorldMap else 0
+	if _plain == 1:
+		# is_walkable, inline (D1).
+		if c.x < 0 or c.y < 0 or c.x >= width or c.y >= height:
+			return false
+		var k := c.y * width + c.x
+		if k >= terrain.size() or terrain[k] != TERRAIN_FLOOR:
+			return false
+		return occupancy.blocker_at(c, ignore) == null
 	return is_walkable(c) and occupancy.blocker_at(c, ignore) == null
 
 
 ## True when [param mover] may step from [param from_cell] to [param to_cell]: adjacent, free (the mover itself
 ## ignored) and not cutting a corner (DECISIONS G13).
 func can_step(from_cell: Vector2i, to_cell: Vector2i, mover: Entity) -> bool:
-	return Dir8.is_adjacent(from_cell, to_cell) and is_free(to_cell, mover) and corner_ok(from_cell, to_cell)
+	if _plain < 0:
+		_plain = 1 if get_script() == WorldMap else 0
+	if _plain == 0:
+		return Dir8.is_adjacent(from_cell, to_cell) and is_free(to_cell, mover) and corner_ok(from_cell, to_cell)
+	# BE phase D1 (GDD §18.8): the three questions inline on the terrain bytes (the AI asks this for every neighbour).
+	var dx := to_cell.x - from_cell.x
+	var dy := to_cell.y - from_cell.y
+	if dx < -1 or dx > 1 or dy < -1 or dy > 1 or (dx == 0 and dy == 0):
+		return false
+	var tx := to_cell.x
+	var ty := to_cell.y
+	if tx < 0 or ty < 0 or tx >= width or ty >= height:
+		return false
+	var n := terrain.size()
+	var k := ty * width + tx
+	if k >= n or terrain[k] != TERRAIN_FLOOR:
+		return false
+	if dx != 0 and dy != 0:
+		# The side cells (to.x, from.y) and (from.x, to.y) must be walkable terrain (corner_ok).
+		var fx := from_cell.x
+		var fy := from_cell.y
+		if fx < 0 or fy < 0 or fx >= width or fy >= height:
+			return false
+		var side_a := fy * width + tx
+		var side_b := ty * width + fx
+		if side_a >= n or terrain[side_a] != TERRAIN_FLOOR or side_b >= n or terrain[side_b] != TERRAIN_FLOOR:
+			return false
+	return occupancy.blocker_at(to_cell, mover) == null
 
 
 ## True unless the step from [param from_cell] to [param to_cell] is diagonal and one of its two orthogonal side
@@ -353,7 +404,10 @@ func apply_view_box(box: Rect2i, mask: PackedByteArray) -> Array[Entity]:
 			var i := y * width + x
 			visible[i] = 1
 			explored[i] = 1
-			for e: Entity in occupancy.at(Vector2i(x, y)):
+			var here := Vector2i(x, y)
+			if occupancy.is_empty_at(here):
+				continue
+			for e: Entity in occupancy.at(here):
 				if not e.seen and not e.lurking:
 					e.seen = true
 					first_seen.append(e)

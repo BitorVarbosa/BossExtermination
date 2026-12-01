@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundCue" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/audio/sound_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/retro/fountain_drink.ogg" id="2_stream"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"fountain_drink"
+streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -4.0
+pitch_jitter = 0.03
+bus = &"Effects"
+cooldown = 0.3
+max_voices = 1
+pans = true
+duck_db = 0.0

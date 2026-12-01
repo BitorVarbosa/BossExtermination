@@ -45,6 +45,8 @@ var _highlight: int = 0
 var _preview: TargetPreview = null
 var _height: int = 0
 var _canvas_height: int = 0
+# BE phase D4: each row's last data (an unchanged row is not refilled).
+var _row_keys: Dictionary[InViewRow, Array] = {}
 
 
 func _init() -> void:
@@ -197,13 +199,17 @@ func _show(order: PackedInt32Array) -> void:
 		var row := _rows[i]
 		row.visible = i < row_total
 		if not row.visible:
+			_row_keys.erase(row)
 			row.set_entity(0)
 			continue
 		if folded and i == row_total - 1:
+			_row_keys.erase(row)
 			row.set_more(total - (cap - 1), order[i])
 			continue
 		_fill(row, order[i])
-	_header.text = "In view %d" % total
+	var header := "In view %d" % total
+	if _header.text != header:
+		_header.text = header
 	visible = total > 0
 	var height := HEADER_HEIGHT + ROW_HEIGHT * row_total if total > 0 else 0
 	_update_highlights()
@@ -219,26 +225,100 @@ func _fill(row: InViewRow, id: int) -> void:
 	row.set_entity(id)
 	if e == null:
 		return
-	var threat := run.queries.threat_of(id) if run.queries != null else {}
-	var chip := HudTooltips.threat_chip(threat)
-	var kind: StringName = threat.get("kind", &"")
-	var stripe := &"DangerLabel"
-	if kind == RunQueries.THREAT_UNAWARE:
-		stripe = &"DimLabel"
-	elif kind == RunQueries.THREAT_SEARCH:
-		stripe = &"WarningLabel"
+	var threat := _threat_of(id)
+	var look := stripe_of(e, run, threat)
+	var chip: Dictionary = look["chip"]
 	var distance := Dir8.chebyshev(run.player.cell, e.cell) if run.player != null else 0
 	var show_chip := bool(Settings.get_value(Settings.THREAT_PREVIEW))
-	var shown_chip := chip if show_chip else {}
+	# BE phase D4: a calm non-hostile's disposition word and a structure's chip are no threat preview: they always show.
+	var shown_chip := chip if show_chip or bool(look["fixed_chip"]) else {}
 	# UI_DESIGN 26.4: a champion's row keeps the threat chip when it has one (it wins on width); else the slot reads
 	# CHAMPION.
 	if e.is_champion() and shown_chip.is_empty():
 		shown_chip = {"text": CHAMPION_CHIP, "danger": true, "variation": &"DangerBadge"}
-	row.set_data(e.display_name(), stripe, shown_chip, distance, _hp_of(id))
+	var prediction := _prediction_for(id)
+	var tone := EntityTooltips.level_tone(e, run)
+	# BE phase D4: an unchanged row is left as it is (the list refreshes every round).
+	var key := [e.display_name(), look["variation"], look["pattern"], look["color"], shown_chip, distance, _hp_of(id),
+			e.level, tone, e.rank == Enums.Rank.BOSS, prediction]
+	if _row_keys.get(row, []) == key:
+		_refresh_row_tip(row)
+		return
+	_row_keys[row] = key
+	row.set_data(e.display_name(), look["variation"], shown_chip, distance, _hp_of(id), look["pattern"], look["color"])
 	# UI_DESIGN 34.2: the level badge after the name, the BOSS chip on a boss's row.
-	row.set_level(e.level, EntityTooltips.level_tone(e, run), e.rank == Enums.Rank.BOSS)
-	row.set_prediction(_prediction_for(id))
+	row.set_level(e.level, tone, e.rank == Enums.Rank.BOSS)
+	row.set_prediction(prediction)
 	_refresh_row_tip(row)
+
+
+## BE phase D4 (GDD §15.2 "In-view row"): the stripe and chip of [param e] in [param run] for its [param threat]
+## (RunQueries.threat_of): {variation (the stripe's label variation), pattern (InViewRow.PATTERN_*), color (the hunt's
+## for the boss and structures, else alpha 0), chip ({} for none), fixed_chip (a chip the threat-preview setting does
+## not hide)}. Island creatures: Hostile hunting and Provoked disp_hostile solid, searching warning, unaware text_dim,
+## Passive disp_passive dashed, Timid and Skittish disp_flee dotted (a calm non-hostile's chip is its disposition word,
+## dimmed), evading warning in its disposition's pattern; the boss and structures in the hunt's colour (a structure's
+## chip "AURA 2" or "–"); anything else (DD's arena monsters) DD's awareness stripe.
+static func stripe_of(e: Entity, run: RunSession, threat: Dictionary) -> Dictionary:
+	var chip := HudTooltips.threat_chip(threat)
+	var kind: StringName = threat.get("kind", &"")
+	var out := {"variation": &"DangerLabel", "pattern": InViewRow.PATTERN_SOLID, "color": Color(0, 0, 0, 0),
+			"chip": chip, "fixed_chip": false}
+	if e.is_structure():
+		var aura := e.structure_def.aura as AuraPassive if e.structure_def != null else null
+		out["variation"] = &"HuntLabel"
+		out["color"] = UiPalette.hunt()
+		out["chip"] = {"text": "AURA %d" % aura.radius if aura != null else "–", "danger": aura != null}
+		out["fixed_chip"] = true
+		return out
+	if EntityTooltips.is_hunt_boss(e, run):
+		out["variation"] = &"HuntLabel"
+		out["color"] = UiPalette.hunt()
+		return out
+	if not EntityTooltips.is_island(e, run):
+		if kind == RunQueries.THREAT_UNAWARE:
+			out["variation"] = &"DimLabel"
+		elif kind == RunQueries.THREAT_SEARCH:
+			out["variation"] = &"WarningLabel"
+		return out
+	var pattern := InViewRow.PATTERN_SOLID
+	var own := &"DispositionHostileLabel"
+	var calm_chip := &""
+	match e.disposition:
+		Enums.Disposition.PASSIVE:
+			pattern = InViewRow.PATTERN_DASHED
+			own = &"DispositionPassiveLabel"
+			calm_chip = &"DispositionChipPassive"
+		Enums.Disposition.TIMID, Enums.Disposition.SKITTISH:
+			pattern = InViewRow.PATTERN_DOTTED
+			own = &"DispositionFleeLabel"
+			calm_chip = &"DispositionChipFlee"
+	out["pattern"] = pattern
+	var word := Dispositions.header_word(e)
+	match word:
+		"PASSIVE", "TIMID", "SKITTISH":
+			out["variation"] = own
+			out["chip"] = {"text": word, "danger": false, "variation": calm_chip, "dim": true}
+			out["fixed_chip"] = true
+		"FLEEING", "CORNERED":
+			out["variation"] = own
+		"EVADING", "SEARCHING":
+			out["variation"] = &"WarningLabel"
+		"UNAWARE":
+			out["variation"] = &"DimLabel"
+		_:
+			# HUNTING YOU and PROVOKED.
+			out["variation"] = &"DispositionHostileLabel"
+	return out
+
+
+# The threat answer of [param id]: the HUD's snapshot of this refresh when there is one (HudThreats), else the core's.
+func _threat_of(id: int) -> Dictionary:
+	if _ctx == null or _ctx.run == null:
+		return {}
+	if _ctx.hud != null and is_instance_valid(_ctx.hud):
+		return _ctx.hud.threats().of(id, _ctx.run)
+	return _ctx.run.queries.threat_of(id) if _ctx.run.queries != null else {}
 
 
 func _prediction_for(id: int) -> Dictionary:

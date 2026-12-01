@@ -15,28 +15,33 @@ const CUE_IDS: Array[StringName] = [
 	&"ui_open", &"ui_close", &"ui_select", &"ui_confirm", &"ui_cancel", &"ui_error", &"ui_drag", &"ui_drop",
 	&"ui_equip", &"ui_coin", &"target_move", &"target_confirm", &"level_up", &"pickup", &"toast", &"ui_hover",
 	&"ui_click", &"ui_tab", &"ui_slider", &"ui_toggle_on", &"ui_toggle_off", &"ui_buy", &"ui_sell",
-	&"ui_count_tick", &"ui_stamp", &"ui_type", &"step_stone", &"step_soft", &"step_wood", &"swing_blade",
+	&"ui_count_tick", &"ui_stamp", &"ui_type", &"step_stone", &"step_soft", &"swing_blade",
 	&"swing_blunt", &"swing_light", &"bow_release", &"throw", &"hit_flesh", &"hit_armor", &"hit_bone",
 	&"hit_soft", &"hit_crit", &"miss_whoosh", &"block", &"die_beast", &"die_humanoid", &"die_undead", &"die_slime",
 	&"die_insect", &"die_big", &"hurt_hero", &"cast_fire", &"cast_frost", &"cast_lightning",
 	&"cast_poison", &"cast_holy", &"cast_dark", &"cast_arcane", &"impact_fire", &"impact_frost",
 	&"impact_lightning", &"impact_poison", &"impact_holy", &"impact_dark", &"impact_arcane", &"heal", &"buff",
 	&"debuff", &"shield", &"tick_poison", &"tick_burn", &"tick_bleed", &"arrow_fly", &"arrow_hit", &"bolt_fly",
-	&"blink_out", &"blink_in", &"door_open", &"chest_open", &"stash_open", &"stairs_down", &"exit_door",
+	&"blink_out", &"blink_in", &"chest_open",
 	&"pickup_gold_small", &"pickup_gold_big", &"pickup_item", &"pickup_potion", &"pickup_scroll", &"pickup_armor",
 	&"drink", &"read_scroll", &"equip_armor", &"equip_weapon", &"alert", &"query", &"champion_roar", &"encounter_chime",
-	&"crowd_cheer",
-	&"crowd_gasp", &"abyss_whisper", &"toll", &"heartbeat", &"jingle_level_up", &"jingle_floor_clear",
-	&"jingle_victory", &"jingle_death", &"jingle_daily", &"jingle_record",
+	&"toll", &"heartbeat", &"jingle_level_up", &"jingle_floor_clear", &"jingle_victory", &"jingle_death",
+	&"jingle_record",
 	# Milestone 21 (UI_DESIGN 33.10): step 2's, step 3's.
 	&"ui_unfold", &"loot_rare", &"loot_epic", &"loot_legendary",
 	# Milestone 21 step 5 (UI_DESIGN 33.6).
-	&"crowd_roar", &"fanfare_bout",
+	&"fanfare_bout",
 	# Milestone 21 step 6 (UI_DESIGN 33.7, 33.8; BE phase A3 removed the party select's party_join, party_leave and
 	# party_go, the traps' six and hurt_ally).
 	&"ui_page",
 	# Milestone 22 step 3 (DECISIONS LV15, the user's change of 2026-11-09): the boss's death, the boss floor's thunder.
 	&"boss_death", &"thunder",
+	# BE phase D2 (GDD §16.13, §17.9): the cues the M3a slice triggers (DD's crowd, stash, stairs, exit, door, wooden
+	# floor, Abyss and daily cues went with their features).
+	&"stage_gong", &"intel_gain", &"region_discovered", &"ability_learned", &"quest_ready", &"quest_accept",
+	&"quest_progress", &"clue_inspect", &"fountain_drink", &"trade_open", &"rumor_buy", &"structure_shatter",
+	&"boss_roar_morvath", &"morvath_wake", &"morvath_wave", &"morvath_shatter", &"morvath_death", &"dash",
+	&"second_wind", &"card_flip", &"goblin_cackle", &"bell_far", &"eat", &"coin_sack_open",
 ]
 ## The interface cues of the listening board (step 1): each plays the user's pick (docs/status/juice_audio.md).
 const INTERFACE_CUES: Array[StringName] = [
@@ -49,8 +54,8 @@ const INTERFACE_CUES: Array[StringName] = [
 ## and ui_tab retro sounds (the user's words of 2026-11-06, docs/status/juice_world_audio.md); level_up stays silent:
 ## the replay plays jingle_level_up instead.
 const NONE_FITS: Array[StringName] = [&"level_up"]
-## The world cues no content can play yet (no wooden floor): silent (step 2).
-const WORLD_UNUSED: Array[StringName] = [&"step_wood"]
+## The world cues no content can play yet: silent (BE phase D2: none; DD's wooden floor went with step_wood).
+const WORLD_UNUSED: Array[StringName] = []
 ## The folder the kept sound files live in.
 const ASSETS_ROOT := "res://assets/audio"
 
@@ -121,7 +126,15 @@ func test_every_stream_loads_and_every_kept_file_is_used() -> void:
 				used[stream.resource_path] = true
 	# Milestone 20 step 7: the music tracks and the ambience loops use theirs (tests/test_music.gd checks them).
 	for track_id: StringName in Audio.track_ids():
-		used[Audio.track_def(track_id).stream.resource_path] = true
+		var track := Audio.track_def(track_id)
+		# BE phase D2: a hunt's MusicLayers uses its stems (its beds are tracks of their own; its layers and battle
+		# stem are not).
+		var layers := track as MusicLayers
+		if layers != null:
+			for i in layers.stem_count():
+				used[layers.stem_stream(i).resource_path] = true
+			continue
+		used[track.stream.resource_path] = true
 	for loop_id: StringName in Audio.loop_ids():
 		used[Audio.loop_def(loop_id).stream.resource_path] = true
 	var files := _files(ASSETS_ROOT, "ogg")
@@ -158,8 +171,6 @@ func test_the_world_cues_and_jingles_play_their_sounds() -> void:
 		assert_true(Audio.cue_def(cue).volume_db <= -14.0, "%s sits 14 dB or more under the others (32.2)" % cue)
 	for cue: StringName in [&"arrow_fly", &"bolt_fly"]:
 		assert_true(Audio.cue_def(cue).volume_db <= -16.0, "%s's flight is quiet (32.2)" % cue)
-	for cue: StringName in [&"crowd_cheer", &"crowd_gasp"]:
-		assert_true(Audio.cue_def(cue).volume_db <= -12.0, "%s stays under the fight (32.2)" % cue)
 
 
 func test_an_unknown_cue_is_a_programmer_error() -> void:

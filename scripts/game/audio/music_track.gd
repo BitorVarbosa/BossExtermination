@@ -9,7 +9,7 @@ extends Resource
 ## track and the loop whose [member biomes] hold its main biome (Audio.music_for_biome, Audio.ambience_for_biome).
 ## Shared, cached instances: never change one at runtime.
 
-## The stable id callers pass to Audio.play_music or Audio.play_ambience ([code]&"menu"[/code], [code]&"drips"[/code]);
+## The stable id callers pass to Audio.play_music or Audio.play_ambience ([code]&"menu"[/code], [code]&"meadow"[/code]);
 ## the file is named after it.
 @export var id: StringName = &""
 ## The looping file (an Ogg Vorbis imported with loop on, made by tools/audio/retro_music.gd).

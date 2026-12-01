@@ -744,7 +744,8 @@ static func _loot_words(entity: Entity) -> String:
 
 
 static func _chest_xp(entity: Entity, run: RunSession) -> int:
-	var base := entity.template.interact_xp if entity.template != null else 0
+	# Gate D: the core's rule (a hunt's chest grants by its ring, GDD §6.6).
+	var base := InteractAction.chest_base_xp(run, entity)
 	if run != null and run.experience != null:
 		return run.experience.gain_for(base)
 	return base

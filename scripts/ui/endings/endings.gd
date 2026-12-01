@@ -32,6 +32,9 @@ const VICTORY_COUNT_AT := 0.8
 const VICTORY_END := 3.0
 const VICTORY_SKIP := 0.6
 const WASH_SECONDS := 1.2
+## Gate D (GDD §16.10 0.30): the victory's ambience swell (dB) and its length (s).
+const VICTORY_SWELL_DB := 6.0
+const VICTORY_SWELL_SECONDS := 3.0
 const BANNER_DROP := 6.0
 const STAMP_DROP := 2.0
 ## YOU DIED's beats (s) and darkness.
@@ -330,13 +333,17 @@ func _plan_abandon() -> void:
 # --- The beats (each takes [param skip]: true when the sequence is skipped and the beat lands at once) ------------
 
 
+# Gate D (D2's request): the boss's death cue is the replay's, at its death beat (GDD §16.10 t 0); the sequence only
+# shakes.
 func _victory_blow(_skip: bool) -> void:
 	_trauma(VICTORY_TRAUMA)
-	var boss := _boss()
-	MenuMotion.cue(boss.death_cue if boss != null else &"", &"boss_death")
 
 
+# GDD §16.10 0.30: the corruption tint washes away; gate D: the ambience swells +6 dB for 3 s (the world scene keeps it
+# playing for a victory).
 func _victory_wash(skip: bool) -> void:
+	if not skip:
+		Audio.swell_ambience(VICTORY_SWELL_DB, VICTORY_SWELL_SECONDS)
 	var world := _world()
 	if world != null and world.has_method(&"wash_corruption"):
 		world.call(&"wash_corruption", 0.0 if skip else WASH_SECONDS)

@@ -64,6 +64,13 @@ var _pick_kind: StringName = PICK_WARE
 var _pick_index: int = 0
 var _bag_pick: int = -1
 var _view: Dictionary = {}
+# BE phase D4: the purse's count-up.
+var _purse_tween: Tween = null
+
+## BE phase D4 (GDD §16.6): a traded item's flight, its icon and the purse's count.
+const FLIGHT_SECONDS := 0.25
+const FLIGHT_ICON := 32
+const PURSE_SECONDS := 0.3
 
 
 func _init() -> void:
@@ -162,11 +169,15 @@ func refresh() -> void:
 	_refresh_sell()
 
 
-## Buys the selected ware, supply, rumor or buyback (free); refusals show.
+## Buys the selected ware, supply, rumor or buyback (free); refusals show. BE phase D4 (GDD §16.6 "Trade", §16.14
+## tier 1 "flights and count-ups"): a bought item's icon flies from its slot to its bag slot (0.25 s) and the purse
+## counts down.
 func buy_selected() -> void:
 	var run := HuntInfo.session_of(run_session())
 	if run == null:
 		return
+	var flight := _flight_source()
+	var purse_before := _purse_now()
 	var reason := ""
 	match _pick_kind:
 		PICK_WARE:
@@ -179,16 +190,111 @@ func buy_selected() -> void:
 			reason = run.trade_buy_back(_pick_index)
 		_:
 			return
-	_after(reason, _buy_button, &"ui_buy")
+	# Gate D (GDD §16.13, D2's request): a rumor bought sounds rumor_buy.
+	_after(reason, _buy_button, &"rumor_buy" if _pick_kind == PICK_RUMOR else &"ui_buy")
+	if reason.is_empty() and not flight.is_empty():
+		var def: ItemDef = flight["def"]
+		var to := _bag_slot_of(def)
+		if to != null:
+			fly_icon(def.icon, flight["from"], to.get_global_rect().get_center())
+		_count_purse(purse_before, _purse_now())
 
 
-## Sells the selected bag item ([param whole] the whole stack; free).
+## Sells the selected bag item ([param whole] the whole stack; free). BE phase D4 (GDD §16.6): its icon flies from the
+## bag slot to the sales of this visit and the purse counts up.
 func sell_selected(whole: bool = false) -> void:
 	var run := HuntInfo.session_of(run_session())
 	if run == null or _bag_pick < 0:
 		return
+	var from := _grid.slot(_bag_pick).get_global_rect().get_center() if _bag_pick < _grid.slot_count() else Vector2.ZERO
+	var stack := hero_entity().inventory.stack_at(_bag_pick) if hero_entity() != null else null
+	var def: ItemDef = stack.def if stack != null else null
+	var purse_before := _purse_now()
 	var reason := run.trade_sell(_bag_pick, 0 if whole else 1)
 	_after(reason, _sell_button, &"ui_sell")
+	if reason.is_empty() and def != null and not _sold.is_empty():
+		fly_icon(def.icon, from, _sold[0].get_global_rect().get_center())
+		_count_purse(purse_before, _purse_now())
+
+
+## BE phase D4 (GDD §16.6): flies [param icon] (32 px) from [param from] to [param to] (canvas points, its centre) over
+## the tab in [constant FLIGHT_SECONDS] (QUAD in-out), then frees it; nothing at Interface motion Off. Returns the
+## flying icon (null when none flies).
+func fly_icon(icon: Texture2D, from: Vector2, to: Vector2) -> TextureRect:
+	if icon == null or UiMotion.motion_off() or not is_inside_tree() or from == Vector2.ZERO:
+		return null
+	var rect := TextureRect.new()
+	rect.texture = icon
+	rect.top_level = true
+	rect.z_index = 10
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.size = Vector2(FLIGHT_ICON, FLIGHT_ICON)
+	rect.position = (from - rect.size / 2.0).round()
+	add_child(rect)
+	var tween := rect.create_tween()
+	tween.tween_property(rect, "position", (to - rect.size / 2.0).round(), FLIGHT_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(rect.queue_free)
+	return rect
+
+
+# BE phase D4: the slot the pick flies from and its item ({from, def}), {} for the rumor or nothing.
+func _flight_source() -> Dictionary:
+	var slot: SlotView = null
+	var def: ItemDef = null
+	match _pick_kind:
+		PICK_WARE:
+			var wares: Array = _view.get("wares", [])
+			if _pick_index < _wares.size() and _pick_index < wares.size():
+				slot = _wares[_pick_index]
+				def = (wares[_pick_index] as Dictionary).get("item")
+		PICK_SUPPLY:
+			var supplies: Array = _view.get("supplies", [])
+			if _pick_index < _supplies.size() and _pick_index < supplies.size():
+				slot = _supplies[_pick_index]
+				def = (supplies[_pick_index] as Dictionary).get("item")
+		PICK_SOLD:
+			var sold: Array = _view.get("sold", [])
+			if _pick_index < _sold.size() and _pick_index < sold.size():
+				slot = _sold[_pick_index]
+				def = (sold[_pick_index] as Dictionary).get("def")
+	if slot == null or def == null or not slot.is_inside_tree():
+		return {}
+	return {"from": slot.get_global_rect().get_center(), "def": def}
+
+
+# BE phase D4: the bag grid's slot that holds [param def] now (the last one), or null.
+func _bag_slot_of(def: ItemDef) -> SlotView:
+	var hero := hero_entity()
+	if hero == null or hero.inventory == null or def == null:
+		return null
+	var found := -1
+	for i in hero.inventory.capacity:
+		var stack := hero.inventory.stack_at(i)
+		if stack != null and stack.def != null and stack.def.id == def.id:
+			found = i
+	return _grid.slot(found) if found >= 0 and found < _grid.slot_count() else null
+
+
+func _purse_now() -> int:
+	var hero := hero_entity()
+	return hero.purse if hero != null else 0
+
+
+# BE phase D4 (GDD §16.6, §16.11 "Counters"): the purse counts from [param before] to [param after] (0.3 s, QUAD out).
+func _count_purse(before: int, after: int) -> void:
+	if before == after or UiMotion.motion_off() or _purse == null:
+		return
+	if _purse_tween != null and _purse_tween.is_valid():
+		_purse_tween.kill()
+	_purse_tween = _purse.create_tween()
+	_purse_tween.tween_method(func(value: float) -> void:
+		if is_instance_valid(_purse):
+			_purse.text = "YOU CARRY %d GOLD" % roundi(value), float(before), float(after), PURSE_SECONDS) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Selects [param kind] [param index] (PICK_*); a bag pick selects the sell box.

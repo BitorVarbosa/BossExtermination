@@ -11,6 +11,16 @@ extends Node
 ## arrow) travels to it again after a stop. An announcement (a stage change, a warning, the boss's first sight) stops
 ## travel and rest ("You stop: the corruption deepens."). DD's stairs, exit door and their arrival acts are gone.
 ##
+## BE phase D4 (GDD §4.5, §4.6): a discovery stops travel (setting "Stop for discoveries": a POI, a clue site, a
+## structure or an item pile seen for the first time: "You stop: you discover a fountain."); a flag in unexplored
+## ground travels to the reachable explored cell closest to it, then stops ("You reach the edge of the known map.",
+## the flag kept); the feature chip offers "[>] Resume travel: 23 steps" while a flag waits ([method resume_steps]).
+## Rest shows its estimate first (RestPlan): a rest of more than 30 turns asks "Rest ≈ 71 turns? Corruption 412 » 483 ·
+## Shift+R again" (setting Confirm long rests) and starts on the second press within 3 s; while resting the chip reads
+## "Resting 12/71 · corruption +12 · any key stops", and the end logs "You rest for 71 turns.". Rest rounds are the Rest
+## mode's resting waits (WaitAction.resting: the campfire's heal applies); beside the campfire a rest goes on while HP
+## is below its maximum (the core's RunQueries.rest_reason and rest_wanted count the campfire, gate D).
+##
 ## Why it steps at idle only: every step is one ordinary round through PlayerInput's gate, so the simulation, the
 ## replay and the stop rules see exactly what a player pressing the keys would; the replay's busy_changed(false) chains
 ## the next step in the same frame (a steady 10 cells per second), and _process covers rounds whose replay never
@@ -56,7 +66,9 @@ const WALK_REPEAT_DELAY := 0.20
 const STOP_HOSTILE := "You stop: %s comes into view."
 const STOP_HURT := "You stop: you are hurt."
 const STOP_BLOCKED := "You stop: the way is blocked."
-const STOP_ITEM := "You stop: you see an item."
+const STOP_ITEM := "You stop: you discover an item."
+## BE phase D4 (GDD §4.5): the discovery stop ("You stop: you discover a fountain.").
+const STOP_DISCOVER := "You stop: you discover %s."
 const STOP_LOST := "You stop: you lost sight of %s."
 ## BE phase C3 (GDD §4.5): the stop of an announcement, the end of the known map and `>` without a flag.
 const STOP_ANNOUNCE := "You stop: the corruption deepens."
@@ -72,7 +84,6 @@ var _act: bool = true
 var _path: Array[Vector2i] = []
 var _repathed: bool = false
 var _known_hostiles: Dictionary = {}
-var _known_piles: Dictionary = {}
 var _last_hp: float = 0.0
 var _walk_dir: Vector2i = Vector2i.ZERO
 var _walk_action: StringName = &""
@@ -88,6 +99,16 @@ var _ticking: bool = false
 var _flag: Vector2i = WorldView.NO_CELL
 var _graph: TravelGraph = TravelGraph.new()
 var _announced: String = ""
+# BE phase D4: travel toward a flag in unexplored ground (it stops at the edge of the known map); the discoveries known
+# when travel started; the rest's estimate at its start; the long-rest confirmation's deadline (UiMotion.now(), -1:
+# none); the resume chip's cached steps ([hero cell, flag] -> steps).
+var _edge: bool = false
+var _allow_edge: bool = false
+var _known_finds: Dictionary[int, bool] = {}
+var _rest_total: int = 0
+var _confirm_until: float = -1.0
+var _resume_key: Array = []
+var _resume_steps: int = 0
 
 
 ## Proposed: Binds the movers and registers at the router's mover priority.
@@ -112,6 +133,8 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _confirm_until >= 0.0 and UiMotion.now() > _confirm_until:
+		_cancel_confirm()
 	if _mode == MODE_WALK:
 		_update_held_fast_forward()
 	if _mode != MODE_NONE:
@@ -144,7 +167,18 @@ func travel_to(cell: Vector2i, target_id: int = 0, act_on_arrival: bool = true) 
 		_act = act_on_arrival
 		_arrive()
 		return true
+	var edge := false
 	var path := _path_to(goal, beside)
+	if path.is_empty() and target == null and _allow_edge and not _floor().is_explored(goal):
+		# BE phase D4 (GDD §4.5): a place in unexplored ground: the reachable explored cell closest to it, then a stop.
+		var near := _graph.nearest_reachable(_ctx.run, goal)
+		if near == hero.cell:
+			_ctx.log_ui(STOP_EDGE, WorldContext.TONE_WARNING)
+			return false
+		if near != WorldView.NO_CELL:
+			path = _path_to(near, false)
+			goal = near
+			edge = not path.is_empty()
 	if path.is_empty():
 		_ctx.reject(RunQueries.NO_PATH_REASON)
 		return false
@@ -154,6 +188,7 @@ func travel_to(cell: Vector2i, target_id: int = 0, act_on_arrival: bool = true) 
 	_path = path
 	_repathed = false
 	_start(MODE_TRAVEL)
+	_edge = edge
 	_tick()
 	return true
 
@@ -172,7 +207,11 @@ func resume_flag() -> bool:
 		_ctx.reject(NO_FLAG_REASON)
 		return false
 	var target := PlayActs.usable_at(_ctx.run, _flag)
-	return travel_to(_flag, target.id if target != null else 0, true)
+	# BE phase D4 (GDD §4.5): a flag in unexplored ground is walked toward, to the edge of the known map.
+	_allow_edge = true
+	var started := travel_to(_flag, target.id if target != null else 0, true)
+	_allow_edge = false
+	return started
 
 
 ## BE phase C3: the travel flag's cell, (-1, -1) for none.
@@ -237,24 +276,76 @@ func run_toward(direction: Vector2i) -> bool:
 
 ## Proposed: Starts resting, or returns the refusal ("Mana is already full.", "You can't rest with an enemy in view.",
 ## "Nothing regenerates."; RunQueries.rest_reason).
+## BE phase D4 (GDD §4.6): a rest of more than 30 turns first shows the confirmation chip and returns "" (no refusal);
+## the second call within 3 s starts it. Beside the campfire a hero below its Max HP rests even with a full pool.
 func rest() -> String:
 	if _ctx == null or not _ctx.is_active():
 		return TurnSystem.UNABLE_REASON
 	var reason := _ctx.queries.rest_reason()
 	if not reason.is_empty():
+		_cancel_confirm()
 		return reason
+	var total := RestPlan.estimate(_ctx.run)
+	if RestPlan.needs_confirm(total) and not is_confirming():
+		stop()
+		_confirm_until = UiMotion.now() + RestPlan.CONFIRM_SECONDS
+		_set_status(RestPlan.confirm_text(_ctx.run, total))
+		var hud := _ctx.hud
+		if hud != null:
+			hud.set_turn_ghost(total)
+		return ""
+	_cancel_confirm()
 	stop()
 	_rest_count = 0
+	_rest_total = maxi(total, 1)
 	_start(MODE_REST)
 	_tick()
 	return ""
+
+
+## BE phase D4 (GDD §4.6): whether the long-rest confirmation chip waits for its second press.
+func is_confirming() -> bool:
+	return _confirm_until >= 0.0 and UiMotion.now() <= _confirm_until
+
+
+## BE phase D4 (GDD §4.5, §15.3): the steps of "[>] Resume travel: 23 steps" while idle with a flag the hero is not on
+## (toward a flag in unexplored ground: to the edge of the known map); 0 when there is nothing to resume. Cached by
+## the hero's cell and the flag (one path solve per move).
+func resume_steps() -> int:
+	if _ctx == null or not _ctx.is_active() or _mode != MODE_NONE or is_confirming():
+		return 0
+	var flag := _flag
+	if _ctx.windows != null and _ctx.windows.has_method(&"map_flag"):
+		var placed: Vector2i = _ctx.windows.map_flag()
+		if placed != WorldView.NO_CELL:
+			flag = placed
+	var hero := _ctx.player()
+	if flag == WorldView.NO_CELL or hero == null or hero.cell == flag:
+		return 0
+	var key := [hero.cell, flag, _ctx.run.turns.round_index if _ctx.run.turns != null else 0]
+	if key == _resume_key:
+		return _resume_steps
+	_resume_key = key
+	var target := PlayActs.usable_at(_ctx.run, flag)
+	var path := _path_to(flag, target != null and _blocks(target))
+	if path.is_empty() and target == null and not _floor().is_explored(flag):
+		var near := _graph.nearest_reachable(_ctx.run, flag)
+		if near != WorldView.NO_CELL and near != hero.cell:
+			path = _path_to(near, false)
+	_resume_steps = path.size()
+	return _resume_steps
 
 
 ## Proposed: Stops the mover, logging [param reason] in warning when given.
 func stop(reason: String = "") -> void:
 	if _mode == MODE_NONE:
 		return
+	var rested := _rest_count if _mode == MODE_REST else 0
 	_mode = MODE_NONE
+	_edge = false
+	# BE phase D4 (GDD §4.6): the end of a rest logs its length.
+	if rested > 0 and _ctx != null:
+		_ctx.log_ui(RestPlan.rested_line(rested), &"info")
 	_path.clear()
 	_goal = WorldView.NO_CELL
 	_walk_dir = Vector2i.ZERO
@@ -365,6 +456,13 @@ func _travel_step() -> void:
 	var hero := _ctx.player()
 	var target := _entity(_target_id)
 	var beside := target != null and (_blocks(target) or (not _act and target.is_pile()))
+	# BE phase D4 (GDD §4.5): walking toward a flag in unexplored ground, the flag itself once a path to it is known.
+	if _edge and _flag != WorldView.NO_CELL and _floor().is_explored(_flag):
+		var direct := _path_to(_flag, false)
+		if not direct.is_empty():
+			_edge = false
+			_goal = _flag
+			_path = direct
 	if target != null and target.is_combatant() and _ctx.player().is_hostile_to(target):
 		if not _floor().is_visible(target.cell):
 			stop(STOP_LOST % target.the_name(false))
@@ -449,18 +547,21 @@ func _rest_step() -> void:
 		stop(reason)
 		return
 	var hero := _ctx.player()
-	# DECISIONS AT11: resting goes on while a pool that regenerates is below its maximum.
+	# DECISIONS AT11: resting goes on while a pool that regenerates is below its maximum (HP too beside the campfire,
+	# GDD §4.6: RunQueries.rest_wanted).
 	if hero.stats == null or not _ctx.queries.rest_wanted():
 		stop()
 		return
 	if _rest_count >= REST_LIMIT:
 		stop()
 		return
-	var result := _ctx.input.submit_step(WaitAction.new(), false)
+	# BE phase D4 (GDD §4.6): the Rest mode's waits carry the resting flag (the campfire's heal applies to them).
+	var result := _ctx.input.submit_step(WaitAction.new(true), false)
 	if not result.accepted:
 		stop(result.reason)
 		return
 	_rest_count += 1
+	_rest_total = maxi(_rest_total, _rest_count)
 	_update_status()
 
 
@@ -504,6 +605,9 @@ func _arrive(stop_reason: String = "") -> void:
 	var hero_cell := _ctx.hero_cell() if _ctx != null else WorldView.NO_CELL
 	if _flag != WorldView.NO_CELL and (hero_cell == _flag or (target != null and target.cell == _flag)):
 		_set_flag(WorldView.NO_CELL)
+	# BE phase D4 (GDD §4.5): the known path toward a flag in unexplored ground ended here; the flag stays.
+	if _edge and _flag != WorldView.NO_CELL and stop_reason.is_empty():
+		stop_reason = STOP_EDGE
 	stop(stop_reason)
 	if not act or target == null or _ctx == null or not _ctx.is_active():
 		return
@@ -538,42 +642,89 @@ func _interrupts(check_hostiles: bool, check_items: bool) -> String:
 	if check_hostiles:
 		var now: Dictionary = {}
 		var newcomer: Entity = null
-		for e: Entity in LookMode.visible_hostiles(_ctx.run):
+		for e: Entity in _visible_threats():
 			now[e.id] = true
 			if newcomer == null and not _known_hostiles.has(e.id) and e.id != _target_id:
 				newcomer = e
 		_known_hostiles = now
 		if newcomer != null:
 			return STOP_HOSTILE % SkillText.with_article(newcomer.display_name())
+	# BE phase D4 (GDD §4.5): a discovery (setting "Stop for discoveries"): a POI, a clue site, a structure or an item
+	# pile seen for the first time since travel started.
 	if check_items and bool(Settings.get_value(Settings.TRAVEL_ITEM_STOP)):
-		var found := false
-		for e: Entity in _visible_piles():
-			if not _known_piles.has(e.id):
-				_known_piles[e.id] = true
-				if e.id != _target_id:
-					found = true
-		if found:
-			return STOP_ITEM
+		var found: Entity = null
+		for e: Entity in _visible_finds():
+			if not _known_finds.has(e.id):
+				_known_finds[e.id] = true
+				if e.id != _target_id and found == null:
+					found = e
+		if found != null:
+			return discovery_line(found)
 	return ""
+
+
+## BE phase D4 (GDD §4.5): the stop line of a discovery: "You stop: you discover a fountain." (a trader, a quest giver,
+## a clue site, a campfire, a landmark by its name, a structure by its name; [constant STOP_ITEM] for a pile).
+static func discovery_line(e: Entity) -> String:
+	if e == null or e.is_pile():
+		return STOP_ITEM
+	if e.poi_def != null:
+		match e.poi_def.kind:
+			Enums.PoiKind.TRADER:
+				return STOP_DISCOVER % "a trader"
+			Enums.PoiKind.QUEST_GIVER:
+				return STOP_DISCOVER % "someone in need"
+			Enums.PoiKind.FOUNTAIN:
+				return STOP_DISCOVER % "a fountain"
+			Enums.PoiKind.CLUE_SITE:
+				return STOP_DISCOVER % "a clue site"
+			Enums.PoiKind.CAMPFIRE:
+				return STOP_DISCOVER % "a campfire"
+	return STOP_DISCOVER % SkillText.with_article(e.display_name())
+
+
+## BE phase D4 (GDD §4.5 "A new threat comes into view"): whether [param e], a visible hostile-faction creature, stops a
+## mover: a Hostile island creature or a provoked one (a Passive, Timid or Skittish creature left alone never stops
+## anyone: it is no threat), the boss unless it is Passive and unprovoked; anything else (DD's arena monsters) as before.
+static func stops_movers(e: Entity, run: RunSession) -> bool:
+	if e == null:
+		return false
+	if not EntityTooltips.is_island(e, run):
+		return true
+	return e.disposition == Enums.Disposition.HOSTILE or e.provoked
+
+
+## BE phase D4: whether [param e] is a discovery that stops travel (GDD §4.5): an item pile, a POI prop or a structure.
+static func is_find(e: Entity) -> bool:
+	return e != null and e.is_alive() and (e.is_pile() or e.poi_def != null or e.is_structure())
 
 
 func _snapshot() -> void:
 	var hero := _ctx.player()
 	_last_hp = hero.stats.hp.current if hero != null and hero.stats != null and hero.stats.hp != null else 0.0
 	_known_hostiles.clear()
-	for e: Entity in LookMode.visible_hostiles(_ctx.run):
+	for e: Entity in _visible_threats():
 		_known_hostiles[e.id] = true
-	_known_piles.clear()
+	_known_finds.clear()
 	for e: Entity in _floor().occupancy.entities():
-		if e.is_pile() and e.seen:
-			_known_piles[e.id] = true
+		if is_find(e) and (e.seen or _floor().is_visible(e.cell)):
+			_known_finds[e.id] = true
 
 
-func _visible_piles() -> Array[Entity]:
+# BE phase D4: the visible creatures that stop a mover (LookMode.visible_hostiles filtered by [method stops_movers]).
+func _visible_threats() -> Array[Entity]:
+	var out: Array[Entity] = []
+	for e: Entity in LookMode.visible_hostiles(_ctx.run):
+		if stops_movers(e, _ctx.run):
+			out.append(e)
+	return out
+
+
+func _visible_finds() -> Array[Entity]:
 	var out: Array[Entity] = []
 	var dfloor := _floor()
 	for e: Entity in dfloor.occupancy.entities():
-		if e.is_alive() and e.is_pile() and dfloor.is_visible(e.cell):
+		if is_find(e) and dfloor.is_visible(e.cell):
 			out.append(e)
 	return out
 
@@ -612,7 +763,7 @@ func _update_status() -> void:
 		MODE_RUN:
 			_set_status("Running · any key stops")
 		MODE_REST:
-			_set_status("Resting %d/%d · any key stops" % [_rest_count, REST_LIMIT])
+			_set_status(RestPlan.resting_text(_ctx.run, _rest_count, _rest_total))
 		_:
 			_set_status("")
 
@@ -655,8 +806,22 @@ func _entity(entity_id: int) -> Entity:
 
 
 func _on_busy_changed(busy: bool) -> void:
+	if busy:
+		# BE phase D4: a round played (another command): the long-rest question lapses.
+		_cancel_confirm()
 	if not busy:
 		_tick()
+
+
+# BE phase D4: drops the long-rest confirmation (its chip and the corruption bar's ghost).
+func _cancel_confirm() -> void:
+	if _confirm_until < 0.0:
+		return
+	_confirm_until = -1.0
+	if _mode == MODE_NONE:
+		_set_status("")
+	if _ctx != null and _ctx.hud != null:
+		_ctx.hud.set_turn_ghost(0)
 
 
 func _on_modal_changed(top: Control) -> void:

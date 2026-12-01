@@ -8,4 +8,4 @@ script = ExtResource("1_track")
 id = &"crypt"
 stream = ExtResource("2_stream")
 volume_db = -16.0
-biomes = Array[StringName]([&"biome.crypt", &"biome.catacombs", &"biome.tomb", &"biome.ossuary"])
+biomes = Array[StringName]([&"biome.necropolis"])

@@ -38,7 +38,8 @@ const CAPTION_RECT := Rect2(0, 221, 376, 30)
 const STRIP_RECT := Rect2(0, 257, 376, 60)
 ## The stat list's row pitch.
 const STRIP_STEP := 15
-## The stat list's rows a column holds: HP, MP, Attack, Crit in the first, STR, DEX, INT in the second.
+## The stat list's rows a column holds: HP, the pool, Attack, Armor in the first, STR, DEX, INT, Crit in the second
+## (BE phase D4, GDD §15.4: the eighth row, Armor).
 const STRIP_ROWS := 4
 ## The x of the stat list's two columns (the second under the bag grid).
 const STRIP_COLUMN_X: Array[int] = [0, 188]
@@ -68,7 +69,7 @@ var _sort_button: PixelButton
 var _caption_cap: KeyCap
 var _caption_title: RichTextLabel
 var _caption_summary: Label
-# The stat list's rows: HP, MP, Attack, Crit, STR, DEX, INT (DECISIONS UL21).
+# The stat list's rows: HP, the pool, Attack, Armor, STR, DEX, INT, Crit (DECISIONS UL21; BE phase D4: GDD §15.4).
 var _stat_rows: Array[RichTextLabel] = []
 var _cursor: Vector2i = Vector2i(2, 0)
 var _hover_kind: StringName = &""
@@ -268,17 +269,18 @@ func caption_text() -> PackedStringArray:
 	return PackedStringArray([_caption_title.get_parsed_text(), _caption_summary.text])
 
 
-## Addition: the stat list as the two lines it once was, plain text: "HP 55/55 · MP 19/19 · Attack 7" and
-## "STR 7.2 · DEX 6.6 · INT 9 · Crit 11.6%".
+## Addition: the stat list as two lines, plain text, one per column: "HP 55/55 · MP 19/19 · Attack 7 · Armor 0" and
+## "STR 7.2 · DEX 6.6 · INT 9 · Crit 11.6%" (BE phase D4: the Armor row).
 func strip_text() -> PackedStringArray:
 	var rows := stat_rows_text()
-	if rows.size() < 7:
+	if rows.size() < STRIP_ROWS * 2:
 		return PackedStringArray(["", ""])
-	return PackedStringArray([UiFormat.SEPARATOR.join(rows.slice(0, 3)),
-			UiFormat.SEPARATOR.join(PackedStringArray([rows[4], rows[5], rows[6], rows[3]]))])
+	return PackedStringArray([UiFormat.SEPARATOR.join(rows.slice(0, STRIP_ROWS)),
+			UiFormat.SEPARATOR.join(rows.slice(STRIP_ROWS, STRIP_ROWS * 2))])
 
 
-## Addition (DECISIONS UL21; tests): the stat list's rows as shown, plain: HP, MP, Attack, Crit, STR, DEX, INT.
+## Addition (DECISIONS UL21; tests): the stat list's rows as shown, plain: HP, the pool, Attack, Armor, STR, DEX, INT,
+## Crit (BE phase D4).
 func stat_rows_text() -> PackedStringArray:
 	var out := PackedStringArray()
 	for row: RichTextLabel in _stat_rows:
@@ -441,7 +443,7 @@ func _build() -> void:
 	_caption_summary = _label("", &"MutedLabel", Rect2(0, CAPTION_RECT.position.y + 15, CAPTION_RECT.size.x, 15))
 	_caption_summary.clip_text = true
 	_caption_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	for i: int in 7:
+	for i: int in STRIP_ROWS * 2:
 		var column := 0 if i < STRIP_ROWS else 1
 		var row_rect := Rect2(STRIP_COLUMN_X[column], STRIP_RECT.position.y + STRIP_STEP * (i % STRIP_ROWS),
 				(float(STRIP_COLUMN_X[1]) if column == 0 else STRIP_RECT.size.x) - STRIP_COLUMN_X[column] - 4, STRIP_STEP)
@@ -685,10 +687,12 @@ func _update_strip(hero: Entity, def: ItemDef, uid: int, slot: int) -> void:
 				0.0, 1.0)
 		if not is_equal_approx(crit_after, crit_now):
 			crit_text += _becomes_tail(UiFormat.percent(crit_after), crit_after - crit_now)
-	texts.append(StatIcons.bbcode("crit") + "Crit " + crit_text)
+	# BE phase D4 (GDD §15.4): Armor closes the first column; Crit moves to the second, after the attributes.
+	texts.append(StatIcons.bbcode("armor") + "Armor " + _value_text(game.stat_armor, changes))
 	texts.append(StatIcons.bbcode("strength") + "STR " + _value_text(game.stat_strength, changes))
 	texts.append(StatIcons.bbcode("dexterity") + "DEX " + _value_text(game.stat_dexterity, changes))
 	texts.append(StatIcons.bbcode("intellect") + "INT " + _value_text(game.stat_intellect, changes))
+	texts.append(StatIcons.bbcode("crit") + "Crit " + crit_text)
 	for i: int in mini(texts.size(), _stat_rows.size()):
 		_stat_rows[i].text = texts[i]
 

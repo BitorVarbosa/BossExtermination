@@ -123,6 +123,8 @@ var chase_goal: Vector2i = Entity.NO_CELL
 
 # BE (GDD §11.5): true once "The Stag is cornered!" was logged in this flee.
 var _cornered_logged: bool = false
+# BE phase D1: [method kind_lurks]'s answer (1 lurks, 0 not), -1 until first asked.
+var _kind_lurks: int = -1
 
 # Wander rotation counter: advanced by every wander move (dungeon_ai spec §3.15).
 var _wander_step: int = 0
@@ -173,12 +175,16 @@ func wants_turn() -> bool:
 func refresh() -> void:
 	current_floor = run.current_floor if run != null else null
 	player = run.player if run != null else null
-	if self_entity == null or current_floor == null or not _has_player():
+	if self_entity == null or current_floor == null or player == null or not player.is_alive():
 		distance = NO_PLAYER_DISTANCE
 		perceived = false
-	else:
-		distance = Dir8.chebyshev(self_entity.cell, player.cell)
-		perceived = perceives(player.cell)
+		return
+	# BE phase D1 (GDD §18.8): the distance and [method perceives] at the hero's cell computed once, inline.
+	var here := self_entity.cell
+	var there := player.cell
+	var gap := maxi(absi(here.x - there.x), absi(here.y - there.y))
+	distance = gap
+	perceived = gap <= _hearing() or (gap <= aggro_range and LineOfSight.visible(current_floor, here, there))
 
 
 ## Proposed: true when this enemy would perceive a player standing on [param cell] (DECISIONS G26): within
@@ -204,15 +210,15 @@ func perceives(cell: Vector2i) -> bool:
 ## down.", [member Entity.provoked] cleared).
 func update_perception() -> void:
 	refresh()
-	if self_entity == null or current_floor == null or not _has_player():
+	if self_entity == null or current_floor == null or player == null or not player.is_alive():
 		return
 	# DECISIONS CU9: a lurker waiting unseen perceives nothing; its behaviour reveals it ([method reveal]).
-	if is_lurking():
+	if self_entity.lurking:
 		return
-	# DECISIONS UL16: a floor boss the hero has not seen yet is dormant: it perceives nothing.
-	if is_dormant():
+	# DECISIONS UL16: a floor boss the hero has not seen yet is dormant: it perceives nothing ([method is_dormant]).
+	if self_entity.boss != null and not self_entity.seen:
 		return
-	var be := is_be()
+	var be := self_entity.home != Entity.NO_CELL
 	if be:
 		# GDD §11.3: an evading creature cannot notice the hero.
 		if self_entity.evading:
@@ -304,7 +310,8 @@ func decide() -> Action:
 	# DECISIONS UL16: a dormant boss waits where it stands until the hero sees it.
 	if is_dormant():
 		return wait()
-	if is_be():
+	# BE phase D1: is_be inline.
+	if self_entity != null and self_entity.home != Entity.NO_CELL:
 		var early := Leash.prelude(self)
 		if early != null:
 			return early
@@ -582,6 +589,16 @@ func world_seed() -> int:
 	return run.seeds.run_seed if run != null and run.seeds != null else 0
 
 
+## BE phase D1 (GDD §18.8): true when its entity's kind lurks (its template's behaviour, EnemyBehavior.lurks: the
+## Shadow Wraith), read once: the template and its behaviour are content and never change. Leash's prelude asks it every
+## turn.
+func kind_lurks() -> bool:
+	if _kind_lurks < 0:
+		var t := self_entity.template if self_entity != null else null
+		_kind_lurks = 1 if t != null and t.behavior != null and t.behavior.lurks() else 0
+	return _kind_lurks == 1
+
+
 ## BE phase B3: true for a creature of BE's island, which runs the disposition layer: its [member Entity.home] is set
 ## (Dispositions.setup, or the WorldBuilder's placement). DD's monsters have none.
 func is_be() -> bool:
@@ -717,17 +734,12 @@ func step_toward(goal: Vector2i, avoid_hazards: bool, window: Rect2i = Rect2i(),
 ## from Occupancy's buckets in one pass: the cells of the blocking entities other than itself and, with
 ## [param avoid_hazards], of the living hazards; the answers [method _blocked_by_other] and
 ## [method _blocked_avoiding_hazards] give cell by cell.
+## BE phase D1: written by Occupancy.blocker_mask straight from the buckets (the same bytes, no cell list).
 func blocker_mask(window: Rect2i, avoid_hazards: bool) -> PackedByteArray:
-	var cells: Array[Vector2i] = []
 	var dfloor := _floor()
 	if dfloor == null:
 		return PackedByteArray()
-	for e: Entity in dfloor.occupancy.in_box(window):
-		if e == self_entity:
-			continue
-		if e.blocks_cell() or (avoid_hazards and e.hazard != null and e.is_alive()):
-			cells.append(e.cell)
-	return Pathfinder.mask_of(window, cells)
+	return dfloor.occupancy.blocker_mask(window, self_entity, avoid_hazards)
 
 
 ## BE phase B3: records the alert POPUP [param popup_text] over it and the LOG [param line] (both carrying its entity
@@ -859,7 +871,7 @@ func _blocked_avoiding_hazards(c: Vector2i) -> bool:
 
 # BE phase B3 (GDD §4.10, §11.2): its hearing radius: an island creature's template's, else the rules'.
 func _hearing() -> int:
-	if is_be() and self_entity.template != null:
+	if self_entity != null and self_entity.home != Entity.NO_CELL and self_entity.template != null:
 		return self_entity.template.hearing
 	return _rules().hearing_radius
 
@@ -878,7 +890,10 @@ func _chase_windowed(dfloor: WorldMap) -> Action:
 		return cached
 	var path: Array[Vector2i] = []
 	var window := Pathfinder.window_for(dfloor, self_entity.cell, last_seen)
-	if Pathfinder.find_path_window(dfloor, self_entity.cell, last_seen, _blocked_by_other, true, path,
+	# BE phase D1 (GDD §18.8): the hero ringed by a crowd (Pathfinder.goal_ring_closed) has no entity-blocked path: the
+	# windowed search, which would fail, is skipped with its mask, and the entity-ignoring fallback decides at once.
+	if not Pathfinder.goal_ring_closed(dfloor, self_entity.cell, last_seen, window, _blocked_by_other) \
+			and Pathfinder.find_path_window(dfloor, self_entity.cell, last_seen, _blocked_by_other, true, path,
 			Pathfinder.WINDOW_MARGIN, blocker_mask(window, false)) \
 			and not path.is_empty() and dfloor.can_step(self_entity.cell, path[0], self_entity):
 		_keep_chase(path)

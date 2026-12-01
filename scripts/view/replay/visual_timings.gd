@@ -339,6 +339,45 @@ extends Resource
 ## BE (GDD §16.4): the trauma of a boss hit on the hero.
 @export var trauma_boss_hit: float = 0.65
 
+## BE phase D2 (GDD §16.9 "First sight": hit-stop 0.10 s): the hold of the boss's first sight (its banner's beat).
+@export var hit_stop_first_sight: float = 0.10
+
+## BE phase D2 (GDD §16.4 "BE events", §16.9): the trauma of a boss structure shattered.
+@export var trauma_structure: float = 0.65
+
+## BE phase D2 (GDD §16.5 "Dash (Charge)"): one cell of Charge's dash, LINEAR, ending in the lunge.
+@export var dash_cell: float = 0.06
+
+## BE phase D2: the dust motes kicked up on each dashed cell (GDD §16.5: 6), as a share of the dust burst's count.
+@export var dash_dust: float = 0.75
+
+## BE phase D2 (GDD §16.10 Victory, t from the boss's death beat): the summons crumble from this...
+@export var victory_crumble_at: float = 0.30
+
+## ...one after another, this far apart.
+@export var victory_crumble_gap: float = 0.05
+
+## BE phase D2 (GDD §16.10): the first of the motes' waves (boss colour turning gold) leaves at this...
+@export var victory_motes_at: float = 0.30
+
+## ...the next ones this far apart...
+@export var victory_motes_gap: float = 0.40
+
+## ...this many waves.
+@export var victory_motes_waves: int = 3
+
+## BE phase D2 (GDD §16.10): the hero's first hop of joy at this, the second this far after.
+@export var victory_hop_at: float = 0.35
+@export var victory_hop_gap: float = 0.45
+
+## BE phase D2 (GDD §16.10): each hop rises this many world px (up in hop_up, down in hop_down seconds).
+@export var victory_hop_height: float = 12.0
+@export var victory_hop_up: float = 0.12
+@export var victory_hop_down: float = 0.16
+
+## BE phase D2 (GDD §16.7 ability unlock): the school motes burst round the hero this long after the level-up.
+@export var unlock_motes_at: float = 0.30
+
 
 ## Proposed: A resource holding the UI_DESIGN values (its exported defaults).
 static func defaults() -> VisualTimings:

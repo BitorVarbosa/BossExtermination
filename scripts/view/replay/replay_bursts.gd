@@ -64,6 +64,19 @@ const TORCH_EMBERS := &"torch_embers"
 const CONFETTI := &"confetti"
 ## The prefix of a vanishing death's burst: death_<body> (VisualFacts.BODY_*).
 const DEATH_PREFIX := "death_"
+## BE phase D2 (GDD §16.9 "Structure shattered"): 24 shards, tinted the hunt's colour.
+const SHARDS := &"shards"
+## BE phase D2 (GDD §16.4 "SECOND WIND", §16.10): 24 gold motes ringing out and rising.
+const MOTES_GOLD := &"motes_gold"
+## BE phase D2 (GDD §16.7 ability unlock, §16.10 victory waves): 24 white motes ringing out, tinted by the caller (an
+## ability's school, the boss's colour).
+const MOTES_TINT := &"motes_tint"
+## BE phase D2 (GDD §16.6 "fountain"): 16 blue motes rising from the drinker.
+const MOTES_FOUNTAIN := &"motes_fountain"
+## BE phase D2 (GDD §17.6, §16.7): the school plates' tints, by SkillDef.school (an empty school is martial: the
+## Warden's abilities and passives).
+const SCHOOL_TINTS := {"": Color("#C8C2B8"), "Martial": Color("#C8C2B8"), "Fire": Color("#FF801A"),
+		"Arcane": Color("#D27DFF")}
 
 ## A flight to the sidebar's gold row (Hud.fly_target).
 const FLY_GOLD := &"gold"
@@ -210,6 +223,13 @@ static func droplet_speed(share: float) -> float:
 ## victim and paints the wall the blow points at (UI_DESIGN 33.5).
 static func is_heavy(share: float, crit: bool) -> bool:
 	return crit or share >= HEAVY_SHARE
+
+
+## BE phase D2 (GDD §16.7): the tint of an ability's unlock motes: its skill's school plate colour (a passive, or an
+## unlisted school, is martial).
+static func school_tint(unlock: AbilityUnlock) -> Color:
+	var school := unlock.skill.school if unlock != null and unlock.skill != null else ""
+	return SCHOOL_TINTS.get(school, SCHOOL_TINTS[""])
 
 
 ## Each cell's share of an area impact over [param cells] cells (the whole area throws about AREA_CELLS bursts).

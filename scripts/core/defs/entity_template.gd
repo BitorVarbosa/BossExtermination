@@ -43,7 +43,13 @@ extends Definition
 ## How many loot items a chest rolls (the hoard chest rolls two).
 @export var loot_rolls: int = 1
 ## Base XP granted when the player interacts with it (opening a chest).
+## BE gate D: on a hunt's island a chest with [member chest_xp_units] above 0 grants by its ring instead; this flat
+## value is the fallback elsewhere (InteractAction.chest_base_xp).
 @export var interact_xp: int = 0
+## BE gate D (GDD §6.6 "Chest: round(1.5 × K(low))", "Big chest: 3 × the chest"): the chest units opening it grants on
+## a hunt's island, each round(1.5 × K(low)) with low the lowest level of its region's ring band (the Hunter's Camp
+## counts as R1): 1 a chest, 3 a big chest; 0 grants [member interact_xp] (DD's chests, a map without rings).
+@export var chest_xp_units: int = 0
 ## Danger rating for display only, never applied (DECISIONS G7 moved the enemies' Attack values here).
 @export var threat: int = 0
 ## Proposed: the sprite of the entity once opened (a looted chest), for the replay's OPEN beat (ARCHITECTURE §6.2);

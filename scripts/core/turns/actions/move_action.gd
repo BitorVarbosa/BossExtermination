@@ -71,7 +71,8 @@ static func arrive(run: RunSession, actor: Entity, cell: Vector2i) -> void:
 	var dfloor := run.current_floor
 	var pile_entity := dfloor.occupancy.pile_at(cell)
 	if pile_entity != null:
-		ItemPiles.pick_up(run, actor, pile_entity)
+		# BE gate D (GDD §9.14): the step takes what the run's Auto-pickup setting lets it.
+		ItemPiles.pick_up(run, actor, pile_entity, run.auto_pickup)
 	var feature := dfloor.occupancy.feature_at(cell)
 	if feature != null:
 		var line := STAIRS_LINE if feature.interact == Enums.InteractKind.STAIRS_DOWN else EXIT_LINE

@@ -46,6 +46,10 @@ const LOOK_CAPTION_KEYS := "%s next%s%s info%s%s go%sEsc"
 ## BE phase C3 (GDD §16.7): the level-up toasts, auto-assign on and off.
 const LEVEL_UP_AUTO := "Level %d!%s"
 const LEVEL_UP_POINTS := "Level %d! %s to spend (%s)"
+## BE phase D4 (GDD §16.7): the chip of several levels gained at once.
+const LEVEL_UP_TIMES := " ×%d"
+## Gate D (GDD §16.7, D2's request): ability_learned sounds this long after the level-up jingle.
+const LEARNED_CUE_DELAY := 0.3
 
 var _ctx: WorldContext = null
 var _free_rect: Rect2 = Rect2()
@@ -56,6 +60,8 @@ var _shown_xp: int = 0
 var _shown_floor: int = 0
 var _batch: VisualBatch = null
 var _pending_level_ups: int = 0
+# BE phase D4: the levels gained so far in the batch (one toast with "×2" for several, GDD §16.7).
+var _level_streak: int = 0
 var _aiming: bool = false
 var _looking: bool = false
 var _hovered_slot: int = -1
@@ -84,6 +90,11 @@ var _held_xp: int = 0
 # BE phase C3: the HUD's own flights (layer 11) and the hunt's moments.
 var _hud_flights: HudFlights = null
 var _moments: HuntMoments = null
+# BE phase D4: the threat answers of a refresh pass, and what the hotbar was last refreshed for (_round_stamp).
+var _threats: HudThreats = HudThreats.new()
+var _hotbar_stamp: Array = []
+# BE phase D4: the travel flag's pennant and edge arrow.
+var _flag_marker: TravelFlagMarker = null
 
 
 func _ready() -> void:
@@ -99,6 +110,12 @@ func _ready() -> void:
 	_hud_flights.name = "HudFlights"
 	add_child(_hud_flights)
 	_moments = HuntMoments.new(self)
+	# BE phase D4 (GDD §4.5): the travel flag's pennant and arrow, under the map area's other elements.
+	_flag_marker = TravelFlagMarker.new()
+	_flag_marker.name = "TravelFlag"
+	_map_area.add_child(_flag_marker)
+	_map_area.move_child(_flag_marker, mini(1, _map_area.get_child_count() - 1))
+	_flag_marker.resume_requested.connect(_on_flag_resume)
 	_free_rect = map_area_rect()
 
 
@@ -145,7 +162,7 @@ func bind(ctx: WorldContext) -> void:
 		_link(ctx.replay.event_played, _on_event_played)
 		_link(ctx.replay.batch_started, _on_batch_started)
 		_link(ctx.replay.batch_finished, _on_batch_finished)
-		_link(ctx.replay.caught_up, refresh)
+		_link(ctx.replay.caught_up, _on_caught_up)
 		_link(ctx.replay.floor_entered, _on_floor_entered)
 		_link(ctx.replay.busy_changed, _on_busy_changed)
 		_link(ctx.replay.flight_started, _on_flight_started)
@@ -173,6 +190,8 @@ func bind(ctx: WorldContext) -> void:
 		_link(ctx.input.buffer_changed, _on_buffer_changed)
 	if ctx.travel != null:
 		_link(ctx.travel.status_changed, _on_travel_status)
+		_link(ctx.travel.flag_changed, _on_flag_changed)
+	_flag_marker.bind(ctx)
 	_sidebar.bind(ctx)
 	_edge_arrows.bind(ctx)
 	_target_card.bind(ctx)
@@ -365,9 +384,31 @@ func heartbeat() -> HeartbeatLoop:
 
 ## Reconciles every part to the run state.
 func refresh() -> void:
+	_reconcile(true)
+
+
+## BE phase D4: the threat answers of the refresh in progress (HudThreats), shared by the HP bar's threat stripe, the
+## In-view rows and the edge arrows; outside a refresh it asks the core.
+func threats() -> HudThreats:
+	return _threats
+
+
+## BE phase D4 (GDD §18.8): the per-round refresh when the replay has caught up. The same reconciliation as
+## [method refresh], each part asked once: the threats come from one snapshot (HudThreats), the edge arrows ask only
+## for the creatures they point at, the In-view rows and the feature chip redo nothing that did not change, and the
+## hotbar is left as the round's last batch end refreshed it in this frame (nothing can change the run between that
+## batch end and this signal but a free command, whose own handler refreshes the hotbar).
+func _on_caught_up() -> void:
+	_reconcile(false)
+
+
+# The reconciliation: everything (a free command, the tests, a bind) when [param full], else the round's (the hotbar
+# kept when the last batch end refreshed it this frame at this round).
+func _reconcile(full: bool) -> void:
 	if _ctx == null or _ctx.run == null:
 		return
 	var run := _ctx.run
+	_threats.begin(run)
 	_sync_shown_from_run()
 	var vitals := _sidebar.vitals()
 	var hero := run.player
@@ -380,15 +421,35 @@ func refresh() -> void:
 	_refresh_xp(true)
 	_refresh_regen()
 	vitals.set_threat(_incoming_threat())
-	_sidebar.hotbar().set_round(_shown_round)
-	_sidebar.refresh()
+	var bar := _sidebar.hotbar()
+	bar.set_round(_shown_round)
+	var keep_hotbar := not full and _hotbar_stamp == _round_stamp()
+	if not keep_hotbar:
+		_hotbar_stamp = _round_stamp()
+	# The Hunt band once, in refresh_hunt below (before D4 the tracker and the clock were refreshed twice).
+	_sidebar.refresh(not keep_hotbar, not _hunt)
 	_remember_skills(true)
-	_refresh_badges()
 	_update_feature()
-	refresh_hunt(false)
+	if _hunt:
+		# refresh_hunt(false), with the tracker's change animated as the sidebar's refresh animated it before D4.
+		_sidebar.boss_tracker().refresh(true)
+		_objectives.refresh(false)
+		_boss_bar.refresh()
+		_sidebar.refresh_clock(_shown_round)
+	_refresh_badges()
+	_place_map_elements()
 	_edge_arrows.refresh(_free_rect)
 	_tips.check_state(_sidebar.in_view().entity_ids().size())
 	_update_caption()
+	_threats.end()
+
+
+# BE phase D4: what makes the hotbar's picture current: the frame, the shown round and the hero's pool (a free command
+# between a batch end and caught_up refreshes the hotbar itself).
+func _round_stamp() -> Array:
+	var hero := _ctx.run.player if _ctx != null and _ctx.run != null else null
+	var mana := hero.stats.mana.current if hero != null and hero.stats != null else 0.0
+	return [Engine.get_process_frames(), _shown_round, mana]
 
 
 ## BE phase C3: the hunt's parts from the session: the boss tracker (with [param animate], a gate change pops its chip,
@@ -499,6 +560,7 @@ func _on_batch_started(batch: VisualBatch) -> void:
 	_release_flights()
 	_batch = batch
 	_pending_level_ups = 0
+	_level_streak = 0
 	if batch == null:
 		return
 	var hero_id := _ctx.run.player.id if _ctx != null and _ctx.run != null and _ctx.run.player != null else -1
@@ -519,6 +581,7 @@ func _on_batch_finished() -> void:
 	_sidebar.refresh_clock(_shown_round)
 	_sidebar.hotbar().set_round(_shown_round)
 	_sidebar.hotbar().refresh()
+	_hotbar_stamp = _round_stamp()
 	_refresh_regen()
 	if _ctx.replay != null and _ctx.replay.pending_batches() > 0:
 		_refresh_threat_parts()
@@ -527,18 +590,20 @@ func _on_batch_finished() -> void:
 # The In-view list and the threat parts (the HP bar's threat stripe, the edge arrows and their threat chips) from the
 # simulation, at each batch's end while more batches wait (a chained walk never catches up until it stops).
 func _refresh_threat_parts() -> void:
+	_threats.begin(_ctx.run)
 	_sidebar.in_view().refresh()
 	_sidebar.vitals().set_threat(_incoming_threat())
 	_edge_arrows.refresh(_free_rect)
+	_threats.end()
 
 
-# What the visible threats would deal if the hero waited (RunQueries.incoming_if_wait), 0 for a dead hero.
+# What the visible threats would deal if the hero waited (RunQueries.incoming_if_wait, through the refresh's threat
+# snapshot), 0 for a dead hero.
 func _incoming_threat() -> float:
 	var run := _ctx.run
-	var hero := run.player
-	if run.queries == null or hero == null or not hero.is_alive():
+	if run.queries == null:
 		return 0.0
-	return float(run.queries.incoming_if_wait().get("total", 0.0))
+	return _threats.incoming_total(run)
 
 
 # BE phase C3: the replay's floor_entered is never emitted on the island (C2); an arena run keeps DD's banner.
@@ -577,19 +642,26 @@ func _on_level_up(level: int) -> void:
 	_sidebar.header().flash_level()
 	var points := HeroProgress.points(run)
 	_sidebar.commands().set_points_badge(points)
-	HuntToasts.timed(level_up_text(level, points, _spent_text(level)), &"success", 2.5)
+	# BE phase D4 (GDD §16.7 "Several at once"): one toast for the batch's last level, with its "×2" chip.
+	_level_streak += 1
+	if _pending_level_ups == 0:
+		HuntToasts.timed(level_up_text(level, points, _spent_text(level), _level_streak), &"success", 2.5)
+		_level_streak = 0
 	if _hunt:
 		_announce_abilities(before, level)
 
 
 ## BE phase C3 (GDD §16.7): the level-up toast: "Level 8! (Dexterity +1, Strength +1)" with Auto-assign on
 ## ([param spent] the points' part, "" for none), "Level 8! 2 attribute points to spend (C)" while [param points] wait.
-static func level_up_text(level: int, points: int, spent: String) -> String:
+## BE phase D4 (GDD §16.7 "Several at once"): [param levels] gained in one batch adds the "×2" chip after the level
+## ("Level 9! ×2 (…)").
+static func level_up_text(level: int, points: int, spent: String, levels: int = 1) -> String:
+	var head := "Level %d!" % level + ((LEVEL_UP_TIMES % levels) if levels > 1 else "")
 	if points > 0:
 		var key := UiFormat.action_text(&"toggle_character")
-		return LEVEL_UP_POINTS % [level, UiFormat.count_noun(points, "attribute point"),
+		return "%s %s to spend (%s)" % [head, UiFormat.count_noun(points, "attribute point"),
 				key if not key.is_empty() else "C"]
-	return LEVEL_UP_AUTO % [level, (" " + spent) if not spent.is_empty() else ""]
+	return head + ((" " + spent) if not spent.is_empty() else "")
 
 
 # The points part of the level's log line ("(Dexterity +1, Strength +1)"), read from the batch's own line (LevelUp.line).
@@ -617,10 +689,27 @@ func _announce_abilities(from_level: int, to_level: int) -> void:
 		var slot := session.hero_state.slot_of(HeroState.KIND_SKILL, skill.id) if skill != null else -1
 		# LevelUp.toast: "You learned Charge! — slot 2" for an active, "You learned Second Wind!" for a passive.
 		HuntToasts.timed(LevelUp.toast(unlock, slot), &"info", HuntToasts.LEARNED_SECONDS)
-		HuntMoments.play_cue(&"ability_learned", &"level_up")
+		_play_learned_cue()
+		# BE phase D4 (GDD §2 tip 7): the first active ability learned after level 1.
+		if slot >= 0 and _tips != null:
+			_tips.show_tip(Tips.TIP_ABILITY)
 		if skill != null:
 			_known_skills[String(skill.id)] = true
 		_fly_ability(unlock, slot)
+
+
+# Gate D (GDD §16.7 "ability_learned 0.3 s after the jingle", D2's request): the learned cue,
+# [constant LEARNED_CUE_DELAY] after the level-up's jingle (at once outside the tree).
+func _play_learned_cue() -> void:
+	if not is_inside_tree():
+		HuntMoments.play_cue(&"ability_learned", &"level_up")
+		return
+	get_tree().create_timer(LEARNED_CUE_DELAY).timeout.connect(_on_learned_cue_due)
+
+
+func _on_learned_cue_due() -> void:
+	if is_inside_tree():
+		HuntMoments.play_cue(&"ability_learned", &"level_up")
 
 
 # The icon of [param unlock]: its skill's or its passive's.
@@ -791,6 +880,8 @@ func _on_bag_changed() -> void:
 	_sidebar.hotbar().refresh()
 	_refresh_badges()
 	_update_feature()
+	# BE phase D4: gear changes what the arrows' creatures can do to the hero (before D4 the chip's re-placement asked).
+	_edge_arrows.refresh(_free_rect)
 
 
 # True when the screen shows the simulation's state: no round is resolving and the replay has nothing left to play.
@@ -1129,10 +1220,41 @@ func _remember_skills(place: bool) -> void:
 			_sidebar.hotbar().sparkle(index)
 
 
-# What the context key does where the hero stands (GDD §15.3 feature chip), computed at idle.
+# What the context key does where the hero stands (GDD §15.3 feature chip), computed at idle. BE phase D4: with
+# nothing in reach, "[>] Resume travel: 23 steps" while a flag waits.
 func _update_feature() -> void:
 	_feature = feature_for(_ctx.run)
+	if _feature.is_empty():
+		_feature = resume_feature()
 	_apply_feature()
+
+
+## BE phase D4 (GDD §4.5, §15.3): the feature chip's "Resume travel: 23 steps" (`>`) while idle with a travel flag the
+## hero is not on; {} otherwise.
+func resume_feature() -> Dictionary:
+	if _ctx == null or _ctx.travel == null or not is_instance_valid(_ctx.travel):
+		return {}
+	var steps := _ctx.travel.resume_steps()
+	if steps <= 0:
+		return {}
+	return {"text": "Resume travel: %s" % UiFormat.count_noun(steps, "step"), "action": WorldInput.FLAG_ACTION}
+
+
+## BE phase D4: the travel flag's pennant and arrow (tests, captures).
+func flag_marker() -> TravelFlagMarker:
+	return _flag_marker
+
+
+# BE phase D4: the flag moved or cleared: the resume chip follows at idle.
+func _on_flag_changed(_cell: Vector2i) -> void:
+	if _ctx != null and _ctx.run != null and _replay_idle():
+		_update_feature()
+
+
+# BE phase D4 (GDD §4.5): the flag arrow's click travels to the flag.
+func _on_flag_resume() -> void:
+	if _ctx != null and _ctx.travel != null:
+		_ctx.travel.resume_flag()
 
 
 # Shows the feature computed last.
@@ -1198,7 +1320,9 @@ func _place_map_elements() -> void:
 	if _chip.visible:
 		avoid.append(_chip.get_global_rect().grow(2.0))
 	_edge_arrows.set_avoid(avoid)
-	_edge_arrows.refresh(area)
+	_edge_arrows.set_free(area)
+	if _flag_marker != null:
+		_flag_marker.set_free(area)
 
 
 ## The toast region (Overlay.set_toast_region: centred in it, the bottom toast on its bottom edge) for the free rect

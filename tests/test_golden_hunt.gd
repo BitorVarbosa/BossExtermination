@@ -24,7 +24,15 @@ const ROUNDS := 300
 const WORLD_HASH := 1813619889
 ## The md5 of HuntFixture.state_text after [constant ROUNDS] HuntBot rounds from [constant SEED], pinned in B7b
 ## (2026-11-30): the Warden alive at round 300, level 2, at stage 2 with 22 director undead risen.
-const GOLDEN_CHECKSUM := "394282cd1c6b8fa117e5fd0c0c7eb0d0"
+## Re-pinned once at gate D (2026-11-30), B7b's "394282cd1c6b8fa117e5fd0c0c7eb0d0" → the value below. Why it moved:
+## chests now grant XP (GDD §6.6). D3's tuning gave the island's chest templates XP (they had none: §6.11 counted
+## 381 base XP from chests), and the gate made it ring-scaled in the core (InteractAction.chest_base_xp,
+## EntityTemplate.chest_xp_units: round(1.5 × K(the ring band's low)), 9 / 12 / 15, a big chest ×3). The bot opens one
+## R1 chest in its 300 rounds: +7 XP (9 × 0.8), so the hero's XP and the tracker's XP rise; nothing else changes (same
+## level, kills, bag, map). D1's performance work moves nothing (behaviour-preserving: the pin held on HEAD plus D1's
+## files), and nothing of D2, D4 or the gate's other settlements runs in this state (the pin held on the combined tree
+## with HEAD's two chest files). D3's flat 12 / 36 alone had given "585c83258f8a93a11753779c1b7aa7c8".
+const GOLDEN_CHECKSUM := "03aae5391cf69ff403864e512b6f8690"
 
 
 func test_the_islands_world_hash_is_pinned() -> void:

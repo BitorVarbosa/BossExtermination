@@ -247,7 +247,10 @@ func context_entries(cell: Vector2i) -> Array[Dictionary]:
 	var top := _ctx.queries.entity_at(cell)
 	if cell == hero.cell:
 		out.append(_entry("Wait a turn", HINT_TURN, perform.bind(&"wait"), true))
-		out.append(_entry("Rest", UiFormat.action_text(&"rest").to_upper(), perform.bind(&"rest")))
+		# BE phase D4 (GDD §4.7 "Own cell: Wait · Rest (≈ N turns) · Pick up"): the rest's estimate ("~" for "≈").
+		var rounds := RestPlan.estimate(_ctx.run)
+		var rest_text := "Rest (~%s)" % UiFormat.count_noun(rounds, "turn") if rounds > 0 else "Rest"
+		out.append(_entry(rest_text, UiFormat.action_text(&"rest").to_upper(), perform.bind(&"rest")))
 		for e: Entity in _ctx.queries.perceived_at(cell):
 			if e.is_pile():
 				out.append(_entry("Pick up", HINT_TURN, perform.bind(&"pick_up")))

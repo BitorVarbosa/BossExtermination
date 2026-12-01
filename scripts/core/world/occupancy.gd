@@ -80,6 +80,12 @@ func at(c: Vector2i) -> Array[Entity]:
 	return out
 
 
+## BE phase D1 (GDD §18.8): true when no entity stands on [param c] (no copy of a list: the view's pass over its box
+## asks it for every visible cell).
+func is_empty_at(c: Vector2i) -> bool:
+	return not _by_cell.has(c)
+
+
 ## The first living entity on [param c] that blocks it (Entity.blocks_cell), skipping [param ignore]; null when the
 ## cell is not blocked. Corpses, piles, the stairs and the exit door never block (G17).
 func blocker_at(c: Vector2i, ignore: Entity = null) -> Entity:
@@ -215,39 +221,102 @@ func within(center: Vector2i, radius: int) -> Array[Entity]:
 	return in_box(Rect2i(center - Vector2i(radius, radius), Vector2i(2 * radius + 1, 2 * radius + 1)))
 
 
+## BE phase D1 (GDD §18.8): the dynamic blockers of [param window] as Pathfinder reads them (Pathfinder.mask_of: one
+## byte per window cell, row-major, 1 blocked, 2 free), written straight from the buckets that overlap it: the cells of
+## the living blocking entities (Entity.blocks_cell) other than [param ignore] and, with [param with_hazards], of the
+## living hazards (Entity.hazard). The bytes Pathfinder.mask_of gives for the same cells, without the cell list.
+func blocker_mask(window: Rect2i, ignore: Entity = null, with_hazards: bool = false) -> PackedByteArray:
+	var mask := PackedByteArray()
+	if window.size.x <= 0 or window.size.y <= 0:
+		return mask
+	mask.resize(window.size.x * window.size.y)
+	mask.fill(2)
+	var first := bucket_of(window.position)
+	var last := bucket_of(window.end - Vector2i.ONE)
+	var wx := window.position.x
+	var wy := window.position.y
+	var ww := window.size.x
+	var end_x := window.end.x
+	var end_y := window.end.y
+	for by in range(first.y, last.y + 1):
+		for bx in range(first.x, last.x + 1):
+			var found: Variant = _buckets.get(Vector2i(bx, by))
+			if found == null:
+				continue
+			for e: Entity in found:
+				var c := e.cell
+				if c.x < wx or c.y < wy or c.x >= end_x or c.y >= end_y or e == ignore:
+					continue
+				# Entity.blocks_cell and Entity.is_alive, inline.
+				if e.life != Enums.LifeState.ALIVE:
+					continue
+				if e.blocks_movement or (with_hazards and e.hazard != null):
+					mask[(c.y - wy) * ww + c.x - wx] = 1
+	return mask
+
+
+## BE phase D1 (GDD §18.8, §11.3): true when a living POI prop (Entity.is_poi), structure (Entity.is_structure) or chest
+## (Enums.InteractKind.CHEST) stands within Chebyshev [param radius] of [param center]: the keep-clear rule of a roam
+## goal (Roaming.is_goal_ok), read from the buckets without the list [method within] builds.
+func has_site_near(center: Vector2i, radius: int) -> bool:
+	if radius < 0:
+		return false
+	var x0 := center.x - radius
+	var y0 := center.y - radius
+	var x1 := center.x + radius
+	var y1 := center.y + radius
+	for by in range(y0 >> _BUCKET_SHIFT, (y1 >> _BUCKET_SHIFT) + 1):
+		for bx in range(x0 >> _BUCKET_SHIFT, (x1 >> _BUCKET_SHIFT) + 1):
+			var found: Variant = _buckets.get(Vector2i(bx, by))
+			if found == null:
+				continue
+			for e: Entity in found:
+				var c := e.cell
+				if c.x < x0 or c.y < y0 or c.x > x1 or c.y > y1 or e.life != Enums.LifeState.ALIVE:
+					continue
+				if e.poi_def != null or e.structure_def != null or e.interact == Enums.InteractKind.CHEST:
+					return true
+	return false
+
+
 ## BE phase B3: the number of non-empty buckets (tests).
 func bucket_count() -> int:
 	return _buckets.size()
 
 
 # Appends [param e] to the list of [param c], creating it, and to [param c]'s bucket (BE phase B3).
+# BE phase D1 (GDD §18.8): without a membership scan: [method add] and [method move] call it only for an entity that
+# is on no list (never placed, or just taken out by [method _take_out]).
 func _put_in(e: Entity, c: Vector2i) -> void:
-	if not _by_cell.has(c):
-		var fresh: Array[Entity] = []
+	var list: Variant = _by_cell.get(c)
+	if list == null:
+		var fresh: Array[Entity] = [e]
 		_by_cell[c] = fresh
-	var list: Array = _by_cell[c]
-	if not list.has(e):
-		list.append(e)
-	var key := bucket_of(c)
-	if not _buckets.has(key):
-		var bucket: Array[Entity] = []
+	else:
+		(list as Array).append(e)
+	var key := Vector2i(c.x >> _BUCKET_SHIFT, c.y >> _BUCKET_SHIFT)
+	var members: Variant = _buckets.get(key)
+	if members == null:
+		var bucket: Array[Entity] = [e]
 		_buckets[key] = bucket
-	var members: Array = _buckets[key]
-	if not members.has(e):
-		members.append(e)
+	else:
+		(members as Array).append(e)
 
 
 # Takes [param e] out of the list of [param c], erasing the list when it empties, and out of [param c]'s bucket.
+# BE phase D1 (GDD §18.8): one lookup per dictionary (get), the bucket key inline.
 func _take_out(e: Entity, c: Vector2i) -> void:
-	var key := bucket_of(c)
-	if _buckets.has(key):
-		var members: Array = _buckets[key]
-		members.erase(e)
-		if members.is_empty():
+	var key := Vector2i(c.x >> _BUCKET_SHIFT, c.y >> _BUCKET_SHIFT)
+	var members: Variant = _buckets.get(key)
+	if members != null:
+		var bucket: Array = members
+		bucket.erase(e)
+		if bucket.is_empty():
 			_buckets.erase(key)
-	if not _by_cell.has(c):
+	var found: Variant = _by_cell.get(c)
+	if found == null:
 		return
-	var list: Array = _by_cell[c]
+	var list: Array = found
 	list.erase(e)
 	if list.is_empty():
 		_by_cell.erase(c)

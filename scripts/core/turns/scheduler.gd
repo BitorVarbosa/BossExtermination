@@ -47,6 +47,12 @@ func count() -> int:
 	return _actors.size()
 
 
+## BE phase D1 (GDD §18.8): the registered takers in registration order: the list itself, read only (never change
+## it). The activity bubble scans it every round instead of a copy.
+func takers() -> Array[Entity]:
+	return _actors
+
+
 ## A snapshot of the takers in acting order: initiative descending, then spawn_seq ascending (DECISIONS G2), then
 ## registration order. The turn system takes it once per round, before the player acts, so takers registered during
 ## the round (summons, a new floor's enemies) act from the next round on (G6, G28).

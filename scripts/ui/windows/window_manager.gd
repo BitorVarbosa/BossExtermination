@@ -346,6 +346,9 @@ func open_trade() -> bool:
 			return false
 	leave_targeting()
 	var window := character()
+	# Gate D (GDD §16.13, D2's request): the TRADE tab appearing sounds trade_open.
+	if not window.is_trading():
+		HuntMoments.play_cue(&"trade_open")
 	window.begin_trade(true)
 	_open(window, true)
 	_trade_shown = true

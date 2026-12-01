@@ -31,7 +31,9 @@ func begin_round() -> void:
 ## One turn per actor per round, in acting order, then the hero's start-of-turn tick. A turn cannot start inside a
 ## cast scope: open scopes are reported (push_error) and closed.
 func begin_turn(actor_id: int) -> void:
-	_close_open_scopes("begin_turn")
+	# D1 (GDD §18.8): the open-scope check inline (every actor's turn starts here).
+	if not _carriers.is_empty():
+		_close_open_scopes("begin_turn")
 	_turn_bounds.append(_events.size())
 	_turn_actors.append(actor_id)
 

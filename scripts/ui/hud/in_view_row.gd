@@ -8,6 +8,11 @@ extends Button
 ## tooltip.
 ## Addition (UI_DESIGN 34.2; DECISIONS LV6): a LevelBadge follows the name, and a boss's row carries the BossBadge after
 ## it ([method set_level]); the name is clipped first, the threat chip keeps its column.
+##
+## BE phase D4 (GDD §15.2 "In-view row", §15.8 "color is never the only signal"): the 3-px stripe has a colour and a
+## pattern: solid (Hostile and Provoked, searching, unaware, the boss and structures), dashed (Passive) or dotted (Timid
+## and Skittish), so a disposition reads without its colour; a calm non-hostile's chip is its disposition word, dimmed.
+## [method set_data] skips a refresh that changes nothing (the HUD refreshes the list every round).
 
 ## Proposed addition: The row was clicked (left button released over it).
 signal clicked_row(entity_id: int)
@@ -16,8 +21,17 @@ signal double_clicked_row(entity_id: int)
 ## Proposed addition: The row was right-clicked at [param at] (canvas coordinates).
 signal context_row(entity_id: int, at: Vector2, row: InViewRow)
 
-## Proposed addition: The awareness stripe's rect.
-const STRIPE_RECT := Rect2(0, 2, 2, 12)
+## Proposed addition: The awareness stripe's rect (BE phase D4: 3 px wide, GDD §15.2).
+const STRIPE_RECT := Rect2(0, 2, 3, 12)
+## BE phase D4 (GDD §15.2): the stripe's patterns.
+const PATTERN_SOLID := 0
+const PATTERN_DASHED := 1
+const PATTERN_DOTTED := 2
+## BE phase D4: a dash's length and gap, a dot's size and gap (px).
+const DASH := Vector2i(4, 2)
+const DOT := Vector2i(2, 2)
+## BE phase D4 (GDD §15.2): the alpha of a calm non-hostile's dimmed disposition chip.
+const DIM_ALPHA := 0.7
 ## Proposed addition: The name's x and width.
 const NAME_X := 5
 ## Proposed addition: The width the name may use before its ellipsis.
@@ -48,6 +62,11 @@ var tooltip_provider: Callable = Callable()
 
 var _name: String = ""
 var _stripe: StringName = &"DimLabel"
+# BE phase D4: the stripe's pattern, its colour when not its variation's (the hunt's), and the last data shown.
+var _pattern: int = PATTERN_SOLID
+var _stripe_color: Color = Color(0, 0, 0, 0)
+var _data_key: Array = []
+var _level_key: Array = []
 var _distance: int = 0
 var _more: int = 0
 var _has_chip: bool = false
@@ -97,10 +116,14 @@ func _init() -> void:
 
 ## Proposed addition: Shows entity [param id] (0 empties the row).
 func set_entity(id: int) -> void:
+	# BE phase D4: the same entity again keeps its row as it is (set_data then skips an unchanged refresh).
+	if id == entity_id and _more == 0 and id != 0:
+		return
 	if id != entity_id:
 		Overlay.hide_tooltip(self)
 	entity_id = id
 	_more = 0
+	_data_key = []
 	if id == 0:
 		_name = ""
 		_has_chip = false
@@ -112,12 +135,26 @@ func set_entity(id: int) -> void:
 
 
 ## Proposed addition: The row's content: the display name, the stripe's label variation (DangerLabel noticed,
-## WarningLabel searching, DimLabel unaware), the threat chip ({text, danger}; {} hides it), the distance and the
-## replayed (current, maximum) HP.
-func set_data(display_name: String, stripe_variation: StringName, chip: Dictionary, distance: int, hp: Vector2) -> void:
+## WarningLabel searching, DimLabel unaware; BE: the Disposition*Label variations), the threat chip ({text, danger},
+## optional variation and dim; {} hides it), the distance and the replayed (current, maximum) HP. BE phase D4: the
+## stripe's [param pattern] (PATTERN_*) and [param stripe_ink] (alpha 0: the variation's font colour; the hunt's
+## colour for the boss and structures). Nothing is redone when the data is the row's already.
+func set_data(display_name: String, stripe_variation: StringName, chip: Dictionary, distance: int, hp: Vector2,
+		pattern: int = PATTERN_SOLID, stripe_ink: Color = Color(0, 0, 0, 0)) -> void:
+	var key := [display_name, stripe_variation, chip, pattern, stripe_ink]
+	if _more == 0 and key == _data_key:
+		# Only the distance or the HP moved (a fight's usual round): no chip or badge layout.
+		if distance != _distance:
+			_distance = distance
+			queue_redraw()
+		set_hp(hp)
+		return
+	_data_key = key
 	_more = 0
 	_name = display_name
 	_stripe = stripe_variation
+	_pattern = pattern
+	_stripe_color = stripe_ink
 	_distance = distance
 	_has_chip = not chip.is_empty()
 	_chip.visible = _has_chip
@@ -125,6 +162,7 @@ func set_data(display_name: String, stripe_variation: StringName, chip: Dictiona
 		_chip.text = str(chip["text"])
 		_chip.theme_type_variation = chip.get("variation",
 				&"ThreatChip" if bool(chip["danger"]) else &"ThreatChipMuted")
+		_chip.modulate.a = DIM_ALPHA if bool(chip.get("dim", false)) else 1.0
 		_chip.size = Vector2(minf(_chip.get_combined_minimum_size().x, CHIP_MAX_WIDTH), 13)
 	_bar.visible = true
 	set_hp(hp)
@@ -136,6 +174,11 @@ func set_data(display_name: String, stripe_variation: StringName, chip: Dictiona
 ## Addition (UI_DESIGN 34.2; DECISIONS LV6): the level badge after the name, "Lv 4" in [param tone] (an
 ## Enums.GapTone), and the BOSS chip after it when [param boss]; a level of 0 hides both. The name is clipped first.
 func set_level(level: int, tone: int, boss: bool = false) -> void:
+	# BE phase D4: an unchanged badge is not laid out again.
+	var key := [level, tone, boss]
+	if key == _level_key:
+		return
+	_level_key = key
 	_level_badge.show_level(level, tone)
 	_boss.visible = boss and level > 0
 	_layout_badges()
@@ -154,6 +197,7 @@ func has_boss_chip() -> bool:
 
 ## Proposed addition: The "+N more · Tab" line; [param first_hidden_id] is what a click looks at.
 func set_more(count: int, first_hidden_id: int) -> void:
+	_data_key = []
 	entity_id = first_hidden_id
 	_more = count
 	_name = ""
@@ -192,7 +236,13 @@ func texts() -> Dictionary:
 	return {"name": _name, "distance": str(_distance) if _more == 0 else "", "chip": _chip.text if _chip.visible else "",
 			"prediction": str(_prediction.get("text", "")), "lethal": _lethal.text if _lethal.visible else "",
 			"more": more_text(), "stripe": _stripe, "aimed": theme_type_variation == &"InViewRowAimed",
-			"level": _level_badge.text() if _level_badge.visible else "", "boss": _boss.visible}
+			"level": _level_badge.text() if _level_badge.visible else "", "boss": _boss.visible, "pattern": _pattern,
+			"stripe_color": stripe_color()}
+
+
+## BE phase D4: the stripe's colour (its variation's font colour unless the row was given one).
+func stripe_color() -> Color:
+	return _stripe_color if _stripe_color.a > 0.0 else get_theme_color(&"font_color", _stripe)
 
 
 ## Proposed addition: "+N more · Tab" (the live key of cycle_target), or "".
@@ -234,7 +284,7 @@ func _draw() -> void:
 		return
 	if entity_id == 0:
 		return
-	draw_rect(STRIPE_RECT, get_theme_color(&"font_color", _stripe))
+	_draw_stripe(stripe_color())
 	var shown_name := UiFormat.ellipsize(_name, font, font_size, _name_width)
 	draw_string(font, Vector2(NAME_X, baseline), shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
 			get_theme_color(&"font_color", &"BodyLabel"))
@@ -248,6 +298,19 @@ func _draw() -> void:
 		var room := float(LETHAL_X - CHIP_X - 2) if _lethal.visible else BAR_RECT_AIMING.position.x - CHIP_X - 2.0
 		draw_string(font, Vector2(CHIP_X, baseline), UiFormat.ellipsize(shown, font, font_size, room),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+
+
+# BE phase D4 (GDD §15.2): the stripe in [param ink]: solid, dashed or dotted from its top.
+func _draw_stripe(ink: Color) -> void:
+	if _pattern == PATTERN_SOLID:
+		draw_rect(STRIPE_RECT, ink)
+		return
+	var step := DASH if _pattern == PATTERN_DASHED else DOT
+	var y := STRIPE_RECT.position.y
+	while y < STRIPE_RECT.end.y:
+		var h := minf(float(step.x), STRIPE_RECT.end.y - y)
+		draw_rect(Rect2(STRIPE_RECT.position.x, y, STRIPE_RECT.size.x, h), ink)
+		y += step.x + step.y
 
 
 # UI_DESIGN 34.2: the name keeps [constant NAME_WIDTH] less the badges (clipped first); the level badge sits

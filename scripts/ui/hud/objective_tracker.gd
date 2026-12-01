@@ -114,6 +114,10 @@ func refresh(animate: bool = true) -> void:
 			_apply(row, spec)
 			if animate and changed:
 				_flash(row)
+				# Gate D (GDD §16.13, D2's request): a quest row whose count moved sounds quest_progress (READY is the
+				# replay's quest_ready).
+				if StringName(spec.get("kind", &"")) == &"quest" and not turned_ready:
+					HuntMoments.play_cue(&"quest_progress")
 			if animate and turned_ready:
 				UiMotion.hop(row.get_node("Glyph") as CanvasItem, UiSpring.HOP_KICK_STRONG)
 		row.position = Vector2(0, i * ROW_HEIGHT)

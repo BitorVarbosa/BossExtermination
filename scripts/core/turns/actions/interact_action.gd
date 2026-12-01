@@ -96,8 +96,10 @@ static func _open_chest(run: RunSession, actor: Entity, chest: Entity) -> void:
 	var contents := ItemPiles.stack_entries(loot)
 	var result := ItemPiles.take_into_bag(run, actor, gold, chest.id, chest_cell) if actor == run.player 			else {"left": gold}
 	var xp := 0
-	if actor == run.player and run.experience != null and chest.template != null and chest.template.interact_xp > 0:
-		xp = run.experience.grant(chest.template.interact_xp)
+	if actor == run.player and run.experience != null:
+		var base := chest_base_xp(run, chest)
+		if base > 0:
+			xp = run.experience.grant(base)
 	loot_line.text = _loot_text(chest, contents, xp)
 	# BE phase B7a (GDD §11.4): the hero's opening wakes the chest's guardians (a shrine's Living Armor, a big chest's
 	# guard: Dispositions.ward_disturbed; nobody guards DD's chests), and the Run Summary counts it.
@@ -130,6 +132,22 @@ static func open_color(run: RunSession, items: Array[ItemStack]) -> Color:
 
 
 # "You open the chest: Long Sword, Gold ×3. (+10 XP)" (UI_DESIGN 8.5), or "...: it is empty." without loot.
+## BE gate D (GDD §6.6): the base XP (before the hunt XP rate) opening [param chest] grants in [param run]: with
+## [member EntityTemplate.chest_xp_units] above 0 and the chest in a region of the island, those units of
+## round(1.5 × K(low)), low being the region's ring band's lowest level (R0 and R1 both start at 1, so the Hunter's Camp
+## counts as R1: 9, 12, 15 a chest and 27, 36, 45 a big chest in R1, R2, R3 on Standard); else the template's flat
+## [member EntityTemplate.interact_xp]. Pure.
+static func chest_base_xp(run: RunSession, chest: Entity) -> int:
+	if chest == null or chest.template == null:
+		return 0
+	var units := chest.template.chest_xp_units
+	if units > 0 and run != null and run.current_floor != null and run.game != null and run.game.levels != null:
+		var region := run.current_floor.region_of(chest.cell)
+		if region != null and region.level_band.x > 0:
+			return units * roundi(1.5 * QuestRewards.kill_xp(region.level_band.x, run.game.levels))
+	return maxi(0, chest.template.interact_xp)
+
+
 static func _loot_text(chest: Entity, contents: Array[Dictionary], xp: int) -> String:
 	var what := ItemPiles.list_text(contents) if not contents.is_empty() else "it is empty"
 	var line := "You open %s: %s." % [chest.the_name(), what]

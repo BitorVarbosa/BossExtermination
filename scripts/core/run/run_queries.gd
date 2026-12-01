@@ -50,6 +50,10 @@ const REST_FULL_REASON := "Mana is already full."
 const REST_FULL_HEALTH_REASON := "Health is already full."
 ## Addition (AT11): [method rest_reason] at full health and mana when both regenerate.
 const REST_FULL_BOTH_REASON := "Health and mana are already full."
+## Gate D (GDD §4.6: "the line names the character's resource"): [constant REST_FULL_REASON] and
+## [constant REST_FULL_BOTH_REASON] for a hunt's hero who spends Energy (the Warden).
+const REST_FULL_ENERGY_REASON := "Energy is already full."
+const REST_FULL_BOTH_ENERGY_REASON := "Health and Energy are already full."
 ## Proposed addition: [method rest_reason] with a hostile in view.
 const REST_ENEMY_REASON := "You can't rest with an enemy in view."
 ## Proposed addition: the travel refusal when [method travel_path] finds no way (UI_DESIGN 6.12, core-owned wording).
@@ -551,9 +555,13 @@ func loot_left() -> Dictionary:
 ## Proposed addition (UI_DESIGN 6.9, 6.12): "" when the player may start resting now (one WaitAction per round while
 ## [method rest_wanted]), else the core-owned refusal, in this order: the gate's reason when no turn can be taken
 ## (TurnSystem.gate_reason), [constant REST_NO_REGEN_REASON] (changed by DECISIONS AT11: neither the hero's Mana Regen
-## nor its Health Regen is above 0), the full refusal of what regenerates ([constant REST_FULL_REASON],
+## nor its HP regenerates here), the full refusal of what regenerates ([constant REST_FULL_REASON],
 ## [constant REST_FULL_HEALTH_REASON] or [constant REST_FULL_BOTH_REASON]), [constant REST_ENEMY_REASON] (a living
 ## hostile on a visible cell).
+## BE gate D (GDD §4.6 "Rest rules"): HP regenerates here with Health Regen, while Nourished heals, or beside the
+## Hunter's Camp campfire ([method hp_regenerates]), so a hero beside the campfire below its Max HP is never refused
+## for a full pool; unprovoked non-hostiles and a sleeping boss in view do not refuse a rest ([method rest_threats]);
+## a hero who spends Energy hears "Energy" ([constant REST_FULL_ENERGY_REASON]).
 func rest_reason() -> String:
 	if _run == null or _run.turns == null:
 		return TurnSystem.UNABLE_REASON
@@ -564,32 +572,73 @@ func rest_reason() -> String:
 	if hero == null or hero.stats == null or hero.stats.mana == null:
 		return TurnSystem.UNABLE_REASON
 	var mana_regen := _regen_of(hero, false) > 0.0
-	var hp_regen := _regen_of(hero, true) > 0.0
+	var hp_regen := hp_regenerates()
 	if not mana_regen and not hp_regen:
 		return REST_NO_REGEN_REASON
 	if not rest_wanted():
+		var session := _run as WorldSession
+		var energy := session != null and session.character != null \
+				and session.character.resource == Enums.HeroResource.ENERGY
 		if mana_regen and hp_regen:
-			return REST_FULL_BOTH_REASON
-		return REST_FULL_REASON if mana_regen else REST_FULL_HEALTH_REASON
-	if not _visible_hostiles(hero).is_empty():
+			return REST_FULL_BOTH_ENERGY_REASON if energy else REST_FULL_BOTH_REASON
+		if mana_regen:
+			return REST_FULL_ENERGY_REASON if energy else REST_FULL_REASON
+		return REST_FULL_HEALTH_REASON
+	if not rest_threats().is_empty():
 		return REST_ENEMY_REASON
 	return ""
 
 
 ## Addition (DECISIONS AT11; ARCHITECTURE §36.4): true while resting goes on: the living hero's health is below its
-## maximum and Health Regen is above 0, or its mana is below its maximum and Mana Regen is above 0. (BE phase A3 removed
-## DECISIONS UL6's rest for the party's healing.)
+## maximum and its HP regenerates here ([method hp_regenerates]), or its mana is below its maximum and Mana Regen is
+## above 0. (BE phase A3 removed DECISIONS UL6's rest for the party's healing.)
 func rest_wanted() -> bool:
 	var hero := _living_hero()
 	if hero == null or hero.stats == null:
 		return false
 	var hp := hero.stats.hp
 	var mana := hero.stats.mana
-	if hp != null and hp.current < hp.maximum() and _regen_of(hero, true) > 0.0:
+	if hp != null and hp.current < hp.maximum() and hp_regenerates():
 		return true
 	if mana != null and mana.current < mana.maximum() and _regen_of(hero, false) > 0.0:
 		return true
 	return false
+
+
+## BE gate D (GDD §4.6 "Rest rules"): true when the living hero's HP regenerates where it stands: Health Regen above 0,
+## a Nourished heal left (a condition holding a heal pool), or a hunt's campfire within its rest radius
+## (Pois.rest_heal_fraction above 0 on the hero's cell; WorldSession.rest_heal_rate heals the resting waits there).
+func hp_regenerates() -> bool:
+	var hero := _living_hero()
+	if hero == null:
+		return false
+	if _regen_of(hero, true) > 0.0:
+		return true
+	if hero.conditions != null and not hero.conditions.is_empty():
+		for inst: ConditionInstance in hero.conditions.instances():
+			if inst != null and inst.pool > 0.0 and inst.stacks > 0:
+				return true
+	var session := _run as WorldSession
+	return session != null and session.hunt != null and session.hunt.pois != null \
+			and session.hunt.pois.rest_heal_fraction(hero.cell) > 0.0
+
+
+## BE gate D (GDD §4.6 "Refusals"): the visible hostiles that refuse a rest: every one of [method visible_hostiles]
+## but an unprovoked Passive, Timid or Skittish creature and a boss that has not woken (BossSpawn.is_awake).
+func rest_threats() -> Array[Entity]:
+	var out: Array[Entity] = []
+	var hero := _living_hero()
+	if hero == null:
+		return out
+	var session := _run as WorldSession
+	for e: Entity in _visible_hostiles(hero):
+		if e.disposition != Enums.Disposition.HOSTILE and not e.provoked:
+			continue
+		if session != null and session.boss_spawn != null and e == session.boss_spawn.boss() \
+				and not session.boss_spawn.is_awake():
+			continue
+		out.append(e)
+	return out
 
 
 # AT11: [param e]'s Health Regen ([param health]) or Mana Regen, per 10 turns (0 without the stat).

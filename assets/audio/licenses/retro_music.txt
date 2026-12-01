@@ -9,3 +9,11 @@ by a generator seeded by each loop's name. They contain no recorded or third-par
 tools/audio/encode_music.sh (Ogg Vorbis, mono; the music at quality 1.5 and 32 kHz, the ambience at quality 1 and
 22.05 kHz; bit-exact). Run the tool again to make them again (see its header); SOURCES.txt names the recipe of each
 file.
+
+Boss Extermination, phase D2 (2026-11-30): the hunt's stems, original compositions written as data in the same tool
+for this game (GDD §17.9): the beds of Heartland Meadow (D Mixolydian), Whispering Woods (D Dorian) and the Necropolis
+(D Phrygian, Morvath's descending motif), and Morvath's battle stem (drums and a low pulse), all on one grid (84 BPM,
+4/4, 32 bars, 2,925,714 samples at 32 kHz) so they play beat-locked; and the meadow's ambience loop (a breeze in the
+grass, far crickets, birdsong), generated like the others. No recorded or third-party material; encoded by
+tools/audio/encode_music.sh as above. DD's arena, halls, underworld and wilds tracks and its crowd, drips, marsh and
+nest loops were retired with the features that played them.

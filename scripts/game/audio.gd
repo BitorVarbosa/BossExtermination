@@ -23,6 +23,17 @@ extends Node
 ##
 ## Addition (milestone 21 step 5; DECISIONS MJ8; ARCHITECTURE §40.6): the ambience can swell for a moment
 ## ([method swell_ambience]: a won bout's crowd erupting, +6 dB for 3 s), on top of its fades and its pause.
+##
+## BE phase D2 (GDD §17.9 "Music: biome beds plus boss stage layers", §16.13): a hunt's music is a MusicLayers (its
+## biome beds, the boss's stage layers and its battle stem, beat-locked stems of one length) played as one
+## AudioStreamSynchronized on a music deck ([method play_hunt_music]); the service steers its stems by volume alone:
+## the bed of the hero's biome crossfades over [constant CROSSFADE] s at equal power ([method set_music_bed]; a
+## [method play_music] of one of its beds does the same), a stage's layers fade in or out over [constant LAYER_FADE] s
+## from the next bar line ([method set_music_stage]), the battle stem crossfades in while the boss hunts the hero
+## ([method set_music_battle]). Leaving the hunt's music (another track, [method stop_music]) fades the whole stream
+## out as any track. A cue may dip the music too (SoundCue.duck_db: the boss cues' -9 dB, GDD §17.9); the deepest dip
+## that sounds wins. DD's floor tracks and the dropped features' loops are gone: an unlisted biome plays
+## [constant DEFAULT_TRACK] and [constant DEFAULT_LOOP], the meadow's.
 
 ## Proposed: emitted for every [method play] or [method play_at] call of a known cue, with its name, even when the
 ## cooldown drops the sound or the cue is silent (tools and tests follow the cues the presentation asks for).
@@ -89,14 +100,18 @@ const SWELL_ATTACK := 0.3
 const SWELL_RELEASE := 0.8
 ## Addition: seconds the ambience plays when its slider is let go ([method preview_ambience]).
 const PREVIEW_SECONDS := 2.5
-## Addition: the loop a preview plays where no ambience is on (the menu).
-const PREVIEW_LOOP := &"drips"
-## Addition: the track of a floor whose biome no track lists.
-const DEFAULT_TRACK := &"halls"
-## Addition: the loop of a floor whose biome no loop lists.
-const DEFAULT_LOOP := &"drips"
+## Addition: the loop a preview plays where no ambience is on (the menu). BE phase D2: the meadow's (DD's drips went).
+const PREVIEW_LOOP := &"meadow"
+## Addition: the track of a floor whose biome no track lists. BE phase D2: Heartland Meadow's bed (DD's halls went).
+const DEFAULT_TRACK := &"bed_meadow"
+## Addition: the loop of a floor whose biome no loop lists. BE phase D2: the meadow's.
+const DEFAULT_LOOP := &"meadow"
 ## Addition: the level a silent music player is held at, in dB.
 const SILENT_DB := -80.0
+## BE phase D2 (GDD §17.9): seconds a stage layer takes to fade in or out, from the next bar line.
+const LAYER_FADE := 4.0
+## BE phase D2 (GDD §17.9 "Boss engaged: 2-s crossfade in"): seconds the battle stem takes to come in or go.
+const BATTLE_FADE := 2.0
 
 ## Addition: the settings the service follows (the Settings autoload; a test may give its own instance before the
 ## service enters the tree).
@@ -134,6 +149,16 @@ var _preview_alone: bool = false
 var _swell_db: float = 0.0
 var _swell_from: float = -INF
 var _swell_until: float = -INF
+# BE phase D2: the depth of the music's dip now (DUCK_DB for a jingle, a cue's duck_db; the deepest of those sounding).
+var _duck_depth: float = DUCK_DB
+# BE phase D2: the hunt's music (the MusicLayers asked for with play_hunt_music; null outside a hunt), the
+# AudioStreamSynchronized built from it while a deck plays it, each stem's fade, the bed, stage and battle asked for.
+var _hunt: MusicLayers = null
+var _sync: AudioStreamSynchronized = null
+var _stems: Array[Fade] = []
+var _hunt_bed: StringName = &""
+var _hunt_stage: int = 1
+var _hunt_battle: bool = false
 
 
 ## Addition (step 7): one player of a channel and the fade it is in. Its gain rises along a sine and falls along a
@@ -187,6 +212,44 @@ class Channel extends RefCounted:
 	func _init(channel_bus: StringName, channel_label: StringName) -> void:
 		bus = channel_bus
 		label = channel_label
+
+
+## BE phase D2: one stem's gain inside the hunt's music (0 to 1), fading at equal power like a deck (a rise along a
+## sine, a fall along a cosine), from a start that may lie ahead (a layer waits for the next bar line).
+class Fade extends RefCounted:
+	var _from: float = 0.0
+	var _to: float = 0.0
+	var _start: float = 0.0
+	var _length: float = 0.0
+
+	## Starts a fade from the gain at [param now] to [param goal] over [param seconds], [param delay] seconds on.
+	func fade(goal: float, now: float, seconds: float, delay: float = 0.0) -> void:
+		_from = gain(now)
+		_to = goal
+		_start = now + maxf(delay, 0.0)
+		_length = maxf(seconds, 0.0)
+
+	## Sets the gain to [param value] at once.
+	func snap(value: float) -> void:
+		_from = value
+		_to = value
+		_start = -INF
+		_length = 0.0
+
+	## The gain the fade heads for.
+	func target() -> float:
+		return _to
+
+	## The gain (0 to 1) at [param now].
+	func gain(now: float) -> float:
+		if now < _start:
+			return _from
+		if _length <= 0.0 or now >= _start + _length:
+			return _to
+		var u := clampf((now - _start) / _length, 0.0, 1.0)
+		if _to >= _from:
+			return _from + (_to - _from) * sin(u * PI / 2.0)
+		return _to + (_from - _to) * cos(u * PI / 2.0)
 
 
 func _init() -> void:
@@ -253,6 +316,12 @@ func play_at(cue: StringName, canvas_x: float) -> void:
 ## the centre with its pitch scaled by [param pitch_scale] (its own jitter on top).
 func play_pitched(cue: StringName, pitch_scale: float) -> void:
 	_start(cue, 0.0, pitch_scale)
+
+
+## Gate D (GDD §16.8, §17.9: the 75 % warning's `toll` at −10 dB, the 90 % warning's at −4 dB): plays [param cue] at the
+## centre at [param volume_db] instead of its own volume (its pitch jitter, cooldown and voices as ever).
+func play_at_volume(cue: StringName, volume_db: float) -> void:
+	_start(cue, 0.0, 1.0, volume_db)
 
 
 ## Addition: the pan of a sound at [param canvas_x] on a canvas [param canvas_width] wide: the distance from the
@@ -328,6 +397,12 @@ func stop_all() -> void:
 	_swell_db = 0.0
 	_swell_from = -INF
 	_swell_until = -INF
+	_hunt = null
+	_sync = null
+	_stems.clear()
+	_hunt_bed = &""
+	_hunt_stage = 1
+	_hunt_battle = false
 
 
 ## Addition: sets the volume of [param bus] to [param linear] (0 to 1; 0 mutes it).
@@ -374,7 +449,187 @@ func apply_settings() -> void:
 ## it out. The track already asked for keeps playing (it never restarts). An unknown id is a programmer error. At a
 ## Music (or Master) volume of 0 nothing plays: the track is only remembered.
 func play_music(track_id: StringName) -> void:
+	# BE phase D2: while the hunt's music is asked for, one of its beds is a bed change inside it (the world scene
+	# asks for its map's bed by its main biome; the hunt's stream keeps playing, beat-locked).
+	if _hunt != null and _music.wanted == _hunt.id and _hunt.bed_index(track_id) >= 0:
+		set_music_bed(track_id)
+		return
 	_switch(_music, track_id, _tracks)
+
+
+# --- The hunt's music (BE phase D2, GDD §17.9) ----------------------------------------------------------------------
+
+
+## BE phase D2: crossfades the music to the hunt's MusicLayers [param layers_id] (as [method play_music] does a
+## track), its bed [param bed_id] (a bed id of it; &"" or an unknown id: its first bed) at once at full level, the
+## stage and the battle asked for so far applied at once. The same hunt already asked for keeps playing and only
+## changes its bed. An unknown id, or a track that is no MusicLayers, is a programmer error.
+func play_hunt_music(layers_id: StringName, bed_id: StringName = &"") -> void:
+	_ensure_loaded()
+	var layers := _tracks.get(layers_id) as MusicLayers
+	if layers == null:
+		push_error("Audio: '%s' is no hunt music (data/audio/music/%s.tres, a MusicLayers)." % [layers_id, layers_id])
+		return
+	if _hunt == layers and _music.wanted == layers_id:
+		set_music_bed(bed_id)
+		return
+	_hunt = layers
+	_hunt_bed = bed_id if layers.bed_index(bed_id) >= 0 else (layers.beds[0].id if not layers.beds.is_empty() else &"")
+	_reset_stems()
+	_switch(_music, layers_id, _tracks)
+
+
+## BE phase D2: the hunt music's bed crossfades to [param bed_id] over [constant CROSSFADE] s (equal power); nothing
+## outside a hunt's music or for an id that is not one of its beds.
+func set_music_bed(bed_id: StringName) -> void:
+	if _hunt == null or _hunt.bed_index(bed_id) < 0 or bed_id == _hunt_bed:
+		return
+	_hunt_bed = bed_id
+	var now := _now()
+	for i in _hunt.beds.size():
+		if i < _stems.size():
+			_stems[i].fade(1.0 if _hunt.beds[i].id == bed_id else 0.0, now, CROSSFADE)
+	if _log:
+		print("Audio: hunt bed %s (crossfade %.1f s)" % [bed_id, CROSSFADE])
+	update_mix()
+
+
+## BE phase D2 (GDD §17.9: stage n plays n - 1 boss layers): the corruption stage [param stage] (1-6); each layer that
+## comes in or goes fades over [constant LAYER_FADE] s from the next bar line of the hunt's stream.
+func set_music_stage(stage: int) -> void:
+	var value := clampi(stage, 1, 6)
+	if value == _hunt_stage:
+		return
+	_hunt_stage = value
+	if _hunt == null:
+		return
+	var now := _now()
+	var delay := next_bar_delay()
+	for i in _hunt.layers.size():
+		var stem := _hunt.layer_stem(i)
+		var target := 1.0 if i < _hunt_stage - 1 else 0.0
+		if stem < _stems.size() and _stems[stem].target() != target:
+			_stems[stem].fade(target, now, LAYER_FADE, delay)
+	update_mix()
+
+
+## BE phase D2 (GDD §17.9 "Boss engaged"): the battle stem crossfades in ([param on]) or out over
+## [constant BATTLE_FADE] s, the bed dipping by MusicLayers.battle_bed_db under it.
+func set_music_battle(on: bool) -> void:
+	if on == _hunt_battle:
+		return
+	_hunt_battle = on
+	if _hunt == null:
+		return
+	var stem := _hunt.battle_stem()
+	if stem >= 0 and stem < _stems.size():
+		_stems[stem].fade(1.0 if on else 0.0, _now(), BATTLE_FADE)
+	if _log:
+		print("Audio: hunt battle %s" % ("on" if on else "off"))
+	update_mix()
+
+
+## BE phase D2: the id of the hunt music asked for (&"" outside one).
+func hunt_music() -> StringName:
+	return _hunt.id if _hunt != null and _music.wanted == _hunt.id else &""
+
+
+## BE phase D2: the hunt music's bed asked for (&"" outside a hunt).
+func music_bed() -> StringName:
+	return _hunt_bed if hunt_music() != &"" else &""
+
+
+## BE phase D2: the corruption stage the hunt music follows (1-6).
+func music_stage() -> int:
+	return _hunt_stage
+
+
+## BE phase D2: whether the battle stem is asked for.
+func music_battle() -> bool:
+	return _hunt_battle
+
+
+## BE phase D2 (tests): the gain (0 to 1) of stem [param index] of the hunt's music now (beds first, then the layers,
+## then the battle stem; MusicLayers' stem order), before the deck's own fade and the dip; 0 outside a hunt.
+func stem_gain(index: int) -> float:
+	if _hunt == null or index < 0 or index >= _stems.size():
+		return 0.0
+	return _stems[index].gain(_now())
+
+
+## BE phase D2: the AudioStreamSynchronized a deck plays for the hunt now (null while none does).
+func hunt_stream() -> AudioStreamSynchronized:
+	return _sync
+
+
+## BE phase D2: the id of the MusicLayers the hunt of the boss [param boss_id] plays (&"" when none lists it).
+func layers_for_boss(boss_id: StringName) -> StringName:
+	_ensure_loaded()
+	for id: StringName in _sorted_ids(_tracks):
+		var layers := _tracks[id] as MusicLayers
+		if layers != null and layers.boss_id == boss_id:
+			return id
+	return &""
+
+
+## BE phase D2: seconds from now to the next bar line of the hunt's stream (0 when it does not play, or sits on one).
+func next_bar_delay() -> float:
+	if _hunt == null or _sync == null:
+		return 0.0
+	var bar := _hunt.bar_seconds()
+	var deck := _deck_of(_music, _hunt.id)
+	if bar <= 0.0 or deck == null or not deck.player.playing:
+		return 0.0
+	var into := fmod(deck.player.get_playback_position(), bar)
+	return 0.0 if into < 0.001 or bar - into < 0.001 else bar - into
+
+
+# The stems' gains for the hunt's bed, stage and battle as asked for, at once.
+func _reset_stems() -> void:
+	_stems.clear()
+	if _hunt == null:
+		return
+	for i in _hunt.stem_count():
+		var fade := Fade.new()
+		var value := 0.0
+		if i < _hunt.beds.size():
+			value = 1.0 if _hunt.beds[i] != null and _hunt.beds[i].id == _hunt_bed else 0.0
+		elif i == _hunt.battle_stem():
+			value = 1.0 if _hunt_battle else 0.0
+		else:
+			value = 1.0 if i - _hunt.beds.size() < _hunt_stage - 1 else 0.0
+		fade.snap(value)
+		_stems.append(fade)
+
+
+# The AudioStreamSynchronized of [param layers]: every stem, silent until the mix sets their levels.
+func _build_sync(layers: MusicLayers) -> AudioStreamSynchronized:
+	var sync := AudioStreamSynchronized.new()
+	sync.stream_count = layers.stem_count()
+	for i in layers.stem_count():
+		sync.set_sync_stream(i, layers.stem_stream(i))
+		sync.set_sync_stream_volume(i, SILENT_DB)
+	return sync
+
+
+# Each stem's level in the hunt's stream now: its gain on its own level, the bed dipping under the battle stem.
+func _apply_stems(now: float) -> void:
+	if _hunt == null or _sync == null:
+		return
+	var battle := _hunt.battle_stem()
+	var battle_gain := _stems[battle].gain(now) if battle >= 0 and battle < _stems.size() else 0.0
+	var dip := db_to_linear(_hunt.battle_bed_db * battle_gain)
+	for i in mini(_stems.size(), _sync.stream_count):
+		var gain := _stems[i].gain(now)
+		var level := 0.0
+		if i < _hunt.beds.size():
+			level = _hunt.beds[i].volume_db if _hunt.beds[i] != null else 0.0
+			gain *= dip
+		elif i == battle:
+			level = _hunt.battle_volume_db
+		else:
+			level = _hunt.layer_db(i - _hunt.beds.size())
+		_sync.set_sync_stream_volume(i, maxf(level + linear_to_db(maxf(gain, 0.00001)), SILENT_DB))
 
 
 ## Addition (step 7): fades the music out (play_music(&"")).
@@ -472,7 +727,7 @@ func ambience_swell_db() -> float:
 
 ## Addition (step 7): the music's dip under jingles now, in dB (0 to [constant DUCK_DB]).
 func duck_db() -> float:
-	return DUCK_DB * _duck_amount(_now())
+	return _duck_depth * _duck_amount(_now())
 
 
 ## Addition (step 7): pauses the ambience (a window or a menu over the dungeon) or lets it play on: it fades out over
@@ -585,6 +840,8 @@ func update_mix() -> void:
 				var silent := hold <= 0.0
 				if deck.player.stream_paused != silent:
 					deck.player.stream_paused = silent
+	# BE phase D2: the hunt's stems take their levels inside its stream.
+	_apply_stems(now)
 
 
 func _switch(channel: Channel, id: StringName, table: Dictionary) -> void:
@@ -623,7 +880,9 @@ func _switch(channel: Channel, id: StringName, table: Dictionary) -> void:
 ## seconds, fading in over [param seconds].
 func _start_deck(channel: Channel, id: StringName, table: Dictionary, now: float, from: float, seconds: float) -> void:
 	var track: MusicTrack = table[id]
-	if track.stream == null:
+	# BE phase D2: a hunt's MusicLayers plays as one AudioStreamSynchronized built for it.
+	var layers := track as MusicLayers
+	if track.stream == null and (layers == null or layers.stem_count() == 0):
 		return
 	var chosen: Deck = null
 	for deck: Deck in channel.decks:
@@ -637,7 +896,17 @@ func _start_deck(channel: Channel, id: StringName, table: Dictionary, now: float
 		_free_deck(chosen)
 	chosen.id = id
 	chosen.track = track
-	chosen.player.stream = track.stream
+	if layers != null:
+		if _hunt != layers:
+			_hunt = layers
+			_reset_stems()
+		elif _stems.size() != layers.stem_count():
+			_reset_stems()
+		_sync = _build_sync(layers)
+		chosen.player.stream = _sync
+		_apply_stems(now)
+	else:
+		chosen.player.stream = track.stream
 	chosen.player.volume_db = SILENT_DB
 	chosen.player.stream_paused = false
 	chosen.fade(0.0, now, 0.0)
@@ -649,6 +918,13 @@ func _start_deck(channel: Channel, id: StringName, table: Dictionary, now: float
 
 
 func _free_deck(deck: Deck) -> void:
+	# BE phase D2: the hunt's stream goes with its deck; the hunt itself is forgotten once its music is no longer asked
+	# for (a volume of 0 keeps it, to resume).
+	if _hunt != null and deck.id == _hunt.id and deck.id != &"":
+		_sync = null
+		if _music.wanted != _hunt.id:
+			_hunt = null
+			_stems.clear()
 	if deck.player != null:
 		deck.player.stop()
 		deck.player.stream = null
@@ -706,10 +982,12 @@ func _duck_amount(now: float) -> float:
 	return minf(attack, release)
 
 
-## A jingle of [param seconds] starts: the music dips (continuing from where a dip in progress is).
-func _duck(seconds: float) -> void:
+## A jingle of [param seconds] starts: the music dips (continuing from where a dip in progress is). BE phase D2: by
+## [param depth] dB (a jingle's DUCK_DB, a boss cue's -9); a dip already sounding keeps the deeper of the two.
+func _duck(seconds: float, depth: float = DUCK_DB) -> void:
 	var now := _now()
 	var current := _duck_amount(now)
+	_duck_depth = minf(_duck_depth, depth) if now <= _duck_until else depth
 	_duck_from = now - current * DUCK_ATTACK
 	_duck_until = maxf(_duck_until, now + seconds)
 
@@ -756,7 +1034,8 @@ static func _sorted_ids(table: Dictionary) -> Array[StringName]:
 # --- Playing ---------------------------------------------------------------------------------------------------------
 
 
-func _start(cue: StringName, pan: float, pitch_scale: float = 1.0) -> void:
+# [param volume_db] replaces the cue's own volume unless it is NAN (gate D, [method play_at_volume]).
+func _start(cue: StringName, pan: float, pitch_scale: float = 1.0, volume_db: float = NAN) -> void:
 	var def: SoundCue = _cue_def(cue)
 	if def == null:
 		push_error("Audio: unknown cue '%s' (no %s/%s.tres)." % [cue, CUES_ROOT, cue])
@@ -784,7 +1063,7 @@ func _start(cue: StringName, pan: float, pitch_scale: float = 1.0) -> void:
 		bus = _pan_bus(pan)
 	player.stop()
 	player.stream = stream
-	player.volume_db = def.volume_db
+	player.volume_db = def.volume_db if is_nan(volume_db) else volume_db
 	player.pitch_scale = pitch
 	player.bus = bus
 	player.play()
@@ -795,7 +1074,10 @@ func _start(cue: StringName, pan: float, pitch_scale: float = 1.0) -> void:
 	_voice_end[player] = now + (length if length > 0.0 else UNKNOWN_LENGTH) / pitch
 	# Step 7 (UI_DESIGN 32.9): a jingle on the Music bus dips the music while it sounds.
 	if def.bus == BUS_MUSIC:
-		_duck((length if length > 0.0 else UNKNOWN_LENGTH) / pitch)
+		_duck((length if length > 0.0 else UNKNOWN_LENGTH) / pitch, minf(DUCK_DB, def.duck_db))
+	elif def.duck_db < 0.0:
+		# BE phase D2 (GDD §17.9): a boss cue dips the music -9 dB for its length.
+		_duck((length if length > 0.0 else UNKNOWN_LENGTH) / pitch, def.duck_db)
 	voice_started.emit(cue, bus)
 	if _log:
 		print("Audio: %s on %s (variant %d of %d, %+.1f dB, pitch %.3f)" % [cue, bus, index + 1,
@@ -938,10 +1220,34 @@ func _load_tracks(root: String, table: Dictionary, ambience: bool) -> void:
 		if String(track.id) != path.get_file().get_basename():
 			push_error("Audio: %s must be named after its id %s." % [path, track.id])
 			continue
-		if track.stream == null:
+		# BE phase D2: a hunt's MusicLayers has no stream of its own: its stems, all of one length, play together.
+		var layers := track as MusicLayers
+		if layers != null:
+			var problem := _layers_problem(layers)
+			if not problem.is_empty():
+				push_error("Audio: the hunt music %s %s." % [track.id, problem])
+				continue
+		elif track.stream == null:
 			push_error("Audio: the track %s has no stream." % track.id)
 			continue
 		table[track.id] = track
+
+
+## BE phase D2: why [param layers] cannot play (no stem, a missing stream, stems of different lengths: they would
+## drift apart), or "".
+static func _layers_problem(layers: MusicLayers) -> String:
+	if layers.stem_count() == 0 or layers.beds.is_empty():
+		return "has no bed"
+	var length := -1.0
+	for i in layers.stem_count():
+		var stream := layers.stem_stream(i)
+		if stream == null:
+			return "misses the stream of stem %d" % i
+		if length < 0.0:
+			length = stream.get_length()
+		elif absf(stream.get_length() - length) > 0.001:
+			return "has stems of different lengths (%.3f s and %.3f s)" % [length, stream.get_length()]
+	return ""
 
 
 func _scan(dir_path: String, out: PackedStringArray) -> void:

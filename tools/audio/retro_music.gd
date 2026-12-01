@@ -85,6 +85,11 @@ const INSTRUMENTS := {
 	"lead_pulse": {"wave": "pulse", "duty": 0.25, "att": 0.02, "dec": 0.4, "sus": 0.6, "rel": 0.22, "lp": 2600.0,
 		"poles": 2, "vib": 0.12, "vib_hz": 5.5, "vib_delay": 0.2, "vol": 0.28, "send": 0.32},
 	"bell": {"wave": "tri", "att": 0.004, "dec": 1.4, "sus": 0.0, "rel": 1.2, "lp": 2400.0, "vol": 0.28, "send": 0.65},
+	# BE phase D2: the beds' held open fifths (a slow-breathing detuned triangle) and the meadow's flute-like square.
+	"drone_tri": {"wave": "tri", "detune": 0.05, "att": 1.1, "dec": 1.2, "sus": 0.85, "rel": 1.6, "lp": 950.0,
+		"vol": 0.15, "send": 0.3},
+	"flute_sq": {"wave": "pulse", "duty": 0.5, "att": 0.05, "dec": 0.6, "sus": 0.7, "rel": 0.3, "lp": 2100.0,
+		"poles": 2, "vib": 0.15, "vib_hz": 5.0, "vib_delay": 0.2, "vol": 0.3, "send": 0.4},
 }
 ## The drum kit's levels.
 const KIT := {"k": 0.5, "s": 0.2, "h": 0.06, "t": 0.36}
@@ -145,133 +150,116 @@ const TRACKS := {
 		},
 		"order": ["open", "song", "rest", "close"],
 	},
-	# The halls (stone dungeons): D Dorian, 84 BPM, 4/4, 32 bars (91 s). Steady and searching; the raised sixth.
-	"halls": {
-		"bpm": 84.0, "bar": 16, "root": 50, "mode": "dorian", "echo": [0.75, 0.35, 0.4, 2000.0],
+	# --- BE phase D2 (GDD §17.9 "Music: biome beds plus boss stage layers"): the hunt's stems. One grid for every
+	# in-run stem: 84 BPM, 4/4, 32 bars (91.4 s), tonal centre D, so every stem has the same sample length and they all
+	# stay beat-locked in one AudioStreamSynchronized (Audio.play_hunt_music). The beds hold sustained open fifths on
+	# D and A (any boss mode can sit on top) under short melodic figures; their order starts on a melody's downbeat to
+	# hide the encoder's edge (as DD's tracks do). ---
+	# Heartland Meadow's bed: D Mixolydian, a pastoral flute-like square over a plucked arpeggio.
+	"bed_meadow": {
+		"bpm": 84.0, "bar": 16, "root": 50, "mode": "mixolydian", "echo": [0.75, 0.35, 0.38, 2200.0],
 		"voices": {
-			"pad": {"kind": "chord", "inst": "pad_pulse", "centre": 57},
-			"arp": {"kind": "pattern", "inst": "arp_pulse", "base": 50, "low": -2},
+			"drone": {"kind": "pattern", "inst": "drone_tri", "base": 50, "low": -2},
+			"fifth": {"kind": "pattern", "inst": "drone_tri", "base": 50, "low": -2},
+			"bass": {"kind": "pattern", "inst": "bass_tri", "base": 38, "low": -5},
+			"arp": {"kind": "pattern", "inst": "pluck_tri", "base": 62, "low": -2},
+			"lead": {"kind": "melody", "inst": "flute_sq", "base": 74},
+		},
+		"sections": {
+			"call": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:8 5,:8",
+				"arp": "1:4 5:4 8:4 5:4", "arp_vol": 0.5,
+				"lead": "5:4 6:2 5:2 3:8 | 2:4 3:4 5:8 | 6:4 5:2 4:2 3:4 2:4 | 1:12 r:4 | 3:4 5:4 6:4 7:4 | "
+					+ "1':8 7:4 5:4 | 6:4 5:4 3:4 2:4 | 1:16"},
+			"answer": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:8 5,:8",
+				"arp": "1:4 5:4 8:4 5:4", "arp_vol": 0.5,
+				"lead": "r:8 5:4 6:4 | 7:6 6:2 5:8 | 4:4 5:4 6:4 4:4 | 5:12 r:4 | 1':4 7:4 6:4 5:4 | 4:6 3:2 2:8 | "
+					+ "3:4 2:4 7,:4 2:4 | 1:16"},
+			"rest": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:16?",
+				"arp": "1:4 5:4 8:4 5:4", "arp_vol": 0.6, "lead_vol": 0.7,
+				"lead": "r:16 | r:8 5:8? | 6:16? | r:16 | r:16 | r:8 3:8? | 2:16? | r:16"},
+			"open": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:16?",
+				"arp": "1:2 5:2 8:2 5:2 1:2 5:2 8:2 5:2", "arp_vol": 0.55},
+		},
+		"order": ["call", "answer", "rest", "open"],
+	},
+	# Whispering Woods' bed: D Dorian, a plucked triangle's arpeggiated figures over the drone.
+	"bed_woods": {
+		"bpm": 84.0, "bar": 16, "root": 50, "mode": "dorian", "echo": [0.75, 0.4, 0.42, 1900.0],
+		"voices": {
+			"drone": {"kind": "pattern", "inst": "drone_tri", "base": 50, "low": -2},
+			"fifth": {"kind": "pattern", "inst": "drone_tri", "base": 50, "low": -2},
+			"bass": {"kind": "pattern", "inst": "bass_tri", "base": 38, "low": -5},
+			"lead": {"kind": "melody", "inst": "pluck_tri", "base": 62},
+		},
+		"sections": {
+			"call": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:6 1:2? 5,:8",
+				"lead": "1:2 3:2 5:2 8:2 7:4 5:4 | 4:4 3:4 2:8 | 1:2 3:2 5:2 6:2 5:4 4:4 | 3:12 r:4 | "
+					+ "5:2 6:2 7:2 8:2 9:4 8:4 | 7:4 6:4 5:8 | 4:4 6:4 5:4 4:4 | 1:16"},
+			"answer": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:6 1:2? 5,:8",
+				"lead": "r:4 5:2 6:2 7:4 5:4 | 6:6 5:2 3:8 | 2:4 4:4 3:4 1:4 | 2:12 r:4 | 3:2 5:2 8:4 7:4 6:4 | "
+					+ "5:6 4:2 3:8 | 2:4 3:4 4:4 2:4 | 1:16"},
+			"hush": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:16?",
+				"lead_vol": 0.7, "lead": "r:16 | 5:2 4:2 3:4 r:8 | r:16 | 6:2 5:2 4:4 r:8 | r:16 | 3:2 2:2 1:4 r:8 | "
+					+ "r:16 | 2:4 r:12"},
+			"still": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:16?"},
+		},
+		"order": ["call", "answer", "hush", "still"],
+	},
+	# The Necropolis's bed (the exclusive biome plays its boss's motif bed, in the boss's mode): D Phrygian; a low
+	# drone, a far bell, and Morvath's descending four-note motif (A G F Eb) on a soft triangle lead.
+	"bed_necropolis": {
+		"bpm": 84.0, "bar": 16, "root": 50, "mode": "phrygian", "echo": [1.0, 0.42, 0.45, 1500.0],
+		"voices": {
+			"drone": {"kind": "pattern", "inst": "drone_tri", "base": 38, "low": -2},
+			"fifth": {"kind": "pattern", "inst": "drone_tri", "base": 50, "low": -2},
 			"bass": {"kind": "pattern", "inst": "bass_tri", "base": 38, "low": -5},
 			"lead": {"kind": "melody", "inst": "lead_tri", "base": 62},
+			"bell": {"kind": "melody", "inst": "bell", "base": 74},
 			"drums": {"kind": "drums"},
 		},
 		"sections": {
-			"walk": {"chords": [1, 4, 1, 7, 1, 4, 5, 7], "bass": "1:6 1:2? 5,:8",
-				"arp": "1:2 5:2 8:2 5:2 3':2 5:2 8:2 5:2", "arp_vol": 0.85},
-			"call": {"chords": [1, 4, 1, 7, 1, 4, 5, 7], "bass": "1:6 1:2? 5,:8",
-				"arp": "1:2 5:2 8:2 5:2 3':2 5:2 8:2 5:2", "arp_vol": 0.6, "drums": "k...............",
-				"lead": "5:6 4:2 3:8 | 2:4 3:4 4:8 | 5:4 1':4 7:4 5:4 | 6:12 r:4 | r:4 5:4 6:4 7:4 | 1':8 7:4 6:4 | "
-					+ "5:6 4:2 3:4 2:4 | 2:6 1:2 r:8"},
-			"rise": {"chords": [3, 7, 4, 1, 3, 7, 5, 5], "pad": "x:16", "bass": "1:8 5,:8", "arp": "1:4 5:4 8:4 5:4",
-				"arp_vol": 0.7, "drums": "k...............",
-				"lead": "3:4 5:4 1':8 | 7:6 6:2 5:8 | 4:4 6:4 2':8 | 1':12 r:4 | 3':6 2':2 1':8 | 7:4 1':4 2':8 | "
-					+ "1':6 7:2 5:8 | r:16"},
-			"rest": {"chords": [1, 4, 1, 7, 1, 4, 5, 7], "pad": "x:16", "bass": "1:16", "lead_vol": 0.75,
-				"lead": "r:16 | r:8 5:8 | 4:8 3:8 | 2:16 | r:16 | r:8 6:4 5:4 | 3:8 2:8 | 1:16"},
+			"motif": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:12 1:4?",
+				"lead": "5:4 4:4 3:4 2:4 | 1:16 | r:16 | r:8 2:4 1:4 | 5:4 4:4 3:4 2:4 | 1:12 r:4 | 6:8 5:8 | 2:16",
+				"drums": "t..............."},
+			"answer": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:12 1:4?",
+				"lead": "r:16 | 3:4 2:4 1:8 | 7,:8 1:8 | r:16 | 5:4 6:4 5:4 4:4 | 3:8 2:8 | 1:16 | r:16",
+				"bell": "r:16 | r:16 | 5:8 r:8 | r:16 | r:16 | r:16 | 1':8 r:8 | r:16"},
+			"tomb": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:16?",
+				"bell": "1':8 r:8 | r:16 | r:16 | r:16 | 5:8 r:8 | r:16 | r:16 | r:16", "drums": "t..............."},
+			"still": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "drone": "1:16", "fifth": "5:16", "bass": "1:16?",
+				"lead_vol": 0.65, "lead": "r:16 | r:16 | 5:4? 4:4? 3:8? | r:16 | r:16 | r:16 | 2:8? 1:8? | r:16"},
 		},
-		"order": ["walk", "call", "rise", "rest"],
+		"order": ["motif", "answer", "tomb", "still"],
 	},
-	# The wilds (caves of beasts, water and growth): A Aeolian, 80 BPM, 3/4, 40 bars (90 s). A slow lilt.
-	"wilds": {
-		"bpm": 80.0, "bar": 12, "root": 57, "mode": "aeolian", "echo": [1.5, 0.3, 0.36, 2200.0],
+	# Morvath's battle stem (L7, while the boss hunts the hero): D Phrygian battle drums, toms and kicks driving under
+	# a low pulse stab on D; no melody, so the bed and the stage layers keep theirs.
+	"morvath_battle": {
+		"bpm": 84.0, "bar": 16, "root": 50, "mode": "phrygian", "echo": [0.5, 0.2, 0.2, 1800.0],
 		"voices": {
-			"pad": {"kind": "chord", "inst": "pad_tri", "centre": 60},
-			"arp": {"kind": "pattern", "inst": "arp_pulse", "base": 57, "low": -3},
-			"bass": {"kind": "pattern", "inst": "bass_tri", "base": 45, "low": -5},
-			"lead": {"kind": "melody", "inst": "lead_tri", "base": 69},
+			"stab": {"kind": "pattern", "inst": "bass_pulse", "base": 38, "low": -5},
 			"drums": {"kind": "drums"},
 		},
 		"sections": {
-			"flow": {"chords": [1, 6, 3, 7, 1, 6, 4, 5], "bass": "1:8 5,:4", "arp": "1:2 5:2 8:2 3':2 8:2 5:2",
-				"arp_vol": 0.8},
-			"song": {"chords": [1, 6, 3, 7, 1, 6, 4, 5], "bass": "1:8 5,:4", "arp": "1:2 5:2 8:2 3':2 8:2 5:2",
-				"arp_vol": 0.6, "drums": "k...h...h...",
-				"lead": "5:4 6:2 5:2 3:4 | 1:8 3:4 | 5:4 3:4 2:4 | 2:12 | 3:4 5:4 1':4 | 7:6 6:2 5:4 | 4:4 6:4 4:4 | "
-					+ "5:12"},
-			"lift": {"chords": [6, 7, 1, 1, 6, 7, 5, 5], "pad": "x:12", "bass": "1:12", "arp": "1:4 5:4 8:4",
-				"arp_vol": 0.7, "drums": "k...h...h...",
-				"lead": "r:4 1':4 7:4 | 6:8 5:4 | 3:12 | r:12 | r:4 3':4 2':4 | 1':8 7:4 | 5:12 | r:12"},
-			"song2": {"chords": [1, 6, 3, 7, 1, 6, 4, 5], "bass": "1:8 5,:4", "arp": "1:2 5:2 8:2 3':2 8:2 5:2",
-				"arp_vol": 0.6, "drums": "k...h...h...",
-				"lead": "5:4 6:2 5:2 3:4 | 1:8 3:4 | 5:4 6:4 7:4 | 1':12 | 7:4 5:4 3:4 | 4:6 3:2 1:4 | 2:4 4:4 6:4 | "
-					+ "5:8 r:4"},
-			"ebb": {"chords": [1, 6, 3, 7, 1, 6, 4, 5], "pad": "x:12", "bass": "1:8 5,:4",
-				"arp": "1:2 5:2 8:2 3':2 8:2 5:2", "arp_vol": 0.75},
+			"march": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "stab": "1:2 r:6 1:2 r:6", "drums": "k...t...k.k.t..."},
+			"press": {"chords": [1, 1, 1, 1, 1, 1, 1, 1], "stab": "1:2 r:4 1:2 1:2 r:6", "drums": "k..tk..tk.k.t.s."},
+			"pound": {"chords": [1, 1, 1, 1, 1, 1, 1, 2], "stab": "1:2 r:6 1:2 r:6", "drums": "k...t.s.k.k.ts.s"},
+			"roll": {"chords": [1, 1, 1, 1, 1, 1, 2, 1], "stab": "1:2 r:4 1:2 1:2 r:6", "drums": "k.t.k.t.k.ttt.s."},
 		},
-		# The file starts at the song (the cycle is the same): its join lands on a downbeat with the lead and the kick,
-		# which hides the encoder's edge (docs/status/juice_music.md, the joins).
-		"order": ["song", "lift", "song2", "ebb", "flow"],
-	},
-	# The underworld (crypts, the hells, the Abyss): E Phrygian, 70 BPM, 4/4, 32 bars (110 s). Slow and low; the
-	# flat second leans on the root; a bell far off.
-	"underworld": {
-		"bpm": 70.0, "bar": 16, "root": 52, "mode": "phrygian", "echo": [1.0, 0.4, 0.45, 1600.0],
-		"voices": {
-			"pad": {"kind": "chord", "inst": "pad_tri", "centre": 55},
-			"arp": {"kind": "pattern", "inst": "arp_pulse", "base": 52, "low": -3},
-			"bass": {"kind": "pattern", "inst": "bass_tri", "base": 40, "low": -5},
-			"lead": {"kind": "melody", "inst": "lead_tri", "base": 64},
-			"bell": {"kind": "melody", "inst": "bell", "base": 76},
-			"drums": {"kind": "drums"},
-		},
-		"sections": {
-			"deep": {"chords": [1, 1, 2, 1, 1, 1, 7, 2], "pad": "x:16", "bass": "1:16", "drums": "t...............",
-				"bell": "r:16 | 5:8 r:8 | r:16 | 4:8 r:8 | r:16 | 3:8 2:8 | r:16 | 1:16"},
-			"song": {"chords": [1, 2, 1, 2, 4, 3, 2, 1], "pad": "x:16", "pad_vol": 0.8, "bass": "1:12 1:4?",
-				"lead": "1:6 2:2 3:8 | 2:6 1:2 7,:8 | 1:4 3:4 5:8 | 6:6 5:2 4:8 | 3:4 4:4 6:8 | 5:6 4:2 3:8 | "
-					+ "2:6 3:2 2:4 1:4 | 1:16"},
-			"stir": {"chords": [6, 7, 1, 1, 6, 2, 1, 1], "pad": "x:16", "pad_vol": 0.7, "bass": "1:8 5,:8",
-				"arp": "1:2 5:2 8:2 5:2 2':2 5:2 8:2 5:2", "arp_vol": 0.7,
-				"lead": "r:16 | r:16 | r:16 | r:16 | 5:8 6:8 | 6:6 5:2 2:8 | 1:16 | r:16"},
-			"deep2": {"chords": [1, 1, 2, 1, 4, 4, 2, 1], "pad": "x:16", "bass": "1:16", "drums": "t...............",
-				"bell": "r:16 | r:8 1':8 | 2':16 | r:16 | 3':8 1':8 | r:16 | 2':8 1':8 | r:16"},
-		},
-		# The file starts at the song (the cycle is the same): its join lands on the lead's first note, not in the drone
-		# alone, which hides the encoder's edge (docs/status/juice_music.md, the joins).
-		"order": ["song", "stir", "deep2", "deep"],
-	},
-	# The arena (the Colosseum's bouts): E Dorian, 104 BPM, 4/4, 32 bars (74 s). A march for the crowd.
-	"arena": {
-		"bpm": 104.0, "bar": 16, "root": 52, "mode": "dorian", "echo": [0.5, 0.25, 0.25, 2600.0],
-		"voices": {
-			"pad": {"kind": "chord", "inst": "pad_pulse", "centre": 59},
-			"arp": {"kind": "pattern", "inst": "stab_pulse", "base": 64, "low": -3},
-			"bass": {"kind": "pattern", "inst": "bass_pulse", "base": 40, "low": -5},
-			"lead": {"kind": "melody", "inst": "lead_pulse", "base": 64},
-			"drums": {"kind": "drums"},
-		},
-		"sections": {
-			"march": {"chords": [1, 4, 1, 4, 7, 4, 1, 1], "bass": "1:4 1:2 5,:2 8:4 5,:4",
-				"arp": "r:2 1:2 r:2 3:2 r:2 5:2 r:2 3:2", "drums": "k.h.s.h.k.k.s.h."},
-			"call": {"chords": [1, 4, 1, 4, 7, 4, 1, 1], "bass": "1:4 1:2 5,:2 8:4 5,:4",
-				"arp": "r:2 1:2 r:2 3:2 r:2 5:2 r:2 3:2", "arp_vol": 0.7, "drums": "k.h.s.h.k.k.s.h.",
-				"lead": "1:4 5:4 5:2 6:2 5:4 | 4:6 3:2 4:8 | 5:4 1':4 7:2 6:2 5:4 | 6:12 r:4 | 7:4 6:2 5:2 4:4 6:4 | "
-					+ "5:6 4:2 3:8 | 2:4 3:4 5:4 3:4 | 1:16"},
-			"bridge": {"chords": [3, 7, 4, 4, 3, 7, 5, 5], "pad": "x:16", "bass": "1:8 5,:8",
-				"drums": "k.......s.......",
-				"lead": "3:4 5:4 1':8 | 7:6 1':2 2':8 | 1':6 7:2 6:8 | r:16 | 3':4 2':4 1':8 | 7:6 6:2 7:8 | "
-					+ "5:12 r:4 | 6:4 7:4 1':4 2':4"},
-			"call2": {"chords": [1, 4, 1, 4, 7, 4, 1, 1], "bass": "1:4 1:2 5,:2 8:4 5,:4",
-				"arp": "r:2 1:2 r:2 3:2 r:2 5:2 r:2 3:2", "arp_vol": 0.7, "drums": "k.h.s.h.k.k.s.h.",
-				"lead": "1':4 5:4 5:2 6:2 5:4 | 4:6 3:2 4:8 | 5:4 1':4 2':2 3':2 2':4 | 1':12 r:4 | "
-					+ "7:4 6:2 5:2 4:4 6:4 | 5:6 4:2 3:8 | 2:4 3:4 4:4 2:4 | 1:16"},
-		},
-		"order": ["march", "call", "bridge", "call2"],
+		"order": ["march", "press", "pound", "roll"],
 	},
 }
 
 ## The ambience loops (assets/audio/music/ambience_<name>.ogg): each is made by its own function ([method _ambience])
 ## from the helpers below; seconds is the loop's length.
+## BE phase D2 (GDD §17.9 "Ambience"): DD's crypt, forest, wind, lava and void stay; meadow is new; DD's drips, marsh,
+## nest and crowd went with the features that played them.
 const LOOPS := {
-	"drips": {"seconds": 40.0},
+	"meadow": {"seconds": 40.0},
 	"crypt": {"seconds": 40.0},
 	"forest": {"seconds": 40.0},
-	"marsh": {"seconds": 40.0},
-	"nest": {"seconds": 40.0},
 	"wind": {"seconds": 40.0},
 	"lava": {"seconds": 40.0},
 	"void": {"seconds": 40.0},
-	"crowd": {"seconds": 40.0},
 }
 
 var _errors: PackedStringArray = []
@@ -837,13 +825,15 @@ func render_loop(loop_name: String) -> PackedFloat32Array:
 
 func _ambience(loop_name: String, n: int, rate: int, rng: RandomNumberGenerator) -> PackedFloat32Array:
 	match loop_name:
-		"drips":
-			# Stone halls: still air, a low room tone, water dripping into pools with the cave's answer.
-			var mix := _bed(n, rate, rng, 260.0, 2, 0.5, 0.35, 3)
-			_add(mix, _bed(n, rate, rng, 1200.0, 1, 0.06, 0.5, 5), 1.0)
-			for at: int in _times(n, 15, rng):
-				var drip := _drip(rate, rng.randf_range(900.0, 1900.0), rng)
-				_mix_in(mix, drip, at, rng.randf_range(0.2, 0.55))
+		"meadow":
+			# BE phase D2 (GDD §17.9: Heartland Meadow, birdsong and wind in grass): a soft breeze through the grass
+			# (airy noise drifting slowly), faint crickets far off, and many small birds of three kinds calling.
+			var mix := _bed(n, rate, rng, 1800.0, 2, 0.3, 0.65, 4)
+			_add(mix, _bed(n, rate, rng, 5200.0, 1, 0.08, 0.7, 3), 1.0)
+			_highpass(mix, 220.0, rate)
+			_add(mix, _insects(n, rate, rng), 0.025)
+			for at: int in _times(n, 16, rng):
+				_mix_in(mix, _birdcall(rate, rng), at, rng.randf_range(0.14, 0.32))
 			return mix
 		"crypt":
 			# Burial halls: a low hum that beats slowly (its harmonics carry it on small speakers), the dust of the
@@ -865,26 +855,6 @@ func _ambience(loop_name: String, n: int, rate: int, rng: RandomNumberGenerator)
 			for at: int in _times(n, 10, rng):
 				var song := _birdcall(rate, rng)
 				_mix_in(mix, song, at, rng.randf_range(0.2, 0.4))
-			return mix
-		"marsh":
-			# Wet places: water lapping, bubbles rising, a frog, insects far off.
-			var mix := _bed(n, rate, rng, 480.0, 2, 0.45, 0.5, 3)
-			_add(mix, _insects(n, rate, rng), 0.05)
-			for at: int in _times(n, 16, rng):
-				for b in rng.randi_range(1, 3):
-					_mix_in(mix, _bloop(rate, rng.randf_range(160.0, 320.0), rng), at + b * int(rate * 0.09),
-							rng.randf_range(0.2, 0.5))
-			for at: int in _times(n, 5, rng):
-				_mix_in(mix, _croak(rate, rng.randf_range(105.0, 140.0)), at, 0.35)
-			return mix
-		"nest":
-			# Nests and hives: a buzzing drone that swells, small legs skittering, a fly passing.
-			var mix := _bed(n, rate, rng, 300.0, 2, 0.3, 0.4, 2)
-			_add(mix, _buzz(n, rate, 172.0, 0.16, 6), 1.0)
-			for at: int in _times(n, 10, rng):
-				_mix_in(mix, _skitter(rate, rng), at, rng.randf_range(0.3, 0.6))
-			for at: int in _times(n, 2, rng):
-				_mix_in(mix, _fly(rate, rng.randf_range(200.0, 260.0)), at, 0.25)
 			return mix
 		"wind":
 			# Ice: wind in gusts, a whistle riding it, ice creaking, a far tinkle.
@@ -919,14 +889,6 @@ func _ambience(loop_name: String, n: int, rate: int, rng: RandomNumberGenerator)
 				_mix_in(mix, _chime(rate, rng.randf_range(900.0, 1300.0)), at, 0.12)
 			for at: int in _times(n, 3, rng):
 				_mix_in(mix, _swell(rate, 2.0, 60.0, 320.0, 0.8, rng), at, 0.5)
-			return mix
-		"crowd":
-			# The Colosseum's stands: many voices murmuring, a ripple of claps, an "ooh" swelling now and then.
-			var mix := _murmur(n, rate, rng)
-			for at: int in _times(n, 3, rng):
-				_mix_in(mix, _claps(rate, rng), at, 0.25)
-			for at: int in _times(n, 3, rng):
-				_mix_in(mix, _swell(rate, 1.6, 250.0, 900.0, 0.5, rng), at, 0.5)
 			return mix
 	_errors.append("no ambience '%s'" % loop_name)
 	return PackedFloat32Array()
@@ -1071,28 +1033,6 @@ static func _bloop(rate: int, f0: float, rng: RandomNumberGenerator, length: flo
 	return out
 
 
-## A frog: a low pulse, filtered, chopped into a rattle, twice.
-static func _croak(rate: int, f: float) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	out.resize(int(rate * 0.75))
-	var a := 1.0 - exp(-TAU * 700.0 / rate)
-	for c in 2:
-		var start := int(c * 0.38 * rate)
-		var count := int(0.24 * rate)
-		var ph := 0.0
-		var y := 0.0
-		for i in count:
-			var t := float(i) / rate
-			ph += f / rate
-			if ph >= 1.0:
-				ph -= 1.0
-			var x := 1.0 if ph < 0.35 else -0.54
-			y += a * (x - y)
-			var chop := 0.5 + 0.5 * sin(TAU * 28.0 * t)
-			out[start + i] += y * chop * sin(PI * t / 0.24)
-	return out
-
-
 ## Insects far off: a high sine chirping in quick pulses, its level following a slow curve.
 static func _insects(n: int, rate: int, rng: RandomNumberGenerator) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
@@ -1104,51 +1044,6 @@ static func _insects(n: int, rate: int, rng: RandomNumberGenerator) -> PackedFlo
 	for i in n:
 		var pulse := maxf(0.0, sin(TAU * chirps * i / n))
 		out[i] = sin(TAU * cycles * i / n) * pulse * pulse * pulse * curve[i] * curve[i]
-	return out
-
-
-## A buzzing drone: two slightly apart saws through a low-pass, swelling along a curve.
-static func _buzz(n: int, rate: int, f: float, amount: float, drift: int) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var seconds := float(n) / rate
-	var c1 := roundf(f * seconds)
-	var c2 := roundf(f * 1.012 * seconds)
-	var swell := roundf(float(drift))
-	for i in n:
-		var p1 := fmod(c1 * i / n, 1.0)
-		var p2 := fmod(c2 * i / n, 1.0)
-		var level := 0.6 + 0.4 * sin(TAU * swell * i / n)
-		out[i] = amount * level * ((2.0 * p1 - 1.0) + (2.0 * p2 - 1.0)) * 0.5
-	_lowpass(out, 650.0, rate, 2)
-	return out
-
-
-## Small legs: a run of tiny clicks.
-static func _skitter(rate: int, rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	out.resize(int(rate * 0.5))
-	var at := 0
-	for _c in rng.randi_range(3, 8):
-		for i in int(rate * 0.003):
-			if at + i < out.size():
-				out[at + i] += rng.randf_range(-1.0, 1.0) * (1.0 - float(i) / (rate * 0.003))
-		at += int(rng.randf_range(0.02, 0.045) * rate)
-	_highpass_line(out, 2000.0, rate)
-	return out
-
-
-## A fly passing: a saw with a wobble, swelling in and out.
-static func _fly(rate: int, f: float) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	out.resize(int(rate * 1.4))
-	var ph := 0.0
-	for i in out.size():
-		var t := float(i) / rate
-		ph += f * (1.0 + 0.03 * sin(TAU * 7.0 * t)) / rate
-		var env := sin(PI * t / 1.4)
-		out[i] = (2.0 * fmod(ph, 1.0) - 1.0) * env * env
-	_lowpass_line(out, 900.0, rate)
 	return out
 
 
@@ -1288,43 +1183,6 @@ static func _chime(rate: int, f: float) -> PackedFloat32Array:
 		out[i] = (sin(TAU * f * t) + 0.3 * sin(TAU * f * 2.76 * t) * exp(-t / 0.4)) * exp(-t / 0.9) \
 				* minf(t / 0.003, 1.0)
 	return out
-
-
-## Many voices murmuring: band-limited noise in six bands, each in syllables along its own random curve.
-static func _murmur(n: int, rate: int, rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	out.resize(n)
-	var seconds := float(n) / rate
-	for _voice in 6:
-		var band := PackedFloat32Array()
-		band.resize(n)
-		for i in n:
-			band[i] = rng.randf_range(-1.0, 1.0)
-		var centre := rng.randf_range(350.0, 1100.0)
-		_lowpass(band, centre * 1.4, rate, 2)
-		_highpass(band, centre * 0.6, rate)
-		var speech := _curve(n, roundi(seconds * rng.randf_range(4.0, 6.0)), rng)
-		var mood := _curve(n, 5, rng)
-		for i in n:
-			var s := speech[i]
-			out[i] += band[i] * s * s * (0.4 + 0.6 * mood[i])
-	return out
-
-
-## A ripple of claps: short clicks of noise at uneven times.
-static func _claps(rate: int, rng: RandomNumberGenerator) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	out.resize(int(rate * 2.2))
-	var count := rng.randi_range(8, 15)
-	for c in count:
-		var at := int(rng.randf_range(0.0, 1.8) * rate)
-		var level := sin(PI * (float(c) + 0.5) / count)
-		for i in int(rate * 0.012):
-			if at + i < out.size():
-				out[at + i] += rng.randf_range(-1.0, 1.0) * exp(-float(i) / (rate * 0.003)) * level
-	_highpass_line(out, 900.0, rate)
-	_lowpass_line(out, 4000.0, rate)
-	return _unit(out)
 
 
 ## [param x] scaled so its peak is 1.
