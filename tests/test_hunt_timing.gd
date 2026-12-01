@@ -21,7 +21,8 @@ extends TestCase
 ## within 30 cells is replaced by the scene's own: the 40 actors are island creatures of every kind spread over the
 ## bubble 8-22 cells away (their homes where they stand: some notice the hero and close in); the worst case adds 68
 ## director undead raised in waves of 8 around seed cells 14-22 cells away (Undead Rising's own placement) and 40
-## roamers 6-22 cells away, at stage 6, so the director's re-pick makes 16 of the undead hunters.
+## roamers 6-22 cells away, at stage 6, so the director's re-pick makes its hunt cap of the undead hunters (16 until BE
+## phase E1, 6 since).
 
 ## Rounds measured in each scene.
 const ROUNDS := 20
@@ -84,7 +85,9 @@ func test_the_worst_case_round_stays_within_its_budget() -> void:
 	_fx.session.submit(WaitAction.new())
 	var members := s.bubble.members().size()
 	assert_true(members >= UNDEAD + ROAMERS, "every one of them in the bubble (%d)" % members)
-	assert_eq(s.director.hunter_ids().size(), 16, "Undead Rising hunts with 16 at stage 6")
+	# BE phase E1 (GDD §12.7): at most 6 director undead hunt at once (16 before the balance pass).
+	var rising := s.director.runners[0] as UndeadRising
+	assert_eq(s.director.hunter_ids().size(), rising.rule.hunt_cap, "Undead Rising hunts with its cap at stage 6")
 	var times := _measure()
 	var reference_ms := _reference_ms()
 	_check("the worst case (%d in the bubble)" % members, times, reference_ms, WORST_BUDGET_RATIO)

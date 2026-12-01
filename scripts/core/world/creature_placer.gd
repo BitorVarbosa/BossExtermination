@@ -6,8 +6,8 @@ extends RefCounted
 ##    each drawn cell leaves the list), refused unless it stands at least 3 (Chebyshev) from every roaming creature
 ##    placed so far;
 ## 2. a kind drawn from the spawn table of the biome under the cell (a structure patch's exclusive biome included),
-##    keeping the kinds whose level range meets the ring band and whose min_ring allows the ring; R0 keeps only the
-##    Passive, Timid and Skittish kinds;
+##    keeping the kinds whose level range meets the ring band, whose lowest level is not above the cell's depth level
+##    (BE phase E1) and whose min_ring allows the ring; R0 keeps only the Passive, Timid and Skittish kinds;
 ## 3. a level: round(lerp(band low, band high, t)) by the cell's depth t in its ring, plus a jitter of −1, 0 or +1 (one
 ##    draw), clamped to the band and the kind's range;
 ## 4. a champion roll for a Hostile, non-Minion leader where the ring's chance is above 0 (B3's champion layer
@@ -74,7 +74,8 @@ static func _fill_region(state: WorldBuildState, rng: SeededRng, region: WorldRe
 			continue
 		var biome := map.biome_at(c)
 		var table: SpawnTable = biome.spawn_table if biome != null else null
-		var entry := Weighted.pick_entry(rng, _choices(state, table, region.ring, band)) as SpawnEntry
+		var entry := Weighted.pick_entry(rng, _choices(state, table, region.ring, band, state.depth_level(c))) \
+				as SpawnEntry
 		if entry == null or entry.template == null:
 			continue
 		var template := entry.template
@@ -110,8 +111,12 @@ static func _open(state: WorldBuildState, c: Vector2i) -> bool:
 	return Dir8.chebyshev(c, state.center) > state.config.camp_creature_clearance
 
 
-# The entries of [param table] a cell of [param ring] and [param band] may draw (GDD §10.10 step 2, §11.7).
-static func _choices(state: WorldBuildState, table: SpawnTable, ring: int, band: Vector2i) -> Array[SpawnEntry]:
+# The entries of [param table] a cell of [param ring], [param band] and depth level [param depth] may draw (GDD
+# §10.10 step 2, §11.7). BE phase E1: a kind whose lowest level is above the cell's depth level (before the jitter) is
+# left out, so a kind is never raised above the depth it stands at: the Rat King (from L3) and the Owlbear stay in R1's
+# outer half, the Ogre Brute and the Shadow Wraith (from L6) off R2's inner edge.
+static func _choices(state: WorldBuildState, table: SpawnTable, ring: int, band: Vector2i,
+		depth: int) -> Array[SpawnEntry]:
 	var out: Array[SpawnEntry] = []
 	if table == null:
 		return out
@@ -119,6 +124,8 @@ static func _choices(state: WorldBuildState, table: SpawnTable, ring: int, band:
 		if entry == null or entry.template == null or entry.template.behavior == null:
 			continue
 		if FloorBands.overlap(entry.template, band) == FloorBands.NONE:
+			continue
+		if entry.template.level_min > depth:
 			continue
 		var min_ring: Variant = entry.get(&"min_ring")
 		if min_ring is int and int(min_ring) > ring:

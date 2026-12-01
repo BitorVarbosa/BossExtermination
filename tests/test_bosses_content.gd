@@ -178,17 +178,24 @@ func test_the_cursed_graveyard() -> void:
 
 
 func test_undead_rising_values() -> void:
+	# BE phase E1 (docs/build/status/e1_balance.md, GDD §12.7): the stage-4-6 waves were a wall for an on-curve hero
+	# (19-37 of 50 balance-bot hunts died in stage 4), so the late periods grew (40 / 35 / 30 / 25 -> 45 / 45 / 40 / 40),
+	# the sizes shrank (4 / 5 / 6 / 8 -> 3 / 3 / 4 / 5), the level offsets fell (+1 / +2 / +3 / +4 -> 0 / +1 / +1 / +2) and
+	# at most 6 hunt at once (16).
 	var rule := _morvath().director_rules[0] as UndeadRisingRule
 	assert_eq(rule.period_at(1), 60)
-	assert_eq(rule.period_at(6), 25)
+	assert_eq(rule.period_at(6), 40)
 	assert_eq(rule.period_at(1, 1.25), 48, "Expert: × 0.8, rounded down")
-	assert_eq(rule.period_at(3, 1.25), 32)
+	assert_eq(rule.period_at(3, 1.25), 36)
 	assert_eq(rule.size_at(1), 2)
-	assert_eq(rule.size_at(6), 8)
+	assert_eq(rule.size_at(4), 3)
+	assert_eq(rule.size_at(6), 5)
 	assert_eq(rule.cap_at(1), 28)
 	assert_eq(rule.cap_at(6), 68)
 	assert_eq(rule.level_offset_at(1), -1)
-	assert_eq(rule.level_offset_at(6), 4)
+	assert_eq(rule.level_offset_at(3), 0)
+	assert_eq(rule.level_offset_at(4), 1)
+	assert_eq(rule.level_offset_at(6), 2)
 	assert_eq(rule.kind_for(0, 1).id, &"enemy.skeleton_spearman")
 	assert_eq(rule.kind_for(2, 1).id, &"enemy.zombie", "c % 3 == 2")
 	assert_eq(rule.kind_for(4, 2).id, &"enemy.skeleton_spearman", "no wraith before stage 3")
@@ -196,7 +203,7 @@ func test_undead_rising_values() -> void:
 	assert_eq(rule.kind_for(14, 3).id, &"enemy.shadow_wraith_be", "the wraith wins over the zombie")
 	assert_false(rule.hunts_at(3))
 	assert_true(rule.hunts_at(4))
-	assert_eq(rule.hunt_cap, 16)
+	assert_eq(rule.hunt_cap, 6, "E1: 16 -> 6")
 	assert_eq(rule.hunt_radius, 30)
 	assert_eq(rule.repick_every, 10)
 	assert_eq(rule.far_step_beyond, 7)

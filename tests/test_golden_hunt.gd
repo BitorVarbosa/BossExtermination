@@ -20,8 +20,11 @@ const SEED := 12345
 ## Bot rounds of the pinned hunt.
 const ROUNDS := 300
 ## The world hash of the island of [constant SEED] (BuiltWorld.world_hash, B4's determinism hash), pinned in B7b
-## (2026-11-30).
-const WORLD_HASH := 1813619889
+## (2026-11-30). Re-pinned once in BE phase E1 (2026-12-01), B7b's 1813619889 → the value below. Why it moved: the
+## spawn step keeps only the kinds whose lowest level is not above the cell's depth level (GDD §10.10 step 2, E1's rule
+## change: no Rat King or Owlbear in R1's inner half, no Ogre Brute or Shadow Wraith on R2's inner edge), so some
+## cells draw other kinds from the same stream; the terrain, regions, sites and loot are unchanged.
+const WORLD_HASH := 1048528421
 ## The md5 of HuntFixture.state_text after [constant ROUNDS] HuntBot rounds from [constant SEED], pinned in B7b
 ## (2026-11-30): the Warden alive at round 300, level 2, at stage 2 with 22 director undead risen.
 ## Re-pinned once at gate D (2026-11-30), B7b's "394282cd1c6b8fa117e5fd0c0c7eb0d0" → the value below. Why it moved:
@@ -32,7 +35,14 @@ const WORLD_HASH := 1813619889
 ## level, kills, bag, map). D1's performance work moves nothing (behaviour-preserving: the pin held on HEAD plus D1's
 ## files), and nothing of D2, D4 or the gate's other settlements runs in this state (the pin held on the combined tree
 ## with HEAD's two chest files). D3's flat 12 / 36 alone had given "585c83258f8a93a11753779c1b7aa7c8".
-const GOLDEN_CHECKSUM := "03aae5391cf69ff403864e512b6f8690"
+## Re-pinned once in BE phase E1 (2026-12-01), gate D's "03aae5391cf69ff403864e512b6f8690" → the value below: the
+## Warden now dies at round 284, level 2, at stage 2 with 22 director undead risen (B7b's test bot, which walks its
+## regions by ring and never flees: not the balance bot). Why it moved: E1's balance pass changed what this hunt
+## meets and earns: the island's creatures (the world hash above), the ring leash (an engaged creature inward of its
+## home's ring evades; roam goals stay in the home's ring), summons sharing their summoner's home, the kill XP
+## factor (×1.3 on creature kills), the Standard hunt XP rate (×0.8 → ×1.1), Undead Rising's numbers (stage 3's
+## period 45, waves of 3) and Goblin Purses' two sacks (GDD §3, §6.6, §10.10, §11.3, §12.7, §13.4).
+const GOLDEN_CHECKSUM := "a69eaae6a2f14c47e5cf77a21f2b7b4e"
 
 
 func test_the_islands_world_hash_is_pinned() -> void:

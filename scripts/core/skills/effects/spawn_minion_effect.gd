@@ -29,6 +29,11 @@ func apply(ctx: EffectContext) -> void:
 		minion.faction = caster.faction
 		minion.is_summon = true
 		minion.summoner_id = caster.id
+		# BE phase E1 (GDD §11.3, the ring leash): an island summoner's summons share its home, so a Rat King's rats
+		# leash with their king's ring (raised on the R1 side of an R2 king's border, they still give up the chase
+		# in R1) and roam around his home.
+		if minion.home != Entity.NO_CELL and caster.home != Entity.NO_CELL:
+			minion.home = caster.home
 
 
 ## "No room to summon." when no neighbour of the caster is free.

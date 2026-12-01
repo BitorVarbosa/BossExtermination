@@ -83,8 +83,9 @@ static func tone(gap: int, rules: LevelRules) -> int:
 ## [member LevelRules.xp_growth]) per level above 1 × the rank's reward factor, rounded (at least 1); less by
 ## [member LevelRules.xp_falloff_percent] % a level for a monster more than [member LevelRules.xp_falloff_from]
 ## levels below the party, and 0 from [member LevelRules.xp_zero_from] levels below. A party level of 0 (unknown)
-## takes no falloff.
-static func kill_xp(level: int, rank: int, party_level: int, rules: LevelRules) -> int:
+## takes no falloff. BE phase E1: [param factor] multiplies the amount before the rounding (a creature kill passes
+## [member LevelRules.kill_xp_factor]; the unit K of chests, quests and regions keeps 1).
+static func kill_xp(level: int, rank: int, party_level: int, rules: LevelRules, factor: float = 1.0) -> int:
 	if rules == null or level <= 0:
 		return 0
 	var below := party_level - level if party_level > 0 else 0
@@ -92,6 +93,7 @@ static func kill_xp(level: int, rank: int, party_level: int, rules: LevelRules) 
 		return 0
 	var amount := rules.xp_base * pow(1.0 + rules.xp_growth, float(level - 1))
 	amount *= LevelRules.factor_of(rules.rank_reward, rank)
+	amount *= factor
 	if below > rules.xp_falloff_from:
 		amount *= maxf(0.0, 1.0 - float(below - rules.xp_falloff_from) * rules.xp_falloff_percent / 100.0)
 	if amount <= 0.0:

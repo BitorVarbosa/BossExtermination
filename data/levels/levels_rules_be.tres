@@ -29,6 +29,7 @@ xp_growth = 0.06
 xp_falloff_from = 5
 xp_falloff_percent = 20.0
 xp_zero_from = 10
+kill_xp_factor = 1.3
 gold_base = 7.5
 gold_growth = 0.045
 champion_offset = 0

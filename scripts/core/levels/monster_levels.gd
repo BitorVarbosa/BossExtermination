@@ -152,7 +152,7 @@ static func kill_xp_of(run: RunSession, victim: Entity) -> int:
 	var rules := rules_of(run.game) if run != null else null
 	if rules == null or victim.level <= 0:
 		return victim.template.xp_reward
-	return Levels.kill_xp(victim.level, victim.rank, party_level(run), rules)
+	return Levels.kill_xp(victim.level, victim.rank, party_level(run), rules, rules.kill_xp_factor)
 
 
 ## The gold [param victim] drops in [param run] (LV5): by its level and rank ([method Levels.gold_for]) when its

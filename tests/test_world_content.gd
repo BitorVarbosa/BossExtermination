@@ -34,7 +34,7 @@ func test_world_content_the_standard_config_holds_the_gdds_numbers() -> void:
 	assert_eq(config.lair_min_walk, 26)
 	assert_eq(config.attempts, 5)
 	assert_eq(config.hero_level_cap, 15, "GDD §6")
-	assert_eq(config.hunt_xp_rate, 0.8, "GDD §6.6")
+	assert_eq(config.hunt_xp_rate, 1.1, "GDD §6.6; BE phase E1: ×0.8 -> ×1.1, the level curve of §19.12")
 	assert_eq(config.boss_level, 15, "GDD §12")
 	assert_eq(config.max_turns, 1200, "GDD §3")
 	assert_eq(config.stage_length, 200)

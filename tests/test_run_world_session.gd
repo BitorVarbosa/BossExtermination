@@ -76,7 +76,8 @@ func test_start_adopts_the_island_and_opens_the_hunt() -> void:
 	assert_eq(session.clock.max_turns, 1200)
 	assert_eq(session.turns_spent(), 0)
 	assert_true(session.current_floor.is_visible(hero.cell), "the first field of view")
-	assert_near(session.experience.multiplier, 0.8, 0.0001, "the Standard hunt XP rate")
+	# BE phase E1 (GDD §3, §6.6): the Standard hunt XP rate rose from ×0.8 to ×1.1 to put the hero on §19.12's curve.
+	assert_near(session.experience.multiplier, 1.1, 0.0001, "the Standard hunt XP rate")
 
 
 func test_the_opening_batch() -> void:

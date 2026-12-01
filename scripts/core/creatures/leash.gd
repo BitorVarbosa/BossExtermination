@@ -4,10 +4,11 @@ extends RefCounted
 ## core: every rule reads and writes the creature's Entity and EnemyBrain only, records through the brain and draws
 ## nothing. Never instantiated.
 ## - [method prelude] runs at the head of every decision (GDD §11.5 steps 5 and 6): an evading creature steps home (it
-##   ends the evade on arriving); an engaged one (noticed or provoked) farther than [member Entity.leash] from home
-##   starts to evade ([method start_evade]: "?" and "The Ogre Brute gives up the chase.", it forgets the hero, drops
-##   provoked, cleanses its harmful conditions and takes cond.evading) and takes its first step home. A calm lurker kind
-##   that stopped lurking hides again the first round the hero cannot see it.
+##   ends the evade on arriving); an engaged one (noticed or provoked) farther than [member Entity.leash] from home,
+##   or (BE phase E1) standing in a ring inward of its home's ([method inward]), starts to evade ([method start_evade]:
+##   "?" and "The Ogre Brute gives up the chase.", it forgets the hero, drops provoked, cleanses its harmful conditions
+##   and takes cond.evading) and takes its first step home. A calm lurker kind that stopped lurking hides again the first
+##   round the hero cannot see it.
 ## - While evading, the WILL_TAKE_DAMAGE INTERCEPT handler of [method ward_handler] cancels every hit with "EVADING".
 ## - A creature that cannot step toward home for [constant STUCK_TURNS] turns is put on its home cell (or the nearest
 ##   free cell) the first round the hero cannot see it.
@@ -44,7 +45,8 @@ static func prelude(brain: EnemyBrain) -> Action:
 		return evade_step(brain)
 	# EnemyBrain.engaged, inline.
 	var engaged := brain.noticed or e.provoked
-	if engaged and e.leash >= 0 and not e.director_hunter and Dir8.chebyshev(e.cell, e.home) > e.leash:
+	if engaged and e.leash >= 0 and not e.director_hunter \
+			and (Dir8.chebyshev(e.cell, e.home) > e.leash or inward(brain.world(), e)):
 		start_evade(brain)
 		return evade_step(brain)
 	# A calm creature whose kind lurks hides again the first round the hero cannot see it (GDD §11.3 "Arrival").
@@ -61,7 +63,21 @@ static func beyond_leash(brain: EnemyBrain) -> bool:
 	var e := brain.self_entity
 	if e == null or e.leash < 0 or e.home == Entity.NO_CELL or e.director_hunter or not brain.engaged():
 		return false
-	return Dir8.chebyshev(e.cell, e.home) > e.leash
+	return Dir8.chebyshev(e.cell, e.home) > e.leash or inward(brain.world(), e)
+
+
+## BE phase E1 (GDD §11.3, the ring leash): true when [param e] stands on [param dfloor] in a ring inward of its home's
+## ring (an R2 creature on an R1 cell, an R1 creature in the Heartland). An engaged creature there gives up the chase
+## as one past its leash does, so retreating toward the Hunter's Camp always sheds the pursuers of the outer rings;
+## false on a map without regions.
+static func inward(dfloor: WorldMap, e: Entity) -> bool:
+	if dfloor == null or e == null or e.home == Entity.NO_CELL:
+		return false
+	var home_ring := dfloor.ring_of(e.home)
+	if home_ring <= 0:
+		return false
+	var ring := dfloor.ring_of(e.cell)
+	return ring >= 0 and ring < home_ring
 
 
 ## [param brain]'s creature gives up the chase (GDD §11.3): "?" and "The Ogre Brute gives up the chase.", it forgets

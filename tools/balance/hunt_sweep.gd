@@ -41,7 +41,7 @@ const ACTIVITY := {
 	&"explore": "travel", &"travel": "travel", &"lair": "travel", &"to_chest": "travel", &"to_trade": "travel",
 	&"to_fountain": "travel",
 	&"fight": "fights", &"chase": "fights",
-	&"clue": "objectives",
+	&"clue": "objectives", &"structure": "objectives", &"demolish": "objectives",
 	&"quest": "quests",
 	&"chest": "interact", &"loot": "interact", &"equip": "interact", &"trade": "interact", &"fountain": "interact",
 	&"heal": "interact", &"eat": "interact",
@@ -349,7 +349,7 @@ static func _census(session: WorldSession, verbose: bool) -> Dictionary:
 		var row: Dictionary = out.get(key, {"count": 0, "levels": 0, "xp": 0, "kinds": {}})
 		row["count"] = int(row["count"]) + 1
 		row["levels"] = int(row["levels"]) + e.level
-		var xp := Levels.kill_xp(e.level, e.rank, 0, levels) if levels != null else 0
+		var xp := Levels.kill_xp(e.level, e.rank, 0, levels, levels.kill_xp_factor) if levels != null else 0
 		if e.is_champion():
 			xp *= 3
 		row["xp"] = int(row["xp"]) + xp
@@ -656,8 +656,8 @@ func _report(records: Array[Dictionary], options: Dictionary) -> String:
 	lines.append("## The island's creatures at turn 0")
 	lines.append("")
 	lines.append("Mean per hunt by ring (roaming and fixed creatures, the boss and its structures excepted); base kill XP " +
-			"(before the hunt XP rate, champions ×3), against §6.11's roaming supply (2 + 20 / 34 / 56 creatures: " +
-			"122 / 323 / 784 base XP; R2 and R3 add 93 and 210 of fixed creatures).")
+			"(with the kill XP factor, before the hunt XP rate; champions ×3), against §6.11's roaming supply " +
+			"(2 + 20 / 34 / 56 creatures: 122 / 323 / 784 base XP; R2 and R3 add 93 and 210 of fixed creatures).")
 	lines.append("")
 	lines.append("| Ring | Creatures | Mean level | Base kill XP | §6.11 | Kinds (mean count) |")
 	lines.append("|---|---|---|---|---|---|")
@@ -735,7 +735,9 @@ func _report(records: Array[Dictionary], options: Dictionary) -> String:
 	lines.append("")
 	lines.append("## XP by source")
 	lines.append("")
-	lines.append("Mean XP earned per hunt (after the hunt XP rate ×0.8).")
+	var world_config := DB.get_def(&"world.standard") as WorldConfig
+	var rate := world_config.hunt_xp_rate if world_config != null else 1.0
+	lines.append("Mean XP earned per hunt (after the hunt XP rate ×%s)." % _num(rate))
 	lines.append("")
 	lines.append("| Source | All hunts | Wins | Share (all) |")
 	lines.append("|---|---|---|---|")

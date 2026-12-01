@@ -74,6 +74,10 @@ const ID_BE := &"levels.rules_be"
 @export var xp_falloff_percent: float = 20.0
 ## A kill of a monster this many levels or more below the party's highest gives nothing (LV5).
 @export var xp_zero_from: int = 10
+## BE phase E1 (GDD §6.6, §6.11): the factor on a creature kill's XP alone (a kill, a champion, a summon, a
+## director spawn; not the chests, quests, regions and clue sites, which stay whole multiples of the on-level kill unit
+## K). 1 keeps DD's formula; the hunt's rules raise it so the island's creatures supply what §6.11 counts on.
+@export var kill_xp_factor: float = 1.0
 ## As built (step 1): the gold a standard level-1 kill drops (CU4's T1 band's middle).
 @export var gold_base: float = 2.5
 ## Gold's growth per level (LV5: as XP's).

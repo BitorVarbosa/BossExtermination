@@ -41,6 +41,16 @@ extends RefCounted
 ##    + [constant QUEST_PREY_MARGIN]; Timid and Skittish creatures only for a quest); the frontier of its regions;
 ##    else the regions' centres in turn.
 ## 9. Wait (an idle round: enough of them widen its regions by [member reach]).
+##
+## BE phase E1 (the balance pass, docs/build/status/e1_balance.md) made it a fairer proxy of a sensible player, reading
+## no more than the map shows: it goes where the cells' depth level ([method depth_level]) is at most its level + 2
+## (D3: a whole ring once its band began at its level); prey and flight follow the level badge's EVEN band (+2 / +3);
+## a threat too strong for it, or a pack (3 foes worth a fight, 2 below half HP), sends it back toward the Hunter's Camp
+## (the ring leash sheds the outer rings' pursuers there); it never turns its back on a director hunter or the boss;
+## it opens on a fleeing quest target with a ready skill (Shield Bash's stun); it skips chests guarded by a creature too
+## strong for it and takes quest prey in view, or prey within 5 cells, before a far chest; it stocks 5 Health Potions
+## from turn 400 and 8 before the lair; with 150 gold it refits at the deepest stall it has seen, once a stage; and it
+## destroys the boss structures it has seen, or that Lair Intel 2 circled, once within 3 levels of them.
 
 ## HP fraction under which it heals (GDD §18.9: 40 %).
 const HEAL_BELOW := 0.4
@@ -56,26 +66,46 @@ const FOUNTAIN_DETOUR := 18
 const REST_UNTIL := 0.9
 ## How far (Chebyshev) a visible threat may stand for it to close in.
 const ENGAGE_WITHIN := 6
-## A visible hunter more levels above the hero than this sends it back to recover (outside the boss fight).
-const FLEE_MARGIN := 2
-## Prey: creatures up to this many levels above the hero.
-const PREY_MARGIN := 1
+## A visible hunter more levels above the hero than this sends it back to recover (outside the boss fight). BE phase
+## E1: 3, the level badge's EVEN band (GDD §6.10: −3 … +3; a player fights a yellow badge, leaves an orange one).
+const FLEE_MARGIN := 3
+## Prey: creatures up to this many levels above the hero (E1: 2, inside the free gap of GDD §6.10; D3's 1 left most
+## of R1 to an L1-2 hero untouched).
+const PREY_MARGIN := 2
 ## Quest targets: up to this many levels above the hero.
-const QUEST_PREY_MARGIN := 2
+const QUEST_PREY_MARGIN := 3
+## BE phase E1: how many levels above the hero's the depth level of a cell (GDD §10.10 step 3: the level the map
+## promises there, from the region's band and the distance from the camp) may be for it to go there. A player reads
+## the danger from the map and the level badges ("deeper cells hold stronger creatures"), so it widens its hunt with
+## its level instead of walking to R1's far edge at level 1.
+const DEPTH_MARGIN := 2
 ## How far (Chebyshev) it looks for prey.
 const PREY_WITHIN := 10
 ## How far (Chebyshev) a seen chest may be for it to walk there.
-const CHEST_WITHIN := 30
+const CHEST_WITHIN := 40
 ## How far (Chebyshev) a seen POI may be for a detour (offered quests, clue sites).
 const POI_WITHIN := 40
 ## How far (Chebyshev) a trader may be for a detour to buy its rumor alone.
 const RUMOR_DETOUR := 15
 ## Health Potions it keeps on hand (it buys up to this many).
 const POTION_TARGET := 3
-## Health Potions it wants before the lair.
-const LAIR_POTIONS := 5
+## Health Potions it wants before the lair (E1: 8; D3 bought 5 and went in with hundreds of gold unspent).
+const LAIR_POTIONS := 8
 ## Below this many potions it walks to a trader when it has the gold.
 const POTION_LOW := 1
+## BE phase E1: from this turn (stage 3: the boss card says the dead hunt from stage 4) it stocks
+## [constant LATE_POTIONS] and walks to a trader below [constant LATE_POTION_LOW].
+const LATE_TURN := 400
+## Health Potions it keeps on hand from [constant LATE_TURN].
+const LATE_POTIONS := 5
+## From [constant LATE_TURN], at this many potions or fewer it walks to a trader when it has the gold.
+const LATE_POTION_LOW := 2
+## BE phase E1: it attacks a boss structure it has seen once its level is at most this many below the structure's.
+const STRUCTURE_GAP := 3
+## BE phase E1: how far (Chebyshev) a structure (or its Lair Intel circle) may be for it to go there.
+const STRUCTURE_WITHIN := 60
+## BE phase E1: once it goes for the lair, how far (Chebyshev) a structure may be for it to stop for it.
+const STRUCTURE_ON_THE_WAY := 20
 ## The level at which it goes for a marked lair.
 const LAIR_LEVEL := 13
 ## The turn from which the clock forces the lair (marked or not).
@@ -115,6 +145,9 @@ const GEAR_MIN_GAIN := 0.5
 const WARE_MIN_GAIN := 2.0
 ## Gold it keeps for potions when it buys gear.
 const GOLD_RESERVE := 36
+## BE phase E1: with this much gold it walks to a trader whose wares it has not checked this stage (they restock at
+## each stage change) to refit.
+const GEAR_SHOP_GOLD := 150
 ## The Health Potion's id (the potion it buys and drinks first).
 const HEALTH_POTION := &"consumable.health_potion"
 ## The Scroll of Recall's id.
@@ -126,8 +159,8 @@ const NOURISHED := &"cond.nourished"
 
 ## What its last action was, for the sweep's turn budget: &"explore", &"travel", &"fight", &"chase", &"boss",
 ## &"lair", &"heal", &"eat", &"recover", &"rest", &"quest", &"clue", &"fountain", &"trade", &"chest", &"loot",
-## the walks &"to_chest", &"to_trade", &"to_fountain",
-## &"equip", &"wait".
+## the walks &"to_chest", &"to_trade", &"to_fountain", the boss structures (E1) &"structure" (the walk) and
+## &"demolish" (a blow), &"equip", &"wait".
 var last_kind: StringName = &"wait"
 ## Counts of what it did, by kind (the free commands included: &"buy_potion", &"buy_rumor", &"sell"...).
 var tally: Dictionary[StringName, int] = {}
@@ -169,6 +202,7 @@ var _window_ids: Dictionary[int, bool] = {}
 var _window_cells: Dictionary[Vector2i, bool] = {}
 var _idle_rounds: int = 0
 var _reach_level: int = 1
+var _gear_checked: Dictionary[int, int] = {}
 
 
 ## The bot's action for [param session]'s hero this round (a WaitAction when nothing else applies). It changes nothing
@@ -198,7 +232,9 @@ func next_action(session: WorldSession) -> Action:
 	if health < HEAL_BELOW and _heal_item(session, true) == null:
 		recovering = true
 	var adjacent := _adjacent_threats(session)
-	if recovering and not adjacent.is_empty():
+	# BE phase E1: it never turns its back on a foe it cannot outrun (a director hunter or the boss has no leash and
+	# steps as fast as it does): running only trades free blows; it fights on and drinks instead.
+	if recovering and not adjacent.is_empty() and not _cannot_outrun(adjacent):
 		var flee := _recover(session, threats)
 		if flee != null:
 			return flee
@@ -215,12 +251,18 @@ func next_action(session: WorldSession) -> Action:
 				_danger[e.cell] = round_index + DANGER_ROUNDS
 				if strong == null or Dir8.chebyshev(hero.cell, e.cell) < Dir8.chebyshev(hero.cell, strong.cell):
 					strong = e
+	# BE phase E1: a pack it should not take on at once (3 or more foes worth a fight, 2 below half its HP) counts as
+	# too strong: it backs off toward the camp and takes them as they come (the outer rings' foes leash on the way).
+	if strong == null and not lair_push:
+		strong = _pack_leader(session, threats, health)
 	if recovering:
 		var back := _recover(session, threats)
 		if back != null:
 			return back
-	if strong != null and Dir8.chebyshev(hero.cell, strong.cell) >= 3:
-		var away := _step_away(session, strong)
+	# BE phase E1: a threat too strong for it sends it back toward the Hunter's Camp (the Heartland sheds every
+	# pursuer of the outer rings, GDD §11.3's ring leash) rather than into a fight with its pack.
+	if strong != null:
+		var away := _retreat(session, strong)
 		if away != null:
 			return _done(away, &"recover")
 	# 5. Close in on a threat it can beat.
@@ -296,7 +338,7 @@ func free_commands(session: WorldSession) -> PackedStringArray:
 			refusals.append(reason)
 	var view := trade.view(session)
 	var supplies: Array = view.get("supplies", [])
-	var want := LAIR_POTIONS if lair_push else POTION_TARGET
+	var want := _potion_target(session)
 	for entry_v: Variant in supplies:
 		var entry: Dictionary = entry_v
 		var item: ItemDef = entry.get("item")
@@ -313,25 +355,16 @@ func free_commands(session: WorldSession) -> PackedStringArray:
 				potions_bought += 1
 				potion_gold += price
 				_count(&"buy_potion")
-	# Gear: the best ware that scores as an upgrade it can wear now, while a potion reserve stays in the purse.
-	var best_slot := -1
-	var best_score := WARE_MIN_GAIN
-	for ware_v: Variant in view.get("wares", []):
-		var ware: Dictionary = ware_v
-		var ware_item: ItemDef = ware.get("item")
-		if ware_item == null or bool(ware.get("sold", false)) or not str(ware.get("reason", "x")).is_empty():
-			continue
-		if int(ware.get("price", 0)) > hero.purse - GOLD_RESERVE or not Requirements.of_entity(hero, ware_item).is_empty():
-			continue
-		var score := def_score(hero, ware_item)
-		if score > best_score:
-			best_score = score
-			best_slot = int(ware.get("slot", -1))
-	if best_slot >= 0:
-		var before := hero.purse
-		if session.trade_buy_ware(best_slot).is_empty():
-			other_gold_spent += before - hero.purse
-			_count(&"buy_gear")
+	# Gear: the best ware that scores as an upgrade it can wear now, while a potion reserve stays in the purse; BE phase
+	# E1: again and again while one does (a player with the gold refits at a deep trader, GDD §13.6's wares grow with
+	# the hero), and the stall is marked as checked for this stage (its wares restock at each stage change).
+	if trade.trader != null:
+		_gear_checked[trade.trader.entity_id] = session.stage()
+	var bought := {}
+	for _buy in 6:
+		if not _buy_best_ware(session, trade.view(session), bought):
+			break
+	view = trade.view(session)
 	var intel := session.hunt.intel
 	if intel != null and intel.level < LairIntel.MAX_LEVEL:
 		var rumor: Dictionary = view.get("rumor", {})
@@ -365,6 +398,40 @@ func free_commands(session: WorldSession) -> PackedStringArray:
 	return refusals
 
 
+## Buys the open stall's best ware (in [param view]) that scores as an upgrade ([constant WARE_MIN_GAIN] or more) it
+## can wear now and afford with a reserve for potions, one per equipment category ([param bought] holds the categories
+## bought this visit); true when it bought one.
+func _buy_best_ware(session: WorldSession, view: Dictionary, bought: Dictionary) -> bool:
+	var hero := session.player
+	var reserve := GOLD_RESERVE + 12 * maxi(0, _potion_target(session) - _count_of(hero, HEALTH_POTION))
+	var best_slot := -1
+	var best_score := WARE_MIN_GAIN
+	var best_item: ItemDef = null
+	for ware_v: Variant in view.get("wares", []):
+		var ware: Dictionary = ware_v
+		var ware_item: ItemDef = ware.get("item")
+		if ware_item == null or bool(ware.get("sold", false)) or not str(ware.get("reason", "x")).is_empty():
+			continue
+		if int(ware.get("price", 0)) > hero.purse - reserve or not Requirements.of_entity(hero, ware_item).is_empty():
+			continue
+		if ware_item.equippable() == null or bought.has(ware_item.equippable().category):
+			continue
+		var score := def_score(hero, ware_item)
+		if score > best_score:
+			best_score = score
+			best_slot = int(ware.get("slot", -1))
+			best_item = ware_item
+	if best_slot < 0:
+		return false
+	var before := hero.purse
+	if not session.trade_buy_ware(best_slot).is_empty():
+		return false
+	bought[best_item.equippable().category] = true
+	other_gold_spent += before - hero.purse
+	_count(&"buy_gear")
+	return true
+
+
 ## The score of the stat rows of an equip preview (RunQueries.equip_preview): the weighted sum of their deltas.
 static func gear_score(rows: Array[Dictionary]) -> float:
 	var score := 0.0
@@ -393,8 +460,9 @@ static func def_score(hero: Entity, def: ItemDef) -> float:
 	return score
 
 
-## True when the hero may go to [param c] now: R0 always; another region when its level band starts at or below the
-## hero's level (GDD §6.10: R2 from 5, R3 from 9), the boss's domain only once it goes for the lair.
+## True when the hero may go to [param c] now: R0 always; another cell when its depth level ([method depth_level])
+## is at most the hero's level + [constant DEPTH_MARGIN] + [member reach] (BE phase E1; D3 allowed a whole ring once
+## its band started at or below the hero's level), the boss's domain only once it goes for the lair.
 func allowed(session: WorldSession, c: Vector2i) -> bool:
 	for danger: Vector2i in _danger:
 		if Dir8.chebyshev(danger, c) <= DANGER_RADIUS:
@@ -404,7 +472,26 @@ func allowed(session: WorldSession, c: Vector2i) -> bool:
 		return true
 	if region.exclusive:
 		return lair_push
-	return region.level_band.x <= _level(session) + reach
+	return depth_level(session, c) <= _level(session) + DEPTH_MARGIN + reach
+
+
+## BE phase E1: the depth level of [param c] (GDD §10.10 step 3, without the jitter): its region's level band read at
+## the cell's distance from the island's centre across its ring's nominal span; what the map tells a player about the
+## creatures there. 0 outside every region.
+static func depth_level(session: WorldSession, c: Vector2i) -> int:
+	var dfloor := session.current_floor
+	var region := dfloor.region_of(c)
+	if region == null:
+		return 0
+	var band := region.level_band
+	var config := session.world_config
+	if config == null:
+		return band.x
+	var span := config.ring_span(region.ring)
+	var t := 0.0
+	if span.y > span.x:
+		t = clampf((dfloor.distance_from_center(c) - span.x) / (span.y - span.x), 0.0, 1.0)
+	return roundi(lerpf(float(band.x), float(band.y), t))
 
 
 # --- Rules ---
@@ -430,6 +517,15 @@ func _melee(session: WorldSession, adjacent: Array[Entity]) -> Action:
 	if best == null or session.queries.bump_hint(foe.cell) != RunQueries.HINT_ATTACK:
 		best = null
 	var best_value := _mean(session, basic, foe) if best != null else 0.0
+	# BE phase E1: a creature that flees once hit (Timid, Skittish) is opened on with a ready single-target skill
+	# (Shield Bash's stun keeps it from running) unless the basic attack kills it outright.
+	if _flees(foe) and foe.stats.hp.current > best_value:
+		for skill: SkillDef in _attack_skills(hero):
+			if _is_area(skill) or not session.queries.skill_ready(skill).is_empty():
+				continue
+			var opener := _plan_for(session, skill, foe)
+			if opener != null:
+				return UseSkillAction.new(skill, opener)
 	for skill: SkillDef in _attack_skills(hero):
 		if not session.queries.skill_ready(skill).is_empty():
 			continue
@@ -509,6 +605,50 @@ static func _is_summoner(e: Entity) -> bool:
 	return e.brain != null and e.brain.summons_alive() > 0
 
 
+# BE phase E1: the nearest of [param threats] when they make a pack it should not take on at once (the threats that
+# are not trivial for it, effective level at least its own − 3, number 3 or more, or 2 or more with [param health]
+# below a half), director hunters left out (it cannot outrun them); null otherwise.
+func _pack_leader(session: WorldSession, threats: Array[Entity], health: float) -> Entity:
+	var count := 0
+	var nearest: Entity = null
+	var hero := session.player
+	for e: Entity in threats:
+		if e.director_hunter or e.boss_def != null or effective_level(e) < _level(session) - 3:
+			continue
+		count += 1
+		if nearest == null or Dir8.chebyshev(hero.cell, e.cell) < Dir8.chebyshev(hero.cell, nearest.cell):
+			nearest = e
+	if count >= 3 or (count >= 2 and health < 0.5):
+		return nearest
+	return null
+
+
+# BE phase E1: true when one of [param adjacent] is a foe it cannot outrun: a director hunter or the boss.
+static func _cannot_outrun(adjacent: Array[Entity]) -> bool:
+	for e: Entity in adjacent:
+		if e.director_hunter or e.boss_def != null:
+			return true
+	return false
+
+
+# True when [param e]'s kind runs from a fight (Timid, Skittish).
+static func _flees(e: Entity) -> bool:
+	return e.disposition == Enums.Disposition.TIMID or e.disposition == Enums.Disposition.SKITTISH
+
+
+# BE phase E1: true when a creature it has seen, too strong for it ([method _too_strong] without the threat test),
+# stands within 3 cells of [param c]: a shrine's Living Armor or a big chest's Ogre Brute it can see from afar.
+func _guarded(session: WorldSession, c: Vector2i) -> bool:
+	for e: Entity in session.current_floor.occupancy.within(c, 3):
+		if e == session.player or e.brain == null or not e.is_alive() or not e.seen or e.is_structure():
+			continue
+		if not session.player.is_hostile_to(e) or _flees(e):
+			continue
+		if effective_level(e) > _level(session) + FLEE_MARGIN:
+			return true
+	return false
+
+
 # True when [param e] is a threat it should not fight: more than FLEE_MARGIN levels above it (the boss and the
 # director's hunters excepted: it cannot outrun them).
 func _too_strong(session: WorldSession, e: Entity) -> bool:
@@ -536,6 +676,22 @@ func _step_away(session: WorldSession, threat: Entity) -> Action:
 	if best != NO_CELL:
 		return MoveAction.new(best)
 	return _step_toward(session, camp)
+
+
+# BE phase E1: the way out from [param threat], too strong for it: outside the Heartland, the walk toward the camp
+# (R0 sheds the outer rings' pursuers) when that step does not close on the threat; else the step farthest from it
+# ([method _step_away]); null when neither moves it.
+func _retreat(session: WorldSession, threat: Entity) -> Action:
+	var hero := session.player
+	var camp := session.world.camp_cell if session.world != null else hero.cell
+	if session.current_floor.ring_of(hero.cell) > 0:
+		var path := session.queries.travel_path(camp)
+		if not path.is_empty() and session.queries.bump_hint(path[0]) == RunQueries.HINT_MOVE \
+				and Dir8.chebyshev(path[0], threat.cell) >= mini(Dir8.chebyshev(hero.cell, threat.cell), 2):
+			return MoveAction.new(path[0])
+	if Dir8.chebyshev(hero.cell, threat.cell) >= 2:
+		return _step_away(session, threat)
+	return null
 
 
 # Step 5: an act on what stands beside it: a quest giver (turn in, accept), a clue site, a fountain when hurt, a
@@ -588,7 +744,7 @@ func _adjacent_act(session: WorldSession, calm: bool) -> Action:
 			continue
 		var interact := session.queries.bump_action(c) as InteractAction
 		var chest := session.registry.get_entity(interact.target_id) if interact != null else null
-		if chest != null and chest.interact == Enums.InteractKind.CHEST:
+		if chest != null and chest.interact == Enums.InteractKind.CHEST and not _guarded(session, chest.cell):
 			return _done(interact, &"chest")
 	var here := session.current_floor.occupancy.pile_at(hero.cell)
 	if here != null and ItemPiles.fits_any(hero.inventory, here.pile) and not _ignored_cells.has(hero.cell):
@@ -613,6 +769,26 @@ func _adjacent_act(session: WorldSession, calm: bool) -> Action:
 func _goal_action(session: WorldSession) -> Action:
 	var hero := session.player
 	var hunt := session.hunt
+	# BE phase E1: a boss structure it has seen or Lair Intel 2 circled (Morvath's Cursed Graveyards: each standing one
+	# adds to every wave and raises 3 more dead in the fight's phase 2), once it is within STRUCTURE_GAP levels of it,
+	# before the lair (GDD §12.7 "Before the lair: destroy the graveyards").
+	var structure := _wanted_structure(session)
+	if structure != null and structure.seen:
+		if Dir8.chebyshev(hero.cell, structure.cell) == 1 \
+				and session.queries.bump_hint(structure.cell) == RunQueries.HINT_ATTACK:
+			return _done(session.queries.bump_action(structure.cell), &"demolish")
+		var to_it := _walk_to(session, structure.cell, true, structure.id)
+		if to_it != null:
+			return _done(to_it, &"structure")
+	elif structure != null:
+		# Not seen yet: the "?" circle Lair Intel 2 drew around it (GDD §12.4), searched from its centre.
+		var center := session.hunt.intel.circle_center(structure.id)
+		if Dir8.chebyshev(hero.cell, center) <= 1:
+			_ignored[structure.id] = session.turns_spent() + IGNORE_ROUNDS
+		else:
+			var search := _walk_to(session, center, false, structure.id)
+			if search != null:
+				return _done(search, &"structure")
 	if lair_push:
 		var lair := _lair_action(session)
 		if lair != null:
@@ -658,6 +834,13 @@ func _goal_action(session: WorldSession) -> Action:
 		var walk := _walk_to(session, quest.site_cell, false)
 		if walk != null:
 			return _done(walk, &"quest")
+	# BE phase E1: prey in view that a quest wants, or within 5 cells, before a chest farther off.
+	var prey := _nearest_prey(session)
+	if prey != null and (_is_quest_target(session, prey) or Dir8.chebyshev(hero.cell, prey.cell) <= 5):
+		var first := _chase(session, prey)
+		if first != null:
+			return first
+		prey = null
 	# A chest it has seen.
 	var chest := _nearest_chest(session)
 	if chest != null and Dir8.chebyshev(hero.cell, chest.cell) == 1:
@@ -669,18 +852,10 @@ func _goal_action(session: WorldSession) -> Action:
 		if walk != null:
 			return _done(walk, &"to_chest")
 	# Prey.
-	var prey := _nearest_prey(session)
 	if prey != null:
-		_chase_id = prey.id
-		_chase_counts[prey.id] = int(_chase_counts.get(prey.id, 0)) + 1
-		if _chase_counts[prey.id] > CHASE_LIMIT:
-			_ignored[prey.id] = session.turns_spent() + IGNORE_ROUNDS
-			_chase_counts.erase(prey.id)
-			_chase_id = 0
-		else:
-			var hit := _close_in(session, prey)
-			if hit != null:
-				return _done(hit, &"chase")
+		var hunt_it := _chase(session, prey)
+		if hunt_it != null:
+			return hunt_it
 	# The frontier.
 	var frontier := _frontier(session)
 	if frontier != NO_CELL:
@@ -703,6 +878,58 @@ func _goal_action(session: WorldSession) -> Action:
 				return _done(walk, &"travel")
 		_anchor_index += 1
 	return null
+
+
+# BE phase E1: the nearest living boss structure, not ignored, whose level is at most its own + STRUCTURE_GAP, that it
+# has seen or that Lair Intel 2 circled on the map (then measured to the circle's centre, what the map shows), within
+# STRUCTURE_WITHIN; null.
+func _wanted_structure(session: WorldSession) -> Entity:
+	if session.world == null or session.hunt == null or session.hunt.intel == null:
+		return null
+	var hero := session.player
+	var intel := session.hunt.intel
+	var best: Entity = null
+	var best_distance := STRUCTURE_WITHIN + 1
+	for id: int in session.world.structure_ids():
+		var e := session.registry.get_entity(id)
+		if e == null or not e.is_alive() or _ignored.has(id):
+			continue
+		if e.level > _level(session) + STRUCTURE_GAP:
+			continue
+		var goal := e.cell
+		if not e.seen:
+			if intel.level < 2 or not intel.circles.has(id):
+				continue
+			goal = intel.circle_center(id)
+		var distance := Dir8.chebyshev(hero.cell, goal)
+		# Once it goes for the lair, only a structure on its way (the clock comes first).
+		if lair_push and distance > STRUCTURE_ON_THE_WAY:
+			continue
+		if distance < best_distance:
+			best = e
+			best_distance = distance
+	return best
+
+
+# The chase of [param prey] (CHASE_LIMIT rounds without a blow, then it is ignored for IGNORE_ROUNDS); null.
+func _chase(session: WorldSession, prey: Entity) -> Action:
+	_chase_id = prey.id
+	_chase_counts[prey.id] = int(_chase_counts.get(prey.id, 0)) + 1
+	if _chase_counts[prey.id] > CHASE_LIMIT:
+		_ignored[prey.id] = session.turns_spent() + IGNORE_ROUNDS
+		_chase_counts.erase(prey.id)
+		_chase_id = 0
+		return null
+	var hit := _close_in(session, prey)
+	return _done(hit, &"chase") if hit != null else null
+
+
+# True when an active quest wants [param e] killed (its kind, or an item its kind drops).
+func _is_quest_target(session: WorldSession, e: Entity) -> bool:
+	if e.template == null:
+		return false
+	var targets := _quest_targets(session)
+	return targets.has(e.template.id) or _drops_wanted(e.template, targets)
 
 
 # The lair: the boss when it can see it (or remembers where it last saw it), the lair once marked, else the boss's
@@ -914,8 +1141,11 @@ func _wants_trade(session: WorldSession, trader: TraderState) -> bool:
 		return false
 	var potions := _count_of(hero, HEALTH_POTION)
 	var funds := hero.purse + _sellable_value(session)
-	var want := LAIR_POTIONS if lair_push else POTION_TARGET
-	if potions <= POTION_LOW and potions < want and funds >= 24 and trader.stock.supply_count(0) > 0:
+	var want := _potion_target(session)
+	var low := LATE_POTION_LOW if session.turns_spent() >= LATE_TURN else POTION_LOW
+	if potions <= low and potions < want and funds >= 24 and trader.stock.supply_count(0) > 0:
+		return true
+	if _gear_trip(session, trader):
 		return true
 	var intel := session.hunt.intel
 	# The rumor only on the way (a trader within RUMOR_DETOUR): a walk back for it alone costs more than it saves.
@@ -924,6 +1154,14 @@ func _wants_trade(session: WorldSession, trader: TraderState) -> bool:
 			and Dir8.chebyshev(hero.cell, trader.cell) <= RUMOR_DETOUR:
 		return true
 	return false
+
+
+# The Health Potions it wants on hand now: LAIR_POTIONS for the lair, LATE_POTIONS from LATE_TURN, else
+# POTION_TARGET.
+func _potion_target(session: WorldSession) -> int:
+	if lair_push:
+		return LAIR_POTIONS
+	return LATE_POTIONS if session.turns_spent() >= LATE_TURN else POTION_TARGET
 
 
 # The trader to walk to: the nearest seen trader within POI_WITHIN in its regions it wants to trade with
@@ -938,11 +1176,39 @@ func _wanted_trader(session: WorldSession) -> TraderState:
 			continue
 		if _recent_trader(trader.entity_id, session.turns_spent()) or not _wants_trade(session, trader):
 			continue
+		# BE phase E1: a refit prefers the deeper stall (its wares reach its ring band's top, GDD §13.6).
 		var distance := Dir8.chebyshev(hero.cell, trader.cell)
+		if _gear_trip(session, trader):
+			distance -= 20 * session.current_floor.ring_of(trader.cell)
 		if distance < best_distance:
 			best = trader
 			best_distance = distance
 	return best
+
+
+# BE phase E1: true when it would walk to [param trader] to refit: GEAR_SHOP_GOLD in the purse, the stall's wares not
+# checked this stage (they restock at each stage change), and its ring band's top (the camp's stall sells R1's, GDD
+# §13.6) above the mean item level it wears.
+func _gear_trip(session: WorldSession, trader: TraderState) -> bool:
+	var hero := session.player
+	if hero.purse < GEAR_SHOP_GOLD or int(_gear_checked.get(trader.entity_id, 0)) >= session.stage():
+		return false
+	var ring := maxi(1, session.current_floor.ring_of(trader.cell))
+	var top := session.world_config.band_of(ring).y if session.world_config != null else 0
+	return top > _worn_level(hero)
+
+
+# The mean item level of what [param hero] wears (0 for nothing).
+static func _worn_level(hero: Entity) -> float:
+	if hero.equipment == null:
+		return 0.0
+	var items := hero.equipment.items()
+	if items.is_empty():
+		return 0.0
+	var total := 0
+	for item: ItemDef in items:
+		total += ItemLevel.of(item)
+	return float(total) / float(items.size())
 
 
 # The nearest seen trader within [param within] (Chebyshev), any region; null.
@@ -990,7 +1256,7 @@ func _nearest_chest(session: WorldSession) -> Entity:
 		var chest := session.registry.get_entity(id)
 		if chest == null or not chest.is_alive() or not chest.seen or _ignored.has(id):
 			continue
-		if chest.interact != Enums.InteractKind.CHEST or not allowed(session, chest.cell):
+		if chest.interact != Enums.InteractKind.CHEST or not allowed(session, chest.cell) or _guarded(session, chest.cell):
 			continue
 		var distance := Dir8.chebyshev(hero.cell, chest.cell)
 		if distance < best_distance:
@@ -1003,7 +1269,8 @@ func _nearest_chest(session: WorldSession) -> Entity:
 func _anchors(session: WorldSession) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for region: WorldRegion in session.current_floor.regions:
-		if region.ring == 0 or region.exclusive or region.level_band.x > _level(session) + reach:
+		if region.ring == 0 or region.exclusive \
+				or depth_level(session, region.label_anchor) > _level(session) + DEPTH_MARGIN + reach:
 			continue
 		if session.current_floor.is_explored(region.label_anchor) and session.current_floor.is_walkable(region.label_anchor):
 			out.append(region.label_anchor)
@@ -1228,7 +1495,7 @@ func _note_progress(session: WorldSession, previous: StringName) -> void:
 	var hero := session.player
 	var hp := hero.stats.hp.current
 	var busy := previous in [&"fight", &"boss", &"rest", &"heal", &"eat", &"fountain", &"quest", &"clue", &"trade",
-			&"equip", &"chest"]
+			&"equip", &"chest", &"demolish"]
 	if hero.cell == _last_cell and not busy and hp >= _last_hp:
 		_still_rounds += 1
 		if _still_rounds >= STUCK_ROUNDS:

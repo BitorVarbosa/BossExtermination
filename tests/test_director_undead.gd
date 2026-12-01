@@ -3,7 +3,7 @@ extends TestCase
 ## period of the stage, sized by the stage plus the standing graveyards, trimmed to the live cap; a seed cell 14-30
 ## from the hero, out of sight, out of R0 and out of every footprint, picked on the director stream; the kind mix
 ## (a Shadow Wraith every fifth from stage 3); levels; waves waiting while Morvath is engaged; hunters from stage 4 (at
-## most 16, within 30, re-picked every 10 turns, the far-mover step outside the bubble); phase 2's graveyards raising
+## most the rule's hunt cap, 6 since BE phase E1, within 30, re-picked every 10 turns, the far-mover step outside the bubble); phase 2's graveyards raising
 ## three hunters each; the boss's death crumbling them all; and the same seed giving the same waves.
 
 var _f: BossesFixture
@@ -139,34 +139,38 @@ func test_a_wave_waits_while_morvath_is_engaged() -> void:
 
 
 func test_shadow_wraiths_join_the_mix_from_stage_three() -> void:
+	# BE phase E1: stage 3's period is 45 and its waves 3 (+ 3 graveyards); they were 40 and 4.
 	_f.director.set_stage(3)
-	_f.director.step(40)
+	_f.director.step(45)
 	var kinds: Array[StringName] = []
 	for e: Entity in _undead():
 		kinds.append(e.template.id)
-	assert_eq(kinds.size(), 7, "stage 3's 4 + 3")
+	assert_eq(kinds.size(), 6, "stage 3's 3 + 3")
 	assert_eq(kinds[4], &"enemy.shadow_wraith_be", "c = 4")
 	assert_eq(kinds[2], &"enemy.zombie", "c = 2")
 	assert_false(_undead()[4].lurking, "the wraith rises unhidden")
 
 
-func test_from_stage_four_the_nearest_sixteen_hunt() -> void:
+func test_from_stage_four_the_nearest_hunt_cap_hunt() -> void:
+	# BE phase E1: stage 4's period is 45 (35) and at most 6 hunt at once (16).
 	_f.director.set_stage(4)
 	for i in 5:
-		_f.director.step(35 * (i + 1))
+		_f.director.step(45 * (i + 1))
 	var undead := _undead()
-	assert_true(undead.size() > 16, "%d undead" % undead.size())
+	var cap := _rising().rule.hunt_cap
+	assert_eq(cap, 6)
+	assert_true(undead.size() > cap, "%d undead" % undead.size())
 	var hunters := _f.director.hunter_ids()
-	assert_eq(hunters.size(), 16, "at most 16 hunt")
+	assert_eq(hunters.size(), cap, "at most the hunt cap hunt")
 	for id: int in hunters:
 		var e := _f.run.registry.get_entity(id)
 		assert_true(e.director_hunter)
 		assert_eq(e.leash, -1)
 		assert_true(e.brain.noticed, "they noticed the hero silently")
 	_f.put(_f.hero, Vector2i(60, 38))
-	_f.director.step(184)
+	_f.director.step(234)
 	assert_eq(_f.director.hunter_ids(), hunters, "no re-pick within 10 turns")
-	_f.director.step(185)
+	_f.director.step(235)
 	for e: Entity in _undead():
 		var hunting := _f.director.hunter_ids().has(e.id)
 		assert_eq(e.director_hunter, hunting)
@@ -179,7 +183,7 @@ func test_from_stage_four_the_nearest_sixteen_hunt() -> void:
 
 func test_hunters_outside_the_bubble_take_the_far_step() -> void:
 	_f.director.set_stage(4)
-	_f.director.step(35)
+	_f.director.step(45)
 	var hunters := _f.director.hunter_ids()
 	assert_true(hunters.size() > 0)
 	var e := _f.run.registry.get_entity(hunters[0])
@@ -187,7 +191,7 @@ func test_hunters_outside_the_bubble_take_the_far_step() -> void:
 	_f.director.set_bubble(_f.hero.cell, 24)
 	_f.put(e, Vector2i(20, 5))
 	var before := Dir8.chebyshev(e.cell, _f.hero.cell)
-	_f.director.step(36)
+	_f.director.step(46)
 	assert_eq(Dir8.chebyshev(e.cell, _f.hero.cell), before - 1, "one greedy step toward the hero")
 	assert_true(_rising().takes_far_step(e, _f.hero.cell), "and far from the hero inside the bubble too")
 

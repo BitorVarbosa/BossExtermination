@@ -128,8 +128,10 @@ static func next_goal(dfloor: WorldMap, e: Entity, world_seed: int) -> Vector2i:
 
 
 ## True when [param c] may be [param e]'s roam goal on [param dfloor] (the class description): free walkable land
-## within its roam radius of home, no hazard, no POI, chest or structure within [constant KEEP_CLEAR], and never R0
-## for a Hostile (a map without regions has no R0).
+## within its roam radius of home, no hazard, no POI, chest or structure within [constant KEEP_CLEAR], never R0
+## for a Hostile (a map without regions has no R0), and (BE phase E1, GDD §11.3) never in a ring other than its home's:
+## a creature roams only in its own ring, so an R2 Ogre Brute never strolls into R1 and the danger of a ring stays
+## where the map shows it.
 static func is_goal_ok(dfloor: WorldMap, e: Entity, c: Vector2i) -> bool:
 	# BE phase D1 (GDD §18.8): the cheap tests first (R0 rejects most goals of a Hostile near the camp) and the
 	# keep-clear scan without a list (Occupancy.has_site_near); every test is pure, so the answer is unchanged.
@@ -138,7 +140,11 @@ static func is_goal_ok(dfloor: WorldMap, e: Entity, c: Vector2i) -> bool:
 	var home := e.home if e.home != Entity.NO_CELL else e.cell
 	if Dir8.chebyshev(c, home) > e.roam_radius:
 		return false
-	if e.disposition == Enums.Disposition.HOSTILE and dfloor.ring_of(c) == 0:
+	var ring := dfloor.ring_of(c)
+	if e.disposition == Enums.Disposition.HOSTILE and ring == 0:
+		return false
+	var home_ring := dfloor.ring_of(home)
+	if home_ring >= 0 and ring != home_ring:
 		return false
 	if not dfloor.is_free(c, e) or is_hazard(dfloor, c):
 		return false
