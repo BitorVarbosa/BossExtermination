@@ -181,7 +181,7 @@ Kept with no v1 user: Regen. Dropped: Gold Ward (its INTERCEPT pattern lives on 
 ### 7.13 Kill flow
 A creature at 0 HP dies at once, mid-round, after its observers ran (DD `DeathService.on_lethal`):
 1. DEATH event; conditions cleared quietly; passives and hooks revoked; removed from the scheduler.
-2. XP to the hero, whatever killed it (hit, DoT, hazard, Thorns): §6's kill XP × the modifiers below (the victim's, then the hunt XP rate, then Hunter's Gamble), multiplied in `Experience.grant` before the final rounding (§6). Log "The Owlbear dies. (+6 XP)", popup "+6 XP"; level-ups follow (§6, §8.7).
+2. XP to the hero, whatever killed it (hit, DoT, hazard, Thorns): §6's kill XP × the modifiers below (the victim's, then the hunt XP rate, then Hunter's Gamble), multiplied in `Experience.grant` before the final rounding (§6). Log "The Owlbear dies. (+11 XP)", popup "+11 XP"; level-ups follow (§6, §8.7).
 3. Credits: quest kill counters (§13), boss objectives (§12), the run tracker for the Run Summary (§3).
 4. Drops: the creature's DropTable (format and gold formula §9, entries §11), rolled on the `drops` stream; gold × (1 + Gold Find).
 5. Landing: one pile on the victim's cell, else the nearest free walkable cell (rings outward, row order), never on a POI; it merges with a pile already there.
@@ -189,13 +189,13 @@ A creature at 0 HP dies at once, mid-round, after its observers ran (DD `DeathSe
 
 | Victim | XP | Gold and drops |
 |---|---|---|
-| any creature | §6 formula: the kind's rank reward (a champion ×3, a layer on that rank, §6.10), −20 %/level beyond 5 below the hero, 0 from 10 below | its DropTable |
+| any creature | §6 formula: the kind's rank reward and the kill XP factor ×1.3 (a champion ×3, a layer on that rank, §6.10), −20 %/level beyond 5 below the hero, 0 from 10 below | its DropTable |
 | summon (any summoner's) | ×0.5 | none; no quest credit |
 | director spawn | ×0.5 | per §12 |
 | Illuminated | ×1.5 | + Radiant Shard 50 % (§11) |
 | structure | a Strong kill | rubble (§12) |
 | boss | none (§6) | the hunt is won at once; reactions still queued are dropped (§3) |
-| any, every hunt | the hunt XP rate: ×0.8 Standard, ×0.7 Expert, after the rows above (§6) | gold unchanged |
+| any, every hunt | the hunt XP rate: ×1.1 Standard, ×0.9625 Expert, after the rows above (§6) | gold unchanged |
 | any, in a Hunter's Gamble run | ×1.1, applied last (§6) | gold ×1.1 (§3) |
 
 Summons outlive their summoner (DD), except a boss's: they crumble when it dies ("The Raised Skeleton crumbles.", no XP; §12).
@@ -256,21 +256,21 @@ Inputs not owned here are marked with their owner. Monster HP and hits use DD's 
 | 2 | Shield Bash: 23.8 → 11.8; Stunned ×1 | skips its turn |
 | 3 | Sword Strike: dies (the number shows 24; 11.8 HP removed); Bloodthirst +1.8 → 89.8 | — |
 
-Rewards: +6 XP (kill XP round(6 × 1.06⁵) = 8, × the hunt XP rate 0.8 = 6.4; Expert's ×0.7 gives 5.6, also 6), 9 gold on its 60 % roll, Raw Meat per §11. A 12 % crit on round 1 ends it a round sooner. The same fight against an **L10** Owlbear (Δ5, orange badge): 118 HP, the Warden hits for 19.0 (×0.8) and needs 7 hits, and each Maul lands for 10.8 (×1.2).
+Rewards: +11 XP (kill XP round(1.3 × 6 × 1.06⁵) = round(10.4) = 10, × the hunt XP rate 1.1 = 11; Expert's ×0.9625 gives 9.6, so 10), 9 gold on its 60 % roll, Raw Meat per §11. A 12 % crit on round 1 ends it a round sooner. The same fight against an **L10** Owlbear (Δ5, orange badge): 118 HP, the Warden hits for 19.0 (×0.8) and needs 7 hits, and each Maul lands for 10.8 (×1.2).
 
 **Example 2: L12 Pyromancer, Fireball into a Rat King pack.**
 - Pyromancer: auto INT 3 : WIL 1 (+17 INT, +5 WIL) plus the kit's INT +3 → INT 28, WIL 11, DEX 5. Spell Power 15 (on-level Uncommon staff, round((2 + 12) × 1.05), the §5 benchmark convention).
 - §5: Fireball 8 Fire, 3×3, 5 Mana, cooldown 2, crit 10 %, Burn ×2; Throw Flame 6 Fire, 3 Mana; Kindling adds Burn ×1 per Fire ability hit.
 - Per target: (8 + 15) × (1 + 28 × 5 %) × 70 % = **38.6** (crit 15 %: 77.3). Burn ×3 (2 + Kindling) ticks 2 × 3 × 2.4 = 14.4, then 9.6, then 4.8.
-- Pack: Rat King L11 (Standard, 126 HP) and the 4 Giant Rats it summoned (Minion, L11, 50 HP each). Δ1: no level gap. A Standard hunt: XP × 0.8.
+- Pack: Rat King L11 (Standard, 126 HP) and the 4 Giant Rats it summoned (Minion, L11, 50 HP each). Δ1: no level gap. A Standard hunt: XP × 1.1.
 
 | Round | Pyromancer | Pack |
 |---|---|---|
-| 1 | Fireball on the King: 5 hits of 38.6 → King 87.4, rats 11.4; Burn ×3 on all | each rat's turn-start Burn (14.4) kills it before it acts (+1 XP each: Minion 3 × 0.5 summon × 0.8 = 1.2); King 73.0, Burn ×2 left |
+| 1 | Fireball on the King: 5 hits of 38.6 → King 87.4, rats 11.4; Burn ×3 on all | each rat's turn-start Burn (14.4) kills it before it acts (+2 XP each: Minion 4 × 0.5 summon × 1.1 = 2.2); King 73.0, Burn ×2 left |
 | 2 | Throw Flame on the King: (6 + 15) × 2.4 = 50.4 → 22.6; Kindling → Burn ×3 | King ticks 14.4 → 8.2, Burn ×2 left |
-| 3 | no Mana needed: step back or Wait | King ticks 9.6 and dies (+9 XP: 11 × 0.8 = 8.8) |
+| 3 | no Mana needed: step back or Wait | King ticks 9.6 and dies (+15 XP: 14 × 1.1 = 15.4) |
 
-Total: 8 Mana, 3 turns, 13 XP. Without Kindling the rats' first tick (9.6) would leave them at 1.8, and kills by DoT pay XP like any other.
+Total: 8 Mana, 3 turns, 23 XP. Without Kindling the rats' first tick (9.6) would leave them at 1.8, and kills by DoT pay XP like any other.
 
 **Example 3: L13 Ranger vs Glacius at stage 5 (a Standard hunt's usual boss level and time, §6; §12.11's model hero).**
 - Ranger: auto STR 1 : DEX 3 : VIT 1 (+14 DEX) plus the bow's DEX +1 → DEX 23. On-level Uncommon Long Bow: Attack round((2 + 13) × 1.05) = 16 (§5 convention). Attack = 4 + 16 = 20. Keen Eye (L7): Crit +5 %, Crit Damage +0.25.
@@ -306,7 +306,7 @@ Total: 8 Mana, 3 turns, 13 XP. Without Kindling the rats' first tick (9.6) would
 - Summons pay ×0.5 XP (per the sheet) but no gold, no drops and no quest credit. They outlive a regular summoner; a boss's summons crumble.
 - No corpse entities: a view decal fades after 20 turns, or once 40 exist (§16.4). Drops land on the victim's cell or the nearest free walkable cell, never on a POI.
 - Food heals over a few turns, with no hunger [USER]: Nourished spreads its pool evenly over the turns left and is not interrupted by damage.
-- New "WEAK" tag for negative resistance. XP modifiers multiply before the final rounding, in §7.13's order: the victim's, then §6's hunt XP rate (×0.8 Standard, ×0.7 Expert), then Hunter's Gamble. Grant tokens are spaced 100 apart per source.
+- New "WEAK" tag for negative resistance. XP modifiers multiply before the final rounding, in §7.13's order: the victim's, then §6's hunt XP rate (×1.1 Standard, ×0.9625 Expert), then Hunter's Gamble. Grant tokens are spaced 100 apart per source.
 - Dropped: Gold Ward, codex/feats/stealth stages, 22 unused DD conditions (data kept; `cond.stoneskin` is one, because Stoneskin champions use §11.8's level-scaled GuardPassive), Taunted and Hidden (deleted).
 
 ### Open questions

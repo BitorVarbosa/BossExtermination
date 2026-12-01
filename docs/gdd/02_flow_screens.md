@@ -115,7 +115,7 @@ With Expert on, counts on the cards follow the mode (4 graveyards, obelisks or A
 | Timer | "1,200 turns · 6 stages" (every v1 boss shares it; Expert 2,400) |
 | Recommended | "Any hero." |
 
-**Expert toggle:** one toggle in the footer for every card, labeled "EXPERT HUNT" with a key cap (X); off by default; available from the start [USER]. Its tooltip lists what changes (the Expert table in §3): 2,400 turns, a 128 × 128 island with ring R4, level cap 20, boss level 20, XP ×0.7 instead of ×0.8 (the hunt XP rate, §6), 4 boss structures, more champions, faster escalation, one Expert rule per boss, 60-90 minutes. When on, every card shows an EXPERT ribbon, its 2,400-turn timer and its Expert rule.
+**Expert toggle:** one toggle in the footer for every card, labeled "EXPERT HUNT" with a key cap (X); off by default; available from the start [USER]. Its tooltip lists what changes (the Expert table in §3): 2,400 turns, a 128 × 128 island with ring R4, level cap 20, boss level 20, XP ×0.9625 instead of ×1.1 (the hunt XP rate, §6), 4 boss structures, more champions, faster escalation, one Expert rule per boss, 60-90 minutes. When on, every card shows an EXPERT ribbon, its 2,400-turn timer and its Expert rule.
 
 **Seed field:** collapsed by default ("Seed: random"); click it to type an 8-hex-digit code (format in §3); Clear returns to random.
 

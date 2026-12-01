@@ -1,6 +1,6 @@
 ## §6 Attributes, Stats & Progression
 
-BE keeps DD's five attributes, its stat engine and its modifier model, with one stat renamed (Armor) and one dropped (Sneak Damage). Progression is a run-scale XP curve with a cap of 15 (Expert 20), fed by kills, chests, quests, regions, clue sites and structures, and scaled by a hunt XP rate (×0.8 Standard, ×0.7 Expert, 6.6) so the hero meets the boss at L12-13 (Expert L19-20). Each level gives 2 attribute points, which DD's `PointAllocator` spends at once by the character's focus unless the player turns auto off. Monsters level by ring through DD's budget formulas, ranks and level gap. This section owns all of those numbers; character values are in §5 and the damage pipeline is in §7.
+BE keeps DD's five attributes, its stat engine and its modifier model, with one stat renamed (Armor) and one dropped (Sneak Damage). Progression is a run-scale XP curve with a cap of 15 (Expert 20), fed by kills, chests, quests, regions, clue sites and structures, and scaled by a hunt XP rate (×1.1 Standard, ×0.9625 Expert, 6.6) so the hero meets the boss at L12-13 (Expert L19-20). Each level gives 2 attribute points, which DD's `PointAllocator` spends at once by the character's focus unless the player turns auto off. Monsters level by ring through DD's budget formulas, ranks and level gap. This section owns all of those numbers; character values are in §5 and the damage pipeline is in §7.
 
 ### 6.1 Attributes
 
@@ -115,17 +115,17 @@ BE keeps DD's five attributes, its stat engine and its modifier model, with one 
 | 9 | 86 | 513 | 19 | 169 | 1,700 |
 | 10 | 92 | 599 | **20** | — | **1,869** (Expert cap) |
 
-**Pace.** Kill XP grows 6 % a level and the curve 7 %, so a level always costs about 8-10 on-level standard kills of base XP (8.3 at L1, 9.4 at L14). At the hunt XP rate (6.6) that is about **10-12 kills on Standard** (10.4 at L1, 11.7 at L14) and **12-14 on Expert** (11.9 at L1, 14.1 at L19). Chests, quests and other sources shorten that (6.11).
+**Pace.** Kill XP grows 6 % a level and the curve 7 %, so a level always costs about 6-7 on-level standard kills of base XP (6.4 at L1, 7.2 at L14; kill XP includes the kill XP factor, 6.6). At the hunt XP rate (6.6) that is about **6-7 kills on Standard** (5.8 at L1, 6.6 at L14) and **7-8 on Expert** (6.7 at L1, 7.9 at L19). Chests, quests and other sources shorten that (6.11).
 
 ### 6.6 XP sources
 
-**Unit.** K(L) = `round(6 × 1.06^(L−1))`, the XP of an on-level Standard kill at level L (DD `Levels.kill_xp`). Chests, quests, regions and clue sites are whole multiples of K, so tooltips can say "6 kills' worth".
+**Unit.** K(L) = `round(6 × 1.06^(L−1))`, DD's XP of an on-level Standard kill at level L (DD `Levels.kill_xp`), before BE's kill XP factor. Chests, quests, regions and clue sites are whole multiples of K, so tooltips can say "6 × K"; a creature kill pays 1.3 × it (the kill XP factor, below).
 
 | Source | Formula | Notes |
 |---|---|---|
-| **Kill** | `round(6 × 1.06^(L−1) × rank_reward)`, at least 1 | L is the victim's level; rank_reward is in 6.10. Every creature death counts, whatever killed it (a hit, Burn, Flame Wall, Thorns), because monsters never kill each other (§11). |
+| **Kill** | `round(1.3 × 6 × 1.06^(L−1) × rank_reward)`, at least 1 [USER, 2026-12-01 balance pass] | L is the victim's level; rank_reward is in 6.10; 1.3 is the **kill XP factor** (`LevelRules.kill_xp_factor`), applied inside the rounding to creature kills and to boss structures (a Strong kill), never to K's sources. Every creature death counts, whatever killed it (a hit, Burn, Flame Wall, Thorns), because monsters never kill each other (§11). |
 | Champion | 3 × the kind's kill XP | DD `Champions.xp_of` |
-| Falloff on kills | −20 % per level beyond 5 below the hero; 0 from 10 below | 6 below → 80 %, 7 → 60 %, 8 → 40 %, 9 → 20 %, 10+ → 0. Example: an L13 hero kills an L5 standard for 3 base XP (2 after the Standard hunt XP rate). Quest kill credit ignores falloff (§13). |
+| Falloff on kills | −20 % per level beyond 5 below the hero; 0 from 10 below | 6 below → 80 %, 7 → 60 %, 8 → 40 %, 9 → 20 %, 10+ → 0. Example: an L13 hero kills an L5 standard for 4 base XP (9.85 × 40 % = 3.9; 4 after the Standard hunt XP rate, 4.4). Quest kill credit ignores falloff (§13). |
 | Summons, director spawns | ×0.5 | Summons also take the Minion rank. A `BossDef` may override (§12). Includes Giant Rats, Morvath's skeletons and the Lich waves. |
 | Illuminated creature | kill XP at its new level (+1) × 1.5 | §11 |
 | **Chest** | `round(1.5 × K(low))` | low = the lowest level of the ring band; the Hunter's Camp counts as R1 |
@@ -135,16 +135,16 @@ BE keeps DD's five attributes, its stat engine and its modifier model, with one 
 | Clue site inspection | K(low) | §13 |
 | Boss structure | a Strong kill at the structure's level | §12 sets the level |
 | Boss | none | the run ends at once (§3) |
-| **Hunt XP rate** | ×0.8 on a Standard Hunt, ×0.7 on an Expert Hunt | every gain from every source, after the source's own formula and before the Hunter's Gamble |
+| **Hunt XP rate** | ×1.1 on a Standard Hunt, ×0.9625 on an Expert Hunt (provisional until M3b's Expert sweep) [USER, 2026-12-01 balance pass] | every gain from every source, after the source's own formula and before the Hunter's Gamble |
 | Hunter's Gamble (Random boss, §3) | ×1.1 | applied last, after the hunt XP rate |
 
 - **`Experience.grant` order (binding).** Every XP gain goes through it in this order:
-  1. **base:** the source's formula from this table, with its own factors (rank reward and falloff inside the kill XP, champion ×3, ×0.5 for summons and director spawns, ×1.5 for Illuminated creatures);
-  2. **hunt XP rate:** ×0.8 Standard, ×0.7 Expert;
+  1. **base:** the source's formula from this table, with its own factors (rank reward, the kill XP factor and falloff inside the kill XP, champion ×3, ×0.5 for summons and director spawns, ×1.5 for Illuminated creatures);
+  2. **hunt XP rate:** ×1.1 Standard, ×0.9625 Expert;
   3. **Hunter's Gamble:** ×1.1 on a Random hunt;
   4. **rounding:** the product is rounded half-to-even once, as DD rounds its run multiplier (`Num.round_to_int`).
 
-  In code, steps 2 and 3 are DD's run multiplier (`Experience.multiplier`, set once at run creation): 0.8 (0.88 with the Gamble) on Standard, 0.7 (0.77) on Expert. Examples: an R2 Standard kill (9) gives 7 on a Standard hunt (7.2) and 8 with the Gamble (7.92); an L7 quest (54) gives 43 (43.2); an Expert R4 Standard kill (15) gives 10 (10.5, half-to-even).
+  In code, steps 2 and 3 are DD's run multiplier (`Experience.multiplier`, set once at run creation): 1.1 (1.21 with the Gamble) on Standard, 0.9625 (1.05875) on Expert. Examples: an R2 Standard kill (11) gives 12 on a Standard hunt (12.1) and 13 with the Gamble (13.31); an L7 quest (54) gives 59 (59.4); an R3 chest (15) gives 16 (16.5, half-to-even); an Expert R4 Standard kill (20) gives 19 (19.25).
 - Kills fall off; no other source does.
 - Kill lines, their "+N XP" popups and chest lines show the XP after all four steps.
 
@@ -152,20 +152,21 @@ BE keeps DD's five attributes, its stat engine and its modifier model, with one 
 
 | Source | R1 (L1-5) | R2 (L5-9) | R3 (L9-13) | Expert R4 (L15-19) |
 |---|---|---|---|---|
-| Kill, Minion | 2 · 2 · 2 | 2 · 3 · 3 | 3 · 3 · 4 | 4 · 5 · 5 |
-| Kill, Standard (= K) | 6 · 7 · 8 | 8 · 9 · 10 | 10 · 11 · 12 | 14 · 15 · 17 |
-| Kill, Strong | 12 · 13 · 15 | 15 · 17 · 19 | 19 · 21 · 24 | 27 · 30 · 34 |
-| Champion of a Standard kind | 18 · 21 · 24 | 24 · 27 · 30 | 30 · 33 · 36 | 42 · 45 · 51 |
-| Champion of a Strong kind | 36 · 39 · 45 | 45 · 51 · 57 | 57 · 63 · 72 | 81 · 90 · 102 |
-| Director undead (Standard, ×0.5) | 3 · 4 · 4 | 4 · 4 · 5 | 5 · 6 · 6 | 7 · 8 · 8 |
+| K, the unit (not a kill) | 6 · 7 · 8 | 8 · 9 · 10 | 10 · 11 · 12 | 14 · 15 · 17 |
+| Kill, Minion | 2 · 3 · 3 | 3 · 3 · 4 | 4 · 4 · 5 | 5 · 6 · 7 |
+| Kill, Standard | 8 · 9 · 10 | 10 · 11 · 12 | 12 · 14 · 16 | 18 · 20 · 22 |
+| Kill, Strong | 16 · 18 · 20 | 20 · 22 · 25 | 25 · 28 · 31 | 35 · 40 · 45 |
+| Champion of a Standard kind | 24 · 27 · 30 | 30 · 33 · 36 | 36 · 42 · 48 | 54 · 60 · 66 |
+| Champion of a Strong kind | 48 · 54 · 60 | 60 · 66 · 75 | 75 · 84 · 93 | 105 · 120 · 135 |
+| Director undead (Standard, ×0.5) | 4 · 4 · 5 | 5 · 6 · 6 | 6 · 7 · 8 | 9 · 10 · 11 |
 | Chest / big chest | 9 / 27 | 12 / 36 | 15 / 45 | 21 / 63 |
 | Quest | 42 (L3) | 54 (L7) | 66 (L11) | 90 (L17) |
 | Region / clue site | 6 | 8 | 10 | 14 |
-| Boss structure | — | — | 24 (L13) | 34 (L19) |
+| Boss structure | — | — | 31 (L13) | 45 (L19) |
 
 Expert's R2 (L5-10) and R3 (L10-15) use the same formulas. Expert R3, for example, gives chest 15, big chest 45, quest 66 (L12) and region 10.
 
-Every value in this table is base XP (the ×0.5 row is shown rounded; a grant multiplies it unrounded). A grant multiplies it by 0.8 on Standard or 0.7 on Expert and rounds once: an R1 chest's 9 gives 7 on Standard and 6 on Expert.
+Every value in this table is base XP (the ×0.5 row is shown rounded; a grant multiplies it unrounded). A grant multiplies it by 1.1 on Standard or 0.9625 on Expert and rounds once: an R1 chest's 9 gives 10 on Standard (9.9) and 9 on Expert (8.66).
 
 ### 6.7 Level-up rewards
 
@@ -311,19 +312,19 @@ From them:
 
 | L | Standard HP / hit | Minion | Strong | Champion (Standard kind) | Boss (×1.0) | Kill XP Mi / St / Sg / Ch |
 |---|---|---|---|---|---|---|
-| 1 | 15 / 5.4 | 6 / 3.8 | 30 / 6.5 | 30 / 6.7 | 90 / 10.8 | 2 / 6 / 12 / 18 |
-| 3 | 29 / 6.5 | 12 / 4.5 | 59 / 7.8 | 59 / 8.1 | 176 / 13.0 | 2 / 7 / 13 / 21 |
-| 5 | 48 / 7.6 | 19 / 5.3 | 96 / 9.2 | 96 / 9.5 | 289 / 15.3 | 2 / 8 / 15 / 24 |
-| 7 | 72 / 8.8 | 29 / 6.2 | 144 / 10.6 | 144 / 11.0 | 432 / 17.6 | 3 / 9 / 17 / 27 |
-| 9 | 101 / 10.0 | 40 / 7.0 | 202 / 12.0 | 202 / 12.5 | 607 / 20.0 | 3 / 10 / 19 / 30 |
-| 11 | 126 / 11.3 | 50 / 7.9 | 252 / 13.5 | 252 / 14.1 | 757 / 22.5 | 3 / 11 / 21 / 33 |
-| 13 | 143 / 12.5 | 57 / 8.8 | 286 / 15.0 | 286 / 15.7 | 859 / 25.1 | 4 / 12 / 24 / 36 |
-| **15** | 161 / 13.9 | 64 / 9.7 | 322 / 16.6 | 322 / 17.3 | **967 / 27.7** | 4 / 14 / 27 / 42 |
-| 17 | 180 / 15.2 | 72 / 10.7 | 360 / 18.3 | 360 / 19.0 | 1,081 / 30.4 | 5 / 15 / 30 / 45 |
-| 19 | 200 / 16.6 | 80 / 11.6 | 400 / 20.0 | 400 / 20.8 | 1,201 / 33.3 | 5 / 17 / 34 / 51 |
-| **20** | 211 / 17.4 | 84 / 12.1 | 421 / 20.8 | 421 / 21.7 | **1,264 / 34.7** | 5 / 18 / 36 / 54 |
+| 1 | 15 / 5.4 | 6 / 3.8 | 30 / 6.5 | 30 / 6.7 | 90 / 10.8 | 2 / 8 / 16 / 24 |
+| 3 | 29 / 6.5 | 12 / 4.5 | 59 / 7.8 | 59 / 8.1 | 176 / 13.0 | 3 / 9 / 18 / 27 |
+| 5 | 48 / 7.6 | 19 / 5.3 | 96 / 9.2 | 96 / 9.5 | 289 / 15.3 | 3 / 10 / 20 / 30 |
+| 7 | 72 / 8.8 | 29 / 6.2 | 144 / 10.6 | 144 / 11.0 | 432 / 17.6 | 3 / 11 / 22 / 33 |
+| 9 | 101 / 10.0 | 40 / 7.0 | 202 / 12.0 | 202 / 12.5 | 607 / 20.0 | 4 / 12 / 25 / 36 |
+| 11 | 126 / 11.3 | 50 / 7.9 | 252 / 13.5 | 252 / 14.1 | 757 / 22.5 | 4 / 14 / 28 / 42 |
+| 13 | 143 / 12.5 | 57 / 8.8 | 286 / 15.0 | 286 / 15.7 | 859 / 25.1 | 5 / 16 / 31 / 48 |
+| **15** | 161 / 13.9 | 64 / 9.7 | 322 / 16.6 | 322 / 17.3 | **967 / 27.7** | 5 / 18 / 35 / 54 |
+| 17 | 180 / 15.2 | 72 / 10.7 | 360 / 18.3 | 360 / 19.0 | 1,081 / 30.4 | 6 / 20 / 40 / 60 |
+| 19 | 200 / 16.6 | 80 / 11.6 | 400 / 20.0 | 400 / 20.8 | 1,201 / 33.3 | 7 / 22 / 45 / 66 |
+| **20** | 211 / 17.4 | 84 / 12.1 | 421 / 20.8 | 421 / 21.7 | **1,264 / 34.7** | 7 / 24 / 47 / 72 |
 
-A Strong champion doubles the Champion column: at L13 it has 572 HP, hits for 18.8 and gives 72 XP.
+The Kill XP column includes the kill XP factor ×1.3 (6.6). A Strong champion doubles the Champion column's HP and hit: at L13 it has 572 HP, hits for 18.8 and gives 93 XP (3 × the Strong kill's 31).
 
 **Boss HP** with the §12 health multipliers:
 
@@ -339,40 +340,40 @@ An on-level hero kills a standard monster in 2.3-2.9 hits from L8 on and survive
 ### 6.11 XP economy check
 
 **Standard supply at generation** (base XP, before the hunt XP rate). The counts are §10's (§10.7, §10.10); the rank mix is an estimate. The table is Morvath's hunt; the other bosses follow as changes.
-- Average kill XP: R1 5.9 (some Minion critters), R2 9.5 (Strong kinds + 4 % champions), R3 14.0 (Strong kinds + 8 % champions).
-- Fixed Strong creatures: 6 shrine guardians and 2 big-chest guards at the ring band's top, and 3 mimics at its middle (they are depth-biased). R2 holds 3 guardians, 1 guard and 1 mimic (57 + 19 + 17 = 93 XP); R3 holds 3 guardians, 1 guard and 2 mimics (72 + 24 + 42 = 138 XP).
+- Average kill XP, with the kill XP factor (6.6): R1 5.9 (some Minion critters), R2 9.5 (Strong kinds + 4 % champions), R3 14.0 (Strong kinds + 8 % champions). §19.4's Minion-heavy tables give less without the factor: the M3a balance pass measured R1 4.5 and R3 10.8 a kill, and the factor ×1.3 brings them to these averages (measured: R0-R1's creatures 122 base XP, R3 14.1 a kill) [USER, 2026-12-01 balance pass].
+- Fixed Strong creatures: 6 shrine guardians and 2 big-chest guards at the ring band's top, and 3 mimics at its middle (they are depth-biased). R2 holds 3 guardians, 1 guard and 1 mimic (75 + 25 + 22 = 122 XP); R3 holds 3 guardians, 1 guard and 2 mimics (93 + 31 + 56 = 180 XP).
 - Structure guards (2 per structure, at the ring band's top) are the boss's own kinds (§12), so their rank and XP differ by boss:
 
   | Boss | Guards | XP each | 6 guards |
   |---|---|---|---|
-  | Morvath | a Skeleton Spearman and a Zombie per graveyard: Standard, L13 | 12 | **72** |
-  | Glacius | 2 Frost Owlbears per obelisk: Strong, L13 | 24 | **144** |
-  | The Gleaming One | 2 Illuminated Troglodyte Miners per Anchor Eye: Standard, L14, XP ×1.5 | 20 (13 × 1.5 = 19.5, half-to-even) | **120** |
+  | Morvath | a Skeleton Spearman and a Zombie per graveyard: Standard, L13 | 16 | **96** |
+  | Glacius | 2 Frost Owlbears per obelisk: Strong, L13 | 31 | **186** |
+  | The Gleaming One | 2 Illuminated Troglodyte Miners per Anchor Eye: Standard, L14, XP ×1.5 | 26 (17 × 1.5 = 25.5, half-to-even) | **156** |
   | Pyraxis | none (no structures) | — | **0** |
 
 | Source | R0-R1 | R2 | R3 | Total |
 |---|---|---|---|---|
 | Roaming creatures (2 + 20 / 34 / 56) | 122 | 323 | 784 | 1,229 |
-| Fixed creatures: the Strong ones + Morvath's structure guards | — | 93 | 210 | 303 |
+| Fixed creatures: the Strong ones + Morvath's structure guards | — | 122 | 276 | 398 |
 | Chests, shrine chests included (6 / 11 / 13) | 54 | 132 | 195 | 381 |
 | Big chests (R2 1, R3 1) | — | 36 | 45 | 81 |
 | Quests (camp + R1 ×2 / R2 ×2 / R3 ×1) | 126 | 108 | 66 | 300 |
 | Regions and clue sites (3 + 1 / 4 + 1 / 4 + 1) | 24 | 40 | 50 | 114 |
-| Boss structures (3) | — | — | 72 | 72 |
-| **Total (Morvath)** | **326** | **732** | **1,422** | **≈ 2,480** |
+| Boss structures (3) | — | — | 93 | 93 |
+| **Total (Morvath)** | **326** | **761** | **1,509** | **≈ 2,600** |
 
-**Supply against demand at the hunt XP rate.** At ×0.8, Morvath's ≈ 2,480 base XP is worth ≈ 1,980 earned.
-- **L13 (894 XP, 1,118 base) needs about 45 % of the supply; L15 (1,127 XP, 1,409 base) about 57 %.** The typical winning route below collects about half of it.
+**Supply against demand at the hunt XP rate.** At ×1.1, Morvath's ≈ 2,600 base XP (2,596) is worth ≈ 2,860 earned.
+- **L13 (894 XP, 813 base) needs about 31 % of the supply; L15 (1,127 XP, 1,025 base) about 39 %.** The typical winning route below collects about a third of it by the lair.
 - Per-boss changes against the table (base XP):
-  - Glacius: Strong guards, +72 (≈ 2,550; ≈ 2,040 earned);
-  - the Gleaming One: +48 for its guards (≈ 2,530; ≈ 2,020 earned), and Illuminated kills at ×1.5;
-  - Pyraxis: chests ×1.5 (+150) and 3 hoard chests (+135), but no structures (−72) and no guards (−72): about +140 net (≈ 2,620; ≈ 2,100 earned);
+  - Glacius: Strong guards, +90 (≈ 2,690; ≈ 2,950 earned);
+  - the Gleaming One: +60 for its guards (≈ 2,660; ≈ 2,920 earned), and Illuminated kills at ×1.5;
+  - Pyraxis: chests ×1.5 (+150) and 3 hoard chests (+135), but no structures (−93) and no guards (−96): about +100 net (≈ 2,690; ≈ 2,960 earned);
   - Morvath: its undead waves (×0.5) come on top.
-- The Hunter's Gamble (×1.1 after the rate, ×0.88 in all) brings each level about 10 % sooner.
+- The Hunter's Gamble (×1.1 after the rate, ×1.21 in all) brings each level about 10 % sooner.
 
-**Expert supply.** §10's counts give about 260 roaming creatures (R4 129), 40 chests, 4 big chests, 9 quests, 16 regions, 4 clue sites, 9 shrines, 5 mimics, and 4 structures with 8 guards (Morvath's Standard guards, as above: 130 XP; Glacius's Strong Frost Owlbears give 258). Average kill XP is R2 10.2, R3 15.6 and R4 22.3. That totals **≈ 7,000 base XP, ≈ 4,900 earned at ×0.7**, and **L20 (1,869 XP, 2,670 base) needs about 38 % of it**. In both modes the binding limit is turns, not supply.
+**Expert supply.** §10's counts give about 260 roaming creatures (R4 129), 40 chests, 4 big chests, 9 quests, 16 regions, 4 clue sites, 9 shrines, 5 mimics, and 4 structures with 8 guards (Morvath's Standard guards, as above: 168 XP; Glacius's Strong Frost Owlbears give 340). Average kill XP, with the kill XP factor, is R2 10.2, R3 15.6 and R4 22.3 (to re-measure, M3a balance pass: the pass measured Standard only). That totals **≈ 7,200 base XP, ≈ 6,900 earned at ×0.9625**, and **L20 (1,869 XP, 1,942 base) needs about 27 % of it**. In both modes the binding limit is turns, not supply.
 
-**Expected level by turn** (typical winning route, at the hunt XP rate). The route earns about 1.05 base XP a turn in R1 (§3's early hunt: the Elder's quest and 1-2 more, 15-20 kills, 4-6 chests), 1.25 in R2 and 1.45 in R3, and in Expert 1.6 in R3 and 2.0 in R4. After the rate that is 0.84 / 1.0 / 1.16 a turn on Standard and 0.735 / 0.875 / 1.12 / 1.4 on Expert. DD's sweep bot (§18) must confirm them.
+**Expected level by turn** (typical winning route, at the hunt XP rate). The route earns about 0.84 XP a turn in R1, 1.0 in R2 and 1.16 in R3 on Standard, and 0.735 / 0.875 / 1.12 / 1.4 in R1-R4 on Expert, after the rate: the pace that meets §3's targets. At ×1.1 (Expert ×0.9625) that is about 0.76 / 0.91 / 1.05 base XP a turn on Standard and 0.76 / 0.91 / 1.16 / 1.45 on Expert. The pre-balance model credited R1 with 1.05 base XP a turn (§3's early hunt: the Elder's quest and 1-2 more, 15-20 kills, 4-6 chests); which beats make up the lower base rates is to re-measure (M3a balance pass). The balance pass's hunt bot reached L4 at turn 260 and L8 at 560 (`docs/build/status/e1_balance.md`); DD's sweep bot (§18) must confirm the rates.
 
 | Standard | Turn 0 | 150 | ≈ 260 | 450 | ≈ 560 | 700 | 800 | 850-950 | ≈ 1,085 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -380,9 +381,9 @@ An on-level hero kills a standard monster in 2.3-2.9 hits from L8 on and survive
 | Level | 1 | 3 | 5 | 7 | 9 | 10 | 12 | **12-13** | 15 (cap) |
 
 - **The hero meets the boss at L12-13** (L12 ≈ turn 795, L13 ≈ 885, L14 ≈ 980). The level gap to the L15 boss is then 2-3, inside the free 3 levels (6.10), so it carries no penalty.
-- **Cross-check by activity.** About 60 kills (Strong guardians included), 4 quests, about 12 chests, 9 regions, 3 clue sites and 3 structures with their guards add up to about 1,150-1,300 base XP by the lair; Morvath's undead waves put his hunts at the top of that range. That is 920-1,040 earned: L13, and L14 only at the very top.
+- **Cross-check by activity (to re-measure, M3a balance pass).** By the lair the route earns about 920-1,040 XP: L13, and L14 only at the very top. At ×1.1 that is about 840-950 base XP. The pre-balance activity list (about 60 kills, Strong guardians included, ≈ 660; 4 quests ≈ 200; about 12 chests ≈ 145; 9 regions and 3 clue sites ≈ 100; 3 structures 93) now adds up to about 1,200 base XP before Morvath's undead, which at ×1.1 would pass the L15 cap, so a typical winning route collects less than that list by the lair; the balance pass's bot met the level targets with fewer chests and quests. The activity behind the targets, and the undead's share, are re-measured by the sweep.
 - A direct hunt against a boss without required structures (Morvath's are optional; Pyraxis has none) reaches the lair around turn 800 at L11-12; at L11 the 4-level gap costs 10 % each way (6.10). Each further level up to L13 costs about 85-90 turns of R3 hunting (1.16 XP a turn after the rate).
-- **The cap needs thorough play.** L15 comes about turn 1,085 on this pace, after the usual boss fight, and needs about 57 % of the island's supply. Waiting for it costs about 150-200 turns: the time-versus-power choice of pillar 2.
+- **The cap needs thorough play.** L15 comes about turn 1,085 on this pace, after the usual boss fight, and needs about 39 % of the island's supply. Waiting for it costs about 150-200 turns: the time-versus-power choice of pillar 2.
 
 | Expert | Turn ≈ 260 | 600 | 1,050 | 1,300 | ≈ 1,550 | ≈ 1,700 | boss fight |
 |---|---|---|---|---|---|---|---|
@@ -404,7 +405,7 @@ The Expert cap arrives about turn 1,700 (≈ 1,675 on this pace), so the hero me
 1. **Hero block.** It keeps DD's **Attack 4**; the sheet lists only HP, Mana and regen. The id `stat.armour` becomes `stat.armor`, and `stat.int` displays as "Intelligence".
 2. **Weapon letter grades stay as in DD.** The sword is STR B at 4 % per point and the bow DEX A at 5 % per point; the 4 % in 6.1 applies to ungraded hits.
 3. **XP unit.**
-   - The integer Standard kill XP K is the unit for chests (1.5 K), big chests (3 × chest), quests (6 K at the band middle, rounded down, matching §13), regions and clue sites (K at the band low).
+   - The integer Standard kill XP K, without the kill XP factor (decision 13), is the unit for chests (1.5 K), big chests (3 × chest), quests (6 K at the band middle, rounded down, matching §13), regions and clue sites (K at the band low).
    - The Hunter's Camp counts as R1, and R0 gives no region XP.
    - Only kills fall off.
    - XP past the cap is lost (as in DD).
@@ -413,10 +414,11 @@ The Expert cap arrives about turn 1,700 (≈ 1,675 on this pace), so the hero me
 6. **Champion** is DD's layer on the kind's rank (×2 HP, ×1.25 damage, ×3 XP), matching §7, §10, §11 and §13. It is not a rank: the Ranks table (6.10) has no Champion row, and the layer is described under it.
 7. **Respec** gains a refusal, "Your points already follow your focus.", and re-spends at once when auto is on. The Character Selection toggle is ON for every run.
 8. **The XP supply check (6.11) is Morvath's hunt.** Structure guards are the boss's own kinds (§12), and only Glacius's are Strong, so 6.11 lists each boss's guard XP and supply change against Morvath's table.
-9. **Hunt XP rate** (decided; it was §20 Q1). Every XP gain is multiplied by **0.8 on a Standard Hunt and 0.7 on an Expert Hunt**, in `Experience.grant` after the base formula and before the Hunter's Gamble (×1.1); rounding stays half-to-even, once. The sheet's formulas stay as they are. Targets: Standard L5 about turn 260, L9 about 560 and L12-13 at the boss (about turn 850-950); Expert L19-20 at the boss, with the cap about turn 1,700. Only the Standard cap (L15) needs thorough play; an Expert hero usually caps before the boss.
-10. **Route XP rates (6.11).** R1 is modelled at about 1.05 base XP a turn: §3's early-hunt beats (the Elder's quest and 1-2 more, 15-20 kills, 4-6 chests) over about 260 turns. R2 stays at 1.25 and R3 at 1.45; the sweep bot confirms them.
+9. **Hunt XP rate** (decided; it was §20 Q1). Every XP gain is multiplied by **1.1 on a Standard Hunt and 0.9625 on an Expert Hunt** [USER, 2026-12-01 balance pass], in `Experience.grant` after the base formula and before the Hunter's Gamble (×1.1); rounding stays half-to-even, once. Ruling R1 set 0.8 and 0.7; the M3a balance pass measured the level curve still 2 levels short at turn 560 and raised the Standard rate, the first lever §3 names for level misses, and Expert's in the same 0.875 ratio, provisional until M3b's Expert sweep (§20, decision 10). The sheet's formulas stay as they are, except the kill XP factor (decision 13). Targets: Standard L5 about turn 260, L9 about 560 and L12-13 at the boss (about turn 850-950); Expert L19-20 at the boss, with the cap about turn 1,700. Only the Standard cap (L15) needs thorough play; an Expert hero usually caps before the boss.
+10. **Route XP rates (6.11).** The route earns about 0.84 XP a turn in R1, 1.0 in R2 and 1.16 in R3 after the rate (Expert 0.735 / 0.875 / 1.12 / 1.4), the pace of §3's targets: about 0.76 / 0.91 / 1.05 base XP a turn at ×1.1. The pre-balance model's 1.05 / 1.25 / 1.45 base XP a turn (R1 from §3's early-hunt beats over about 260 turns) assumed ×0.8; which beats make up the new base rates is to re-measure, and the sweep bot confirms them.
 11. **Resting beside the campfire** heals +2 % Max HP per rest round within Chebyshev 2 (§4.6, §13.9); a plain Wait there heals nothing.
 12. **The Warden's Bulwark order is a 5-level cycle** (STR VIT · DEX STR · VIT STR · VIT DEX · STR VIT, as §5.6), so level 7 has STR +5, DEX +2, VIT +5 (STR 12, DEX 7, VIT 13, Max HP 108: §15.9's scenario A) and level 8 adds DEX, STR. Log lines name the points in the order they were spent (DD `points_text`).
+13. **Kill XP factor ×1.3** [USER, 2026-12-01 balance pass]. A creature kill pays round(1.3 × 6 × 1.06^(L−1) × rank_reward) (`LevelRules.kill_xp_factor`, inside the rounding; champions ×3, summons and director spawns ×0.5 on top), and a boss structure, a Strong kill, pays it too. K, the unit of chests, quests, regions and clue sites, keeps DD's formula. 6.11's per-kill averages (R1 5.9, R3 14.0) assumed fewer Minions and more Strong kinds than §19.4's spawn tables give (the M3a balance pass measured 4.5 and 10.8); the factor restores 6.11's supply on kills alone (§20, decision 10).
 
 ### Open questions
 

@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Version | 0.3 · prototype scope |
-| Date | 2026-11-24 |
-| Status | GDD approved and screen mockups (M2) reviewed on 2026-11-24, with 5 changes recorded below instead of in the mockups; UI theme Kelp & Coral chosen on 2026-11-28 (change 6); the juicy prototype (M3a) starts no earlier than Sunday 2026-11-29 |
+| Version | 0.4 · prototype scope |
+| Date | 2026-12-01 |
+| Status | GDD approved and screen mockups (M2) reviewed on 2026-11-24, with 5 changes recorded below instead of in the mockups; UI theme Kelp & Coral chosen on 2026-11-28 (change 6); the juicy prototype (M3a) starts no earlier than Sunday 2026-11-29; the M3a balance pass (10 rule and number changes, change 7) carried into the GDD on 2026-12-01 |
 | Engine | Godot 4.7 · GDScript |
 
 ## How to read this
@@ -16,7 +16,7 @@
 
 ## Changes from the mockup review (2026-11-24) [USER]
 
-Changes 1-5 come from the mockup review; change 6 is the UI theme chosen afterwards.
+Changes 1-5 come from the mockup review; change 6 is the UI theme chosen afterwards; change 7 is the prototype's balance pass.
 
 1. **Boss tracker (§15):** the sidebar shows only the boss's name and its gate chip below it (e.g. ASLEEP). Bosses may have no counter or as many as about six, so Lair Intel and every boss counter move to the tracker's tooltip and the World Map's HUNT block, which holds all the hunt's details. The quest tracker's Hunt row still shows "Intel n/3".
 2. **Button presses (§16):** a short, firm dip of about 5 % that settles in about 0.2 s, instead of DH's deep, loose bounce.
@@ -28,6 +28,11 @@ Changes 1-5 come from the mockup review; change 6 is the UI theme chosen afterwa
    - **Look:** green deep-water panels with a light speckled texture, 1-px rounded frames with a faint inner glow and no ornaments, coral-red highlights (selection, section heads, primary buttons) and mint titles.
    - **Fonts:** Doto (heavy dot-matrix) for titles, Handjet for text.
    - **Unchanged:** every meaning color (rarity, disposition, boss colors, danger). The coral never marks a threat, and danger red always comes with a word or shape.
+7. **M3a balance pass (2026-12-01; §6, §10, §11, §12, §13; full log in [§20](gdd/20_scope.md#decisions-made-here), decision 10, and [docs/build/status/e1_balance.md](build/status/e1_balance.md)):** the hunt bot's Warden-against-Morvath sweep moved ten rules and numbers so the hunt meets §3's targets, which stay as they are:
+   - **Creatures:** a chase also ends when the creature stands in a ring inward of its home's (the ring leash); roam goals stay in the home's ring; a kind spawns only where the cell's depth level reaches its lowest level; summons share their summoner's home.
+   - **XP:** creature kills pay ×1.3 (the kill XP factor; chests, quests, regions and clue sites keep the unit K); the hunt XP rate is ×1.1 on Standard (was ×0.8) and ×0.9625 on Expert (was ×0.7, provisional).
+   - **Morvath's Undead Rising:** at most 6 hunt at once (was 16); level offsets −1 / 0 / 0 / +1 / +1 / +2; waves every 60 / 50 / 45 / 45 / 40 / 40 turns of 2 / 3 / 3 / 3 / 4 / 5.
+   - **Goblin Purses** asks for 2 Coin Sacks (was 3).
 
 ## Contents
 
@@ -102,20 +107,20 @@ You arrive at the Hunter's Camp in the island's center with a starter kit and on
 
 **Our proposals [PROPOSED]**, built on those answers (Q = open question, see §20; ruling = our call where draft chapters disagreed, listed in the [full §20](gdd/20_scope.md#decisions-made-here) and open to your review like the rest):
 1. **Clock and island:** the turn and island numbers above; 1 accepted action = 1 turn; Expert's lair in the new ring R4 (Q2).
-2. **Level pace (ruling R1, settles Q1):** every XP gain ×0.8 (Expert ×0.7): L5 about turn 260, L9 about 560, L12-13 at the boss; only the L15 cap needs thorough play (an Expert hero usually reaches L20 about turn 1,700, before the boss).
+2. **Level pace (ruling R1, settles Q1):** every XP gain ×1.1 (Expert ×0.9625), and creature kills ×1.3 [USER, 2026-12-01 balance pass; R1 drafted ×0.8 and ×0.7]: L5 about turn 260, L9 about 560, L12-13 at the boss; only the L15 cap needs thorough play (an Expert hero usually reaches L20 about turn 1,700, before the boss).
 3. **Kits:** 5 / 6 / 7 abilities over L1-L12. Ruling R2: the Ranger's Disengage at L3, Keen Eye at L7. The Pyromancer's 28 Mana, not our first estimate of ≈ 23 (Q7).
 4. **Item level:** level-only requirements (item level ≤ hero level + 2), so auto-assign never locks gear.
-5. **Dispositions:** bumping a non-hostile creature attacks it; a chase ends 14 cells from home and the creature walks back immune (Q17); a provoked herd answers together (Q45).
+5. **Dispositions:** bumping a non-hostile creature attacks it; a chase ends 14 cells from home, or in a ring inward of the creature's home ring [USER, 2026-12-01 balance pass], and the creature walks back immune (Q17); a provoked herd answers together (Q45).
 6. **Lair Intel:** clue sites (3 per island, Expert 4; 1 turn to inspect) beside your quests, rumors and structures; 40-g rumors; Pyraxis's survived raids count; reaching the boss's land or seeing a structure gives Intel 1. Ruling R3: Pyraxis's Intel 2 is one radius-10 circle around its hoard.
 7. **Bosses:** our names and gates on your four concepts (Glacius warded by 3 Frost Obelisks, The Gleaming One absent until 3 Anchor Eyes fall), Pyraxis scorching fountains from stage 5; a solo Boss rank (×6 HP), two phases, one-turn telegraphs (Q9), 15-25 rounds; Kindling's 50 % Fire cap and Pyraxis's Molten phase (Q6).
 8. **Random:** the Hunter's Gamble (+10 % XP and gold); Hunt Again replays the boss without it (Q3).
-9. **Trade and quests:** 1 turn to open a trader's panel, then free (reopening it while adjacent too); sales at 40 % (Q25); quests pay 6 kills' XP and gold plus a Rare+ item or a choice of 3.
+9. **Trade and quests:** 1 turn to open a trader's panel, then free (reopening it while adjacent too); sales at 40 % (Q25); quests pay 6 × K XP (K, the XP unit, is a Standard kill before the kill XP factor) and 6 kills' gold plus a Rare+ item or a choice of 3.
 10. **Interface:** creatures on the map only while in view (Q14); quest tracker and boss bar in the map area (Q30, Q31).
 11. **Beyond the brief:** roaming champions, guarded shrines and big chests, mimics, region-discovery XP; two Legendaries with DH artifact powers (§9); no auto-explore.
 12. **Content volume:** the first prototype (M3a) is lean, as you asked: 11 creature kinds, 10 item types, no Legendaries; the full v1 set (20 kinds, 21 item types, 6 Legendaries) comes with M3b, and a lean v1 is offered instead (Q43).
 13. **Milestones:** the 27 screen mockups (M2) once the M2 questions in §20 are answered; then a lean prototype (M3a: Warden vs Morvath, Standard) and v1 complete (M3b), each closed by your review.
 
-**Proposed by us — please review:** (1) The hunt XP rate (ruling R1). (2) The Lair Intel rules (ruling R3). (3) One-turn telegraphs and 15-25-round boss fights. (4) The full content volume (Q43). (5) The two-build prototype.
+**Proposed by us — please review:** (1) The hunt XP rate (ruling R1; you approved its values ×1.1 and ×0.9625, with the kill XP factor ×1.3, in the M3a balance pass on 2026-12-01). (2) The Lair Intel rules (ruling R3). (3) One-turn telegraphs and 15-25-round boss fights. (4) The full content volume (Q43). (5) The two-build prototype.
 
 Full detail: [docs/gdd/00_at_a_glance.md](gdd/00_at_a_glance.md)
 
@@ -286,13 +291,13 @@ Every kit is complete at L12, so Expert adds no abilities (§20 Q44).
 
 ### Pacing
 
-- **Hunt XP rate:** every XP gain ×0.8 (Standard) or ×0.7 (Expert), after the base formula and before the Hunter's Gamble (×1.10).
+- **Hunt XP rate [USER, 2026-12-01 balance pass]:** every XP gain ×1.1 (Standard) or ×0.9625 (Expert, provisional), after the base formula and before the Hunter's Gamble (×1.10).
 - **Standard turn budget** (960 turns, ≈ 36.5 min): travel 45 %, fights 24 %, boss objectives 8 %, recovery 4 % (the Pyromancer 11-16 %, so she wins near turn 1,040-1,100). Turns go to walking, minutes to fighting and building.
 - **Guardrails:** each character wins inside turns 900-1,100; a 100 % clear (≈ 1,500 turns) must not fit; a focused win takes about 700-850; only the L15 cap needs thorough play (an Expert hero usually caps about turn 1,700, before the boss); CORRUPTED stays ≤ 25 % of losses.
 
 Open: §20 Q2 (Expert lair ring), Q3 (Hunt Again after Random), Q4 (local records), Q44 (Expert ability depth).
 
-**Proposed by us — please review:** (1) The 1,200 / 2,400-turn timer in 6 stages. (2) The hunt XP rate (×0.8 / ×0.7): L12-13 at the boss (Expert 19-20). (3) Ties go to the hunter. (4) The Hunter's Gamble; Hunt Again replays a Random boss without it. (5) Expert depth from attributes, item levels and gear, not abilities.
+**Proposed by us — please review:** (1) The 1,200 / 2,400-turn timer in 6 stages. (2) The hunt XP rate: L12-13 at the boss (Expert 19-20); you approved ×1.1 / ×0.9625 in the M3a balance pass on 2026-12-01. (3) Ties go to the hunter. (4) The Hunter's Gamble; Hunt Again replays a Random boss without it. (5) Expert depth from attributes, item levels and gear, not abilities.
 
 Full detail: [docs/gdd/03_run_structure.md](gdd/03_run_structure.md)
 
@@ -485,11 +490,11 @@ XP to the next level = **50 × 1.07^(L−1)**, rounded half-to-even (DD's curve,
 |---|---|---|---|---|---|---|---|---|
 | Total XP | 104 | 222 | 358 | 513 | 789 | 894 | **1,127** | **1,869** |
 
-A level takes about 10-12 on-level standard kills on Standard, 12-14 on Expert.
+A level takes about 6-7 on-level standard kills on Standard, 7-8 on Expert.
 
 ### 6.4 XP sources [USER: kills, chests, side quests]
 
-A kill gives **round(6 × 1.06^(L−1) × rank reward)** at the victim's level L, whatever killed it; that drops 20 % per level beyond 5 below the hero, to 0 from 10 below. K(L), the Standard kill, is the unit below.
+A kill gives **round(1.3 × 6 × 1.06^(L−1) × rank reward)** at the victim's level L, whatever killed it; 1.3 is the kill XP factor [USER, 2026-12-01 balance pass]. That drops 20 % per level beyond 5 below the hero, to 0 from 10 below. K(L) = round(6 × 1.06^(L−1)), DD's Standard kill without the factor, is the unit below.
 
 | Source | Base XP |
 |---|---|
@@ -497,9 +502,9 @@ A kill gives **round(6 × 1.06^(L−1) × rank reward)** at the victim's level L
 | Chest; big or hoard chest | 1.5 × K at the band's low level; 3 × a chest |
 | Quest | 6 × K at the band's middle (L3, 7, 11; Expert 3, 7, 12, 17) |
 | Region discovery, clue site | K at the band's low level (none in R0) |
-| Boss structure; boss | a Strong kill at its level; none (the run ends) |
+| Boss structure; boss | a Strong kill at its level (the factor included); none (the run ends) |
 
-**Hunt XP rate.** Every gain is multiplied by **0.8 on a Standard Hunt, 0.7 on an Expert Hunt**, after its base formula and before the Hunter's Gamble (×1.1 on a Random hunt), then rounded half-to-even once (9 base XP gives 7 on Standard).
+**Hunt XP rate [USER, 2026-12-01 balance pass].** Every gain is multiplied by **1.1 on a Standard Hunt, 0.9625 on an Expert Hunt** (provisional until M3b's Expert sweep), after its base formula and before the Hunter's Gamble (×1.1 on a Random hunt), then rounded half-to-even once (9 base XP gives 10 on Standard).
 
 ### 6.5 Level-up and attribute points
 
@@ -528,11 +533,11 @@ Ring bands: R0 1-2, R1 1-5, R2 5-9, R3 9-13, boss 15; Expert R2 5-10, R3 10-15, 
 |---|---|---|---|---|---|---|
 | Level | 3 | 5 | 9 | 12 | **12-13** | 15, thorough hunts only |
 
-Expert meets the boss at **L19-20**, with the cap about turn 1,700. Both stay inside the free 3-level gap. L15 needs about 57 % of the island's XP and 150-200 extra turns: the time-versus-power choice.
+Expert meets the boss at **L19-20**, with the cap about turn 1,700. Both stay inside the free 3-level gap. L15 needs about 39 % of the island's XP and 150-200 extra turns: the time-versus-power choice.
 
 Open: §20 Q44 (Expert ability ranks after L12).
 
-**Proposed by us — please review:** (1) The hunt XP rate (×0.8 Standard, ×0.7 Expert). (2) The XP curve and the L15 and L20 caps. (3) Non-kill XP as whole multiples of a kill; summons ×0.5. (4) Auto catch-up and the 60 g Respec Potion. (5) Level-only item requirements. (6) The solo Boss rank (HP ×6, damage ×2.0). (7) Dropping DD's Sneak Damage stat, which only served DD's stealth (dropped, §1).
+**Proposed by us — please review:** (1) The hunt XP rate: you approved ×1.1 Standard and ×0.9625 Expert, with the kill XP factor ×1.3, in the M3a balance pass on 2026-12-01. (2) The XP curve and the L15 and L20 caps. (3) Non-kill XP as whole multiples of the unit K; summons ×0.5. (4) Auto catch-up and the 60 g Respec Potion. (5) Level-only item requirements. (6) The solo Boss rank (HP ×6, damage ×2.0). (7) Dropping DD's Sneak Damage stat, which only served DD's stealth (dropped, §1).
 
 Full detail: [docs/gdd/06_progression.md](gdd/06_progression.md)
 
@@ -595,7 +600,7 @@ Each stack acts, then one decays a turn (Burn ×3 ticks 6, 4, 2 before scaling);
 
 ### Kills and death
 
-- Every kill pays §6's kill XP, whatever killed it (champion ×3, summons and director spawns ×0.5, Illuminated ×1.5), × the hunt XP rate (0.8 Standard, 0.7 Expert), then Hunter's Gamble ×1.1.
+- Every kill pays §6's kill XP with its factor ×1.3, whatever killed it (champion ×3, summons and director spawns ×0.5, Illuminated ×1.5), × the hunt XP rate (1.1 Standard, 0.9625 Expert), then Hunter's Gamble ×1.1.
 - Summons drop nothing. Remains fade after 20 turns, or once 40 exist.
 - **Hero death:** no revive, no save; the recap names the killing blow.
 - **Threat preview:** tooltips and the danger map (F) show what hostiles can hit next turn ("Can hit you for 6-14").
@@ -767,7 +772,7 @@ R0 holds only Passive, Timid and Skittish creatures. The boss is level 15 (Exper
 
 - **Exclusive region:** one sector of the outermost ring (Standard R3, Expert R4) takes the boss's biome and name. Its middle bearing, the **boss bearing**, places the lair, structures and clue sites.
 - Other regions draw a shared biome and a name such as Greywater Woods.
-- **Discovery:** a region's first visit shows a banner and pays 1 kill's XP at the ring's low level, hunt XP rate applied (Greywater Woods: 6 XP). Entering the exclusive region sets Lair Intel to at least 1.
+- **Discovery:** a region's first visit shows a banner and pays K, the XP unit, at the ring's low level, hunt XP rate applied (Greywater Woods: 9 XP). Entering the exclusive region sets Lair Intel to at least 1.
 
 ### Biomes
 
@@ -809,7 +814,7 @@ R0 holds only Passive, Timid and Skittish creatures. The boss is level 15 (Exper
 
 ### Creatures
 
-- Each region spawns density × open cells ÷ 100 roaming creatures (≈ 112 Standard), all unaware. Levels are depth-biased inside the ring band, so danger reads from the map.
+- Each region spawns density × open cells ÷ 100 roaming creatures (≈ 112 Standard), all unaware. Levels are depth-biased inside the ring band, so danger reads from the map, and a kind spawns only where the cell's depth level reaches its lowest level (L3 Rat Kings stay off R1's inner edge, L6 Ogre Brutes off R2's) [USER, 2026-12-01 balance pass].
 - Hostile roaming non-Minion kinds roll the ring's champion chance (a layer on the kind's rank).
 - Fixed creatures: a Living Armor per guarded shrine (provoked when its chest is opened), 2 guardians per structure, an Ogre Brute per big chest, mimics, quest champions, the boss.
 
@@ -817,7 +822,7 @@ R0 holds only Passive, Timid and Skittish creatures. The boss is level 15 (Exper
 
 The same seed, boss and mode always build the same island. A build that fails validation is retried (up to 5 attempts), then re-seeded with seed + 1; the seed shown is the one that built it.
 
-**Proposed by us — please review:** (1) Expert's boss region and lair in the new ring R4 (§20 Q2). (2) Boss structures outside the exclusive region too, with biome patches (§20 Q10). (3) Permanent terrain: fire burns nothing in v1 (§20 Q11). (4) Levels rising by ring and with depth inside it. (5) Guarded shrines, guarded big chests, mimics, roaming champions and region-discovery XP.
+**Proposed by us — please review:** (1) Expert's boss region and lair in the new ring R4 (§20 Q2). (2) Boss structures outside the exclusive region too, with biome patches (§20 Q10). (3) Permanent terrain: fire burns nothing in v1 (§20 Q11). (4) Levels rising by ring and with depth inside it (kinds placed by depth level: you approved it in the M3a balance pass on 2026-12-01). (5) Guarded shrines, guarded big chests, mimics, roaming champions and region-discovery XP.
 
 Full detail: [docs/gdd/10_world.md](gdd/10_world.md)
 
@@ -833,7 +838,7 @@ Full detail: [docs/gdd/10_world.md](gdd/10_world.md)
 |---|---|---|---|---|
 | Unprovoked | hunts once it notices the hero | never attacks first | never attacks first | flees when the hero comes within 4 |
 | Provoked (hit, harmful effect, group alert, disturbed ward) | — | fights back | flees; bites when cornered | flees from within 7 |
-| Leash | 14 | 14 | none | none |
+| Leash | 14, or a ring inward of home's | 14, or a ring inward of home's | none | none |
 
 - **Attacking.** Bumping a non-hostile creature attacks it without confirmation ("ATTACK · PROVOKES"; the tooltip names its disposition); targeting never auto-picks an unprovoked one. Monsters never hurt each other.
 - **Group alert [NEW].** Noticing or provocation spreads to the group (spawn group, or a ward's guardians) within 8 cells; Timid and Skittish members flee. Passive group-mates joining in is a draft (§20 Q45).
@@ -843,8 +848,8 @@ Full detail: [docs/gdd/10_world.md](gdd/10_world.md)
 | Rule | Value |
 |---|---|
 | Notice | aggro 7 in sight (Zombie 5; Red Wizard, Porcelain Marionette, Fire Imp 8), 2 through cover, or when hurt; forgets after 10 turns unseen |
-| Roam [NEW] | within 6 of home (spawn cell), pausing 2-6 turns, away from POIs, chests, structures and hazards; Hostiles avoid R0 |
-| Leash [NEW] | beyond 14 from home, an engaged creature evades: it forgets the hero and walks home immune ("EVADING") |
+| Roam [NEW] | within 6 of home (spawn cell; a summon shares its summoner's home), inside the home's ring, pausing 2-6 turns, away from POIs, chests, structures and hazards; Hostiles avoid R0 |
+| Leash [NEW] | beyond 14 from home, or in a ring inward of its home's ring (the ring leash), an engaged creature evades: it forgets the hero and walks home immune ("EVADING"), so a retreat toward the camp sheds the outer rings' pursuers. The ring leash, ring-bound roaming and the shared summon home are the M3a balance pass's [USER, 2026-12-01 balance pass] |
 | Recovery | evading or calm creatures heal 10 % Max HP a turn; never bosses, structures or tendrils |
 | Bubble | only creatures within 24 of the hero act; chases left outside reset (not bosses or director hunters), so a Scroll of Recall ends them |
 | Guards | shrine Living Armor (leash 6); 2 guardians per boss structure and an Ogre Brute per big chest (leash 8); opening the chest or hitting the structure provokes them |
@@ -900,9 +905,9 @@ Radiant Tendrils (§12) convert creatures: **+1 level, Max HP ×1.3, Hostile, At
 
 ### Other rules
 
-Summons are Minions worth ×0.5 XP and nothing else. Every XP gain takes the hunt XP rate (×0.8 Standard, ×0.7 Expert, §6). No respawns: only summoners and the WorldDirector add creatures.
+Summons are Minions worth ×0.5 XP and nothing else. Every XP gain takes the hunt XP rate (×1.1 Standard, ×0.9625 Expert, §6). No respawns: only summoners and the WorldDirector add creatures.
 
-**Proposed by us — please review:** (1) The leash and evade immunity (§20 Q17). (2) Every calm creature recovers 10 % a turn (§20 Q18). (3) Herd alerts within 8 cells (§20 Q45). (4) Fleeing critters never tire (§20 Q16). (5) Roaming champions. (6) No respawns.
+**Proposed by us — please review:** (1) The leash and evade immunity (§20 Q17); you approved the ring leash, ring-bound roaming and the shared summon home in the M3a balance pass on 2026-12-01. (2) Every calm creature recovers 10 % a turn (§20 Q18). (3) Herd alerts within 8 cells (§20 Q45). (4) Fleeing critters never tire (§20 Q16). (5) Roaming champions. (6) No respawns.
 
 Full detail: [docs/gdd/11_creatures.md](gdd/11_creatures.md)
 
@@ -955,13 +960,13 @@ The lair starts hidden and clues reveal it [USER]. Intel runs 0-3 and never drop
 ### Morvath, the Lich King [USER: undead spreading over the map]
 
 - **Cursed Graveyards** (optional; Weakened aura; guarded by a Skeleton Spearman and a Zombie): each one standing adds +1 undead to every wave, raises 3 undead when Morvath enters phase 2 and, in Expert, keeps Undying alive.
-- **Undead Rising:** waves rise out of sight 14-30 cells from the hero, never in R0: 2 Skeleton Spearmen per Zombie, every 5th a Shadow Wraith from stage 3; XP ×0.5, half gold. They pause while Morvath is engaged and from stage 4 **hunt** the hero (at most 16 at once).
+- **Undead Rising:** waves rise out of sight 14-30 cells from the hero, never in R0: 2 Skeleton Spearmen per Zombie, every 5th a Shadow Wraith from stage 3; XP ×0.5, half gold. They pause while Morvath is engaged and from stage 4 **hunt** the hero (at most 6 at once). The hunt cap, the periods, the sizes and the level offsets are the M3a balance pass's [USER, 2026-12-01 balance pass].
 
 | Stage | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Wave every (Expert) | 60 (48) | 50 (40) | 40 (32) | 35 (28) | 30 (24) | 25 (20) |
-| Wave size · live cap | 2 · 28 | 3 · 36 | 4 · 44 | 5 · 52 | 6 · 60 | 8 · 68 |
-| Level vs. the cell (max 14, Expert 19) | −1 | 0 | +1 | +2 | +3 | +4 |
+| Wave every (Expert) | 60 (48) | 50 (40) | 45 (36) | 45 (36) | 40 (32) | 40 (32) |
+| Wave size · live cap | 2 · 28 | 3 · 36 | 3 · 44 | 3 · 52 | 4 · 60 | 5 · 68 |
+| Level vs. the cell (max 14, Expert 19) | −1 | 0 | 0 | +1 | +1 | +2 |
 
 - **Kit:** Necrotic Bolt (range 6, never point-blank: 27.7 Shadow, drains 50 %) · Grave Step (blinks beside the hero; §20 Q23) · Dark Ascension (Might ×6 on his claw) · Raise Skeletons (2, up to 4) · Grave Touch (basic: 16.6; 30.5 at Might 5). Poison and Shadow immune, Cold 0.5, Holy −0.5.
 - **Phase 2 "Lord of the Dead":** Dark Blast (3×3, 24.9), faster raises, 3 undead from each standing graveyard. **Expert "Undying":** once, the first killing blow while any graveyard stands leaves him at 50 % (632).
@@ -1005,7 +1010,7 @@ Target: **15-25 rounds** from the first blow, for a hero at L12-13 (Expert L19-2
 
 Health Potions per fight: Warden 2-3, Ranger 1-2, Pyromancer 3-5 plus a Mana Tonic. At L15 fights run ≈ 10-15 % shorter; on Expert (boss HP ×1.31, hits ×1.25) 0-15 % shorter (Expert ability ranks: §20 Q44).
 
-**Proposed by us — please review:** (1) One-turn telegraphs (§20 Q9). (2) Two phases per boss, including Pyraxis's Molten phase at Fire res 0 (§20 Q6). (3) Hero-scaled raids; the final raid waits for stage 5 (§20 Q21). (4) Undead hunting from stage 4, 16 at most (§20 Q22). (5) Radiance capped at 16 % (Expert 24 %). (6) A 15-25-round fight target; Glacius at health ×0.5 (§20 Q24). (7) The names Morvath, Glacius, Pyraxis and The Gleaming One for your Lich King, Armored Lizard, Red Dragon and Eldritch Sun. (8) The gates: Glacius invulnerable until its 3 Frost Obelisks fall, The Gleaming One absent until its 3 Anchor Eyes fall; Morvath's graveyards optional. (9) Pyraxis scorching the known fountain nearest you from stage 5.
+**Proposed by us — please review:** (1) One-turn telegraphs (§20 Q9). (2) Two phases per boss, including Pyraxis's Molten phase at Fire res 0 (§20 Q6). (3) Hero-scaled raids; the final raid waits for stage 5 (§20 Q21). (4) Undead hunting from stage 4: you approved 6 at most, the slower, smaller waves and the lower level offsets in the M3a balance pass on 2026-12-01 (§20 Q22). (5) Radiance capped at 16 % (Expert 24 %). (6) A 15-25-round fight target; Glacius at health ×0.5 (§20 Q24). (7) The names Morvath, Glacius, Pyraxis and The Gleaming One for your Lich King, Armored Lizard, Red Dragon and Eldritch Sun. (8) The gates: Glacius invulnerable until its 3 Frost Obelisks fall, The Gleaming One absent until its 3 Anchor Eyes fall; Morvath's graveyards optional. (9) Pyraxis scorching the known fountain nearest you from stage 5.
 
 Full detail: [docs/gdd/12_bosses.md](gdd/12_bosses.md)
 
@@ -1029,7 +1034,7 @@ Full detail: [docs/gdd/12_bosses.md](gdd/12_bosses.md)
 | Elder Maren (camp) | Meat for the Camp (collect 5 Raw Meat) · The Elder's Fear (clue: scout the Old Watchstone) |
 | Huntmaster (R1+) | Thin the Owlbears (kill 3) · The Rat King's Court (kill 2) · The Missing Scout (clue: find Tamsin's Camp) · The Marked Beast (clue, R2+: slay a champion) |
 | Old Miner (R2+) | Rats in the Deep (kill 8 vermin) · Ore for the Forge (collect 4 Iron Ore) · The Brute of Stonebarrow (slay a Miner Brute champion) |
-| Priestess (R1+) | Goblin Purses (collect 3 unopened Coin Sacks) · Bottled Mischief (kill 2 Pixie Flasks) · Proof of the Shadow (clue, R2+: collect 3 boss relics) |
+| Priestess (R1+) | Goblin Purses (collect 2 unopened Coin Sacks [USER, 2026-12-01 balance pass]) · Bottled Mischief (kill 2 Pixie Flasks) · Proof of the Shadow (clue, R2+: collect 3 boss relics) |
 
 - 6 quests per island (Expert 9), one per giver, exactly 2 of them clue quests (+1 Lair Intel at turn-in).
 - Accept (1 turn) → ACTIVE ⇄ READY → Complete (1 turn). No failure, no abandon, no cap on active quests.
@@ -1040,14 +1045,14 @@ Full detail: [docs/gdd/12_bosses.md](gdd/12_bosses.md)
 
 | Giver's ring | XP: base → granted, Std / Exp | Gold | Item level (≤ hero level + 2) |
 |---|---|---|---|
-| Camp, R1 | 42 → 34 / 29 | 48 | 5 |
-| R2 | 54 → 43 / 38 | 60 | 9 / 10 |
-| R3 | 66 → 53 / 46 | 72 | 13 / 15 |
-| R4 (Expert) | 90 → 63 | 90 | 19 |
+| Camp, R1 | 42 → 46 / 40 | 48 | 5 |
+| R2 | 54 → 59 / 52 | 60 | 9 / 10 |
+| R3 | 66 → 73 / 64 | 72 | 13 / 15 |
+| R4 (Expert) | 90 → 87 | 90 | 19 |
 
-- Base = 6 kills' XP and gold at the ring's middle level; XP then takes the hunt XP rate (×0.8, Expert ×0.7). Hunter's Gamble (×1.1) applies last; Gold Find does not.
+- Base = 6 × K XP (§6's unit) and 6 kills' gold at the ring's middle level; XP then takes the hunt XP rate (×1.1, Expert ×0.9625). Hunter's Gamble (×1.1) applies last; Gold Find does not.
 - Item: Rare+ (0/0/70/25/5) or a choice of 3 for different slots (0/0/85/15/0), the first from the character's favored types.
-- Six Standard quests pay 241 XP (300 before the hunt XP rate) and 336 gold, before the Gamble.
+- Six Standard quests pay 329 XP (300 before the hunt XP rate) and 336 gold, before the Gamble.
 
 ### Traders
 
@@ -1075,7 +1080,7 @@ Traders (Marta, Bertil, Lisbet, Anselm, Hedda, Jory) show their stock beside the
 
 ### Clue sites
 
-Inspect (1 turn, once): +1 Lair Intel (while below 3), a story line and 1 kill's XP at the ring's low level (hunt XP rate applied).
+Inspect (1 turn, once): +1 Lair Intel (while below 3), a story line and K XP (§6's unit) at the ring's low level (hunt XP rate applied).
 
 | Boss | R1 | R2 | R3 | Expert 4th |
 |---|---|---|---|---|
@@ -1084,7 +1089,7 @@ Inspect (1 turn, once): +1 Lair Intel (while below 3), a story line and 1 kill's
 | Pyraxis | Scorched Wagon | Melted Coins | Burnt Watchtower | Charred Knight |
 | The Gleaming One | Glowing Fissure | Fallen Star | Mind-touched Hermit | Gilded Idol |
 
-**Proposed by us — please review:** (1) Trading: 1 turn to open, then free; buy at 125 %, sell at 40 %, rumors 40 g (§20 Q27). (2) A 12-quest pool, 6 per hunt (Expert 9: §20 Q28). (3) Rewards worth 6 kills plus a Rare+ item or a choice of 3; no failure. (4) Fountains also cleanse and recharge Second Wind; 150-turn cooldown. (5) No camp sanctuary (§20 Q29).
+**Proposed by us — please review:** (1) Trading: 1 turn to open, then free; buy at 125 %, sell at 40 %, rumors 40 g (§20 Q27). (2) A 12-quest pool, 6 per hunt (Expert 9: §20 Q28). (3) Rewards worth 6 × K XP and 6 kills' gold plus a Rare+ item or a choice of 3; no failure. (4) Fountains also cleanse and recharge Second Wind; 150-turn cooldown. (5) No camp sanctuary (§20 Q29).
 
 Full detail: [docs/gdd/13_pois_quests.md](gdd/13_pois_quests.md)
 
@@ -1180,7 +1185,7 @@ Docked right: the Character window (BAG I, STATS C, SKILLS S, plus TRADE at a tr
 
 ### Tooltips
 
-Anchored to the owner, **never the pointer**; 0.40-s delay, DH's pop (§16), Shift compares. New lines: a creature's disposition ("Passive: fights back if attacked.") and drops; a boss's gate, Lair Intel and stage; an item's level requirement; what a click on a POI does, from afar too ("GO THERE AND TRADE (1 TURN ON ARRIVAL)"; Shift+click only travels). XP shows as granted, after the hunt XP rate (×0.8 Standard, ×0.7 Expert).
+Anchored to the owner, **never the pointer**; 0.40-s delay, DH's pop (§16), Shift compares. New lines: a creature's disposition ("Passive: fights back if attacked.") and drops; a boss's gate, Lair Intel and stage; an item's level requirement; what a click on a POI does, from afar too ("GO THERE AND TRADE (1 TURN ON ARRIVAL)"; Shift+click only travels). XP shows as granted, after the hunt XP rate (×1.1 Standard, ×0.9625 Expert).
 
 ### Input and settings
 
@@ -1366,13 +1371,13 @@ Full detail: [docs/gdd/17_art_audio.md](gdd/17_art_audio.md)
 | Frame | 60 fps at 1080p, p99 ≤ 20 ms |
 | Memory | ≤ 400 MB RAM, ≤ 150 MB VRAM |
 
-To fit the worst case, at most 16 director undead hunt the hero at once.
+To fit the worst case (and since the M3a balance pass, the hunt's pace), at most 6 director undead hunt the hero at once.
 
 ### Testing and balance
 
 - **Every change:** unit tests, content validation (e.g. 4-8 abilities per character [USER]), a golden simulation per boss and timing tests. World generation: 50 seeds per boss and mode; 1,000 before milestones (target ≥ 98 % first-attempt success, no re-seed).
 - **Hunt bot:** plays whole hunts (explore, fight what it can beat, heal below 40 % HP, take quests, go for the lair at Intel 3). Full sweep: 1,200 hunts nightly (≈ 4-8 h), the only one that may gate a milestone (§20 Q41); quick sweep: 120 Standard hunts, ≤ 1 h.
-- The sweep reports win, DIED and CORRUPTED rates, winning turns, levels against §3's targets at the hunt XP rate (0.8 Standard, 0.7 Expert), damage by character (the Ranger's lead, §20 Q46), gold flow and deaths.
+- The sweep reports win, DIED and CORRUPTED rates, winning turns, levels against §3's targets at the hunt XP rate (1.1 Standard, 0.9625 Expert), damage by character (the Ranger's lead, §20 Q46), gold flow and deaths.
 
 ### Build and risks
 
@@ -1408,7 +1413,7 @@ Full detail: [docs/gdd/18_tech.md](gdd/18_tech.md)
 
 - **Standard:** L5 entering R2 (turn ≈ 260), L9 entering R3 (≈ 560), **L12-13 at the boss** (turn 850-950); the L15 cap only by thorough play (≈ 1,085).
 - **Expert:** L4 at R2 (≈ 260), L8 at R3 (≈ 600), L13 at R4 (≈ 1,050), **L19-20 at the boss**; the cap about turn 1,700.
-- Every XP gain ×0.8 (Expert ×0.7) before the Hunter's Gamble (ruling R1).
+- Every XP gain ×1.1 (Expert ×0.9625) before the Hunter's Gamble (ruling R1; values [USER, 2026-12-01 balance pass]); creature kills pay ×1.3 (the kill XP factor).
 
 ### Fights
 
@@ -1431,7 +1436,7 @@ Full detail: [docs/gdd/18_tech.md](gdd/18_tech.md)
 - No base HP regeneration: potions heal 30 % or 50 %, food 8-25 % over 5 turns, fountains all HP and pool (150-turn cooldown, 8 per map), campfire rest 2 % Max HP a round.
 - Rest from empty at L1: 28 turns (Energy), 87 (the Pyromancer's Mana). Recovery per win: 40 turns (Pyromancer ≈ 120-180). Boss-fight potions: Warden 2-3, Ranger 1-2, Pyromancer 3-5 plus a Tonic.
 
-**Proposed by us — please review:** (1) 20 % slack in a 960-turn win; a full clear cannot fit. (2) L12-13 at the boss (ruling R1). (3) 15-25-round boss fights. (4) Half of all gold from sales (Q25).
+**Proposed by us — please review:** (1) 20 % slack in a 960-turn win; a full clear cannot fit. (2) L12-13 at the boss (ruling R1; you approved the rate's values in the M3a balance pass on 2026-12-01). (3) 15-25-round boss fights. (4) Half of all gold from sales (Q25).
 
 Full detail: [docs/gdd/19_content_balance.md](gdd/19_content_balance.md)
 
@@ -1468,11 +1473,11 @@ Full detail: [docs/gdd/19_content_balance.md](gdd/19_content_balance.md)
 - **Difficulty order:** the Ranger deals ≈ 40 % more per round than the Warden; the sweep reports damage and deaths per character (Q46).
 - **Expert depth:** kits end at L12; attributes, item levels to 19 and ≈ 1.7 × the gear carry it (Q44).
 - **Art volume:** ≈ 143 new drawings, 29 derived variants, 58 hand-pixeled images; a measured spec, an art lint, batches per milestone (Q43).
-- **Performance:** ≈ 260 roaming creatures on Expert; a 24-cell activity bubble, at most 16 undead hunters, ≤ 8 ms a round at 40 actors.
+- **Performance:** ≈ 260 roaming creatures on Expert; a 24-cell activity bubble, at most 6 undead hunters, ≤ 8 ms a round at 40 actors.
 
 ### Questions (settled 2026-11-24 with our drafts)
 
-Q1 (XP pacing) is decided by ruling R1, the hunt XP rate (§3, §6), and closed.
+Q1 (XP pacing) is decided by ruling R1, the hunt XP rate (§3, §6), and closed; the M3a balance pass (2026-12-01, change 7) set its values and answered Q22. Its full log is §20's decision 10.
 
 #### Answer before the mockups
 
@@ -1502,7 +1507,7 @@ Q1 (XP pacing) is decided by ruling R1, the hunt XP rate (§3, §6), and closed.
 | Q16 | Should fleeing critters tire? | no | M3a |
 | Q17 | Are evading creatures immune on the way home? | yes | M3a |
 | Q18 | 10 % recovery for every calm creature, or only evading ones? | every calm creature | M3a |
-| Q22 | Morvath's undead pressure from stage 4: keep, or shrink? | keep | M3a |
+| Q22 | Morvath's undead pressure from stage 4: keep, or shrink? | shrunk by the M3a balance pass [USER, 2026-12-01]: 6 hunters at most, slower and smaller waves, lower level offsets | M3a |
 | Q23 | Morvath's Grave Step: to the hero, or away from melee? | to the hero | M3a |
 | Q25 | Sell rate 40 %, or less for Common and Uncommon gear? | 40 % | M3a |
 | Q27 | Rumors 40 g flat, or rising with Intel? | 40 g flat | M3a |

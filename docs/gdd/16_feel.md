@@ -100,7 +100,7 @@ DD values (`DD: scripts/view/replay/visual_timings.gd`, `camera_rig.gd`, `replay
 
 | Event | Presentation |
 |---|---|
-| Chest | bump 24 world px; lid closed → open in thirds of 0.12 s (an "open" frame per chest, §17); 8 sparkles in the best item's rarity color + 4 gold (big chest 16); `chest_open`; "+7 XP" (an R1 chest's 9 at the hunt XP rate, §6.6) and orbs |
+| Chest | bump 24 world px; lid closed → open in thirds of 0.12 s (an "open" frame per chest, §17); 8 sparkles in the best item's rarity color + 4 gold (big chest 16); `chest_open`; "+10 XP" (an R1 chest's 9 at the hunt XP rate, §6.6) and orbs |
 | Mimic sprung · tell | the chest dithers into the Mimic (0.10 s); "!"; hit-stop 0.10 s; trauma 0.65; `alert` and `mimic_reveal`; log "The chest is a Mimic!" · the tell (§11.10): while the hero is within 3 cells and sees it, the lid lifts for 0.25 s every 10 turns with a faint `mimic_creak` |
 | Pile glow (DD "Diablo" aura ×4) | Uncommon: still 80 × 24 world-px dithered ellipse · Rare: 96 × 32 breathing 2.4 s, 1-3 motes every 2 s · Epic: 112 × 40, 2.0 s, 2-4 every 1.2 s · Legendary: 120 × 48 + a **192-world-px beam**, 1.6 s, 3-5 every 0.8 s. Centered 104 world px under the cell's top; remembered piles glow still |
 | First sight of a Rare+ pile | the glow springs in (BOUNCE), 12 motes ring out, chime (Rare C–G 0.4 s, Epic C–E–G 0.6 s, Legendary C–E–G–C′ 0.9 s); the Legendary beam rises over 0.3 s; travel stops (§4.5) |

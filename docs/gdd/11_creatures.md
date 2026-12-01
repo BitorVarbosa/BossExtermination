@@ -14,7 +14,7 @@ Every creature is a MONSTER-faction entity run by DD's `EnemyBrain` and its stat
 | Flee rules | never (Skirmishers only step back, §11.5) | never | a flee step every turn it perceives the hero | a flee step every turn it perceives the hero inside the trigger. The Pixie Flask **flits** (teleports up to 6 cells away, cd 4) when the hero is within 2 |
 | Cornered (no flee step) | — | — | bites if adjacent, else waits | flits if ready, else bites if adjacent, else waits |
 | Calming down | forgets after 10 of its turns without perceiving the hero: "?" + "The Ogre Brute loses track of you." Past its leash it evades (§11.3) | forgets (same count): "?" + "The Owlbear calms down."; or evades | forgets, then walks home | unprovoked: stops fleeing once the hero is beyond 4; provoked: forgets |
-| Leash | 14 from home → evade | 14 → evade | none (it runs) | none |
+| Leash | 14 from home, or a ring inward of its home's → evade (§11.3) | same | none (it runs) | none |
 | Counts as a threat (danger map, rest refusal, travel stops, edge arrows, "hunting you") | once it notices | while provoked | only when cornered and adjacent (danger map only) | same as Timid |
 | Header words (§11.11) | UNAWARE · HUNTING YOU · SEARCHING · EVADING | PASSIVE · PROVOKED · SEARCHING · EVADING | TIMID · FLEEING · CORNERED | SKITTISH · FLEEING · CORNERED |
 
@@ -43,12 +43,12 @@ The numbers are owned by §4.10: aggro range **7** (Chebyshev, line of sight), h
 
 | Rule | Value |
 |---|---|
-| Home | the spawn cell. Fixed creatures: their post (§11.4). Summons: where they appear. Illuminated: the conversion cell |
+| Home | the spawn cell. Fixed creatures: their post (§11.4). Summons: their summoner's home, so they roam and leash with it (an R2 Rat King's rats raised on R1 cells still give up the chase in R1) [USER, 2026-12-01 balance pass]. Illuminated: the conversion cell |
 | Roam radius (Chebyshev from home) | **6**; guardians and big-chest guards 2; SLAY champions 3; Living Armor, mimics and lurkers 0 (they never roam) |
 | Roam cycle | pause 2-6 turns, walk to a goal one step a round, pause again |
-| Roam goal | a free walkable cell within the roam radius of home; never within 2 of a POI, chest or structure; never on a hazard; Hostiles never pick an R0 cell. Picked from hash(world seed, entity id, roam counter), so roaming consumes no shared stream and cannot shift other draws |
+| Roam goal | a free walkable cell within the roam radius of home and **in the home's ring** [USER, 2026-12-01 balance pass: an R2 creature on R2's inner edge roamed up to 6 cells into R1]; never within 2 of a POI, chest or structure; never on a hazard; Hostiles never pick an R0 cell. Picked from hash(world seed, entity id, roam counter), so roaming consumes no shared stream and cannot shift other draws |
 | Roam path | A* inside a box of (2 × roam radius + 4) cells centered on home, at most 64 expansions; a blocked step re-paths next round; 3 failed steps → a new goal. A creature farther from home than its roam radius (after a chase or a flee) takes home as its next goal |
-| Leash | an engaged creature (noticed or provoked) farther than **14** from home at the start of its turn starts to **evade**. Guardians and big-chest guards 8; Living Armor 6; SLAY champions 6 (§13); bosses and director hunters: §12 |
+| Leash | an engaged creature (noticed or provoked) farther than **14** from home at the start of its turn starts to **evade**. Guardians and big-chest guards 8; Living Armor 6; SLAY champions 6 (§13); bosses and director hunters: §12. **Ring leash** [USER, 2026-12-01 balance pass]: an engaged creature standing in a ring inward of its home's ring (an R2 creature on an R1 cell, an R1 creature in R0) also starts to evade, so a retreat toward the Hunter's Camp always sheds the outer rings' pursuers and the Heartland is a refuge; director hunters and the boss keep their own rules (§12) |
 | Evade | "?" + "The Ogre Brute gives up the chase."; it forgets the hero, drops `provoked`, cleanses its harmful conditions and gains `cond.evading` [NEW marker: no decay, not harmful]. While evading, every hit and harmful condition on it is canceled with "EVADING" (a WILL_TAKE INTERCEPT, the BossWardPassive pattern, §7.12); it cannot notice the hero and walks home one step a round |
 | Arrival | at home `cond.evading` ends and it roams again. A lurker re-hides the first round the hero cannot see it |
 | Stuck | an evading creature that cannot step toward home for 3 turns is put on its home cell (or the nearest free cell) the first round the hero cannot see it |
@@ -81,7 +81,7 @@ The bubble's size and snapshot rules are owned by §4.10: creatures within 24 of
 3. Stunned: no decision (DD CU35).
 4. Lurking or disguised: wait.
 5. Evading: step toward home.
-6. Engaged and beyond its leash: start evading; this turn's action is the first step home.
+6. Engaged and beyond its leash, or in a ring inward of its home's (the ring leash, §11.3): start evading; this turn's action is the first step home.
 7. Disposition layer (table below), then the fight behavior, first matching rule wins (§8.9). An action that fails validation becomes a Wait. The AI draws no random numbers.
 
 **Disposition layer** [NEW; ≈ 120 lines on DD's brain, dd_enemy_ai §5.4]:
@@ -228,7 +228,7 @@ Monster DoT (Burn, Poisoned) scales with the applier's damage factor (§7.3). A 
 
 ### 11.7 Spawn tables per biome
 
-Each biome's table is a list of `SpawnEntry` rows (DD: template and weight, picked in list order, DECISIONS G29). BE adds `min_ring`, `group_min`, `group_max` and `followers` (a template with a count range). §10.10 draws a kind per cell, keeps the kinds whose level range meets the cell's band, and fills R0 from the Passive, Timid and Skittish entries only. Blank = not in that biome.
+Each biome's table is a list of `SpawnEntry` rows (DD: template and weight, picked in list order, DECISIONS G29). BE adds `min_ring`, `group_min`, `group_max` and `followers` (a template with a count range). §10.10 draws a kind per cell, keeps the kinds whose level range meets the cell's band and whose lowest level is not above the cell's depth level [USER, 2026-12-01 balance pass], and fills R0 from the Passive, Timid and Skittish entries only. Blank = not in that biome.
 
 | Kind (group) | Heartland Meadow | Whispering Woods | Stonebarrow Highlands | Necropolis | Frozen Wastes | Ember Peaks | Gleaming Rift |
 |---|---|---|---|---|---|---|---|
@@ -291,7 +291,7 @@ DD's `amount_per_floor` becomes a per-level formula, so the same powers fit Stan
 | demons | Snick, Cinder, Fizzgig, Ashmote, Kindle, Smoulder, Brimble, Scorch |
 | constructs | Columbine, Pierrette, Harlequina, Pantalone, Isabella, Brighella, Scaramouche, Pulcinella |
 
-**Example.** An R3 Ogre Brute at L11 rolls Champion (8 %) and draws Thorny, then Stoneskin: **Grishna the Thorned**. The champion layer sits on its Strong rank: it has 606 HP (standard 126.2 × Strong 2 × champion 2 × HP× 1.2), Slam 18.2 (Strong ×1.2, champion ×1.25), Thorns 3 and Guard 3, and pays 63 XP (the Strong kill's 21 × 3; 50 after the Standard hunt XP rate ×0.8, §6), 35 gold on its 60 % roll (gold_for(11, 3)) and one ELITE item of item level 11.
+**Example.** An R3 Ogre Brute at L11 rolls Champion (8 %) and draws Thorny, then Stoneskin: **Grishna the Thorned**. The champion layer sits on its Strong rank: it has 606 HP (standard 126.2 × Strong 2 × champion 2 × HP× 1.2), Slam 18.2 (Strong ×1.2, champion ×1.25), Thorns 3 and Guard 3, and pays 84 XP (the Strong kill's 28 × 3; 92 after the Standard hunt XP rate ×1.1, §6), 35 gold on its 60 % roll (gold_for(11, 3)) and one ELITE item of item level 11.
 
 ### 11.9 Illuminated variants
 
@@ -320,7 +320,7 @@ The Gleaming One's Radiant Tendrils convert creatures (when and where: §12; `Co
 
 - **Convertible:** every creature except bosses, structures, summons, champions, lurking or disguised creatures, and creatures already Illuminated.
 - A `ConversionMap` resource holds the five art swaps. Conversions out of the hero's view take no replay time and are not logged; seen ones log "The Owlbear is Illuminated!" (presentation: §16).
-- **Example.** An L9 Owlbear (142 HP, Maul 10.6) becomes an L10 Illuminated Owlbear: 215 HP (118.1 × 1.4 × 1.3), Maul (5 + 2 Attack) → 15.7 Holy, Hostile on sight, 15 XP (10 × 1.5; 12 after the Standard hunt XP rate, §6), Radiant Shard 50 %, still Raw Meat 90 %.
+- **Example.** An L9 Owlbear (142 HP, Maul 10.6) becomes an L10 Illuminated Owlbear: 215 HP (118.1 × 1.4 × 1.3), Maul (5 + 2 Attack) → 15.7 Holy, Hostile on sight, 20 XP (13 × 1.5 = 19.5, half-to-even; 21 after the Standard hunt XP rate, 19.5 × 1.1 = 21.45, §6), Radiant Shard 50 %, still Raw Meat 90 %.
 
 ### 11.10 The mimic
 
@@ -367,13 +367,13 @@ DD's world tooltip (`EntityTooltips._enemy`) and Inspect window (V) carry over. 
 ### 11.12 Monster-side rules
 
 1. **No infighting.** Monsters never target, block-attack or damage each other. Their areas, breaths, hazards and auras hit only the hero (DD G16). The hero's offensive abilities hit every MONSTER-faction creature and provoke the non-hostile ones; a push collision with a second creature also provokes it.
-2. **Summons** (DD G28, amended by §6 and §7): Minion rank at the summoner's level, on free neighbors only (refused without room), acting from the next round; ×0.5 XP, but no gold, drops or quest credit. A regular summoner's summons stay when it dies and live as Hostiles around the cell where they appeared; a boss's crumble (§12).
+2. **Summons** (DD G28, amended by §6 and §7): Minion rank at the summoner's level, on free neighbors only (refused without room), acting from the next round; ×0.5 XP, but no gold, drops or quest credit. A regular summoner's summons stay when it dies and live as Hostiles around its home, which they share (§11.3); a boss's crumble (§12).
 3. **Corpses:** no corpse entity in v1; the view leaves a remains decal by family (blood, bones, porcelain-and-metal shards, embers; art §17) that fades after 20 turns, or once 40 exist (§16.4; §7.13).
 4. **No items, no POIs.** Creatures never pick up piles, open chests or use POIs, and never stand on a POI.
 5. **Hazards:** roaming and fleeing paths treat hazard cells as blocked; chasing paths may cross them. Any damage from a hero's hazard (Flame Wall) provokes.
 6. **Pushes and stuns:** every creature can be pushed except Living Armor and a disguised mimic (DD `fixed`). Stunned works on every creature except Boss rank and structures (§7.11).
 7. **Healing:** Recovering (§11.3) is the only creature regeneration in v1, and bosses, boss structures and Radiant Tendrils never get it; no kind has a Regen passive.
-8. **Rewards and credit:** any death pays its XP and drops, whatever killed it (§7.13); kill XP and gold scale with level and rank (§6, §9), and every XP gain then takes the hunt XP rate (×0.8 Standard, ×0.7 Expert, §6). XP falls off for creatures far below the hero (§6), so the Heartland cannot be farmed.
+8. **Rewards and credit:** any death pays its XP and drops, whatever killed it (§7.13); kill XP and gold scale with level and rank (§6, §9), and every XP gain then takes the hunt XP rate (×1.1 Standard, ×0.9625 Expert, §6). XP falls off for creatures far below the hero (§6), so the Heartland cannot be farmed.
 9. **Visibility:** creatures show on the screen, minimap and World Map only while in view (§14). Lurkers and disguised mimics never show as creatures.
 10. **Determinism:** the AI draws nothing; roaming uses a hash. Spawn draws (kind, level, champion, powers, names) use `spawn`, and drops use `drops` (§9), so the same seed gives the same island and the same loot (§3).
 
@@ -393,6 +393,7 @@ DD's world tooltip (`EntityTooltips._enemy`) and Inspect window (V) carry over. 
 - **Fleeing:** DD's `step_away_from` with home as the haven, plus up to 2 sidesteps; the Skittish trigger widens to 7 once provoked; the Pixie Flask flits when the hero is within 2.
 - **Group alert:** 8 cells, spawn groups and wards only; no wider pack or noise rule. A provoked Passive creature's group-mates are provoked with it (draft; §20 Q45).
 - **Roaming and leash:** hash-driven goals and 2-6 turn pauses; no goal near POIs, chests, structures or hazards, and no Hostile goal in R0; radii 6 / 2 / 3 / 0, leashes 14 / 8 / 6.
+- **M3a balance pass (2026-12-01) [USER]** (§20, decision 10): the ring leash (an engaged creature in a ring inward of its home's evades), roam goals only in the home's ring, and summons sharing their summoner's home. R2 Ogre Brutes and R1 packs had chased an L1 hero to the camp, and an R2 Rat King's rats raised on R1 cells were outside the ring leash.
 - **Evade and recovery:** evading creatures are immune ("EVADING"), cleanse and walk home, and stuck ones reset when unseen; every calm creature recovers 10 % Max HP a turn (the sheet names only evading ones); engaged creatures left outside the bubble settle. Neither rule touches bosses, boss structures or Radiant Tendrils (their damage persists, §12.2), and director hunters never settle.
 - **Guardians:** roam 2, leash 8, provoked by any hit on their ward; the Living Armor is an unpushable sentry (roam 0, leash 6).
 - **Spawns:** biome weights, group sizes and kind level ranges (Wild Boar 1-8); 3 (Expert 4) pre-converted Illuminated in the Rift.

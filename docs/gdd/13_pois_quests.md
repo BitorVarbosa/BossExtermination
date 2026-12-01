@@ -82,7 +82,7 @@ The runtime `Quest` holds the def, giver id, slot ring, state, progress, site ce
 
 `AVAILABLE` → Accept (1 turn) → `ACTIVE` ⇄ `READY` → Complete (1 turn) → `DONE`. No failure state, no abandon and no cap on active quests in v1.
 
-1. **Offer view.** Portrait, offer story, THE TASK (the objective and where), REWARDS, with the XP as granted (Rewards, below): "34 XP · 48 gold · a Rare or better item", or "choose 1 of 3". A clue quest also shows "+1 Lair Intel" in the boss color. Buttons: [Leave Esc] [Accept Enter].
+1. **Offer view.** Portrait, offer story, THE TASK (the objective and where), REWARDS, with the XP as granted (Rewards, below): "46 XP · 48 gold · a Rare or better item", or "choose 1 of 3". A clue quest also shows "+1 Lair Intel" in the boss color. Buttons: [Leave Esc] [Accept Enter].
 2. **Accept** (1 turn).
    - The state becomes ACTIVE; the log reads "Quest accepted: Thin the Owlbears."; the tracker gains a line.
    - A SCOUT or SLAY site gets a radius-3 circle on the world map and minimap, and a SLAY champion spawns at its site.
@@ -94,20 +94,20 @@ The runtime `Quest` holds the def, giver id, slot ring, state, progress, site ce
    - COLLECT items and quest items are removed (`Inventory.remove_def`).
    - XP, gold and the item are granted. The item goes into the bag; with the bag full it drops as a pile at the hero's feet (`ItemPiles.drop`).
    - A clue quest adds +1 Lair Intel and its banner (§12).
-   - The log reads "Quest complete: Thin the Owlbears. +34 XP, +48 gold, Keen Short Bow." (Standard, no Gamble). The giver dims.
+   - The log reads "Quest complete: Thin the Owlbears. +46 XP, +48 gold, Keen Short Bow." (Standard, no Gamble). The giver dims.
 7. **Done view.** A closing line and [Leave Esc].
 
 #### Rewards
 
-| Giver's ring | Ring level (Std / Exp) | Base XP = 6 × kill XP | XP granted (Std ×0.8 / Exp ×0.7) | Gold = 6 × kill gold | Reward item level |
+| Giver's ring | Ring level (Std / Exp) | Base XP = 6 × K | XP granted (Std ×1.1 / Exp ×0.9625) | Gold = 6 × kill gold | Reward item level |
 |---|---|---|---|---|---|
-| Camp, R1 | 3 | 42 | 34 / 29 | 48 | min(5, hero level + 2) |
-| R2 | 7 | 54 | 43 / 38 | 60 | min(9; Exp 10, hero level + 2) |
-| R3 | 11 / 12 | 66 | 53 / 46 | 72 | min(13; Exp 15, hero level + 2) |
-| R4 (Expert) | 17 | 90 | — / 63 | 90 | min(19, hero level + 2) |
+| Camp, R1 | 3 | 42 | 46 / 40 | 48 | min(5, hero level + 2) |
+| R2 | 7 | 54 | 59 / 52 | 60 | min(9; Exp 10, hero level + 2) |
+| R3 | 11 / 12 | 66 | 73 / 64 | 72 | min(13; Exp 15, hero level + 2) |
+| R4 (Expert) | 17 | 90 | — / 87 | 90 | min(19, hero level + 2) |
 
-- **Ring level** = the middle of the ring band, rounded down. Kill XP is `round(6 × 1.06^(L−1))` and kill gold `round(7.5 × 1.045^(L−1))`; §6 owns both formulas.
-- **Hunt XP rate.** Like every XP gain, quest XP is multiplied in `Experience.grant` by ×0.8 on Standard and ×0.7 on Expert, after the base formula and before Hunter's Gamble, rounded as §6 defines (half to even). It does not touch gold. The offer and ready views, the Quest Log's reward line and the message log show the amounts granted, hunt rate and Gamble included.
+- **Ring level** = the middle of the ring band, rounded down. K, the XP unit, is `round(6 × 1.06^(L−1))` (DD's Standard kill XP; a creature kill pays 1.3 × it since the M3a balance pass) and kill gold `round(7.5 × 1.045^(L−1))`; §6 owns both formulas.
+- **Hunt XP rate.** Like every XP gain, quest XP is multiplied in `Experience.grant` by ×1.1 on Standard and ×0.9625 on Expert, after the base formula and before Hunter's Gamble, rounded as §6 defines (half to even). It does not touch gold. The offer and ready views, the Quest Log's reward line and the message log show the amounts granted, hunt rate and Gamble included.
 - Hunter's Gamble (×1.1, §3) applies last, to quest XP and gold. Gold Find does not apply: quest gold is a payment, not a find.
 - **RARE_PLUS**: one gear item rolled at 0/0/70/25/5, the champion weights (§9).
 - **CHOICE_OF_THREE**: three gear items rolled at 0/0/85/15/0, for three different equipment slots. The first comes from the character's favored types (§5), so one choice always fits the build.
@@ -141,7 +141,7 @@ The runtime `Quest` holds the def, giver id, slot ring, state, progress, site ce
 | 4 | The Rat King's Court | Huntmaster | KILL_KIND · Rat King ×2 | R1-R2 | Rare+ | — | "Every litter has a king, and every king breeds more. Bring down two crowns." |
 | 5 | The Missing Scout | Huntmaster | SCOUT · Tamsin's Camp (one ring beyond the giver's, θ_b ± 45°, ≥ 15 from the giver) | R1-R2 | Rare+ | **yes** | "Tamsin went {direction} to see what's killing the game. She hasn't come back. Find her camp." |
 | 6 | The Marked Beast | Huntmaster | SLAY_CHAMPION · "{Grishna, Vorl, Skarn or Hask} the Marked": a Hostile Strong kind from the site's table (an Ogre Brute in v1), 2 powers. Site: in a region beside the exclusive one, 4-12 cells from its border | R2+ | Rare+ | **yes** | "A beast wearing a dead hunter's map-case was seen near {exclusive}. Kill it, and bring me what it carries." |
-| 7 | Goblin Purses | Priestess | COLLECT · Coin Sack ×3, unopened | R1-R2 | choice of 3 | — | "The coin goblins emptied the shrine's offering box. Bring back three of their sacks, unopened." |
+| 7 | Goblin Purses | Priestess | COLLECT · Coin Sack ×2, unopened [USER, 2026-12-01 balance pass: R0-R1 hold 2.1 Coin Goblins on average, and 35 of 50 islands fewer than 3] | R1-R2 | choice of 3 | — | "The coin goblins emptied the shrine's offering box. Bring back two of their sacks, unopened." |
 | 8 | Bottled Mischief | Priestess | KILL_KIND · Pixie Flask ×2 | R1-R2 | Rare+ | — | "The pixies bottled themselves in my remedies. Catch two. They blink, so be quick." |
 | 9 | Proof of the Shadow | Priestess | COLLECT · {relic} ×3 (quest item) | R2+ | choice of 3 | **yes** | "The beasts out there carry {boss}'s taint. Bring me three {relic}s and I'll read where it comes from." |
 | 10 | Rats in the Deep | Old Miner | KILL_FAMILY · vermin ×8 (Giant Rat, Rat King, Skull Spider) | R2+ | Rare+ | — | "Rats in the tunnels, spiders in the shafts. Kill eight of the crawling things and my lads go back to work." |
@@ -171,8 +171,8 @@ The runtime `Quest` holds the def, giver id, slot ring, state, progress, site ce
 **Worked example** (Standard, Morvath, the §10.13 island):
 - **Clue draws.** The Elder's Fear takes the camp slot; Proof of the Shadow takes R3 (Priestess Ilse, Harrowgate Heights).
 - **Fill.** R2 gets Ore for the Forge (Old Miner Bram, Stonewatch Fells) and Rats in the Deep (Old Miner Hollis, Rookhill Highlands). R1 gets Thin the Owlbears (Huntmaster Kessa, Fernhollow Wood) and Goblin Purses (Priestess Orla, Elmbrook Meadow).
-- **Rewards.** Kessa pays 34 XP (42 × 0.8), 48 gold and a Rare+ item of item level min(5, hero level + 2). Ilse pays 53 XP (66 × 0.8), 72 gold, a choice of 3 and +1 Lair Intel.
-- **Totals.** All six quests are worth 241 XP (300 before the hunt XP rate) and 336 gold, before the Gamble.
+- **Rewards.** Kessa pays 46 XP (42 × 1.1 = 46.2), 48 gold and a Rare+ item of item level min(5, hero level + 2). Ilse pays 73 XP (66 × 1.1 = 72.6), 72 gold, a choice of 3 and +1 Lair Intel.
+- **Totals.** All six quests are worth 329 XP (300 before the hunt XP rate) and 336 gold, before the Gamble.
 
 ### 13.5 Quest log and tracker (layout in §15)
 
@@ -277,7 +277,7 @@ The runtime `Quest` holds the def, giver id, slot ring, state, progress, site ce
 - **Window** (free). It shows the site's description and [Inspect Enter].
 - **Inspect** (1 turn, once).
   - It adds +1 Lair Intel (while below 3).
-  - It grants XP worth 1 kill at the ring's low level, K(low) (§6.6): R1 6 · R2 8 · R3 10 (Expert R3 10, R4 14). Like every gain it takes the hunt XP rate, so the hero receives R1 5 · R2 6 · R3 8 on Standard (×0.8) and R1 4 · R2 6 · R3 7 · R4 10 on Expert (×0.7), before the Gamble.
+  - It grants XP worth K at the ring's low level, K(low) (§6.6's unit): R1 6 · R2 8 · R3 10 (Expert R3 10, R4 14). Like every gain it takes the hunt XP rate, so the hero receives R1 7 · R2 9 · R3 11 on Standard (×1.1) and R1 6 · R2 8 · R3 10 · R4 13 on Expert (×0.9625), before the Gamble.
   - It writes the site's story line plus "Lair Intel 2/3".
   - The prop then dims to its inspected look. At Intel 3 an inspection still pays the XP and shows the text.
 - **Map.** Seen clue sites join the Hunt category in the boss color and dim once inspected (§14).
@@ -329,7 +329,7 @@ The layout is in §10.9.
   - Ring level = band middle, rounded down: 3/7/11 (Expert 3/7/12/17).
   - Rare+ rolls at 0/0/70/25/5. Choice of 3 rolls at 0/0/85/15/0, for three different slots, the first from the favored types.
   - Reward item level = min(band top, hero level + 2) at turn-in, rolled on `quest:<id>`.
-  - Quest XP takes §6's hunt XP rate (×0.8; Expert ×0.7) before the Gamble, like every gain. Views and log lines show the amounts granted: Kessa's 42 base XP reads 34 on Standard.
+  - Quest XP takes §6's hunt XP rate (×1.1; Expert ×0.9625) before the Gamble, like every gain. Views and log lines show the amounts granted: Kessa's 42 base XP reads 46 on Standard.
   - Gold Find does not apply; Hunter's Gamble does.
 - **Quest rules.**
   - The 12-quest pool with 4 clue quests, the slot plan, the selection algorithm and the Elder's camp slot.
@@ -348,7 +348,7 @@ The layout is in §10.9.
   - Pyraxis's scorch target is the known fountain nearest the hero, with the camp's last.
   - The Scroll of Recall never targets a scorched fountain (mirrors §9.9 and §14.2).
 - **Clue sites.**
-  - XP worth 1 kill at the ring's low level, after the hunt XP rate, still paid at Intel 3.
+  - XP worth K (§6.6's unit) at the ring's low level, after the hunt XP rate, still paid at Intel 3.
   - Names in ring order.
   - The Expert 4th names.
 - **Hunter's Camp.** The campfire is a Recall anchor with a camp summary, and resting within 2 cells heals 2 % Max HP per round. There is no sanctuary rule. The run-start log line is §3's (the BossDef arrival line plus the turns left).

@@ -258,7 +258,7 @@ One LOS function serves the FOV, targeting and monster perception, so the hero a
 | Hurt | — | any harm from the hero: noticed at once; a non-hostile becomes provoked (§11) |
 | Forget | **10** of its own decisions without perceiving the hero | "?" + "loses track of you" |
 | Pursuit | **1.5 × aggro** (10.5 by default) from the last known cell | beyond it the chase ends; director hunters are exempt (§12) |
-| Leash · Skittish flee radius | 14 from home · 4 | owned by §11 |
+| Leash · Skittish flee radius | 14 from home, or a ring inward of the home's ring (the ring leash) · 4 | owned by §11 |
 | Activity bubble | **24**, Chebyshev from the hero | below |
 
 - Notice feedback: a "!" popup and "The Ogre Brute notices you!", only when the hero can see the creature (nothing is drawn over fog). Unprovoked non-hostile creatures perceive the hero but never "notice" (no "!").

@@ -32,7 +32,7 @@ E2 at 857 scripts and 2,512 tests in 210 files.
 
 | Step | What it did (details) |
 |---|---|
-| E1 balance (`status/e1_balance.md`, commit e2039b30) | The hunt bot became a fair proxy (depth levels, the EVEN band, retreats, potions, refits, structures); rules: the ring leash, roam goals in the home ring, kinds placed by depth level, summons sharing their summoner's home; numbers: `LevelRules.kill_xp_factor` 1.3 on creature kills, the Standard hunt XP rate ×0.8 → ×1.1, Undead Rising (at most 6 hunting, offsets −1/0/0/+1/+1/+2, periods 60/50/45/45/40/40, sizes 2/3/3/3/4/5), Goblin Purses 3 → 2 sacks. 0 → 6 wins of 50; the GDD values it moves are listed in its section 5 for the lead |
+| E1 balance (`status/e1_balance.md`, commit e2039b30) | The hunt bot became a fair proxy (depth levels, the EVEN band, retreats, potions, refits, structures); rules: the ring leash, roam goals in the home ring, kinds placed by depth level, summons sharing their summoner's home; numbers: `LevelRules.kill_xp_factor` 1.3 on creature kills, the Standard hunt XP rate ×0.8 → ×1.1, Undead Rising (at most 6 hunting, offsets −1/0/0/+1/+1/+2, periods 60/50/45/45/40/40, sizes 2/3/3/3/4/5), Goblin Purses 3 → 2 sacks. 0 → 6 wins of 50; the GDD values it moves (its section 5) are now in the GDD: the user approved them and they were carried in on 2026-12-01 (GDD §20, decision 10) |
 | E2 fixes, playthrough, builds | below |
 
 E2, what changed:
@@ -192,8 +192,8 @@ phase B stands:
 
 | When | Work |
 |---|---|
-| The user's review (M3a's last "done when") | play the builds (`PLAYTEST.md`); the decisions it asks for: E1's tuning against the GDD's values (`status/e1_balance.md` section 5) and the win rate |
-| After the review | fold the review's notes and E1's values into the GDD; the screenshot tool still stages DD's states (`tools/`; not rebuilt on the island in phase E); M3b (`M3A_PLAN.md`, GDD §20.3) |
+| The user's review (M3a's last "done when") | play the builds (`PLAYTEST.md`); the decision it asks for: the win rate (E1's tuning, `status/e1_balance.md` section 5, was approved and is in the GDD since 2026-12-01) |
+| After the review | fold the review's notes into the GDD (E1's values are already in it); the screenshot tool still stages DD's states (`tools/`; not rebuilt on the island in phase E); M3b (`M3A_PLAN.md`, GDD §20.3) |
 
 ## Known issues and leftovers
 
@@ -201,8 +201,8 @@ phase B stands:
   hunts (target at least half) and meets the boss at level 14 (12-13). Stage 4's undead and the lair kill 30 of 50
   (19 and 11); the bot's gear lags (item level 5-7 at hero level 13-14; it rarely sees the R2-R3 traders); quests 1.7
   turned in a hunt (target 4). Four targets are met (the winning turn, the level curve within one level, no early
-  deaths, no CORRUPTED). E1's rule and number changes move away from the GDD (§3, §6.6, §10.10, §11.3, §12.7, §13.4)
-  and wait for the user.
+  deaths, no CORRUPTED). E1's rule and number changes (§3, §6.6, §10.10, §11.3, §12.7, §13.4)
+  were approved by the user and are now in the GDD (carried in on 2026-12-01).
 - **Early danger in play:** a driver exploring R1's outer half at level 1 still met a Rat King's pack of level-5 rats
   (one run died at turn 50 to its poison, another at turn 83); E1's bot avoids them by the depth level the map shows.
 - **Performance margins:** the worst-case round asserts 0.22 (E1 measured 0.141 with the hunt cap of 6); the field

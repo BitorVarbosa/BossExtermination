@@ -55,7 +55,7 @@ Every hunt is played on one seeded round island, 96 × 96 (Standard) or 128 × 1
   - Highlands: Highlands / Fells / Crags / Heights.
 
   Fixed names: R0 is "The Heartland", and the exclusive regions are "The Necropolis", "The Frozen Wastes", "The Ember Peaks" and "The Gleaming Rift". Fountains borrow the prefix (§13.7).
-- **Discovery.** A region is discovered the first time the hero ends a step on one of its cells. That shows a banner, "Discovered: Greywater Woods", with the subline "Whispering Woods · Ring 2 · Levels 5-9" (DD floor-banner timings: in 0.20 s, hold 1.20 s, out 0.40 s). It also writes a log line and grants XP worth 1 kill at the ring band's low level (§6.6). Like every XP gain it takes the hunt XP rate in `Experience.grant` (×0.8; Expert ×0.7, rounded as §6 defines), so Greywater Woods pays round(8 × 0.8) = 6 XP. R0 is discovered at the start without XP.
+- **Discovery.** A region is discovered the first time the hero ends a step on one of its cells. That shows a banner, "Discovered: Greywater Woods", with the subline "Whispering Woods · Ring 2 · Levels 5-9" (DD floor-banner timings: in 0.20 s, hold 1.20 s, out 0.40 s). It also writes a log line and grants XP worth K, the XP unit, at the ring band's low level (§6.6). Like every XP gain it takes the hunt XP rate in `Experience.grant` (×1.1; Expert ×0.9625, rounded as §6 defines), so Greywater Woods pays round(8 × 1.1) = 9 XP. R0 is discovered at the start without XP.
   - **Lair Intel floor (§12.4).** Entering the exclusive region shows a banner in the boss color, "The Necropolis — Morvath's domain", and sets Lair Intel to at least 1. The first step onto a structure's biome patch (§10.8) and the first sight of a boss structure also set Intel to at least 1, with the usual Intel toast and no banner. A patch keeps its host region, so stepping onto it discovers that region, not the exclusive one.
   - Region names appear on the world map once discovered; the exclusive region's appears at Intel 1 (§14).
 - **Data.** Each cell stores a `region_index` (u8) and a `biome_index` (u8); each `Region` stores {id, ring, sector, biome, name, land_cells, open_cells, mid_bearing, discovered}. DD already stores a biome per cell and draws each spawn from the table under the cell (`Spawner.table_at`). BE adds the region layer.
@@ -220,7 +220,7 @@ Offsets from the campfire, which sits on the map's center cell:
 **Placing one creature.** Regions are filled in id order on `spawn`:
 
 1. **Cell.** Pick a random open cell of the region (one `next_int` over a row-major list; the cell is removed once taken). It must be ≥ 3 (Chebyshev) from every roaming creature placed so far. In R0 it must also be ≥ 6 from the campfire.
-2. **Kind.** Draw a weighted kind from the spawn table of the biome under the cell (§11), keeping only kinds whose level range meets the cell's band (DD `FloorBands.overlap`). R0 keeps only Passive, Timid and Skittish entries.
+2. **Kind.** Draw a weighted kind from the spawn table of the biome under the cell (§11), keeping only kinds whose level range meets the cell's band (DD `FloorBands.overlap`) and whose lowest level is not above the cell's **depth level**, step 3's level without the jitter [USER, 2026-12-01 balance pass]. A kind is never raised above the depth it stands at: before, L3 Rat Kings with their summons stood 8-12 cells from the camp and L6 Ogre Brutes on R2's inner edge; now the Rat King and the Owlbear (from L3) appear from depth level 3 (d ≥ 14.5 in R1) and the Ogre Brute and the Shadow Wraith (from L6) from depth level 6 (d ≥ 23.5 in R2). R0 keeps only Passive, Timid and Skittish entries.
 3. **Level (depth-biased).** Compute `t = (d − ring inner) / (ring outer − ring inner)`. The level is `round(lerp(band low, band high, t))` plus a jitter of −1, 0 or +1 (one draw), clamped to the band and to the kind's range. Deeper cells hold stronger creatures, so the danger reads from the map.
 4. **Champion roll.** Hostile, roaming, non-Minion kinds roll the ring's champion chance (§10.2) after the level is set. A champion is a layer on its kind's rank (§6.10), not a rank of its own. Powers and rewards are in §11.
 5. **Groups.** For a §11 group entry, the leader takes the cell and the followers take free cells within Chebyshev 2 (`ALL8` ring order). The whole group counts toward the budget.
@@ -354,7 +354,7 @@ Budget example: Greywater Woods has 512 land cells. After 24 % obstacles and 18 
   - Biome weights per ring, with the "each allowed shared biome at least once" fix-up.
   - Bent sector borders and a separate rotation per ring.
   - Names are a prefix plus a biome noun; R0 and the exclusive regions have fixed names.
-  - Discovery happens on the first step into a region. Its XP (1 kill at the ring low) takes the hunt XP rate like every gain (§6). Mirrored from §12.4: the exclusive region, a structure's patch and a structure sighting each set Lair Intel to at least 1; only the exclusive region shows the domain banner.
+  - Discovery happens on the first step into a region. Its XP (K at the ring low) takes the hunt XP rate like every gain (§6). Mirrored from §12.4: the exclusive region, a structure's patch and a structure sighting each set Lair Intel to at least 1; only the exclusive region shows the domain banner.
 - **Biome content.**
   - Per-biome looks, obstacle layouts, shares, mixes and water bodies.
   - The new ROWS layout for the Necropolis.
@@ -371,6 +371,7 @@ Budget example: Greywater Woods has 512 land cells. After 24 % obstacles and 18 
   - The clue-site breadcrumb rule: one per ring, within ± 60° of the boss bearing.
 - **Creatures.**
   - Levels are depth-biased inside a ring band; R0 levels are 1-2.
+  - Kinds are placed by depth level: a kind's lowest level must not be above the cell's depth level (step 2) [USER, 2026-12-01 balance pass; §20, decision 10].
   - Guardians are at the ring band top.
   - Each big chest has a Hostile Strong guard (an Ogre Brute in v1).
   - Opening a shrine's chest provokes its Living Armor.

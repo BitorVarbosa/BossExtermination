@@ -38,7 +38,7 @@ This section owns the shared boss rules, structures and gates, Lair Intel, the W
 
 #### Level, rank and damage
 
-- **Level 15 (Expert 20)** for the whole hunt. A hero at level 12-15 (Expert 17-20) fights without a level gap (§7.7). Each level below that cuts the hero's hits by 10 % and raises the boss's by 10 %. Under §6's hunt XP rate (every XP gain ×0.8, Expert ×0.7) the hero meets the boss at about L12-13 (Expert L19-20); only the Standard cap (L15) needs thorough play, while an Expert hero usually reaches L20 about turn 1,700, before the boss.
+- **Level 15 (Expert 20)** for the whole hunt. A hero at level 12-15 (Expert 17-20) fights without a level gap (§7.7). Each level below that cuts the hero's hits by 10 % and raises the boss's by 10 %. Under §6's hunt XP rate (every XP gain ×1.1, Expert ×0.9625) the hero meets the boss at about L12-13 (Expert L19-20); only the Standard cap (L15) needs thorough play, while an Expert hero usually reaches L20 about turn 1,700, before the boss.
 - **BE Boss rank** (§6.10): Max HP = standard HP(L) × 6 × `health_multiplier`; damage ×2.0. The rank's rewards ×20 are unused, because the boss's death ends the hunt (no XP, no drop).
 - **One boss hit = standard hit(L) × 2.0 = 27.7 at L15, 34.7 at L20** (§5, §6).
 - **`reference_base` 10.** A boss's damage factor is one boss hit ÷ 10: 2.771 at L15 and 3.469 at L20. A skill of base B deals B/10 of a boss hit: base 6 = 16.6, base 10 = 27.7, base 14 = 38.8 (Expert 20.8 / 34.7 / 48.6). This replaces DD's per-tier divisor, for bosses only.
@@ -100,7 +100,7 @@ DD's `BossBehavior` (`DD: scripts/core/ai/behaviors/boss_behavior.gd`) keeps its
 | Regeneration | **none**. Structures and bosses (and Radiant Tendrils) never use Recovering (§11.3) or Settling (§11.4): damage persists for the whole hunt (12.2), as Pyraxis's does between its raids (12.9) |
 | Aura | `AuraPassive`, radius 2 (per boss) |
 | Guardians | 2 at the ring band top, on free cells within Chebyshev 2 (§10.10). Hitting the structure alerts and provokes both, wherever they are. They roam 2 and leash 8 around it (§11.4) |
-| Reward | XP of a Strong kill: 24 (L13), 27 (L15), 34 (L19) (§6.6); after the hunt XP rate the hero receives 19 on Standard (×0.8) and, on Expert (×0.7), 19 at L15 and 24 at L19, before Hunter's Gamble. Drops (§9): 2 × Strong-kill gold and 1 ELITE roll at its level. **+1 Lair Intel** |
+| Reward | XP of a Strong kill, with the kill XP factor: 31 (L13), 35 (L15), 45 (L19) (§6.6); after the hunt XP rate the hero receives 34 on Standard (×1.1) and, on Expert (×0.9625), 34 at L15 and 43 at L19, before Hunter's Gamble. Drops (§9): 2 × Strong-kill gold and 1 ELITE roll at its level. **+1 Lair Intel** |
 | Death | rubble decal (walkable), banner "Frost Obelisk shattered (2/3)", trauma 0.5, log line; the map icon turns to grey rubble |
 | Map | remembered once seen or mapped, pulsing in the boss color (Hunt, §14); first sight sets Lair Intel to at least 1 (12.4) |
 | Tooltip | name, "Strong · Lv 13", HP bar, the aura line, the gate line ("Shields Glacius while it stands.") |
@@ -131,7 +131,7 @@ The lair starts hidden. Intel runs 0-3, starts at 0 and never drops.
 | Source | Standard | Expert | Gain | Cost | Rules owned by |
 |---|---|---|---|---|---|
 | Rumor, 1 per trader | 4 | 6 | +1 | 40 g, free while trading; not sold at Intel 3 | §13.6 |
-| Clue site inspected | 3 | 4 | +1 | 1 turn; also pays 1 kill of XP at the ring low | §13.8 |
+| Clue site inspected | 3 | 4 | +1 | 1 turn; also pays K XP at the ring low (§6.6's unit) | §13.8 |
 | Clue quest turned in | 2 | 2 | +1 | the quest | §13.3 |
 | Boss structure destroyed | 3 | 4 | +1 | the fight | 12.3 |
 | Pyraxis raid survived (it flies home) | 2 | 3 | +1 | the raid | 12.9 |
@@ -160,7 +160,7 @@ The runtime service that applies a boss's escalation. It is deterministic, runs 
 | Stages | the stage change at the end of a round (§3) switches every rule's values from the next round |
 | Expert | every period ×0.8, rounded down ("25 % faster"); per-stage amounts change only where the Expert rule says |
 | Bubble | director events happen map-wide regardless of the activity bubble. Spawns act from the next round (DD G28) and are frozen outside the bubble, except **director hunters** |
-| Director hunters | Morvath's undead from stage 4 (at most 16 at once, the nearest within 30 of the hero: 12.7), and Pyraxis while raiding or Wrathful: no leash, no pursuit limit. Outside the bubble they take §4.10's far-mover step; Morvath's hunters also take it inside the bubble while more than 7 cells from the hero |
+| Director hunters | Morvath's undead from stage 4 (at most 6 at once, the nearest within 30 of the hero: 12.7), and Pyraxis while raiding or Wrathful: no leash, no pursuit limit. Outside the bubble they take §4.10's far-mover step; Morvath's hunters also take it inside the bubble while more than 7 cells from the hero |
 | Zero replay time | a beat whose participants are all out of the hero's view lasts 0 s and logs nothing (§4.1). The director places no map markers (§14), except The Gleaming One's living director tendrils from Lair Intel 2 (12.4) |
 | Announced anyway | stage effects (§3); raid warnings and landings; scorched fountains; the manifest; phase-2 reinforcements; a wave rising inside the bubble (a distant bell and the log line "Somewhere close, the dead claw out of the earth.") |
 | Budget | ≤ 0.5 ms a round (§18): seed-cell scans run only when a rule fires; conversions scan radius 3-4 around each tendril every 4-5 turns |
@@ -223,14 +223,16 @@ Owned here as a mechanic: who converts, when and where. The variant package (sta
 
 #### Escalation: Undead Rising
 
+Periods, sizes and level offsets are the M3a balance pass's [USER, 2026-12-01 balance pass]: stage 4 raised up to 46 undead, and an on-curve Warden spent 30-38 of every 50 turns fighting them (§20, decision 10).
+
 | Stage | Turns (Expert) | Wave period (Exp) | Wave size, +1 per standing graveyard | Live cap | Mix | Level offset | Undead |
 |---|---|---|---|---|---|---|---|
 | 1 | 0-199 (0-399) | 60 (48) | 2 | 28 | Skeleton : Zombie 2 : 1 | −1 | roam |
 | 2 | 200-399 (400-799) | 50 (40) | 3 | 36 | 2 : 1 | 0 | roam |
-| 3 | 400-599 (800-1,199) | 40 (32) | 4 | 44 | + every 5th a Shadow Wraith | +1 | roam |
-| 4 | 600-799 (1,200-1,599) | 35 (28) | 5 | 52 | as stage 3 | +2 | **hunt** |
-| 5 | 800-999 (1,600-1,999) | 30 (24) | 6 | 60 | as stage 3 | +3 | hunt |
-| 6 | 1,000-1,199 (2,000-2,399) | 25 (20) | 8 | 68 | as stage 3 | +4 | hunt |
+| 3 | 400-599 (800-1,199) | 45 (36) | 3 | 44 | + every 5th a Shadow Wraith | 0 | roam |
+| 4 | 600-799 (1,200-1,599) | 45 (36) | 3 | 52 | as stage 3 | +1 | **hunt** |
+| 5 | 800-999 (1,600-1,999) | 40 (32) | 4 | 60 | as stage 3 | +1 | hunt |
+| 6 | 1,000-1,199 (2,000-2,399) | 40 (32) | 5 | 68 | as stage 3 | +2 | hunt |
 
 1. **Firing.** A wave fires when `round_index − last_wave ≥ period`; the first wave comes at turn 60 (Expert 48).
    - Waves are **suspended while Morvath is engaged**: he has noticed the hero and the hero is inside the Necropolis.
@@ -242,14 +244,14 @@ Owned here as a mechanic: who converts, when and where. The variant package (sta
 
    With no candidate, it retries next round. Members take free cells within Chebyshev 2 of the seed, in `ALL8` ring order.
 4. **Kind** from a run-long counter c. From stage 3, c % 5 = 4 → Shadow Wraith (it spawns unhidden). Otherwise c % 3 = 2 → Zombie, else Skeleton Spearman.
-5. **Level** = the §6.10 spawn level of the seed cell without jitter + the offset, clamped to 1-14 (Expert 1-19). **Rank** Standard; Hostile.
+5. **Level** = the §6.10 spawn level of the seed cell without jitter + the offset, clamped to 1-14 (Expert 1-19). **Rank** Standard; Hostile. The offsets stay small because the seed cell, 14-30 from the hero, often lies a ring deeper than the hero.
 6. **Rewards.** XP ×0.5 (§6.6); drops: half gold, nothing else (§9).
-7. **Hunting** (stage ≥ 4). At most **16 director undead hunt at once**; the rest keep roaming, or stay frozen outside the bubble.
-   - **Re-pick, every 10 turns.** The 16 director undead nearest the hero within Chebyshev 30 (ties in registry order) get `notice_silently(hero cell)` and become director hunters. A hunter left out of the pick becomes a plain Hostile again (§11's leash and pursuit limit apply), with its home moved to the cell where it stands so it does not evade; it forgets the hero after 10 unseen turns.
-   - **Between re-picks**, a wave spawned at stage ≥ 4 joins the hunt at once while fewer than 16 hunt; the others wait for the next re-pick. Phase-2 reinforcements always join; when that puts more than 16 on the hunt, the farthest older hunters drop out.
-   - **Movement.** A hunter inside the bubble but more than 7 cells from the hero spends its turn on §4.10's greedy far-mover step (no pathfinding). Within 7 it chases with DD's `chase_step` on §18's windowed A*. So at most 16 undead converge at once, and only the near ones pathfind.
+7. **Hunting** (stage ≥ 4). At most **6 director undead hunt at once** [USER, 2026-12-01 balance pass; it was 16, and at stage 4's first re-pick 10 or more hunters converged on an L9-10 hero]; the rest keep roaming, or stay frozen outside the bubble.
+   - **Re-pick, every 10 turns.** The 6 director undead nearest the hero within Chebyshev 30 (ties in registry order) get `notice_silently(hero cell)` and become director hunters. A hunter left out of the pick becomes a plain Hostile again (§11's leash and pursuit limit apply), with its home moved to the cell where it stands so it does not evade; it forgets the hero after 10 unseen turns.
+   - **Between re-picks**, a wave spawned at stage ≥ 4 joins the hunt at once while fewer than 6 hunt; the others wait for the next re-pick. Phase-2 reinforcements always join; when that puts more than 6 on the hunt, the farthest older hunters drop out.
+   - **Movement.** A hunter inside the bubble but more than 7 cells from the hero spends its turn on §4.10's greedy far-mover step (no pathfinding). Within 7 it chases with DD's `chase_step` on §18's windowed A*. So at most 6 undead converge at once, and only the near ones pathfind.
 
-Undead per stage at most (3 graveyards standing; Standard): 15 · 24 · 35 · 46 · 60 · 88, all capped by the live cap.
+Undead per stage at most (3 graveyards standing; Standard): 15 · 24 · 27 · 27 · 35 · 40, all capped by the live cap.
 
 #### Stats, behavior and kit
 
@@ -647,7 +649,7 @@ Kit in AI order:
 
 ### 12.11 Fight length: target and model
 
-**Target: 15-25 rounds** from the first blow to the kill, for a hero entering at the expected level with on-level gear: **L12-13 on a Standard Hunt, L19-20 on an Expert Hunt**, where §6's hunt XP rate (every XP gain ×0.8, Expert ×0.7) puts the hero at the boss (§3). Counter matchups run shorter (about 13); the one flagged hard matchup runs longer unless played around.
+**Target: 15-25 rounds** from the first blow to the kill, for a hero entering at the expected level with on-level gear: **L12-13 on a Standard Hunt, L19-20 on an Expert Hunt**, where §6's hunt XP rate (every XP gain ×1.1, Expert ×0.9625) puts the hero at the boss (§3). Counter matchups run shorter (about 13); the one flagged hard matchup runs longer unless played around.
 
 **How the numbers get there.** The model assumes the hero at **L13**, the top of the expected L12-13: every hero number below (damage per action, HP, potions) is an L13 value, and none is taken at the L15 cap.
 1. **Boss HP** comes from §6's budget: 967 × the health multiplier.
@@ -715,8 +717,9 @@ Kit in AI order:
 8. **WorldDirector:**
    - absolute-round timers, the `director` stream only, Expert periods ×0.8;
    - Undead Rising suspended while Morvath fights the hero;
-   - wave seed cell rules; a counter-based kind mix; level = cell spawn level + (stage − 2), clamped to 14 (Expert 19);
-   - hunting from stage 4: **at most 16 director hunters at once**, the nearest within 30 cells, re-picked with `notice_silently` every 10 turns; new waves fill free places, phase-2 reinforcements always join. Kept for the round budget: without it, stages 4-6 keep up to 52-68 hunters converging into the bubble (§18);
+   - wave seed cell rules; a counter-based kind mix; level = cell spawn level + the stage's offset (−1 / 0 / 0 / +1 / +1 / +2 [USER, 2026-12-01 balance pass]; the draft's stage − 2 reached +4), clamped to 14 (Expert 19);
+   - wave periods 60 / 50 / 45 / 45 / 40 / 40 and sizes 2 / 3 / 3 / 3 / 4 / 5 [USER, 2026-12-01 balance pass], so stages 3-6 raise at most 27 · 27 · 35 · 40 undead with 3 graveyards standing;
+   - hunting from stage 4: **at most 6 director hunters at once** [USER, 2026-12-01 balance pass], the nearest within 30 cells, re-picked with `notice_silently` every 10 turns; new waves fill free places, phase-2 reinforcements always join. Kept for the round budget too: without it, stages 4-6 keep up to 52-68 hunters converging into the bubble (§18);
    - a hunter more than 7 cells from the hero takes §4.10's greedy far-mover step even inside the bubble, so only near hunters pathfind;
    - director undead drop half gold only.
 9. **Pyraxis:**
@@ -741,13 +744,13 @@ Kit in AI order:
 14. **Boss dispositions** (BossDef `disposition`): Morvath, Glacius and The Gleaming One are Hostile; Pyraxis is Passive while ASLEEP and Hostile when AWAKE, RAIDING or WRATHFUL. The tooltip's disposition line and §4's threat rules (rest, travel stops, danger map) follow the current state.
 15. **Lair Intel floor.** The sheet's "first entering the exclusive biome" covers every exclusive-biome cell, the structures' radius-5 patches included. First sight of a boss structure also sets Intel to at least 1, so a hero who finds an outer structure sees the boss's region outlined. Only the exclusive region shows the domain banner.
 16. **Pyraxis's Intel 2 circle** (decided; it was open question 6). One "?" circle of radius 10 around the Dragon's Hoard, its center offset ≤ 6 cells from the lair center (seed hash) with every hoard chest inside, in place of the structures' radius 4 and offset ≤ 3. The hoard sits 2-4 cells from Pyraxis, so a radius-4 circle would pin the lair to about 7 cells; the wide circle narrows it to an area, and Intel 3 still matters for this boss (display: §14.5).
-17. **Fight model level.** 12.11 assumes the hero at L12-13 (Expert L19-20), where §6's hunt XP rate (every XP gain ×0.8, Expert ×0.7) puts it at the boss; its hero numbers are L13 values. Only the Standard cap (L15) needs thorough play (an Expert hero usually caps at L20 before the boss), so L15 appears only as a side note (fights ≈ 10-15 % shorter).
+17. **Fight model level.** 12.11 assumes the hero at L12-13 (Expert L19-20), where §6's hunt XP rate (every XP gain ×1.1, Expert ×0.9625) puts it at the boss; its hero numbers are L13 values. Only the Standard cap (L15) needs thorough play (an Expert hero usually caps at L20 before the boss), so L15 appears only as a side note (fights ≈ 10-15 % shorter).
 18. **Pyraxis's tracker line** is "Find Pyraxis's lair (Intel n/3)", without the Greed detail, so it fits one 16-px row of the 184-px objective tracker (§15.3); Greed shows in the boss tracker's tooltip and the World Map's HUNT block (§15.2, §14.5), and the Quest Log's THE HUNT block may repeat it.
 
 ### Open questions
 
 1. **Pyromancer against Pyraxis.** With Fire res 1 and Kindling's 50 % cap (§5), her final fight runs about 31 rounds unless raids chipped it; this draft adds the Molten phase (Fire res 0 at ≤ 50 %). Keep that, lower its base Fire resistance to 0.5 (and drop Kindling's cap), or accept a long hard matchup?
 2. **Raid strength.** Raids before the final one are scaled to the hero (level + 2, ×0.6 damage) so an L5 hero survives 15 turns. Should raids instead hit at full boss strength (a run-ender for greedy early play), and should the final raid really wait for stage 5?
-3. **Undead pressure from stage 4.** With 3 graveyards standing, about 9 undead converge every 30 turns in stage 5. That is the SWARM identity, but it could eat 30-40 % of a slow hunter's turns. Keep it, or shrink the hunt cap (16 hunters at once), the hunt radius (30) or the level offset?
+3. **Undead pressure from stage 4.** With 3 graveyards standing, about 9 undead converged every 30 turns in stage 5. That is the SWARM identity, but it could eat 30-40 % of a slow hunter's turns. Keep it, or shrink the hunt cap (16 hunters at once), the hunt radius (30) or the level offset? **Answered by the M3a balance pass [USER, 2026-12-01]:** the hunt cap is 6, the offsets −1 / 0 / 0 / +1 / +1 / +2, and stage 5 raises 7 undead every 40 turns (12.7; §20 Q22).
 4. **Morvath's Grave Step** brings him to the hero (DD's blink), so he plays as a caster who also claws. Should he instead blink away from melee (a kiting lich: easier for the Ranger and Pyromancer, about 6 rounds longer for the Warden)?
 5. **Glacius's short fight.** At health ×0.5 its fight is 13-15 rounds for fire and archers (its long part is the 3 obelisks). Fine as the FORTRESS identity, or raise its health multiplier to 0.6?

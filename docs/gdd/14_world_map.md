@@ -113,7 +113,7 @@ Reading a Scroll of Recall (§9) opens the World Map titled "RECALL · choose a 
 
 #### Regions and discovery banners
 
-- **First entry** into a region (the hero's cell joins it): DD's floor banner (in 0.20 s, hold 1.20 s, out 0.40 s, letters revealed over 0.3 s) with §10.3's text plus the XP gained: title "Discovered: Greywater Woods", line "Whispering Woods · Ring 2 · Levels 5-9 · +6 XP" (1 kill at the band low, K(5) = 8, × 0.8 on a Standard hunt; §6); log "You discover Greywater Woods. (+6 XP)"; the region's name fades in on both maps.
+- **First entry** into a region (the hero's cell joins it): DD's floor banner (in 0.20 s, hold 1.20 s, out 0.40 s, letters revealed over 0.3 s) with §10.3's text plus the XP gained: title "Discovered: Greywater Woods", line "Whispering Woods · Ring 2 · Levels 5-9 · +9 XP" (K, the XP unit, at the band low: K(5) = 8, × 1.1 on a Standard hunt = 8.8; §6); log "You discover Greywater Woods. (+9 XP)"; the region's name fades in on both maps.
 - **The boss's exclusive region** (§10.3): the banner reads "The Frozen Wastes — Glacius's domain" in the boss's colour, with "Lair Intel 1" as its second line when entering raises Intel (§12.4), else the usual line.
 - **Boss-biome patches and structure sightings** (§12.4): the first step onto a patch of the exclusive biome around an outer structure (§10.8), or the first sight of a boss structure, also sets Lair Intel to at least 1. Such a gain shows the Intel toast (§14.5) and no region banner of its own: a patch keeps its surrounding region's name, and that region's first-entry banner plays as usual.
 - The starting region (R0 Heartland) counts as discovered at turn 0: no banner, no XP.

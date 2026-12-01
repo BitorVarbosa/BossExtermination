@@ -165,7 +165,7 @@ A harder, longer version of any hunt, toggled on Boss Selection and available fr
 | Map | 96 × 96 island (radius 46) | 128 × 128 island (radius 62), adds ring R4 |
 | Ring levels | R1 1-5 · R2 5-9 · R3 9-13 | R1 1-5 · R2 5-10 · R3 10-15 · R4 15-19 |
 | Hero level cap | 15 | 20 |
-| Hunt XP rate (§6) | ×0.8 on every XP gain | ×0.7 on every XP gain |
+| Hunt XP rate (§6) [USER, 2026-12-01 balance pass] | ×1.1 on every XP gain | ×0.9625 on every XP gain (provisional until M3b's Expert sweep) |
 | Hero level at the boss (typical win) | 12-13; the cap only by thorough play | 19-20; the cap about turn 1,700 |
 | Boss level | 15 | 20 |
 | Boss structures | 3 | 4 |
@@ -182,7 +182,7 @@ A harder, longer version of any hunt, toggled on Boss Selection and available fr
 1. Boss Selection's fifth card is **Random**. Character Selection then shows the card back and no matchup chips (§2).
 2. At Begin Hunt the boss is drawn uniformly from the 4 v1 bosses on the run's seeded `boss` stream, before any other stream is used. The island is built for that boss.
 3. The card flips at arrival (§2 S5). From then on it is a normal hunt of that boss.
-4. **Hunter's Gamble:** +10 % on every XP gain, and on gold from kills, chests, Coin Sacks and quest rewards (not on trader sales). The ×1.10 is applied last, after the hunt XP rate (×0.8, Expert ×0.7, §6), rounded as each formula rounds (§6, §9). It shows on the opening banner, in the boss tracker's tooltip and on the Run Summary.
+4. **Hunter's Gamble:** +10 % on every XP gain, and on gold from kills, chests, Coin Sacks and quest rewards (not on trader sales). The ×1.10 is applied last, after the hunt XP rate (×1.1, Expert ×0.9625, §6), rounded as each formula rounds (§6, §9). It shows on the opening banner, in the boss tracker's tooltip and on the Run Summary.
 5. **Hunt Again** after a Random hunt replays the revealed boss without the Gamble; its tooltip says so. **New Hunt** returns to Boss Selection, where Random is one click away.
 
 ### Seeds
@@ -220,7 +220,7 @@ DD's summary sequence (lines 0.12 s apart, count-ups, stamps; any key finishes i
 
 ### Pacing targets
 
-The model below sets the targets the content sections tune to (§6 XP, §10 distances, §12 boss fights); §19 mirrors them. The levels follow §6.11's XP model with the **hunt XP rate** (§6.6): every XP gain is multiplied by ×0.8 on Standard and ×0.7 on Expert in `Experience.grant`, after the base formula and before the Hunter's Gamble (×1.10), rounded as §6 defines.
+The model below sets the targets the content sections tune to (§6 XP, §10 distances, §12 boss fights); §19 mirrors them. The levels follow §6.11's XP model with the **hunt XP rate** (§6.6): every XP gain is multiplied by ×1.1 on Standard and ×0.9625 on Expert in `Experience.grant` [USER, 2026-12-01 balance pass], after the base formula and before the Hunter's Gamble (×1.10), rounded as §6 defines.
 
 **Expected arc: winning Standard hunt**
 
@@ -234,7 +234,7 @@ The model below sets the targets the content sections tune to (§6 XP, §10 dist
 | End | — | — | 34-36 | — | — | Sequence and summary (plus about 1 minute of selection before arrival) |
 | Slack | 960-1,200 | 5-6 | — | — | — | 240 turns for retreats, a second attempt, a slower route |
 
-Level 12-13 against the level-15 boss carries no level-gap penalty (§6.10, §7.7: the first 3 levels of gap are free), and every kit is complete at L12 (§8). XP to reach level 5 / 9 / 12 / 13 / 15 is 222 / 513 / 789 / 894 / 1,127 (§6.5); at ×0.8 that takes 278 / 641 / 986 / 1,118 / 1,409 XP at the base formulas. The typical winning route earns about 1,150-1,300 base XP by the lair (§6.11): about 60 kills, Strong guardians included (≈ 660), 4 quests (≈ 200), 12 chests (≈ 145), 9 regions and 3 clue sites (≈ 100) and 3 structures (72), plus 100-180 from Morvath's undead on his hunts. That is L13 for most of the range and L12 for a shorter route. The cap (L15) takes about 57 % of the island's supply (≈ 2,480, §6.11), so only thorough play reaches it. A direct route to a boss without required structures (Morvath, Pyraxis) reaches the lair around turn 800 at L11-12 (at L11 the 4-level gap costs 10 % each way, §6.10); each further level costs about 85-90 turns of R3 hunting (≈ 1.16 XP a turn after the rate), the time-versus-power choice of pillar 2.
+Level 12-13 against the level-15 boss carries no level-gap penalty (§6.10, §7.7: the first 3 levels of gap are free), and every kit is complete at L12 (§8). XP to reach level 5 / 9 / 12 / 13 / 15 is 222 / 513 / 789 / 894 / 1,127 (§6.5); at ×1.1 that takes 202 / 466 / 717 / 813 / 1,025 XP at the base formulas. The typical winning route earns about 840-950 base XP by the lair (920-1,040 at ×1.1, §6.11): L13 for most of the range and L12 for a shorter route. The activity behind it is to re-measure (M3a balance pass): the pre-balance list (about 60 kills, Strong guardians included (≈ 660 with the kill XP factor), 4 quests (≈ 200), 12 chests (≈ 145), 9 regions and 3 clue sites (≈ 100) and 3 structures (93), plus Morvath's undead on his hunts) now adds up to about 1,200 base XP before the undead, past the cap at ×1.1, so a winning route collects less than that list by the lair (§6.11). The cap (L15) takes about 39 % of the island's supply (≈ 2,600, §6.11) and comes about turn 1,085 on the route's pace, so only thorough play reaches it. A direct route to a boss without required structures (Morvath, Pyraxis) reaches the lair around turn 800 at L11-12 (at L11 the 4-level gap costs 10 % each way, §6.10); each further level costs about 85-90 turns of R3 hunting (≈ 1.16 XP a turn after the rate), the time-versus-power choice of pillar 2.
 
 **Expected arc: winning Expert hunt** (the exclusive biome and lair in R4, §10.2; §20 Q2 could move them back to R3)
 
@@ -249,7 +249,7 @@ Level 12-13 against the level-15 boss carries no level-gap penalty (§6.10, §7.
 | End | — | — | 60-63 | — | — |
 | Slack | 1,870-2,400 | 5-6 | — | — | — |
 
-At ×0.7 the Expert cap (L20, 1,869 XP; about 2,670 XP at the base formulas) arrives about turn 1,700 of a ≈ 1,870-turn win (§6.11's rates: about 1.6 base XP a turn in R3 and 2.0 in R4), so the hero meets the boss at L19-20 and R4 still pays in levels. XP after the cap is lost (§6). Every kit is complete at L12, so Expert's deeper build is attribute points (36-38 at the boss against Standard's 22-24), item levels to 19 and about 1.7 × the gear (Build depth in the Expert Hunt table); whether Expert adds ability ranks after L12 is §20 Q44.
+At ×0.9625 the Expert cap (L20, 1,869 XP; about 1,940 XP at the base formulas) arrives about turn 1,700 of a ≈ 1,870-turn win (§6.11's rates: about 1.12 XP a turn in R3 and 1.4 in R4 after the rate, 1.16 and 1.45 base), so the hero meets the boss at L19-20 and R4 still pays in levels. XP after the cap is lost (§6). Every kit is complete at L12, so Expert's deeper build is attribute points (36-38 at the boss against Standard's 22-24), item levels to 19 and about 1.7 × the gear (Build depth in the Expert Hunt table); whether Expert adds ability ranks after L12 is §20 Q44.
 
 **Turn budget by activity (winning hunts)**
 
@@ -326,7 +326,7 @@ Turns are mostly spent walking; minutes are mostly spent fighting and building. 
 - Quit to Menu ends the hunt as ABANDONED without a summary.
 - Run Summary: the blocks above, turns to spare as the headline number for wins, the clock-marker strip, per-boss lines and a map thumbnail.
 - Pacing model: the arcs, budgets, guardrails and checks above, including "a full clear costs about 1,500 turns and must not fit", "a skilled win takes about 700-850 turns" and an Expert win target of turn 1,800-2,200.
-- **Hunt XP rate (decided; it settles the former XP-pacing question, §20 Q1):** every XP gain is multiplied by ×0.8 on Standard and ×0.7 on Expert in `Experience.grant`, after the base formula and before the Hunter's Gamble (×1.10), rounded as §6 defines. Level targets: Standard R2 about turn 260 at L5, R3 about 560 at L9, the boss about turn 850-950 at L12-13; Expert R2 about 260 at L4, R3 about 600 at L8, R4 about 1,050 at L13, the L20 cap about turn 1,700, the boss at L19-20. Only the Standard cap (L15) needs thorough play; an Expert hero usually caps before the boss.
+- **Hunt XP rate (decided; it settles the former XP-pacing question, §20 Q1):** every XP gain is multiplied by ×1.1 on Standard and ×0.9625 on Expert in `Experience.grant`, after the base formula and before the Hunter's Gamble (×1.10), rounded as §6 defines [USER, 2026-12-01 balance pass: ruling R1's ×0.8 and ×0.7 left the level curve 2 levels short at turn 560 in the M3a balance pass; Expert keeps the 0.875 ratio, provisional until M3b's Expert sweep; §20, decision 10]. Level targets: Standard R2 about turn 260 at L5, R3 about 560 at L9, the boss about turn 850-950 at L12-13; Expert R2 about 260 at L4, R3 about 600 at L8, R4 about 1,050 at L13, the L20 cap about turn 1,700, the boss at L19-20. Only the Standard cap (L15) needs thorough play; an Expert hero usually caps before the boss.
 - Lair Intel beats in the stage table and the Standard arc follow §12.4's pace (Intel 1 by about turn 150, 2 by 350, 3 by 550).
 - Recovery is budgeted per character (Warden and Ranger ≈ 40 turns, Pyromancer ≈ 120-180; Expert × 2.25), and the median win turn is checked per character. Rest examples use §5's pools: 15 Energy at 5.5 per 10 turns (28 turns from empty) and 28 Mana at 3.25 per 10 turns (87 turns).
 - The Expert Hunt table states what "deeper builds" means in v1: the boss met at L19-20 (36-38 attribute points against Standard's 22-24), item levels to 19 and about 1.7 × the gear, with more big chests, shrines, mimics and champions.

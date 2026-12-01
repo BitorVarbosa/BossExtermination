@@ -1,5 +1,7 @@
 # E1 balance pass: status (2026-12-01)
 
+Carried into the GDD on 2026-12-01.
+
 Step E1 of phase E (`M3A_PLAN.md`; GDD §3 "Pacing targets" and its tuning levers, §6.6, §6.11, §10.10, §11.3, §12.7,
 §13.4, §19.11-19.13): the balance pass of the Warden against Morvath on a Standard hunt, measured with D3's hunt bot
 (`tools/balance/hunt_bot.gd`, improved here) over D3's 50 seeds (20261130 + 7919 × i). This file is the tuning log

@@ -115,7 +115,7 @@ Canonical terms (use them exactly). The owning section holds the rules.
 | **Hunt** | One run: one boss, one character, one island, one sitting. Ends in victory (boss slain) or defeat (died, corrupted, abandoned). | §3 |
 | **Standard Hunt** | The default mode: 96 × 96 island, 1,200-turn corruption timer, level cap 15, boss level 15; 30-45 min. | §3 |
 | **Expert Hunt** | The harder, longer mode toggled on Boss Selection: 128 × 128 island with ring R4, 2,400 turns, cap 20, boss level 20, one Expert rule per boss; 60-90 min. | §3 |
-| **hunt XP rate** | The mode's multiplier on every XP gain: ×0.8 on a Standard Hunt, ×0.7 on an Expert Hunt, applied after the base formula and before the Hunter's Gamble. | §6 |
+| **hunt XP rate** | The mode's multiplier on every XP gain: ×1.1 on a Standard Hunt, ×0.9625 on an Expert Hunt, applied after the base formula and before the Hunter's Gamble. | §6 |
 | **turn** (code: round) | One resolved round: the hero's accepted action plus every other actor's reaction. The unit of the corruption timer. | §4 |
 | **corruption timer** | The hunt's clock. Counts turns; reaching its maximum at the end of a round loses the hunt (CORRUPTED). | §3 |
 | **stage** | One sixth of the corruption timer (200 turns Standard, 400 Expert). Each stage change escalates the boss and darkens the world. | §3 |
@@ -132,7 +132,7 @@ Canonical terms (use them exactly). The owning section holds the rules.
 | **disposition** | A creature's temperament: **Hostile** (hunts you once it notices you), **Passive** (fights back once provoked), **Timid** (flees once provoked, bites when cornered), **Skittish** (flees when you come within 4 cells). | §11 |
 | **provoked** | The state of a non-hostile creature you attacked or caught in an area attack. | §11 |
 | **aggro range** | The distance at which a Hostile notices the hero with line of sight (7; 2 through obstacles). | §4, §11 |
-| **leash** | The 14-cell limit from home beyond which a chasing hostile gives up, walks home and heals ("evading"). | §11 |
+| **leash** | The 14-cell limit from home beyond which a chasing hostile gives up, walks home and heals ("evading"); the ring leash also ends a chase in a ring inward of the creature's home ring. | §11 |
 | **activity bubble** | The area within Chebyshev 24 of the hero in which creatures act every round; farther ones are frozen. | §4, §11 |
 | **rank** | A power tier: **Minion**, **Standard**, **Strong**, **Boss** (BE's solo boss rank). A **champion** (roaming elite) is a layer on its kind's rank, not a rank of its own. | §6, §11 |
 | **Illuminated** | A creature converted by The Gleaming One's tendrils: +1 level, ×1.3 HP, hostile on sight, Holy attacks. | §11, §12 |
@@ -164,7 +164,7 @@ Canonical terms (use them exactly). The owning section holds the rules.
 
 ### Decisions made here
 
-- The fantasy states the targets in player terms: level 12-13 at the boss (§3's targets with the hunt XP rate, ×0.8 Standard and ×0.7 Expert; Expert 19-20; the Standard cap only by thorough play, the Expert cap about turn 1,700), the full kit of 5-7 abilities, about 40 minutes.
+- The fantasy states the targets in player terms: level 12-13 at the boss (§3's targets with the hunt XP rate, ×1.1 Standard and ×0.9625 Expert; Expert 19-20; the Standard cap only by thorough play, the Expert cap about turn 1,700), the full kit of 5-7 abilities, about 40 minutes.
 - Pillar 1 commits to "a 100 % clear does not fit in the timer" (sized in §3).
 - The Warden plus Morvath is the suggested first hunt (simplest rules: no gate, no required structures).
 - Monster Hunter is named as the reference for the hunt fantasy (clues, tracking, preparation, one big fight).

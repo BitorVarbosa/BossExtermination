@@ -434,7 +434,7 @@ Illustration (the sheet's values; §11 holds the real tables):
   - a distant click travels there and opens it on arrival, and Shift+click only travels (§4.5); E beside several interactables outlines them and asks for a direction (§4.4);
   - the chest despawns, its gold goes to the purse and its XP is granted (§6);
   - its items fall as a pile on its cell, sparkling in the best item's rarity color (gold if it held only gold);
-  - log: "You open the chest: Long Bow, Bread ×2, Gold ×9. (+7 XP)" (an R1 chest on a Standard hunt: its 9 XP × the hunt XP rate 0.8, §6).
+  - log: "You open the chest: Long Bow, Bread ×2, Gold ×9. (+10 XP)" (an R1 chest on a Standard hunt: its 9 XP × the hunt XP rate 1.1 = 9.9, §6).
   - Contents stay hidden until then. The tooltip reads "Chest. Opening it takes 1 turn."; a disguised mimic reads the same (§11).
 - **Pile tooltip** (a mockup screen, §15): each stack in its rarity color with its item level, then "Step on it to pick everything up."
 
