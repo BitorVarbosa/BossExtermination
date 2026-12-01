@@ -135,8 +135,9 @@ Keep files parseable at every moment (write whole files; stubs keep their public
 
 ## Git
 
-A local repository on `main`; there is no remote: **never push**, never rewrite history, never touch other branches.
-Commit each finished step (CHECK OK and the suite green) with a summary line, a details paragraph and the trailer
+The repository is on `main`, with the public GitHub remote `origin` (https://github.com/BitorVarbosa/BossExtermination).
+**Push only when the user asks**, never force-push, never rewrite history, never touch other branches. Commit each
+finished step (CHECK OK and the suite green) with a summary line, a details paragraph and the trailer
 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. A step that cannot reach green is not committed: report
 what fails. `.gitattributes` keeps LF everywhere (CRLF for `.ps1`, `.bat`, `.cmd`); `.godot/` and `builds/*` are
 ignored.
