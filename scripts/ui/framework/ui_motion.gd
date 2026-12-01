@@ -1118,12 +1118,26 @@ static func _store(item: CanvasItem, entry: Dictionary) -> void:
 	_apply_transform(item, entry)
 
 
-# Connects the offsets' re-application to RenderingServer.frame_pre_draw once.
+# Connects the offsets' re-application to RenderingServer.frame_pre_draw once. BE phase E2: the hook is the script's
+# own static method (a plain object callable, no lambda) and is dropped when the scene tree's root leaves: the
+# RenderingServer outlives the scripting language at exit, and a GDScript lambda still connected to it was freed after
+# the language, which crashed every build at exit once the menu had used an offset.
 static func _hook_pre_draw() -> void:
 	if _pre_draw_hook.is_valid():
 		return
-	_pre_draw_hook = func() -> void: _apply_offsets()
+	_pre_draw_hook = Callable(UiMotion, &"_apply_offsets")
 	RenderingServer.frame_pre_draw.connect(_pre_draw_hook)
+	var tree := Engine.get_main_loop() as SceneTree
+	var unhook := Callable(UiMotion, &"_unhook_pre_draw")
+	if tree != null and tree.root != null and not tree.root.tree_exiting.is_connected(unhook):
+		tree.root.tree_exiting.connect(unhook, CONNECT_ONE_SHOT)
+
+
+# Disconnects [method _hook_pre_draw]'s hook (the root leaving the tree at exit).
+static func _unhook_pre_draw() -> void:
+	if _pre_draw_hook.is_valid() and RenderingServer.frame_pre_draw.is_connected(_pre_draw_hook):
+		RenderingServer.frame_pre_draw.disconnect(_pre_draw_hook)
+	_pre_draw_hook = Callable()
 
 
 # Re-applies every visual offset just before the frame is drawn (a layout pass this frame may have set the item's

@@ -223,6 +223,10 @@ class _Playback:
 	# summons crumbled since.
 	var boss_death_at: float = -1.0
 	var crumbles: int = 0
+	# BE phase E2 (GDD §16.7 "Several at once"): per entity, the batch's LEVEL_UP events still to play and the levels
+	# played so far (one pillar and "Level 9! ×2" on the last).
+	var level_ups_left: Dictionary[int, int] = {}
+	var level_streak: Dictionary[int, int] = {}
 
 
 var _stage: ReplayStage = ReplayStage.new()
@@ -614,8 +618,12 @@ func _begin(pending: _Pending, clock: float) -> void:
 	p.chained = pending.chained
 	p.clock = clock
 	p.flat = pending.batch.flattened()
+	var hero_id := _hero_id()
 	for i in p.flat.size():
 		p.flat_index[p.flat[i].get_instance_id()] = i
+		if p.flat[i].kind == Enums.VisualKind.LEVEL_UP:
+			var who := p.flat[i].entity_id if p.flat[i].entity_id != 0 else hero_id
+			p.level_ups_left[who] = p.level_ups_left.get(who, 0) + 1
 	p.played.resize(p.flat.size())
 	for i in p.beats.size():
 		if p.beats[i].blocking:
@@ -1039,7 +1047,7 @@ func _play_event(p: _Playback, cue: _Cue, lead: float) -> void:
 			_pickup(ev)
 			_fly_pickup(ev)
 		Enums.VisualKind.LEVEL_UP:
-			_level_up(ev)
+			_level_up(p, ev)
 			_unlock_motes(p, cue)
 		Enums.VisualKind.IMPACT:
 			if not _instant():
@@ -1473,15 +1481,26 @@ func _pickup(ev: VisualEvent) -> void:
 		_stage.refresh_look(ev.target_id, source)
 
 
-# "Level 4!" rising over the hero (UI_DESIGN 4.22 step 2).
-func _level_up(ev: VisualEvent) -> void:
+## Addition (BE phase E2, GDD §16.7): the world's level-up text: "Level 8!", or "Level 9! ×2" for [param levels]
+## gained in one batch.
+static func level_up_line(level: int, levels: int = 1) -> String:
+	return String(TranslationServer.translate(&"Level %d!")) % level + (" ×%d" % levels if levels > 1 else "")
+
+
+# "Level 4!" rising over the hero (UI_DESIGN 4.22 step 2). BE phase E2 (GDD §16.7 "Several at once"): several levels in
+# one batch show one pillar and "Level 9! ×2" with the last of them (the HUD's toast says the same).
+func _level_up(p: _Playback, ev: VisualEvent) -> void:
 	var id := ev.entity_id if ev.entity_id != 0 else _hero_id()
-	if _unseen(id):
+	var left := maxi(int(p.level_ups_left.get(id, 1)) - 1, 0)
+	p.level_ups_left[id] = left
+	var levels := int(p.level_streak.get(id, 0)) + 1
+	p.level_streak[id] = levels
+	if left > 0 or _unseen(id):
 		return
 	var hero := _entity(id)
 	var fallback := hero.cell if hero != null else Vector2i.ZERO
 	var cell := _cell_of(id, fallback)
-	_stage.text(FloatingText.STYLE_LEVEL_UP, tr("Level %d!") % ev.int_value, cell, UiPalette.XP, id)
+	_stage.text(FloatingText.STYLE_LEVEL_UP, level_up_line(ev.int_value, levels), cell, UiPalette.XP, id)
 	# UI_DESIGN 32.5, 32.6: the level-up's pillar of motes and its ring at the hero.
 	_burst(ReplayBursts.LEVEL_UP, cell)
 	_burst(ReplayBursts.LEVEL_UP_RING, cell)

@@ -41,17 +41,23 @@ static func is_player(run: RunSession, e: Entity) -> bool:
 
 
 ## The sentence subject for [param e] in the message log: "You" for the player, else "The " + its display name
-## (UI_DESIGN 8.5 rules 1 and 2).
+## (UI_DESIGN 8.5 rules 1 and 2). BE phase E2: a name of its own (Entity.has_own_name, as CombatText.the_name) takes no
+## article ("Morvath heals 14.", not "The Morvath heals 14.").
 static func subject(run: RunSession, e: Entity) -> String:
 	if is_player(run, e):
 		return "You"
+	if e != null and e.has_own_name():
+		return e.display_name()
 	return "The " + (e.display_name() if e != null else "creature")
 
 
-## The object form of [param e]: "you" for the player, else "the " + its display name.
+## The object form of [param e]: "you" for the player, else "the " + its display name (no article for a name of its
+## own, BE phase E2).
 static func object_name(run: RunSession, e: Entity) -> String:
 	if is_player(run, e):
 		return "you"
+	if e != null and e.has_own_name():
+		return e.display_name()
 	return "the " + (e.display_name() if e != null else "creature")
 
 

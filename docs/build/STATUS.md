@@ -1,32 +1,74 @@
-# Codebase status after phase D (2026-11-30)
+# Codebase status after phase E (2026-12-01)
 
-A short, current map for phase E. The code is DailyDungeonGodot (DD) minus the features the GDD drops, with BE's
-naming adopted (phase A), plus BE's core systems (phase B), BE's presentation (phase C) and phase D's feel and balance:
-D1 performance, D2 juice tier 1 and audio, D3 the balance hunt bot and the pacing run, D4 the UI leftovers and the
-HUD's speed, and gate D, which merged the wave. **The game is the hunt, from the boot to the Run Summary**: Boot → Main
-Menu → Boss Selection (Morvath; the other three bosses and Random shown, Random drawing Morvath) → Character Selection
-(the Warden; the Ranger and the Pyromancer shown locked) → the Hunter's Curtain → the hunt on `WorldSession` in the
-world scene → the ending (Victory, YOU DIED, CORRUPTED, or none for an abandon) → the Run Summary → Hunt Again, New
-Hunt or the Main Menu. History and numbers of phase A: `BASELINE.md`. The core contracts: `CONTRACTS.md`. Each
-module's report: `status/<module>.md` (`integration.md` the session API; `c1_theme.md` … `c5_menus.md` phase C;
-`d1_perf.md`, `d2_juice_audio.md`, `d3_balance.md`, `d4_ui.md` phase D). The rules for running and checking:
-`CLAUDE.md`.
+The current map of the M3a prototype, ready for the user's review (`PLAYTEST.md`). The code is DailyDungeonGodot (DD)
+minus the features the GDD drops, with BE's naming adopted (phase A), plus BE's core systems (phase B), BE's
+presentation (phase C), phase D's feel and balance (D1 performance, D2 juice tier 1 and audio, D3 the balance hunt bot,
+D4 the UI leftovers, gate D) and phase E's verification (E1 the balance pass, E2 the fixes, the windowed playthrough
+and the Windows builds). **The game is the hunt, from the boot to the Run Summary**: Boot → Main Menu → Boss Selection
+(Morvath; the other three bosses and Random shown, Random drawing Morvath) → Character Selection (the Warden; the
+Ranger and the Pyromancer shown locked) → the Hunter's Curtain → the hunt on `WorldSession` in the world scene → the
+ending (Victory, YOU DIED, CORRUPTED, or none for an abandon) → the Run Summary → Hunt Again, New Hunt or the Main Menu.
+History and numbers of phase A: `BASELINE.md`. The core contracts: `CONTRACTS.md`. Each module's report:
+`status/<module>.md` (`integration.md` the session API; `c1_theme.md` … `c5_menus.md` phase C; `d1_perf.md`,
+`d2_juice_audio.md`, `d3_balance.md`, `d4_ui.md` phase D; `e1_balance.md` phase E's tuning log). The rules for
+running and checking: `CLAUDE.md`.
 
-## Checks at the end of phase D (gate D, mirror `mirror_gate_d`)
+## Checks at the end of phase E (E2, mirror `mirror_e2`)
 
 | Check | Result |
 |---|---|
-| `tools/check_scripts.gd` with `-d --ignore-error-breaks` | **CHECK OK 855 scripts, 20 scenes, 0 warnings** |
-| Whole suite, `tests/test_runner.tscn` | **TESTS: 2498 passed, 0 failed** (208 files), 520 s (the runner's `TIME` line) |
-| The wave as the agents left it, before the gate's fixes | CHECK OK 854 scripts, 0 warnings; TESTS: 2488 passed, 1 failed (`test_golden_hunt::test_the_bot_hunt_is_pinned_and_reproducible`, moved by D3's chest XP; re-pinned below) |
-| Timing tests (GDD §18.8, §18.9; emulated editor, the whole suite) | worst-case round (109 in the bubble) 13.20 ms at a 72.3-ms reference, **ratio 0.183** (asserted ≤ 0.22); a round at 40 actors 3.75 ms, 0.052 (≤ 0.11); a hunt's start 498 ms, 6.87 × (≤ 10 ×); the world build 497 ms, 6.87 ×; the field of view 0.295 ms a round, ratio 0.34 |
-| Pacing sweep (D3's bot, the same 50 seeds as D3's "after" run) | **0 wins, 50 DIED, 0 CORRUPTED**; level p50 at turns 150 / 260 / 450 / 560 / 700 = 2 / 3 / 4 / 5 / 7 (targets 3 / 5 / 7 / 9 / 10); advisory (§20 Q41). Report: the session scratchpad's `review_gate_d/pacing_final.md` |
-| Native ARM64 export (`tools/dev/export.sh --only arm64 --smoke`, exported from a scratchpad mirror) | EXPORT OK (110.2 MB: template 87.4 MB + PCK 22.8 MB, 578 s), PCK OK, VERSION OK. The smoke check itself passed (**SMOKE OK**: the menu in 6.9 s, the dev hunt, 30 rounds, the capture 1920 × 1166 with 70 colours, the abandon to the Run Summary, 15.3 s), but the process then **segfaulted at exit** (code 139, after "3 RIDs of type CanvasItem were leaked" and 15 GL texture leaks), so `export.sh` reports **SMOKE FAIL**. Not a phase-D regression: HEAD (phase C) exported and smoked the same way fails identically. The export carried the tree before the gate's two text fixes and two env-gated, mirror-only drivers (D1's frame driver, the gate's playthrough driver) |
-| Native frames, the busiest scene (D1's frame driver on the export, 1920 × 1166, vsync off) | **busy fight (84 views, 109 in the bubble, 40 rounds): p99 13.30 ms** (mean 8.17, max 24.30; 2 of 4,209 frames over 20 ms; D1 measured 15.12) against §18.8's 20 ms; between rounds 8.07 mean; a round's submit frame 16.69 mean / 18.46 p99; a replay's end frame 10.41 / 18.91; idle at the camp 6.83 / 7.87 ms (127 draw calls), in the crowd 7.41 / 8.46 ms; per round the core 7.43 ms, `ReplayPlayer.play` 1.19 ms, a full `Hud.refresh()` 2.63 ms (D1 measured 5.50 before D4). The driver's process segfaults when it quits (as D1 found) |
-| Windowed playthrough (real input: InputMap key events through `Input.parse_input_event`, a driver kept outside the repository) | one run on the native export and three in the editor, each on a random seed through the real menus (Enter), the Elder's quest dialog (E, Enter), fights by bumping, Health Potions from the hotbar, the fountain's dialog, the World Map, the Character window, the Quest Log, the Pause, YOU DIED; **no level-up was reached**: the level-1 Warden died at turns 43-215 in the three editor runs (a Rat King's pack at the camp's edge, an Ogre Brute L11 at turn 78), and the native run lost its fight to a driver bug (a refused diagonal bump repeated). Two text bugs found and fixed (above); no regression from the wave seen in 29 captures (the session scratchpad's `review_gate_d/play/`, `play2/`) |
+| `tools/check_scripts.gd` (and with `-d --ignore-error-breaks`) | **CHECK OK 857 scripts, 20 scenes, 0 warnings** |
+| Whole suite, `tests/test_runner.tscn` | **TESTS: 2512 passed, 0 failed** (210 files), 543 s (the runner's `TIME` line); the timing tests: the worst-case round (109 in the bubble) 10.26 ms at a 72.0-ms reference, **ratio 0.143** (≤ 0.22), a round at 40 actors 0.051 (≤ 0.11). The run's two SCRIPT ERROR lines are expected (Phase E) |
+| Golden pins | unchanged by E2 (`WORLD_HASH` 1048528421, `GOLDEN_CHECKSUM` a69eaae6…, both E1's): E2's core changes are the death line's wording and the log's article for a named boss, which the pinned state does not hold |
+| Pacing sweep (E1's final, D3's 50 seeds, the hunt bot) | **6 wins (12 %), 44 DIED, 0 CORRUPTED**; winning turn p50 1,049; level p50 at turns 260 / 560 = 4 / 8 (targets 5 / 9); no death before turn 100; the boss met at level 14 (target 12-13). Details: `status/e1_balance.md` |
+| Native ARM64 export (`tools/dev/export.sh`, exported from a scratchpad mirror, copied to `builds/`) | EXPORT OK (115,579,872 bytes, 110.2 MB: template 87.4 MB + PCK 22.8 MB, 363 s), PCK OK, VERSION OK; **SMOKE OK** (the menu in 7.0 s, the dev hunt, 30 rounds, the abandon to the Run Summary, 17 s) **and exit code 0**, five smokes in a row since the fix (the first export of E2, before it, still crashed: 139); **LAUNCH OK** (a normal launch closed by WM_CLOSE, exit code 0). `builds/windows_arm64/BossExtermination.exe` |
+| x86_64 export (emulated on this laptop) | EXPORT OK (133,186,016 bytes, 127.0 MB: template 104.2 MB + PCK 22.8 MB, 361 s), PCK OK, VERSION OK; **SMOKE OK** (emulated: the menu in 12.1 s, 23 s in all, exit code 0); **LAUNCH OK** (exit code 0). `builds/windows_x86_64/BossExtermination.exe` |
+| Windowed playthrough (real input: InputMap key events through `Input.parse_input_event`; a driver kept in the mirror only; scaffolding logged as such) | six runs in the editor at 1920 × 1080 on random seeds: the menus by Enter, the Elder's quest offer, real fights (a rat pack, boars), Health Potions, a level-up of four levels at once with Bloodthirst and Charge learned, the quest turned in with a reward picked by the arrow keys, a Health Potion bought at the trader, the fountain, the World Map, the Character window, the Quest Log, a region's banner, stage 2's banner, Morvath's first sight, the boss fight by bumping, the victory and the Run Summary (YOU DIED in two runs). Scaffolding: XP to levels 5 and 13, the quest's meat, the hero put at a region's edge and in view of Morvath, the clock moved to turn 199, Morvath cut to 4 % HP, the hero's HP topped up in the fight. 22 captures in the session scratchpad's `review_e2/` |
 
-Phase C ended at 843 scripts and 2,449 tests in 203 files. The wave brought 854 scripts and 2,488 tests in 207 files;
-the gate ends at 855 scripts and 2,498 tests in 208 files.
+Phase D ended at 855 scripts and 2,498 tests in 208 files (gate D); E1 at 856 scripts and 2,503 tests in 209 files;
+E2 at 857 scripts and 2,512 tests in 210 files.
+
+## Phase E
+
+| Step | What it did (details) |
+|---|---|
+| E1 balance (`status/e1_balance.md`, commit e2039b30) | The hunt bot became a fair proxy (depth levels, the EVEN band, retreats, potions, refits, structures); rules: the ring leash, roam goals in the home ring, kinds placed by depth level, summons sharing their summoner's home; numbers: `LevelRules.kill_xp_factor` 1.3 on creature kills, the Standard hunt XP rate ×0.8 → ×1.1, Undead Rising (at most 6 hunting, offsets −1/0/0/+1/+1/+2, periods 60/50/45/45/40/40, sizes 2/3/3/3/4/5), Goblin Purses 3 → 2 sacks. 0 → 6 wins of 50; the GDD values it moves are listed in its section 5 for the lead |
+| E2 fixes, playthrough, builds | below |
+
+E2, what changed:
+
+- **The exit crash of every build** (the export's SMOKE FAIL since phase C; the editor's "segfault at exit in a quarter of
+  the runs"): `UiMotion` connected a GDScript lambda to `RenderingServer.frame_pre_draw` (DD's code). The
+  RenderingServer is freed after the scripting language at exit, so the lambda (holding its script) was destroyed
+  after GDScript itself: a crash once the menu had used a visual offset. The hook is now the script's static method
+  (an object callable) and is disconnected when the root leaves the tree (`UiMotion._unhook_pre_draw`). Probes in the
+  editor: quitting from the boot screen was clean, from the Main Menu it crashed 6 of 6 times before the fix.
+- **Leaked nodes at exit** (the "3 RIDs of type CanvasItem" and 15 GL textures: their theme caches): the Run Summary's
+  empty FOUND icon row (`_found_block` now frees it), Character Selection's Auto-assign toggle while no character is
+  shown (freed with the screen, `NOTIFICATION_PREDELETE`), and an unused row in `PoiDialog._add_primary`, made by every
+  dialog with a primary button. A windowed hunt now exits with no leaked RID.
+- **Floating numbers** (gate D's finding): `FxLayer.OWN_LIFT_CAP` (one overlay cell): past it an entity's older texts fade
+  early and the new one starts at the entity, so a burst of hits and heals never climbs more than about a cell and a
+  rise above it; a title-size text (a level-up, SECOND WIND) is never faded by numbers.
+- **Several levels at once** (GDD §16.7, D4's request 5): the replay shows one pillar and "Level 9! ×2" with the batch's
+  last LEVEL_UP (`ReplayPlayer.level_up_line`); the HUD's toast already said the same.
+- **Lines seen in play:** a hunt's death line reads "Slain by {cause} on turn {n}." (`WorldSession.SLAIN_LINE`, GDD §2
+  S11a; it read "poison from the Rat King." in lower case on the death screen and the summary); `SkillText.subject` and
+  `object_name` take no article for a name of its own ("Morvath heals 14.", was "The Morvath heals 14."); the quest
+  reward pick names its keys ("Click a reward, or press Left / Right, to choose it.").
+- **The suite's two SCRIPT ERROR lines** are expected: `test_combat_pipeline::test_a_failing_stage_leaves_the_service_usable`
+  ("Cannot call method 'call' on a null value", a broken hook on purpose) and
+  `test_util_stat::test_batch_ends_when_the_callable_fails` ("Out of bounds get index '3'", a failing callable on
+  purpose); both call `expect_errors(1)`.
+- **Tests:** `tests/test_e2_review.gd` (6: no orphan after the summary and its menu, the toggle freed with its screen,
+  the level-up line, one pillar and "×2" in a batch, the death line, the named boss's article); `test_world_view_fx`
+  (the cap: the stack test, the later-text test and the four-text test re-read for it, a long burst, a title text);
+  `test_c4_hunt_windows` (a POI dialog leaves no orphan).
+- **Not done (D4's request 4):** the per-round `RunQueries.incoming_if_wait` cache. Since D4's `HudThreats` the HUD asks
+  it once a round (on caught-up; plus once a batch end while a chained walk plays), so a cache keyed on the round saves
+  nothing in a normal round; halving the remaining 2.3-2.9 ms (emulated) needs a cheaper `_threat` (a brain refresh,
+  CastValidator and a damage preview per visible hostile), a behaviour-sensitive core change left for later. The native
+  build holds §18.8's frame budget (D1's p99 13.3 ms against 20 ms).
 
 ## Phase D, by module
 
@@ -96,7 +138,10 @@ Phase D changed the core in two ways only: D1's behaviour-preserving speed-ups (
 `visual_recorder.gd`; `combat/stats_component.gd`; `conditions/…`; `levels/hazards.gd`) and the gate's rules above
 (`run/run_session.gd` `auto_pickup`, `run/run_queries.gd` the rest rules, `entity/item_piles.gd`,
 `turns/actions/move_action.gd`, `interact_action.gd`, `defs/entity_template.gd`, `pois/pois.gd`, `map/lair_intel.gd`).
-The table of phase B stands:
+Phase E changed it with E1's rules (`creatures/leash.gd`, `roaming.gd`, `world/creature_placer.gd`,
+`skills/effects/spawn_minion_effect.gd`, `levels/level_rules.gd`, `levels.gd`, `monster_levels.gd`, and the data
+listed under "Phase E") and E2's two lines (`run/world_session.gd` `SLAIN_LINE`, `skills/skill_text.gd`). The table of
+phase B stands:
 
 | Folder | What it holds | Next |
 |---|---|---|
@@ -134,42 +179,38 @@ The table of phase B stands:
 
 | Folder | What it holds |
 |---|---|
-| `ui/theme/`, `tools/theme/`, `scripts/ui/framework/` | C1: the Kelp & Coral theme (`UiPalette`, the variations, Doto and Handjet), DD's window, tooltip, toast, dialog and spring framework with DH's channels |
-| `scripts/view/` | C2: `WorldView` (128-px cells at zoom 0.5, terrain layers, fog, lazy views, plates, shadows, remains), `EntityView`, the replay at 128 px, `WorldMapTexture` + `world_map.gdshader`; D1: `TerrainLayers` from one atlas, the sea only where it shows; D2: the replay's tier-1 juice (`replay_player.gd`, `replay/` cues, bursts, timings, the dash), `data/fx/bursts/` (51 BurstDefs) |
+| `ui/theme/`, `tools/theme/`, `scripts/ui/framework/` | C1: the Kelp & Coral theme (`UiPalette`, the variations, Doto and Handjet), DD's window, tooltip, toast, dialog and spring framework with DH's channels; E2: `UiMotion`'s pre-draw hook is an object callable dropped at exit |
+| `scripts/view/` | C2: `WorldView` (128-px cells at zoom 0.5, terrain layers, fog, lazy views, plates, shadows, remains), `EntityView`, the replay at 128 px, `WorldMapTexture` + `world_map.gdshader`; D1: `TerrainLayers` from one atlas, the sea only where it shows; D2: the replay's tier-1 juice (`replay_player.gd`, `replay/` cues, bursts, timings, the dash), `data/fx/bursts/` (51 BurstDefs); E2: `FxLayer.OWN_LIFT_CAP`, one pillar and "Level 9! ×2" for several levels in a batch |
 | `scripts/ui/hud/` | C3's sidebar, tracker, boss bar, banners, toasts, `CorruptionFx`, `HuntMoments`, `HudFlights`, minimap; D4: `HudThreats` (one threat snapshot a refresh), `TravelFlagMarker`, the In-view stripes, BE's tips, the "×2" toast; gate D: the toll levels and the lair's jingle (`HuntMoments`), the delayed `ability_learned`, `quest_progress` |
 | `scripts/ui/play/` | C3: `WorldContext`, `PlayActs`, `TravelGraph` (D4: `nearest_reachable`), `Travel` (D4: the flag's resume, discovery and edge stops, the Rest mode's estimate, confirmation and chips), `RestPlan` (D4), `RunDialogs` |
 | `scripts/ui/windows/`, `scripts/ui/tooltips/` | C4: the Character window (BAG with Armor, STATS with "Equips up to item level N", SKILLS, TRADE with D4's flights and gate D's `trade_open` / `rumor_buy`), Inspect, the Quest Log, the World Map (D4: coast, pings, labels), the POI dialogs (gate D: `quest_accept`), Messages; the hunt's tooltips (gate D: the chest XP by ring) |
 | `scripts/ui/menu/`, `scripts/ui/endings/` | C5: the menus, the Run Summary, `PauseMenu`, `HunterCurtain`, `RandomReveal`; `Endings` (gate D: no second death cue; the victory's ambience swell) |
 | `tools/` | `check_scripts`, the theme and content tables, `dev/` (the wrapper, `export.sh`, `write_project_input.gd`), `audio/` (D2's recipes: `retro_sfx.gd`, `retro_music.gd`), **`balance/` (D3: `hunt_bot.gd`, `hunt_sweep.gd` / `.tscn`)**, `ui_gallery`; the screenshot tool still stages DD's states (phase E rebuilds it) |
-| `tests/` | the engine's, the modules', the hunt's, the UI's, `test_gate_c_seams`; phase D's `test_d1_perf`, `test_d2_juice_audio`, `test_balance_hunt_bot`, `test_d4_ui`, `test_gate_d` |
+| `tests/` | the engine's, the modules', the hunt's, the UI's, `test_gate_c_seams`; phase D's `test_d1_perf`, `test_d2_juice_audio`, `test_balance_hunt_bot`, `test_d4_ui`, `test_gate_d`; phase E's `test_e1_balance`, `test_e2_review` |
 
 ## What remains (GDD §18.4, `M3A_PLAN.md`)
 
-| Phase | Work |
+| When | Work |
 |---|---|
-| D (decision) | the XP and stage-4 decision the pacing needs (Known issues); D's "done when" (the pacing near §3's targets) is not met, and §20 Q41 makes the sweep advisory |
-| E | windowed playtests, the screenshot tool on the island, fixes, Windows builds, the user's review |
+| The user's review (M3a's last "done when") | play the builds (`PLAYTEST.md`); the decisions it asks for: E1's tuning against the GDD's values (`status/e1_balance.md` section 5) and the win rate |
+| After the review | fold the review's notes and E1's values into the GDD; the screenshot tool still stages DD's states (`tools/`; not rebuilt on the island in phase E); M3b (`M3A_PLAN.md`, GDD §20.3) |
 
 ## Known issues and leftovers
 
-- **The pacing misses §3's targets by a wide margin** (D3, confirmed by the gate's sweep): 0 wins in 50 hunts, level
-  p50 5 at turn 560 (target 9), 22 of 50 deaths in stage 4. The island supplies about 65 % of §6.11's XP (R1 averages
-  4.75 base XP a creature against 5.9, R3 10.8 against 14.0), the bot realises about 0.4 XP a turn against the
-  route's 0.84-1.0, and stage 4's director undead (up to 16 at the seed cell's level + 2) kill a hero below the
-  curve. D3's diagnostics: about ×1.5 XP (a hunt XP rate near 1.2) puts the bot on §19.12's curve, but it still dies
-  in stage 4 or the lair. **A rule-level decision is the user's** (the hunt XP rate ×0.8, §6.6's K and the Minion
-  reward, or the creature mix; then §12.7's stage-4 numbers). Also from D3: Ogre Brutes roaming from R2 into R1 and
-  L3+ Rat Kings with summons 8-12 cells from the camp kill early (about 15 of 50 deaths before turn 400); Goblin Purses
-  and The Rat King's Court stall (4 and 10 of 36 accepted were turned in). The bot is a lower bound on a player
-  (about 5 chests and 6 gear pieces by turn 600; it never destroys structures).
-- **Performance margins:** the worst-case round asserts 0.22 and measures 0.18-0.21 (thin on a loaded machine); the
-  field of view is 0.30-0.38 ms in the loaded editor (§18.8: 0.3 ms; not measured natively); in the emulated editor
-  the busiest scene's frame p99 is about 25 ms (a round's core about 15 ms emulated), the export holds §18.8's budget
-  (Checks). Native frames are GPU-bound on this laptop (each full-screen layer about 3 ms; the HUD 2.4 ms).
-- **The HUD's round** is about 5-6 ms emulated; more than half is `RunQueries.incoming_if_wait` (a brain refresh and
-  attack previews per visible hostile): a per-round cache in the core would halve it (D4's request 4, open).
-- **Not built (phase D's lists):** the world side of several level-ups at once (one pillar with a "×2" chip; the HUD
-  shows its toast); the quest's COMPLETE stamp (not tier 1); telegraph pulses, the WARDED ripple, gate-opened and
+- **The pacing misses two of §3's targets** (E1's final sweep, `status/e1_balance.md` section 4): the bot wins 6 of 50
+  hunts (target at least half) and meets the boss at level 14 (12-13). Stage 4's undead and the lair kill 30 of 50
+  (19 and 11); the bot's gear lags (item level 5-7 at hero level 13-14; it rarely sees the R2-R3 traders); quests 1.7
+  turned in a hunt (target 4). Four targets are met (the winning turn, the level curve within one level, no early
+  deaths, no CORRUPTED). E1's rule and number changes move away from the GDD (§3, §6.6, §10.10, §11.3, §12.7, §13.4)
+  and wait for the user.
+- **Early danger in play:** a driver exploring R1's outer half at level 1 still met a Rat King's pack of level-5 rats
+  (one run died at turn 50 to its poison, another at turn 83); E1's bot avoids them by the depth level the map shows.
+- **Performance margins:** the worst-case round asserts 0.22 (E1 measured 0.141 with the hunt cap of 6); the field
+  of view is 0.30-0.38 ms in the loaded editor (§18.8: 0.3 ms; not measured natively); the export holds §18.8's frame
+  budget (gate D: p99 13.3 ms). Native frames are GPU-bound on this laptop.
+- **The HUD's round** is about 5-6 ms emulated; more than half is `RunQueries.incoming_if_wait` (Phase E: why the round
+  cache was not done).
+- **Not built:** the quest's COMPLETE stamp (not tier 1); telegraph pulses, the WARDED ripple, gate-opened and
   manifestation effects (nothing in M3a triggers them); Morvath's stage layers L2-L6 (tier 2: the machinery and tests
   exist, the `MusicLayers` has none) and the spot ambience deck (tier 2); the long-rest chip has no tone of its own;
   the fonts lack "≈", so the rest texts write "~71".
@@ -177,16 +218,13 @@ The table of phase B stands:
   `AudioStreamSynchronized` are checked by state. `BossDef.cues`, `music_bed`, `music_layers`, `battle_stem` and
   `BiomeDef.ambience`, `music`, `footsteps` stay unread (the audio tables carry the links; D2's content request).
   `tools/audio/boards/*.tsv` (DD's listening boards) still name retired cues (history).
-- **Small on screen:** D2's 4-8-px shards and the victory's motes at 1080p, the hero's 6-canvas-px hops (tuning for
-  the review).
-- **Seen in the gate's playthrough (phase E):** a burst of hits and heals on the hero stacks its numbers three cells
-  and more above it, where they read as another creature's ("+22" over a rat); the early deaths D3 reported happen on
-  random seeds in play too (a Rat King's pack of level-3 rats beside the camp at turn 43, level-7 and level-9 rats and
-  an Ogre Brute L11 in R1-R2 before turn 100).
-- **The exported ARM64 build segfaults at exit** (code 139) after leaking 3 CanvasItem RIDs and 15 GL textures, also
-  after the smoke check's own clean SMOKE OK, so `export.sh --smoke` fails; HEAD (phase C) does the same, so it
-  predates phase D (D1 saw it with its frame driver). CLAUDE.md's "the official export templates exit cleanly" no
-  longer holds for this build: phase E must find what holds the textures at exit.
+- **Art stand-ins:** the Whispering Woods ground (a, b) and rock are the Heartland Meadow tiles recoloured (no PixelLab
+  generations were left), the Necropolis bog water is the fresh-water tile recoloured; the hedge and the ash ground
+  are weak first attempts (`assets/manifest_terrain.json`); the cursors are DD's.
+- **Small on screen:** D2's 4-8-px shards and the victory's motes at 1080p, the hero's 6-canvas-px hops, the floating
+  numbers (tuning for the review).
+- **The Steam editor binary** may still crash at exit now and then (1 of 3 editor runs after the fix quit from the
+  menu with 139; the wrapper takes the result line). The exported builds exit cleanly (five ARM64 smokes, one x86_64 smoke and both launches).
 - **Framework and content requests left open:** a native `hunt` toast tone; `Overlay.show_tooltip` and context menus
   over exclusive windows; `BossDef.short_name` and `BossDef.counters`; `WorldMapTexture`'s sea and silhouette colours
   as `UiPalette` tokens; the Pause's Abandon and Quit to Menu confirmations are not `RunDialogs.dialog_of` kinds.
@@ -195,8 +233,8 @@ The table of phase B stands:
   branches of the HUD tooltips and the map, the retired input actions `descend`, `leave` and `apply` (defined,
   unbound), the screenshot tool's DD states, `WorldLight` and `BloodView` (waiting, GDD §17.7).
 - **Placeholders:** BE biomes carry a `BiomeTiles` file only for the frozen `DB._check_biome`; the creature XP rewards
-  are placeholders inside their tiers' bands (part of the XP decision); the camp diorama of the Main Menu is drawn from
-  tiles and props in code.
+  sit inside their tiers' bands (with E1's kill factor); the camp diorama of the Main Menu is drawn from tiles and
+  props in code.
 - **Advisory warnings:** `ChecksHeroes` `push_warning`s Charge's and Cleave's cooldowns at every content load.
 - A headless import rewrites `default_bus_layout.tres` in a mirror; do not copy it back (CLAUDE.md).
 - DD's load-sensitive `test_ui_spring::test_64_live_springs_step_within_their_budget` can fail on a loaded machine;

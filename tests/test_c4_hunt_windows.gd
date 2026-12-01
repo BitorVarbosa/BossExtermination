@@ -126,6 +126,19 @@ func test_a_quest_givers_offer_accepts_for_a_turn_after_the_guard() -> void:
 	assert_false(Overlay.tooltips().is_lifted(), "and the tooltips go back to their layer")
 
 
+func test_a_poi_dialog_with_a_primary_button_leaves_no_orphan() -> void:
+	# BE phase E2: _add_primary made a row it never used; each such dialog leaked a node until exit.
+	await make_hunt_stage()
+	var before := Node.get_orphan_node_ids().size()
+	var giver := poi_of(Enums.PoiKind.QUEST_GIVER)
+	stand_by(giver)
+	assert_true(manager.interact_poi(giver.entity_id))
+	await wait_frames(1)
+	assert_not_null(manager.poi_dialog())
+	assert_true(manager.poi_dialog().shown_lines().has("[Accept]"), "the dialog has its primary button")
+	assert_eq(Node.get_orphan_node_ids().size(), before, "no node left outside the tree")
+
+
 func test_the_fountain_refuses_a_whole_hero_and_previews_a_drink() -> void:
 	await make_hunt_stage()
 	var fountain := poi_of(Enums.PoiKind.FOUNTAIN)

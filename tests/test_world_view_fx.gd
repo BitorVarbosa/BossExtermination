@@ -31,19 +31,24 @@ func test_texts_stack_on_one_entity() -> void:
 	var first := _fx.spawn_text(FloatingText.STYLE_HIT, "8", at, Color.WHITE, 7)
 	var second := _fx.spawn_text(FloatingText.STYLE_HIT, "3", at, Color.WHITE, 7)
 	var third := _fx.spawn_text(FloatingText.STYLE_CRIT, "16!", at, Color.WHITE, 7)
-	var fourth := _fx.spawn_text(FloatingText.STYLE_HIT, "2", at, Color.WHITE, 7)
 	assert_eq(first.lift, 0.0)
 	assert_eq(second.lift, 24.0, "within 0.25 s: 24 px higher")
 	assert_eq(third.lift, 48.0)
-	assert_eq(fourth.lift, 88.0, "40 px above a crit")
 	assert_true(first.position.y > second.position.y, "the newer text starts higher")
 	var far := _fx.spawn_text(FloatingText.STYLE_HIT, "5", at + Vector2(160, 0), Color.WHITE, 9)
 	assert_eq(far.lift, 0.0, "an entity whose texts meet nothing starts at its cell")
 	var other := _fx.spawn_text(FloatingText.STYLE_HIT, "5", at, Color.WHITE, 11)
 	assert_eq(other.lift, FxLayer.CROSS_LIFT_STEPS * 24.0,
 			"another entity's texts lift a text by at most two steps (it would float far from its entity)")
+	# BE phase E2: 40 px above the crit would be 88, past one cell (FxLayer.OWN_LIFT_CAP): the entity's older texts
+	# fade early and the new one starts at its entity.
+	var fourth := _fx.spawn_text(FloatingText.STYLE_HIT, "2", at, Color.WHITE, 7)
+	assert_eq(fourth.lift, 0.0, "past a cell the stack starts again at the entity")
+	assert_true(first.is_ending() and second.is_ending() and third.is_ending(), "the older texts fade early")
+	assert_false(other.is_ending(), "another entity's text stays")
 	var own := _fx.spawn_text(FloatingText.STYLE_HIT, "6", at, Color.WHITE, 7)
-	assert_true(own.lift >= 112.0, "its own entity's stack has no cap (%s)" % own.lift)
+	assert_true(own.lift >= 24.0 and own.lift <= FxLayer.OWN_LIFT_CAP, "above the new stack's first text, within a cell "
+			+ "(%s)" % own.lift)
 	await _settle(1.3)
 	assert_eq(_fx.active_count(), 0)
 	var later := _fx.spawn_text(FloatingText.STYLE_HIT, "1", at, Color.WHITE, 7)
@@ -60,21 +65,65 @@ func test_a_later_text_never_meets_an_older_one() -> void:
 	assert_true(condition.lift >= number.offset_at(now) + 12.0 - 0.5,
 			"it starts above where the number is now (%s, number at %s)" % [condition.lift, number.offset_at(now)])
 	await _wait_real(0.3)
+	# BE phase E2: above both would start past one cell (FxLayer.OWN_LIFT_CAP), so the earlier beats fade early and
+	# the new text starts at its entity instead of climbing on.
 	var xp := _fx.spawn_text(FloatingText.STYLE_XP, "+8 XP", at, UiPalette.XP, 4)
 	assert_true(number.is_playing(), "the number is still on screen")
-	assert_true(xp.lift >= condition.offset_at(UiMotion.now()) + 12.0 - 0.5, "above both")
+	assert_true(number.is_ending() and condition.is_ending(), "the earlier beats fade early")
+	assert_eq(xp.lift, 0.0, "the new text starts at its entity")
 	var texts: Array[FloatingText] = [number, condition, xp]
 	var checked := 0
 	while xp.is_playing():
 		var t := UiMotion.now()
 		for i in texts.size():
 			for j in range(i + 1, texts.size()):
-				if texts[i].is_playing() and texts[j].is_playing():
+				if texts[i].is_playing() and texts[j].is_playing() and not texts[i].is_ending() \
+						and not texts[j].is_ending():
 					assert_false(_bands_meet(_fx.band_of(texts[i], t), _fx.band_of(texts[j], t)),
 							"%s and %s never meet" % [texts[i].text, texts[j].text])
-					checked += 1
+				checked += 1
 		await wait_frames(1)
 	assert_true(checked > 10, "sampled while they play")
+
+
+func test_a_title_size_text_outlasts_the_cap() -> void:
+	# BE phase E2 (the playthrough): a bite right after "Level 5! ×4" faded the level-up's text with the numbers.
+	var at := Vector2(80, 80)
+	var title := _fx.spawn_text(FloatingText.STYLE_LEVEL_UP, "Level 9! ×2", at, UiPalette.XP, 5)
+	var hits: Array[FloatingText] = []
+	for i in 4:
+		hits.append(_fx.spawn_text(FloatingText.STYLE_HIT, str(i + 1), at, Color.WHITE, 5))
+	assert_true(hits[0].is_ending() and hits[1].is_ending(), "the numbers past the cap fade")
+	assert_false(title.is_ending(), "the level-up's text stays")
+	for text_node: FloatingText in hits:
+		if not text_node.is_ending():
+			assert_true(text_node.lift >= 40.0, "a later number still goes above the title (%s)" % text_node.lift)
+
+
+func test_a_long_burst_stays_within_a_cell_of_its_entity() -> void:
+	# BE phase E2 (the gate D playthrough): hits and heals on the hero every 0.3 s ratcheted its numbers three cells
+	# and more above it, where they read as another creature's ("+22" over a rat).
+	var at := Vector2(80, 80)
+	var texts: Array[FloatingText] = []
+	var highest := 0.0
+	for i in 10:
+		var heal := i % 3 == 2
+		var text_node := _fx.spawn_text(FloatingText.STYLE_HEAL if heal else FloatingText.STYLE_HIT,
+				("+%d" if heal else "%d") % (i + 2), at, Color.WHITE, 8)
+		assert_true(text_node.lift <= FxLayer.OWN_LIFT_CAP + 0.5, "text %d starts within a cell (%s)" % [i,
+				text_node.lift])
+		texts.append(text_node)
+		var t := UiMotion.now()
+		for a: FloatingText in texts:
+			if a.is_playing() and not a.is_ending():
+				highest = maxf(highest, a.offset_at(t))
+				for b: FloatingText in texts:
+					if b != a and b.is_playing() and not b.is_ending():
+						assert_false(_bands_meet(_fx.band_of(a, t), _fx.band_of(b, t)), "%s and %s never meet" % [
+								a.text, b.text])
+		await _wait_real(0.3)
+	assert_true(highest <= FxLayer.OWN_LIFT_CAP + FloatingText.rise_of(FloatingText.STYLE_HIT, _fx.timings()) + 0.5,
+			"the stack never climbs past a cell and a rise (%s)" % highest)
 
 
 func test_texts_of_adjacent_entities_are_staggered() -> void:
@@ -113,7 +162,8 @@ func test_at_most_four_texts_per_entity() -> void:
 	var texts: Array[FloatingText] = []
 	for i in 6:
 		texts.append(_fx.spawn_text(FloatingText.STYLE_HIT, str(i), at, Color.WHITE, 3))
-	assert_eq(_fx.texts_of(3).size(), 4, "the oldest leave the stack")
+	# BE phase E2: the fourth text would start past one cell, so the first three fade early then (FxLayer.OWN_LIFT_CAP).
+	assert_true(_fx.texts_of(3).size() <= 4, "the oldest leave the stack (%d)" % _fx.texts_of(3).size())
 	assert_false(_fx.texts_of(3).has(texts[0]))
 	assert_false(_fx.texts_of(3).has(texts[1]))
 	await _settle(0.2)

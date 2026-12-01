@@ -159,6 +159,14 @@ func _ready() -> void:
 	layout()
 
 
+# The Auto-assign toggle moves in and out of the detail panel, so it is outside the tree whenever no character is
+# shown (a screen built but never opened): the screen frees it then, or the orphan leaks its theme's textures and the
+# exported build crashed at exit (phase E2).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _auto != null and is_instance_valid(_auto) and _auto.get_parent() == null:
+		_auto.free()
+
+
 func on_shown(data: Dictionary) -> void:
 	if data.has("boss"):
 		_boss_id = StringName(str(data["boss"]))

@@ -389,7 +389,8 @@ func _build_quest(session: WorldSession, prop: Entity) -> void:
 			if not choose and not _items.is_empty():
 				pick(0)
 			elif choose:
-				_pick_label.text = "Click a reward to choose it."
+				# BE phase E2: the keys pick too (Left / Right, handle_input), so the hint names them.
+				_pick_label.text = "Click a reward, or press Left / Right, to choose it."
 		_:
 			var closing := str(view.get("closing", ""))
 			if not closing.is_empty():
@@ -592,10 +593,9 @@ func _add_leave() -> void:
 	_buttons.add_child(leave_button)
 
 
+# BE phase E2: an unused row made here never entered the tree, so every dialog with a primary button leaked a node
+# (and its theme's textures) until exit; the button and its turn chip sit in the button row itself.
 func _add_primary(text: String, act_kind: int) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 0)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_primary = PixelButton.new(text, &"PrimaryButton")
 	_primary.focus_mode = Control.FOCUS_NONE
 	_primary.hover_scale = UiSpring.BUTTON_HOVER

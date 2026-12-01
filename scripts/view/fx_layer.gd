@@ -32,6 +32,12 @@ const MAX_STACK_PASSES := 12
 ## Addition: a text is lifted clear of its neighbours' texts by at most this many text_stack_lift steps above its own
 ## entity's stack (two adjacent wide texts stagger; a crowd beyond that may overlap rather than float off its entity).
 const CROSS_LIFT_STEPS := 2
+## Addition (BE phase E2): the most an entity's own texts lift a new text, in overlay pixels (one cell). A burst of hits
+## and heals on one entity (the hero in a pack, a round of four bites, a poison tick and a potion) used to ratchet each
+## new text above the last one still rising, three cells and more above the entity, where the numbers read as another
+## creature's. Past this cap the entity's older texts fade early (as the four-text limit's oldest does) and the new
+## text starts at the entity, so its numbers always stay within about a cell and a rise above it.
+const OWN_LIFT_CAP := float(CELL)
 # Tolerance of the band comparisons: half a pixel (texts are drawn on whole pixels).
 const _STACK_EPSILON := 0.5
 
@@ -254,13 +260,34 @@ func band_of(text_node: FloatingText, time: float) -> Vector2:
 
 
 # The lift of [param text_node] (just played at lift 0, starting at [param start]): clear of its own entity's texts
-# (8.3, any height), then clear of its neighbours' texts by at most CROSS_LIFT_STEPS more steps (a text far above its
-# entity would lose it; beyond that a neighbour's text may be met).
+# (8.3; past OWN_LIFT_CAP the older ones fade early first), then clear of its neighbours' texts by at most
+# CROSS_LIFT_STEPS more steps (a text far above its entity would lose it; beyond that a neighbour's text may be met).
 func _clear_lift(text_node: FloatingText, start: float) -> float:
 	var own := 0.0
 	if text_node.subject_id != 0:
 		own = _search_lift(text_node, start, 0.0, INF, true)
+		if own > OWN_LIFT_CAP and _fade_own_texts(text_node):
+			own = _search_lift(text_node, start, 0.0, INF, true)
 	return _search_lift(text_node, start, own, own + CROSS_LIFT_STEPS * _timings.text_stack_lift, false)
+
+
+# Fades early every text of [param text_node]'s entity that has started (a tag goes with its number; a delayed text not
+# yet shown keeps its turn), as the four-text limit does; whether any did. A title-size text ("Level 9! ×2", SECOND
+# WIND) is a moment, not a number: it stays, and a new text still goes above it.
+func _fade_own_texts(text_node: FloatingText) -> bool:
+	var subject: _Subject = _subjects.get(text_node.subject_id)
+	if subject == null:
+		return false
+	var now := UiMotion.now()
+	var faded := false
+	for i in range(subject.texts.size() - 1, -1, -1):
+		var other := subject.texts[i]
+		var head := other.anchor_text if other.anchor_text != null else other
+		if head.start_time <= now and head.text_style != FloatingText.STYLE_LEVEL_UP:
+			subject.texts.remove_at(i)
+			other.finish_early()
+			faded = true
+	return faded
 
 
 # From [param from_lift], lifts [param text_node] clear of every text still on screen at [param start] whose width it

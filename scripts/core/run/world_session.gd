@@ -43,6 +43,10 @@ const RECALL_WATCHED_REASON := "You can't focus with enemies watching."
 const REGION_ID := &"region_discovered"
 ## The headline of a death (GDD §3 "End sequences").
 const DIED_TITLE := "YOU DIED"
+## BE phase E2 (GDD §2 S11a, §3 "Run Summary"): a hunt's cause line, "Slain by {CombatText.cause_of_death} on turn
+## {n}." ("Slain by the Rat King's Venom Bite on turn 50."): the death screen, the summary's subline and its recap
+## show it as a sentence (it read "poison from the Rat King." before).
+const SLAIN_LINE := "Slain by %s on turn %s."
 ## The headline of an abandon.
 const ABANDONED_TITLE := "HUNT ABANDONED"
 ## The Run Summary's boss line when the lair was never found.
@@ -743,7 +747,10 @@ func _hunt_result(kind: int, cause_of_death: String) -> RunResult:
 	if tracker != null:
 		tracker.fill_result(out)
 	out.rounds = turns_spent()
-	out.cause_of_death = cause_of_death if kind == Enums.RunEnd.DIED else ""
+	out.cause_of_death = ""
+	if kind == Enums.RunEnd.DIED:
+		out.cause_of_death = SLAIN_LINE % [cause_of_death if not cause_of_death.is_empty() else "your wounds",
+				CorruptionClock.count_text(turns_spent())]
 	# Headline.
 	out.headline = _ending_title(kind)
 	match kind:

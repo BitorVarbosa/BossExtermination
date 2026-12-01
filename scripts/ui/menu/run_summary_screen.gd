@@ -675,6 +675,9 @@ func _found_block() -> Control:
 		names.append(ItemText.item_name(def))
 		shown += 1
 	if shown == 0:
+		# The empty row never enters the tree: free it now (an orphan leaks its theme's textures and crashed the
+		# exported build at exit, phase E2).
+		icons.free()
 		box.add_child(MenuScreen.make_label("Nothing worth keeping.", &"MutedLabel"))
 		return box
 	box.add_child(icons)
